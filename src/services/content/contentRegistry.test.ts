@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { MATH_MINI_EXAM_TASKS } from '../../data/mathExamMock';
 import { MATH_LESSON_1_1 } from '../../data/mathLessonMock';
+import { POLISH_LEKTURY_PASSPORTS } from '../../data/polishLekturyPassports';
 import type { RemoteChapterPack, RemoteTaskRecord } from '../../types/contentPacks';
 import type { ActiveTaskSession, SubjectId } from '../../types/domain';
 import { createInitialAppState } from '../storage/localStateRepo';
@@ -97,34 +98,34 @@ test('Każdy przedmiot ma pełną, kolejno numerowaną listę działów z unikat
 });
 
 test('Paczka tworzy uporządkowane lekcje, przypisuje zadania i buduje teorię z danych zadania', async () => {
-  const chapterId = 'pol_ch02';
-  const first = makeTask('pol-first', 'polish', chapterId, ['lesson:p2.10', 'lesson:p2.2'], {
+  const chapterId = 'pol_ch04';
+  const first = makeTask('pol-first', 'polish', chapterId, ['lesson:p4.10', 'lesson:p4.2'], {
     estimatedSec: 180,
     staticHints: [{ level: 1, title: 'Wskazówka', body: 'Przeczytaj fragment.' }],
     explanation: { steps: ['Przeczytaj polecenie.', 'Wskaż właściwy fragment.'], finalAnswerDisplay: 'A' },
   });
-  const second = makeTask('pol-second', 'polish', chapterId, ['lesson:p2.2'], { estimatedSec: 120 });
+  const second = makeTask('pol-second', 'polish', chapterId, ['lesson:p4.2'], { estimatedSec: 120 });
   const unassigned = makeTask('pol-unassigned', 'polish', chapterId, []);
-  const examOnly = makeTask('pol-exam', 'polish', chapterId, ['lesson:p2.3'], { lessonEligible: false });
+  const examOnly = makeTask('pol-exam', 'polish', chapterId, ['lesson:p4.3'], { lessonEligible: false });
   const registry = await loadRegistry(makePack(chapterId, 'polish', [first, second, unassigned, examOnly]));
 
   const lessons = registry.getLessonsForChapter('polish', chapterId);
-  assert.deepEqual(lessons.map((lesson) => lesson.id), ['lesson:2.1', 'lesson:p2.2', 'lesson:p2.10']);
+  assert.deepEqual(lessons.map((lesson) => lesson.id), ['lesson:4.1', 'lesson:p4.2', 'lesson:p4.10']);
   assert.deepEqual(lessons.map((lesson) => lesson.tasks.map((task) => task.id)), [
     [unassigned.id], [first.id, second.id], [first.id],
   ]);
   assert.deepEqual(registry.getLessonsForSubject('polish'), lessons);
-  assert.deepEqual(registry.getLessonsForChapter('polish', 'pol_ch01'), []);
+  assert.deepEqual(registry.getLessonsForChapter('polish', 'pol_ch05'), []);
   assert.equal(registry.getChapterTaskCount(chapterId), 4);
   assert.equal(registry.getTaskById(examOnly.id)?.id, examOnly.id);
-  assert.equal(registry.getLessonById('lesson:p2.3'), undefined);
+  assert.equal(registry.getLessonById('lesson:p4.3'), undefined);
 
   const [, lesson] = lessons;
   assert.equal(registry.getLessonById(lesson.id), lesson);
-  assert.equal(lesson.nodeNumber, '2.2');
+  assert.equal(lesson.nodeNumber, '4.2');
   assert.equal(lesson.subjectId, 'polish');
-  assert.equal(lesson.chapterNumber, 2);
-  assert.equal(lesson.chapterTitle, SUBJECT_CHAPTERS.polish[1].title);
+  assert.equal(lesson.chapterNumber, 4);
+  assert.equal(lesson.chapterTitle, SUBJECT_CHAPTERS.polish[3].title);
   assert.equal(lesson.title, 'Czytanie ze zrozumieniem');
   assert.equal(lesson.subtitle, '2 zadań · ok. 5 min');
   assert.deepEqual(lesson.theory.map((card) => card.id), ['essence', 'formulas', 'example', 'trap']);
@@ -231,4 +232,92 @@ test('Rekomendacja wznawia teorię lub sesję i wybiera kolejną lekcję danego 
   assert.equal(recommend({ ...withSaved, activeSession: { ...session, source: 'bank' } }), second);
   assert.equal(recommend({ ...initial, completedLessonIds: ids }), first);
   assert.equal(registry.getRecommendedLesson(initial, 'polish'), MATH_LESSON_1_1);
+});
+
+test('Polskie działy lekturowe (pol_ch01..03) grupują zadania w Paszporty Lektur bez gubienia zadań', async () => {
+  const kamienie1 = makeTask('pol-kam-1', 'polish', 'pol_ch01', ['lesson:p1.1'], {
+    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.1'], skillTags: ['Kamienie na szaniec'] },
+  });
+  const kamienie2 = makeTask('pol-kam-2', 'polish', 'pol_ch01', ['lesson:p1.2'], {
+    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.2'], skillTags: ['kamienie_na_szaniec'] },
+  });
+  const malyKsiaze = makeTask('pol-mk-1', 'polish', 'pol_ch01', ['lesson:p1.1'], {
+    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.1'], skillTags: ['maly-ksiaze'] },
+  });
+  const unmapped = makeTask('pol-other-1', 'polish', 'pol_ch01', ['lesson:p1.9'], {
+    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.9'], skillTags: ['motyw_ogolny'] },
+  });
+  const examOnly = makeTask('pol-exam-only', 'polish', 'pol_ch01', ['lesson:p1.1'], {
+    lessonEligible: false,
+    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.1'], skillTags: ['opowiesc_wigilijna'] },
+  });
+
+  const registry = await loadRegistry(
+    makePack('pol_ch01', 'polish', [kamienie1, kamienie2, malyKsiaze, unmapped, examOnly])
+  );
+
+  const lessons = registry.getLessonsForChapter('polish', 'pol_ch01');
+  assert.deepEqual(
+    lessons.map((l) => l.id),
+    ['pol_lektura_kamienie_na_szaniec', 'pol_lektura_maly_ksiaze', 'pol_ch01_inne']
+  );
+  assert.deepEqual(lessons.map((l) => l.nodeNumber), ['1.1', '1.2', '1.3']);
+  assert.deepEqual(lessons[0].tasks.map((t) => t.id), [kamienie1.id, kamienie2.id]);
+  assert.deepEqual(lessons[1].tasks.map((t) => t.id), [malyKsiaze.id]);
+  assert.deepEqual(lessons[2].tasks.map((t) => t.id), [unmapped.id]);
+
+  // Wszystkie zadania kwalifikujące się do lekcji trafiły do lekcji (0 zgubionych zadań), a examOnly pozostaje w rejestrze
+  const lessonTaskIds = new Set(lessons.flatMap((l) => l.tasks.map((t) => t.id)));
+  assert.equal(lessonTaskIds.size, 4);
+  assert.equal(registry.getChapterTaskCount('pol_ch01'), 5);
+  assert.equal(registry.getTaskById(examOnly.id)?.id, examOnly.id);
+  assert.equal(registry.getLessonById('pol_lektura_opowiesc_wigilijna'), undefined);
+});
+
+test('Zadanie z tagami dwóch lektur nie duplikuje się w pol_ch02 i działa poprawnie w pol_ch03', async () => {
+  const dualTag = makeTask('pol-dual-1', 'polish', 'pol_ch02', ['lesson:p2.1'], {
+    taxonomy: { primaryChapterId: 'pol_ch02', lessonIds: ['lesson:p2.1'], skillTags: ['Pan Tadeusz', 'Dziady cz. II'] },
+  });
+  const balladyna = makeTask('pol-bal-1', 'polish', 'pol_ch02', ['lesson:p2.2'], {
+    taxonomy: { primaryChapterId: 'pol_ch02', lessonIds: ['lesson:p2.2'], skillTags: ['balladyna'] },
+  });
+  const mity = makeTask('pol-mit-1', 'polish', 'pol_ch03', ['lesson:p3.1'], {
+    taxonomy: { primaryChapterId: 'pol_ch03', lessonIds: ['lesson:p3.1'], skillTags: ['mity_greckie'] },
+  });
+  const ch3Other = makeTask('pol-ch3-other', 'polish', 'pol_ch03', ['lesson:p3.2'], {
+    taxonomy: { primaryChapterId: 'pol_ch03', lessonIds: ['lesson:p3.2'], skillTags: ['inne_motywy'] },
+  });
+
+  const registry = await loadRegistry(
+    makePack('pol_ch02', 'polish', [dualTag, balladyna]),
+    makePack('pol_ch03', 'polish', [mity, ch3Other])
+  );
+
+  const ch2Lessons = registry.getLessonsForChapter('polish', 'pol_ch02');
+  const ch2AssignedIds = ch2Lessons.flatMap((l) => l.tasks.map((t) => t.id));
+  assert.equal(ch2AssignedIds.filter((id) => id === dualTag.id).length, 1);
+  assert.equal(ch2AssignedIds.length, 2);
+
+  const ch3Lessons = registry.getLessonsForChapter('polish', 'pol_ch03');
+  assert.deepEqual(
+    ch3Lessons.map((l) => l.id),
+    ['pol_lektura_mity_greckie', 'pol_ch03_inne']
+  );
+  assert.deepEqual(ch3Lessons[0].tasks.map((t) => t.id), [mity.id]);
+  assert.deepEqual(ch3Lessons[1].tasks.map((t) => t.id), [ch3Other.id]);
+});
+
+test('Wszystkie Paszporty Lektur E8 mają unikatowe ID, 4 karty Bento i brak matematycznych wrapperów \\text{}', () => {
+  assert.equal(POLISH_LEKTURY_PASSPORTS.length, 13);
+  const ids = new Set<string>();
+
+  for (const passport of POLISH_LEKTURY_PASSPORTS) {
+    assert.ok(!ids.has(passport.id), `Duplikat ID: ${passport.id}`);
+    ids.add(passport.id);
+    assert.ok(['pol_ch01', 'pol_ch02', 'pol_ch03'].includes(passport.chapterId));
+    assert.deepEqual(passport.theory.map((c) => c.id), ['essence', 'formulas', 'example', 'trap']);
+
+    const serialized = JSON.stringify(passport.theory);
+    assert.equal(serialized.includes('\\text{'), false, `Znaleziono \\text{} w ${passport.id}`);
+  }
 });

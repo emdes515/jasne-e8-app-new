@@ -3,6 +3,11 @@ import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
 import {
+  findMatchingPassportsForTask,
+  isPolishLekturyChapter,
+  POLISH_LEKTURY_PASSPORTS,
+} from '../../data/polishLekturyPassports';
+import {
   mapRemoteTaskToTaskDefinition,
   type RemoteChapterPack,
   type RemoteCkeSheet,
@@ -404,8 +409,86 @@ class ContentRegistryStore {
     return this.subjectErrors[subjectId];
   }
 
+  private ingestPolishLekturyChapter(
+    chapter: ChapterDescriptor,
+    eligibleTasks: RemoteTaskRecord[]
+  ): string[] {
+    const byPassport = new Map<string, RemoteTaskRecord[]>();
+    const unassignedTasks: RemoteTaskRecord[] = [];
+
+    for (const remote of eligibleTasks) {
+      const matches = findMatchingPassportsForTask(
+        chapter.chapterId,
+        remote.taxonomy.skillTags
+      );
+      if (matches.length === 0) {
+        unassignedTasks.push(remote);
+        continue;
+      }
+      const primaryPassport = matches[0];
+      const list = byPassport.get(primaryPassport.id) ?? [];
+      list.push(remote);
+      byPassport.set(primaryPassport.id, list);
+    }
+
+    const finalLessonIds: string[] = [];
+    const chapterPassports = POLISH_LEKTURY_PASSPORTS.filter(
+      (p) => p.chapterId === chapter.chapterId
+    );
+
+    for (const passport of chapterPassports) {
+      const rawTasks = byPassport.get(passport.id) ?? [];
+      if (rawTasks.length === 0) continue;
+
+      const lessonTasks = rawTasks.map((r) => this.tasksById[r.id]).filter(Boolean);
+      const totalSec = rawTasks.reduce((sum, r) => sum + (r.estimatedSec || 60), 0);
+      const estMin = Math.max(3, Math.round(totalSec / 60));
+      const nodeNumber = `${chapter.chapterNumber}.${finalLessonIds.length + 1}`;
+
+      this.lessonsById[passport.id] = {
+        id: passport.id,
+        nodeNumber,
+        subjectId: chapter.subjectId,
+        chapterNumber: chapter.chapterNumber,
+        chapterTitle: chapter.title,
+        title: passport.title,
+        subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
+        rewardCoins: 20,
+        theory: passport.theory,
+        tasks: lessonTasks,
+      };
+      finalLessonIds.push(passport.id);
+    }
+
+    if (unassignedTasks.length > 0) {
+      const fallbackId = `${chapter.chapterId}_inne`;
+      const lessonTasks = unassignedTasks.map((r) => this.tasksById[r.id]).filter(Boolean);
+      const totalSec = unassignedTasks.reduce((sum, r) => sum + (r.estimatedSec || 60), 0);
+      const estMin = Math.max(3, Math.round(totalSec / 60));
+      const nodeNumber = `${chapter.chapterNumber}.${finalLessonIds.length + 1}`;
+      const title = 'Zadania przekrojowe i motywy';
+
+      this.lessonsById[fallbackId] = {
+        id: fallbackId,
+        nodeNumber,
+        subjectId: chapter.subjectId,
+        chapterNumber: chapter.chapterNumber,
+        chapterTitle: chapter.title,
+        title,
+        subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
+        rewardCoins: 20,
+        theory: buildGeneratedTheory(chapter.chapterId, title, chapter.title, unassignedTasks),
+        tasks: lessonTasks,
+      };
+      finalLessonIds.push(fallbackId);
+    }
+
+    return finalLessonIds;
+  }
+
   private ingestChapterPack(chapter: ChapterDescriptor, pack: RemoteChapterPack) {
     const mappedTasks: TaskDefinition[] = [];
+    const eligibleTasks: RemoteTaskRecord[] = [];
     const byLesson = new Map<string, RemoteTaskRecord[]>();
 
     for (const remote of pack.tasks) {
@@ -414,6 +497,8 @@ class ContentRegistryStore {
       mappedTasks.push(mapped);
 
       if (remote.lessonEligible === false) continue;
+      eligibleTasks.push(remote);
+
       const lessonIds =
         remote.taxonomy.lessonIds.length > 0
           ? remote.taxonomy.lessonIds
@@ -427,6 +512,14 @@ class ContentRegistryStore {
     }
 
     this.chapterTasks[chapter.chapterId] = mappedTasks;
+
+    if (chapter.subjectId === 'polish' && isPolishLekturyChapter(chapter.chapterId)) {
+      const finalLessonIds = this.ingestPolishLekturyChapter(chapter, eligibleTasks);
+      if (finalLessonIds.length > 0) {
+        this.chapterLessonIds[chapter.chapterId] = finalLessonIds;
+      }
+      return;
+    }
 
     const sortedLessonIds = Array.from(byLesson.keys()).sort(compareLessonIds);
     const finalLessonIds: string[] = [];
