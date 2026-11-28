@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Camera, Eraser, Keyboard, Pencil, Undo2 } from 'lucide-react';
 import { OpenWorkPad } from './OpenWorkPad';
 import { OpenWorkPhoto } from './OpenWorkPhoto';
@@ -13,14 +13,17 @@ import {
   MAX_OPEN_TEXT_LENGTH,
   type MathKeyAction,
 } from '../../lib/mathEditor';
-import type { OpenWorkDraft, OpenWorkMode } from '../../lib/openWork';
+import type { OpenWorkDraft } from '../../lib/openWork';
 import type { SubjectId } from '../../types/domain';
 
-const methods = [
+const textMethod = { id: 'text', label: 'Klawiatura', Icon: Keyboard } as const;
+const photoMethod = { id: 'photo', label: 'Zdjęcie', Icon: Camera } as const;
+const mathMethods = [
   { id: 'draw', label: 'Odręcznie', Icon: Pencil },
-  { id: 'photo', label: 'Zdjęcie', Icon: Camera },
-  { id: 'text', label: 'Klawiatura', Icon: Keyboard },
+  photoMethod,
+  textMethod,
 ] as const;
+const writingMethods = [textMethod, photoMethod] as const;
 
 const RESULT_HELPER_CHARS = [
   { char: '−' as const, label: '−', ariaLabel: 'Wstaw znak minus (−)' },
@@ -46,6 +49,8 @@ export function OpenWorkInput({
   subjectId?: SubjectId;
 }) {
   const isMathSubject = subjectId === 'math';
+  const methods = isMathSubject ? mathMethods : writingMethods;
+  const mode = !isMathSubject && work.mode === 'draw' ? 'text' : work.mode;
   const maxTextLength = isMathSubject ? MAX_OPEN_TEXT_LENGTH : 2500;
   const isWritingSubject = subjectId === 'polish' || subjectId === 'english';
   const textField = useRef<HTMLTextAreaElement>(null);
@@ -59,9 +64,11 @@ export function OpenWorkInput({
   const [mathPadOpen, setMathPadOpen] = useState(false);
   const [undoStack, setUndoStack] = useState<string[]>([]);
 
-  function selectMode(mode: OpenWorkMode) {
-    onWorkChange({ mode });
-  }
+  useEffect(() => {
+    if (work.mode !== mode) {
+      onWorkChange({ mode });
+    }
+  }, [mode, onWorkChange, work.mode]);
 
   function syncSelectionFromField() {
     const field = textField.current;
@@ -184,15 +191,15 @@ export function OpenWorkInput({
     <div className="space-y-4">
       <fieldset disabled={disabled}>
         <legend className="mb-2 text-sm font-bold">Jak zapiszesz rozwiązanie?</legend>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className={`grid gap-1.5 ${isMathSubject ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {methods.map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"
-              aria-pressed={work.mode === id}
-              onClick={() => selectMode(id)}
+              aria-pressed={mode === id}
+              onClick={() => onWorkChange({ mode: id })}
               className={`flex min-h-12 items-center justify-center gap-1 rounded-xl border px-1.5 text-xs font-semibold sm:gap-2 sm:text-sm cursor-pointer transition-colors ${
-                work.mode === id
+                mode === id
                   ? 'border-[var(--accent-text)] bg-[var(--accent-primary)]/12 text-[var(--accent-text)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
               }`}
@@ -204,14 +211,14 @@ export function OpenWorkInput({
         </div>
       </fieldset>
 
-      {work.mode === 'draw' && (
+      {mode === 'draw' && (
         <OpenWorkPad
           strokes={work.strokes}
           disabled={disabled}
           onChange={(strokes) => onWorkChange({ strokes })}
         />
       )}
-      {work.mode === 'photo' && (
+      {mode === 'photo' && (
         <OpenWorkPhoto
           savesDraft={optionalResult}
           photo={work.photo}
@@ -219,7 +226,7 @@ export function OpenWorkInput({
           onChange={(photo) => onWorkChange({ photo })}
         />
       )}
-      {work.mode === 'text' ? (
+      {mode === 'text' ? (
         <div className="space-y-1.5">
           {/* Zintegrowana karta Notatnika Matematycznego */}
           <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden focus-within:border-[var(--accent-primary)] transition-colors">
@@ -273,7 +280,7 @@ export function OpenWorkInput({
               rows={isMathSubject ? 5 : 6}
               maxLength={maxTextLength}
               disabled={disabled}
-              inputMode={mathPadOpen ? 'none' : 'text'}
+              inputMode={isMathSubject && mathPadOpen ? 'none' : 'text'}
               value={text}
               onChange={handleTextareaChange}
               onSelect={syncSelectionFromField}
