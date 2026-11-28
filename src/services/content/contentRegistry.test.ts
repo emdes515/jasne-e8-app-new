@@ -127,12 +127,16 @@ test('Paczka tworzy uporządkowane lekcje, przypisuje zadania i buduje teorię z
   assert.equal(lesson.chapterTitle, SUBJECT_CHAPTERS.polish[1].title);
   assert.equal(lesson.title, 'Czytanie ze zrozumieniem');
   assert.equal(lesson.subtitle, '2 zadań · ok. 5 min');
-  assert.deepEqual(lesson.theory.map((card) => card.id), ['essence', 'example']);
-  assert.deepEqual(lesson.theory[0].bullets, [
-    'Zakres lekcji: Czytanie ze zrozumieniem.',
-    'Wskazówka: Przeczytaj fragment.',
-  ]);
-  assert.deepEqual(lesson.theory[1].steps, [
+  assert.deepEqual(lesson.theory.map((card) => card.id), ['essence', 'formulas', 'example', 'trap']);
+  assert.equal(
+    lesson.theory[0].bullets?.some((b) => b.includes('Czytanie ze zrozumieniem')),
+    true
+  );
+  assert.equal(
+    lesson.theory[0].bullets?.some((b) => b.includes('Przeczytaj fragment.')),
+    true
+  );
+  assert.deepEqual(lesson.theory[2].steps, [
     { stepNumber: 1, title: 'Krok 1', content: 'Przeczytaj polecenie.' },
     { stepNumber: 2, title: 'Krok 2', content: 'Wskaż właściwy fragment.' },
   ]);

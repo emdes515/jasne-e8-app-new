@@ -12,10 +12,11 @@ export type MathTaskKind =
   | 'open_proof';
 
 export interface TaskVisualAsset {
-  kind: 'svg_inline' | 'storage_image' | 'chart_spec' | 'table';
+  kind: 'svg_inline' | 'storage_image' | 'chart_spec' | 'table' | 'audio_clip';
   ref: string;
   alt: string;
   aspectRatio?: number;
+  transcript?: string;
 }
 
 export interface StaticHint {

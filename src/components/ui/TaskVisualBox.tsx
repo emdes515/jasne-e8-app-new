@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { TaskVisualAsset } from '../../types/contentPacks';
+import { AudioPromptPlayer } from './AudioPromptPlayer';
 
 interface TaskVisualBoxProps {
   visual?: TaskVisualAsset;
@@ -46,6 +47,16 @@ export function TaskVisualBox({ visual }: TaskVisualBoxProps) {
           loading="lazy"
         />
       </figure>
+    );
+  }
+
+  if (visual.kind === 'audio_clip') {
+    return (
+      <AudioPromptPlayer
+        src={visual.ref}
+        title={visual.alt}
+        transcript={visual.transcript}
+      />
     );
   }
 
