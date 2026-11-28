@@ -34,7 +34,7 @@ import { AnswerOptionCard } from './AnswerOptionCard';
 import { SmartMathKeyboard } from './SmartMathKeyboard';
 import { OpenTaskAiBox } from './OpenTaskAiBox';
 import { TaskResult } from './TaskResult';
-import { EMPTY_OPEN_WORK, evaluateVisualWork, getOpenAnswer, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
+import { EMPTY_OPEN_WORK, evaluateVisualWork, getOpenAnswer, hasNumericExpectedResult, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
 
 export function TaskRunner() {
   const { state: { activeSession: session } } = useAppState();
@@ -69,7 +69,11 @@ function TaskRunnerQuestion() {
   const [selectedOption, setSelectedOption] = useState(priorAnswer?.userAnswer ?? savedDraft?.value ?? '');
   const [numericAnswer, setNumericAnswer] = useState(priorAnswer?.userAnswer ?? savedDraft?.value ?? '');
   const [openAnswer, setOpenAnswer] = useState(priorAnswer?.userAnswer ?? savedDraft?.value ?? '');
-  const [openWork, setOpenWork] = useState({ ...EMPTY_OPEN_WORK, ...savedDraft?.work });
+  const [openWork, setOpenWork] = useState({
+    ...EMPTY_OPEN_WORK,
+    mode: currentTask?.subjectId && currentTask.subjectId !== 'math' ? ('text' as const) : EMPTY_OPEN_WORK.mode,
+    ...savedDraft?.work,
+  });
   const [hintsUsed, setHintsUsed] = useState(priorAnswer?.hintsUsed ?? savedDraft?.hintsUsed ?? 0);
   const [comparing, setComparing] = useState(false);
   const evaluationVersion = useRef(0);
@@ -250,7 +254,11 @@ function TaskRunnerQuestion() {
       currentTask.type === 'choice_with_reason'
     ) {
       if (!isCompositeAnswerComplete(currentTask, selectedOption)) return;
-      const isCorrect = selectedOption === currentTask.correctAnswer;
+      const normalize = (v: string) =>
+        currentTask.type === 'dual_choice' || currentTask.type === 'choice_with_reason'
+          ? v.replaceAll(':', '')
+          : v;
+      const isCorrect = normalize(selectedOption) === normalize(currentTask.correctAnswer);
       const outcome: TaskEvalOutcome = isCorrect ? 'correct' : 'wrong';
       const res = submitSessionTaskAnswer({
         sessionId: session.sessionId,
@@ -631,6 +639,7 @@ function TaskRunnerQuestion() {
                     onChange={setNumericAnswer}
                     disabled={Boolean(checkedFeedback) || Boolean(revealPhase)}
                     onSubmit={handleCheckClosedOrNumeric}
+                    variant={currentTask.subjectId === 'math' ? 'math' : 'plain'}
                   />
                 )}
 
@@ -646,6 +655,8 @@ function TaskRunnerQuestion() {
                     disabled={Boolean(checkedFeedback) || comparing}
                     onEvaluate={handleEvaluateOpenTask}
                     onCompare={() => setComparing(true)}
+                    preferCompare={!hasNumericExpectedResult(currentTask.rubric?.expectedResult ?? currentTask.correctAnswer)}
+                    subjectId={currentTask.subjectId}
                     loadout={state.loadout}
                   />
                 )}
@@ -674,8 +685,15 @@ function TaskRunnerQuestion() {
 
             {comparing && !checkedFeedback && (
               <section className="study-panel space-y-3 p-4" aria-labelledby="self-review-heading">
-                <h3 id="self-review-heading" className="font-extrabold">Porównaj swoje obliczenia</h3>
-                <p className="text-sm text-[var(--text-secondary)]"><MathText text={currentTask.explanation} /></p>
+                <h3 id="self-review-heading" className="font-extrabold">Porównaj swoje rozwiązanie z kluczem CKE</h3>
+                {currentTask.explanationSteps && currentTask.explanationSteps.length > 0 && (
+                  <ol className="list-decimal pl-5 space-y-1.5 text-sm text-[var(--text-primary)]">
+                    {currentTask.explanationSteps.map((step, i) => (
+                      <li key={i}><MathText text={step} /></li>
+                    ))}
+                  </ol>
+                )}
+                <p className="text-sm font-semibold text-[var(--text-secondary)]"><MathText text={currentTask.explanation} /></p>
                 <div className="flex flex-wrap gap-2">
                   <TactileButton variant="secondary" onClick={() => finishSelfReview(true)}>Chcę powtórzyć</TactileButton>
                   <TactileButton onClick={() => finishSelfReview(false)}>Rozumiem rozwiązanie</TactileButton>

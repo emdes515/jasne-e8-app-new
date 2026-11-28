@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Bot, BookOpen, CheckCircle2, AlertCircle, Check, Loader2 } from 'lucide-react';
 import { AiTutorEvaluationResult } from '../../types/repositories';
-import { LumiLoadout } from '../../types/domain';
+import { LumiLoadout, SubjectId } from '../../types/domain';
 import { AI_ANALYSIS_UI_DURATION_MS } from '../../services/ai/aiTutorMock';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
@@ -21,6 +21,8 @@ interface OpenTaskAiBoxProps {
   disabled: boolean;
   onEvaluate: () => void;
   onCompare?: () => void;
+  preferCompare?: boolean;
+  subjectId?: SubjectId;
   loadout: LumiLoadout;
   hideEvaluateButton?: boolean; // true during exam mode where open task is evaluated after submission
 }
@@ -145,10 +147,13 @@ export function OpenTaskAiBox({
   disabled,
   onEvaluate,
   onCompare,
+  preferCompare = false,
+  subjectId = 'math',
   loadout,
   hideEvaluateButton = false,
 }: OpenTaskAiBoxProps) {
-  const canCompare = Boolean(onCompare) && hasVisualWork(work) && !getOpenAnswer(work, value);
+  const hasAnswer = Boolean(getOpenAnswer(work, value));
+  const canCompare = Boolean(onCompare) && ((hasVisualWork(work) && !hasAnswer) || (preferCompare && !hasAnswer));
   return (
     <div className="space-y-4">
       <OpenWorkInput
@@ -158,6 +163,7 @@ export function OpenTaskAiBox({
         onTextChange={onChange}
         disabled={disabled || isEvaluating}
         optionalResult={Boolean(onCompare)}
+        subjectId={subjectId}
       />
 
       {!hideEvaluateButton && !evaluation && !isEvaluating && (

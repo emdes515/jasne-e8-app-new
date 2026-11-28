@@ -243,4 +243,31 @@ test('mapRemoteTaskToTaskDefinition poprawnie mapuje true_false_multi, dual_choi
   });
   assert.equal(withReason.type, 'choice_with_reason');
   assert.equal(withReason.correctAnswer, 'A1');
+
+  const openWithSentenceDisplay = mapRemoteTaskToTaskDefinition({
+    ...SAMPLE_TASK,
+    id: 'open_1',
+    kind: 'open_calculation',
+    correctAnswer: '2472 zł',
+    explanation: {
+      steps: ['60 * 18 = 1080'],
+      finalAnswerDisplay: 'Pan Jan otrzymał 2472 zł.',
+    },
+  });
+  assert.equal(openWithSentenceDisplay.rubric?.expectedResult, '2472 zł');
+
+  const embeddedAe = mapRemoteTaskToTaskDefinition({
+    ...SAMPLE_TASK,
+    id: 'cke_ae_1',
+    kind: 'open_calculation',
+    prompt: 'Pytanie?\n\nA. 25%\nB. 37,5%\nC. 40%\nD. 60%\nE. 62,5%',
+    correctAnswer: 'E',
+    explanation: {
+      steps: ['5/8 = 62,5%'],
+      finalAnswerDisplay: 'E (62,5%)',
+    },
+  });
+  assert.equal(embeddedAe.type, 'abcd');
+  assert.equal(embeddedAe.options?.length, 5);
+  assert.equal(embeddedAe.correctAnswer, 'E');
 });
