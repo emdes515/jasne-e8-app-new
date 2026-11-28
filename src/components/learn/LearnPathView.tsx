@@ -34,13 +34,45 @@ export function LearnPathView() {
     setFormulasOpen,
   } = useAppState();
   const { chapters, loading, error } = useSubjectContent(state.activeSubject);
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(
-    chapters[0]?.chapterId ?? 'math_ch01'
-  );
+  const storageKey = `jasne-e8:selected-chapter:${state.activeSubject}`;
+  const [selectedChapterId, setSelectedChapterId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(`jasne-e8:selected-chapter:${state.activeSubject}`);
+        if (saved && chapters.some((ch) => ch.chapterId === saved)) return saved;
+      } catch {
+        // optional
+      }
+    }
+    return chapters[0]?.chapterId ?? 'math_ch01';
+  });
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved && chapters.some((ch) => ch.chapterId === saved)) {
+          setSelectedChapterId(saved);
+          return;
+        }
+      } catch {
+        // optional
+      }
+    }
     setSelectedChapterId(chapters[0]?.chapterId ?? 'math_ch01');
-  }, [state.activeSubject, chapters]);
+  }, [state.activeSubject, chapters, storageKey]);
+
+  const handleSelectChapter = (chapterId: string) => {
+    setSelectedChapterId(chapterId);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(storageKey, chapterId);
+      } catch {
+        // optional
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const activeChapter =
     chapters.find((ch) => ch.chapterId === selectedChapterId) ?? chapters[0];
@@ -250,12 +282,7 @@ export function LearnPathView() {
               <button
                 key={chapter.chapterId}
                 type="button"
-                onClick={() => {
-                  setSelectedChapterId(chapter.chapterId);
-                  if (typeof window !== 'undefined') {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }
-                }}
+                onClick={() => handleSelectChapter(chapter.chapterId)}
                 className={`study-panel flex items-start justify-between gap-3 p-4 text-left transition-colors cursor-pointer ${
                   isSelected
                     ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'

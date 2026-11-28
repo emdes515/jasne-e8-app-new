@@ -14,7 +14,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { ArrowRight, CheckCircle2, Cloud, CloudOff, KeyRound, Loader2, LogOut, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Cloud, CloudOff, KeyRound, Loader2, LogOut, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getFirebaseAuthClient } from '../../lib/firebase';
 import {
@@ -65,7 +65,7 @@ export function CloudAccountModal(props: AccountModalProps) {
 
 function AccountEntry(props: AccountModalProps) {
   const { user, loading, configured } = useCloudAuthUser();
-  const { state, setAgeBracket, recordLegalConsent } = useAppState();
+  const { state, setAgeBracket, recordLegalConsent, cloudSyncStatus, lastCloudSyncAt, syncNow } = useAppState();
   const [selectedAgeBracket, setSelectedAgeBracket] = useState(props.initialAgeBracket);
   const effectiveAgeBracket = selectedAgeBracket ?? state.ageBracket;
   const needsGuardian = Boolean(effectiveAgeBracket && requiresGuardianConsent(effectiveAgeBracket));
@@ -198,6 +198,37 @@ function AccountEntry(props: AccountModalProps) {
               </div>
             </div>
           </div>
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-xs">
+            <div className="flex min-w-0 items-center gap-2.5">
+              {cloudSyncStatus === 'syncing' ? (
+                <Loader2 className="size-4 shrink-0 animate-spin text-[var(--info)] motion-reduce:animate-none" aria-hidden="true" />
+              ) : cloudSyncStatus === 'error' ? (
+                <CloudOff className="size-4 shrink-0 text-[var(--danger)]" aria-hidden="true" />
+              ) : cloudSyncStatus === 'synced' ? (
+                <Cloud className="size-4 shrink-0 text-[var(--success)]" aria-hidden="true" />
+              ) : (
+                <Cloud className="size-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+              )}
+              <span role="status" className="truncate font-semibold text-[var(--text-secondary)]">
+                {cloudSyncStatus === 'syncing'
+                  ? 'Synchronizowanie z chmurą…'
+                  : cloudSyncStatus === 'error'
+                    ? 'Błąd synchronizacji z chmurą'
+                    : cloudSyncStatus === 'synced'
+                      ? `Zsynchronizowano${lastCloudSyncAt ? ` (${new Date(lastCloudSyncAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })})` : ''}`
+                      : 'Gotowe do synchronizacji'}
+              </span>
+            </div>
+          </div>
+          <TactileButton
+            variant="secondary"
+            fullWidth
+            disabled={cloudSyncStatus === 'syncing' || signingOut}
+            onClick={() => void syncNow()}
+          >
+            <RefreshCw className={`size-4 ${cloudSyncStatus === 'syncing' ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+            Synchronizuj teraz
+          </TactileButton>
           <TactileButton variant="secondary" fullWidth disabled={signingOut} onClick={handleSignOut}>
             <LogOut className="size-4" aria-hidden="true" />
             Wyloguj się

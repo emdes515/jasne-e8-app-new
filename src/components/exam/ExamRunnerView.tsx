@@ -122,7 +122,11 @@ export function ExamRunnerView({
         task.type === 'dual_choice' ||
         task.type === 'choice_with_reason'
       ) {
-        if (rawAns && rawAns === task.correctAnswer) {
+        const normalize = (v: string) =>
+          task.type === 'dual_choice' || task.type === 'choice_with_reason'
+            ? v.replaceAll(':', '')
+            : v;
+        if (rawAns && normalize(rawAns) === normalize(task.correctAnswer)) {
           outcome = 'correct';
           pointsEarned = 1;
         }
@@ -439,6 +443,7 @@ export function ExamRunnerView({
               <SmartMathKeyboard
                 value={currentAnswer}
                 onChange={setTaskAnswer}
+                variant={currentTask.subjectId === 'math' ? 'math' : 'plain'}
               />
             )}
 
@@ -446,10 +451,21 @@ export function ExamRunnerView({
             {currentTask.type === 'open' && (
               <div className="space-y-2">
                 <OpenTaskAiBox
-                  work={currentOpenDraft}
+                  work={
+                    openDrafts[currentTask.id] ?? {
+                      ...EMPTY_OPEN_WORK,
+                      mode: currentTask.subjectId === 'math' ? 'draw' : 'text',
+                    }
+                  }
                   onWorkChange={(patch) => setOpenDrafts((drafts) => ({
                     ...drafts,
-                    [currentTask.id]: { ...(drafts[currentTask.id] ?? EMPTY_OPEN_WORK), ...patch },
+                    [currentTask.id]: {
+                      ...(drafts[currentTask.id] ?? {
+                        ...EMPTY_OPEN_WORK,
+                        mode: currentTask.subjectId === 'math' ? 'draw' : 'text',
+                      }),
+                      ...patch,
+                    },
                   }))}
                   value={currentOpenText}
                   onChange={(text) => setOpenTexts((previous) => ({ ...previous, [currentTask.id]: text }))}
@@ -457,6 +473,7 @@ export function ExamRunnerView({
                   evaluation={null}
                   disabled={false}
                   onEvaluate={() => {}}
+                  subjectId={currentTask.subjectId}
                   loadout={state.loadout}
                   hideEvaluateButton
                 />

@@ -1,19 +1,145 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { Award, CheckCircle2, Flame, Medal, Target, Trophy } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Award, CheckCircle2, Flame, Medal, Target, Trophy, Zap } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import { buildLeaderboard, type RankingPlayer } from '../../data/rankingMock';
+import { useCloudAuthUser } from '../auth/useCloudAuthUser';
+import { buildLeaderboard, computeE8Rating, type RankingPlayer } from '../../data/rankingMock';
 import { getRankForXp } from '../../lib/gamification';
 import { PLAYER_TITLE_LABELS } from '../../data/shopCatalog';
+import type { LumiLoadout } from '../../types/domain';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { BottomSheet } from '../ui/BottomSheet';
 
+interface CloudRankingPlayer {
+  id: string;
+  nickname: string;
+  xp: number;
+  streakDays: number;
+  bestCombo: number;
+  rankId: string | null;
+  avatarLoadout: Partial<LumiLoadout> | null;
+}
+
+type LeaderboardEntry = RankingPlayer & {
+  rank: number;
+  rating: number;
+  bestCombo?: number;
+  isCloudEntry?: boolean;
+};
+
+const DEFAULT_LOADOUT: LumiLoadout = {
+  colorScheme: 'gold_spark',
+  headgear: 'none',
+  eyewear: 'none',
+  aura: 'none',
+  profileFrame: 'default_frame',
+  playerTitle: 'novice_title',
+};
+
+function normalizeLoadout(raw: Partial<LumiLoadout> | null | undefined): LumiLoadout {
+  if (!raw) return DEFAULT_LOADOUT;
+  return {
+    colorScheme: raw.colorScheme ?? DEFAULT_LOADOUT.colorScheme,
+    headgear: raw.headgear ?? DEFAULT_LOADOUT.headgear,
+    eyewear: raw.eyewear ?? DEFAULT_LOADOUT.eyewear,
+    aura: raw.aura ?? DEFAULT_LOADOUT.aura,
+    profileFrame: raw.profileFrame ?? DEFAULT_LOADOUT.profileFrame,
+    playerTitle:
+      raw.playerTitle && raw.playerTitle in PLAYER_TITLE_LABELS
+        ? raw.playerTitle
+        : DEFAULT_LOADOUT.playerTitle,
+  };
+}
+
 export function RankingView() {
   const { state } = useAppState();
-  const [selectedPlayer, setSelectedPlayer] = useState<(RankingPlayer & { rank: number; rating: number }) | null>(null);
+  const { user: accountUser } = useCloudAuthUser();
+  const [cloudPlayers, setCloudPlayers] = useState<CloudRankingPlayer[] | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<LeaderboardEntry | null>(null);
 
-  const leaderboard = useMemo(() => buildLeaderboard(state), [state]);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch('/api/ranking', { cache: 'no-store', signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { players?: CloudRankingPlayer[]; source?: string } | null) => {
+        if (
+          !controller.signal.aborted &&
+          data?.source === 'firestore' &&
+          Array.isArray(data.players) &&
+          data.players.length > 0
+        ) {
+          setCloudPlayers(data.players);
+        }
+      })
+      .catch(() => {
+        // Fallback do rankingMock pozostaje aktywny
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const isCloudMode = Boolean(cloudPlayers && cloudPlayers.length > 0);
+
+  const leaderboard = useMemo<LeaderboardEntry[]>(() => {
+    if (!cloudPlayers || cloudPlayers.length === 0) {
+      return buildLeaderboard(state);
+    }
+
+    const accuracyPercent = state.accuracyPointsPossible
+      ? Math.round((state.accuracyPointsEarned / state.accuracyPointsPossible) * 100)
+      : 0;
+
+    const currentUserEntry: Omit<LeaderboardEntry, 'rank'> = {
+      uid: accountUser?.uid ?? 'current-user',
+      nickname: state.nickname || 'Ty',
+      xp: state.xp,
+      streakDays: state.streakDays,
+      totalTasksSolved: state.totalTasksSolved,
+      accuracyPercent,
+      bestCombo: state.bestCombo,
+      loadout: state.loadout,
+      isCurrentUser: true,
+      isCloudEntry: false,
+      rating: computeE8Rating({
+        xp: state.xp,
+        streakDays: state.streakDays,
+        accuracyPercent,
+      }),
+    };
+
+    let mergedCurrentUser = false;
+    const mappedCloud: Array<Omit<LeaderboardEntry, 'rank'>> = cloudPlayers.map((p) => {
+      const isMe = Boolean(accountUser?.uid && p.id === accountUser.uid);
+      if (isMe) {
+        mergedCurrentUser = true;
+        return currentUserEntry;
+      }
+
+      const xp = Math.max(0, p.xp);
+      const streakDays = Math.max(0, p.streakDays);
+      return {
+        uid: p.id,
+        nickname: p.nickname || 'Uczeń E8',
+        xp,
+        streakDays,
+        totalTasksSolved: 0,
+        accuracyPercent: 0,
+        bestCombo: Math.max(0, p.bestCombo),
+        loadout: normalizeLoadout(p.avatarLoadout),
+        isCurrentUser: false,
+        isCloudEntry: true,
+        rating: computeE8Rating({ xp, streakDays, accuracyPercent: 0 }),
+      };
+    });
+
+    const combined = mergedCurrentUser ? mappedCloud : [...mappedCloud, currentUserEntry];
+    combined.sort((a, b) => b.rating - a.rating || b.xp - a.xp || b.streakDays - a.streakDays);
+
+    return combined.map((p, idx) => ({ ...p, rank: idx + 1 }));
+  }, [cloudPlayers, state, accountUser?.uid]);
+
   const myEntry = leaderboard.find((p) => p.isCurrentUser);
 
   return (
@@ -23,11 +149,13 @@ export function RankingView() {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
             <Trophy className="w-4 h-4" />
-            <span>Liga E8 · Podgląd rankingu</span>
+            <span>{isCloudMode ? 'Liga E8 · Ranking na żywo' : 'Liga E8 · Podgląd rankingu'}</span>
           </div>
           <h1 className="page-heading">Ranking uczniów</h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Zobacz swój wynik na tle przykładowych graczy. Punkty E8 łączą XP, serię dni i skuteczność.
+            {isCloudMode
+              ? 'Zobacz swój wynik na tle aktywnych uczniów z chmury. Punkty E8 łączą XP i serię dni.'
+              : 'Zobacz swój wynik na tle przykładowych graczy. Punkty E8 łączą XP, serię dni i skuteczność.'}
           </p>
         </div>
 
@@ -97,8 +225,17 @@ export function RankingView() {
                       <Flame className="w-3 h-3 text-[var(--combo-fire)]" />
                       {player.streakDays} dni
                     </span>
-                    <span>{player.totalTasksSolved} zadań</span>
-                    <span>{player.accuracyPercent}% celności</span>
+                    {player.isCloudEntry ? (
+                      <>
+                        <span>{player.xp} XP</span>
+                        <span>{player.bestCombo ?? 0} max combo</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{player.totalTasksSolved} zadań</span>
+                        <span>{player.accuracyPercent}% celności</span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -152,21 +289,42 @@ export function RankingView() {
                 <div className="text-base font-extrabold font-display tabular-nums">{selectedPlayer.streakDays}</div>
                 <div className="text-[11px] text-[var(--text-secondary)]">Dni serii</div>
               </div>
-              <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3 text-center">
-                <CheckCircle2 className="w-4 h-4 text-[var(--success)] mx-auto mb-1" />
-                <div className="text-base font-extrabold font-display tabular-nums">{selectedPlayer.totalTasksSolved}</div>
-                <div className="text-[11px] text-[var(--text-secondary)]">Zadań</div>
-              </div>
-              <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3 text-center">
-                <Target className="w-4 h-4 text-[var(--info)] mx-auto mb-1" />
-                <div className="text-base font-extrabold font-display tabular-nums">{selectedPlayer.accuracyPercent}%</div>
-                <div className="text-[11px] text-[var(--text-secondary)]">Skuteczność</div>
-              </div>
+              {selectedPlayer.isCloudEntry ? (
+                <>
+                  <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3 text-center">
+                    <Trophy className="w-4 h-4 text-[var(--accent-text)] mx-auto mb-1" />
+                    <div className="text-base font-extrabold font-display tabular-nums">{selectedPlayer.xp}</div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">XP</div>
+                  </div>
+                  <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3 text-center">
+                    <Zap className="w-4 h-4 text-[var(--info)] mx-auto mb-1" />
+                    <div className="text-base font-extrabold font-display tabular-nums">{selectedPlayer.bestCombo ?? 0}</div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">Max combo</div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3 text-center">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--success)] mx-auto mb-1" />
+                    <div className="text-base font-extrabold font-display tabular-nums">{selectedPlayer.totalTasksSolved}</div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">Zadań</div>
+                  </div>
+                  <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3 text-center">
+                    <Target className="w-4 h-4 text-[var(--info)] mx-auto mb-1" />
+                    <div className="text-base font-extrabold font-display tabular-nums">{selectedPlayer.accuracyPercent}%</div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">Skuteczność</div>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="rounded-xl bg-[var(--bg-canvas)]/70 border border-[var(--border-subtle)] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
               <Award className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
-              <span>To podgląd ligi. Twoje statystyki pochodzą z tego urządzenia.</span>
+              <span>
+                {isCloudMode
+                  ? 'Ranking na żywo z chmury. Twoje statystyki pochodzą z tego urządzenia.'
+                  : 'To podgląd ligi. Twoje statystyki pochodzą z tego urządzenia.'}
+              </span>
             </div>
           </div>
         )}

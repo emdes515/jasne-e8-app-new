@@ -13,6 +13,7 @@ import {
   type MathKeyAction,
 } from '../../lib/mathEditor';
 import type { OpenWorkDraft, OpenWorkMode } from '../../lib/openWork';
+import type { SubjectId } from '../../types/domain';
 
 const methods = [
   { id: 'draw', label: 'Odręcznie', Icon: Pencil },
@@ -33,6 +34,7 @@ export function OpenWorkInput({
   onTextChange,
   disabled,
   optionalResult = false,
+  subjectId = 'math',
 }: {
   work: OpenWorkDraft;
   onWorkChange: (patch: Partial<OpenWorkDraft>) => void;
@@ -40,7 +42,9 @@ export function OpenWorkInput({
   onTextChange: (value: string) => void;
   disabled: boolean;
   optionalResult?: boolean;
+  subjectId?: SubjectId;
 }) {
+  const isMathSubject = subjectId === 'math';
   const textField = useRef<HTMLTextAreaElement>(null);
   const resultField = useRef<HTMLInputElement>(null);
   const selectionRef = useRef<{ start: number; end: number }>({
@@ -222,7 +226,7 @@ export function OpenWorkInput({
                 htmlFor={textId}
                 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate"
               >
-                Zapisz obliczenia i wynik
+                {isMathSubject ? 'Zapisz obliczenia i wynik' : 'Zapisz swoją odpowiedź'}
               </label>
 
               {!disabled && (
@@ -274,26 +278,33 @@ export function OpenWorkInput({
               onKeyUp={syncSelectionFromField}
               onFocus={syncSelectionFromField}
               placeholder={
-                'Np. Dane: a = 7 cm\nObliczenia: P = 7 · 7 = 49 cm²\nOdp.: Pole wynosi 49 cm².'
+                isMathSubject
+                  ? 'Np. Dane: a = 7 cm\nObliczenia: P = 7 · 7 = 49 cm²\nOdp.: Pole wynosi 49 cm².'
+                  : 'Wpisz swoją odpowiedź pełnym zdaniem lub w punktach…'
               }
               className="w-full resize-y bg-transparent px-3.5 py-3 text-base leading-relaxed tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/65 focus:outline-none"
             />
 
-            {/* Dokowana hybrydowa klawiatura matematyczna */}
-            <OpenMathKeyboard
-              expanded={mathPadOpen}
-              onToggleExpanded={() => {
-                syncSelectionFromField();
-                setMathPadOpen((prev) => !prev);
-              }}
-              onCloseToSystemKeyboard={handleSwitchToSystemKeyboard}
-              onKeyAction={handleKeyAction}
-              disabled={disabled}
-            />
+            {isMathSubject && (
+              <OpenMathKeyboard
+                expanded={mathPadOpen}
+                onToggleExpanded={() => {
+                  syncSelectionFromField();
+                  setMathPadOpen((prev) => !prev);
+                }}
+                onCloseToSystemKeyboard={handleSwitchToSystemKeyboard}
+                onKeyAction={handleKeyAction}
+                disabled={disabled}
+              />
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-secondary)]">
-            <span>Łącz tekst z klawiatury i symbole z paska.</span>
+            <span>
+              {isMathSubject
+                ? 'Łącz tekst z klawiatury i symbole z paska.'
+                : 'Wpisz odpowiedź i sprawdź lub porównaj z kluczem CKE.'}
+            </span>
             <span className="tabular-nums font-semibold shrink-0">
               {text.length}/{MAX_OPEN_TEXT_LENGTH}
             </span>

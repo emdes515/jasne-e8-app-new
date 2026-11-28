@@ -47,6 +47,145 @@ interface ExamSummaryViewProps {
   onRetryExam: () => void;
 }
 
+function splitPairSelection(task: TaskDefinition, value?: string): [string, string] {
+  if (!value) return ['', ''];
+  if (value.includes(':')) {
+    const [a = '', b = ''] = value.split(':');
+    return [a.trim(), b.trim()];
+  }
+  const sortedOpts = [...(task.options ?? [])].sort((a, b) => b.id.length - a.id.length);
+  const opt = sortedOpts.find((o) => value.startsWith(o.id))?.id ?? '';
+  const rest = opt ? value.slice(opt.length) : '';
+  const reason = task.reasons?.find((r) => r.id === rest)?.id ?? '';
+  return [opt, reason];
+}
+
+function formatOptionLabel(options: TaskDefinition['options'], id: string): string {
+  if (!id) return '';
+  const found = options?.find((o) => o.id === id);
+  return found ? `${found.id} · ${found.label}` : id;
+}
+
+function CompositeExamAnswerComparison({
+  task,
+  userAnswer,
+}: {
+  task: TaskDefinition;
+  userAnswer: string;
+}) {
+  if (task.type === 'true_false_multi' && task.statements && task.statements.length > 0) {
+    return (
+      <div className="space-y-2">
+        {task.statements.map((stmt, idx) => {
+          const rawUser = userAnswer?.[idx];
+          const picked = rawUser && rawUser !== '_' ? rawUser : '';
+          const correct = task.correctAnswer?.[idx] ?? '';
+          const isMatch = Boolean(picked && correct && picked === correct);
+
+          return (
+            <div
+              key={stmt.id}
+              className={`p-3 rounded-xl border space-y-1.5 ${
+                isMatch
+                  ? 'bg-[var(--success)]/8 border-[var(--success)]/40'
+                  : 'bg-[var(--danger)]/8 border-[var(--danger)]/40'
+              }`}
+            >
+              <div className="flex items-start gap-2 text-xs sm:text-sm text-[var(--text-primary)]">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-extrabold font-display text-[var(--accent-text)] tabular-nums">
+                  {idx + 1}
+                </span>
+                <div className="min-w-0 flex-1 break-words leading-snug">
+                  <MathText text={stmt.text} />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 pl-7 text-xs font-extrabold font-display">
+                <span className={isMatch ? 'text-[var(--success)]' : 'text-[var(--danger)]'}>
+                  Twoja: {picked || 'Brak (pominięto)'}
+                </span>
+                {!isMatch && (
+                  <span className="text-[var(--success)]">
+                    Poprawna: {correct || '—'}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (task.type === 'dual_choice' || task.type === 'choice_with_reason') {
+    const [userFirst, userSecond] = splitPairSelection(task, userAnswer);
+    const [correctFirst, correctSecond] = splitPairSelection(task, task.correctAnswer);
+
+    const parts = [
+      {
+        title: task.type === 'choice_with_reason' ? 'Część 1 · Odpowiedź' : 'Część 1 · Pierwsza luka',
+        userLabel: formatOptionLabel(task.options, userFirst),
+        correctLabel: formatOptionLabel(task.options, correctFirst),
+        isMatch: Boolean(userFirst && correctFirst && userFirst === correctFirst),
+      },
+      {
+        title: task.type === 'choice_with_reason' ? 'Część 2 · Uzasadnienie' : 'Część 2 · Druga luka',
+        userLabel: formatOptionLabel(task.reasons, userSecond),
+        correctLabel: formatOptionLabel(task.reasons, correctSecond),
+        isMatch: Boolean(userSecond && correctSecond && userSecond === correctSecond),
+      },
+    ];
+
+    return (
+      <div className="space-y-2">
+        {parts.map((part) => (
+          <div
+            key={part.title}
+            className={`p-3 rounded-xl border space-y-1.5 ${
+              part.isMatch
+                ? 'bg-[var(--success)]/8 border-[var(--success)]/40'
+                : 'bg-[var(--danger)]/8 border-[var(--danger)]/40'
+            }`}
+          >
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+              {part.title}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+              <div>
+                <div className="text-[11px] font-bold text-[var(--text-secondary)]">
+                  Twoja odpowiedź:
+                </div>
+                <div
+                  className={`font-extrabold font-display mt-0.5 [overflow-wrap:anywhere] ${
+                    part.isMatch ? 'text-[var(--success)]' : 'text-[var(--danger)]'
+                  }`}
+                >
+                  {part.userLabel ? (
+                    <MathText text={part.userLabel} />
+                  ) : (
+                    <span>Brak odpowiedzi (pominięto)</span>
+                  )}
+                </div>
+              </div>
+              {!part.isMatch && (
+                <div>
+                  <div className="text-[11px] font-bold text-[var(--text-secondary)]">
+                    Poprawna odpowiedź:
+                  </div>
+                  <div className="font-extrabold font-display text-[var(--success)] mt-0.5 [overflow-wrap:anywhere]">
+                    <MathText text={part.correctLabel} />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return null;
+}
+
 export function ExamSummaryView({
   record,
   details,
@@ -248,31 +387,40 @@ export function ExamSummaryView({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
-                      <div className="text-xs font-bold text-[var(--text-secondary)]">
-                        Twoja odpowiedź:
+                  {item.task.type === 'true_false_multi' ||
+                  item.task.type === 'dual_choice' ||
+                  item.task.type === 'choice_with_reason' ? (
+                    <CompositeExamAnswerComparison
+                      task={item.task}
+                      userAnswer={item.userAnswer}
+                    />
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
+                        <div className="text-xs font-bold text-[var(--text-secondary)]">
+                          Twoja odpowiedź:
+                        </div>
+                        <div className="font-extrabold font-display text-[var(--text-primary)] mt-0.5 [overflow-wrap:anywhere]">
+                          {item.userAnswer.trim() ? (
+                            <MathText text={item.userAnswer} />
+                          ) : (
+                            <span className="text-[var(--danger)]">
+                              Brak odpowiedzi (pominięto)
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="font-extrabold font-display text-[var(--text-primary)] mt-0.5 [overflow-wrap:anywhere]">
-                        {item.userAnswer.trim() ? (
-                          <MathText text={item.userAnswer} />
-                        ) : (
-                          <span className="text-[var(--danger)]">
-                            Brak odpowiedzi (pominięto)
-                          </span>
-                        )}
-                      </div>
-                    </div>
 
-                    <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
-                      <div className="text-xs font-bold text-[var(--text-secondary)]">
-                        Poprawna odpowiedź
-                      </div>
-                      <div className="font-extrabold font-display text-[var(--success)] mt-0.5">
-                        <MathText text={item.task.correctAnswer} />
+                      <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
+                        <div className="text-xs font-bold text-[var(--text-secondary)]">
+                          Poprawna odpowiedź
+                        </div>
+                        <div className="font-extrabold font-display text-[var(--success)] mt-0.5">
+                          <MathText text={item.task.correctAnswer} />
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
 
                   {item.work?.mode === 'draw' && <OpenWorkPad strokes={item.work.strokes} disabled onChange={() => {}} />}
                   {item.work?.mode === 'photo' && <OpenWorkPhoto photo={item.work.photo} disabled onChange={() => {}} />}

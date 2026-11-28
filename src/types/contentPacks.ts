@@ -144,6 +144,19 @@ function normalizeOptions(
   }));
 }
 
+function extractEmbeddedLetterOptions(
+  prompt: string,
+  correctAnswer: string
+): TaskOption[] | null {
+  if (!/^[A-E]$/.test(correctAnswer.trim())) return null;
+  const matches = Array.from(
+    prompt.matchAll(/(?:^|\n|\s{2,})([A-E])\.\s+([^\n]+?)(?=(?:\s{2,}[A-E]\.|\n[A-E]\.|$))/g)
+  );
+  if (matches.length < 4) return null;
+  const options = matches.map((m) => ({ id: m[1], label: m[2].trim() }));
+  return options.some((o) => o.id === correctAnswer.trim()) ? options : null;
+}
+
 /**
  * Konwertuje zdalny rekord zadania (7 typów CKE) na bazowy typ `TaskDefinition`
  * kompatybilny z obecnym `TaskRunner` i `VaultView`.
@@ -163,17 +176,23 @@ export function mapRemoteTaskToTaskDefinition(remote: RemoteTaskRecord): TaskDef
       ? String(remote.correctAnswer)
       : JSON.stringify(remote.correctAnswer ?? '');
 
+  const embeddedOptions =
+    remote.kind === 'open_calculation'
+      ? extractEmbeddedLetterOptions(remote.prompt, correctAnswerStr)
+      : null;
+
   const isOpen =
-    remote.kind === 'open_calculation' || remote.kind === 'open_proof';
+    !embeddedOptions &&
+    (remote.kind === 'open_calculation' || remote.kind === 'open_proof');
 
   return {
     id: remote.id,
     subjectId: remote.subjectId,
-    type: mapKindToTaskType(remote.kind),
+    type: embeddedOptions ? 'abcd' : mapKindToTaskType(remote.kind),
     topicTag: remote.taxonomy.skillTags[0] ?? remote.taxonomy.primaryChapterId,
     prompt: remote.prompt,
     visual: remote.visual,
-    options: normalizeOptions(remote.options),
+    options: embeddedOptions ?? normalizeOptions(remote.options),
     statements: Array.isArray(remote.statements) && remote.statements.length > 0
       ? remote.statements.map((s) => ({ id: s.id, text: s.text }))
       : undefined,
@@ -183,7 +202,7 @@ export function mapRemoteTaskToTaskDefinition(remote: RemoteTaskRecord): TaskDef
     rubric: isOpen
       ? {
           keywords: remote.taxonomy.skillTags,
-          expectedResult: remote.explanation?.finalAnswerDisplay || correctAnswerStr,
+          expectedResult: correctAnswerStr || remote.explanation?.finalAnswerDisplay || '',
           resultOnly: false,
         }
       : undefined,

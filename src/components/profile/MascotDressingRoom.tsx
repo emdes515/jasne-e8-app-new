@@ -24,7 +24,6 @@ import {
   LUMI_COLOR_LABELS,
   PLAYER_TITLE_LABELS,
   PROFILE_FRAME_LABELS,
-  SHOP_CATALOG,
 } from '../../data/shopCatalog';
 import {
   MAX_HEARTS,
@@ -163,7 +162,7 @@ const RARITY_LABELS: Record<
   },
 };
 
-export function MascotDressingRoom() {
+export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] }) {
   const { state, purchaseOrEquipShopItem, playSound } = useAppState();
   const prefersReduced = useReducedMotion();
 
@@ -230,7 +229,7 @@ export function MascotDressingRoom() {
     }
   };
 
-  const categoryItems = SHOP_CATALOG.filter(
+  const categoryItems = catalog.filter(
     (item) => item.category === activeCategory && item.category !== 'premium'
   );
 
@@ -335,7 +334,7 @@ export function MascotDressingRoom() {
       >
         {SHOP_CATEGORIES.map((cat) => {
           const isSelected = activeCategory === cat.id;
-          const count = SHOP_CATALOG.filter((it) => it.category === cat.id).length;
+          const count = catalog.filter((it) => it.category === cat.id).length;
           return (
             <button
               key={cat.id}
