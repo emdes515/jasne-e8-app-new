@@ -28,6 +28,7 @@ import {
   ThemeMode,
 } from '../types/domain';
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
+import { purchaseItemInCloud } from '../services/storage/economyClient';
 import { clearLessonDraftPhotos, saveLessonDraftPhoto } from '../services/storage/lessonDraftPhoto';
 import { createInitialAppState } from '../services/storage/localStateRepo';
 import { soundEngine, SoundEvent } from '../services/audio/soundEngine';
@@ -337,6 +338,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
 
   const stateRef = useRef(state);
+  const shopPurchasePendingRef = useRef(false);
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
@@ -1529,6 +1531,70 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [playSound, pushToast]
   );
 
+  const commitShopPurchase = useCallback(
+    (
+      type: 'streak_shield' | 'shop_item',
+      itemId: string,
+      price: number,
+      grant: (current: AppState) => AppState,
+      revoke: (current: AppState) => AppState,
+      successMessage: string,
+    ) => {
+      if (shopPurchasePendingRef.current) {
+        pushToast('Poczekaj na potwierdzenie poprzedniego zakupu.', 'info');
+        return false;
+      }
+
+      const apply = (current: AppState) => grant({
+        ...current,
+        coins: Math.max(0, current.coins - price),
+      });
+      stateRef.current = apply(stateRef.current);
+      setState(apply);
+
+      if (!accountUser || accountUser.isAnonymous) {
+        pushToast(successMessage, 'success');
+        return true;
+      }
+
+      const idempotencyKey = Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) =>
+        part.toString(16).padStart(8, '0'),
+      ).join('');
+      const reject = (message: string) => {
+        setState((current) => revoke({ ...current, coins: current.coins + price }));
+        pushToast(message, 'warning');
+      };
+
+      shopPurchasePendingRef.current = true;
+      void purchaseItemInCloud({ type, itemId, idempotencyKey })
+        .then((result) => {
+          if (result.status === 'rejected') {
+            reject(result.message);
+            return;
+          }
+          if (result.status === 'confirmed' && result.price !== undefined && result.price !== price) {
+            const confirmedPrice = result.price;
+            setState((current) => ({
+              ...current,
+              coins: Math.max(0, current.coins + price - confirmedPrice),
+            }));
+          }
+          pushToast(
+            result.status === 'unavailable'
+              ? 'Zakup zapisano na tym urządzeniu. Serwer go nie potwierdził.'
+              : successMessage,
+            result.status === 'unavailable' ? 'info' : 'success',
+          );
+        })
+        .catch(() => reject('Nie udało się zweryfikować zakupu.'))
+        .finally(() => {
+          shopPurchasePendingRef.current = false;
+        });
+      return true;
+    },
+    [accountUser, pushToast]
+  );
+
   const purchaseOrEquipShopItem = useCallback(
     (item: ShopItemDefinition) => {
       const cur = stateRef.current;
@@ -1556,14 +1622,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           return { ok: false, reason: 'not_enough_coins' };
         }
 
+        const purchased = commitShopPurchase(
+          'streak_shield',
+          item.id,
+          STREAK_SHIELD_PRICE,
+          (current) => ({
+            ...current,
+            streakShields: Math.min(MAX_STREAK_SHIELDS, current.streakShields + 1),
+          }),
+          (current) => ({ ...current, streakShields: Math.max(0, current.streakShields - 1) }),
+          'Kupiono Tarczę Serii! Twoja seria jest chroniona.',
+        );
+        if (!purchased) return { ok: false, reason: 'purchase_pending' };
         playSound('purchase');
         setShieldBurstTick(Date.now());
-        setState((prev) => ({
-          ...prev,
-          coins: Math.max(0, prev.coins - STREAK_SHIELD_PRICE),
-          streakShields: Math.min(MAX_STREAK_SHIELDS, prev.streakShields + 1),
-        }));
-        pushToast('Kupiono Tarczę Serii! Twoja seria jest chroniona.', 'success');
         return { ok: true, action: 'purchased' as const };
       }
 
@@ -1624,26 +1696,34 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, reason: 'not_enough_coins' };
       }
 
+      const { slot, slotValue } = item;
+      const purchased = commitShopPurchase(
+        'shop_item',
+        item.id,
+        item.price,
+        (current) => ({
+          ...current,
+          ownedItemIds: [...current.ownedItemIds, item.id],
+          loadout: slot && slotValue ? { ...current.loadout, [slot]: slotValue } : current.loadout,
+        }),
+        (current) => ({
+          ...current,
+          ownedItemIds: current.ownedItemIds.filter((id) => id !== item.id),
+          loadout: slot && slotValue && current.loadout[slot] === slotValue
+            ? { ...current.loadout, [slot]: cur.loadout[slot] }
+            : current.loadout,
+        }),
+        `Kupiono i założono: ${item.name}!`,
+      );
+      if (!purchased) return { ok: false, reason: 'purchase_pending' };
       playSound('purchase');
-      setState((prev) => ({
-        ...prev,
-        coins: Math.max(0, prev.coins - item.price),
-        ownedItemIds: [...prev.ownedItemIds, item.id],
-        loadout:
-          item.slot && item.slotValue
-            ? {
-                ...prev.loadout,
-                [item.slot]: item.slotValue,
-              }
-            : prev.loadout,
-      }));
-      pushToast(`Kupiono i założono: ${item.name}!`, 'success');
       return { ok: true, action: 'purchased' as const };
     },
-    [playSound, pushToast]
+    [commitShopPurchase, playSound, pushToast]
   );
 
   const buyHeartWithCoins = useCallback((): boolean => {
+    if (shopPurchasePendingRef.current) return false;
     const cur = stateRef.current;
     if (cur.hearts >= MAX_HEARTS) {
       pushToast('Serca są już pełne (5/5)!', 'info');

@@ -1,3 +1,4 @@
+import { getFirebaseAuthClient } from '../../lib/firebase';
 import type { OpenTaskRubric, SubjectId } from '../../types/domain';
 import type { AiTutorEvaluationResult } from '../../types/repositories';
 import { aiTutorService } from './aiTutorMock';
@@ -30,25 +31,30 @@ export function isEvaluateOpenResponse(value: unknown): value is EvaluateOpenRes
     typeof result.expectedResultFound === 'boolean';
 }
 
-export async function evaluateOpenTask(
-  request: Omit<EvaluateOpenRequest, 'expectedResult' | 'explanationSteps'> & {
-    explanationSteps?: string[];
-  },
+export async function evaluateOpenTaskWithClient(
+  request: EvaluateOpenRequest,
   rubric: OpenTaskRubric,
 ): Promise<OpenTaskEvaluation> {
-  const body: EvaluateOpenRequest = {
-    ...request,
-    expectedResult: rubric.expectedResult,
-    explanationSteps: request.explanationSteps ?? [],
-  };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8_000);
+  const evaluateLocally = () => aiTutorService.evaluateOpenTaskSync(request.studentAnswer, rubric);
 
   try {
+    const user = getFirebaseAuthClient()?.currentUser;
+    if (!user || user.isAnonymous) return evaluateLocally();
+
+    const token = await Promise.race([
+      user.getIdToken(),
+      new Promise<undefined>((resolve) => {
+        controller.signal.addEventListener('abort', () => resolve(undefined), { once: true });
+      }),
+    ]);
+    if (!token) return evaluateLocally();
+
     const response = await fetch('/api/ai/evaluate-open', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(request),
       signal: controller.signal,
     });
 
@@ -67,10 +73,10 @@ export async function evaluateOpenTask(
       }
     }
   } catch {
-    // W razie błędu sieci, przekroczenia czasu lub błędnego JSON użyj oceny lokalnej.
+    // Użyj oceny lokalnej, gdy zawiedzie uwierzytelnienie, sieć lub odczyt odpowiedzi.
   } finally {
     clearTimeout(timeout);
   }
 
-  return aiTutorService.evaluateOpenTaskSync(request.studentAnswer, rubric);
+  return evaluateLocally();
 }
