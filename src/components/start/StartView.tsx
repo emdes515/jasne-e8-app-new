@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, BookmarkCheck, Flame, Lock, Play, Timer, Trophy }
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
+import { computeDaysUntilExam, fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import { LumiMascot } from '../mascot/LumiMascot';
@@ -29,9 +30,14 @@ export function StartView() {
   const [playWelcome] = useState(() => {
     try { return !sessionStorage.getItem('jasne-e8:welcomed'); } catch { return false; }
   });
+  const [liveOps, setLiveOps] = useState<LiveOpsConfig | null>(null);
   useEffect(() => {
     try { sessionStorage.setItem('jasne-e8:welcomed', '1'); } catch { /* Storage is optional. */ }
+    void fetchLiveOpsConfig().then((cfg) => {
+      if (cfg) setLiveOps(cfg);
+    });
   }, []);
+  const daysToExam = computeDaysUntilExam(liveOps?.examDateIso);
   const completed = state.completedLessonIds.includes(lesson.id);
   const reviewCount = state.mistakeBank.length + state.savedTasks.length;
   const accuracy = state.accuracyPointsPossible
@@ -71,6 +77,30 @@ export function StartView() {
       </header>
 
       <StartStreakPanel />
+
+      {(liveOps?.bannerEnabled || daysToExam !== null) && (
+        <section
+          aria-label="Komunikat egzaminacyjny"
+          className="study-panel flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:text-sm"
+        >
+          <div className="min-w-0">
+            {liveOps?.bannerEnabled && liveOps.bannerTitlePl && (
+              <p className="font-extrabold text-[var(--accent-text)]">
+                {liveOps.bannerTitlePl}
+              </p>
+            )}
+            {liveOps?.bannerEnabled && liveOps.bannerBodyPl && (
+              <p className="text-[var(--text-secondary)]">{liveOps.bannerBodyPl}</p>
+            )}
+          </div>
+          {daysToExam !== null && (
+            <span className="shrink-0 rounded-xl bg-[var(--accent-primary)]/15 px-3 py-1 text-xs font-extrabold text-[var(--accent-text)] tabular-nums">
+              {liveOps?.examLabelPl ? `${liveOps.examLabelPl}: ` : 'Do E8: '}
+              {daysToExam} dni
+            </span>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="start-lesson" className="study-feature grid gap-4 p-4 sm:gap-5 sm:p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,40%)] sm:items-center">
         <div className="study-board study-lesson-art flex min-h-24 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">

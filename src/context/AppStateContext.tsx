@@ -55,6 +55,44 @@ import { getFirebaseAuthClient } from '../lib/firebase';
 import { getRescueTaskIds } from '../lib/rescueMission';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../data/mathLessonMock';
 import { contentRegistry } from '../services/content/contentRegistry';
+import {
+  fetchAndMergeCloudUserState,
+  recordExamAttemptInCloud,
+  syncUserProgressToCloud,
+} from '../services/storage/cloudUserSync';
+
+const MICRO_LESSON_LIMIT = 6;
+
+function selectMicroLessonTaskIds(
+  tasks: Array<{ id: string }>,
+  state: AppState
+): string[] {
+  if (tasks.length <= MICRO_LESSON_LIMIT) {
+    return tasks.map((t) => t.id);
+  }
+  const mistakeIds = new Set(state.mistakeBank.map((m) => m.taskId));
+  const prioritized = tasks.filter((t) => mistakeIds.has(t.id));
+  const rest = tasks.filter((t) => !mistakeIds.has(t.id));
+  return [...prioritized, ...rest].slice(0, MICRO_LESSON_LIMIT).map((t) => t.id);
+}
+
+function buildCloudSyncSignature(state: AppState): string {
+  return JSON.stringify([
+    state.nickname,
+    state.activeSubject,
+    state.dailyGoalMinutes,
+    state.theme,
+    state.sfxEnabled,
+    state.xp,
+    state.streakDays,
+    state.bestCombo,
+    state.totalTasksSolved,
+    state.completedLessonIds,
+    state.mistakeBank.map((m) => `${m.key}:${m.correctStreak}:${m.lastMistakeAt}`),
+    state.savedTasks.map((s) => s.key),
+    state.loadout,
+  ]);
+}
 
 function isStarterFreeLesson(lessonId: string): boolean {
   return (
@@ -257,6 +295,11 @@ interface AppStateContextValue {
     >;
   }) => ExamAttemptRecord;
 
+  // Cloud Sync
+  cloudSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
+  lastCloudSyncAt: number | null;
+  syncNow: () => Promise<boolean>;
+
   // Full Local Reset
   resetAllLocalProgress: () => void;
 }
@@ -282,6 +325,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   } | null>(null);
   const { user: accountUser } = useCloudAuthUser();
   const hasStudentAccount = Boolean(accountUser);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [lastCloudSyncAt, setLastCloudSyncAt] = useState<number | null>(null);
   const [lessonAccountRequest, setLessonAccountRequest] = useState<{ lessonId: string; action: "theory" | "tasks"; review?: boolean } | null>(null);
   const [requestedLessonStage, setLessonViewStage] = useState<
     'none' | 'theory' | 'tasks' | 'summary'
@@ -388,6 +433,81 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     void contentRegistry.ensureSubjectLoaded(state.activeSubject);
   }, [hydrated, state.activeSubject]);
+
+  // Dwukierunkowa synchronizacja postępów z Cloud Firestore (1 odczyt przy logowaniu, zdebouncowany zapis co 3s)
+  const cloudMergedUidRef = useRef<string | null>(null);
+  const lastSyncedSigRef = useRef<string>('');
+  useEffect(() => {
+    if (!hydrated || !accountUser || accountUser.isAnonymous) {
+      cloudMergedUidRef.current = null;
+      setCloudSyncStatus('idle');
+      setLastCloudSyncAt(null);
+      return;
+    }
+    if (cloudMergedUidRef.current === accountUser.uid) return;
+    let active = true;
+    setCloudSyncStatus('syncing');
+    void fetchAndMergeCloudUserState(accountUser, stateRef.current)
+      .then((merged) => {
+        if (!active) return;
+        cloudMergedUidRef.current = accountUser.uid;
+        if (merged) {
+          lastSyncedSigRef.current = buildCloudSyncSignature(merged);
+          setState(merged);
+        } else {
+          lastSyncedSigRef.current = buildCloudSyncSignature(stateRef.current);
+        }
+        setCloudSyncStatus('synced');
+        setLastCloudSyncAt(Date.now());
+      })
+      .catch(() => {
+        if (!active) return;
+        setCloudSyncStatus('error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [hydrated, accountUser]);
+
+  const cloudSig = buildCloudSyncSignature(state);
+  useEffect(() => {
+    if (!hydrated || !accountUser || accountUser.isAnonymous) return;
+    if (cloudMergedUidRef.current !== accountUser.uid) return;
+    if (cloudSig === lastSyncedSigRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      const snapshot = stateRef.current;
+      const sentSig = buildCloudSyncSignature(snapshot);
+      setCloudSyncStatus('syncing');
+      void syncUserProgressToCloud(accountUser, snapshot).then((ok) => {
+        if (ok) {
+          lastSyncedSigRef.current = sentSig;
+          setCloudSyncStatus('synced');
+          setLastCloudSyncAt(Date.now());
+        } else {
+          setCloudSyncStatus('error');
+        }
+      });
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, accountUser, cloudSig]);
+
+  const syncNow = useCallback(async (): Promise<boolean> => {
+    if (!accountUser || accountUser.isAnonymous) return false;
+    const snapshot = stateRef.current;
+    const sentSig = buildCloudSyncSignature(snapshot);
+    setCloudSyncStatus('syncing');
+    const ok = await syncUserProgressToCloud(accountUser, snapshot);
+    if (ok) {
+      cloudMergedUidRef.current = accountUser.uid;
+      lastSyncedSigRef.current = sentSig;
+      setCloudSyncStatus('synced');
+      setLastCloudSyncAt(Date.now());
+    } else {
+      setCloudSyncStatus('error');
+    }
+    return ok;
+  }, [accountUser]);
 
   // Sync theme to documentElement immediately
   useEffect(() => {
@@ -707,7 +827,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           contentId: lesson.id,
           subjectId: lesson.subjectId,
           title: lesson.title,
-          taskIds: lesson.tasks.map((task) => task.id),
+          taskIds: selectMicroLessonTaskIds(lesson.tasks, current),
           currentIndex: 0,
           answers: {},
           comboCount: 0,
@@ -1701,6 +1821,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         examHistory: [record, ...prev.examHistory].slice(0, 30),
       }));
 
+      const currentAuthUser = getFirebaseAuthClient()?.currentUser;
+      if (currentAuthUser && !currentAuthUser.isAnonymous) {
+        void recordExamAttemptInCloud(currentAuthUser, record);
+      }
+
       return record;
     },
     [playSound]
@@ -1789,6 +1914,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      cloudSyncStatus,
+      lastCloudSyncAt,
+      syncNow,
       resetAllLocalProgress,
     }),
     [
@@ -1842,6 +1970,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      cloudSyncStatus,
+      lastCloudSyncAt,
+      syncNow,
       resetAllLocalProgress,
     ]
   );
