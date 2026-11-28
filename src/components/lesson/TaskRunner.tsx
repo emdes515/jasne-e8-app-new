@@ -14,8 +14,8 @@ import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
 import { CompositeTaskInput, isCompositeAnswerComplete } from './CompositeTaskInput';
 import { loadLessonDraftPhoto, saveLessonDraftPhoto } from '../../services/storage/lessonDraftPhoto';
-import { aiTutorService, AI_ANALYSIS_UI_DURATION_MS } from '../../services/ai/aiTutorMock';
-import { AiTutorEvaluationResult } from '../../types/repositories';
+import { evaluateOpenTaskWithClient, type OpenTaskEvaluation } from '../../services/ai/aiTutorClient';
+import { AI_ANALYSIS_UI_DURATION_MS } from '../../services/ai/aiTutorMock';
 import { TaskEvalOutcome } from '../../types/domain';
 import {
   getComboMultiplier,
@@ -88,7 +88,7 @@ function TaskRunnerQuestion() {
 
   const [isAiEvaluating, setIsAiEvaluating] = useState<boolean>(false);
   const [aiEvaluation, setAiEvaluation] =
-    useState<AiTutorEvaluationResult | null>(null);
+    useState<OpenTaskEvaluation | null>(null);
 
   const [checkedFeedback, setCheckedFeedback] = useState<{
     outcome: TaskEvalOutcome;
@@ -298,7 +298,13 @@ function TaskRunnerQuestion() {
     const uiDelay = prefersReduced ? 400 : AI_ANALYSIS_UI_DURATION_MS;
     const [evalRes] = await Promise.all([
       openWork.mode === 'text'
-        ? aiTutorService.evaluateOpenTask(answer, rubric)
+        ? evaluateOpenTaskWithClient({
+            subjectId: currentTask.subjectId,
+            prompt: currentTask.prompt,
+            studentAnswer: answer,
+            expectedResult: rubric.expectedResult,
+            explanationSteps: currentTask.explanationSteps ?? [],
+          }, rubric)
         : Promise.resolve(evaluateVisualWork(answer, rubric.expectedResult, rubric.resultOnly)),
       new Promise<void>((resolve) => window.setTimeout(resolve, uiDelay)),
     ]);
@@ -487,6 +493,7 @@ function TaskRunnerQuestion() {
             userAnswer={priorAnswer?.userAnswer}
             tutorScore={aiEvaluation?.score ?? priorAnswer?.aiScore}
             tutorFeedback={aiEvaluation?.feedback ?? priorAnswer?.aiFeedback}
+            tutorLabel={aiEvaluation?.label}
             isSaved={isBookmarked}
             onToggleSaved={() => toggleTaskSaved(currentTask.id, currentTask.subjectId)}
             onContinue={() => {

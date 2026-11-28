@@ -244,6 +244,7 @@ export function TaskResult({
   userAnswer,
   tutorScore,
   tutorFeedback,
+  tutorLabel,
   isSaved,
   onToggleSaved,
   onContinue,
@@ -259,6 +260,7 @@ export function TaskResult({
   userAnswer?: string;
   tutorScore?: number;
   tutorFeedback?: string;
+  tutorLabel?: string;
   isSaved: boolean;
   onToggleSaved: () => void;
   onContinue: () => void;
@@ -327,7 +329,7 @@ export function TaskResult({
 
             <p className="text-xs font-medium text-[var(--text-secondary)]">
               {tutorScore !== undefined
-                ? `${tutorScore}/2 pkt · Ocena symulowana · ${cfg.subtitle}`
+                ? `${tutorScore}/2 pkt · ${tutorLabel ?? 'Ocena symulowana'} · ${cfg.subtitle}`
                 : cfg.subtitle}
             </p>
           </div>

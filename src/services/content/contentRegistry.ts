@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
 import {
@@ -188,6 +189,7 @@ function compareLessonIds(a: string, b: string): number {
 }
 
 function buildGeneratedTheory(
+  chapterId: string,
   title: string,
   chapterTitle: string,
   tasks: RemoteTaskRecord[]
@@ -200,14 +202,46 @@ function buildGeneratedTheory(
     .flatMap((t) => t.staticHints ?? [])
     .map((h) => `${h.title}: ${h.body}`)
     .filter((v, idx, arr) => arr.indexOf(v) === idx)
-    .slice(0, 4);
+    .slice(0, 2);
 
-  const sampleTask = tasks[0];
+  const sampleTask = tasks.find((t) => (t.explanation?.steps?.length ?? 0) > 0) ?? tasks[0];
   const sampleSteps = (sampleTask?.explanation?.steps ?? []).slice(0, 3).map((step, i) => ({
     stepNumber: i + 1,
     title: `Krok ${i + 1}`,
     content: step,
   }));
+
+  const chapterGuide = CHAPTER_BENTO_GUIDES[chapterId];
+  if (chapterGuide && chapterGuide.length > 0) {
+    return chapterGuide.map((card) => {
+      if (card.id === 'essence') {
+        const extraBullets: string[] = [];
+        if (uniqueTags.length > 0) {
+          extraBullets.push(`**Zakres tej lekcji:** ${uniqueTags.join(', ')}.`);
+        }
+        if (hintBullets.length > 0) {
+          extraBullets.push(...hintBullets);
+        }
+        return {
+          ...card,
+          title: `${title} — w pigułce`,
+          subtitle: `${chapterTitle} · ${tasks.length} zadań CKE i treningowych`,
+          bullets: [...(card.bullets ?? []), ...extraBullets],
+        };
+      }
+
+      if (card.id === 'example' && sampleTask && sampleSteps.length > 0) {
+        return {
+          ...card,
+          title: 'Przykładowy tok rozumowania z tej lekcji',
+          subtitle: sampleTask.prompt.slice(0, 120) + (sampleTask.prompt.length > 120 ? '…' : ''),
+          steps: sampleSteps,
+        };
+      }
+
+      return { ...card };
+    });
+  }
 
   const cards: BentoTheoryCard[] = [
     {
@@ -219,7 +253,7 @@ function buildGeneratedTheory(
           ? [
               `Zakres lekcji: ${uniqueTags.join(', ')}.`,
               ...(hintBullets.length > 0
-                ? hintBullets.slice(0, 3)
+                ? hintBullets
                 : ['Przeczytaj uważnie polecenie i zwróć uwagę na szczegóły w treści zadania.']),
             ]
           : ['Lekcja zawiera zestaw zadań przygotowujących do egzaminu ósmoklasisty.'],
@@ -425,7 +459,7 @@ class ContentRegistryStore {
         title,
         subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
         rewardCoins: 20,
-        theory: buildGeneratedTheory(title, chapter.title, rawTasks),
+        theory: buildGeneratedTheory(chapter.chapterId, title, chapter.title, rawTasks),
         tasks: lessonTasks,
       };
       finalLessonIds.push(lid);

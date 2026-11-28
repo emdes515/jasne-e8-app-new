@@ -5,6 +5,7 @@ import { Camera, Eraser, Keyboard, Pencil, Undo2 } from 'lucide-react';
 import { OpenWorkPad } from './OpenWorkPad';
 import { OpenWorkPhoto } from './OpenWorkPhoto';
 import { OpenMathKeyboard } from './OpenMathKeyboard';
+import { WritingChecklistHelper } from './WritingChecklistHelper';
 import {
   applyMathKeyAction,
   clampSelection,
@@ -45,6 +46,8 @@ export function OpenWorkInput({
   subjectId?: SubjectId;
 }) {
   const isMathSubject = subjectId === 'math';
+  const maxTextLength = isMathSubject ? MAX_OPEN_TEXT_LENGTH : 2500;
+  const isWritingSubject = subjectId === 'polish' || subjectId === 'english';
   const textField = useRef<HTMLTextAreaElement>(null);
   const resultField = useRef<HTMLInputElement>(null);
   const selectionRef = useRef<{ start: number; end: number }>({
@@ -267,8 +270,8 @@ export function OpenWorkInput({
             <textarea
               ref={textField}
               id={textId}
-              rows={5}
-              maxLength={MAX_OPEN_TEXT_LENGTH}
+              rows={isMathSubject ? 5 : 6}
+              maxLength={maxTextLength}
               disabled={disabled}
               inputMode={mathPadOpen ? 'none' : 'text'}
               value={text}
@@ -299,16 +302,24 @@ export function OpenWorkInput({
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-secondary)]">
-            <span>
-              {isMathSubject
-                ? 'Łącz tekst z klawiatury i symbole z paska.'
-                : 'Wpisz odpowiedź i sprawdź lub porównaj z kluczem CKE.'}
-            </span>
-            <span className="tabular-nums font-semibold shrink-0">
-              {text.length}/{MAX_OPEN_TEXT_LENGTH}
-            </span>
-          </div>
+          {isWritingSubject ? (
+            <WritingChecklistHelper
+              subjectId={subjectId}
+              text={text}
+              maxChars={maxTextLength}
+            />
+          ) : (
+            <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-secondary)]">
+              <span>
+                {isMathSubject
+                  ? 'Łącz tekst z klawiatury i symbole z paska.'
+                  : 'Wpisz odpowiedź i sprawdź lub porównaj z kluczem CKE.'}
+              </span>
+              <span className="tabular-nums font-semibold shrink-0">
+                {text.length}/{maxTextLength}
+              </span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-2">
