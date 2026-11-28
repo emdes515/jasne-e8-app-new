@@ -61,9 +61,18 @@ test('app/manifest.ts zwraca poprawny manifest PWA JASNE E8 z ikonami any i mask
   assert.equal(data.short_name, 'JASNE E8');
   assert.equal(data.lang, 'pl');
   assert.equal(data.display, 'standalone');
+  assert.equal(data.id, '/');
+  assert.equal(data.scope, '/');
+  assert.equal(data.orientation, 'portrait');
   assert.ok(Array.isArray(data.icons) && data.icons.length >= 3);
 
   const purposes = data.icons.map((icon) => icon.purpose);
   assert.ok(purposes.includes('any'));
   assert.ok(purposes.includes('maskable'));
+});
+
+test('public zawiera Service Worker i plik powiązania TWA', () => {
+  for (const path of ['public/sw.js', 'public/.well-known/assetlinks.json']) {
+    assert.equal(existsSync(resolve(ROOT, path)), true, `Brak pliku ${path}`);
+  }
 });
