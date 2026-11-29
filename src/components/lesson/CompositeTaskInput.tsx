@@ -68,10 +68,10 @@ export function CompositeTaskInput({
           return (
             <div
               key={stmt.id}
-              className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 sm:p-4 space-y-3"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 sm:p-4 space-y-3"
             >
               <div className="flex items-start gap-2.5">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--accent-text)]">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-[var(--bg-surface)] border-[1.5px] border-[var(--ink)] text-xs font-extrabold tabular-nums text-[var(--text-primary)]">
                   {idx + 1}
                 </span>
                 <div className="text-sm sm:text-base font-medium text-[var(--text-primary)] leading-relaxed">
@@ -89,10 +89,10 @@ export function CompositeTaskInput({
                       type="button"
                       disabled={disabled}
                       onClick={() => handlePick(idx, letter)}
-                      className={`min-h-[44px] rounded-xl border-2 text-xs sm:text-sm font-extrabold font-display transition-colors cursor-pointer ${
+                      className={`min-h-[44px] rounded-md border text-xs sm:text-sm font-extrabold font-display transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
-                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+                          ? 'bg-[var(--subject)] text-white border-transparent'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {label}
@@ -134,7 +134,7 @@ export function CompositeTaskInput({
       <div className="space-y-4">
         {task.options && task.options.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
+            <p className="text-sm font-extrabold text-[var(--text-primary)]">
               {firstTitle}
             </p>
             <div className="space-y-2">
@@ -157,7 +157,7 @@ export function CompositeTaskInput({
 
         {task.reasons && task.reasons.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
+            <p className="text-sm font-extrabold text-[var(--text-primary)]">
               {secondTitle}
             </p>
             <div className="space-y-2">

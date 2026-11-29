@@ -25,7 +25,7 @@ export function TaskVisualBox({ visual }: TaskVisualBoxProps) {
     const safeSvg = sanitizeInlineSvg(visual.ref);
     if (!safeSvg) return null;
     return (
-      <figure className="my-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1220] p-2">
+      <figure className="my-2 overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[#0B1220] p-2">
         <div
           role="img"
           aria-label={visual.alt}
@@ -38,11 +38,11 @@ export function TaskVisualBox({ visual }: TaskVisualBoxProps) {
 
   if (visual.kind === 'storage_image' && visual.ref) {
     return (
-      <figure className="my-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1220] p-2">
+      <figure className="my-2 overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[#0B1220] p-2">
         <img
           src={visual.ref}
           alt={visual.alt}
-          className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+          className="mx-auto max-h-72 w-auto rounded-sm object-contain"
           loading="lazy"
         />
       </figure>

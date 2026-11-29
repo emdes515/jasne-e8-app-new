@@ -1,0 +1,126 @@
+0	zmiana	Monety: 120. Kliknij, aby przejść do Sklepu Lumi
+1	zmiana	Profil
+2	zmiana	Ranking E8
+3	zmiana	Ranking
+4	zmiana	Monety: 120. Kliknij, aby przejść do Sklepu Lumi
+5	zmiana	Seria dni: 0. Tarcze serii: 0
+6	zmiana	Zamknij panel
+7	zmiana	Ranking
+8	zmiana	Powtórki
+9	zmiana	Matematyka
+10	zmiana	Seria dni: 0. Tarcze serii: 0
+11	zmiana	Zamknij panel
+12	zmiana	Nauka
+13	zmiana	Egzamin
+14	—	Egzamin
+15	zmiana	Seria dni: 0. Tarcze serii: 0
+16	zmiana	Zamknij
+17	zmiana	Egzamin
+18	zmiana	Ranking
+19	zmiana	Monety: 120. Kliknij, aby przejść do Sklepu Lumi
+20	zmiana	Wspomagacze 2
+21	zmiana	Profil
+22	zmiana	Przejdź do Sklepu Lumi
+23	zmiana	Nauka
+24	zmiana	Otwórz lekcję
+25	zmiana	Wzory E8
+26	zmiana	Ułamki i liczby
+27	zmiana	Wszystkie
+28	zmiana	Zamknij panel
+29	zmiana	Dalej
+30	zmiana	Dalej
+31	zmiana	Pułapka E8
+32	zmiana	Przykład
+33	—	Przykład
+34	zmiana	Reguły
+35	zmiana	Przykład
+36	zmiana	Esencja
+37	zmiana	Reguły
+38	zmiana	Wzory E8
+39	zmiana	Potęgi i pierwiastki
+40	zmiana	Zamknij panel
+41	zmiana	Przykład
+42	zmiana	Wzory E8
+43	zmiana	Potęgi i pierwiastki
+44	zmiana	Geometria i Pitagoras
+45	zmiana	Zamknij panel
+46	zmiana	Esencja
+47	zmiana	Wzory E8
+48	zmiana	Ułamki i liczby
+49	zmiana	Geometria i Pitagoras
+50	zmiana	Potęgi i pierwiastki
+51	zmiana	Wszystkie
+52	zmiana	Ułamki i liczby
+53	zmiana	Geometria i Pitagoras
+54	zmiana	Pola i objętości brył
+55	zmiana	Procenty i proporcje
+56	zmiana	Ułamki i liczby
+57	zmiana	Geometria i Pitagoras
+58	zmiana	Pola i objętości brył
+59	zmiana	Wszystkie
+60	zmiana	Procenty i proporcje
+61	zmiana	Potęgi i pierwiastki
+62	—	Potęgi i pierwiastki
+63	zmiana	Procenty i proporcje
+64	zmiana	Pola i objętości brył
+65	zmiana	Zamknij panel
+66	zmiana	Dalej
+67	zmiana	Przykład
+68	zmiana	Wstecz
+69	zmiana	Reguły
+70	—	Reguły
+71	zmiana	Esencja
+72	zmiana	Wróć z lekcji
+73	zmiana	Nauka
+74	zmiana	Powtórki
+75	zmiana	Zmień przedmiot (obecnie Matematyka)
+76	zmiana	Matematyka Lekcja i miniarkusz
+77	zmiana	Egzamin
+78	zmiana	Seria dni: 0. Tarcze serii: 0
+79	zmiana	Zamknij panel
+80	zmiana	Zmień przedmiot (obecnie Matematyka)
+81	zmiana	Język angielski Plan działów
+82	zmiana	Zmień przedmiot (obecnie Język angielski)
+83	zmiana	Język angielski Plan działów
+84	zmiana	Serca: 5 z 5
+85	zmiana	Zamknij panel
+86	zmiana	Monety: 120. Kliknij, aby przejść do Sklepu Lumi
+87	zmiana	Seria dni: 0. Tarcze serii: 0
+88	zmiana	Zamknij panel
+89	zmiana	Serca: 5 z 5
+90	zmiana	Zamknij panel
+91	zmiana	Maskotka Lumi 8
+92	zmiana	Zmień przedmiot (obecnie Język angielski)
+93	zmiana	Zamknij panel
+94	zmiana	Zmień przedmiot (obecnie Język angielski)
+95	zmiana	Matematyka Lekcja i miniarkusz
+96	zmiana	Profil
+97	zmiana	Ranking E8
+98	zmiana	Nauka
+99	zmiana	Serca: 5 z 5
+100	zmiana	Zamknij panel
+101	zmiana	Rozwiąż zadania
+102	zmiana	B 9
+103	zmiana	Wzory E8
+104	zmiana	Procenty i proporcje
+105	zmiana	Geometria i Pitagoras
+106	zmiana	Pola i objętości brył
+107	zmiana	Zamknij panel
+108	zmiana	A 3
+109	—	C 27
+110	—	B 9
+111	—	D 81
+112	zmiana	Sprawdź odpowiedź
+113	zmiana	Dalej
+114	zmiana	F Fałsz
+115	zmiana	Podpowiedzi (0/3)
+116	zmiana	Zamknij panel
+117	zmiana	Przerwij sesję
+118	zmiana	Zamknij panel
+119	zmiana	F Fałsz
+{
+  "steps": 120,
+  "distinctButtons": 43,
+  "deadCandidates": [],
+  "jsErrors": []
+}

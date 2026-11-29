@@ -53,7 +53,7 @@ export function RankUpModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={dismissRankUpModal}
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/75"
           />
 
           <motion.div
@@ -61,7 +61,7 @@ export function RankUpModal() {
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={SPRING_BOUNCY}
-            className="relative z-10 w-full max-w-md rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)] shadow-[0_8px_0_0_var(--accent-primary-edge)] p-6 sm:p-8 text-center space-y-5"
+            className="relative z-10 w-full max-w-md rounded-lg bg-[var(--bg-surface)] shadow-[var(--shadow-sheet)] p-6 sm:p-8 text-center space-y-5"
           >
             <div className="flex justify-center">
               <LumiMascot
@@ -75,19 +75,19 @@ export function RankUpModal() {
               const IconComp =
                 RANK_ICON_MAP[rankUpModalRank.iconName] ?? Crown;
               return (
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] flex items-center justify-center">
+                <div className="w-16 h-16 mx-auto rounded-md bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[1.5px] border-[var(--ink)] flex items-center justify-center">
                   <IconComp className="w-8 h-8" />
                 </div>
               );
             })()}
 
             <div>
-              <div className="text-xs font-extrabold font-display text-[var(--accent-text)] mb-1">
-                Nowa ranga
-              </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
                 {rankUpModalRank.name}
               </h2>
+              <div className="text-xs font-extrabold font-display text-[var(--text-secondary)] mt-1">
+                Nowa ranga
+              </div>
               <p className="text-sm text-[var(--text-secondary)] mt-1.5">
                 Przekroczyłeś próg {rankUpModalRank.minXp} XP! Twoja nowa
                 odznaka jest już widoczna w Profilu.

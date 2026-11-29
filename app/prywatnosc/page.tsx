@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppStateProvider } from '../../src/context/AppStateContext';
+import { JasneLogo } from '../../src/components/brand/JasneLogo';
 
 export const metadata: Metadata = {
   title: 'Prywatność i RODO | JASNE E8',
@@ -107,8 +108,8 @@ const DATA_ROWS = [
   {
     icon: ShieldCheck,
     title: 'Konto ucznia',
-    iconClass: 'text-[var(--accent-text)]',
-    dotClass: 'bg-[var(--accent-text)]',
+    iconClass: 'text-[var(--subject-text)]',
+    dotClass: 'bg-[var(--subject-text)]',
     points: ACCOUNT_DATA,
   },
   {
@@ -133,12 +134,12 @@ export default function PrivacyPage() {
               <ArrowLeft size={18} aria-hidden="true" />
               Wróć do nauki
             </Link>
-            <span className="font-display text-base font-extrabold">JASNE E8</span>
+            <JasneLogo size="sm" />
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               href="/pro#opiekunowie"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--subject-text)] hover:underline"
             >
               Informacje dla opiekunów
               <ArrowUpRight size={16} aria-hidden="true" />
@@ -150,7 +151,7 @@ export default function PrivacyPage() {
         </header>
 
         <section className="study-panel mt-4 p-5 sm:mt-6 sm:p-8 lg:p-10" aria-labelledby="privacy-title">
-          <p className="text-[0.8125rem] font-bold text-[var(--accent-text)]">Prywatność i RODO</p>
+          <p className="text-[0.8125rem] font-bold text-[var(--subject-text)]">Prywatność i RODO</p>
           <h1 id="privacy-title" className="page-heading mt-2">
             Twoje dane, jasne zasady
           </h1>
@@ -174,7 +175,7 @@ export default function PrivacyPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-elevated)] font-display text-sm font-extrabold text-[var(--accent-text)]"
+                    className="grid size-9 shrink-0 place-items-center rounded-sm bg-[var(--bg-elevated)] font-display text-sm font-extrabold text-[var(--subject-text)]"
                   >
                     {rule.index}
                   </span>
@@ -186,7 +187,7 @@ export default function PrivacyPage() {
                     <li key={point} className="flex gap-2.5">
                       <span
                         aria-hidden="true"
-                        className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[var(--accent-text)]"
+                        className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[var(--subject-text)]"
                       />
                       <span className="min-w-0 break-words">{point}</span>
                     </li>
@@ -208,7 +209,7 @@ export default function PrivacyPage() {
           <div className="mt-4 grid gap-3 lg:grid-cols-3">
             {DATA_ROWS.map(({ icon: Icon, title, iconClass, dotClass, points }) => (
               <article key={title} className="study-panel flex min-w-0 flex-col p-4 sm:p-5">
-                <span className={`grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-elevated)] ${iconClass}`}>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-sm bg-[var(--bg-elevated)] ${iconClass}`}>
                   <Icon size={19} aria-hidden="true" />
                 </span>
                 <h3 className="mt-3 font-display text-base font-extrabold">{title}</h3>
@@ -246,7 +247,7 @@ export default function PrivacyPage() {
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {RIGHTS.map(({ icon: Icon, title, detail }) => (
               <li key={title} className="study-panel flex min-w-0 items-start gap-3 p-4">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-elevated)] text-[var(--accent-text)]">
+                <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-[var(--bg-elevated)] text-[var(--subject-text)]">
                   <Icon size={18} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -318,7 +319,7 @@ export default function PrivacyPage() {
               </Link>
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[var(--accent-text)] hover:underline"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[var(--subject-text)] hover:underline"
               >
                 Wróć do nauki
               </Link>

@@ -1,4 +1,5 @@
 'use client';
+import { topicLabel } from '../../lib/topicLabel';
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
+import { MissingContent } from './MissingContent';
 import { CompositeTaskInput, isCompositeAnswerComplete } from './CompositeTaskInput';
 import { loadLessonDraftPhoto, saveLessonDraftPhoto } from '../../services/storage/lessonDraftPhoto';
 import { aiTutorService, AI_ANALYSIS_UI_DURATION_MS } from '../../services/ai/aiTutorMock';
@@ -37,8 +39,12 @@ import { TaskResult } from './TaskResult';
 import { EMPTY_OPEN_WORK, evaluateVisualWork, getOpenAnswer, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
 
 export function TaskRunner() {
-  const { state: { activeSession: session } } = useAppState();
+  const { state: { activeSession: session }, abortActiveSession } = useAppState();
+  useContentRegistryVersion();
   if (!session) return null;
+  if (!contentRegistry.getTaskById(session.taskIds[session.currentIndex] ?? '')) {
+    return <MissingContent onExit={abortActiveSession} />;
+  }
   return <TaskRunnerQuestion key={session.sessionId + ':' + session.currentIndex} />;
 }
 
@@ -157,13 +163,13 @@ function TaskRunnerQuestion() {
   // Check if session was interrupted by reaching 0 hearts (Section 6.5 Step C.1 & AC-H7)
   if (session.interruptedByZeroHearts && (!checkedFeedback || showRecovery)) {
     return (
-      <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--danger)]/70 shadow-[0_6px_0_0_var(--danger-edge)] p-5 sm:p-8 text-center space-y-5">
+      <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--danger)]/70 p-5 sm:p-8 text-center space-y-5">
         <div className="flex justify-center">
           <LumiMascot mood="supportive" loadout={state.loadout} size="lg" />
         </div>
 
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--danger)]/12 border border-[var(--danger)]/40 px-3 py-1 text-xs font-extrabold font-display text-[var(--danger)] tabular-nums">
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-[var(--danger)]/12 border border-[var(--danger)]/40 px-3 py-1 text-xs font-extrabold font-display text-[var(--danger-text)] tabular-nums">
             <TactileHeartIcon size={15} variant="cracked" />
             <span>
               Serca {state.hearts}/{MAX_HEARTS}
@@ -193,7 +199,7 @@ function TaskRunnerQuestion() {
             <span>Wznów zadania</span>
           </TactileButton>
         ) : (
-          <TactileButton variant="info" size="lg" fullWidth onClick={() => setRescueModalOpen(true)}>
+          <TactileButton variant="secondary" size="lg" fullWidth onClick={() => setRescueModalOpen(true)}>
             Zobacz, jak odzyskać serce
           </TactileButton>
         )}
@@ -358,11 +364,11 @@ function TaskRunnerQuestion() {
         <section className="study-panel space-y-3 p-3.5 sm:p-4" aria-label="Postęp sesji">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-extrabold text-[var(--accent-text)]">
-                {session.source === 'rescue' ? `Misja Ratunkowa · ${state.rescueMissionCurrentProgress}/2 do +1 serca` : `Zadanie ${currentStepNum} z ${totalTasks}`}
+              <p className="text-base font-extrabold leading-snug text-[var(--text-primary)] sm:text-lg">
+                {topicLabel(currentTask.topicTag)}
               </p>
-              <p className="mt-0.5 text-base font-extrabold leading-snug text-[var(--text-primary)] sm:text-lg">
-                {currentTask.topicTag}
+              <p className="mt-0.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+                {session.source === 'rescue' ? `Misja Ratunkowa · ${state.rescueMissionCurrentProgress}/2 do +1 serca` : `Zadanie ${currentStepNum} z ${totalTasks}`}
               </p>
             </div>
             <button
@@ -372,7 +378,7 @@ function TaskRunnerQuestion() {
                 setExitConfirmOpen(true);
               }}
               aria-label="Przerwij sesję"
-              className="min-h-11 shrink-0 rounded-lg px-2.5 text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              className="min-h-11 shrink-0 rounded-md px-2.5 text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
             >
               Wyjdź
             </button>
@@ -392,9 +398,9 @@ function TaskRunnerQuestion() {
                     key={taskId}
                     className={`h-1.5 min-w-0 flex-1 rounded-sm ${
                       index < completedTaskCount
-                        ? 'bg-[var(--accent-primary)]'
+                        ? 'bg-[var(--subject-text)]'
                         : index === session.currentIndex
-                          ? 'bg-[var(--accent-primary)]/30 ring-1 ring-[var(--accent-primary)]/55'
+                          ? 'bg-[var(--subject-text)]/50'
                           : 'bg-[var(--border-subtle)]'
                     }`}
                   />
@@ -402,7 +408,7 @@ function TaskRunnerQuestion() {
               </div>
             ) : (
               <div className="h-1.5 overflow-hidden rounded-sm bg-[var(--border-subtle)]" aria-hidden="true">
-                <div className="h-full bg-[var(--accent-primary)]" style={{ width: `${completedTaskCount / totalTasks * 100}%` }} />
+                <div className="h-full bg-[var(--subject-text)]" style={{ width: `${completedTaskCount / totalTasks * 100}%` }} />
               </div>
             )}
           </div>
@@ -411,7 +417,7 @@ function TaskRunnerQuestion() {
             <div
               className={`min-h-8 inline-flex items-center gap-1.5 text-xs font-bold tabular-nums ${
                 state.hearts === 0
-                  ? 'text-[var(--danger)]'
+                  ? 'text-[var(--danger-text)]'
                   : 'text-[var(--text-secondary)]'
               }`}
               title={
@@ -439,14 +445,14 @@ function TaskRunnerQuestion() {
                   animate={{ scale: 1, rotate: 0, opacity: 1 }}
                   exit={{ scale: 0.75, opacity: 0 }}
                   transition={SPRING_BOUNCY}
-                  className="relative px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border-2 border-[var(--combo-fire)] flex items-center gap-1 text-xs font-extrabold font-display tabular-nums text-[var(--combo-fire)]"
+                  className="relative px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--combo-fire)] flex items-center gap-1 text-xs font-extrabold font-display tabular-nums text-[var(--combo-fire)]"
                 >
                   {comboMultiplier >= 2.0 && !prefersReduced && (
                     <motion.span
                       aria-hidden="true"
                       animate={{ opacity: [0.55, 0.9, 0.55] }}
                       transition={{ duration: 1.4, repeat: Infinity }}
-                      className="absolute inset-0 rounded-full border-2 border-[var(--combo-fire)] pointer-events-none"
+                      className="absolute inset-0 rounded-md border-2 border-[var(--combo-fire)] pointer-events-none"
                     />
                   )}
                   <Flame className="w-3.5 h-3.5 fill-current" />
@@ -454,7 +460,7 @@ function TaskRunnerQuestion() {
                   {comboRemainingPct > 0 && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0.5 left-2 right-2 h-[2px] rounded-full bg-[var(--bg-canvas)] overflow-hidden"
+                      className="absolute bottom-0.5 left-2 right-2 h-[2px] bg-[var(--bg-canvas)] overflow-hidden"
                     >
                       <span
                         className="block h-full bg-[var(--combo-fire)] transition-[width] duration-500 ease-linear"
@@ -493,7 +499,7 @@ function TaskRunnerQuestion() {
             {/* Task Toolbar (No scratchpad! Bookmark "Zapisz do powtórki" + Wzory E8 + Podpowiedź AI) */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="text-xs font-bold text-[var(--text-secondary)]">
-                <span className="text-[var(--accent-text)]">{taskTypeLabel}</span>
+                <span>{taskTypeLabel}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -515,9 +521,9 @@ function TaskRunnerQuestion() {
                     toggleTaskSaved(currentTask.id, currentTask.subjectId);
                   }}
                   aria-label="Zapisz do powtórki"
-                  className={`min-h-[44px] px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-extrabold font-display transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-md border flex items-center gap-1.5 text-xs font-extrabold font-display transition-colors cursor-pointer ${
                     isBookmarked
-                      ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)]'
+                      ? 'nav-current border-[var(--subject-text)] text-[var(--text-primary)]'
                       : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -529,17 +535,17 @@ function TaskRunnerQuestion() {
 
                 {/* 2. "Wzory E8" strictly only for Math (AC-G4) */}
                 {state.activeSubject === 'math' && (
-                  <button
-                    type="button"
+                  <TactileButton
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       playSound('tap');
                       setFormulasOpen(true);
                     }}
-                    className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] cursor-pointer"
                   >
                     <BookOpen className="w-4 h-4 text-[var(--accent-text)]" />
                     <span>Wzory E8</span>
-                  </button>
+                  </TactileButton>
                 )}
 
                 {/* 3. AI Hints Button (-33% XP per level) */}
@@ -549,7 +555,7 @@ function TaskRunnerQuestion() {
                     playSound('tap');
                     setHintsSheetOpen(true);
                   }}
-                  className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--info)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--info)] cursor-pointer"
+                  className="min-h-[44px] px-3 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--text-secondary)] flex items-center gap-1.5 text-xs font-extrabold font-display tabular-nums text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   <Lightbulb className="w-4 h-4" />
                   <span>Podpowiedzi ({hintsUsed}/3)</span>
@@ -703,14 +709,14 @@ function TaskRunnerQuestion() {
             return (
               <div
                 key={level}
-                className={`p-4 rounded-2xl border-2 ${
+                className={`p-4 rounded-md border ${
                   isUnlocked
-                    ? 'bg-[var(--bg-elevated)] border-[var(--info)]'
+                    ? 'nav-current border-[var(--subject-text)]'
                     : 'bg-[var(--bg-canvas)]/60 border-[var(--border-subtle)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-xs font-extrabold font-display text-[var(--info)]">
+                  <span className="text-xs font-extrabold font-display tabular-nums text-[var(--text-primary)]">
                     Poziom {level} z 3{' '}
                     {level === 1
                       ? '(Pojęcie • -33% XP)'
@@ -736,7 +742,7 @@ function TaskRunnerQuestion() {
                     </span>
                     {isNextToUnlock && !checkedFeedback && (
                       <TactileButton
-                        variant="info"
+                        variant="secondary"
                         size="sm"
                         onClick={() => {
                           playSound('tap');
@@ -752,7 +758,7 @@ function TaskRunnerQuestion() {
             );
           })}
           {currentTask.type === 'open' && (
-            <div className="p-4 rounded-2xl border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 space-y-3">
+            <div className="p-4 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold font-display text-[var(--accent-text)]">
                   Lumi Tutor AI · Wskazówka do zadania otwartego
@@ -788,7 +794,9 @@ function TaskRunnerQuestion() {
                     window.setTimeout(() => {
                       setAiHintLoading(false);
                       setAiHintText(
-                        `Zacznij od wypisania danych z treści zadania i zapisz równanie krok po kroku. W tym zadaniu kluczowe jest: ${currentTask.hints[1]}`
+                        hintsUsed > 0
+                          ? `Zacznij od wypisania danych z treści zadania. Wróć do odkrytej podpowiedzi: ${currentTask.hints[hintsUsed - 1]}`
+                          : 'Zacznij od wypisania danych z treści zadania i zapisz rozwiązanie krok po kroku. Jeśli utkniesz, odkryj podpowiedź 1.'
                       );
                     }, delay);
                   }}

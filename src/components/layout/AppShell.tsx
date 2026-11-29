@@ -25,6 +25,7 @@ import { RankUpModal } from '../profile/RankUpModal';
 import { ToastHost } from '../ui/ToastHost';
 import { AppUpdateModal } from '../ui/AppUpdateModal';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
+import { TactileButton } from '../ui/TactileButton';
 import { AppSplashLoader, SessionTransitionLoader } from '../ui/BulbLoadingScreen';
 import { formatHeartCountdown } from '../../lib/lumiCopy';
 
@@ -220,19 +221,20 @@ export function AppShell() {
                   <span className="font-bold text-[var(--text-primary)]">
                     Brak serc do zadań
                     {secondsToNextHeart !== null && (
-                      <span className="ml-1.5 font-extrabold tabular-nums text-[var(--danger)]">
+                      <span className="ml-1.5 font-extrabold tabular-nums text-[var(--danger-text)]">
                         · +1 serce za {formatHeartCountdown(secondsToNextHeart)}
                       </span>
                     )}
                   </span>
                 </div>
-                <button
-                  type="button"
+                <TactileButton
+                  variant="danger"
+                  size="sm"
                   onClick={() => setRescueModalOpen(true)}
-                  className="shrink-0 min-h-[44px] rounded-xl bg-[var(--danger)] px-3.5 py-2 text-xs font-extrabold font-display text-[var(--on-danger)] cursor-pointer hover:opacity-95 transition-opacity"
+                  className="shrink-0"
                 >
                   Odzyskaj serce
-                </button>
+                </TactileButton>
               </div>
             )}
 

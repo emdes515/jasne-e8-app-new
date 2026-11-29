@@ -87,7 +87,7 @@ function ShopItemVisualThumbnail({
     };
 
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center justify-center shrink-0 overflow-hidden">
+      <div className="w-16 h-16 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 overflow-hidden">
         <LumiMascot mood="cool" loadout={previewLoadout} size="xs" />
       </div>
     );
@@ -98,7 +98,7 @@ function ShopItemVisualThumbnail({
       FRAME_PREVIEW_CLASSES[item.slotValue] ??
       'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-text)]';
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+      <div className="w-16 h-16 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
         <div
           className={`w-11 h-11 rounded-full border-[3px] flex items-center justify-center text-xs font-extrabold font-display ${frameClass}`}
         >
@@ -110,8 +110,8 @@ function ShopItemVisualThumbnail({
 
   if (item.slot === 'playerTitle') {
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 px-1.5 text-center">
-        <span className="rounded-lg bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/40 px-1.5 py-1 text-[10px] font-extrabold font-display leading-tight text-[var(--accent-text)]">
+      <div className="w-16 h-16 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 px-1.5 text-center">
+        <span className="rounded-sm border border-[var(--subject-text)] px-1.5 py-1 text-[10px] font-extrabold font-display leading-tight text-[var(--text-primary)]">
           TYTUŁ
         </span>
       </div>
@@ -120,7 +120,7 @@ function ShopItemVisualThumbnail({
 
   if (item.boosterKind === 'streak_shield') {
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--info)]/12 border-2 border-[var(--info)]/45 flex items-center justify-center shrink-0">
+      <div className="w-16 h-16 rounded-md bg-[var(--info)]/12 border border-[var(--info)]/45 flex items-center justify-center shrink-0">
         <Shield className="w-8 h-8 text-[var(--info)] fill-[var(--info)]/20" />
       </div>
     );
@@ -128,14 +128,14 @@ function ShopItemVisualThumbnail({
 
   if (item.boosterKind === 'heart_refill') {
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--danger)]/12 border-2 border-[var(--danger)]/45 flex items-center justify-center shrink-0">
+      <div className="w-16 h-16 rounded-md bg-[var(--danger)]/12 border border-[var(--danger)]/45 flex items-center justify-center shrink-0">
         <TactileHeartIcon size={34} variant="full" />
       </div>
     );
   }
 
   return (
-    <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary)]/12 border-2 border-[var(--accent-primary)]/45 flex items-center justify-center shrink-0">
+    <div className="w-16 h-16 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
       <Coins className="w-8 h-8 text-[var(--accent-text)]" />
     </div>
   );
@@ -237,13 +237,13 @@ export function MascotDressingRoom() {
   const getFrameBorderClass = (frame: LumiLoadout['profileFrame']) => {
     switch (frame) {
       case 'emerald_impulse_frame':
-        return 'border-[#10B981] shadow-[0_5px_0_0_#047857]';
+        return 'border-[var(--success)]';
       case 'gold_ring_frame':
-        return 'border-[#FFB800] shadow-[0_5px_0_0_#B45309]';
+        return 'border-[var(--accent-primary)]';
       case 'cyber_plasma_frame':
-        return 'border-[#38BDF8] shadow-[0_5px_0_0_#0284C7]';
+        return 'border-[var(--info)]';
       default:
-        return 'border-[var(--border-subtle)] shadow-[0_5px_0_0_var(--border-3d-edge)]';
+        return 'border-transparent';
     }
   };
 
@@ -252,7 +252,7 @@ export function MascotDressingRoom() {
       {/* Live Interactive Dressing Room Stage */}
       <section
         aria-label="Przymierzalnia maskotki Lumi"
-        className={`rounded-3xl bg-[var(--bg-surface)] border-2 p-5 sm:p-6 transition-all ${getFrameBorderClass(
+        className={`rounded-lg bg-[var(--bg-surface)] shadow-[var(--shadow-card)] border p-5 sm:p-6 transition-colors ${getFrameBorderClass(
           effectiveLoadout.profileFrame
         )}`}
       >
@@ -266,7 +266,7 @@ export function MascotDressingRoom() {
                   : {}
               }
               transition={{ duration: 0.42, ease: 'easeOut' }}
-              className="relative p-3 rounded-3xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)]"
+              className="relative p-3 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)]"
             >
               <LumiMascot
                 mood={celebrateTick > 0 ? 'celebrate' : 'cool'}
@@ -276,17 +276,17 @@ export function MascotDressingRoom() {
             </motion.div>
 
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-extrabold font-display text-[var(--accent-text)] mb-1">
+              <h2 className="text-xl sm:text-2xl font-extrabold font-display text-[var(--text-primary)]">
+                {state.nickname}
+              </h2>
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold font-display text-[var(--accent-text)] mt-0.5">
                 <span>
                   {hasPreview
                     ? `Przymierzasz: ${previewItemName}`
                     : 'Przymierzalnia'}
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold font-display text-[var(--text-primary)]">
-                {state.nickname}
-              </h2>
-              <div className="text-xs font-bold text-[var(--info)] mt-0.5">
+              <div className="text-xs font-bold text-[var(--text-secondary)] mt-0.5">
                 {PLAYER_TITLE_LABELS[effectiveLoadout.playerTitle]} ·{' '}
                 {LUMI_COLOR_LABELS[effectiveLoadout.colorScheme]} ·{' '}
                 {PROFILE_FRAME_LABELS[effectiveLoadout.profileFrame]}
@@ -312,7 +312,7 @@ export function MascotDressingRoom() {
           </div>
 
           {/* Wallet Balance */}
-          <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex flex-col items-center shrink-0 min-w-[130px]">
+          <div className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col items-center shrink-0 min-w-[130px]">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] mb-1">
               <Coins className="w-4 h-4 text-[var(--accent-text)]" />
               <span>Twój portfel</span>
@@ -331,7 +331,7 @@ export function MascotDressingRoom() {
       <div
         role="tablist"
         aria-label="Kategorie Sklepu Lumi"
-        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)]"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-md bg-[var(--bg-inset)] shadow-[var(--shadow-well)]"
       >
         {SHOP_CATEGORIES.map((cat) => {
           const isSelected = activeCategory === cat.id;
@@ -346,28 +346,28 @@ export function MascotDressingRoom() {
                 playSound('tabSwitch');
                 setActiveCategory(cat.id);
               }}
-              className="relative min-h-[44px] px-2.5 py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-extrabold font-display cursor-pointer select-none"
+              className="relative min-h-[44px] px-2.5 py-2 rounded-md flex items-center justify-center gap-1.5 text-xs font-extrabold font-display cursor-pointer select-none"
             >
               {isSelected && (
                 <motion.span
                   layoutId="shop-category-capsule"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                  className="absolute inset-0 rounded-sm bg-[var(--bg-raised)] shadow-[var(--shadow-card)]"
                 />
               )}
               <span
                 className={`relative z-10 whitespace-nowrap ${
                   isSelected
-                    ? 'text-[var(--on-accent)]'
+                    ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {cat.label}
               </span>
               <span
-                className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                className={`relative z-10 rounded-sm px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
                   isSelected
-                    ? 'bg-black/15 text-[var(--on-accent)]'
+                    ? 'bg-[var(--ink)] text-[var(--bg-surface)]'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                 }`}
               >
@@ -382,7 +382,7 @@ export function MascotDressingRoom() {
         <section className="study-panel space-y-2 p-5">
           <h2 className="text-lg font-extrabold">Pass E8 Pro jest w przygotowaniu</h2>
           <p className="text-sm text-[var(--text-secondary)]">Sprawdź obecny zakres darmowego konta i zobacz, jakie funkcje planujemy w Pro.</p>
-          <Link href="/pro" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--info)] hover:underline">
+          <Link href="/pro" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--info-text)] hover:underline">
             Porównaj plany <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </section>
@@ -411,7 +411,6 @@ export function MascotDressingRoom() {
 
           const missingCoins = Math.max(0, item.price - state.coins);
           const cannotAfford = !isOwned && !item.comingSoon && missingCoins > 0;
-          const showShine = justPurchasedItemId === item.id;
 
           return (
             <div
@@ -419,14 +418,6 @@ export function MascotDressingRoom() {
               className="relative overflow-hidden study-panel p-5 flex flex-col justify-between gap-4"
             >
               {/* Diagonal Shine Sweep on Purchase (Choreography #9) */}
-              {showShine && !prefersReduced && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-20"
-                >
-                  <div className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shine-sweep" />
-                </div>
-              )}
 
               <div className="flex items-start gap-3.5">
                 <ShopItemVisualThumbnail item={item} baseLoadout={state.loadout} />
@@ -434,23 +425,23 @@ export function MascotDressingRoom() {
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <span
-                      className={`text-[11px] font-extrabold uppercase tracking-wider font-display ${rarityMeta.colorClass}`}
+                      className={`text-xs font-extrabold font-display ${rarityMeta.colorClass}`}
                     >
                       {rarityMeta.label}
                     </span>
 
                     {item.comingSoon ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
                         <Lock className="w-3 h-3" />
                         Wkrótce
                       </span>
                     ) : isOwned ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--success)]/15 border border-[var(--success)]/40 px-2 py-0.5 text-[11px] font-extrabold text-[var(--success)]">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[var(--success)]/15 border border-[var(--success)]/40 px-2 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
                         <Check className="w-3 h-3" />
                         Posiadane
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/45 px-2.5 py-0.5 text-xs font-extrabold font-display text-[var(--accent-text)] tabular-nums">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--subject-text)] px-2 py-0.5 text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums">
                         <Coins className="w-3.5 h-3.5" />
                         {item.price}
                       </span>
@@ -466,14 +457,14 @@ export function MascotDressingRoom() {
                   </p>
 
                   {isStreakShield && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold font-display text-[var(--info)] tabular-nums pt-0.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold font-display text-[var(--info-text)] tabular-nums pt-0.5">
                       <Shield className="w-3.5 h-3.5" />
                       <span>Zapas: {state.streakShields}/2</span>
                     </span>
                   )}
 
                   {isHeartRefill && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold font-display text-[var(--danger)] tabular-nums pt-0.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold font-display text-[var(--danger-text)] tabular-nums pt-0.5">
                       <TactileHeartIcon
                         size={14}
                         variant={state.hearts > 0 ? 'full' : 'cracked'}
@@ -503,13 +494,13 @@ export function MascotDressingRoom() {
                     W przygotowaniu
                   </span>
                 ) : isEquipped ? (
-                  <div className="w-full min-h-[44px] px-4 rounded-xl bg-[var(--success)]/15 border-2 border-[var(--success)] text-[var(--success)] text-xs font-extrabold font-display flex items-center justify-center gap-1.5">
+                  <div className="w-full min-h-[44px] px-4 rounded-md bg-[var(--success)]/15 border border-[var(--success)] text-[var(--success)] text-xs font-extrabold font-display flex items-center justify-center gap-1.5">
                     <Check className="w-4 h-4" />
                     <span>Założone</span>
                   </div>
                 ) : isOwned ? (
                   <TactileButton
-                    variant="primary"
+                    variant="secondary"
                     size="sm"
                     fullWidth
                     onClick={() => handleBuyOrEquip(item)}
@@ -540,15 +531,16 @@ export function MascotDressingRoom() {
                     type="button"
                     aria-disabled="true"
                     onClick={() => handleBuyOrEquip(item)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-extrabold font-display cursor-pointer tabular-nums"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-md border border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-semibold cursor-pointer tabular-nums"
                   >
                     Brakuje {missingCoins} monet
                   </button>
                 ) : (
                   <TactileButton
-                    variant="primary"
+                    variant="secondary"
                     size="sm"
                     fullWidth
+                    data-press="release"
                     onClick={() => handleBuyOrEquip(item)}
                   >
                     <Coins className="w-4 h-4" />

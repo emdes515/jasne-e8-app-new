@@ -153,7 +153,7 @@ export function TaskResult({
 
   return (
     <section
-      className="study-panel task-result overflow-hidden"
+      className="study-panel task-result overflow-clip"
       aria-labelledby="task-result-heading"
     >
       <div className="task-result-content">
@@ -173,7 +173,7 @@ export function TaskResult({
               <div className="flex items-center gap-1.5 shrink-0">
                 {comboMultiplier > 1.0 && outcome === 'correct' && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] border border-[var(--combo-fire)] px-2 py-0.5 text-xs font-extrabold font-display text-[var(--combo-fire)] tabular-nums"
+                    className="inline-flex items-center gap-1 rounded-md bg-[var(--bg-surface)] border border-[var(--combo-fire)] px-2 py-0.5 text-xs font-extrabold font-display text-[var(--combo-fire)] tabular-nums"
                   >
                     <Flame size={12} className="fill-current" aria-hidden="true" />
                     x{comboMultiplier.toFixed(1)}
@@ -181,7 +181,7 @@ export function TaskResult({
                 )}
                 {xpAwarded > 0 && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-extrabold font-display text-[var(--on-accent)] tabular-nums"
+                    className="inline-flex items-center gap-1 rounded-md border border-[var(--ink)] px-2 py-0.5 text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums"
                   >
                     <Sparkles size={12} aria-hidden="true" />
                     +{xpAwarded} XP
@@ -207,7 +207,7 @@ export function TaskResult({
             {submittedAnswer && (
               <div className="border-[var(--danger)]/40 bg-[var(--danger)]/8">
                 <dt>Twoja odpowiedź</dt>
-                <dd className="text-[var(--danger)]">
+                <dd className="text-[var(--danger-text)]">
                   <MathText text={submittedAnswer} />
                 </dd>
               </div>
@@ -224,8 +224,8 @@ export function TaskResult({
         {/* 3. Structured 3-Section Explanation */}
         <div className="space-y-2.5">
           {/* Section A: Step-by-step solution */}
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 sm:p-4 space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 sm:p-4 space-y-2.5">
+            <h3 className="text-sm font-extrabold text-[var(--text-primary)]">
               1. Rozwiązanie krok po kroku
             </h3>
             <ol className="space-y-2">
@@ -243,7 +243,7 @@ export function TaskResult({
                       transition={{ duration: prefersReduced ? 0 : 0.56, times: [0, 0.32, 1] }}
                     />
                   )}
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-extrabold font-display text-[var(--accent-text)] tabular-nums">
+                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-[var(--bg-surface)] border border-[var(--ink)] text-[11px] font-extrabold font-display text-[var(--text-primary)] tabular-nums">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1 break-words">
@@ -256,10 +256,10 @@ export function TaskResult({
 
           {/* Section B: E8 Trap / Why other options tempt */}
           {trapNote && (
-            <div className="rounded-2xl border border-[var(--danger)]/30 bg-[var(--danger)]/6 p-3 sm:p-3.5 flex items-start gap-2.5">
-              <ShieldAlert size={17} className="mt-0.5 shrink-0 text-[var(--danger)]" aria-hidden="true" />
+            <div className="rounded-md border border-[var(--danger)]/30 bg-[var(--danger)]/6 p-3 sm:p-3.5 flex items-start gap-2.5">
+              <ShieldAlert size={17} className="mt-0.5 shrink-0 text-[var(--danger-text)]" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-0.5">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[var(--danger)]">
+                <h4 className="text-sm font-extrabold text-[var(--danger-text)]">
                   2. Pułapka E8 — na co uważać
                 </h4>
                 <div className="text-xs sm:text-sm leading-relaxed text-[var(--text-primary)]">
@@ -271,10 +271,10 @@ export function TaskResult({
 
           {/* Section C: Golden Exam Habit */}
           {goldenHabit && (
-            <div className="rounded-2xl border border-[var(--info)]/35 bg-[var(--info)]/8 p-3 sm:p-3.5 flex items-start gap-2.5">
-              <Lightbulb size={17} className="mt-0.5 shrink-0 text-[var(--info)]" aria-hidden="true" />
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 sm:p-3.5 flex items-start gap-2.5">
+              <Lightbulb size={17} className="mt-0.5 shrink-0 text-[var(--info-text)]" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-0.5">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[var(--info)]">
+                <h4 className="text-sm font-extrabold text-[var(--text-primary)]">
                   {trapNote ? '3. Złoty odruch egzaminacyjny' : '2. Złoty odruch egzaminacyjny'}
                 </h4>
                 <div className="text-xs sm:text-sm leading-relaxed text-[var(--text-primary)]">

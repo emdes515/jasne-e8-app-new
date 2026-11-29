@@ -33,7 +33,7 @@ export function OpenWorkPad({ strokes, disabled, onChange }: {
 
   return (
     <div className="space-y-2">
-      <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="relative overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         {!strokes.length && !preview && (
           <p className="pointer-events-none absolute inset-x-4 top-4 text-sm text-[var(--text-secondary)]">
             Zapisz obliczenia palcem, rysikiem lub myszą.

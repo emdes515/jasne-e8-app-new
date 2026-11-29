@@ -54,14 +54,14 @@ export function ProductTourModal() {
                 playSound('tap');
                 setSlideIdx(idx);
               }}
-              className={`w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+              className={`w-full min-h-[44px] text-left p-4 rounded-md border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]'
+                  ? 'bg-[var(--bg-elevated)] border-[var(--ink)]'
                   : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)]'
               }`}
             >
               <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary)] text-[var(--on-accent)] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-sm border-[1.5px] border-[var(--ink)] bg-[var(--bg-surface)] flex items-center justify-center shrink-0">
                   <IconComp className="w-5 h-5" />
                 </div>
                 <div>

@@ -1,0 +1,452 @@
+[
+  {
+    "tab": "start",
+    "label": "Jasne.",
+    "index": 0,
+    "result": "no-change",
+    "size": "158x47",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Start",
+    "index": 1,
+    "result": "no-change",
+    "size": "215x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Nauka",
+    "index": 2,
+    "result": "ok",
+    "size": "215x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Powtórki",
+    "index": 3,
+    "result": "ok",
+    "size": "215x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Egzamin",
+    "index": 4,
+    "result": "ok",
+    "size": "215x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Ranking",
+    "index": 5,
+    "result": "ok",
+    "size": "215x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Profil",
+    "index": 6,
+    "result": "ok",
+    "size": "215x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Wzory E8",
+    "index": 7,
+    "result": "ok",
+    "size": "215x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Przełącz na motyw jasny Solar",
+    "index": 8,
+    "result": "ok",
+    "size": "104x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Wyłącz dźwięki SFX",
+    "index": 9,
+    "result": "ok",
+    "size": "104x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 10,
+    "result": "ok",
+    "size": "116x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 12,
+    "result": "ok",
+    "size": "52x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Serca: 5 z 5",
+    "index": 13,
+    "result": "ok",
+    "size": "66x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "index": 14,
+    "result": "ok",
+    "size": "68x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Ucz się",
+    "index": 16,
+    "result": "ok",
+    "size": "224x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Powtórki 0",
+    "index": 17,
+    "result": "ok",
+    "size": "778x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Miniarkusz 5 zadań, 15 min",
+    "index": 18,
+    "result": "ok",
+    "size": "778x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Wzory E8",
+    "index": 19,
+    "result": "ok",
+    "size": "778x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Ranking E8 Liga",
+    "index": 20,
+    "result": "ok",
+    "size": "778x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Przymierzalnia Lumi",
+    "index": 21,
+    "result": "ok",
+    "size": "266x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Jasne.",
+    "index": 0,
+    "result": "ok",
+    "size": "158x47",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Start",
+    "index": 1,
+    "result": "ok",
+    "size": "216x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Nauka",
+    "index": 2,
+    "result": "ok",
+    "size": "216x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Powtórki",
+    "index": 3,
+    "result": "unstable",
+    "size": "216x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Egzamin",
+    "index": 4,
+    "result": "ok",
+    "size": "216x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Ranking",
+    "index": 5,
+    "result": "ok",
+    "size": "216x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Profil",
+    "index": 6,
+    "result": "ok",
+    "size": "216x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Wzory E8",
+    "index": 7,
+    "result": "ok",
+    "size": "216x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Przełącz na motyw jasny Solar",
+    "index": 8,
+    "result": "ok",
+    "size": "104x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Wyłącz dźwięki SFX",
+    "index": 9,
+    "result": "ok",
+    "size": "104x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 11,
+    "result": "ok",
+    "size": "116x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 13,
+    "result": "ok",
+    "size": "52x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Serca: 5 z 5",
+    "index": 14,
+    "result": "ok",
+    "size": "66x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "learn",
+    "label": "Otwórz lekcję",
+    "index": 17,
+    "result": "ok",
+    "size": "136x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Rozwiąż zadania",
+    "index": 18,
+    "result": "ok",
+    "size": "155x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Odblokuj lekcję",
+    "index": 19,
+    "result": "ok",
+    "size": "145x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Odblokuj lekcję",
+    "index": 20,
+    "result": "ok",
+    "size": "145x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Odblokuj lekcję",
+    "index": 21,
+    "result": "ok",
+    "size": "145x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Liczby, potęgi i pierwiastki Dział 1 · 99 zadań Fundament ka",
+    "index": 22,
+    "result": "no-change",
+    "size": "384x121",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Wyrażenia algebraiczne i równania Dział 2 · 69 zadań Redukcj",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "learn",
+    "label": "Proporcjonalność i zadania tekstowe Dział 3 · 84 zadań Prędk",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "learn",
+    "label": "Geometria płaska — kąty, trójkąty, Pitagoras Dział 4 · 77 za",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "learn",
+    "label": "Pola figur i układ współrzędnych Dział 5 · 75 zadań Czworoką",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "learn",
+    "label": "Bryły — graniastosłupy i ostrosłupy Dział 6 · 68 zadań Objęt",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "learn",
+    "label": "Statystyka, prawdopodobieństwo i wykresy Dział 7 · 57 zadań ",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "learn",
+    "label": "Przymierzalnia Lumi",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "vault",
+    "label": "(zakładka)",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "exam",
+    "label": "(zakładka)",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "ranking",
+    "label": "(zakładka)",
+    "result": "tab-missing"
+  },
+  {
+    "tab": "profile",
+    "label": "(zakładka)",
+    "result": "tab-missing"
+  }
+]

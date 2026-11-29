@@ -24,7 +24,6 @@ import {
   StudyStageId,
   SubjectId,
   TaskEvalOutcome,
-  BentoTheoryCard,
   ThemeMode,
 } from '../types/domain';
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
@@ -55,6 +54,7 @@ import { getFirebaseAuthClient } from '../lib/firebase';
 import { getRescueTaskIds } from '../lib/rescueMission';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../data/mathLessonMock';
 import { contentRegistry } from '../services/content/contentRegistry';
+import { slideId } from '../types/lessonSlides';
 
 function isStarterFreeLesson(lessonId: string): boolean {
   return (
@@ -195,7 +195,7 @@ interface AppStateContextValue {
   // Lesson & Practice Sessions
   selectedLessonId: string;
   openLessonTheory: (lessonId?: string, review?: boolean) => void;
-  saveTheoryCard: (lessonId: string, cardId: BentoTheoryCard['id']) => void;
+  saveTheoryCard: (lessonId: string, cardId: string) => void;
   closeLessonTheory: (completed?: boolean) => void;
   saveTaskDraft: (sessionId: string, draft: ActiveTaskSession['draft']) => void;
   startLessonTasks: (lessonId?: string) => boolean;
@@ -245,6 +245,7 @@ interface AppStateContextValue {
 
   // Exam Completion
   completeMiniExam: (params: {
+    title: string;
     answers: Record<
       string,
       {
@@ -370,10 +371,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     }
 
     // If there was an active lesson/practice session before F5, restore view
-    const restoredTheory =
-      current.openTheory && contentRegistry.getLessonById(current.openTheory.lessonId);
-    if (current.onboardingCompleted && restoredTheory) {
-      setSelectedLessonId(restoredTheory.id);
+    // Lekcji z Firebase może jeszcze nie być w rejestrze; LessonView poczeka na jej pobranie.
+    if (current.onboardingCompleted && current.openTheory) {
+      setSelectedLessonId(current.openTheory.lessonId);
       setLessonViewStage('theory');
     } else if (current.activeSession && current.onboardingCompleted && !current.taskSessionPaused) {
       setLessonViewStage('tasks');
@@ -401,6 +401,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       root.setAttribute('data-theme', 'dark');
     }
   }, [state.theme]);
+
+  // Kolor przedmiotu w CSS (globals.css, [data-subject])
+  useEffect(() => {
+    document.documentElement.setAttribute('data-subject', state.activeSubject);
+  }, [state.activeSubject]);
 
   // Sync sound engine enabled flag
   useEffect(() => {
@@ -643,13 +648,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       taskSessionPaused: true,
       theoryCards: {
         ...prev.theoryCards,
-        [lesson.id]: prev.theoryCards?.[lesson.id] ?? lesson.theory[0]?.id ?? 'essence',
+        [lesson.id]: prev.theoryCards?.[lesson.id] ?? (lesson.slides ? slideId(0) : lesson.theory[0]?.id ?? 'essence'),
       },
     }));
     setLessonViewStage('theory');
   }, [canOpenLesson, playSound]);
 
-  const saveTheoryCard = useCallback((lessonId: string, cardId: BentoTheoryCard['id']) => {
+  const saveTheoryCard = useCallback((lessonId: string, cardId: string) => {
     setState((previous) => ({
       ...previous,
       theoryCards: { ...previous.theoryCards, [lessonId]: cardId },
@@ -1554,6 +1559,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const completeMiniExam = useCallback(
     (params: {
+      title: string;
       answers: Record<
         string,
         {
@@ -1672,6 +1678,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       const record: ExamAttemptRecord = {
         id: 'exam-' + nowMs,
+        title: params.title,
         completedAt: nowMs,
         playerDay: today,
         subjectId: cur.activeSubject,

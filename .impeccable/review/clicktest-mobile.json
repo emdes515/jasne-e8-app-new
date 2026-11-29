@@ -1,0 +1,1262 @@
+[
+  {
+    "tab": "start",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 10,
+    "result": "ok",
+    "size": "88x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 12,
+    "result": "ok",
+    "size": "51x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Serca: 5 z 5",
+    "index": 13,
+    "result": "ok",
+    "size": "53x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "index": 14,
+    "result": "ok",
+    "size": "64x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Jasne.",
+    "index": 15,
+    "result": "no-change",
+    "size": "125x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Ucz się",
+    "index": 16,
+    "result": "ok",
+    "size": "328x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Powtórki 0",
+    "index": 17,
+    "result": "ok",
+    "size": "360x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Miniarkusz 5 zadań, 15 min",
+    "index": 18,
+    "result": "ok",
+    "size": "360x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Wzory E8",
+    "index": 19,
+    "result": "ok",
+    "size": "360x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Ranking E8 Liga",
+    "index": 20,
+    "result": "ok",
+    "size": "360x54",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Start",
+    "index": 22,
+    "result": "no-change",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Nauka",
+    "index": 23,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Powtórki",
+    "index": 24,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Egzamin",
+    "index": 25,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Ranking",
+    "index": 26,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "start",
+    "label": "Profil",
+    "index": 27,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 11,
+    "result": "ok",
+    "size": "88x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 13,
+    "result": "ok",
+    "size": "51x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Serca: 5 z 5",
+    "index": 14,
+    "result": "ok",
+    "size": "53x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "index": 15,
+    "result": "ok",
+    "size": "64x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Wzory E8",
+    "index": 16,
+    "result": "ok",
+    "size": "111x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Otwórz lekcję",
+    "index": 17,
+    "result": "ok",
+    "size": "136x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Rozwiąż zadania",
+    "index": 18,
+    "result": "ok",
+    "size": "155x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Odblokuj lekcję",
+    "index": 19,
+    "result": "ok",
+    "size": "145x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Odblokuj lekcję",
+    "index": 20,
+    "result": "ok",
+    "size": "145x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Odblokuj lekcję",
+    "index": 21,
+    "result": "ok",
+    "size": "145x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Liczby, potęgi i pierwiastki Dział 1 · 99 zadań Fundament ka",
+    "index": 22,
+    "result": "no-change",
+    "size": "362x121",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Wyrażenia algebraiczne i równania Dział 2 · 69 zadań Redukcj",
+    "index": 23,
+    "result": "ok",
+    "size": "362x121",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Proporcjonalność i zadania tekstowe Dział 3 · 84 zadań Prędk",
+    "index": 24,
+    "result": "ok",
+    "size": "362x126",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Geometria płaska — kąty, trójkąty, Pitagoras Dział 4 · 77 za",
+    "index": 25,
+    "result": "ok",
+    "size": "362x145",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Pola figur i układ współrzędnych Dział 5 · 75 zadań Czworoką",
+    "index": 26,
+    "result": "ok",
+    "size": "362x121",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Bryły — graniastosłupy i ostrosłupy Dział 6 · 68 zadań Objęt",
+    "index": 27,
+    "result": "ok",
+    "size": "362x121",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Statystyka, prawdopodobieństwo i wykresy Dział 7 · 57 zadań ",
+    "index": 28,
+    "result": "ok",
+    "size": "362x145",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Start",
+    "index": 30,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Nauka",
+    "index": 31,
+    "result": "no-change",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Powtórki",
+    "index": 32,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Egzamin",
+    "index": 33,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Ranking",
+    "index": 34,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "learn",
+    "label": "Profil",
+    "index": 35,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 11,
+    "result": "ok",
+    "size": "88x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 13,
+    "result": "ok",
+    "size": "51x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Serca: 5 z 5",
+    "index": 14,
+    "result": "ok",
+    "size": "53x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "index": 15,
+    "result": "ok",
+    "size": "64x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Zapisane (0)",
+    "index": 16,
+    "result": "no-change",
+    "size": "150x46",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Bank błędów (0)",
+    "index": 17,
+    "result": "ok",
+    "size": "150x46",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Wszystkie",
+    "index": 18,
+    "result": "no-change",
+    "size": "85x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Matematyka",
+    "index": 19,
+    "result": "ok",
+    "size": "98x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Polski",
+    "index": 20,
+    "result": "ok",
+    "size": "63x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Angielski",
+    "index": 21,
+    "result": "ok",
+    "size": "80x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Zapisz pierwsze zadanie w lekcji",
+    "index": 22,
+    "result": "ok",
+    "size": "279x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Start",
+    "index": 23,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Nauka",
+    "index": 24,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Powtórki",
+    "index": 25,
+    "result": "no-change",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Egzamin",
+    "index": 26,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Ranking",
+    "index": 27,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "vault",
+    "label": "Profil",
+    "index": 28,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 10,
+    "result": "ok",
+    "size": "88x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 11,
+    "result": "ok",
+    "size": "51x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Serca: 5 z 5",
+    "index": 12,
+    "result": "ok",
+    "size": "53x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "index": 13,
+    "result": "ok",
+    "size": "64x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Rozpocznij miniarkusz",
+    "index": 14,
+    "result": "ok",
+    "size": "328x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 15,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 16,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 17,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 18,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 19,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 20,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 21,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 22,
+    "result": "ok",
+    "size": "79x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Start",
+    "index": 23,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Nauka",
+    "index": 24,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Powtórki",
+    "index": 25,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Egzamin",
+    "index": 26,
+    "result": "no-change",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Ranking",
+    "index": 27,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "exam",
+    "label": "Profil",
+    "index": 28,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 11,
+    "result": "ok",
+    "size": "88x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 13,
+    "result": "ok",
+    "size": "51x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Serca: 5 z 5",
+    "index": 14,
+    "result": "ok",
+    "size": "53x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "index": 15,
+    "result": "ok",
+    "size": "64x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "1. ZosiaMatma 14 dni 142 zadania 91% celności 3372 pkt E8",
+    "index": 16,
+    "result": "ok",
+    "size": "360x80",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "2. Kacper_E8 9 dni 118 zadań 86% celności 2587 pkt E8",
+    "index": 17,
+    "result": "ok",
+    "size": "360x80",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "3. MajaKwadrat 7 dni 94 zadania 84% celności 1983 pkt E8",
+    "index": 18,
+    "result": "ok",
+    "size": "360x80",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "#4 TomekPitagoras 5 dni 67 zadań 79% celności 1403 pkt E8",
+    "index": 19,
+    "result": "ok",
+    "size": "360x80",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "#5 Oliwia_CKE 3 dni 41 zadań 82% celności 919 pkt E8",
+    "index": 20,
+    "result": "ok",
+    "size": "360x80",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "#6 BartekLogika 2 dni 22 zadania 74% celności 508 pkt E8",
+    "index": 21,
+    "result": "ok",
+    "size": "360x80",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "#7 Julia_100pkt 1 dzień 9 zadań 78% celności 301 pkt E8",
+    "index": 22,
+    "result": "ok",
+    "size": "360x80",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "#8 BłyskLogiki TY 0 dni 0 zadań 0% celności 0 pkt E8",
+    "index": 23,
+    "result": "ok",
+    "size": "360x78",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Start",
+    "index": 24,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Nauka",
+    "index": 25,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Powtórki",
+    "index": 26,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Egzamin",
+    "index": 27,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Ranking",
+    "index": 28,
+    "result": "no-change",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "ranking",
+    "label": "Profil",
+    "index": 29,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Zmień przedmiot (obecnie Matematyka)",
+    "index": 11,
+    "result": "ok",
+    "size": "88x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Seria dni: 0. Tarcze serii: 0",
+    "index": 13,
+    "result": "ok",
+    "size": "51x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Serca: 5 z 5",
+    "index": 14,
+    "result": "ok",
+    "size": "53x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+    "index": 15,
+    "result": "ok",
+    "size": "64x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Profil",
+    "index": 16,
+    "result": "no-change",
+    "size": "171x46",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Sklep Lumi (120)",
+    "index": 17,
+    "result": "ok",
+    "size": "171x46",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Ranking E8",
+    "index": 18,
+    "result": "ok",
+    "size": "120x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Przejdź do Sklepu Lumi",
+    "index": 19,
+    "result": "ok",
+    "size": "197x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Informacje dla opiekunów",
+    "index": 20,
+    "result": "ok",
+    "size": "175x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Prywatność i RODO",
+    "index": 21,
+    "result": "ok",
+    "size": "138x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Przejdź do konta",
+    "index": 22,
+    "result": "ok",
+    "size": "131x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Złota Iskra",
+    "index": 23,
+    "result": "no-change",
+    "size": "156x52",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Błękitna Fala",
+    "index": 24,
+    "result": "no-change",
+    "size": "156x52",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Szmaragdowy Impuls",
+    "index": 25,
+    "result": "no-change",
+    "size": "156x52",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Lodowy Kryształ",
+    "index": 26,
+    "result": "disabled",
+    "size": "156x52",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Karmazynowa Kometa",
+    "index": 27,
+    "result": "disabled",
+    "size": "156x52",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "INPUT",
+    "index": 28,
+    "result": "ok",
+    "size": "20x20",
+    "small": true,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Zapisz na tym urządzeniu",
+    "index": 29,
+    "result": "disabled",
+    "size": "188x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Nocturne Dark",
+    "index": 30,
+    "result": "no-change",
+    "size": "156x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Solar Light",
+    "index": 31,
+    "result": "ok",
+    "size": "156x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Włączone",
+    "index": 32,
+    "result": "ok",
+    "size": "114x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Zapisz nick",
+    "index": 33,
+    "result": "ok",
+    "size": "122x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "5 min / dzień",
+    "index": 34,
+    "result": "ok",
+    "size": "101x47",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "10 min / dzień",
+    "index": 35,
+    "result": "ok",
+    "size": "101x47",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "15 min / dzień",
+    "index": 36,
+    "result": "ok",
+    "size": "101x47",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Pokaż przewodnik",
+    "index": 37,
+    "result": "ok",
+    "size": "320x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Zresetuj postępy",
+    "index": 38,
+    "result": "ok",
+    "size": "320x44",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Start",
+    "index": 39,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Nauka",
+    "index": 40,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Powtórki",
+    "index": 41,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Egzamin",
+    "index": 42,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Ranking",
+    "index": 43,
+    "result": "ok",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  },
+  {
+    "tab": "profile",
+    "label": "Profil",
+    "index": 44,
+    "result": "no-change",
+    "size": "59x48",
+    "small": false,
+    "coveredBy": null,
+    "errors": []
+  }
+]

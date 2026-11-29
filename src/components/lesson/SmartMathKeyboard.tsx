@@ -12,24 +12,7 @@ interface SmartMathKeyboardProps {
   onSubmit?: () => void;
 }
 
-const MATH_KEYS = [
-  '7',
-  '8',
-  '9',
-  '-',
-  '4',
-  '5',
-  '6',
-  ',',
-  '1',
-  '2',
-  '3',
-  '/',
-  '0',
-  '√',
-  '^',
-  '⌫',
-];
+const DIGIT_KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '⌫'];
 
 export function SmartMathKeyboard({
   value,
@@ -68,22 +51,23 @@ export function SmartMathKeyboard({
           Twoja odpowiedź liczbowa:
         </label>
 
-        <button
-          type="button"
+        <TactileButton
+          variant="secondary"
+          size="sm"
           onClick={() => {
             playSound('tap');
             setUseSystemKeyboard((prev) => !prev);
             setTimeout(() => inputRef.current?.focus(), 60);
           }}
-          className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-text)] hover:border-[var(--accent-primary)] cursor-pointer self-start sm:self-auto"
+          className="self-start sm:self-auto"
         >
-          <Keyboard className="w-3.5 h-3.5" />
+          <Keyboard className="w-3.5 h-3.5 text-[var(--accent-text)]" />
           <span>
             {useSystemKeyboard
-              ? 'Użyj SmartMathKeyboard'
+              ? 'Klawiatura z cyframi'
               : 'Klawiatura systemowa'}
           </span>
-        </button>
+        </TactileButton>
       </div>
 
       <input
@@ -102,16 +86,17 @@ export function SmartMathKeyboard({
           }
         }}
         placeholder="Wpisz wynik, np. 10"
-        className="w-full min-h-[54px] px-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-lg font-extrabold font-display tabular-nums text-[var(--text-primary)]"
+        className="w-full min-h-[54px] px-4 rounded-md bg-[var(--bg-elevated)] border-[1.5px] border-[var(--border-subtle)] focus:border-[var(--ink)] focus:outline-none text-lg font-extrabold font-display tabular-nums text-[var(--text-primary)]"
       />
 
-      {/* Built-in Tactile SmartMathKeyboard */}
+      {/* Same cyfry; minus i przecinek wpisuje się z klawiatury systemowej */}
       {!useSystemKeyboard && (
         <div
-          aria-label="Klawiatura matematyczna SmartMathKeyboard"
-          className="p-3 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] grid grid-cols-4 gap-2"
+          role="group"
+          aria-label="Klawiatura z cyframi"
+          className="p-3 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] grid grid-cols-3 gap-2"
         >
-          {MATH_KEYS.map((k) => (
+          {DIGIT_KEYS.map((k) => (
             <TactileButton
               key={k}
               variant={k === '⌫' ? 'danger' : 'secondary'}
@@ -119,7 +104,7 @@ export function SmartMathKeyboard({
               disabled={disabled}
               onClick={() => handleKeyPress(k)}
               aria-label={k === '⌫' ? 'Usuń znak' : `Klawisz ${k}`}
-              className="text-base font-extrabold tabular-nums"
+              className={`text-base font-extrabold tabular-nums ${k === '0' ? 'col-span-2' : ''}`}
             >
               {k === '⌫' ? <Delete className="w-4 h-4" /> : k}
             </TactileButton>

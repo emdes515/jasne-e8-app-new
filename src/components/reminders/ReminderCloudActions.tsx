@@ -72,7 +72,7 @@ export function ReminderCloudActions({ schedule, onLoad }: {
   if (!configured) return null;
 
   return (
-    <details className="rounded-xl border border-[var(--border-subtle)] px-3">
+    <details className="rounded-md border border-[var(--border-subtle)] px-3">
       <summary className="my-1.5 cursor-pointer rounded-md py-2 text-sm font-extrabold">
         Harmonogram na koncie ucznia
       </summary>

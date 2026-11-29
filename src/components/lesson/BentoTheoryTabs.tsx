@@ -24,9 +24,9 @@ import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 
 interface BentoTheoryTabsProps {
   lesson: LessonDefinition;
-  savedCard?: BentoTheoryCard['id'];
+  savedCard?: string;
   review: boolean;
-  onCardChange: (id: BentoTheoryCard['id']) => void;
+  onCardChange: (id: string) => void;
   onClose: (completed?: boolean) => void;
   onStartTasks: () => void;
 }
@@ -94,7 +94,7 @@ export function BentoTheoryTabs({
             type="button"
             onClick={() => onClose()}
             aria-label="Wróć z lekcji"
-            className="sm:order-1 min-w-[44px] min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+            className="sm:order-1 min-w-[44px] min-h-[44px] rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -117,12 +117,12 @@ export function BentoTheoryTabs({
         </div>
 
         <div className="min-w-0 sm:order-2 sm:flex-1 sm:px-2">
-          <div className="text-xs font-extrabold font-display text-[var(--accent-text)]">
-            Lekcja {lesson.nodeNumber}
-          </div>
           <h1 className="text-base sm:text-lg font-extrabold font-display text-[var(--text-primary)] break-words">
             {lesson.title}
           </h1>
+          <div className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+            Lekcja {lesson.nodeNumber}
+          </div>
         </div>
       </div>
 
@@ -130,7 +130,7 @@ export function BentoTheoryTabs({
       <div
         role="tablist"
         aria-label="Karty teorii"
-        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)]"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-md bg-[var(--bg-inset)] shadow-[var(--shadow-well)]"
       >
         {lesson.theory.map((card, index) => {
           const tab = TAB_CONFIG[card.id];
@@ -143,26 +143,26 @@ export function BentoTheoryTabs({
               role="tab"
               aria-selected={isSelected}
               onClick={() => selectCard(index)}
-              className="relative min-h-[46px] px-3 py-2 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+              className="relative min-h-[46px] px-3 py-2 rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
             >
               {isSelected && (
                 <motion.span
                   layoutId="bento-theory-capsule"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                  className="absolute inset-0 rounded-sm bg-[var(--bg-raised)] shadow-[var(--shadow-card)]"
                 />
               )}
               <IconComp
                 className={`relative z-10 w-4 h-4 shrink-0 ${
                   isSelected
-                    ? 'text-[var(--on-accent)]'
-                    : 'text-[var(--accent-text)]'
+                    ? 'text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)]'
                 }`}
               />
               <span
                 className={`relative z-10 whitespace-nowrap ${
                   isSelected
-                    ? 'text-[var(--on-accent)]'
+                    ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -196,9 +196,9 @@ export function BentoTheoryTabs({
             {currentCard.bullets.map((b, i) => (
               <div
                 key={i}
-                className="p-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-start gap-3 text-sm sm:text-base text-[var(--text-primary)]"
+                className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-start gap-3 text-sm sm:text-base text-[var(--text-primary)]"
               >
-                <span className="w-6 h-6 rounded-lg bg-[var(--accent-primary)] text-[var(--on-accent)] font-extrabold font-display text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                <span className="w-6 h-6 rounded-sm bg-[var(--subject)] text-white font-extrabold font-display text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                   {i + 1}
                 </span>
                 <div className="leading-relaxed">
@@ -215,12 +215,12 @@ export function BentoTheoryTabs({
             {currentCard.formulas.map((f, i) => (
               <div
                 key={i}
-                className="p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] space-y-2"
+                className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2"
               >
                 <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
                   {f.name}
                 </div>
-                <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+                <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
                   <MathText text={f.latex} block />
                 </div>
                 <div className="text-xs text-[var(--text-secondary)]">
@@ -258,12 +258,12 @@ export function BentoTheoryTabs({
         {currentCard.trap && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* WRONG */}
-            <div className="p-4 rounded-2xl bg-[var(--danger)]/10 border-2 border-[var(--danger)] space-y-2.5">
-              <div className="flex items-center gap-2 text-sm font-extrabold font-display text-[var(--danger)]">
+            <div className="p-4 rounded-md bg-[var(--danger)]/10 border border-[var(--danger)] space-y-2.5">
+              <div className="flex items-center gap-2 text-sm font-extrabold font-display text-[var(--danger-text)]">
                 <XCircle className="w-5 h-5 shrink-0" />
                 <span>{currentCard.trap.wrongTitle}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+              <div className="px-2 py-2.5 sm:p-3 rounded-md bg-[var(--bg-canvas)] text-sm sm:text-base text-center">
                 <MathText text={currentCard.trap.wrongMath} block />
               </div>
               <p className="text-xs text-[var(--text-primary)] leading-relaxed">
@@ -272,12 +272,12 @@ export function BentoTheoryTabs({
             </div>
 
             {/* RIGHT */}
-            <div className="p-4 rounded-2xl bg-[var(--success)]/10 border-2 border-[var(--success)] space-y-2.5">
+            <div className="p-4 rounded-md bg-[var(--success)]/10 border border-[var(--success)] space-y-2.5">
               <div className="flex items-center gap-2 text-sm font-extrabold font-display text-[var(--success)]">
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>{currentCard.trap.rightTitle}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+              <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
                 <MathText text={currentCard.trap.rightMath} block />
               </div>
               <p className="text-xs text-[var(--text-primary)] leading-relaxed">
@@ -291,7 +291,7 @@ export function BentoTheoryTabs({
       {/* Bottom Sticky Action Area (Respects AC-H2 & AC-H3 when 0 hearts!) */}
       <div className="p-4 study-panel space-y-3">
         {isLastCard && isZeroHearts && !review && (
-          <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3.5 rounded-md bg-[var(--danger)]/12 border border-[var(--danger)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs">
               <TactileHeartIcon size={20} variant="cracked" className="mt-0.5" />
               <div className="space-y-0.5">
@@ -299,7 +299,7 @@ export function BentoTheoryTabs({
                   Masz 0 serc — odzyskaj serce, żeby rozwiązywać zadania
                 </div>
                 {secondsToNextHeart !== null && (
-                  <div className="font-extrabold tabular-nums text-[var(--danger)]">
+                  <div className="font-extrabold tabular-nums text-[var(--danger-text)]">
                     Kolejne darmowe serce za {formatHeartCountdown(secondsToNextHeart)}
                   </div>
                 )}
@@ -307,7 +307,7 @@ export function BentoTheoryTabs({
             </div>
             <div className="flex gap-2 shrink-0">
               <TactileButton
-                variant="info"
+                variant="secondary"
                 size="sm"
                 onClick={() => setRescueModalOpen(true)}
               >

@@ -39,8 +39,8 @@ const FREE_UNLOCK_BENEFITS = [
   'Zadania zamknięte ze wskazówkami i rozwiązaniami',
 ] as const;
 
-const textButtonClass = 'min-h-11 rounded-xl px-2 text-sm font-bold text-[var(--info)] hover:underline cursor-pointer';
-const inputClass = 'w-full min-h-11 px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--text-secondary)]/70 focus:border-[var(--accent-primary)] focus:outline-none text-sm';
+const textButtonClass = 'min-h-11 rounded-md px-2 text-sm font-bold text-[var(--info)] hover:underline cursor-pointer';
+const inputClass = 'w-full min-h-11 px-3.5 rounded-md bg-[var(--bg-elevated)] border-2 border-[var(--text-secondary)]/70 focus:border-[var(--accent-primary)] focus:outline-none text-sm';
 
 type AuthMode = 'login' | 'register';
 type EntryStep = 'age' | 'guardian' | 'adult';
@@ -169,7 +169,7 @@ function AccountEntry(props: AccountModalProps) {
     >
       {!configured ? (
         <div className="space-y-3">
-          <div className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-sm text-[var(--text-secondary)]">
+          <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-sm text-[var(--text-secondary)]">
             <p className="flex items-start gap-3">
               <CloudOff className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               Brak konfiguracji Firebase w tym środowisku. Postępy zapisują się lokalnie.
@@ -187,7 +187,7 @@ function AccountEntry(props: AccountModalProps) {
         </p>
       ) : user ? (
         <div className="space-y-4">
-          <div className="flex items-center gap-3 rounded-2xl border border-[var(--success)]/40 bg-[var(--success)]/10 p-4">
+          <div className="flex items-center gap-3 rounded-lg border border-[var(--success)]/40 bg-[var(--success)]/10 p-4">
             <ShieldCheck className="size-6 shrink-0 text-[var(--success)]" aria-hidden="true" />
             <div className="min-w-0">
               <div className="truncate text-sm font-extrabold text-[var(--text-primary)]">
@@ -202,7 +202,7 @@ function AccountEntry(props: AccountModalProps) {
             <LogOut className="size-4" aria-hidden="true" />
             Wyloguj się
           </TactileButton>
-          {signOutError && <p role="alert" className="text-sm text-[var(--danger)]">Nie udało się wylogować. Spróbuj ponownie.</p>}
+          {signOutError && <p role="alert" className="text-sm text-[var(--danger-text)]">Nie udało się wylogować. Spróbuj ponownie.</p>}
         </div>
       ) : flow === 'form' ? (
         <AccountForm
@@ -242,7 +242,7 @@ function AccountEntry(props: AccountModalProps) {
               <TactileButton fullWidth onClick={() => setConsentPath('guardian_for_minor')}>
                 Rodzic jest obok — przejdź do zgody i rejestracji
               </TactileButton>
-              <TactileButton fullWidth variant="secondary" onClick={shareGuardianLink}>
+              <TactileButton fullWidth variant="secondary" data-press="release" onClick={shareGuardianLink}>
                 Udostępnij / skopiuj link dla rodzica
               </TactileButton>
               <p role="status" className="empty:hidden text-sm text-[var(--text-secondary)]">{shareStatus}</p>
@@ -479,7 +479,7 @@ function AccountForm({
   return (
     <div className="space-y-4">
       <h3 ref={headingRef} tabIndex={-1} className="sr-only">Logowanie i rejestracja</h3>
-      <div role="group" aria-label="Sposób dostępu do konta" className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1">
+      <div role="group" aria-label="Sposób dostępu do konta" className="grid grid-cols-2 gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1">
         {(['register', 'login'] as const).map((mode) => (
           <button
             key={mode}
@@ -497,7 +497,7 @@ function AccountForm({
 
       {isRegistering && registration && (
         <>
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3">
+          <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3">
             <p className="py-2 text-xs font-bold">
               {isGuardian ? 'Rejestracja przez rodzica/opiekuna (uczeń < 16 lat)' : 'Rejestracja samodzielna (16+ lat)'}
             </p>
@@ -506,7 +506,7 @@ function AccountForm({
 
           <fieldset disabled={busy} className="space-y-2">
             <legend className="mb-2 text-sm font-extrabold">Oświadczenie i zasady pilotażu</legend>
-            <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--text-secondary)]/55 p-3 text-sm leading-snug">
+            <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-md border border-[var(--text-secondary)]/55 p-3 text-sm leading-snug">
               <input
                 type="checkbox"
                 required
@@ -520,7 +520,7 @@ function AccountForm({
                   : 'Potwierdzam, że mam ukończone 16 lat i samodzielnie zakładam bezpłatne konto ucznia (art. 8 RODO).'}
               </span>
             </label>
-            <div className="rounded-xl border border-[var(--text-secondary)]/55 p-3 text-sm leading-snug">
+            <div className="rounded-md border border-[var(--text-secondary)]/55 p-3 text-sm leading-snug">
               <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5">
                 <input
                   type="checkbox"
@@ -544,7 +544,7 @@ function AccountForm({
             </div>
           </fieldset>
 
-          <details className="rounded-xl border border-[var(--text-secondary)]/55 px-3 text-sm">
+          <details className="rounded-md border border-[var(--text-secondary)]/55 px-3 text-sm">
             <summary className="min-h-11 cursor-pointer py-3 font-bold">Skrócona informacja o danych (art. 13 RODO)</summary>
             <p className="pb-3 leading-relaxed text-[var(--text-secondary)]">
               Do obsługi konta używamy adresu e-mail, ksywki i zgody. Nie wyświetlamy reklam.
@@ -556,7 +556,7 @@ function AccountForm({
         </>
       )}
 
-      <TactileButton size="lg" fullWidth disabled={busy} onClick={handleGoogleSignIn}>
+      <TactileButton size="lg" fullWidth disabled={busy} data-press="release" onClick={handleGoogleSignIn}>
         {busy ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Cloud className="size-4" aria-hidden="true" />}
         Kontynuuj z Google
       </TactileButton>
@@ -582,11 +582,11 @@ function AccountForm({
         )}
       </div>
 
-      {error && <p role="alert" className="rounded-xl border border-[var(--danger)]/40 bg-[var(--danger)]/12 px-3 py-2 text-sm text-[var(--danger)]">{error}</p>}
-      {info && <p role="status" className="rounded-xl border border-[var(--success)]/40 bg-[var(--success)]/12 px-3 py-2 text-sm text-[var(--success)]">{info}</p>}
+      {error && <p role="alert" className="rounded-md border border-[var(--danger)]/40 bg-[var(--danger)]/12 px-3 py-2 text-sm text-[var(--danger-text)]">{error}</p>}
+      {info && <p role="status" className="rounded-md border border-[var(--success)]/40 bg-[var(--success)]/12 px-3 py-2 text-sm text-[var(--success)]">{info}</p>}
 
       {isRegistering && (
-        <div className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
+        <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
           <h4 className="text-sm font-extrabold">Co daje konto ucznia?</h4>
           <ul className="space-y-1.5">
             {FREE_UNLOCK_BENEFITS.map((benefit) => (

@@ -1,0 +1,447 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "pol_ch03",
+ "lessons": [
+  {
+   "lessonId": "lesson:p3.1",
+   "title": "„Chłopcy z Placu Broni” i „Hobbit”: odwaga i przemiana",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Plac Broni jak mała ojczyzna",
+     "principle": "W powieści Ferenca Molnára „Chłopcy z Placu Broni” plac w Budapeszcie to dla bohaterów coś więcej niż miejsce zabaw. Mają tam przywódcę, stopnie wojskowe i chorągiew, a ziemi chcą bronić przed Czerwonymi Koszulami.",
+     "formula": "własne zasady + chorągiew + obrona ziemi → mała ojczyzna",
+     "example": {
+      "text": "Dwa różne dowody: chłopcy tworzą zorganizowane wojsko pod dowództwem Janusza Boki oraz stają do bitwy o Plac.",
+      "note": "Każdy dowód to konkret z utworu. Samo „lubili to miejsce” nie wystarczy."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Nemeczek: najniższy stopień, wielka odwaga",
+     "principle": "Drobny Nemeczek ma wśród chłopców z Placu Broni najniższy stopień: szeregowego. Wiernie służy kolegom, a w decydującej chwili bitwy, mimo ciężkiej choroby, powala Feriego Acza. Zostaje kapitanem, lecz choroba kończy się jego śmiercią.",
+     "formula": "Boka → generał | Nemeczek: szeregowy → kapitan",
+     "example": {
+      "text": "Związek Kitowców niesłusznie wpisuje jego nazwisko małymi literami do Czarnej Księgi. Chłopiec bardzo to przeżywa, ale nie przechodzi na stronę wrogów."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "3",
+      "page": 6
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nFerenc Molnár\nCHŁOPCY Z PLACU BRONI\n\nWreszcie Pastorowie puścili go i Nemeczek wygramolił się ze stawu. Kiedy ujrzano go w ociekającym i zabłoconym ubraniu, wesołość wybuchła ze zdwojoną siłą. […] Prześcigano się w szyderstwach. [...]\nNemeczek nie reagował na te kpiny. Gorzko się uśmiechał i wygładzał mokrą kurtkę. Wtedy podszedł do niego Gereb i, szczerząc zęby w szerokim uśmiechu i kiwając głową, zapytał:\n– No i co, dobrze było?\nNemeczek podniósł na niego swoje duże, niebieskie oczy i odparł:\n– Dobrze – powiedział cicho i już głośniej dodał: – Było mi znacznie lepiej niż tobie, kiedy stałeś na brzegu i wyśmiewałeś się ze słabszego. I wolałbym siedzieć w tej wodzie po szyję nawet do nowego roku, niż knuć z wrogami moich przyjaciół. Nie żałuję, że zanurzyliście mnie w wodzie. Poprzednim razem, kiedy sam wpadłem do wody, też cię widziałem wśród nich na tej wyspie. I choćbyście mnie zapraszali, przypochlebiali się, a nawet dawali prezenty, nie chcę mieć z wami nic wspólnego. Możecie mnie wsadzić do wody po sto i po tysiąc razy, ja i tak przyjdę tu jutro i pojutrze! I schowam się gdzieś tak, że mnie nie znajdziecie. Nie boję się nikogo z was. A gdy przyjdziecie do nas, na Plac Broni, zabrać nam naszą ziemię, to będziemy na was czekać. I pokażę wam, że kiedy będzie nas dziesięciu, tyle samo co was, to zupełnie inaczej porozmawiamy. Teraz jestem tu sam. Łatwo było mnie pokonać! Silniejszy zawsze wygrywa. Pastorowie ukradli mi moje kulki¹ w Ogrodzie Muzealnym, bo byli silniejsi. W dziesięciu łatwo stawać przeciw jednemu. Ale ja nie żałuję. Możecie mnie nawet zabić, jeśli wam się tak spodoba. Nie musiałem przecież włazić do tej wody. Wystarczyłoby przystać do was. Ale ja tego nie chciałem. Możecie mnie utopić, zatłuc na śmierć, ale ja nigdy nie będę zdrajcą, jak ten ktoś, kto stoi wśród was, o... tam...\nW tym momencie wyciągnął rękę i wskazał na Gereba, któremu śmiech uwiązł w gardle. Światło latarni padło na ładną, jasną głowę Nemeczka, oświetliło ociekające wodą ubranie. Odważnie, dumnie i ze spokojem patrzył Nemeczek Gerebowi prosto w oczy, a ten poczuł nagle jakiś ogromny ciężar na duszy. Spochmurniał i opuścił głowę. W tym momencie wszyscy umilkli i zapadła cisza niczym w kościele. Wyraźnie było słychać, jak z ubrania Nemeczka spadają na twardą ziemię krople wody.\nMilczenie przerwał głos Nemeczka:\n– Czy mogę odejść?\nNikt mu nie odpowiedział. Zapytał więc raz jeszcze:\n– Nie zbijecie mnie? Mogę odejść?\nA ponieważ nadal nikt nie odpowiedział, Nemeczek powoli ruszył w stronę mostku. Wszyscy stali nieruchomo, nikt nie drgnął, żeby go zatrzymać. […] Stojący przy moście dwaj wartownicy, którzy widzieli wszystko, co zaszło, patrzyli w milczeniu na Nemeczka. Nie śmieli go nawet dotknąć.\nKiedy Nemeczek wszedł na most, rozległ się grzmiący, głęboki głos Acza:\n– Prezentuj broń!\nObaj wartownicy stanęli na baczność i unieśli wysoko w górę włócznie ze srebrnymi grotami. A w ślad za nimi wszyscy chłopcy trzasnęli obcasami i podnieśli swoje włócznie. I nikt nie odzywał się, jedynie ostrza włóczni błyszczały w poświacie księżyca.\n\nFerenc Molnár, Chłopcy z Placu Broni, tłum. Tadeusz Olszański, Warszawa 2007.\n\n¹ Kulki – używane w popularnej dawniej grze.\n\nNa podstawie przytoczonego fragmentu utworu „Chłopcy z Placu Broni” dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nW przytoczonym fragmencie utworu postawę Nemeczka charakteryzuje",
+     "options": [
+      "A. zawiść.",
+      "B. ciekawość.",
+      "C. nieugiętość.",
+      "D. nieodpowiedzialność."
+     ],
+     "connection": "Zadanie sprawdza charakteryzowanie postawy bohatera.",
+     "solution": [
+      "Nemeczek stoi sam wobec przeciwników, którzy z niego szydzą po kąpieli w stawie.",
+      "Zapowiada, że nie zostanie zdrajcą i że przyjdzie tu znowu. Nie daje się złamać.",
+      "To nieugiętość. Zawiść, ciekawość i nieodpowiedzialność nie opisują tej postawy."
+     ],
+     "answer": "C. nieugiętość"
+    },
+    {
+     "type": "rule",
+     "title": "Gereb i Acz: oceniaj po czynach",
+     "principle": "Gereb zdradza kolegów z zazdrości o przywództwo Boki, ale potem żałuje i wraca, by naprawić winę. Feri Acz, dowódca Czerwonych Koszul, jest przeciwnikiem, który umie uszanować odwagę.",
+     "example": {
+      "text": "W Ogrodzie Botanicznym Acz każe oddać honory odchodzącemu Nemeczkowi: „Prezentuj broń!”.",
+      "note": "Chłopcy z Placu Broni wygrywają bitwę, a mimo to tracą Plac: teren ma zostać zabudowany."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "6",
+      "page": 7
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nFerenc Molnár\nCHŁOPCY Z PLACU BRONI\n\nWreszcie Pastorowie puścili go i Nemeczek wygramolił się ze stawu. Kiedy ujrzano go w ociekającym i zabłoconym ubraniu, wesołość wybuchła ze zdwojoną siłą. […] Prześcigano się w szyderstwach. [...]\nNemeczek nie reagował na te kpiny. Gorzko się uśmiechał i wygładzał mokrą kurtkę. Wtedy podszedł do niego Gereb i, szczerząc zęby w szerokim uśmiechu i kiwając głową, zapytał:\n– No i co, dobrze było?\nNemeczek podniósł na niego swoje duże, niebieskie oczy i odparł:\n– Dobrze – powiedział cicho i już głośniej dodał: – Było mi znacznie lepiej niż tobie, kiedy stałeś na brzegu i wyśmiewałeś się ze słabszego. I wolałbym siedzieć w tej wodzie po szyję nawet do nowego roku, niż knuć z wrogami moich przyjaciół. Nie żałuję, że zanurzyliście mnie w wodzie. Poprzednim razem, kiedy sam wpadłem do wody, też cię widziałem wśród nich na tej wyspie. I choćbyście mnie zapraszali, przypochlebiali się, a nawet dawali prezenty, nie chcę mieć z wami nic wspólnego. Możecie mnie wsadzić do wody po sto i po tysiąc razy, ja i tak przyjdę tu jutro i pojutrze! I schowam się gdzieś tak, że mnie nie znajdziecie. Nie boję się nikogo z was. A gdy przyjdziecie do nas, na Plac Broni, zabrać nam naszą ziemię, to będziemy na was czekać. I pokażę wam, że kiedy będzie nas dziesięciu, tyle samo co was, to zupełnie inaczej porozmawiamy. Teraz jestem tu sam. Łatwo było mnie pokonać! Silniejszy zawsze wygrywa. Pastorowie ukradli mi moje kulki¹ w Ogrodzie Muzealnym, bo byli silniejsi. W dziesięciu łatwo stawać przeciw jednemu. Ale ja nie żałuję. Możecie mnie nawet zabić, jeśli wam się tak spodoba. Nie musiałem przecież włazić do tej wody. Wystarczyłoby przystać do was. Ale ja tego nie chciałem. Możecie mnie utopić, zatłuc na śmierć, ale ja nigdy nie będę zdrajcą, jak ten ktoś, kto stoi wśród was, o... tam...\nW tym momencie wyciągnął rękę i wskazał na Gereba, któremu śmiech uwiązł w gardle. Światło latarni padło na ładną, jasną głowę Nemeczka, oświetliło ociekające wodą ubranie. Odważnie, dumnie i ze spokojem patrzył Nemeczek Gerebowi prosto w oczy, a ten poczuł nagle jakiś ogromny ciężar na duszy. Spochmurniał i opuścił głowę. W tym momencie wszyscy umilkli i zapadła cisza niczym w kościele. Wyraźnie było słychać, jak z ubrania Nemeczka spadają na twardą ziemię krople wody.\nMilczenie przerwał głos Nemeczka:\n– Czy mogę odejść?\nNikt mu nie odpowiedział. Zapytał więc raz jeszcze:\n– Nie zbijecie mnie? Mogę odejść?\nA ponieważ nadal nikt nie odpowiedział, Nemeczek powoli ruszył w stronę mostku. Wszyscy stali nieruchomo, nikt nie drgnął, żeby go zatrzymać. […] Stojący przy moście dwaj wartownicy, którzy widzieli wszystko, co zaszło, patrzyli w milczeniu na Nemeczka. Nie śmieli go nawet dotknąć.\nKiedy Nemeczek wszedł na most, rozległ się grzmiący, głęboki głos Acza:\n– Prezentuj broń!\nObaj wartownicy stanęli na baczność i unieśli wysoko w górę włócznie ze srebrnymi grotami. A w ślad za nimi wszyscy chłopcy trzasnęli obcasami i podnieśli swoje włócznie. I nikt nie odzywał się, jedynie ostrza włóczni błyszczały w poświacie księżyca.\n\nFerenc Molnár, Chłopcy z Placu Broni, tłum. Tadeusz Olszański, Warszawa 2007.\n\n¹ Kulki – używane w popularnej dawniej grze.\n\nNa podstawie przytoczonego fragmentu utworu „Chłopcy z Placu Broni” wyjaśnij, dlaczego podczas spotkania z Nemeczkiem Gereb najpierw szczerzył zęby w uśmiechu, a potem śmiech uwiązł mu w gardle.",
+     "connection": "Zadanie sprawdza wyjaśnianie zachowania bohatera.",
+     "solution": [
+      "Polecenie ma dwie części: wyjaśnij uśmiech i jego zniknięcie.",
+      "Najpierw Gereb czuje przewagę i bawi go upokorzenie samotnego, przemoczonego Nemeczka.",
+      "Potem Nemeczek przy wszystkich daje do zrozumienia, że to Gereb jest zdrajcą: wskazuje go i patrzy mu w oczy. Gereb czuje wstyd."
+     ],
+     "answer": "Gereb się śmieje, bo czuje przewagę i drwi ze słabszego. Śmiech więźnie mu w gardle, gdy Nemeczek publicznie wskazuje go jako zdrajcę i budzi w nim wstyd."
+    },
+    {
+     "type": "rule",
+     "title": "„Hobbit”: cel wyprawy",
+     "principle": "W książce J.R.R. Tolkiena czarodziej Gandalf włącza hobbita Bilba Bagginsa do wyprawy trzynastu krasnoludów, której przewodzi jeden z nich, Thorin. Krasnoludy chcą odzyskać królestwo pod Samotną Górą i skarb zagarnięty przez smoka Smauga.",
+     "formula": "13 krasnoludów + Bilbo → Samotna Góra → królestwo i skarb",
+     "example": {
+      "text": "Po drodze Bilbo znajduje pierścień, który czyni go niewidzialnym.",
+      "note": "W „Hobbicie” pierścień pomaga bohaterowi. Celem wyprawy nie jest jego zniszczenie."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Przemiana Bilba",
+     "principle": "Na początku Bilbo to domator, który nie ma ochoty na przygody. W drodze nabiera odwagi i zaradności: sprytem ratuje się przed Gollumem, walczy z pająkami w Mrocznej Puszczy i uwalnia krasnoludy z lochów króla elfów.",
+     "formula": "domator → trudne próby → odważny i odpowiedzialny towarzysz",
+     "example": {
+      "text": "Na początku wyprawy nie radzi sobie z trollami i daje się złapać. Później sam wydostaje kompanię z niewoli u elfów.",
+      "note": "Przemianę pokazuj przez zestawienie dwóch sytuacji."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Bilbo i Nemeczek: niedocenieni bohaterowie",
+     "principle": "Bilbo potajemnie oddaje Arcyklejnot przeciwnikom Thorina, aby doprowadzić do porozumienia i zapobiec walce. Tak jak Nemeczek, z początku nie wygląda na bohatera, a jednak mocno wpływa na losy innych.",
+     "formula": "niedoceniana postać + ważny czyn → pomoc wspólnocie",
+     "example": {
+      "text": "Przed śmiercią Thorin godzi się z Bilbem i przyznaje, że są rzeczy cenniejsze niż złoto.",
+      "note": "Czyn Nemeczka to powalenie Acza w bitwie, a Bilba na przykład oddanie Arcyklejnotu."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pomylony cel wyprawy",
+     "work": [
+      "Bilbo wyrusza z krasnoludami, aby zniszczyć pierścień."
+     ],
+     "note": "To pomieszanie „Hobbita” z „Władcą Pierścieni”."
+    },
+    {
+     "type": "trap_right",
+     "title": "Właściwy cel wyprawy",
+     "work": [
+      "Bilbo wyrusza z krasnoludami pod Samotną Górę.",
+      "Chcą odzyskać dawne królestwo i skarb zagarnięty przez Smauga."
+     ],
+     "note": "Opieraj się na wydarzeniach z książki, o którą pyta zadanie."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "To notatka o „Hobbicie”. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Bilbo Baggins to hobbit, który ceni wygodę i spokój.",
+      "Gandalf wciąga go w wyprawę krasnoludów Thorina.",
+      "Kompania idzie pod Samotną Górę, aby zniszczyć tam pierścień.",
+      "W drodze Bilbo staje się odważniejszy i bardziej zaradny."
+     ],
+     "wrongLine": 2,
+     "explanation": "Kompania nie idzie niszczyć pierścienia. To wątek pomylony z „Władcą Pierścieni”.",
+     "fix": "Kompania idzie pod Samotną Górę, aby odzyskać królestwo i skarb."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p3.2",
+   "title": "Narnia, Akademia Pana Kleksa i komiks o Kajku i Kokoszu",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Edmund: pokusa i zdrada",
+     "principle": "W książce C.S. Lewisa „Lew, czarownica i stara szafa” z cyklu „Opowieści z Narnii” Biała Czarownica kusi Edmunda zaczarowanymi słodyczami i obietnicą władzy. Chłopiec zdradza rodzeństwo.",
+     "formula": "pokusa → uleganie → zdrada",
+     "example": {
+      "text": "Czarownica obiecuje Edmundowi, że zostanie królem, jeśli przyprowadzi do niej rodzeństwo.",
+      "note": "Jej życzliwość jest udawana: chce wykorzystać chłopca."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Edmund: przebaczenie i odkupienie",
+     "principle": "Lew Aslan oddaje życie za Edmunda i powraca do życia. Chłopiec się zmienia: w bitwie niszczy różdżkę Czarownicy. Potem zostaje królem w Ker-Paravel, a razem z nim władają Piotr, Zuzanna i Łucja.",
+     "formula": "zdrada → druga szansa → odważne działanie",
+     "example": {
+      "text": "Przemianę Edmunda potwierdza czyn: dawny sojusznik Czarownicy walczy przeciw niej.",
+      "note": "Na tronach zasiada czworo rodzeństwa."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Szkoła wyobraźni i wrażliwości",
+     "principle": "W „Akademii Pana Kleksa” Jana Brzechwy profesor Ambroży Kleks prowadzi niezwykłą szkołę. Zajęcia takie jak kleksografia, przędzenie liter czy leczenie chorych sprzętów różnią się od zwykłych lekcji.",
+     "formula": "niezwykłe zajęcia → wyobraźnia i wrażliwość",
+     "example": {
+      "text": "Kleksografia rozwija wyobraźnię, bo z plam atramentu powstają obrazki i pomysły. Leczenie sprzętów uczy troski także o to, co zepsute.",
+      "note": "Ważną tajemnicę skrywa szpak Mateusz: to zaczarowany człowiek."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kajko i Kokosz: para kontrastów",
+     "principle": "W komiksie Janusza Christy „Kajko i Kokosz. Szkoła latania” Kajko jest niski, rozważny i sprytny, a Kokosz większy, łakomy i porywczy. Mirmił to kasztelan grodu, a Hegemon to wódz zbójcerzy.",
+     "formula": "Kajko: rozwaga | Kokosz: porywczość | Mirmił: gród | Hegemon: zbójcerze",
+     "example": {
+      "text": "Porównuj bohaterów pod jednym względem, np. jak podejmują decyzje: Kajko rozważnie, Kokosz pochopnie."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kadr, plansza i dymek",
+     "principle": "Kadr to pojedynczy obrazek komiksu, zwykle w ramce. Plansza to cała strona z kadrami. Dymek zawiera wypowiedź lub myśl postaci.",
+     "formula": "kadr: obrazek | plansza: strona | dymek: słowa lub myśli",
+     "example": {
+      "text": "Strona z sześcioma obrazkami to jedna plansza złożona z sześciu kadrów."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kształt dymka i onomatopeja",
+     "principle": "Wygląd dymka podpowiada, co się dzieje. Zwykle gładki oznacza mowę, chmurka z kółeczkami myśl, poszarpany krzyk, a przerywany szept. Onomatopeja to wyraz naśladujący dźwięk.",
+     "formula": "gładki: mowa | chmurka: myśl | poszarpany: krzyk | przerywany: szept",
+     "example": {
+      "text": "Duży napis „ŁUP!” przy upadającej postaci oddaje huk uderzenia i dodaje scenie dynamiki.",
+      "note": "W odpowiedzi nazwij element i wyjaśnij, co daje w tym kadrze."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Dymek to nie kadr",
+     "work": [
+      "Chmurka z myślą postaci to kadr."
+     ],
+     "note": "Kadr jest całym pojedynczym obrazkiem, a chmurka tylko jednym z jego elementów."
+    },
+    {
+     "type": "trap_right",
+     "title": "Dymek to nie kadr",
+     "work": [
+      "Chmurka z myślą postaci to dymek.",
+      "Obrazek, w którym ta chmurka się znajduje, to kadr."
+     ],
+     "note": "Sprawdź, czy nazywasz cały obrazek, całą stronę czy miejsce na słowa."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "To opis strony komiksu. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Na stronie komiksu widać sześć obrazków w ramkach.",
+      "Cała ta strona to jeden kadr.",
+      "W poszarpanym dymku postać krzyczy.",
+      "Napis „ŁUP!” to onomatopeja."
+     ],
+     "wrongLine": 1,
+     "explanation": "Kadr to pojedynczy obrazek. Cała strona z obrazkami ma inną nazwę.",
+     "fix": "Cała ta strona to jedna plansza."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p3.3",
+   "title": "Mity, przypowieści i związki frazeologiczne",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Prometeusz i Syzyf",
+     "principle": "Prometeusz wykradł bogom ogień dla ludzi i został za to okrutnie ukarany. Syzyf zdradził tajemnice bogów i przechytrzył śmierć, a za karę wciąż od nowa wtacza na górę głaz, który stacza się w dół.",
+     "formula": "Prometeusz: poświęcenie dla ludzi | Syzyf: daremny trud",
+     "example": {
+      "text": "Postawę prometejską ma ktoś, kto dla dobra innych buntuje się i godzi na cierpienie.",
+      "note": "Wysiłek, który nie przynosi skutku, to syzyfowa praca."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Dedal i Ikar",
+     "principle": "Dedal buduje skrzydła z piór i wosku, by wraz z synem uciec z Krety. Ostrzega Ikara przed lotem zbyt wysoko. Syn nie słucha, słońce topi wosk i chłopiec spada do morza.",
+     "formula": "Dedal: rozsądek i umiar | Ikar: zapał i brak ostrożności",
+     "example": {
+      "text": "Porównaj obie postawy: Dedal leci ostrożnie i dociera do celu, Ikar porzuca ostrożność i ginie.",
+      "note": "Ikara można też odczytać jako symbol odwagi marzeń. Sprawdź, jak pokazuje go tekst z zadania."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Przypowieść ma dwa poziomy",
+     "principle": "Przypowieść (parabola) to prosta historia, która niesie ogólną naukę. Przypowieść o miłosiernym Samarytaninie uczy pomocy ponad podziałami, o synu marnotrawnym mówi o przebaczeniu, a o talentach o rozwijaniu swoich darów.",
+     "formula": "historia dosłowna → sens przenośny",
+     "example": {
+      "text": "Dosłownie: sługa zakopuje pieniądze zwane talentem. Przenośnie: człowiek ze strachu lub bierności marnuje to, co mógłby rozwinąć.",
+      "note": "W przypowieści o synu marnotrawnym starszy brat zazdrości przyjęcia, jakie ojciec urządza młodszemu."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Frazeologizmy z mitologii",
+     "principle": "Związek frazeologiczny to utrwalone połączenie wyrazów. Pięta Achillesa to słaby punkt, puszka Pandory to źródło wielu nieszczęść, nić Ariadny to sposób na wyjście z trudności, a stajnia Augiasza to ogromny bałagan.",
+     "formula": "historia z mitu → znaczenie przenośne",
+     "example": {
+      "text": "„Ortografia to moja pięta achillesowa” znaczy: ortografia to mój słaby punkt.",
+      "note": "Syzyfowa praca to ciężki i bezskuteczny wysiłek."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Frazeologizmy z Biblii",
+     "principle": "Wieża Babel to zamęt i brak porozumienia, salomonowy wyrok to mądre rozstrzygnięcie, hiobowa wieść to bardzo zła wiadomość. Zakopać talent znaczy zmarnować swoje zdolności.",
+     "formula": "postać lub opowieść biblijna → znaczenie przenośne",
+     "example": {
+      "text": "Gdy wszyscy mówią naraz i nikt nikogo nie rozumie, w klasie panuje wieża Babel."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wielka czy mała litera?",
+     "principle": "W utartych zwrotach samo imię pisz wielką literą. Przymiotniki z utrwalonych zwrotów „syzyfowa praca” i „pięta achillesowa” pisz małą.",
+     "formula": "imię: wielka litera | przymiotnik w tych zwrotach: mała litera",
+     "example": {
+      "text": "pięta Achillesa, nić Ariadny, puszka Pandory, ale: pięta achillesowa, syzyfowa praca",
+      "note": "Tytuł „Syzyfowe prace” zaczyna się wielką literą, bo to tytuł."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Tylko dosłowne odczytanie",
+     "work": [
+      "Przypowieść o talentach uczy, że pieniądze najbezpieczniej zakopać w ziemi."
+     ],
+     "note": "Zdanie zatrzymuje się na pieniądzach i odwraca ocenę czynu sługi."
+    },
+    {
+     "type": "trap_right",
+     "title": "Sens przenośny",
+     "work": [
+      "Talenty można rozumieć jako dary i zdolności człowieka.",
+      "Przypowieść uczy, że trzeba je rozwijać, a nie marnować ze strachu."
+     ],
+     "note": "Przejdź od przedmiotów i zdarzeń do ogólnej nauki."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "To notatka o innej przypowieści. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Napadniętemu człowiekowi nie pomagają ani kapłan, ani lewita.",
+      "Zatrzymuje się przy nim Samarytanin i opatruje rany.",
+      "Zawozi rannego do gospody i opłaca opiekę nad nim.",
+      "Przypowieść uczy więc tylko, jak opatrywać rany w podróży."
+     ],
+     "wrongLine": 3,
+     "explanation": "To odczytanie wyłącznie dosłowne. Przypowieść mówi o tym, kto jest bliźnim.",
+     "fix": "Przypowieść uczy, że bliźnim jest ten, kto okazuje potrzebującemu miłosierdzie, ponad podziałami."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p3.4",
+   "title": "Motywy literackie: dobór lektury i argumentu",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Motyw przemiany",
+     "principle": "Przemiana wewnętrzna to zmiana charakteru lub wartości, którą widać w czynach. Sama zmiana sytuacji życiowej nie wystarczy. Przykłady to Scrooge, Jacek Soplica, Bilbo i Edmund.",
+     "formula": "jaki był → co go zmieniło → jaki czyn to potwierdza",
+     "example": {
+      "text": "Edmund ulega Czarownicy i zdradza rodzeństwo → otrzymuje przebaczenie → walczy przeciw niej i niszczy jej różdżkę."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Przyjaźń i patrzenie sercem",
+     "principle": "Do motywu przyjaźni pasują: Mały Książę i Lis, Rudy, Alek i Zośka oraz Nemeczek i chłopcy z Placu Broni. Pokazują troskę, odpowiedzialność lub wierność. Lis uczy też, by cenić to, czego nie widać po wyglądzie.",
+     "formula": "cecha przyjaźni → postać → czyn, który ją pokazuje",
+     "example": {
+      "text": "Odpowiedzialność: Mały Książę troszczy się o Różę. Gotowość do ryzyka: Zośka dąży do odbicia Rudego i razem z kolegami bierze udział w akcji pod Arsenałem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "5.2",
+      "page": 6
+     },
+     "prompt": "Spośród lektur obowiązkowych (wymienionych na stronie 3 tego arkusza egzaminacyjnego), innych niż „Mały Książę”, wybierz tę, której bohater postąpił zgodnie ze słowami lisa: „Dobrze widzi się tylko sercem. Najważniejsze jest niewidoczne dla oczu.” Podaj tytuł tej lektury oraz jej bohatera.\n\nUzasadnij swój wybór. W uzasadnieniu przywołaj sytuację z tej lektury, ilustrującą twoją argumentację.\n\nTytuł lektury: …\nBohater lektury: …\nUzasadnienie wyboru: …",
+     "connection": "Zadanie sprawdza dobór lektury i uzasadnienie wyboru.",
+     "solution": [
+      "Słowa lisa mówią, że to, co najważniejsze, nie zależy od wyglądu ani bogactwa. „Mały Książę” jest wykluczony.",
+      "Tytuł: „Opowieść wigilijna”. Bohater: Ebenezer Scrooge.",
+      "Po wizytach duchów Scrooge zaczyna kierować się sercem i widzi, że ludzie są ważniejsi niż pieniądze.",
+      "Sytuacja: w Boże Narodzenie posyła indyka rodzinie Cratchitów, a następnie podnosi Bobowi pensję."
+     ],
+     "answer": "„Opowieść wigilijna”, Ebenezer Scrooge. Po wizytach duchów dostrzega wartość drugiego człowieka: posyła indyka rodzinie Cratchitów i podnosi pensję Bobowi. Zaczyna więc kierować się sercem, nie zyskiem."
+    },
+    {
+     "type": "rule",
+     "title": "Wina i kara: różne postawy",
+     "principle": "Balladyna po zabójstwie siostry ukrywa winę i popełnia kolejne zbrodnie, a ginie od pioruna. Jacek Soplica po zabiciu Stolnika pokutuje, służy ojczyźnie jako ksiądz Robak i przed śmiercią dowiaduje się od Gerwazego, że Stolnik mu przebaczył.",
+     "formula": "po zbrodni → Balladyna: ukrywanie winy | Jacek: pokuta",
+     "example": {
+      "text": "Karę za zło znajdziesz też w „Dziadach” cz. II (Widmo Złego Pana) i w „Świteziance” (strzelec, który łamie przysięgę)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Mała i wielka ojczyzna",
+     "principle": "Mała ojczyzna to bliskie, własne miejsce, np. Plac Broni lub Soplicowo. Wielka ojczyzna to kraj i naród, np. w „Kamieniach na szaniec” i „Reducie Ordona”. Więź z krajem może też obudzić ojczyste słowo.",
+     "formula": "miejsce, kraj lub słowo → więź bohatera → dowód",
+     "example": {
+      "text": "W „Latarniku” lektura „Pana Tadeusza” budzi w Skawińskim tęsknotę za ojczyzną. Pochłonięty wspomnieniami zasypia, nie zapala latarni i traci posadę."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wybierz lekturę i uzasadnij",
+     "principle": "Sprawdź, jakie lektury dopuszcza polecenie, a jakich zakazuje. Podaj dokładny tytuł, bohatera i konkretną sytuację. Na końcu wyjaśnij, jak ta sytuacja dowodzi cechy lub myśli z polecenia.",
+     "formula": "tytuł + bohater + sytuacja → wniosek związany z poleceniem",
+     "example": {
+      "text": "Ogólnik: „Rudy był odważny”. Argument: Rudy z „Kamieni na szaniec” mimo tortur nie wydaje przyjaciół. To dowód odwagi i wierności."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "7",
+      "page": 8
+     },
+     "prompt": "Spośród lektur obowiązkowych – innych niż „Chłopcy z Placu Broni” – wybierz tę, której bohater w sytuacji zagrożenia zachował godną postawę. Podaj tytuł tej lektury oraz jej bohatera.\n\nUzasadnij swój wybór. W uzasadnieniu przywołaj sytuację z tej lektury, ilustrującą Twoją argumentację.\n\nUwaga! Lista lektur obowiązkowych znajduje się na stronach 3 i 4 tego arkusza egzaminacyjnego.\n\nTytuł lektury: …\nBohater lektury: …\nUzasadnienie wyboru: …",
+     "connection": "Zadanie sprawdza dobór lektury i uzasadnienie wyboru.",
+     "solution": [
+      "„Chłopcy z Placu Broni” są wykluczeni. Wybierz na przykład „Hobbita, czyli tam i z powrotem”.",
+      "Bohater: Bilbo Baggins.",
+      "Sytuacja: wielkie pająki chwytają w puszczy jego towarzyszy. Bilbo używa pierścienia i miecza, pokonuje pająki i uwalnia krasnoludy.",
+      "Wniosek: w zagrożeniu nie ucieka i nie opuszcza towarzyszy, więc zachowuje godną postawę."
+     ],
+     "answer": "„Hobbit, czyli tam i z powrotem”, Bilbo Baggins. Gdy wielkie pająki chwytają w puszczy krasnoludy, Bilbo nie ucieka. Używa pierścienia i miecza, pokonuje pająki i uwalnia towarzyszy, więc zachowuje godną postawę."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Wykluczona lektura",
+     "work": [
+      "Polecenie: wybierz lekturę o przyjaźni inną niż „Mały Książę”.",
+      "Wybieram „Małego Księcia”, bo jego bohater uczy się przyjaźni."
+     ],
+     "note": "Argument korzysta z lektury, której polecenie zakazuje."
+    },
+    {
+     "type": "trap_right",
+     "title": "Dozwolona lektura",
+     "work": [
+      "Polecenie: wybierz lekturę o przyjaźni inną niż „Mały Książę”.",
+      "Wybieram „Kamienie na szaniec”: Zośka pokazuje przyjaźń, gdy dąży do uwolnienia Rudego."
+     ],
+     "note": "Najpierw sprawdź wykluczenia, potem dobierz bohatera i sytuację."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Polecenie: potwierdź hasło „Zgoda buduje” lekturą inną niż „Zemsta”. Wskaż linijkę odpowiedzi z pierwszym błędem.",
+     "lines": [
+      "Wybieram „Pana Tadeusza”.",
+      "Sędzia i Hrabia są stronami sporu o zamek.",
+      "Moim dowodem na zgodę jest pojednanie Cześnika i Rejenta.",
+      "Taki finał pokazuje, że zgoda buduje."
+     ],
+     "wrongLine": 2,
+     "explanation": "Cześnik i Rejent to bohaterowie wykluczonej „Zemsty”, a nie „Pana Tadeusza”.",
+     "fix": "Dowodem na zgodę są zaręczyny Tadeusza i Zosi, które pomagają zakończyć spór między rodami."
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/plus-jakarta-sans/800.css';
+import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -10,10 +9,12 @@ import './globals.css';
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#080C16' },
-    { media: '(prefers-color-scheme: light)', color: '#F4F6FB' },
+    { media: '(prefers-color-scheme: dark)', color: '#181B21' },
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
   ],
 };
+
+import { PressToActivate } from '../src/components/ui/PressToActivate';
 
 export const metadata: Metadata = {
   title: 'JASNE E8 | Przygotowanie do egzaminu ósmoklasisty',
@@ -46,7 +47,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pl" className="dark" suppressHydrationWarning>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <PressToActivate />
+        {children}
+      </body>
     </html>
   );
 }

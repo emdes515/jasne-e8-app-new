@@ -1,0 +1,663 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "math_ch06",
+ "lessons": [
+  {
+   "lessonId": "lesson:6.1",
+   "title": "Sześcian i prostopadłościan",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Pole powierzchni całkowitej",
+     "principle": "Prostopadłościan ma trzy pary jednakowych ścian. Sześcian ma sześć jednakowych ścian.",
+     "formula": "$P_c = 2(ab + bc + ac) \\qquad P_{\\text{sześcianu}} = 6a^2$",
+     "example": {
+      "text": "Krawędzie $2$, $3$, $4$: $P_c = 2(6 + 12 + 8) = 52$.",
+      "note": "$ab$, $bc$ i $ac$ to pola trzech ścian o wspólnym wierzchołku."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "15",
+      "page": 14
+     },
+     "prompt": "Trzy krawędzie wychodzące z jednego wierzchołka prostopadłościanu mają długości: $5$, $6$, $7$ (zobacz rysunek).\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nPole powierzchni całkowitej tego prostopadłościanu jest równe",
+     "options": [
+      "A. 107",
+      "B. 172",
+      "C. 210",
+      "D. 214"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza pole powierzchni całkowitej prostopadłościanu.",
+     "solution": [
+      "Pola ścian: $5 \\cdot 6 = 30$, $6 \\cdot 7 = 42$, $5 \\cdot 7 = 35$.",
+      "$P_c = 2(30 + 42 + 35) = 2 \\cdot 107 = 214$"
+     ],
+     "answer": "D ($214$)"
+    },
+    {
+     "type": "rule",
+     "title": "Pole bryły sklejonej z klocków",
+     "principle": "Gdy sklejasz klocki całymi ścianami, w każdym miejscu sklejenia z powierzchni znikają dwie ściany, po jednej z każdego klocka.",
+     "formula": "$P_c = \\text{suma pól klocków} - 2 \\cdot \\text{łączne pole styku}$",
+     "example": {
+      "text": "Dwa sześciany o krawędzi $2$ mają razem pole $2 \\cdot 24 = 48$. Po sklejeniu: $P_c = 48 - 2 \\cdot 4 = 40$.",
+      "note": "Objętość przy sklejaniu się nie zmienia: $8 + 8 = 16$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "14",
+      "page": 12
+     },
+     "prompt": "Trzy jednakowe sześciany o krawędzi długości $5$ ustawiono jeden na drugim i otrzymano prostopadłościan (zobacz rysunek).\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nPole powierzchni całkowitej otrzymanego prostopadłościanu jest równe",
+     "options": [
+      "A. 350",
+      "B. 375",
+      "C. 400",
+      "D. 450"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza pole powierzchni bryły z klocków.",
+     "solution": [
+      "Pole jednego sześcianu: $6 \\cdot 5^2 = 150$.",
+      "Trzy osobne sześciany: $3 \\cdot 150 = 450$.",
+      "Znikają $4$ ściany: $4 \\cdot 25 = 100$.",
+      "$P_c = 450 - 100 = 350$"
+     ],
+     "answer": "A ($350$)"
+    },
+    {
+     "type": "rule",
+     "title": "Objętość prostopadłościanu",
+     "principle": "Objętość prostopadłościanu to iloczyn długości trzech krawędzi wychodzących z jednego wierzchołka.",
+     "formula": "$V = a \\cdot b \\cdot c \\qquad V_{\\text{sześcianu}} = a^3$",
+     "example": {
+      "text": "Krawędzie $2$ cm, $3$ cm, $4$ cm: $V = 2 \\cdot 3 \\cdot 4 = 24$ cm$^3$.",
+      "note": "Przed mnożeniem zapisz wszystkie krawędzie w tej samej jednostce."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2021,
+      "number": "14",
+      "page": 12
+     },
+     "prompt": "Skrzynia ma kształt prostopadłościanu. Podłoga skrzyni ma wymiary 1,5 m i 1,2 m, a wysokość skrzyni jest równa 1 m. Piasek wsypany do skrzyni zajmuje $\\frac{3}{4}$ jej pojemności. Ile metrów sześciennych piasku wsypano do skrzyni? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. $1{,}8\\ \\text{m}^3$",
+      "B. $0{,}45\\ \\text{m}^3$",
+      "C. $1{,}35\\ \\text{m}^3$",
+      "D. $2{,}4\\ \\text{m}^3$"
+     ],
+     "connection": "Zadanie sprawdza objętość prostopadłościanu.",
+     "solution": [
+      "Skrzynia: $V = 1{,}5 \\cdot 1{,}2 \\cdot 1 = 1{,}8$ m$^3$.",
+      "Piasek: $\\frac{3}{4} \\cdot 1{,}8 = 1{,}35$ m$^3$."
+     ],
+     "answer": "C ($1{,}35$ m$^3$)"
+    },
+    {
+     "type": "rule",
+     "title": "Litry i jednostki objętości",
+     "principle": "Litr to tyle samo co decymetr sześcienny. Decymetr ma $10$ cm, więc decymetr sześcienny ma $10^3 = 1000$ cm$^3$.",
+     "formula": "$1 \\text{ l} = 1 \\text{ dm}^3 = 1000 \\text{ cm}^3 \\qquad 1 \\text{ m}^3 = 1000 \\text{ l}$",
+     "example": {
+      "text": "$4500$ cm$^3$ to $4500 : 1000 = 4{,}5$ l.",
+      "note": "Litry na cm$^3$ zamieniasz odwrotnie: $2{,}3$ l to $2{,}3 \\cdot 1000 = 2300$ cm$^3$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Suma długości krawędzi",
+     "principle": "Prostopadłościan ma $12$ krawędzi: po cztery równoległe w każdym z trzech kierunków.",
+     "formula": "$S = 4(a + b + c) \\qquad S_{\\text{sześcianu}} = 12a$",
+     "example": {
+      "text": "Krawędzie $2$, $3$, $5$: $S = 4 \\cdot (2 + 3 + 5) = 40$.",
+      "note": "Gdy suma krawędzi sześcianu to $60$, jedna krawędź ma $60 : 12 = 5$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Ile sześciennych klocków się zmieści",
+     "principle": "Licz, ile klocków mieści się wzdłuż każdego wymiaru. Jeśli klocków nie wolno ciąć, resztę z każdego dzielenia odrzuć.",
+     "formula": "$n = n_1 \\cdot n_2 \\cdot n_3$",
+     "example": {
+      "text": "Pudełko $7 \\times 6 \\times 4$ i kostki o krawędzi $2$: wzdłuż krawędzi pudełka mieszczą się $3$, $3$ i $2$ kostki, więc razem $3 \\cdot 3 \\cdot 2 = 18$.",
+      "note": "Duży sześcian, który ma $k$ klocków wzdłuż krawędzi, składa się z $k^3$ klocków."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "14",
+      "page": 12
+     },
+     "prompt": "W koszu były 203 jednakowe sześcienne klocki. Zbudowano z nich możliwie największy sześcian, a pozostałe odłożono.\n\nIle klocków odłożono? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 150",
+      "B. 125",
+      "C. 78",
+      "D. 53"
+     ],
+     "connection": "Zadanie sprawdza budowanie brył z klocków.",
+     "solution": [
+      "$5^3 = 125$, a to mniej niż $203$.",
+      "$6^3 = 216$, a to więcej niż $203$.",
+      "Największy sześcian ma więc $125$ klocków.",
+      "Odłożono $203 - 125 = 78$ klocków."
+     ],
+     "answer": "C ($78$)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Zamiana cm³ na litry",
+     "work": [
+      "$V = 2500$ cm$^3$",
+      "$1$ l $= 100$ cm$^3$",
+      "$V = 2500 : 100 = 25$ l"
+     ],
+     "note": "Przelicznik jest zły. Liczba $100$ zamienia dm$^2$ na cm$^2$, a tu chodzi o objętość."
+    },
+    {
+     "type": "trap_right",
+     "title": "Zamiana cm³ na litry",
+     "work": [
+      "$V = 2500$ cm$^3$",
+      "$1$ l $= 1$ dm$^3 = 1000$ cm$^3$",
+      "$V = 2500 : 1000 = 2{,}5$ l"
+     ],
+     "note": "Przy objętości przelicznik długości podnosisz do trzeciej potęgi: $10^3 = 1000$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Akwarium w kształcie prostopadłościanu ma wymiary wewnętrzne $50$ cm, $40$ cm i $30$ cm. Zosia obliczyła, ile litrów wody się w nim mieści. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$V = 50 \\cdot 40 \\cdot 30$ cm$^3$",
+      "$V = 60\\,000$ cm$^3$",
+      "$60\\,000$ cm$^3 = 600$ l",
+      "Odpowiedź: w akwarium mieści się $600$ l wody."
+     ],
+     "wrongLine": 2,
+     "explanation": "Liczbę cm$^3$ podzielono przez $100$, a litr ma $1000$ cm$^3$.",
+     "fix": "$60\\,000 : 1000 = 60$, więc w akwarium mieści się $60$ l wody."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:6.2",
+   "title": "Graniastosłupy proste",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Wierzchołki, krawędzie i ściany",
+     "principle": "Jeśli podstawą graniastosłupa jest $n$-kąt, to liczby wierzchołków, krawędzi i ścian zależą tylko od $n$.",
+     "formula": "$2n \\text{ wierzchołków}, \\quad 3n \\text{ krawędzi}, \\quad n + 2 \\text{ ścian}$",
+     "example": {
+      "text": "Podstawa to pięciokąt, $n = 5$: $10$ wierzchołków, $15$ krawędzi i $7$ ścian.",
+      "note": "Ściany liczymy razem z dwiema podstawami."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Objętość graniastosłupa",
+     "principle": "Objętość graniastosłupa to pole podstawy razy wysokość.",
+     "formula": "$V = P_p \\cdot H$",
+     "example": {
+      "text": "$P_p = 12$ cm$^2$, $H = 5$ cm: $V = 12 \\cdot 5 = 60$ cm$^3$.",
+      "note": "W graniastosłupie prostym wysokość jest równa krawędzi bocznej."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "19",
+      "page": 19
+     },
+     "prompt": "Na rysunku przedstawiono siatkę graniastosłupa prawidłowego czworokątnego oraz zapisano niektóre wymiary tej siatki.\n\nOblicz objętość tego graniastosłupa. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza siatkę i objętość graniastosłupa.",
+     "solution": [
+      "Trzy krawędzie podstawy: $3a = 48$, więc $a = 16$ cm.",
+      "Krawędź podstawy i wysokość: $a + H = 41$, więc $H = 41 - 16 = 25$ cm.",
+      "Pole podstawy: $P_p = 16^2 = 256$ cm$^2$.",
+      "$V = 256 \\cdot 25 = 6400$ cm$^3$"
+     ],
+     "answer": "6400 cm$^3$"
+    },
+    {
+     "type": "rule",
+     "title": "Pole podstawy zależy od wielokąta",
+     "principle": "Rozpoznaj wielokąt w podstawie i oblicz jego pole odpowiednim wzorem. Dopiero potem licz objętość lub pole bryły.",
+     "formula": "$\\text{trójkąt: } P_p = \\frac{a \\cdot h}{2} \\qquad \\text{trapez: } P_p = \\frac{(a + b) \\cdot h}{2}$",
+     "example": {
+      "text": "Podstawa to trójkąt prostokątny o bokach $3$, $4$, $5$, a $H = 10$. $P_p = \\frac{3 \\cdot 4}{2} = 6$, więc $V = 6 \\cdot 10 = 60$.",
+      "note": "Wysokość podstawy $h$ to co innego niż wysokość graniastosłupa $H$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pole powierzchni bocznej",
+     "principle": "Ściany boczne graniastosłupa prostego są prostokątami o wspólnej wysokości. Ich łączne pole to obwód podstawy razy wysokość.",
+     "formula": "$P_b = L \\cdot H$",
+     "example": {
+      "text": "Podstawa o bokach $3$, $4$, $5$ i $H = 5$: $L = 12$, więc $P_b = 12 \\cdot 5 = 60$.",
+      "note": "$L$ to obwód podstawy."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pole całkowite graniastosłupa",
+     "principle": "Pole powierzchni całkowitej to pola dwóch podstaw i pole powierzchni bocznej.",
+     "formula": "$P_c = 2P_p + P_b$",
+     "example": {
+      "text": "$P_p = 6$, $P_b = 60$: $P_c = 2 \\cdot 6 + 60 = 72$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Graniastosłup prawidłowy",
+     "principle": "Graniastosłup prawidłowy jest prosty i ma w podstawie wielokąt foremny. Jego wysokość może być dowolna.",
+     "example": {
+      "text": "Graniastosłup prosty ma w podstawie kwadrat o boku $3$, a jego wysokość to $7$. To graniastosłup prawidłowy czworokątny, ale nie sześcian.",
+      "note": "Sześcian też jest graniastosłupem prawidłowym czworokątnym."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Dwie podstawy w polu całkowitym",
+     "work": [
+      "$P_p = 10$ cm$^2$, $P_b = 50$ cm$^2$",
+      "$P_c = P_p + P_b$",
+      "$P_c = 10 + 50 = 60$ cm$^2$"
+     ],
+     "note": "Doliczono tylko jedną podstawę, a graniastosłup ma dwie."
+    },
+    {
+     "type": "trap_right",
+     "title": "Dwie podstawy w polu całkowitym",
+     "work": [
+      "$P_p = 10$ cm$^2$, $P_b = 50$ cm$^2$",
+      "$P_c = 2P_p + P_b$",
+      "$P_c = 2 \\cdot 10 + 50 = 70$ cm$^2$"
+     ],
+     "note": "Podstawa dolna i górna są jednakowe, dlatego pole podstawy liczysz dwa razy."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Graniastosłup prawidłowy czworokątny ma krawędź podstawy $4$ cm i wysokość $5$ cm. Kuba obliczył jego pole powierzchni całkowitej. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$P_p = 4^2 = 16$ cm$^2$",
+      "$P_b = 4 \\cdot 4 \\cdot 5 = 80$ cm$^2$",
+      "$P_c = 16 + 80$",
+      "$P_c = 96$ cm$^2$"
+     ],
+     "wrongLine": 2,
+     "explanation": "Do pola bocznego dodano tylko jedną podstawę.",
+     "fix": "$P_c = 2 \\cdot 16 + 80 = 112$ cm$^2$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:6.3",
+   "title": "Ostrosłupy: elementy, pole i objętość",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Wierzchołki, krawędzie i ściany",
+     "principle": "Ostrosłup o podstawie $n$-kąta ma jeden wierzchołek poza podstawą. Łączy się on krawędzią z każdym wierzchołkiem podstawy.",
+     "formula": "$n + 1 \\text{ wierzchołków}, \\quad 2n \\text{ krawędzi}, \\quad n + 1 \\text{ ścian}$",
+     "example": {
+      "text": "Podstawa to czworokąt, $n = 4$: $5$ wierzchołków, $8$ krawędzi i $5$ ścian.",
+      "note": "Ściany liczymy razem z podstawą."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "9",
+      "page": 8
+     },
+     "prompt": "Pewien ostrosłup ma 16 wierzchołków. Ile wierzchołków ma graniastosłup o takiej samej podstawie, jaką ma ten ostrosłup? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 17",
+      "B. 30",
+      "C. 32",
+      "D. 45"
+     ],
+     "connection": "Zadanie sprawdza budowę ostrosłupa i graniastosłupa.",
+     "solution": [
+      "Ostrosłup: $n + 1 = 16$, więc $n = 15$.",
+      "Podstawą obu brył jest piętnastokąt.",
+      "Graniastosłup ma $2 \\cdot 15 = 30$ wierzchołków."
+     ],
+     "answer": "B ($30$)"
+    },
+    {
+     "type": "rule",
+     "title": "Krawędzie ostrosłupa prawidłowego",
+     "principle": "W ostrosłupie prawidłowym podstawą jest wielokąt foremny, a wszystkie krawędzie boczne mają równą długość.",
+     "formula": "$S = n \\cdot a + n \\cdot k$",
+     "example": {
+      "text": "Ostrosłup prawidłowy czworokątny, $a = 3$, $k = 5$: $S = 4 \\cdot 3 + 4 \\cdot 5 = 32$.",
+      "note": "$S$ to suma długości krawędzi, $a$ to krawędź podstawy, $k$ to krawędź boczna, $n$ to liczba boków podstawy."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "15",
+      "page": 12
+     },
+     "prompt": "Na rysunku przedstawiono fragment siatki ostrosłupa prawidłowego czworokątnego.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nSuma długości wszystkich krawędzi tego ostrosłupa jest równa",
+     "options": [
+      "A. 560 cm",
+      "B. 360 cm",
+      "C. 260 cm",
+      "D. 220 cm"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza ostrosłupy prawidłowe.",
+     "solution": [
+      "Z rysunku: krawędź podstawy ma $40$ cm, a krawędź boczna $50$ cm.",
+      "Podstawa to kwadrat, więc krawędzi podstawy i krawędzi bocznych jest po cztery.",
+      "$S = 4 \\cdot 40 + 4 \\cdot 50$",
+      "$S = 160 + 200 = 360$ cm"
+     ],
+     "answer": "B ($360$ cm)"
+    },
+    {
+     "type": "rule",
+     "title": "Pole ściany bocznej",
+     "principle": "Ściana boczna ostrosłupa jest trójkątem. Jej pole liczysz z krawędzi podstawy i wysokości tej ściany.",
+     "formula": "$P = \\frac{a \\cdot h_b}{2}$",
+     "example": {
+      "text": "$a = 6$ cm, $h_b = 5$ cm: $P = \\frac{6 \\cdot 5}{2} = 15$ cm$^2$.",
+      "note": "$h_b$ to wysokość ściany opuszczona na krawędź podstawy, a nie wysokość ostrosłupa $H$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pole całkowite ostrosłupa",
+     "principle": "Pole powierzchni całkowitej ostrosłupa to suma pola podstawy i pól wszystkich ścian bocznych. W ostrosłupie prawidłowym ściany boczne są jednakowe.",
+     "formula": "$P_c = P_p + P_b$",
+     "example": {
+      "text": "Podstawa ma pole $36$, a każda z czterech ścian bocznych $15$: $P_c = 36 + 4 \\cdot 15 = 96$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "15",
+      "page": 14
+     },
+     "prompt": "Dany jest ostrosłup prawidłowy czworokątny. Pole powierzchni całkowitej tej bryły jest równe $P$, a jedna ściana boczna ma pole równe $\\frac{2}{9}P$. Uzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D. Pole powierzchni bocznej tego ostrosłupa jest równe A / B. Pole powierzchni podstawy tego ostrosłupa jest dwa razy C / D niż pole powierzchni jego jednej ściany bocznej.",
+     "options": [
+      "A. $\\frac{6}{9}P$",
+      "B. $\\frac{8}{9}P$",
+      "C. mniejsze",
+      "D. większe"
+     ],
+     "connection": "Zadanie sprawdza pole powierzchni ostrosłupa prawidłowego.",
+     "solution": [
+      "Pole boczne: $4 \\cdot \\frac{2}{9}P = \\frac{8}{9}P$.",
+      "Pole podstawy: $P - \\frac{8}{9}P = \\frac{1}{9}P$.",
+      "$\\frac{1}{9}P$ to połowa z $\\frac{2}{9}P$, więc pole podstawy jest dwa razy mniejsze niż pole ściany bocznej."
+     ],
+     "answer": "BC ($\\frac{8}{9}P$; mniejsze)"
+    },
+    {
+     "type": "rule",
+     "title": "Objętość ostrosłupa",
+     "principle": "Objętość ostrosłupa to jedna trzecia iloczynu pola podstawy i wysokości.",
+     "formula": "$V = \\frac{1}{3} \\cdot P_p \\cdot H$",
+     "example": {
+      "text": "$P_p = 12$ cm$^2$, $H = 5$ cm: $V = \\frac{1}{3} \\cdot 12 \\cdot 5 = 20$ cm$^3$.",
+      "note": "Gdy znasz $V$ i $P_p$, podstaw je do wzoru i wyznacz $H$ z równania."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "19",
+      "page": 20
+     },
+     "prompt": "Z trzech jednakowych klocków w kształcie sześcianu i jednego klocka w kształcie ostrosłupa prawidłowego czworokątnego zbudowano dwie wieże (zobacz rysunek). Krawędź sześcianu ma długość $10$ cm. Krawędź podstawy ostrosłupa prawidłowego czworokątnego ma długość $9$ cm, a jego objętość jest równa $324$ cm$^3$.\n\nOblicz różnicę wysokości obu wież. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza wymiary brył złożonych w wieże.",
+     "solution": [
+      "Pole podstawy ostrosłupa: $P_p = 9^2 = 81$ cm$^2$.",
+      "$324 = \\frac{1}{3} \\cdot 81 \\cdot H$, czyli $324 = 27H$.",
+      "$H = 324 : 27 = 12$ cm",
+      "I wieża: $10 + 12 = 22$ cm. II wieża: $10 + 10 = 20$ cm.",
+      "Różnica: $22 - 20 = 2$ cm."
+     ],
+     "answer": "2 cm"
+    },
+    {
+     "type": "rule",
+     "title": "Porównywanie objętości",
+     "principle": "Aby obliczyć, ile razy jedna objętość jest większa od drugiej, podziel większą przez mniejszą. Gdy wymiary są oznaczone literą, zapisz za jej pomocą obie objętości.",
+     "formula": "$V_1 : V_2$",
+     "example": {
+      "text": "Ostrosłup ma taką samą podstawę i wysokość jak sześcian o krawędzi $a$: $V = \\frac{1}{3} \\cdot a^2 \\cdot a = \\frac{1}{3}a^3$.",
+      "note": "$a^3 : \\frac{1}{3}a^3 = 3$, więc ten ostrosłup ma $3$ razy mniejszą objętość."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "18",
+      "page": 21
+     },
+     "prompt": "Dany jest sześcian $ABCDEFGH$ o krawędzi długości $a$. Punkt $S$ jest środkiem krawędzi $DH$ tego sześcianu. Punkty $A$, $C$, $D$, $S$ są wierzchołkami ostrosłupa trójkątnego (zobacz rysunek).\n\nOblicz, ile razy objętość ostrosłupa $ACDS$ jest mniejsza od objętości sześcianu $ABCDEFGH$. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza objętość ostrosłupa i sześcianu.",
+     "solution": [
+      "Podstawa $ACD$ to połowa kwadratu $ABCD$: $P_{ACD} = \\frac{1}{2}a^2$.",
+      "Krawędź $DH$ jest prostopadła do podstawy, więc $H = |DS| = \\frac{1}{2}a$.",
+      "$V_{ACDS} = \\frac{1}{3} \\cdot \\frac{1}{2}a^2 \\cdot \\frac{1}{2}a = \\frac{1}{12}a^3$",
+      "$a^3 : \\frac{1}{12}a^3 = 12$"
+     ],
+     "answer": "Objętość ostrosłupa jest 12 razy mniejsza."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Jedna trzecia w objętości",
+     "work": [
+      "$P_p = 36$ cm$^2$, $H = 4$ cm",
+      "$V = P_p \\cdot H$",
+      "$V = 36 \\cdot 4 = 144$ cm$^3$"
+     ],
+     "note": "To wzór na objętość graniastosłupa. Dla ostrosłupa brakuje czynnika $\\frac{1}{3}$."
+    },
+    {
+     "type": "trap_right",
+     "title": "Jedna trzecia w objętości",
+     "work": [
+      "$P_p = 36$ cm$^2$, $H = 4$ cm",
+      "$V = \\frac{1}{3} \\cdot P_p \\cdot H$",
+      "$V = \\frac{1}{3} \\cdot 36 \\cdot 4 = 48$ cm$^3$"
+     ],
+     "note": "Ostrosłup ma trzy razy mniejszą objętość niż graniastosłup o tym samym polu podstawy i tej samej wysokości."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ostrosłup ma objętość $60$ cm$^3$ i pole podstawy $20$ cm$^2$. Ania obliczyła jego wysokość. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$V = 60$ cm$^3$, $P_p = 20$ cm$^2$",
+      "$60 = 20 \\cdot H$",
+      "$H = 60 : 20$",
+      "$H = 3$ cm"
+     ],
+     "wrongLine": 1,
+     "explanation": "We wzorze na objętość ostrosłupa pominięto czynnik $\\frac{1}{3}$.",
+     "fix": "$60 = \\frac{1}{3} \\cdot 20 \\cdot H$, czyli $180 = 20H$ i $H = 9$ cm."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:6.4",
+   "title": "Twierdzenie Pitagorasa w bryłach",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Przekątna podstawy i ściany",
+     "principle": "Przekątna prostokąta, który jest podstawą lub ścianą bryły, to przeciwprostokątna trójkąta o przyprostokątnych $a$ i $b$.",
+     "formula": "$d^2 = a^2 + b^2 \\qquad \\text{kwadrat: } d = a\\sqrt{2}$",
+     "example": {
+      "text": "Podstawa $3 \\times 4$: $d^2 = 9 + 16 = 25$, więc $d = 5$.",
+      "note": "$a$ i $b$ to boki prostokąta, $d$ to jego przekątna."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Przekątna całej bryły",
+     "principle": "W prostopadłościanie przekątna bryły, przekątna podstawy i wysokość tworzą trójkąt prostokątny. Przekątna bryły jest przeciwprostokątną.",
+     "formula": "$D^2 = d^2 + H^2 \\qquad \\text{sześcian: } D = a\\sqrt{3}$",
+     "example": {
+      "text": "$d = 5$, $H = 12$: $D^2 = 25 + 144 = 169$, więc $D = 13$.",
+      "note": "$D$ łączy dwa wierzchołki, które nie leżą na jednej ścianie."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wysokość ściany w ostrosłupie",
+     "principle": "W ostrosłupie prawidłowym czworokątnym wysokość ostrosłupa, połowa krawędzi podstawy i wysokość ściany bocznej tworzą trójkąt prostokątny.",
+     "formula": "$h_b^2 = H^2 + \\left(\\frac{a}{2}\\right)^2$",
+     "example": {
+      "text": "$H = 8$, $a = 12$: $h_b^2 = 8^2 + 6^2 = 100$, więc $h_b = 10$.",
+      "note": "Przeciwprostokątną jest wysokość ściany bocznej $h_b$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Krawędź boczna i przekątna podstawy",
+     "principle": "W ostrosłupie prawidłowym czworokątnym wysokość ostrosłupa, połowa przekątnej podstawy i krawędź boczna tworzą trójkąt prostokątny.",
+     "formula": "$k^2 = H^2 + \\left(\\frac{d}{2}\\right)^2$",
+     "example": {
+      "text": "$H = 12$, $d = 10$: $k^2 = 12^2 + 5^2 = 169$, więc $k = 13$.",
+      "note": "Przeciwprostokątną jest krawędź boczna $k$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Trójkąt w ścianie bocznej",
+     "principle": "W ostrosłupie prawidłowym wysokość ściany bocznej dzieli krawędź podstawy na połowy. Z połową tej krawędzi i krawędzią boczną tworzy trójkąt prostokątny.",
+     "formula": "$k^2 = h_b^2 + \\left(\\frac{a}{2}\\right)^2$",
+     "example": {
+      "text": "$h_b = 4$, $a = 6$: $k^2 = 4^2 + 3^2 = 25$, więc $k = 5$.",
+      "note": "Przeciwprostokątną jest krawędź boczna $k$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "21",
+      "page": 27
+     },
+     "prompt": "Dany jest ostrosłup prawidłowy czworokątny, w którym wysokość ściany bocznej poprowadzona do krawędzi podstawy jest równa $12$ cm (zobacz rysunek). Pole powierzchni jednej ściany bocznej tego ostrosłupa jest równe $108$ cm$^2$.\n\nOblicz sumę długości wszystkich krawędzi tego ostrosłupa. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza pole powierzchni ostrosłupa.",
+     "solution": [
+      "Pole ściany: $\\frac{a \\cdot 12}{2} = 108$, więc $6a = 108$ i $a = 18$ cm.",
+      "Połowa krawędzi podstawy: $18 : 2 = 9$ cm.",
+      "Krawędź boczna: $k^2 = 12^2 + 9^2 = 144 + 81 = 225$, więc $k = 15$ cm.",
+      "Suma krawędzi: $4 \\cdot 18 + 4 \\cdot 15 = 72 + 60 = 132$ cm."
+     ],
+     "answer": "132 cm"
+    },
+    {
+     "type": "rule",
+     "title": "Krawędź boczna jako wysokość",
+     "principle": "Jeśli jedna krawędź boczna jest prostopadła do podstawy, to jest wysokością ostrosłupa. Taki ostrosłup nie jest prawidłowy.",
+     "formula": "$k \\perp \\text{podstawa} \\;\\Rightarrow\\; H = k$",
+     "example": {
+      "text": "Ściana z tą krawędzią to trójkąt prostokątny: krawędź podstawy ma $3$, a przeciwprostokątna $5$. Wtedy $H^2 = 5^2 - 3^2 = 16$, więc $H = 4$.",
+      "note": "Przyprostokątnymi są $H$ i krawędź podstawy."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "21",
+      "page": 25
+     },
+     "prompt": "Podstawą ostrosłupa o wysokości $H$ jest kwadrat. Na rysunku przedstawiono siatkę i podano długości niektórych krawędzi tego ostrosłupa. Oblicz objętość tego ostrosłupa. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza siatkę i objętość ostrosłupa.",
+     "solution": [
+      "Kąty proste na siatce: krawędź $H$ jest prostopadła do dwóch boków kwadratu, więc jest wysokością.",
+      "Pole podstawy: $P_p = 5^2 = 25$ cm$^2$.",
+      "Po złożeniu siatki krawędź $13$ cm to przeciwprostokątna trójkąta o przyprostokątnych $H$ i $5$ cm.",
+      "$H^2 + 5^2 = 13^2$, więc $H^2 = 169 - 25 = 144$ i $H = 12$ cm.",
+      "$V = \\frac{1}{3} \\cdot 25 \\cdot 12 = 100$ cm$^3$"
+     ],
+     "answer": "100 cm$^3$"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Połowa krawędzi podstawy",
+     "work": [
+      "Ostrosłup prawidłowy czworokątny: $h_b = 13$, $a = 10$, szukane $H$.",
+      "$H^2 = 13^2 - 10^2$",
+      "$H^2 = 169 - 100 = 69$",
+      "$H = \\sqrt{69}$"
+     ],
+     "note": "Wzięto całą krawędź podstawy. Przyprostokątną jest jej połowa."
+    },
+    {
+     "type": "trap_right",
+     "title": "Połowa krawędzi podstawy",
+     "work": [
+      "Ostrosłup prawidłowy czworokątny: $h_b = 13$, $a = 10$, szukane $H$.",
+      "$H^2 = 13^2 - 5^2$",
+      "$H^2 = 169 - 25 = 144$",
+      "$H = 12$"
+     ],
+     "note": "Wysokość spada na środek kwadratu. Od środka do boku jest połowa krawędzi podstawy: $10 : 2 = 5$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "W ostrosłupie prawidłowym czworokątnym $H = 4$ i $a = 6$. Marek obliczył wysokość ściany bocznej $h_b$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$H = 4$, $a = 6$",
+      "$h_b^2 = 4^2 + 6^2$",
+      "$h_b^2 = 16 + 36 = 52$",
+      "$h_b = \\sqrt{52}$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Podstawiono całą krawędź podstawy zamiast jej połowy.",
+     "fix": "$h_b^2 = 4^2 + 3^2 = 25$, więc $h_b = 5$."
+    }
+   ]
+  }
+ ]
+}

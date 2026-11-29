@@ -17,7 +17,7 @@ export function StartStreakPanel() {
   return (
     <section className="study-panel grid items-center gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-5 sm:px-5" aria-labelledby="today-streak">
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--combo-fire)]/12 text-[var(--combo-fire)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-[var(--combo-fire)]/12 text-[var(--combo-fire)]">
           <Flame size={22} aria-hidden="true" />
         </span>
         <div>
@@ -31,7 +31,7 @@ export function StartStreakPanel() {
         <span className="text-xs font-semibold text-[var(--text-secondary)]">Cel: {target} {dayLabel(target)} z rzędu</span>
         <div className="flex shrink-0 gap-1" role="progressbar" aria-valuemin={0} aria-valuemax={stepCount} aria-valuenow={completedSteps} aria-label={`Postęp celu: ${days} z ${target} dni`}>
           {Array.from({ length: stepCount }, (_, index) => (
-            <span key={index} aria-hidden="true" className={`grid size-5 place-items-center rounded-md border ${index < completedSteps ? 'border-transparent bg-[var(--accent-primary)] text-[var(--on-accent)]' : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'}`}>
+            <span key={index} aria-hidden="true" className={`grid size-5 place-items-center rounded-sm border ${index < completedSteps ? 'border-transparent bg-[var(--subject)] text-white' : 'border-transparent bg-[var(--bg-inset)] shadow-[var(--shadow-well)]'}`}>
               {index < completedSteps && <Check size={13} strokeWidth={3} />}
             </span>
           ))}

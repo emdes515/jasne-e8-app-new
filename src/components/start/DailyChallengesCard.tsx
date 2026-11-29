@@ -29,7 +29,7 @@ export function DailyChallengesCard() {
             </p>
           </div>
         </div>
-        <span className="text-xs font-extrabold font-display tabular-nums text-[var(--accent-text)]">
+        <span className="text-xs font-extrabold font-display tabular-nums text-[var(--text-secondary)]">
           {claimedCount}/3 odebrane
         </span>
       </div>
@@ -58,12 +58,12 @@ export function DailyChallengesCard() {
                 </p>
 
                 {/* Progress bar */}
-                <div className="h-2 w-full rounded-full bg-[var(--bg-canvas)] overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-[var(--bg-inset)] shadow-[var(--shadow-well)] overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       isCompleted
                         ? 'bg-[var(--success)]'
-                        : 'bg-[var(--accent-primary)]'
+                        : 'bg-[var(--subject-text)]'
                     }`}
                     style={{ width: `${pct}%` }}
                   />
@@ -72,7 +72,7 @@ export function DailyChallengesCard() {
 
               <div className="shrink-0 flex items-center justify-end">
                 {ch.claimed ? (
-                  <div className="min-h-[44px] px-3.5 rounded-xl bg-[var(--success)]/15 border-2 border-[var(--success)] text-[var(--success)] text-xs font-extrabold font-display inline-flex items-center gap-1.5">
+                  <div className="min-h-[44px] px-3.5 rounded-md bg-[var(--success)]/15 border border-[var(--success)] text-[var(--success)] text-xs font-extrabold font-display inline-flex items-center gap-1.5">
                     <Check className="w-4 h-4" />
                     <span>Odebrane</span>
                   </div>
@@ -86,7 +86,7 @@ export function DailyChallengesCard() {
                     <span>Odbierz +{ch.rewardCoins}</span>
                   </TactileButton>
                 ) : (
-                  <div className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--accent-text)] inline-flex items-center gap-1 tabular-nums">
+                  <div className="min-h-[44px] px-3 rounded-md bg-[var(--bg-inset)] shadow-[var(--shadow-well)] text-xs font-bold font-display text-[var(--text-secondary)] inline-flex items-center gap-1 tabular-nums">
                     <Coins className="w-3.5 h-3.5" />
                     <span>+{ch.rewardCoins}</span>
                   </div>

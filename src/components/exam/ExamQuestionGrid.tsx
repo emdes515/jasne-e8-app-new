@@ -35,7 +35,7 @@ export function ExamQuestionGrid({
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="Siatka pytań Mini-Arkusza (1–5)"
+      title={`Siatka pytań (1–${tasks.length})`}
       subtitle={`Odpowiedziano na ${answeredCount} z ${tasks.length} zadań`}
     >
       <div className="space-y-5">
@@ -51,10 +51,10 @@ export function ExamQuestionGrid({
               'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]';
             if (isCurrent) {
               btnStyle =
-                'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)]';
+                'bg-[var(--subject)] text-white border-transparent';
             } else if (isAnswered) {
               btnStyle =
-                'bg-[var(--success)]/15 border-[var(--success)] text-[var(--success)]';
+                'bg-[var(--bg-surface)] border-[var(--subject-text)] text-[var(--text-primary)]';
             }
 
             return (
@@ -68,7 +68,7 @@ export function ExamQuestionGrid({
                 aria-label={`Przejdź do zadania ${idx + 1} (${
                   isAnswered ? 'odpowiedziane' : 'pominięte'
                 })`}
-                className={`relative min-h-[56px] rounded-2xl border-2 font-extrabold font-display text-base flex flex-col items-center justify-center cursor-pointer transition-all tabular-nums ${btnStyle}`}
+                className={`relative min-h-[56px] rounded-md border font-extrabold font-display text-base flex flex-col items-center justify-center cursor-pointer transition-colors tabular-nums ${btnStyle}`}
               >
                 <span>{idx + 1}</span>
                 {isBookmarked && (
@@ -82,11 +82,11 @@ export function ExamQuestionGrid({
         {/* Legend */}
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[var(--text-secondary)]">
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-[var(--accent-primary)] inline-block" />
+            <span className="w-3 h-3 rounded-sm bg-[var(--subject)] inline-block" />
             <span>Aktualne</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-[var(--success)] inline-block" />
+            <span className="w-3 h-3 rounded-sm border border-[var(--subject-text)] inline-block" />
             <span>Odpowiedziane</span>
           </span>
           <span className="flex items-center gap-1.5">

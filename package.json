@@ -11,6 +11,7 @@
     "clean": "next clean"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/plus-jakarta-sans": "^5.3.0",
     "@google/genai": "^2.4.0",

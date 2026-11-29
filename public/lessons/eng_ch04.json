@@ -1,0 +1,737 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "eng_ch04",
+ "lessons": [
+  {
+   "lessonId": "lesson:e4.1",
+   "title": "Luki w tekście: forma z kontekstu",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Sąsiednie słowa to wskazówka",
+     "principle": "Słowa tuż przed luką i tuż po niej mówią, jakiej części mowy i formy potrzeba. Potem sprawdź jeszcze sens.",
+     "formula": "the + ___ + rzeczownik → sprawdź, czy z sensu pasuje stopień najwyższy",
+     "example": {
+      "text": "Yesterday was the ___ day of the year (38°C). → hottest",
+      "note": "„The” przed luką i rzeczownik „day” po niej: z sensu pasuje przymiotnik w stopniu najwyższym."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "11.2",
+      "page": 13
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. closest   B. different   C. exercise   D. full   E. shortest   F. type\n\nDRONE RACING\n\nDrone racing is a new 11.1. _____ of sport, mostly popular with men aged 15-45. It is held on a track with gates and tunnels. Drones must fly through them to complete the race. The drone operator who finishes a race in the 11.2. _____ time is the winner. Drones often crash during races because the newest models can fly extremely fast. Each drone has lights of a 11.3. _____ colour, so the people watching the competition can easily identify them.\n\nPodaj literę (A–F) pasującą do luki 11.2.",
+     "connection": "Luka stoi między „the” a rzeczownikiem „time”.",
+     "solution": [
+      "Układ „in the ___ time” wskazuje na przymiotnik, a „the” podpowiada stopień najwyższy.",
+      "W ramce takie formy to „closest” (najbliższy) i „shortest” (najkrótszy).",
+      "Wygrywa ten, kto pokona trasę w najkrótszym czasie: „in the shortest time”."
+     ],
+     "answer": "E – shortest"
+    },
+    {
+     "type": "rule",
+     "title": "Czas wynika z całego zdania",
+     "principle": "Czas czasownika w luce ustal na podstawie drugiej części zdania i określeń czasu.",
+     "formula": "znajdź czas i określenie czasu obok luki",
+     "example": {
+      "text": "She (find) a coin while she was walking in the park. → She found a coin while she was walking in the park.",
+      "note": "„Was walking” mówi o przeszłości, więc „find” przyjmuje formę „found”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "13.3",
+      "page": 16
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.3. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów zdań. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyrazy już podane.\n\n13.3. I first (meet / he) _____ when I was on holiday in Italy.",
+     "connection": "O czasie decyduje druga część zdania: „when I was on holiday”.",
+     "solution": [
+      "„When I was on holiday in Italy” to przeszłość, więc potrzebny jest Past Simple.",
+      "„Meet” jest nieregularne: w Past Simple ma formę „met”.",
+      "„He” stoi tu po czasowniku, więc zmienia się w zaimek dopełnienia „him”: „met him”."
+     ],
+     "answer": "met him"
+    },
+    {
+     "type": "rule",
+     "title": "To czy -ing po czasowniku",
+     "principle": "Po niektórych czasownikach stoi forma z to, po innych forma z -ing. Te połączenia trzeba zapamiętać.",
+     "formula": "decide/hope/want + to V; enjoy/finish + V-ing",
+     "example": {
+      "text": "I enjoy cooking. She decided to make soup.",
+      "note": "Po „enjoy” stoi forma z -ing, a po „decide” – forma z „to”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "13.1",
+      "page": 16
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.3. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów zdań. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyrazy już podane.\n\n13.1. When Tom was younger, he dreamt of a career in sport, but now he (want / be) _____ a scientist.",
+     "connection": "Sprawdź czas zdania i formę czasownika po „want”.",
+     "solution": [
+      "„Now” wskazuje na teraźniejszość, a „want” opisuje stan, więc użyj Present Simple.",
+      "Podmiot to „he”, więc „want” dostaje -s: „wants”.",
+      "Po „want” stoi forma z „to”: „wants to be”."
+     ],
+     "answer": "wants to be"
+    },
+    {
+     "type": "rule",
+     "title": "Po przyimku forma -ing",
+     "principle": "Czasownik bezpośrednio po przyimku (np. in, at, for, about, without) ma formę -ing.",
+     "formula": "przyimek + V-ing",
+     "example": {
+      "text": "Thank you for helping me. I'm looking forward to meeting you.",
+      "note": "W zwrocie „look forward to” słowo „to” jest przyimkiem, dlatego dalej stoi -ing."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "13.1",
+      "page": 15
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.4. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów. Uwaga! W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.\n\n13.1. She is a good student. She is (interest / in / learn) _____ new things.\n\nUzupełnij lukę 13.1.",
+     "connection": "W nawiasie po przyimku „in” stoi czasownik „learn”.",
+     "solution": [
+      "„Być zainteresowanym czymś” to „be interested in”. „Is” jest już w zdaniu.",
+      "„Interest” przyjmuje formę „interested”, bo opisuje, co czuje osoba.",
+      "Po przyimku „in” czasownik ma -ing: „interested in learning”."
+     ],
+     "answer": "interested in learning"
+    },
+    {
+     "type": "rule",
+     "title": "Who, which, where",
+     "principle": "Who odnosi się do osób, which do rzeczy i zwierząt, a where wskazuje miejsce, w którym coś się dzieje.",
+     "formula": "osoba + who; rzecz + which; miejsce + where",
+     "example": {
+      "text": "The girl who won is from the town where I live. She has a bike which is very fast.",
+      "note": "„Girl” to osoba, „town” to miejsce zdarzenia, a „bike” to rzecz."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Ago czy later",
+     "principle": "Ago liczy czas wstecz od teraz. Later liczy czas do przodu od momentu, o którym była mowa. Sprawdź sens całego zdania.",
+     "formula": "okres + ago (od teraz) / okres + later (od tamtego momentu)",
+     "example": {
+      "text": "I met him three years ago. We started a band a year later.",
+      "note": "„Three years ago” liczy wstecz od dziś, a „a year later” – w przód od tamtego spotkania."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "11.2",
+      "page": 13
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. ago   B. hardly   C. took   D. later   E. rode   F. wrong\n\nTHE MYSTERY OF AMELIA EARHART\n\nAmelia Earhart wanted to become the first woman to fly around the world. On June 1, 1937, her plane 11.1. _____ off from Miami, Florida. Thirty-one days 11.2. _____, Amelia Earhart and her navigator had completed most of their journey. They reached a small island in the Pacific Ocean. Their next stop was planned on another island 2,500 miles away. But something went 11.3. _____ during the flight and they didn’t reach the island. Nobody ever heard from them again. Today, after over 80 years, we are still not sure what happened to them.\n\nNa podstawie: www.scholastic.com\n\nPodaj literę (A–F) pasującą do luki 11.2.",
+     "connection": "Sprawdź, od którego momentu liczone jest 31 dni.",
+     "solution": [
+      "Wcześniej pada data startu: 1 czerwca 1937 roku.",
+      "31 dni liczy się od tego dnia w przód, a nie wstecz od dzisiaj.",
+      "Pasuje „later”: „Thirty-one days later”."
+     ],
+     "answer": "D – later"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Czasownik po przyimku",
+     "work": [
+      "I'm interested in learn Spanish."
+     ],
+     "note": "Po przyimku „in” nie może stać forma podstawowa „learn”."
+    },
+    {
+     "type": "trap_right",
+     "title": "Czasownik po przyimku",
+     "work": [
+      "I'm interested in learning Spanish."
+     ],
+     "note": "Przyimek + czasownik z -ing: „in learning”."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ala pisze wiadomość do kolegi. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Thank you for inviting me to your party.",
+      "I'm good at making pizza, so I can help you.",
+      "I'm looking forward to see you.",
+      "Best wishes, Ala"
+     ],
+     "wrongLine": 2,
+     "explanation": "W zwrocie „look forward to” słowo „to” jest przyimkiem, więc po nim potrzebna jest forma z -ing.",
+     "fix": "I'm looking forward to seeing you."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e4.2",
+   "title": "Luki słownikowe: połączenia i fałszywi przyjaciele",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Słowa w stałych parach",
+     "principle": "Przeczytaj całe wyrażenie, nie samą lukę. Wiele słów łączy się w stałe pary, które trzeba zapamiętać.",
+     "example": {
+      "text": "pay attention, take a photo, waste time",
+      "note": "Po polsku: zwracać uwagę, zrobić zdjęcie, marnować czas."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "11.3",
+      "page": 13
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. ago   B. hardly   C. took   D. later   E. rode   F. wrong\n\nTHE MYSTERY OF AMELIA EARHART\n\nAmelia Earhart wanted to become the first woman to fly around the world. On June 1, 1937, her plane 11.1. _____ off from Miami, Florida. Thirty-one days 11.2. _____, Amelia Earhart and her navigator had completed most of their journey. They reached a small island in the Pacific Ocean. Their next stop was planned on another island 2,500 miles away. But something went 11.3. _____ during the flight and they didn’t reach the island. Nobody ever heard from them again. Today, after over 80 years, we are still not sure what happened to them.\n\nNa podstawie: www.scholastic.com\n\nPodaj literę (A–F) pasującą do luki 11.3.",
+     "connection": "Luka tworzy stałą parę z czasownikiem „went”.",
+     "solution": [
+      "Przed luką stoi „something went”, a dalej mowa o tym, że samolot nie dotarł na wyspę.",
+      "„Something went wrong” to stałe wyrażenie: coś poszło nie tak."
+     ],
+     "answer": "F – wrong"
+    },
+    {
+     "type": "rule",
+     "title": "Luka na rzeczownik",
+     "principle": "Gdy przed luką stoi przedimek, często z przymiotnikiem, sprawdź, czy brakuje rzeczownika. Przyimek po luce pomaga wybrać właściwy.",
+     "formula": "a ___ of …; a ___ for …",
+     "example": {
+      "text": "a slice of cake; a ticket for the concert",
+      "note": "Przedimek „a” zapowiada rzeczownik, a przyimek po luce („of”, „for”) podpowiada znaczenie."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "11.1",
+      "page": 13
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. closest   B. different   C. exercise   D. full   E. shortest   F. type\n\nDRONE RACING\n\nDrone racing is a new 11.1. _____ of sport, mostly popular with men aged 15-45. It is held on a track with gates and tunnels. Drones must fly through them to complete the race. The drone operator who finishes a race in the 11.2. _____ time is the winner. Drones often crash during races because the newest models can fly extremely fast. Each drone has lights of a 11.3. _____ colour, so the people watching the competition can easily identify them.\n\nPodaj literę (A–F) pasującą do luki 11.1.",
+     "connection": "Wokół luki masz układ „a new ___ of sport”.",
+     "solution": [
+      "Przed luką stoi „a new”, a po niej „of sport”, więc brakuje rzeczownika.",
+      "Z rzeczowników w ramce („exercise”, „type”) sens ma tylko „type”: nowy rodzaj sportu."
+     ],
+     "answer": "F – type"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "11.3",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. feel   B. gift   C. hear   D. party   E. sure   F. true\n\nA SNACK LIKE NO OTHER\n\nDo you want to eat a scorpion? When people 11.1. _____ our question they are usually shocked. But our Dessert Scorpions in dark chocolate are simply delicious. At first, most people are 11.2. _____ that they will never be brave enough to try our snack. But after they see and smell our little scorpions they usually change their minds. Our Dessert Scorpions are a great 11.3. _____ for a birthday or any other occasion.\n\nPodaj literę (A–F) pasującą do luki 11.3.",
+     "connection": "Wokół luki masz układ „a great ___ for a birthday”.",
+     "solution": [
+      "Po „a great” potrzebny jest rzeczownik, a dalej stoi „for a birthday”.",
+      "Przekąska może być prezentem, nie przyjęciem, więc z ramki pasuje „gift”, a nie „party”."
+     ],
+     "answer": "B – gift"
+    },
+    {
+     "type": "rule",
+     "title": "Przymiotnik: sens i otoczenie",
+     "principle": "Przymiotnik dobierz do sensu zdania i do tego, co stoi po nim: zdania z that albo rzeczownika.",
+     "formula": "be + przymiotnik + that…; a + przymiotnik + rzeczownik",
+     "example": {
+      "text": "I'm glad that you came. It's a funny story.",
+      "note": "„Glad” opisuje uczucie, a po nim stoi zdanie z „that”; „funny” określa rzeczownik „story”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "11.2",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. feel   B. gift   C. hear   D. party   E. sure   F. true\n\nA SNACK LIKE NO OTHER\n\nDo you want to eat a scorpion? When people 11.1. _____ our question they are usually shocked. But our Dessert Scorpions in dark chocolate are simply delicious. At first, most people are 11.2. _____ that they will never be brave enough to try our snack. But after they see and smell our little scorpions they usually change their minds. Our Dessert Scorpions are a great 11.3. _____ for a birthday or any other occasion.\n\nPodaj literę (A–F) pasującą do luki 11.2.",
+     "connection": "Po luce stoi zdanie zaczynające się od „that”.",
+     "solution": [
+      "Układ „most people are ___ that…” wymaga przymiotnika.",
+      "Ludzie na początku są pewni, że nie odważą się spróbować: „are sure that”.",
+      "„True” (prawdziwy) nie opisuje tu, co myślą ludzie."
+     ],
+     "answer": "E – sure"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "11.3",
+      "page": 13
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. closest   B. different   C. exercise   D. full   E. shortest   F. type\n\nDRONE RACING\n\nDrone racing is a new 11.1. _____ of sport, mostly popular with men aged 15-45. It is held on a track with gates and tunnels. Drones must fly through them to complete the race. The drone operator who finishes a race in the 11.2. _____ time is the winner. Drones often crash during races because the newest models can fly extremely fast. Each drone has lights of a 11.3. _____ colour, so the people watching the competition can easily identify them.\n\nPodaj literę (A–F) pasującą do luki 11.3.",
+     "connection": "Sprawdź, jakie słowo stoi tuż po luce.",
+     "solution": [
+      "„Lights of a ___ colour” wymaga przymiotnika opisującego kolor.",
+      "Widzowie mają łatwo rozpoznać drony, więc każdy ma inny kolor.",
+      "„A different colour” to inny kolor."
+     ],
+     "answer": "B – different"
+    },
+    {
+     "type": "rule",
+     "title": "Czasownik i reszta zdania",
+     "principle": "Czasownik sprawdź razem z dopełnieniem i dalszą częścią zdania. Wszystko ma tworzyć logiczną całość.",
+     "example": {
+      "text": "He smiled when he read the message.",
+      "note": "Dalsza część zdania („read the message”) pokazuje, jaka reakcja pasuje do sensu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "11.2",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. bought  B. comfortable  C. made  D. put  E. ready  F. stopped\n\nSUPERHERO WINDOW CLEANERS\n\nA team of window cleaners arrived at a Canadian hospital last week. They 11.1. _____ on Spider-Man and Batman costumes and prepared their equipment. The superheroes started cleaning windows at the top of the building, and slowly went down the outside of the building on ropes. They 11.2. _____ when the children on the sixth floor started clapping happily. Some of them took photos of the superheroes.\nChris Johns, who was dressed as Batman, says: “It was a very sunny and hot day on Tuesday, so working in a black costume wasn’t 11.3. _____, but when I looked at the kids’ smiling faces, I knew it was a great idea!”\n\nNa podstawie: www.bbc.com\n\nPodaj literę (A–F) pasującą do luki 11.2.",
+     "connection": "O wyborze czasownika decyduje część zdania po „when”.",
+     "solution": [
+      "Wcześniej bohaterowie myją okna i powoli zjeżdżają po linach.",
+      "Dzieci zaczęły klaskać, a niektóre robiły im zdjęcia.",
+      "Z ramki logiczne jest „stopped”: zatrzymali się, gdy dzieci zaczęły klaskać."
+     ],
+     "answer": "F – stopped"
+    },
+    {
+     "type": "rule",
+     "title": "Przymiotnik i jego przyimek",
+     "principle": "Wiele przymiotników ma swój stały przyimek. Ucz się ich razem, bo polski przyimek bywa mylący.",
+     "formula": "keen on; afraid of; tired of; famous for",
+     "example": {
+      "text": "I'm tired of waiting. Kraków is famous for its castle.",
+      "note": "Przyimek zapamiętaj razem z przymiotnikiem. Po przyimku czasownik ma formę -ing."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "13.2",
+      "page": 16
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.3. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów zdań. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyrazy już podane.\n\n13.2. Amanda is really (good / make) _____ cakes.",
+     "connection": "Dobierz przyimek do przymiotnika „good” i formę czasownika „make”.",
+     "solution": [
+      "„Być w czymś dobrym” to „be good at”. „Is” jest już w zdaniu.",
+      "Po przyimku „at” czasownik ma -ing: „making” (bez końcowego e)."
+     ],
+     "answer": "good at making"
+    },
+    {
+     "type": "rule",
+     "title": "Fałszywi przyjaciele",
+     "principle": "Niektóre angielskie słowa przypominają polskie, ale znaczą co innego.",
+     "example": {
+      "text": "actually = tak naprawdę; eventually = w końcu; sympathetic = współczujący",
+      "note": "Aktualnie to „at the moment”, ewentualnie to „possibly”, sympatyczny to „nice”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Aktualnie po angielsku",
+     "work": [
+      "Chcesz napisać: Aktualnie mieszkam w Gdańsku.",
+      "Actually, I live in Gdańsk."
+     ],
+     "note": "To zdanie znaczy: „Tak naprawdę mieszkam w Gdańsku”. „Actually” nie znaczy „aktualnie”."
+    },
+    {
+     "type": "trap_right",
+     "title": "Aktualnie po angielsku",
+     "work": [
+      "Chcesz napisać: Aktualnie mieszkam w Gdańsku.",
+      "At the moment, I'm living in Gdańsk."
+     ],
+     "note": "„At the moment” znaczy „w tej chwili, obecnie”."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ola opisuje ciocię i chce napisać, że jest ona sympatyczna. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "My aunt lives near my school.",
+      "She is a nurse and she likes her job.",
+      "She is very sympathetic.",
+      "We often make cakes together."
+     ],
+     "wrongLine": 2,
+     "explanation": "„Sympathetic” znaczy „współczujący”, a nie „sympatyczny”.",
+     "fix": "She is very nice."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e4.3",
+   "title": "Tłumaczenie fragmentów na angielski",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Tłumacz tylko nawias",
+     "principle": "Przeczytaj całe zdanie, ale wpisz tylko to, co jest w nawiasie. Czas dopasuj do reszty zdania.",
+     "formula": "przeczytaj całe zdanie → czas → forma",
+     "example": {
+      "text": "My sister (nie chodzi) ___ to school on Saturdays. → doesn't go",
+      "note": "„On Saturdays” wskazuje na Present Simple. Nie powtarzaj słów spoza nawiasu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "13.1",
+      "page": 16
+     },
+     "prompt": "Przetłumacz na język angielski fragmenty podane w nawiasach, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów zdań. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n13.1. Where (widziałeś) _____ Tom yesterday?",
+     "connection": "Czas wskazuje słowo „yesterday” poza nawiasem.",
+     "solution": [
+      "„Yesterday” to zakończona przeszłość: Past Simple.",
+      "To pytanie, więc po „Where” stoi „did”, potem podmiot „you” i czasownik „see”.",
+      "„Tom” i „yesterday” są już w zdaniu, więc wpisz tylko „did you see”."
+     ],
+     "answer": "did you see"
+    },
+    {
+     "type": "rule",
+     "title": "Angielski szyk",
+     "principle": "Nie przenoś polskiego szyku. Właściciel z 's stoi przed rzeczą, a enough po przymiotniku.",
+     "formula": "właściciel's + rzecz; przymiotnik + enough",
+     "example": {
+      "text": "plecak Oli → Ola's backpack; wystarczająco ciepły → warm enough",
+      "note": "W obu przypadkach kolejność słów jest odwrotna niż po polsku."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "13.2",
+      "page": 16
+     },
+     "prompt": "Przetłumacz na język angielski fragmenty podane w nawiasach, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów zdań. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n13.2. I often use (rower mojego brata) _____ to go to the supermarket.",
+     "connection": "Zwróć uwagę na kolejność słów w wyrażeniu z właścicielem.",
+     "solution": [
+      "Właściciel to „my brother”, więc dodaj 's: „my brother's”.",
+      "Po właścicielu stoi rzecz: „bike” albo „bicycle”, bez „the”."
+     ],
+     "answer": "my brother's bike (także: my brother's bicycle)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "13.3",
+      "page": 16
+     },
+     "prompt": "Przetłumacz na język angielski fragmenty podane w nawiasach, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów zdań. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n13.3. Excuse me, these trousers are not (wystarczająco długie) _____ for me. Can I try on another pair?",
+     "connection": "Zwróć uwagę na miejsce słowa „wystarczająco” w zdaniu.",
+     "solution": [
+      "Długie (o spodniach) to „long”. „Are not” jest już w zdaniu.",
+      "„Wystarczająco” to „enough” i stoi po przymiotniku: „long enough”."
+     ],
+     "answer": "long enough"
+    },
+    {
+     "type": "rule",
+     "title": "Mieć jako be",
+     "principle": "Polskie „mieć” czasem oddajemy czasownikiem be, na przykład przy wieku, racji i szczęściu.",
+     "formula": "be + wiek / right / lucky",
+     "example": {
+      "text": "Mam 14 lat. → I'm 14. Mam rację. → I'm right. Mamy szczęście. → We're lucky.",
+      "note": "Gdy chodzi o posiadanie, użyj „have”: Mam psa. → I have a dog."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zdanie potrzebuje podmiotu",
+     "principle": "Angielskie zdanie oznajmujące potrzebuje podmiotu, nawet gdy po polsku go nie ma. Często jest to it albo there.",
+     "formula": "It is …; There is …",
+     "example": {
+      "text": "Jest zimno. → It is cold. W lodówce jest mleko. → There is some milk in the fridge.",
+      "note": "„There is” mówi, że coś gdzieś jest."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Jedno przeczenie",
+     "principle": "W standardowym angielskim w zdaniu pojedynczym używaj tylko jednego przeczenia, choć po polsku bywa ich więcej.",
+     "formula": "don't … anything = … nothing",
+     "example": {
+      "text": "Nic nie wiem. → I don't know anything. / I know nothing.",
+      "note": "Nie łącz „don't” z „nothing”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Inny przyimek lub żaden",
+     "principle": "Angielski czasownik może wymagać innego przyimka niż polski albo nie potrzebować go wcale.",
+     "formula": "wait for; listen to; depend on; phone + osoba",
+     "example": {
+      "text": "Czekam na ciebie. → I'm waiting for you. Zadzwonię do ciebie. → I'll phone you.",
+      "note": "Po „phone” osoba stoi bez „to”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Ile masz lat",
+     "work": [
+      "Mam 14 lat.",
+      "I have 14 years."
+     ],
+     "note": "To dosłowne tłumaczenie. Po angielsku wieku nie podaje się przez „have”."
+    },
+    {
+     "type": "trap_right",
+     "title": "Ile masz lat",
+     "work": [
+      "Mam 14 lat.",
+      "I am 14 years old."
+     ],
+     "note": "Użyj „be”. Wystarczy też samo „I am 14”."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Kuba przedstawia się i przyznaje rozmówcy rację. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Hi, my name is Kuba.",
+      "You have right, I'm new here.",
+      "I'm fourteen years old.",
+      "I like listening to music."
+     ],
+     "wrongLine": 1,
+     "explanation": "„Mieć rację” to po angielsku „be right”, a nie „have right”.",
+     "fix": "You are right, I'm new here."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e4.4",
+   "title": "Transformacje: to samo innymi słowami",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Nowy podmiot, nowa budowa",
+     "principle": "Gdy zdanie ma zacząć się od innego podmiotu, zmień całą konstrukcję i zachowaj sens.",
+     "formula": "X + czasownik + osoba = osoba + be + przymiotnik + przyimek + X",
+     "example": {
+      "text": "The film interests me. = I'm interested in the film.",
+      "note": "W drugim zdaniu podmiotem jest osoba („I”), a „the film” stoi po „in”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "13.1",
+      "page": 16
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.3.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\nSpiders don’t frighten me any more.\nAFRAID\nI ______________________ spiders any more.",
+     "connection": "Nowym podmiotem jest „I”, a podane słowo to AFRAID.",
+     "solution": [
+      "„Spiders don't frighten me” znaczy: nie boję się pająków.",
+      "„Bać się czegoś” to „be afraid of”. Z „I” użyj „am”.",
+      "Zachowaj przeczenie: „am not afraid of”. „Any more” jest już w zdaniu."
+     ],
+     "answer": "am not afraid of (także: 'm not afraid of)"
+    },
+    {
+     "type": "rule",
+     "title": "Stopień najwyższy i ulubiony inaczej",
+     "principle": "Zdanie ze stopniem najwyższym lub słowem favourite możesz zamienić na porównanie ze słowem than.",
+     "formula": "the best / my favourite → better / more … than",
+     "example": {
+      "text": "Mark is the tallest student in our class. = Nobody in our class is taller than Mark.",
+      "note": "Zamiast stopnia najwyższego używamy porównania z „than”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "13.2",
+      "page": 15
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.4.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\n13.2. I’ve got a lot of T-shirts but the blue one is my favourite.\nTHAN\nI like my blue T-shirt _____ my other T-shirts.",
+     "connection": "Podane THAN wymaga zamiany słowa „favourite” na porównanie.",
+     "solution": [
+      "Niebieska koszulka jest ulubiona, więc podoba się bardziej niż pozostałe.",
+      "„Lubić bardziej niż” to „like … more than” albo „like … better than”.",
+      "Rzecz „my blue T-shirt” stoi już przed luką."
+     ],
+     "answer": "more than (także: better than)"
+    },
+    {
+     "type": "rule",
+     "title": "Za dużo czegoś",
+     "principle": "Opis przymiotnikiem możesz zamienić na rzeczownik z określeniem „za dużo”. Dopasuj much lub many.",
+     "formula": "there is too much + niepoliczalny; there are too many + l. mn.",
+     "example": {
+      "text": "The bus is very crowded. = There are too many people on the bus.",
+      "note": "Przymiotnik „crowded” zastępujemy rzeczownikiem „people” (l. mn.), więc używamy „there are too many”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "13.2",
+      "page": 16
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.3.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\n13.2. We must find a quiet place to talk because it is so noisy here.\nTOO\nWe must find a quiet place to talk because there _____ noise here.",
+     "connection": "Zamiast przymiotnika „noisy” masz w drugim zdaniu rzeczownik „noise” i słowo TOO.",
+     "solution": [
+      "„It is so noisy” znaczy, że jest za dużo hałasu.",
+      "„Noise” w tym znaczeniu jest niepoliczalne: „there is” i „too much”.",
+      "„There” i „noise” są już w zdaniu: wpisz „is too much”."
+     ],
+     "answer": "is too much (także: 's too much)"
+    },
+    {
+     "type": "rule",
+     "title": "Propozycja na trzy sposoby",
+     "principle": "Tę samą propozycję możesz wyrazić różnie. Zwróć uwagę na formę czasownika po każdym zwrocie.",
+     "formula": "Let's + V = Why don't we + V? = What/How about + V-ing?",
+     "example": {
+      "text": "Let's watch a film. = Why don't we watch a film? = What about watching a film?",
+      "note": "Po „Let's” i „Why don't we” stoi forma podstawowa, a po przyimku „about” – forma z -ing."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "13.3",
+      "page": 16
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.3.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\n13.3. Let’s go to the theatre on Friday!\nABOUT\nHow _____ to the theatre on Friday?",
+     "connection": "„Let's” zamień na zwrot ze słowem ABOUT.",
+     "solution": [
+      "„Let's go” to propozycja. Z ABOUT powstaje „How about…?”.",
+      "„About” jest przyimkiem, więc czasownik ma -ing: „about going”."
+     ],
+     "answer": "about going"
+    },
+    {
+     "type": "rule",
+     "title": "Jak długo czy kiedy się zaczęło",
+     "principle": "Gdy coś trwa do teraz, możesz zamiast długości trwania podać, kiedy to się zaczęło. Wtedy użyj w Past Simple czasownika oznaczającego początek (np. get, join, move) i ago.",
+     "formula": "Present Perfect + for + okres = Past Simple (czasownik początku) + okres + ago",
+     "example": {
+      "text": "I've had this bike for a year. = I got this bike a year ago.",
+      "note": "Pierwsze zdanie mówi, jak długo coś trwa, a drugie, kiedy się zaczęło."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "13.4",
+      "page": 15
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.4.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\n13.4. I have been a member of the Animal Club for three months.\nMONTHS\nI joined the Animal Club _____.",
+     "connection": "Trwanie „for three months” zamień na moment dołączenia.",
+     "solution": [
+      "Członkostwo trwa od trzech miesięcy i nadal trwa.",
+      "Dołączenie („I joined”) nastąpiło więc trzy miesiące temu.",
+      "Użyj MONTHS i „ago”: „three months ago”."
+     ],
+     "answer": "three months ago (także: 3 months ago)"
+    },
+    {
+     "type": "rule",
+     "title": "Zasady transformacji",
+     "principle": "Nie zmieniaj formy słowa podanego wielkimi literami. Zmieść się w limicie z polecenia i sprawdź operator w pytaniu.",
+     "formula": "podane słowo bez zmian + limit wyrazów z polecenia",
+     "example": {
+      "text": "Where is Tom's home? (LIVE) → Where does Tom live?",
+      "note": "Słowo „LIVE” zostaje bez zmian: operator „does” przejmuje 3. osobę, więc nie dodajemy -s."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "13.1",
+      "page": 15
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.4.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\n13.1. How much is petrol in Poland?\nCOST\nHow much _____ in Poland?",
+     "connection": "W nowym pytaniu zamiast „is” używasz czasownika COST.",
+     "solution": [
+      "Pytanie o cenę z „cost” w Present Simple wymaga operatora.",
+      "„Petrol” (benzyna) jest niepoliczalne, więc użyj „does”.",
+      "Szyk: „does” + „petrol” + „cost”, czyli trzy wyrazy."
+     ],
+     "answer": "does petrol cost"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Co po How about",
+     "work": [
+      "How about to go to the cinema?"
+     ],
+     "note": "Po „How about” nie używaj „to” z formą podstawową."
+    },
+    {
+     "type": "trap_right",
+     "title": "Co po How about",
+     "work": [
+      "How about going to the cinema?"
+     ],
+     "note": "„About” to przyimek, więc czasownik ma formę -ing."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ola i Tomek planują weekend. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "What can we do on Saturday?",
+      "How about to meet in the morning?",
+      "Why don't we go to the park?",
+      "Great idea! Let's take a ball."
+     ],
+     "wrongLine": 1,
+     "explanation": "Po „How about” czasownik ma formę -ing.",
+     "fix": "How about meeting in the morning?"
+    }
+   ]
+  }
+ ]
+}

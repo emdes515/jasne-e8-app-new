@@ -1,0 +1,950 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "math_ch01",
+ "lessons": [
+  {
+   "lessonId": "lesson:1.1",
+   "title": "Potęgi i pierwiastki w zadaniach E8",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Co znaczy potęga",
+     "principle": "Wykładnik mówi, ile razy podstawa występuje w mnożeniu.",
+     "formula": "$a^n = \\underbrace{a \\cdot a \\cdot \\ldots \\cdot a}_{n} \\quad (n \\text{ naturalne dodatnie})$",
+     "example": {
+      "text": "$2^4 = 2 \\cdot 2 \\cdot 2 \\cdot 2 = 16$",
+      "note": "To nie jest $2 \\cdot 4$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Mnożenie i dzielenie potęg",
+     "principle": "Gdy podstawy są takie same, w mnożeniu dodaj wykładniki, a w dzieleniu je odejmij.",
+     "formula": "$a^m \\cdot a^n = a^{m+n} \\qquad a^m : a^n = a^{m-n}\\quad (a \\ne 0,\\ m > n)$",
+     "example": {
+      "text": "$3^8 \\cdot 3^4 = 3^{12}$ oraz $3^{12} : 3^{10} = 3^2 = 9$",
+      "note": "Podstawa się nie zmienia. W dzieleniu nie może być zerem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "4",
+      "page": 6
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wartość wyrażenia $2^5 \\cdot 3 \\cdot 3^4 \\cdot 2^3$ jest równa wartości wyrażenia",
+     "options": [
+      "A. $2^8 \\cdot 3^5$",
+      "B. $4^8 \\cdot 9^5$",
+      "C. $2^{15} \\cdot 3^4$",
+      "D. $4^{15} \\cdot 9^4$"
+     ],
+     "connection": "Zadanie sprawdza działania na potęgach.",
+     "solution": [
+      "Dwójki: $2^5 \\cdot 2^3 = 2^{5+3} = 2^8$.",
+      "Trójki: $3 \\cdot 3^4 = 3^{1+4} = 3^5$.",
+      "Całość: $2^8 \\cdot 3^5$."
+     ],
+     "answer": "A ($2^8 \\cdot 3^5$)"
+    },
+    {
+     "type": "rule",
+     "title": "Potęga potęgi",
+     "principle": "Gdy potęgę podnosisz do kolejnej potęgi, pomnóż wykładniki.",
+     "formula": "$(a^m)^n = a^{m \\cdot n}$",
+     "example": {
+      "text": "$(2^3)^3 = 2^{3 \\cdot 3} = 2^9$"
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Co znaczy pierwiastek",
+     "principle": "Pierwiastek kwadratowy z liczby nieujemnej $a$ to liczba nieujemna, która podniesiona do kwadratu daje $a$.",
+     "formula": "$\\sqrt{a} = b, \\text{ gdy } b \\ge 0 \\text{ i } b^2 = a$",
+     "example": {
+      "text": "$\\sqrt{49} = 7$, bo $7^2 = 49$",
+      "note": "Pierwiastek sześcienny szuka liczby, która podniesiona do sześcianu daje liczbę pod pierwiastkiem: $\\sqrt[3]{27} = 3$, bo $3^3 = 27$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "5",
+      "page": 6
+     },
+     "prompt": "Uzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D.\nWyrażenie $\\sqrt{81} - \\sqrt{49}$ jest równe A / B.\nWyrażenie $\\sqrt{144} + \\sqrt{25}$ jest równe C / D.",
+     "options": [
+      "A. $2$",
+      "B. $\\sqrt{32}$",
+      "C. $13$",
+      "D. $17$"
+     ],
+     "connection": "Zadanie sprawdza obliczanie pierwiastków.",
+     "solution": [
+      "$\\sqrt{81} - \\sqrt{49} = 9 - 7 = 2$",
+      "$\\sqrt{144} + \\sqrt{25} = 12 + 5 = 17$"
+     ],
+     "answer": "AD ($2$ oraz $17$)"
+    },
+    {
+     "type": "rule",
+     "title": "Czynnik przed pierwiastek",
+     "principle": "Pierwiastek z iloczynu rozdziel na iloczyn pierwiastków i wyjmij ten, który da się obliczyć.",
+     "formula": "$\\sqrt{a \\cdot b} = \\sqrt{a} \\cdot \\sqrt{b}$",
+     "example": {
+      "text": "$\\sqrt{50} = \\sqrt{25 \\cdot 2} = 5\\sqrt{2}$",
+      "note": "Wzór działa dla liczb nieujemnych $a$ i $b$."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pierwiastek z sumy",
+     "work": [
+      "$\\sqrt{36 + 64} = \\sqrt{36} + \\sqrt{64}$",
+      "$= 6 + 8 = 14$"
+     ],
+     "note": "Pierwiastka nie wolno rozdzielać na dodawanie ani odejmowanie."
+    },
+    {
+     "type": "trap_right",
+     "title": "Pierwiastek z sumy",
+     "work": [
+      "$\\sqrt{36 + 64} = \\sqrt{100}$",
+      "$= 10$"
+     ],
+     "note": "Najpierw wykonaj dodawanie pod pierwiastkiem, a dopiero potem oblicz pierwiastek."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ola oblicza $\\sqrt{100 - 36}$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Liczba pod pierwiastkiem to różnica $100 - 36$.",
+      "$\\sqrt{100 - 36} = \\sqrt{100} - \\sqrt{36}$",
+      "$= 10 - 6$",
+      "$= 4$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Pierwiastek rozdzielono na odejmowanie, a wolno to zrobić tylko przy mnożeniu i dzieleniu.",
+     "fix": "$\\sqrt{100 - 36} = \\sqrt{64} = 8$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:1.5",
+   "title": "Podzielność, NWD, NWW i znaki rzymskie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Liczby w systemie rzymskim",
+     "principle": "Mniejszy znak stojący przed większym odejmij, a pozostałe wartości dodaj. I odejmuje się tylko od V i X, X od L i C, a C od D i M.",
+     "formula": "$\\text{I}=1,\\ \\text{V}=5,\\ \\text{X}=10,\\ \\text{L}=50,\\ \\text{C}=100,\\ \\text{D}=500,\\ \\text{M}=1000$",
+     "example": {
+      "text": "$\\text{MCDXCII} = 1000 + 400 + 90 + 2 = 1492$",
+      "note": "Tu $\\text{CD} = 500 - 100$ i $\\text{XC} = 100 - 10$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Cechy podzielności",
+     "principle": "Liczba dzieli się przez 3 (lub 9), gdy suma jej cyfr dzieli się przez 3 (lub 9). Dzieli się przez 4, gdy przez 4 dzieli się liczba z dwóch ostatnich cyfr.",
+     "formula": "Ostatnia cyfra: parzysta → 2, zero lub pięć → 5, zero → 10",
+     "example": {
+      "text": "528: suma cyfr to $5 + 2 + 8 = 15$, więc 528 dzieli się przez 3, ale nie przez 9. $28 : 4 = 7$, więc dzieli się też przez 4.",
+      "note": "528 kończy się cyfrą 8, więc dzieli się przez 2, ale nie przez 5 ani przez 10."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "4",
+      "page": 6
+     },
+     "prompt": "Liczba $k$ jest sumą liczb 323 i 160. Czy liczba $k$ jest podzielna przez $3$? Wybierz odpowiedź A albo B i jej uzasadnienie spośród 1., 2. albo 3.",
+     "options": [
+      "A. Tak,",
+      "B. Nie,",
+      "1. cyfrą jedności liczby $k$ jest 3.",
+      "2. żadna z liczb 323 i 160 nie dzieli się przez 3.",
+      "3. suma cyfr 3, 4 i 8 jest liczbą podzielną przez 3."
+     ],
+     "connection": "Zadanie sprawdza cechy podzielności.",
+     "solution": [
+      "$k = 323 + 160 = 483$",
+      "Suma cyfr liczby 483: $4 + 8 + 3 = 15$.",
+      "15 dzieli się przez 3, więc liczba $k$ też dzieli się przez 3.",
+      "Wybierz „Tak” i uzasadnienie mówiące o sumie cyfr."
+     ],
+     "answer": "A3: tak, ponieważ suma cyfr 3, 4 i 8 jest liczbą podzielną przez 3."
+    },
+    {
+     "type": "rule",
+     "title": "Rozkład na czynniki pierwsze",
+     "principle": "W rozkładzie na czynniki pierwsze mogą stać tylko liczby pierwsze. Liczba pierwsza to liczba naturalna, która ma dokładnie dwa dzielniki naturalne: 1 i samą siebie.",
+     "formula": "liczba = iloczyn liczb pierwszych",
+     "example": {
+      "text": "$90 = 2 \\cdot 3 \\cdot 3 \\cdot 5$",
+      "note": "Zapis $9 \\cdot 10$ to nie taki rozkład, bo 9 i 10 są liczbami złożonymi. Liczba 1 nie jest pierwsza."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Największy wspólny dzielnik",
+     "principle": "NWD to największa liczba, przez którą dzielą się obie liczby. Użyj go, gdy dzielisz wszystko na jak najwięcej jednakowych grup.",
+     "formula": "$\\text{NWD}(a, b)$ = iloczyn wspólnych czynników pierwszych",
+     "example": {
+      "text": "24 jabłka i 36 gruszek: $\\text{NWD}(24, 36) = 12$, więc powstanie 12 paczek, w każdej 2 jabłka i 3 gruszki.",
+      "note": "$24 = 2 \\cdot 2 \\cdot 2 \\cdot 3$ i $36 = 2 \\cdot 2 \\cdot 3 \\cdot 3$. Wspólne czynniki dają $2 \\cdot 2 \\cdot 3 = 12$. Gdy ich nie ma, NWD to 1."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Najmniejsza wspólna wielokrotność",
+     "principle": "NWW to najmniejsza liczba dodatnia, która dzieli się przez obie liczby. Użyj jej, gdy szukasz chwili, w której coś znów zdarzy się jednocześnie.",
+     "formula": "$\\text{NWW}(a, b) = \\frac{a \\cdot b}{\\text{NWD}(a, b)}$",
+     "example": {
+      "text": "Autobusy odjeżdżają razem, a potem co 6 i co 8 minut. $\\text{NWW}(6, 8) = 24$, więc znów odjadą razem po 24 minutach.",
+      "note": "$\\text{NWD}(6, 8) = 2$, więc $\\text{NWW}(6, 8) = \\frac{6 \\cdot 8}{2} = 24$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "2",
+      "page": 4
+     },
+     "prompt": "Ola otwiera swoją szafkę za pomocą czterocyfrowego kodu $YXXY$, gdzie $X$ jest największym wspólnym dzielnikiem liczb 18 i 27, a $Y$ jest najmniejszą wspólną wielokrotnością liczb 2 i 4. Jaki jest kod do otwarcia szafki Oli? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 4334",
+      "B. 4994",
+      "C. 8338",
+      "D. 8998"
+     ],
+     "connection": "Cyfrę $X$ daje NWD, a cyfrę $Y$ daje NWW.",
+     "solution": [
+      "Wspólne dzielniki 18 i 27 to 1, 3 i 9, więc $X = 9$.",
+      "Liczba 4 dzieli się przez 2 i przez 4, a mniejszej takiej liczby dodatniej nie ma, więc $Y = 4$.",
+      "Kod ma postać $YXXY$, czyli 4994."
+     ],
+     "answer": "B (4994)"
+    },
+    {
+     "type": "rule",
+     "title": "Dzielenie z resztą",
+     "principle": "Reszta jest zawsze mniejsza od dzielnika. Gdy coś się powtarza, reszta wskazuje miejsce w cyklu, a reszta 0 oznacza ostatnie miejsce.",
+     "formula": "$a = b \\cdot q + r,\\quad 0 \\le r < b$",
+     "example": {
+      "text": "$45 = 7 \\cdot 6 + 3$, więc reszta z dzielenia 45 przez 7 to 3.",
+      "note": "W cyklu 7 dni od poniedziałku 45. dzień jest trzeci, czyli to środa."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "3",
+      "page": 6
+     },
+     "prompt": "Dane są liczby: 91, 92, 95, 97. Która z podanych liczb przy dzieleniu przez $7$ daje resztę $1$? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 91",
+      "B. 92",
+      "C. 95",
+      "D. 97"
+     ],
+     "connection": "Zadanie sprawdza dzielenie z resztą.",
+     "solution": [
+      "$91 = 7 \\cdot 13$, reszta 0.",
+      "$92 = 7 \\cdot 13 + 1$, reszta 1.",
+      "$95 = 7 \\cdot 13 + 4$ i $97 = 7 \\cdot 13 + 6$, więc reszty to 4 i 6."
+     ],
+     "answer": "B (92)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Kiedy znów razem?",
+     "work": [
+      "Dwa światła błyskają co 12 s i co 18 s. Właśnie błysnęły razem.",
+      "$\\text{NWD}(12, 18) = 6$",
+      "Znów błysną razem po 6 s."
+     ],
+     "note": "Po 6 s nie błyśnie żadne ze świateł."
+    },
+    {
+     "type": "trap_right",
+     "title": "Kiedy znów razem?",
+     "work": [
+      "Szukany czas musi być wielokrotnością 12 i 18.",
+      "$\\text{NWW}(12, 18) = 36$",
+      "Znów błysną razem po 36 s."
+     ],
+     "note": "Wspólny termin to NWW. NWD służy do dzielenia na grupy."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Tramwaje dwóch linii odjeżdżają co 10 min i co 15 min. Właśnie odjechały razem. Po ilu minutach znów odjadą razem? Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$10 = 2 \\cdot 5$ oraz $15 = 3 \\cdot 5$",
+      "Szukany czas to $\\text{NWD}(10, 15)$.",
+      "$\\text{NWD}(10, 15) = 5$",
+      "Tramwaje znów odjadą razem po 5 minutach."
+     ],
+     "wrongLine": 1,
+     "explanation": "Wspólny odjazd nastąpi po czasie, który dzieli się przez 10 i przez 15, więc potrzebna jest NWW, a nie NWD.",
+     "fix": "$\\text{NWW}(10, 15) = 2 \\cdot 3 \\cdot 5 = 30$, więc tramwaje znów odjadą razem po 30 minutach."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:1.2",
+   "title": "Ułamki, liczby ujemne, oś i zaokrąglanie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Ta sama postać liczb",
+     "principle": "Przed dodawaniem, odejmowaniem i porównywaniem zapisz liczby w tej samej postaci: z tym samym mianownikiem albo jako ułamki dziesiętne.",
+     "formula": "$\\frac{a}{c} \\pm \\frac{b}{c} = \\frac{a \\pm b}{c},\\quad c \\ne 0$",
+     "example": {
+      "text": "$\\frac{1}{4} + \\frac{1}{6} = \\frac{3}{12} + \\frac{2}{12} = \\frac{5}{12}$",
+      "note": "Mianowników nie dodajesz. Porównanie: $\\frac{3}{5} = 0{,}60 > 0{,}58$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2021,
+      "number": "16",
+      "page": 14
+     },
+     "prompt": "Paweł powiedział, że podzieli tabliczkę czekolady w taki sposób, że bratu przypadnie $\\frac{1}{2}$ całej tabliczki, siostrze $\\frac{5}{12}$ całej tabliczki, a jemu $\\frac{1}{6}$ całej tabliczki. Czy taki podział tabliczki czekolady jest możliwy? Uzasadnij swoją odpowiedź.",
+     "connection": "Zadanie sprawdza działania na ułamkach.",
+     "solution": [
+      "Wspólny mianownik to 12: $\\frac{1}{2} = \\frac{6}{12}$ i $\\frac{1}{6} = \\frac{2}{12}$.",
+      "Suma części: $\\frac{6}{12} + \\frac{5}{12} + \\frac{2}{12} = \\frac{13}{12}$.",
+      "$\\frac{13}{12} > 1$, a rozdać można najwyżej całą tabliczkę."
+     ],
+     "answer": "Taki podział nie jest możliwy, bo potrzeba $\\frac{13}{12}$ tabliczki, czyli więcej niż całej tabliczki."
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "2",
+      "page": 4
+     },
+     "prompt": "Wypisano ułamki spełniające łącznie następujące warunki: mianownik każdego z nich jest równy 4; licznik każdego z nich jest liczbą naturalną większą od mianownika; każdy z tych ułamków jest większy od liczby 3 oraz mniejszy od liczby 5. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wszystkich ułamków spełniających powyższe warunki jest",
+     "options": [
+      "A. sześć.",
+      "B. siedem.",
+      "C. osiem.",
+      "D. dziewięć."
+     ],
+     "connection": "Zadanie sprawdza porównywanie ułamków.",
+     "solution": [
+      "$3 = \\frac{12}{4}$ oraz $5 = \\frac{20}{4}$.",
+      "Licznik musi być większy od 12 i mniejszy od 20: 13, 14, 15, 16, 17, 18, 19.",
+      "Każdy z tych liczników jest też większy od 4. Ułamków jest 7."
+     ],
+     "answer": "B (siedem)"
+    },
+    {
+     "type": "rule",
+     "title": "Mnożenie i dzielenie ułamków",
+     "principle": "Mnożysz licznik przez licznik i mianownik przez mianownik. Zamiast dzielić przez ułamek, pomnóż przez jego odwrotność. Liczby mieszane zamień najpierw na ułamki niewłaściwe.",
+     "formula": "$\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{a \\cdot c}{b \\cdot d},\\quad \\frac{a}{b} : \\frac{c}{d} = \\frac{a}{b} \\cdot \\frac{d}{c}\\quad (b, c, d \\ne 0)$",
+     "example": {
+      "text": "$\\frac{3}{4} : 1\\frac{1}{2} = \\frac{3}{4} : \\frac{3}{2} = \\frac{3}{4} \\cdot \\frac{2}{3} = \\frac{1}{2}$",
+      "note": "Ułamek z liczby to mnożenie: $\\frac{1}{3}$ z 60 to $\\frac{1}{3} \\cdot 60 = 20$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Działania na liczbach ujemnych",
+     "principle": "Odjęcie liczby ujemnej to dodanie liczby do niej przeciwnej. Iloczyn i iloraz liczb o różnych znakach są ujemne, a o takich samych znakach dodatnie.",
+     "formula": "$a - (-b) = a + b$",
+     "example": {
+      "text": "$-2 - (-5) = -2 + 5 = 3$ oraz $-6 : (-2) = 3$",
+      "note": "Liczby przeciwne, np. $-4$ i $4$, dają w sumie 0."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "2",
+      "page": 4
+     },
+     "prompt": "Dane jest wyrażenie $\\left(2{,}4 - 5\\frac{1}{3}\\right) : (-2)$. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wartość tego wyrażenia jest równa",
+     "options": [
+      "A. $\\left(-1\\frac{8}{15}\\right)$",
+      "B. $\\left(-1\\frac{7}{15}\\right)$",
+      "C. $1\\frac{7}{15}$",
+      "D. $1\\frac{8}{15}$"
+     ],
+     "connection": "Zadanie sprawdza działania na liczbach ujemnych.",
+     "solution": [
+      "Zamień na ułamki: $2{,}4 = \\frac{12}{5}$ i $5\\frac{1}{3} = \\frac{16}{3}$.",
+      "$\\frac{12}{5} - \\frac{16}{3} = \\frac{36}{15} - \\frac{80}{15} = -\\frac{44}{15}$",
+      "$-\\frac{44}{15} : (-2) = \\frac{22}{15} = 1\\frac{7}{15}$"
+     ],
+     "answer": "C ($1\\frac{7}{15}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Kolejność działań",
+     "principle": "Najpierw nawiasy, potem potęgi i pierwiastki, następnie mnożenie i dzielenie, a na końcu dodawanie i odejmowanie. Samo mnożenie i dzielenie wykonuj od lewej do prawej, podobnie dodawanie i odejmowanie.",
+     "formula": "nawias → potęgi i pierwiastki → $\\cdot$ i $:$ → $+$ i $-$",
+     "example": {
+      "text": "$\\frac{1}{2} + \\frac{1}{2} \\cdot 3 = \\frac{1}{2} + \\frac{3}{2} = 2$",
+      "note": "Nie zaczynaj od $\\frac{1}{2} + \\frac{1}{2}$, bo mnożenie ma pierwszeństwo."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "2",
+      "page": 4
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wartość wyrażenia $\\frac{5}{7} - \\frac{2}{7} \\cdot \\left(-\\frac{3}{2}\\right)$ jest równa",
+     "options": [
+      "A. $-\\frac{15}{14}$",
+      "B. $-\\frac{9}{14}$",
+      "C. $\\frac{2}{7}$",
+      "D. $\\frac{8}{7}$"
+     ],
+     "connection": "Zadanie sprawdza kolejność działań.",
+     "solution": [
+      "Mnożenie: $\\frac{2}{7} \\cdot \\left(-\\frac{3}{2}\\right) = -\\frac{3}{7}$.",
+      "Odejmowanie: $\\frac{5}{7} - \\left(-\\frac{3}{7}\\right) = \\frac{5}{7} + \\frac{3}{7} = \\frac{8}{7}$"
+     ],
+     "answer": "D ($\\frac{8}{7}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Zaokrąglanie",
+     "principle": "Patrz tylko na pierwszą odrzucaną cyfrę. Gdy to 0, 1, 2, 3 lub 4, ostatnia zostawiana cyfra się nie zmienia. Gdy to 5, 6, 7, 8 lub 9, zwiększ ją o 1.",
+     "formula": "0–4: cyfra bez zmian, 5–9: cyfra większa o 1",
+     "example": {
+      "text": "Do części dziesiątych: $7{,}348 \\approx 7{,}3$ oraz $-7{,}348 \\approx -7{,}3$, bo pierwsza odrzucana cyfra to 4.",
+      "note": "Nie zaokrąglaj dwa razy: 7,348 do 7,35, a potem do 7,4 to błąd. Gdy zwiększasz 9, wpisz 0 i dodaj 1 do cyfry po lewej: $3{,}97 \\approx 4{,}0$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "2",
+      "page": 4
+     },
+     "prompt": "Liczba 1450 jest zaokrągleniem do rzędu dziesiątek kilku liczb naturalnych. Ile jest wszystkich liczb naturalnych różnych od 1450, które mają takie zaokrąglenie? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 4",
+      "B. 5",
+      "C. 9",
+      "D. 10"
+     ],
+     "connection": "Zadanie sprawdza zaokrąglanie liczb.",
+     "solution": [
+      "Od 1445 do 1449: cyfra jedności to 5–9, więc cyfra dziesiątek rośnie z 4 do 5. To 5 liczb.",
+      "Od 1451 do 1454: cyfra jedności to 1–4, więc cyfra dziesiątek się nie zmienia. To 4 liczby.",
+      "Liczb różnych od 1450 jest $5 + 4 = 9$."
+     ],
+     "answer": "C (9)"
+    },
+    {
+     "type": "rule",
+     "title": "Równe części na osi liczbowej",
+     "principle": "Długość jednej części to długość odcinka podzielona przez liczbę równych części. Długość odcinka to większa współrzędna minus mniejsza.",
+     "formula": "$\\text{długość części} = (b - a) : n,\\quad a < b$",
+     "example": {
+      "text": "Odcinek od $-1$ do $5$ podzielono na 3 równe części. Każda ma długość $(5 - (-1)) : 3 = 6 : 3 = 2$.",
+      "note": "Kolejne punkty podziału to 1 i 3."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "9",
+      "page": 10
+     },
+     "prompt": "Na osi liczbowej zaznaczono punkty $P$, $R$ i $S$ oraz podano współrzędne punktów $P$ i $R$. Odcinek $PS$ jest podzielony na $8$ równych części (zobacz rysunek poniżej).\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nWspółrzędna punktu $S$ jest równa",
+     "options": [
+      "A. 10",
+      "B. 11",
+      "C. 13",
+      "D. 15"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza odczytywanie współrzędnych punktów na osi liczbowej.",
+     "solution": [
+      "Długość odcinka $PR$: $7 - (-3) = 10$.",
+      "$PR$ to 5 części, więc jedna część ma długość $10 : 5 = 2$.",
+      "Od $R$ do $S$ są 3 części: $7 + 3 \\cdot 2 = 13$."
+     ],
+     "answer": "C (13)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Dodawanie przed mnożeniem",
+     "work": [
+      "$2 + 3 \\cdot 0{,}5$",
+      "$= 5 \\cdot 0{,}5$",
+      "$= 2{,}5$"
+     ],
+     "note": "Dodawanie wykonano przed mnożeniem."
+    },
+    {
+     "type": "trap_right",
+     "title": "Najpierw mnożenie",
+     "work": [
+      "$2 + 3 \\cdot 0{,}5$",
+      "$= 2 + 1{,}5$",
+      "$= 3{,}5$"
+     ],
+     "note": "Mnożenie ma pierwszeństwo przed dodawaniem."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Kuba oblicza wartość wyrażenia $\\frac{1}{3} + \\frac{2}{3} \\cdot 6$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$\\frac{1}{3} + \\frac{2}{3} \\cdot 6$",
+      "$= 1 \\cdot 6$",
+      "$= 6$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Najpierw dodano $\\frac{1}{3}$ i $\\frac{2}{3}$, a powinno się najpierw pomnożyć $\\frac{2}{3}$ przez 6.",
+     "fix": "$\\frac{1}{3} + \\frac{2}{3} \\cdot 6 = \\frac{1}{3} + 4 = 4\\frac{1}{3} = \\frac{13}{3}$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:1.3",
+   "title": "Procenty, podwyżki i obniżki",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Procent z liczby",
+     "principle": "Aby obliczyć procent z liczby, zamień procent na ułamek i pomnóż go przez tę liczbę.",
+     "formula": "$p\\% \\text{ z } a = \\frac{p}{100} \\cdot a$",
+     "example": {
+      "text": "$15\\%$ z 60 to $0{,}15 \\cdot 60 = 9$.",
+      "note": "$50\\%$ to połowa, $25\\%$ to ćwierć, a $10\\%$ to jedna dziesiąta."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "18",
+      "page": 18
+     },
+     "prompt": "Pan Jan sprzedał w swoim sklepie $120$ kg truskawek. Połowę masy tych truskawek sprzedał w dużych opakowaniach, $10\\%$ masy truskawek – w średnich, a pozostałe truskawki w małych opakowaniach. W tabeli podano informacje dotyczące sprzedaży truskawek w sklepie pana Jana.\n\nOblicz, jaką kwotę otrzymał pan Jan ze sprzedaży wszystkich truskawek. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie łączy obliczenia procentowe z odczytywaniem danych z tabeli.",
+     "solution": [
+      "Masy: duże $0{,}5 \\cdot 120 = 60$ kg, średnie $0{,}1 \\cdot 120 = 12$ kg, małe $120 - 60 - 12 = 48$ kg.",
+      "Liczby opakowań: dużych $60 : 1 = 60$, średnich $12 : 0{,}5 = 24$, małych $48 : 0{,}25 = 192$.",
+      "Duże: $60 \\cdot 18 = 1080$ zł. Średnie: $24 \\cdot 10 = 240$ zł.",
+      "Małe: $192 \\cdot 6 = 1152$ zł.",
+      "Razem: $1080 + 240 + 1152 = 2472$ zł."
+     ],
+     "answer": "Pan Jan otrzymał 2472 zł."
+    },
+    {
+     "type": "rule",
+     "title": "Jaki to procent?",
+     "principle": "Aby obliczyć, jakim procentem całości jest część, podziel część przez całość i pomnóż przez $100\\%$.",
+     "formula": "$\\frac{\\text{część}}{\\text{całość}} \\cdot 100\\%$",
+     "example": {
+      "text": "6 z 24 to $\\frac{6}{24} \\cdot 100\\% = 25\\%$.",
+      "note": "Całość to wszystko razem, a nie druga część."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "6",
+      "page": 6
+     },
+     "prompt": "Dorota sporządziła z cukru i wody syrop do deseru. Stosunek masy cukru do masy wody w tym syropie jest równy $5 : 3$.\n\nIle procent masy tego syropu stanowi masa cukru? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. $25\\%$",
+      "B. $37{,}5\\%$",
+      "C. $40\\%$",
+      "D. $60\\%$",
+      "E. $62{,}5\\%$"
+     ],
+     "connection": "Zadanie łączy stosunek mas z procentami.",
+     "solution": [
+      "Cukier to 5 równych części, woda 3 takie części.",
+      "Cały syrop to $5 + 3 = 8$ części.",
+      "Udział cukru: $\\frac{5}{8} \\cdot 100\\% = 62{,}5\\%$"
+     ],
+     "answer": "E ($62{,}5\\%$)"
+    },
+    {
+     "type": "rule",
+     "title": "Cena po zmianie",
+     "principle": "Po podwyżce o $p\\%$ nowa cena to $(100 + p)\\%$ starej, a po obniżce o $p\\%$ to $(100 - p)\\%$ starej.",
+     "formula": "$\\text{nowa cena} = \\text{stara cena} \\cdot \\left(1 \\pm \\frac{p}{100}\\right)$",
+     "example": {
+      "text": "200 zł po obniżce o $15\\%$: $0{,}85 \\cdot 200 = 170$ zł.",
+      "note": "Plus przy podwyżce, minus przy obniżce."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "13",
+      "page": 12
+     },
+     "prompt": "W grudniu, w trzech sklepach sportowych: Alfa, Beta i Gamma, sprzedawano łyżwy figurowe w tej samej cenie. Na wiosnę w każdym sklepie ogłoszono obniżkę cen tych łyżew. Poniżej przedstawiono oferty tych sklepów.\n\n- Sklep Alfa: Płacisz tylko $\\frac{2}{3}$ ceny.\n- Sklep Beta: Obniżka o $30\\%$.\n- Sklep Gamma: Ścinamy ćwierć ceny.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Po obniżce cena łyżew figurowych była",
+     "options": [
+      "A. najniższa w sklepie Alfa.",
+      "B. najniższa w sklepie Beta.",
+      "C. najniższa w sklepie Gamma.",
+      "D. taka sama w trzech sklepach."
+     ],
+     "connection": "Zadanie sprawdza obniżki podane na różne sposoby.",
+     "solution": [
+      "Alfa: płacisz $\\frac{2}{3}$ ceny, czyli około $0{,}67$.",
+      "Beta: po obniżce o $30\\%$ płacisz $0{,}70$ ceny.",
+      "Gamma: po obniżce o ćwierć płacisz $0{,}75$ ceny.",
+      "$\\frac{2}{3} < 0{,}70 < 0{,}75$, więc najtaniej jest w sklepie Alfa."
+     ],
+     "answer": "A (najniższa w sklepie Alfa)"
+    },
+    {
+     "type": "rule",
+     "title": "Od części do całości",
+     "principle": "Gdy znasz część i wiesz, jakim procentem całości ona jest, podziel ją przez ten procent zapisany jako ułamek.",
+     "formula": "$\\text{całość} = \\text{część} : \\frac{p}{100}$",
+     "example": {
+      "text": "$30\\%$ liczby to 12, więc ta liczba to $12 : 0{,}3 = 40$.",
+      "note": "Cena po obniżce o $20\\%$ to $80\\%$ starej. Gdy wynosi 160 zł, wcześniej było $160 : 0{,}8 = 200$ zł."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "W sadzie rosną drzewa owocowe: grusze i jabłonie. Liczba grusz jest o $40\\%$ większa od liczby jabłoni. Jabłoni jest o 50 mniej niż grusz. Ile jabłoni rośnie w tym sadzie? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 20",
+      "B. 30",
+      "C. 70",
+      "D. 125"
+     ],
+     "connection": "Zadanie łączy procenty z porównywaniem liczb.",
+     "solution": [
+      "Grusz jest o $40\\%$ więcej niż jabłoni, a ta różnica to 50 drzew.",
+      "$40\\%$ liczby jabłoni to 50.",
+      "Liczba jabłoni: $50 : 0{,}4 = 125$"
+     ],
+     "answer": "D (125)"
+    },
+    {
+     "type": "rule",
+     "title": "Kolejne zmiany ceny",
+     "principle": "Drugą zmianę liczy się od nowej ceny. Dlatego cenę początkową pomnóż przez pierwszy mnożnik, a wynik przez drugi.",
+     "formula": "$\\text{cena końcowa} = a \\cdot \\left(1 \\pm \\frac{p}{100}\\right) \\cdot \\left(1 \\pm \\frac{q}{100}\\right)$",
+     "example": {
+      "text": "100 zł po dwóch obniżkach o $10\\%$: $100 \\cdot 0{,}9 \\cdot 0{,}9 = 81$ zł.",
+      "note": "Łączna obniżka to $19\\%$, a nie $20\\%$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "O ile procent więcej lub mniej",
+     "principle": "Aby obliczyć, o ile procent jedna liczba jest większa lub mniejsza niż druga, podziel różnicę przez liczbę po słowie „niż”.",
+     "formula": "$\\frac{\\text{różnica}}{\\text{liczba po „niż”}} \\cdot 100\\%$",
+     "example": {
+      "text": "15 to o $50\\%$ więcej niż 10, bo $\\frac{5}{10} = 50\\%$.",
+      "note": "Różnicę udziałów podaje się inaczej: $60\\%$ i $40\\%$ różnią się o 20 punktów procentowych."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Podwyżka i obniżka",
+     "work": [
+      "Kurs za 200 zł zdrożał o $20\\%$, a potem staniał o $20\\%$.",
+      "$+20\\% - 20\\% = 0\\%$",
+      "Cena końcowa to 200 zł."
+     ],
+     "note": "Te dwa procenty liczy się od różnych cen."
+    },
+    {
+     "type": "trap_right",
+     "title": "Podwyżka i obniżka",
+     "work": [
+      "Po podwyżce: $1{,}2 \\cdot 200 = 240$ zł.",
+      "Po obniżce: $0{,}8 \\cdot 240 = 192$ zł.",
+      "Cena końcowa to 192 zł."
+     ],
+     "note": "Obniżkę liczy się od 240 zł, więc cena nie wraca do 200 zł."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Rower za 500 zł przeceniono o $20\\%$, a potem nową cenę jeszcze o $10\\%$. Maja oblicza cenę końcową. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Cena początkowa to 500 zł.",
+      "Łączna obniżka to $20\\% + 10\\% = 30\\%$.",
+      "$0{,}7 \\cdot 500 = 350$",
+      "Cena końcowa to 350 zł."
+     ],
+     "wrongLine": 1,
+     "explanation": "Druga obniżka liczy się od ceny po pierwszej obniżce, więc procentów nie wolno dodawać.",
+     "fix": "$500 \\cdot 0{,}8 = 400$, potem $400 \\cdot 0{,}9 = 360$. Cena końcowa to 360 zł."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:1.4",
+   "title": "Prędkość, czas, jednostki, kalendarz i skala",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Prędkość, droga i czas",
+     "principle": "Prędkość to droga podzielona przez czas. Prędkość średnia to cała droga podzielona przez cały czas, razem z postojami.",
+     "formula": "$v = \\frac{s}{t},\\quad s = v \\cdot t,\\quad t = \\frac{s}{v}$",
+     "example": {
+      "text": "150 km w 3 h to $150 : 3 = 50$ km/h.",
+      "note": "Droga pociągu, który cały przejeżdża przez most lub tunel, to długość mostu lub tunelu i długość pociągu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "9",
+      "page": 8
+     },
+     "prompt": "Rowerzysta pokonał odcinek drogi o długości 100 m z prędkością $5\\ \\frac{\\text{m}}{\\text{s}}$. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Rowerzysta pokonał ten odcinek drogi w czasie",
+     "options": [
+      "A. 50 sekund.",
+      "B. 20 sekund.",
+      "C. 500 sekund.",
+      "D. 200 sekund."
+     ],
+     "connection": "Zadanie sprawdza związek drogi, prędkości i czasu.",
+     "solution": [
+      "Czas to droga podzielona przez prędkość: $t = \\frac{s}{v}$.",
+      "$t = 100 : 5 = 20$ s"
+     ],
+     "answer": "B (20 sekund)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "5",
+      "page": 6
+     },
+     "prompt": "Pociąg o długości $l = 150$ m przejechał przez tunel o długości $d = 350$ m ze stałą prędkością $v = 20\\ \\frac{\\text{m}}{\\text{s}}$.\n\nIle czasu upłynęło od momentu wjazdu czoła pociągu do tunelu (rysunek 1.) do momentu wyjazdu z tunelu końca ostatniego wagonu (rysunek 2.)? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 7,5 s",
+      "B. 17,5 s",
+      "C. 25 s",
+      "D. 36 s"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza związek drogi, prędkości i czasu.",
+     "solution": [
+      "Droga od wjazdu czoła do wyjazdu końca: $350 + 150 = 500$ m.",
+      "$t = \\frac{s}{v} = \\frac{500}{20} = 25$ s"
+     ],
+     "answer": "C (25 s)"
+    },
+    {
+     "type": "rule",
+     "title": "Zamiana jednostek",
+     "principle": "Na mniejszą jednostkę zamieniasz mnożeniem, a na większą dzieleniem. Gdy prędkość ma być w km/h, czas podaj w godzinach.",
+     "formula": "1 doba = 24 h, 1 h = 60 min, 1 km = 1000 m, 1 m = 100 cm, 1 t = 1000 kg, 1 kg = 100 dag",
+     "example": {
+      "text": "$24 \\text{ min} = \\frac{24}{60} \\text{ h} = 0{,}4 \\text{ h}$",
+      "note": "10 km w 24 min to prędkość $10 : 0{,}4 = 25$ km/h."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "17",
+      "page": 17
+     },
+     "prompt": "Kierowca przejechał ze stałą prędkością trasę o długości 22,5 km od godziny 7:50 do godziny 8:05. Oblicz prędkość, z jaką kierowca przejechał tę trasę. Wynik wyraź w $\\frac{\\text{km}}{\\text{h}}$. Zapisz obliczenia.",
+     "connection": "Zadanie łączy prędkość z zamianą jednostek.",
+     "solution": [
+      "Od 7:50 do 8:05 mija 15 minut.",
+      "$15 \\text{ min} = \\frac{15}{60} \\text{ h} = \\frac{1}{4} \\text{ h}$",
+      "$v = 22{,}5 : \\frac{1}{4} = 22{,}5 \\cdot 4 = 90$ km/h"
+     ],
+     "answer": "90 km/h"
+    },
+    {
+     "type": "rule",
+     "title": "Metry na sekundę i km/h",
+     "principle": "Z m/s na km/h mnożysz przez 3,6. Z km/h na m/s dzielisz przez 3,6.",
+     "formula": "$\\text{liczba km/h} = 3{,}6 \\cdot \\text{liczba m/s}$",
+     "example": {
+      "text": "$10$ m/s to $3{,}6 \\cdot 10 = 36$ km/h.",
+      "note": "W godzinę, czyli 3600 s, przy 10 m/s pokonasz 36 000 m, a to 36 km."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Ruch dwóch pojazdów",
+     "principle": "Gdy pojazdy jadą naprzeciw siebie, odległość maleje z sumą ich prędkości. Gdy szybszy pojazd goni wolniejszy, odległość maleje z różnicą prędkości.",
+     "formula": "$t = \\frac{\\text{odległość}}{v_1 + v_2}$ (naprzeciw), $t = \\frac{\\text{odległość}}{v_1 - v_2}$ (pogoń, $v_1 > v_2$)",
+     "example": {
+      "text": "Auta są 150 km od siebie i jadą naprzeciw siebie 60 km/h i 40 km/h. Spotkają się po $150 : (60 + 40) = 1{,}5$ h.",
+      "note": "Auto jadące 60 km/h dogoni auto jadące 40 km/h, które jest 10 km przed nim, po $10 : (60 - 40) = 0{,}5$ h."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zegar i kalendarz",
+     "principle": "Czas między godzinami licz etapami, przez pełną godzinę. Dni tygodnia powtarzają się co 7 dni.",
+     "example": {
+      "text": "Od 9:45 do 10:00 mija kwadrans (15 min), a od 10:00 do 11:10 mija 1 h 10 min. Razem 1 h 25 min.",
+      "note": "$10 = 7 + 3$, więc 10 dni po poniedziałku jest czwartek. Gdy pierwszy dzień też się liczy, 3 dni od 5 maja to 5, 6 i 7 maja."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "10",
+      "page": 10
+     },
+     "prompt": "Podróż pociągiem z Olsztyna do Gdyni planowo trwa 2 godziny i 54 minuty. Pewnego dnia pociąg wyjechał z Olsztyna punktualnie o wyznaczonej godzinie, ale przyjechał do Gdyni z czterominutowym opóźnieniem o godzinie 17:31. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Pociąg wyjechał z Olsztyna o godzinie",
+     "options": [
+      "A. 14:27",
+      "B. 14:41",
+      "C. 14:31",
+      "D. 14:33"
+     ],
+     "connection": "Zadanie sprawdza obliczenia zegarowe.",
+     "solution": [
+      "Planowy przyjazd był 4 minuty wcześniej: o 17:27.",
+      "Cofnij o 2 godziny: 15:27.",
+      "Cofnij jeszcze o 54 minuty: 14:33."
+     ],
+     "answer": "D (14:33)"
+    },
+    {
+     "type": "rule",
+     "title": "Skala: długości i pola",
+     "principle": "W skali $1 : n$ każda długość w rzeczywistości jest $n$ razy większa niż na planie, a pole $n^2$ razy większe, bo rosną oba wymiary.",
+     "formula": "$\\text{długość rzeczywista} = n \\cdot \\text{długość na planie}$, $\\text{pole rzeczywiste} = n^2 \\cdot \\text{pole na planie}$",
+     "example": {
+      "text": "Skala $1 : 500$, na planie prostokąt 2 cm × 3 cm. W rzeczywistości 1000 cm × 1500 cm, czyli 10 m × 15 m. Pole: 150 m².",
+      "note": "Inaczej: $6 \\cdot 500^2 = 1\\,500\\,000$ cm², czyli 150 m², bo 1 m² = 10 000 cm²."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "10",
+      "page": 10
+     },
+     "prompt": "Na planie miasta odległość w linii prostej od punktu oznaczającego przystanek autobusowy Dworzec do punktu oznaczającego przystanek autobusowy Galeria jest równa 8 cm. Plan miasta został wykonany w skali $1 : 4\\,000$. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Odległość w linii prostej w terenie między tymi przystankami jest równa",
+     "options": [
+      "A. 320 m",
+      "B. 500 m",
+      "C. 3 200 m",
+      "D. 5 000 m"
+     ],
+     "connection": "Zadanie sprawdza posługiwanie się skalą.",
+     "solution": [
+      "W terenie: $8 \\cdot 4000 = 32\\,000$ cm.",
+      "$32\\,000 : 100 = 320$ m"
+     ],
+     "answer": "A (320 m)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "19",
+      "page": 25
+     },
+     "prompt": "Na ścianie wiszą dwie tablice: mała kwadratowa i duża prostokątna. Mała tablica narysowana w skali 1:20 jest kwadratem o boku 3 cm. Rzeczywiste wymiary dużej prostokątnej tablicy są równe 240 cm i 90 cm. Oblicz, ile razy pole dużej tablicy jest większe od pola małej tablicy. Zapisz obliczenia.",
+     "connection": "Zadanie łączy skalę z polem.",
+     "solution": [
+      "Rzeczywisty bok małej tablicy: $3 \\cdot 20 = 60$ cm.",
+      "Pole małej tablicy: $60 \\cdot 60 = 3600$ cm².",
+      "Pole dużej tablicy: $240 \\cdot 90 = 21\\,600$ cm².",
+      "$21\\,600 : 3600 = 6$"
+     ],
+     "answer": "Pole dużej tablicy jest 6 razy większe od pola małej."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Minuty po przecinku",
+     "work": [
+      "90 km w czasie 1 h 30 min.",
+      "$t = 1{,}3$ h",
+      "$v = 90 : 1{,}3 \\approx 69{,}2$ km/h"
+     ],
+     "note": "30 minut to nie 0,3 godziny."
+    },
+    {
+     "type": "trap_right",
+     "title": "Minuty po przecinku",
+     "work": [
+      "90 km w czasie 1 h 30 min.",
+      "$t = 1 + \\frac{30}{60} = 1{,}5$ h",
+      "$v = 90 : 1{,}5 = 60$ km/h"
+     ],
+     "note": "Minuty podziel przez 60 i dodaj do godzin."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Rowerzysta przejechał 63 km w czasie 2 h 15 min. Ola oblicza średnią prędkość. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$s = 63$ km, czas jazdy to 2 h 15 min.",
+      "$t = 2{,}15$ h",
+      "$v = 63 : 2{,}15$",
+      "$v \\approx 29{,}3$ km/h"
+     ],
+     "wrongLine": 1,
+     "explanation": "15 minut to $\\frac{15}{60} = 0{,}25$ godziny, a nie $0{,}15$ godziny.",
+     "fix": "$t = 2{,}25$ h, więc $v = 63 : 2{,}25 = 28$ km/h."
+    }
+   ]
+  }
+ ]
+}

@@ -11,8 +11,10 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
-import { ExamAttemptRecord, TaskDefinition } from '../../types/domain';
-import type { RemoteCkeSheet } from '../../types/contentPacks';
+import { ExamAttemptRecord, SubjectId, TaskDefinition } from '../../types/domain';
+import { ckeMonth, ckeSheetLabel } from '../../lib/ckeLabel';
+import type { CkePaper, CkePaperInfo } from '../../lib/ckePaper';
+import { CkePaperView } from './CkePaperView';
 import {
   STAGGER_CONTAINER_VARIANTS,
   STAGGER_ITEM_VARIANTS,
@@ -26,9 +28,30 @@ import {
   ExamTaskEvaluationDetail,
 } from './ExamSummaryView';
 
+const SUBJECT_LABEL: Record<SubjectId, string> = {
+  math: 'Matematyka',
+  polish: 'Język polski',
+  english: 'Język angielski',
+};
+
+function pluralPl(count: number, one: string, few: string, many: string): string {
+  const abs = Math.abs(count);
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (abs === 1) return `${count} ${one}`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} ${few}`;
+  }
+  return `${count} ${many}`;
+}
+
 export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: boolean) => void }) {
   const { state, playSound } = useAppState();
-  const { sheets, loading } = useSubjectContent(state.activeSubject);
+  useSubjectContent(state.activeSubject);
+  const [papers, setPapers] = useState<CkePaperInfo[] | null>(null);
+  const [paperError, setPaperError] = useState(false);
+  const [activePaper, setActivePaper] = useState<CkePaper | null>(null);
+  const sheets = (papers ?? []).filter((paper) => paper.subject === state.activeSubject);
   const [examMode, setExamMode] = useState<'lobby' | 'running' | 'summary'>(
     'lobby'
   );
@@ -44,12 +67,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
     []
   );
 
-  const subjectLabel =
-    state.activeSubject === 'polish'
-      ? 'Język polski'
-      : state.activeSubject === 'english'
-      ? 'Język angielski'
-      : 'Matematyka';
+  const subjectLabel = SUBJECT_LABEL[state.activeSubject];
 
   function startMiniExam() {
     const miniTasks = contentRegistry.getMiniExamTasksForSubject(state.activeSubject);
@@ -63,29 +81,38 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
     setStartingExam(true);
   }
 
-  function startCkeSheet(sheet: RemoteCkeSheet) {
-    const resolved = sheet.taskIds
-      .map((id) => contentRegistry.getTaskById(id))
-      .filter((t): t is TaskDefinition => Boolean(t));
-    if (resolved.length === 0) return;
-    setActiveExamConfig({
-      title: sheet.title,
-      subtitle: `${resolved.length} zadań · ${sheet.durationMinutes} minut · ${sheet.maxPoints} pkt CKE`,
-      tasks: resolved,
-      durationMinutes: sheet.durationMinutes || 100,
-    });
+  useEffect(() => {
+    fetch('/cke/index.json')
+      .then((res) => (res.ok ? (res.json() as Promise<CkePaperInfo[]>) : Promise.reject(new Error(String(res.status)))))
+      .then(setPapers)
+      .catch(() => setPaperError(true));
+  }, []);
+
+  async function startCkePaper(info: CkePaperInfo) {
     playSound('tap');
-    setStartingExam(true);
+    try {
+      const res = await fetch(`/cke/${info.id}/karta.json`);
+      if (!res.ok) throw new Error(String(res.status));
+      setActivePaper((await res.json()) as CkePaper);
+      window.scrollTo(0, 0);
+    } catch {
+      setPaperError(true);
+    }
   }
 
   useEffect(() => {
-    onRunningChange(examMode === 'running');
+    onRunningChange(examMode === 'running' || activePaper !== null);
     return () => onRunningChange(false);
-  }, [examMode, onRunningChange]);
+  }, [examMode, activePaper, onRunningChange]);
+
+  if (activePaper) {
+    return <CkePaperView paper={activePaper} onExit={() => setActivePaper(null)} onDone={() => setActivePaper(null)} />;
+  }
 
   if (examMode === 'running') {
     return (
       <ExamRunnerView
+        title={activeExamConfig?.title ?? `Miniarkusz · ${subjectLabel} E8`}
         tasks={activeExamConfig?.tasks}
         durationMinutes={activeExamConfig?.durationMinutes}
         onAbortExam={() => setExamMode('lobby')}
@@ -151,96 +178,90 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
         </div>
       </motion.section>
 
-      {/* 2 Exam Cards: Mini-Arkusz (Active) & Pełny Arkusz (Coming Soon Phase 2) */}
+      {/* 2 Exam Cards: Mini-Arkusz & Oficjalne Arkusze CKE */}
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
-        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+        className="space-y-4"
       >
         {/* Card 1: Miniarkusz (ACTIVE) */}
-        <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)] shadow-[0_6px_0_0_var(--accent-primary-edge)] p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-extrabold font-display text-[var(--accent-text)]">
+        <div className="sheet flex flex-col">
+          <div className="sheet-head">
+            <div>
+              <h2 className="text-xl font-extrabold font-display text-[var(--text-primary)]">
+                Miniarkusz
+              </h2>
+              <p className="text-xs font-semibold text-[var(--text-secondary)]">
                 {subjectLabel}
-              </span>
-              <Timer className="w-5 h-5 text-[var(--accent-text)]" />
+              </p>
             </div>
-
-            <h2 className="text-xl font-extrabold font-display text-[var(--text-primary)]">
-              Miniarkusz
-            </h2>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
-              <span>5 zadań</span>
-              <span aria-hidden="true">·</span>
-              <span>15 minut</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[var(--accent-text)]">+40 monet</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[var(--success)]">Bez utraty serc</span>
-            </div>
-
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-Cztery zadania zamknięte lub liczbowe i jedno otwarte. Po oddaniu zobaczysz wynik i rozwiązania.
-            </p>
+            <Timer className="w-5 h-5 shrink-0 text-[var(--text-primary)]" />
           </div>
+          <div className="sheet-body flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+                <span>5 zadań</span>
+                <span aria-hidden="true">·</span>
+                <span>15 minut</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-[var(--accent-text)]">+40 monet</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-[var(--success)]">Bez utraty serc</span>
+              </div>
 
-          <TactileButton
-            variant="primary"
-            size="lg"
-            fullWidth
-            onClick={startMiniExam}
-          >
-            <Play className="w-5 h-5" />
-            <span>Rozpocznij miniarkusz</span>
-          </TactileButton>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                Cztery zadania zamknięte lub liczbowe i jedno otwarte. Po oddaniu zobaczysz wynik i rozwiązania.
+              </p>
+            </div>
+
+            <TactileButton
+              variant="primary"
+              size="lg"
+              className="w-full sm:w-auto shrink-0"
+              onClick={startMiniExam}
+            >
+              <Play className="w-5 h-5" />
+              <span>Rozpocznij miniarkusz</span>
+            </TactileButton>
+          </div>
         </div>
 
         {/* Card 2: Oficjalne Arkusze CKE z Firebase */}
-        <div className="study-panel p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-extrabold font-display text-[var(--accent-text)]">
+        <div className="sheet flex flex-col">
+          <div className="sheet-head">
+            <div>
+              <h2 className="text-xl font-extrabold font-display text-[var(--text-primary)]">
+                Oficjalne arkusze E8
+              </h2>
+              <p className="text-xs font-semibold text-[var(--text-secondary)]">
                 Arkusze CKE · {subjectLabel}
-              </span>
-              <FileText className="w-4 h-4 text-[var(--accent-text)]" />
+                {sheets.length > 0
+                  ? ` · ${pluralPl(sheets.length, 'arkusz', 'arkusze', 'arkuszy')}`
+                  : ''}
+              </p>
             </div>
-
-            <h2 className="text-xl font-extrabold font-display text-[var(--text-primary)]">
-              Oficjalne arkusze E8
-            </h2>
-
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {loading && sheets.length === 0
-                ? 'Ładuję arkusze CKE z Firebase…'
-                : sheets.length > 0
-                ? `Dostępnych ${sheets.length} arkuszy egzaminacyjnych CKE dla przedmiotu ${subjectLabel}.`
-                : 'Rozwiąż arkusze rocznikowe CKE z oceną punktową.'}
-            </p>
+            <FileText className="w-5 h-5 shrink-0 text-[var(--text-primary)]" />
           </div>
-
-          {sheets.length > 0 && (
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+          {sheets.length === 0 ? (
+            <div className="sheet-body">
+              <p className="text-sm text-[var(--text-secondary)]">
+                {paperError ? 'Nie udało się pobrać arkuszy. Sprawdź połączenie i odśwież stronę.' : 'Ładuję arkusze…'}
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {paperError && <p className="px-4 py-3 text-sm text-[var(--danger-text)]">Nie udało się otworzyć arkusza. Spróbuj ponownie.</p>}
               {sheets.map((sheet) => (
-                <div
-                  key={sheet.id}
-                  className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3"
-                >
+                <div key={sheet.id} className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-extrabold text-[var(--text-primary)] truncate">
-                      {sheet.title}
-                    </p>
-                    <p className="text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums">
-                      {sheet.taskCount} zadań · {sheet.durationMinutes} min · {sheet.maxPoints} pkt
+                    <p className="text-base font-extrabold">{ckeMonth(sheet.year)} {sheet.year}</p>
+                    <p className="mt-0.5 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
+                      {pluralPl(sheet.tasks, 'zadanie', 'zadania', 'zadań')} · {sheet.minutes} min · {sheet.maxPoints} pkt
+                      {sheet.subject === 'english' && (sheet.audio ? ' · z nagraniem' : ' · bez nagrania')}
                     </p>
                   </div>
-                  <TactileButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => startCkeSheet(sheet)}
-                  >
+                  <TactileButton variant="secondary" size="sm" className="shrink-0" aria-label={`Otwórz arkusz: ${ckeSheetLabel(sheet.subject, sheet.year)}`} onClick={() => void startCkePaper(sheet)}>
                     <Play className="w-3.5 h-3.5" />
-                    <span>Start</span>
+                    <span>Otwórz</span>
                   </TactileButton>
                 </div>
               ))}
@@ -255,7 +276,7 @@ Cztery zadania zamknięte lub liczbowe i jedno otwarte. Po oddaniu zobaczysz wyn
         className="study-panel p-5 space-y-3"
       >
         <div className="flex items-center gap-2">
-          <History className="w-4 h-4 text-[var(--accent-text)]" />
+          <History className="w-4 h-4 text-[var(--text-primary)]" />
           <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
             Historia podejść ({state.examHistory.length})
           </h2>
@@ -266,15 +287,15 @@ Cztery zadania zamknięte lub liczbowe i jedno otwarte. Po oddaniu zobaczysz wyn
             Wynik pojawi się tutaj po oddaniu pierwszego arkusza.
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="rounded-md border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
             {state.examHistory.map((att) => (
               <div
                 key={att.id}
-                className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-3"
+                className="p-3.5 flex items-center justify-between gap-3"
               >
                 <div>
                   <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                    Mini-Arkusz Matematyka E8
+                    {att.title ?? `Arkusz · ${SUBJECT_LABEL[att.subjectId]}`}
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] tabular-nums">
                     Dzień: {att.playerDay} • Punkty CKE: {att.pointsEarned}/
@@ -292,7 +313,7 @@ Cztery zadania zamknięte lub liczbowe i jedno otwarte. Po oddaniu zobaczysz wyn
                     </span>
                   )}
                   <span
-                    className={`px-3 py-1 rounded-xl font-extrabold font-display text-sm ${
+                    className={`px-3 py-1 rounded-md font-extrabold font-display text-sm ${
                       att.scorePercent >= 80
                         ? 'bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]'
                         : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'

@@ -1,0 +1,219 @@
+autotest martwy: ok
+autotest żywy: ok
+[start] 16 elementów
+  no-change  Jasne.
+  no-change  Start
+[learn] 23 elementów
+  no-change  Liczby, potęgi i pierwiastki Dział 1 · 99 zadań Fundament ka
+  no-change  Nauka
+[vault] 17 elementów
+  no-change  Zapisane (0)
+  no-change  Wszystkie
+  no-change  Powtórki
+[exam] 19 elementów
+  no-change  Egzamin
+[ranking] 18 elementów
+  no-change  Ranking
+[profile] 33 elementów
+  no-change  Profil
+  no-change  Złota Iskra
+  no-change  Błękitna Fala
+  no-change  Szmaragdowy Impuls
+  disabled   Lodowy Kryształ
+  disabled   Karmazynowa Kometa
+  disabled   Zapisz na tym urządzeniu
+  no-change  Nocturne Dark
+  no-change  Profil
+{
+  "size": "390x844",
+  "summary": {
+    "ok": 108,
+    "no-change": 15,
+    "disabled": 3
+  },
+  "problems": [
+    {
+      "tab": "start",
+      "label": "Jasne.",
+      "index": 15,
+      "result": "no-change",
+      "size": "125x44",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "start",
+      "label": "Start",
+      "index": 22,
+      "result": "no-change",
+      "size": "59x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "learn",
+      "label": "Liczby, potęgi i pierwiastki Dział 1 · 99 zadań Fundament ka",
+      "index": 22,
+      "result": "no-change",
+      "size": "362x121",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "learn",
+      "label": "Nauka",
+      "index": 31,
+      "result": "no-change",
+      "size": "59x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "vault",
+      "label": "Zapisane (0)",
+      "index": 16,
+      "result": "no-change",
+      "size": "150x46",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "vault",
+      "label": "Wszystkie",
+      "index": 18,
+      "result": "no-change",
+      "size": "85x44",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "vault",
+      "label": "Powtórki",
+      "index": 25,
+      "result": "no-change",
+      "size": "59x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "exam",
+      "label": "Egzamin",
+      "index": 26,
+      "result": "no-change",
+      "size": "59x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "ranking",
+      "label": "Ranking",
+      "index": 28,
+      "result": "no-change",
+      "size": "59x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Profil",
+      "index": 16,
+      "result": "no-change",
+      "size": "171x46",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Złota Iskra",
+      "index": 23,
+      "result": "no-change",
+      "size": "156x52",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Błękitna Fala",
+      "index": 24,
+      "result": "no-change",
+      "size": "156x52",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Szmaragdowy Impuls",
+      "index": 25,
+      "result": "no-change",
+      "size": "156x52",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Lodowy Kryształ",
+      "index": 26,
+      "result": "disabled",
+      "size": "156x52",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Karmazynowa Kometa",
+      "index": 27,
+      "result": "disabled",
+      "size": "156x52",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Zapisz na tym urządzeniu",
+      "index": 29,
+      "result": "disabled",
+      "size": "188x44",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Nocturne Dark",
+      "index": 30,
+      "result": "no-change",
+      "size": "156x44",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "profile",
+      "label": "Profil",
+      "index": 44,
+      "result": "no-change",
+      "size": "59x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    }
+  ],
+  "smallTargets": [
+    "profile: INPUT 20x20"
+  ]
+}

@@ -1,0 +1,683 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "math_ch03",
+ "lessons": [
+  {
+   "lessonId": "lesson:3.1",
+   "title": "Wyrażenia algebraiczne: zapis, wartość, redukcja",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Od słów do wyrażenia",
+     "principle": "Zapisuj działania w takiej kolejności, w jakiej są wykonywane. Gdy mnożysz lub dzielisz wcześniej otrzymaną sumę albo różnicę, weź ją w nawias.",
+     "formula": "suma, a potem mnożenie przez $k$: $k(x + a)$",
+     "example": {
+      "text": "Liczbę $x$ zmniejszono o 2, a wynik potrojono: $3(x - 2)$.",
+      "note": "Bez nawiasu zapis $3x - 2$ oznacza coś innego: najpierw potrojono $x$, potem odjęto 2."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "8",
+      "page": 8
+     },
+     "prompt": "Liczbę $x$ powiększono o $7$, a następnie otrzymany wynik zwiększono $4$-krotnie. Liczbę $y$ zwiększono $5$-krotnie, a otrzymany wynik powiększono o $3$. Która para wyrażeń algebraicznych poprawnie opisuje wykonane działania? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. $4(x + 7)$ oraz $5y + 3$",
+      "B. $4x + 7$ oraz $5y + 3$",
+      "C. $4(x + 7)$ oraz $5(y + 3)$",
+      "D. $4x + 7$ oraz $5(y + 3)$"
+     ],
+     "connection": "Zadanie sprawdza zapisywanie wyrażeń algebraicznych.",
+     "solution": [
+      "Liczbę $x$ najpierw powiększono o 7: $x + 7$.",
+      "Cały ten wynik zwiększono 4-krotnie: $4(x + 7)$.",
+      "Liczbę $y$ najpierw zwiększono 5-krotnie: $5y$.",
+      "Potem wynik powiększono o 3: $5y + 3$."
+     ],
+     "answer": "A ($4(x + 7)$ oraz $5y + 3$)"
+    },
+    {
+     "type": "rule",
+     "title": "O ile i ile razy",
+     "principle": "„O 3 więcej” to dodawanie, a „o 3 mniej” to odejmowanie. „3 razy więcej” to mnożenie, a „3 razy mniej” to dzielenie.",
+     "formula": "$x + 3,\\quad x - 3,\\quad 3x,\\quad \\frac{x}{3}$",
+     "example": {
+      "text": "O 3 mniej niż 12 to $12 - 3 = 9$, a 3 razy mniej niż 12 to $12 : 3 = 4$.",
+      "note": "Jeśli $a$ jest o 3 mniejsze niż $b$, to $b$ jest o 3 większe niż $a$: $b = a + 3$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Redukcja wyrazów podobnych",
+     "principle": "Dodawaj i odejmuj tylko wyrazy podobne, czyli takie, które mają te same litery w tych samych potęgach. Dodajesz lub odejmujesz liczby stojące przed literami, a litery przepisujesz.",
+     "formula": "$ax + bx = (a + b)x$",
+     "example": {
+      "text": "$5a - 2b + a = 6a - 2b$",
+      "note": "Samo $a$ to $1 \\cdot a$. Wyrazów $6a$ i $-2b$ nie da się już połączyć."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "W pudełku znajdują się wyłącznie piłki białe, fioletowe i czarne. Piłek białych jest 4 razy więcej niż fioletowych i o 3 mniej niż czarnych. Liczbę piłek fioletowych oznaczymy przez $x$. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Łączną liczbę wszystkich piłek w pudełku opisuje wyrażenie",
+     "options": [
+      "A. $9x + 3$",
+      "B. $9x - 3$",
+      "C. $6x + 3$",
+      "D. $6x - 3$"
+     ],
+     "connection": "Zadanie sprawdza zapis i upraszczanie wyrażeń.",
+     "solution": [
+      "Piłek fioletowych jest $x$.",
+      "Białych jest 4 razy więcej: $4x$.",
+      "Białych jest o 3 mniej niż czarnych, więc czarnych jest o 3 więcej niż białych: $4x + 3$.",
+      "Razem: $x + 4x + (4x + 3) = 9x + 3$."
+     ],
+     "answer": "A ($9x + 3$)"
+    },
+    {
+     "type": "rule",
+     "title": "Minus przed nawiasem",
+     "principle": "Gdy opuszczasz nawias, przed którym stoi minus, zmień znak każdego wyrazu w nawiasie.",
+     "formula": "$-(a - b) = -a + b$",
+     "example": {
+      "text": "$5x - (2x - 3) = 5x - 2x + 3 = 3x + 3$",
+      "note": "Gdy przed nawiasem stoi plus, znaki wyrazów się nie zmieniają."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wartość wyrażenia dla liczby ujemnej",
+     "principle": "Gdy za literę podstawiasz liczbę ujemną, weź ją w nawias. Potem wykonaj działania w zwykłej kolejności.",
+     "example": {
+      "text": "Dla $x = -2$: $x^2 - x = (-2)^2 - (-2) = 4 + 2 = 6$",
+      "note": "$(-2)^2 = 4$, ale $-2^2 = -4$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "3",
+      "page": 6
+     },
+     "prompt": "Dane są cztery wyrażenia: $G = 2x^2 + 2$, $H = 2x^2 + 2x$, $J = 2x^2 - 2$, $K = 2x^2 - 2x$. Jedno z tych wyrażeń przyjmuje wartość $0$ dla $x = 1$ oraz dla $x = -1$. Które to wyrażenie? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. $G$",
+      "B. $H$",
+      "C. $J$",
+      "D. $K$"
+     ],
+     "connection": "Zadanie sprawdza wartość wyrażenia algebraicznego.",
+     "solution": [
+      "Dla $x = 1$: $G = 4$, $H = 4$, $J = 2 \\cdot 1^2 - 2 = 0$, $K = 2 \\cdot 1^2 - 2 \\cdot 1 = 0$.",
+      "Dla $x = 1$ wartość 0 mają więc tylko $J$ i $K$.",
+      "Dla $x = -1$: $J = 2 \\cdot (-1)^2 - 2 = 0$.",
+      "Dla $x = -1$: $K = 2 \\cdot (-1)^2 - 2 \\cdot (-1) = 2 + 2 = 4$.",
+      "Oba warunki spełnia tylko wyrażenie $J$."
+     ],
+     "answer": "C ($J = 2x^2 - 2$)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Minus zmienia tylko pierwszy znak",
+     "work": [
+      "$7a - (3a - 2)$",
+      "$= 7a - 3a - 2$",
+      "$= 4a - 2$"
+     ],
+     "note": "Zmieniono znak tylko przy $3a$, a przy liczbie 2 został stary."
+    },
+    {
+     "type": "trap_right",
+     "title": "Minus zmienia każdy znak",
+     "work": [
+      "$7a - (3a - 2)$",
+      "$= 7a - 3a + 2$",
+      "$= 4a + 2$"
+     ],
+     "note": "Minus przed nawiasem zmienia $3a$ na $-3a$ oraz $-2$ na $+2$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Kuba upraszcza wyrażenie $(6x + 1) - (4x - 5)$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$(6x + 1) - (4x - 5)$",
+      "$= 6x + 1 - 4x - 5$",
+      "$= 2x - 4$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Po opuszczeniu drugiego nawiasu nie zmieniono znaku przy liczbie 5.",
+     "fix": "$(6x + 1) - (4x - 5) = 6x + 1 - 4x + 5 = 2x + 6$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:3.2",
+   "title": "Mnożenie sum i przekształcanie wzorów",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Mnożenie sumy przez jednomian",
+     "principle": "Czynnik stojący przed nawiasem pomnóż przez każdy wyraz w nawiasie. Pilnuj znaków.",
+     "formula": "$a(b + c) = ab + ac$",
+     "example": {
+      "text": "$2x(x - 3) = 2x^2 - 6x$",
+      "note": "Przy ujemnym czynniku zmieniają się znaki: $-2(x - 3) = -2x + 6$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "9",
+      "page": 10
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wyrażenie $x(x + 4) - 3(2x - 5)$ można przekształcić równoważnie do postaci",
+     "options": [
+      "A. $x^2 + 2x - 5$",
+      "B. $x^2 - 2x + 5$",
+      "C. $x^2 + 2x - 15$",
+      "D. $x^2 - 2x + 15$"
+     ],
+     "connection": "Zadanie sprawdza przekształcanie wyrażeń algebraicznych.",
+     "solution": [
+      "$x(x + 4) = x^2 + 4x$",
+      "$-3(2x - 5) = -6x + 15$",
+      "$x^2 + 4x - 6x + 15 = x^2 - 2x + 15$"
+     ],
+     "answer": "D ($x^2 - 2x + 15$)"
+    },
+    {
+     "type": "rule",
+     "title": "Mnożenie sumy przez sumę",
+     "principle": "Każdy wyraz pierwszej sumy pomnóż przez każdy wyraz drugiej. Potem zredukuj wyrazy podobne.",
+     "formula": "$(a + b)(c + d) = ac + ad + bc + bd$",
+     "example": {
+      "text": "$(x + 2)(x + 3) = x^2 + 3x + 2x + 6 = x^2 + 5x + 6$",
+      "note": "Gdy w każdym nawiasie są dwa wyrazy, przed redukcją masz cztery iloczyny."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "8",
+      "page": 8
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wyrażenie: $(2a + 3b)(3b - 2a)$ jest równe",
+     "options": [
+      "A. $4a^2 - 12ab + 9b^2$",
+      "B. $9b^2 + 12ab + 4a^2$",
+      "C. $9b^2 - 4a^2$",
+      "D. $4a^2 - 9b^2$"
+     ],
+     "connection": "Zadanie sprawdza mnożenie sum algebraicznych.",
+     "solution": [
+      "$2a \\cdot 3b = 6ab$ oraz $2a \\cdot (-2a) = -4a^2$",
+      "$3b \\cdot 3b = 9b^2$ oraz $3b \\cdot (-2a) = -6ab$",
+      "$6ab - 4a^2 + 9b^2 - 6ab = 9b^2 - 4a^2$"
+     ],
+     "answer": "C ($9b^2 - 4a^2$)"
+    },
+    {
+     "type": "rule",
+     "title": "Wyznaczanie wielkości ze wzoru",
+     "principle": "Wykonuj to samo działanie po obu stronach wzoru. Szukaną wielkość usuń z mianownika, mnożąc obie strony przez ten mianownik.",
+     "formula": "$w = \\frac{y}{z} \\Rightarrow y = wz \\Rightarrow z = \\frac{y}{w} \\quad (w, z \\neq 0)$",
+     "example": {
+      "text": "$v = \\frac{s}{t}$, więc $vt = s$, a stąd $t = \\frac{s}{v}$.",
+      "note": "Ostatni krok wymaga, żeby $v \\neq 0$, a w wyjściowym wzorze $t \\neq 0$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "Dane jest równanie $5x = \\frac{y}{w}$, gdzie $x$, $y$, $w$ są różne od 0. Zadaniem Pawła było przekształcanie tego równania tak, aby wyznaczyć $x$, $y$, $w$. Paweł otrzymał trzy równania: I. $x = \\frac{y}{5w}$, II. $y = \\frac{5x}{w}$, III. $w = \\frac{y}{5x}$. Które z równań I–III są poprawnymi przekształceniami równania $5x = \\frac{y}{w}$? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. I i II",
+      "B. II i III",
+      "C. I i III",
+      "D. I, II, III"
+     ],
+     "connection": "Zadanie sprawdza przekształcanie wzorów.",
+     "solution": [
+      "Pomnóż obie strony przez $w$: $5xw = y$.",
+      "I: podziel obie strony przez $5w$: $x = \\frac{y}{5w}$, więc I jest poprawne.",
+      "II: $y = 5xw$, a nie $\\frac{5x}{w}$, więc II jest błędne.",
+      "III: podziel obie strony przez $5x$: $w = \\frac{y}{5x}$, więc III jest poprawne."
+     ],
+     "answer": "C (I i III)"
+    },
+    {
+     "type": "rule",
+     "title": "Kilka działań we wzorze",
+     "principle": "Gdy z szukaną literą wykonano kilka działań, cofaj je od ostatniego. Dodawanie cofaj odejmowaniem, mnożenie dzieleniem – i odwrotnie.",
+     "formula": "$T = ka + b \\Rightarrow a = \\frac{T - b}{k} \\quad (k \\neq 0)$",
+     "example": {
+      "text": "$T = 3a - 5$, więc $T + 5 = 3a$, a stąd $a = \\frac{T + 5}{3}$.",
+      "note": "Ostatnim działaniem było odjęcie 5, więc cofasz je jako pierwsze."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "10",
+      "page": 10
+     },
+     "prompt": "Dany jest wzór opisujący pole trapezu: $P = \\frac{(x + y) \\cdot h}{2}$, gdzie $x$ i $y$ oznaczają długości podstaw trapezu, a $h$ oznacza wysokość trapezu. Którym równaniem opisano $x$ wyznaczone poprawnie z tego wzoru? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. $x = \\frac{P}{2} - hy$",
+      "B. $x = \\frac{P}{2h} - y$",
+      "C. $x = 2P - hy$",
+      "D. $x = \\frac{2P}{h} - y$"
+     ],
+     "connection": "Zadanie sprawdza wyznaczanie wielkości ze wzoru.",
+     "solution": [
+      "Pomnóż obie strony przez 2: $2P = (x + y) \\cdot h$.",
+      "Podziel obie strony przez $h$: $\\frac{2P}{h} = x + y$.",
+      "Odejmij $y$ od obu stron: $x = \\frac{2P}{h} - y$."
+     ],
+     "answer": "D ($x = \\frac{2P}{h} - y$)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Brakujące iloczyny",
+     "work": [
+      "$(x + 4)(x - 1)$",
+      "$= x \\cdot x + 4 \\cdot (-1)$",
+      "$= x^2 - 4$"
+     ],
+     "note": "Pomnożono tylko pierwsze wyrazy i tylko drugie wyrazy."
+    },
+    {
+     "type": "trap_right",
+     "title": "Każdy wyraz przez każdy",
+     "work": [
+      "$(x + 4)(x - 1)$",
+      "$= x^2 - x + 4x - 4$",
+      "$= x^2 + 3x - 4$"
+     ],
+     "note": "Potrzebne są cztery iloczyny. Wyrazy $-x$ i $4x$ dają razem $3x$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Maja upraszcza wyrażenie $(2x + 1)(x + 5) - 5$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$(2x + 1)(x + 5) - 5$",
+      "$= 2x^2 + 5 - 5$",
+      "$= 2x^2$"
+     ],
+     "wrongLine": 1,
+     "explanation": "W mnożeniu nawiasów pominięto iloczyny $2x \\cdot 5 = 10x$ oraz $1 \\cdot x = x$.",
+     "fix": "$(2x + 1)(x + 5) - 5 = 2x^2 + 10x + x + 5 - 5 = 2x^2 + 11x$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:3.3",
+   "title": "Równania i proporcje",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Przenoszenie wyrazów",
+     "principle": "Zbierz wyrazy z $x$ po jednej stronie, a liczby po drugiej. Gdy przenosisz wyraz na drugą stronę, zmień jego znak.",
+     "formula": "$ax + b = cx + d \\Rightarrow ax - cx = d - b$",
+     "example": {
+      "text": "$5x - 3 = 2x + 9$, więc $5x - 2x = 9 + 3$, czyli $3x = 12$ i $x = 4$.",
+      "note": "Na końcu podziel obie strony przez liczbę stojącą przy $x$, jeśli nie jest zerem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2021,
+      "number": "18",
+      "page": 16
+     },
+     "prompt": "Ania chciała kupić 10 jednakowych puszek karmy dla psa, ale zabrakło jej 11 złotych. Kupiła 6 takich puszek karmy i zostało jej 3,40 złotych. Ile kosztuje jedna puszka karmy? Zapisz obliczenia.",
+     "connection": "Zadanie sprawdza układanie równania.",
+     "solution": [
+      "Niech $x$ to cena jednej puszki w złotych.",
+      "Na 10 puszek brakuje 11 zł, więc Ania ma $10x - 11$.",
+      "Po zakupie 6 puszek zostaje 3,40 zł, więc Ania ma $6x + 3{,}40$.",
+      "$10x - 11 = 6x + 3{,}40$",
+      "$10x - 6x = 3{,}40 + 11$, czyli $4x = 14{,}40$.",
+      "$x = 3{,}60$"
+     ],
+     "answer": "Jedna puszka karmy kosztuje 3,60 zł."
+    },
+    {
+     "type": "rule",
+     "title": "Równania z ułamkami",
+     "principle": "Pomnóż obie strony przez wspólny mianownik, czyli każdy wyraz, także ten bez ułamka. Licznik złożony z kilku wyrazów weź w nawias.",
+     "formula": "mnożnik: NWW mianowników",
+     "example": {
+      "text": "$\\frac{x}{2} + \\frac{x}{3} = 5$. Po pomnożeniu przez 6: $3x + 2x = 30$, więc $x = 6$.",
+      "note": "Przy mnożeniu przez 6 ułamek $\\frac{x - 1}{2}$ zamienia się w $3(x - 1)$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "16",
+      "page": 16
+     },
+     "prompt": "Ela i Ania dostały w prezencie po jednym zestawie puzzli o takiej samej liczbie elementów. Ela ułożyła $\\frac{2}{5}$ swoich puzzli, a Ania $\\frac{1}{3}$ swoich. Dziewczynki ułożyły łącznie 440 elementów. Oblicz, z ilu elementów składa się jeden zestaw puzzli. Zapisz obliczenia.",
+     "connection": "Zadanie sprawdza równania z ułamkami.",
+     "solution": [
+      "Niech $x$ to liczba elementów w jednym zestawie.",
+      "$\\frac{2}{5}x + \\frac{1}{3}x = 440$",
+      "Pomnóż każdy wyraz przez 15: $6x + 5x = 6600$.",
+      "$11x = 6600$",
+      "$x = 600$"
+     ],
+     "answer": "Jeden zestaw puzzli składa się z 600 elementów."
+    },
+    {
+     "type": "rule",
+     "title": "Proporcja",
+     "principle": "Proporcja to równość dwóch ilorazów. Rozwiążesz ją, mnożąc na krzyż.",
+     "formula": "$\\frac{a}{b} = \\frac{c}{d} \\Rightarrow ad = bc \\quad (b, d \\neq 0)$",
+     "example": {
+      "text": "$\\frac{4}{x} = \\frac{6}{9}$, więc $4 \\cdot 9 = 6x$, czyli $6x = 36$ i $x = 6$.",
+      "note": "W zadaniu tekstowym w obu ułamkach zachowaj tę samą kolejność wielkości."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "Na uszycie 90 jednakowych bluzek w rozmiarze $S$ potrzeba tyle samo materiału, ile na uszycie 60 jednakowych bluzek w rozmiarze $L$. Przyjmij, że na uszycie większej lub mniejszej liczby bluzek potrzeba proporcjonalnie więcej lub mniej materiału. Uzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D. Na uszycie 240 bluzek w rozmiarze $S$ potrzeba tyle samo materiału, ile potrzeba na uszycie A / B bluzek w rozmiarze $L$. Na uszycie dwóch bluzek w rozmiarze $L$ potrzeba tyle samo materiału, ile potrzeba na uszycie C / D bluzek w rozmiarze $S$.",
+     "options": [
+      "A. 160",
+      "B. 150",
+      "C. trzech",
+      "D. pięciu"
+     ],
+     "connection": "Zadanie sprawdza wielkości proporcjonalne.",
+     "solution": [
+      "Z tej samej ilości materiału powstaje 90 bluzek $S$ albo 60 bluzek $L$.",
+      "240 bluzkom $S$ odpowiada $x$ bluzek $L$: $\\frac{90}{60} = \\frac{240}{x}$.",
+      "$90x = 60 \\cdot 240$, więc $x = 160$.",
+      "2 bluzkom $L$ odpowiada $y$ bluzek $S$: $\\frac{90}{60} = \\frac{y}{2}$.",
+      "$60y = 180$, więc $y = 3$."
+     ],
+     "answer": "AC (160 oraz trzech)"
+    },
+    {
+     "type": "rule",
+     "title": "Podział w danym stosunku",
+     "principle": "Przy podziale w stosunku oznacz jedną część przez $x$. Dodaj wszystkie części i przyrównaj sumę do całości.",
+     "formula": "stosunek $a : b$: $ax + bx =$ całość",
+     "example": {
+      "text": "40 zł w stosunku $3 : 5$: $3x + 5x = 40$, więc $x = 5$. Kwoty to 15 zł i 25 zł.",
+      "note": "Przy trzech częściach dodajesz trzy wyrazy."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "3",
+      "page": 4
+     },
+     "prompt": "Trzej właściciele firmy – Adam, Janusz i Oskar – kupili samochód dostawczy za kwotę 154 000 zł. Kwoty wpłacone przez Adama, Janusza i Oskara są – odpowiednio – w stosunku $2 : 3 : 6$. Jaką kwotę wpłacił Janusz? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 14 000 zł",
+      "B. 28 000 zł",
+      "C. 42 000 zł",
+      "D. 84 000 zł"
+     ],
+     "connection": "Zadanie sprawdza podział w danym stosunku.",
+     "solution": [
+      "Wpłaty to $2x$, $3x$ i $6x$.",
+      "$2x + 3x + 6x = 154\\,000$",
+      "$11x = 154\\,000$, więc $x = 14\\,000$.",
+      "Janusz wpłacił $3x = 42\\,000$ zł."
+     ],
+     "answer": "C (42 000 zł)"
+    },
+    {
+     "type": "rule",
+     "title": "Rozwiązanie spełnia równanie",
+     "principle": "Gdy wstawisz rozwiązanie za $x$, lewa strona równa się prawej. Tak sprawdzisz wynik albo znajdziesz nieznaną liczbę w równaniu.",
+     "formula": "lewa strona $=$ prawa strona",
+     "example": {
+      "text": "Liczba $x = 2$ spełnia równanie $3x + m = 10$. Wtedy $6 + m = 10$, więc $m = 4$.",
+      "note": "Każde wystąpienie $x$ zastąp tą samą liczbą."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Liczba bez ułamka pominięta",
+     "work": [
+      "$\\frac{x}{3} + 2 = 5$",
+      "$x + 2 = 15$",
+      "$x = 13$"
+     ],
+     "note": "Przez 3 pomnożono ułamek i prawą stronę, ale nie liczbę 2."
+    },
+    {
+     "type": "trap_right",
+     "title": "Każdy wyraz pomnożony",
+     "work": [
+      "$\\frac{x}{3} + 2 = 5$",
+      "$x + 6 = 15$",
+      "$x = 9$"
+     ],
+     "note": "Każdy wyraz mnożysz przez 3. Sprawdzenie: $\\frac{9}{3} + 2 = 5$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Tomek rozwiązuje równanie $\\frac{x}{4} - 1 = 3$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$\\frac{x}{4} - 1 = 3$",
+      "$x - 1 = 12$",
+      "$x = 13$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Przy mnożeniu przez 4 nie pomnożono liczby 1.",
+     "fix": "$x - 4 = 12$, więc $x = 16$."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:3.4",
+   "title": "Zadania tekstowe i dowody algebraiczne",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Jedna niewiadoma",
+     "principle": "Jedną wielkość oznacz przez $x$, a pozostałe wyraź za jej pomocą. Ułóż równanie, rozwiąż je i odpowiedz na pytanie z zadania.",
+     "formula": "$x \\rightarrow$ zależności $\\rightarrow$ równanie $\\rightarrow$ odpowiedź",
+     "example": {
+      "text": "Książka jest o 8 zł droższa od zeszytu, razem kosztują 20 zł. $x + (x + 8) = 20$, więc $x = 6$. Zeszyt: 6 zł, książka: 14 zł.",
+      "note": "Sprawdź wynik z treścią: $6 + 14 = 20$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "17",
+      "page": 23
+     },
+     "prompt": "Troje przyjaciół – Andrzej, Basia i Marek – zbiera plakaty. Andrzej ma o 28 plakatów więcej od Basi, a Marek ma ich 3 razy mniej od Basi. Andrzej i Marek mają razem 2 razy więcej plakatów od Basi. Oblicz, ile plakatów ma każde z tych przyjaciół. Zapisz obliczenia.",
+     "connection": "Zadanie sprawdza układanie równania z jedną niewiadomą.",
+     "solution": [
+      "Basia ma $b$ plakatów, Andrzej $b + 28$, a Marek $\\frac{b}{3}$.",
+      "Andrzej i Marek razem mają 2 razy więcej niż Basia: $b + 28 + \\frac{b}{3} = 2b$.",
+      "Pomnóż przez 3: $3b + 84 + b = 6b$.",
+      "$84 = 2b$, więc $b = 42$.",
+      "Andrzej: $42 + 28 = 70$. Marek: $42 : 3 = 14$.",
+      "Sprawdzenie: $70 + 14 = 84 = 2 \\cdot 42$."
+     ],
+     "answer": "Andrzej ma 70 plakatów, Basia 42, a Marek 14."
+    },
+    {
+     "type": "rule",
+     "title": "Równanie z cenami",
+     "principle": "Koszt to liczba sztuk razy cena jednej sztuki. Gdy cena jest sumą albo różnicą, weź ją w nawias.",
+     "formula": "$n(x + a) + mx =$ kwota",
+     "example": {
+      "text": "Blok jest o 3 zł droższy od zeszytu. 2 bloki i 3 zeszyty kosztują 21 zł: $2(x + 3) + 3x = 21$, więc $x = 3$.",
+      "note": "Zeszyt kosztuje 3 zł, a blok 6 zł."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "16",
+      "page": 16
+     },
+     "prompt": "Cena biletu do teatru jest o 64 zł większa od ceny biletu do kina. Za 4 bilety do teatru i 5 biletów do kina zapłacono łącznie 400 zł. Oblicz cenę jednego biletu do teatru. Zapisz obliczenia.",
+     "connection": "Zadanie sprawdza układanie równania z cenami.",
+     "solution": [
+      "Bilet do teatru kosztuje $x$ zł, a bilet do kina $x - 64$ zł.",
+      "$4x + 5(x - 64) = 400$",
+      "$4x + 5x - 320 = 400$",
+      "$9x = 720$",
+      "$x = 80$"
+     ],
+     "answer": "Bilet do teatru kosztuje 80 zł."
+    },
+    {
+     "type": "rule",
+     "title": "Część reszty",
+     "principle": "Najpierw zapisz, ile zostało po pierwszym kroku. Kolejną „część reszty” licz właśnie od tej wielkości, a nie od całości.",
+     "formula": "reszta: $x - \\frac{a}{b}x$",
+     "example": {
+      "text": "Z 60 zł wydano $\\frac{1}{3}$, zostało 40 zł. Potem wydano połowę reszty, czyli 20 zł. Zostało 20 zł.",
+      "note": "Połowa reszty to tutaj 20 zł, a połowa całości to 30 zł."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "11",
+      "page": 10
+     },
+     "prompt": "Ogrodnik kupił ziemię ogrodową, którą zaplanował zużyć w maju, czerwcu i lipcu. W maju zużył $\\frac{1}{3}$ masy kupionej ziemi. W czerwcu zużył połowę masy ziemi, która została. Na lipiec pozostało mu jeszcze 60 kg ziemi. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Jeżeli przez $x$ oznaczymy masę zakupionej ziemi, to sytuację przedstawioną w zadaniu opisuje równanie",
+     "options": [
+      "A. $\\left(x - \\frac{1}{3}x\\right) + \\frac{1}{2}x = 60$",
+      "B. $\\left(x - \\frac{1}{3}x\\right) + \\frac{1}{2}\\left(x - \\frac{1}{3}x\\right) = 60$",
+      "C. $\\left(x - \\frac{1}{3}x\\right) - \\frac{1}{2}x = 60$",
+      "D. $\\left(x - \\frac{1}{3}x\\right) - \\frac{1}{2}\\left(x - \\frac{1}{3}x\\right) = 60$"
+     ],
+     "connection": "Zadanie sprawdza zapis sytuacji za pomocą równania.",
+     "solution": [
+      "Po maju zostało $x - \\frac{1}{3}x$ ziemi.",
+      "W czerwcu zużyto połowę tej reszty: $\\frac{1}{2}\\left(x - \\frac{1}{3}x\\right)$.",
+      "Na lipiec została reszta po maju pomniejszona o czerwcowe zużycie.",
+      "$\\left(x - \\frac{1}{3}x\\right) - \\frac{1}{2}\\left(x - \\frac{1}{3}x\\right) = 60$"
+     ],
+     "answer": "D ($\\left(x - \\frac{1}{3}x\\right) - \\frac{1}{2}\\left(x - \\frac{1}{3}x\\right) = 60$)"
+    },
+    {
+     "type": "rule",
+     "title": "Kolejne liczby",
+     "principle": "Kolejne liczby całkowite różnią się o 1. Kolejne liczby parzyste, a także kolejne nieparzyste, różnią się o 2.",
+     "formula": "$n,\\ n + 1; \\quad 2n,\\ 2n + 2; \\quad 2n + 1,\\ 2n + 3$ ($n$ całkowite)",
+     "example": {
+      "text": "Suma dwóch kolejnych liczb parzystych to 26: $2n + (2n + 2) = 26$, więc $n = 6$. To liczby 12 i 14.",
+      "note": "Pytanie dotyczy liczb $2n$ i $2n + 2$, nie samego $n$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Dowód podzielności",
+     "principle": "Zapisz liczbę za pomocą liter jako iloczyn dzielnika i liczby całkowitej (gdy trzeba, wyłącz dzielnik przed nawias). Wtedy cała liczba dzieli się przez ten dzielnik.",
+     "formula": "podzielna przez $k$: liczba $= k \\cdot$ (liczba całkowita)",
+     "example": {
+      "text": "$n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1)$, więc suma trzech kolejnych liczb całkowitych dzieli się przez 3.",
+      "note": "Sam przykład, np. $4 + 5 + 6 = 15$, nie jest dowodem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "18",
+      "page": 16
+     },
+     "prompt": "Adam zamówił bukiet złożony tylko z goździków i róż, w którym goździków było 2 razy więcej niż róż. Jedna róża kosztowała 4 zł, a cena jednego goździka wynosiła 3 zł. Czy wszystkie kwiaty w tym bukiecie mogły kosztować 35 zł? Uzasadnij odpowiedź.",
+     "connection": "Zadanie sprawdza uzasadnianie w sytuacji z cenami.",
+     "solution": [
+      "Niech $x$ to liczba róż. Goździków jest $2x$.",
+      "Koszt w złotych: $4x + 3 \\cdot 2x = 10x$.",
+      "$x$ jest liczbą całkowitą, więc $10x$ dzieli się przez 10.",
+      "35 nie dzieli się przez 10 (z równania $10x = 35$ wychodzi $x = 3{,}5$ róży)."
+     ],
+     "answer": "Nie, kwiaty w tym bukiecie nie mogły kosztować 35 zł, bo koszt bukietu jest wielokrotnością 10 zł."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Część reszty liczona od całości",
+     "work": [
+      "Wydano $\\frac{1}{4}$ z $x$ zł, potem $\\frac{1}{3}$ reszty.",
+      "Zostało: $x - \\frac{1}{4}x - \\frac{1}{3}x$",
+      "$= \\frac{5}{12}x$"
+     ],
+     "note": "Drugi wydatek policzono od całej kwoty $x$."
+    },
+    {
+     "type": "trap_right",
+     "title": "Część reszty liczona od reszty",
+     "work": [
+      "Po pierwszym wydatku zostało $\\frac{3}{4}x$.",
+      "Drugi wydatek: $\\frac{1}{3} \\cdot \\frac{3}{4}x = \\frac{1}{4}x$",
+      "Zostało: $\\frac{3}{4}x - \\frac{1}{4}x = \\frac{1}{2}x$"
+     ],
+     "note": "„Jedna trzecia reszty” to jedna trzecia kwoty, która została po pierwszym wydatku."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Książka ma $x$ stron. Pierwszego dnia Zosia czyta $\\frac{2}{5}$ książki, drugiego połowę reszty. Zostaje 60 stron. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Po pierwszym dniu zostaje $\\frac{3}{5}x$ stron.",
+      "$x - \\frac{2}{5}x - \\frac{1}{2}x = 60$",
+      "$\\frac{1}{10}x = 60$",
+      "$x = 600$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Drugiego dnia policzono połowę całej książki, a nie połowę reszty $\\frac{3}{5}x$.",
+     "fix": "$x - \\frac{2}{5}x - \\frac{3}{10}x = 60$, więc $\\frac{3}{10}x = 60$ i $x = 200$."
+    }
+   ]
+  }
+ ]
+}

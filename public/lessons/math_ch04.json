@@ -1,0 +1,657 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "math_ch04",
+ "lessons": [
+  {
+   "lessonId": "lesson:4.1",
+   "title": "Proste, odcinki i kąty",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Kąty przyległe",
+     "principle": "Kąty przyległe mają wspólny wierzchołek i jedno wspólne ramię, a ich pozostałe ramiona tworzą prostą. Razem dają kąt półpełny, czyli $180^\\circ$.",
+     "formula": "$\\alpha + \\beta = 180^\\circ$",
+     "example": {
+      "text": "Jeśli jeden z kątów przyległych ma miarę $65^\\circ$, to drugi ma miarę $180^\\circ - 65^\\circ = 115^\\circ$.",
+      "note": "Kąt ostry jest mniejszy od $90^\\circ$, prosty ma dokładnie $90^\\circ$, a rozwarty leży między $90^\\circ$ a $180^\\circ$. Gdy kąt półpełny dzieli się na więcej części, ich suma nadal wynosi $180^\\circ$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kąty wierzchołkowe",
+     "principle": "Gdy dwie proste się przecinają, kąty leżące naprzeciw siebie (wierzchołkowe) mają równe miary, a sąsiednie są przyległe.",
+     "formula": "$\\alpha = \\beta$ (kąty wierzchołkowe)",
+     "example": {
+      "text": "Jeśli jeden z kątów między dwiema przecinającymi się prostymi ma $40^\\circ$, to wszystkie cztery kąty, licząc po kolei, mają miary $40^\\circ$, $140^\\circ$, $40^\\circ$ i $140^\\circ$.",
+      "note": "Gdy suma dwóch kątów wierzchołkowych wynosi np. $148^\\circ$, każdy z nich ma $148^\\circ : 2 = 74^\\circ$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kąty przy prostych równoległych",
+     "principle": "Gdy trzecia prosta przecina dwie proste równoległe, kąty odpowiadające oraz kąty naprzemianległe są równe, a kąty jednostronne między równoległymi dają razem $180^\\circ$.",
+     "formula": "$a \\parallel b \\Rightarrow \\alpha = \\beta$ (odpowiadające i naprzemianległe)",
+     "example": {
+      "text": "Jeśli przy prostej $a$ kąt ostry ma $70^\\circ$, to odpowiadający mu i naprzemianległy przy prostej $b$ też mają po $70^\\circ$, a kąt przyległy do kąta $70^\\circ$ ma $110^\\circ$.",
+      "note": "Przy dwóch prostych równoległych przeciętych trzecią prostą występują najwyżej dwie różne miary kątów: wszystkie ostre są równe, wszystkie rozwarte są równe, a kąt ostry i rozwarty dają razem $180^\\circ$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "5",
+      "page": 6
+     },
+     "prompt": "Dany jest trapez $ABCD$, w którym bok $AB$ jest równoległy do boku $DC$. W tym trapezie poprowadzono odcinek $EC$ równoległy do boku $AD$, podano miary dwóch kątów oraz oznaczono kąt $\\alpha$ (zobacz rysunek).\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nKąt $\\alpha$ ma miarę",
+     "options": [
+      "A. $55^\\circ$",
+      "B. $50^\\circ$",
+      "C. $45^\\circ$",
+      "D. $20^\\circ$"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza własności kątów w figurach z bokami równoległymi.",
+     "solution": [
+      "Ponieważ $AB \\parallel DC$, kąty $\\angle ADC$ i $\\angle DAB$ są jednostronne (leżą między tymi prostymi po tej samej stronie prostej $AD$), więc $|\\angle DAB| = 180^\\circ - 135^\\circ = 45^\\circ$.",
+      "Ponieważ $AD \\parallel EC$, kąty $\\angle DAB$ i $\\angle CEB$ są kątami odpowiadającymi, więc $|\\angle CEB| = |\\angle DAB| = 45^\\circ$.",
+      "W trójkącie $EBC$ suma miar kątów wynosi $180^\\circ$, zatem $\\alpha = 180^\\circ - 45^\\circ - 80^\\circ = 55^\\circ$."
+     ],
+     "answer": "A ($55^\\circ$)"
+    },
+    {
+     "type": "rule",
+     "title": "Proste prostopadłe i równoległe",
+     "principle": "Proste prostopadłe przecinają się pod kątem $90^\\circ$, a proste równoległe mają ten sam kierunek i nie przecinają się (albo się pokrywają).",
+     "formula": "$a \\perp b$ (kąt $90^\\circ$), $a \\parallel b$ (ten sam kierunek)",
+     "example": {
+      "text": "Na kartce w kratkę dwie przekątne tej samej kratki (w prawo w górę i w prawo w dół) są prostopadłe, a przekątne różnych kratek biegnące w tym samym kierunku są równoległe.",
+      "note": "Prosta nachylona po przekątnej kwadratowej kratki tworzy z poziomem kąt $45^\\circ$, więc przekątna idąca w górę i przekątna idąca w dół tworzą kąt $45^\\circ + 45^\\circ = 90^\\circ$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "13",
+      "page": 12
+     },
+     "prompt": "Agata na dużej kartce w kratkę narysowała figurę złożoną z $40$ połączonych odcinków, które kolejno ponumerowała liczbami naturalnymi od $1$ do $40$.\nNa rysunku przedstawiono fragment tej figury, złożony z ośmiu początkowych odcinków.\nKolejne odcinki tej figury Agata narysowała według tej samej reguły, którą zastosowała do narysowania odcinków $1$–$8$.\n\nUwaga: wszystkie komórki kratki są takimi samymi kwadratami.\n\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Proste zawierające odcinki o numerach 1 oraz 7 są wzajemnie prostopadłe.",
+      "S2. Proste zawierające odcinki o numerach 5 oraz 33 są wzajemnie równoległe."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza rozpoznawanie prostych prostopadłych i równoległych.",
+     "solution": [
+      "Odcinek 1 biegnie po przekątnych kratek w prawo i w górę, a odcinek 7 (tak jak odcinek 3) po przekątnych w prawo i w dół. Takie proste tworzą kąt $90^\\circ$, więc są prostopadłe – zdanie 1. to P.",
+      "Układ kierunków powtarza się co 4 odcinki. Przy dzieleniu przez 4: $5 = 4 \\cdot 1 + 1$ oraz $33 = 4 \\cdot 8 + 1$.",
+      "Oba numery dają tę samą resztę 1, więc odcinki 5 i 33 mają ten sam kierunek, a zawierające je proste są równoległe – zdanie 2. to P."
+     ],
+     "answer": "PP (oba zdania są prawdziwe)"
+    },
+    {
+     "type": "rule",
+     "title": "Dwusieczna kąta i kąt pełny",
+     "principle": "Dwusieczna dzieli kąt na dwa równe kąty. Kąt pełny wokół punktu ma miarę $360^\\circ$.",
+     "formula": "$\\text{połowa kąta} = \\frac{\\alpha}{2},\\quad \\text{kąt pełny} = 360^\\circ$",
+     "example": {
+      "text": "Dwusieczna kąta $80^\\circ$ daje dwa kąty po $40^\\circ$. Na tarczy zegara jedna godzina to $360^\\circ : 12 = 30^\\circ$, więc o $4{:}00$ wskazówki tworzą kąt $4 \\cdot 30^\\circ = 120^\\circ$.",
+      "note": "Dwusieczne dwóch kątów przyległych zawsze tworzą między sobą kąt prosty, bo $\\frac{\\alpha}{2} + \\frac{\\beta}{2} = \\frac{180^\\circ}{2} = 90^\\circ$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Odcinki na prostej i ich środki",
+     "principle": "Gdy punkty leżą na prostej po kolei, długość całego odcinka jest sumą długości jego części. Środek odcinka dzieli go na dwie równe części.",
+     "formula": "$B \\text{ leży między } A \\text{ i } C \\Rightarrow |AC| = |AB| + |BC|$",
+     "example": {
+      "text": "Jeśli punkty $A, B, C$ leżą kolejno na prostej i $|AB| = 5$, $|BC| = 8$, to $|AC| = 5 + 8 = 13$.",
+      "note": "Gdy liczysz odległość między środkami odcinków $AB$ i $CD$ (w kolejności $A, B, C, D$), do połów tych odcinków dodaj cały odcinek $BC$."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Kąt przyległy uznany za równy",
+     "work": [
+      "Jeden z dwóch kątów przyległych ma miarę $50^\\circ$.",
+      "Drugi kąt przyległy też ma miarę $50^\\circ$."
+     ],
+     "note": "Zawsze równe są kąty wierzchołkowe. Kąty przyległe nie muszą być równe, za to zawsze dają razem $180^\\circ$."
+    },
+    {
+     "type": "trap_right",
+     "title": "Kąt przyległy z sumy 180°",
+     "work": [
+      "Jeden z dwóch kątów przyległych ma miarę $50^\\circ$.",
+      "$\\beta = 180^\\circ - 50^\\circ$",
+      "$\\beta = 130^\\circ$"
+     ],
+     "note": "Kąty przyległe zawsze dopełniają się do $180^\\circ$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Dwie proste przecinają się i tworzą kąt ostry o mierze $35^\\circ$. Kuba wyznacza miarę kąta rozwartego między tymi prostymi. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Dany kąt ostry ma miarę $35^\\circ$.",
+      "Kąt rozwarty jest przyległy do tego kąta ostrego.",
+      "Kąt przyległy też ma miarę $35^\\circ$.",
+      "Szukany kąt rozwarty ma miarę $35^\\circ$."
+     ],
+     "wrongLine": 2,
+     "explanation": "Pomylono kąty przyległe z wierzchołkowymi. Kąt przyległy zwykle nie ma tej samej miary (wyjątkiem jest kąt prosty), lecz dopełnia dany kąt do $180^\\circ$.",
+     "fix": "Kąt rozwarty ma miarę $180^\\circ - 35^\\circ = 145^\\circ$."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:4.2",
+   "title": "Trójkąty: kąty, boki, pole i przystawanie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Suma kątów w trójkącie",
+     "principle": "Suma miar wszystkich trzech kątów wewnętrznych w każdym trójkącie jest równa $180^\\circ$.",
+     "formula": "$\\alpha + \\beta + \\gamma = 180^\\circ$",
+     "example": {
+      "text": "Jeśli dwa kąty trójkąta mają miary $50^\\circ$ i $60^\\circ$, to trzeci kąt ma $180^\\circ - 50^\\circ - 60^\\circ = 70^\\circ$.",
+      "note": "W trójkącie równobocznym każdy kąt ma $60^\\circ$. Trójkąt może mieć najwyżej jeden kąt prosty lub rozwarty, bo dwa takie kąty dałyby już co najmniej $180^\\circ$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "16",
+      "page": 20
+     },
+     "prompt": "W trójkącie o kątach wewnętrznych $\\alpha, \\beta, \\gamma$ miara kąta $\\alpha$ jest równa różnicy miar dwóch pozostałych kątów. Uzasadnij, że ten trójkąt jest prostokątny.",
+     "connection": "Zadanie sprawdza uzasadnianie własności trójkąta.",
+     "solution": [
+      "Suma kątów wewnętrznych trójkąta wynosi $180^\\circ$: $\\alpha + \\beta + \\gamma = 180^\\circ$.",
+      "Miara $\\alpha$ jest różnicą dwóch pozostałych kątów, więc $\\alpha = \\beta - \\gamma$ (gdy $\\beta > \\gamma$) albo $\\alpha = \\gamma - \\beta$ (gdy $\\gamma > \\beta$).",
+      "Dla $\\alpha = \\beta - \\gamma$ podstaw do sumy: $(\\beta - \\gamma) + \\beta + \\gamma = 180^\\circ$, skąd $2\\beta = 180^\\circ$ i $\\beta = 90^\\circ$.",
+      "Analogicznie dla $\\alpha = \\gamma - \\beta$ otrzymujesz $2\\gamma = 180^\\circ$, czyli $\\gamma = 90^\\circ$.",
+      "Jeden z kątów trójkąta ma miarę $90^\\circ$, więc ten trójkąt jest prostokątny."
+     ],
+     "answer": "Kąt $\\beta = 90^\\circ$ (albo $\\gamma = 90^\\circ$), więc trójkąt jest prostokątny."
+    },
+    {
+     "type": "rule",
+     "title": "Kąty w trójkącie równoramiennym",
+     "principle": "W trójkącie równoramiennym kąty przy podstawie mają równe miary. Z kątów przy podstawie od razu wyznaczysz kąt między ramionami i odwrotnie.",
+     "formula": "$\\alpha = \\frac{180^\\circ - \\gamma}{2}$ ($\\alpha$ – przy podstawie, $\\gamma$ – między ramionami)",
+     "example": {
+      "text": "Jeśli kąt między ramionami ma miarę $40^\\circ$, to każdy kąt przy podstawie ma $\\frac{180^\\circ - 40^\\circ}{2} = 70^\\circ$.",
+      "note": "Kąt prosty lub rozwarty (np. $110^\\circ$) może leżeć wyłącznie między ramionami, bo dwa takie kąty przy podstawie dałyby już co najmniej $180^\\circ$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "13",
+      "page": 12
+     },
+     "prompt": "Dany jest trójkąt $ABC$, w którym kąt $BCA$ ma miarę $35^\\circ$. Punkt $D$ leży na boku $BC$ tego trójkąta. Odcinek $AD$ ma taką samą długość jak odcinek $BD$. Kąt $ADC$ ma miarę $130^\\circ$ (zobacz rysunek poniżej).\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nKąt $CAB$ ma miarę",
+     "options": [
+      "A. $95^\\circ$",
+      "B. $75^\\circ$",
+      "C. $90^\\circ$",
+      "D. $80^\\circ$"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza własności kątów w trójkątach.",
+     "solution": [
+      "Kąty $\\angle ADC$ i $\\angle ADB$ są przyległe, więc $|\\angle ADB| = 180^\\circ - 130^\\circ = 50^\\circ$.",
+      "Ponieważ $|AD| = |BD|$, trójkąt $ABD$ jest równoramienny o podstawie $AB$. Kąty przy podstawie są równe: $|\\angle DAB| = |\\angle DBA| = \\frac{180^\\circ - 50^\\circ}{2} = 65^\\circ$.",
+      "W trójkącie $ADC$: $|\\angle CAD| = 180^\\circ - 130^\\circ - 35^\\circ = 15^\\circ$.",
+      "Stąd $|\\angle CAB| = |\\angle DAB| + |\\angle CAD| = 65^\\circ + 15^\\circ = 80^\\circ$."
+     ],
+     "answer": "D ($80^\\circ$)"
+    },
+    {
+     "type": "rule",
+     "title": "Nierówność trójkąta",
+     "principle": "Z trzech odcinków da się zbudować trójkąt wtedy i tylko wtedy, gdy najdłuższy z nich jest krótszy od sumy dwóch pozostałych.",
+     "formula": "$c < a + b$ (gdzie $c$ jest najdłuższym bokiem)",
+     "example": {
+      "text": "Z odcinków $4$, $5$ i $8$ powstanie trójkąt, bo $8 < 4 + 5$. Z odcinków $3$, $4$ i $7$ nie powstanie, bo $7 = 3 + 4$, więc dwa krótsze odcinki tylko pokryłyby najdłuższy.",
+      "note": "W trójkącie równoramiennym o bokach $4$ i $9$ trzeci bok musi mieć długość $9$, bo dla boków $4, 4, 9$ nie zachodzi warunek $9 < 4 + 4$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pole trójkąta i jego wysokość",
+     "principle": "Pole trójkąta to połowa iloczynu długości boku i wysokości opuszczonej na ten bok (lub na prostą zawierającą ten bok).",
+     "formula": "$P = \\frac{a \\cdot h}{2},\\quad h = \\frac{2P}{a}$",
+     "example": {
+      "text": "Dla podstawy $a = 10$ i wysokości $h = 6$ pole wynosi $P = \\frac{10 \\cdot 6}{2} = 30$.",
+      "note": "Odcinek od wierzchołka do środka przeciwległego boku (środkowa) dzieli trójkąt na dwa o równych polach: mają równe podstawy i tę samą wysokość."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "18",
+      "page": 18
+     },
+     "prompt": "W czworokącie $ABCD$ o polu $48\\ \\text{cm}^2$ przekątna $AC$ ma długość $8$ cm i dzieli ten czworokąt na dwa trójkąty: $ABC$ i $ACD$ (zobacz rysunek). Wysokość trójkąta $ACD$ poprowadzona z wierzchołka $D$ do prostej $AC$ jest równa $2$ cm.\n\nOblicz wysokość trójkąta $ABC$ poprowadzoną z wierzchołka $B$ do prostej $AC$. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie łączy pole czworokąta z polem trójkąta.",
+     "solution": [
+      "Pole trójkąta $ACD$: $P_{ACD} = \\frac{8 \\cdot 2}{2} = 8\\text{ cm}^2$.",
+      "Pole trójkąta $ABC$ to pozostała część czworokąta: $P_{ABC} = 48 - 8 = 40\\text{ cm}^2$.",
+      "Ze wzoru na pole trójkąta $ABC$ dla podstawy $|AC| = 8\\text{ cm}$: $\\frac{8 \\cdot h_B}{2} = 40$, czyli $4h_B = 40$.",
+      "Po podzieleniu przez 4 otrzymujesz $h_B = 10\\text{ cm}$."
+     ],
+     "answer": "$10\\text{ cm}$"
+    },
+    {
+     "type": "rule",
+     "title": "Przystawanie trójkątów",
+     "principle": "Dwa trójkąty są przystające (mają taki sam kształt i wymiary), gdy zgadzają się odpowiednie elementy z jednej z trzech cech: bbb, bkb albo kbk.",
+     "formula": "bbb (3 boki), bkb (2 boki i kąt między nimi), kbk (bok i 2 kąty przy nim)",
+     "example": {
+      "text": "Dwa trójkąty mające boki długości $5$ i $6$ oraz kąt $40^\\circ$ między tymi bokami są przystające na podstawie cechy bkb.",
+      "note": "Same równe kąty nie wystarczą do przystawania – jeden trójkąt może być powiększeniem drugiego. W cesze bkb kąt musi leżeć dokładnie między danymi bokami."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "11",
+      "page": 10
+     },
+     "prompt": "Na rysunku przedstawiono trzy trójkąty.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nNa podstawie informacji przedstawionych na rysunku można stwierdzić, że",
+     "options": [
+      "A. trójkąt $ABC$ jest przystający do trójkąta $KLM$.",
+      "B. trójkąt $KLM$ jest przystający do trójkąta $PQR$.",
+      "C. trójkąt $PQR$ jest przystający do trójkąta $ABC$.",
+      "D. wszystkie trójkąty są do siebie przystające."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza cechy przystawania trójkątów.",
+     "solution": [
+      "W $\\triangle ABC$: $|\\angle ABC| = 180^\\circ - 45^\\circ - 76^\\circ = 59^\\circ$. Bok $|BC| = 7$ leży między kątami $59^\\circ$ i $76^\\circ$.",
+      "W $\\triangle KLM$: $|\\angle MKL| = 180^\\circ - 49^\\circ - 55^\\circ = 76^\\circ$. Bok $|KL| = 7$ leży między kątami $76^\\circ$ i $55^\\circ$.",
+      "W $\\triangle PQR$: $|\\angle PQR| = 180^\\circ - 55^\\circ - 76^\\circ = 49^\\circ$. Bok $|PR| = 7$ leży między kątami $55^\\circ$ i $76^\\circ$.",
+      "Trójkąty $KLM$ i $PQR$ mają bok długości $7$ między takimi samymi kątami ($55^\\circ$ i $76^\\circ$), więc są przystające z cechy kbk."
+     ],
+     "answer": "B (trójkąt $KLM$ jest przystający do trójkąta $PQR$)"
+    },
+    {
+     "type": "rule",
+     "title": "Kąt zewnętrzny trójkąta",
+     "principle": "Kąt zewnętrzny trójkąta (przyległy do jednego z kątów wewnętrznych) jest równy sumie dwóch pozostałych kątów wewnętrznych trójkąta.",
+     "formula": "$\\delta = \\alpha + \\beta$",
+     "example": {
+      "text": "Jeśli dwa kąty wewnętrzne trójkąta mają miary $45^\\circ$ i $70^\\circ$, to kąt zewnętrzny przy trzecim wierzchołku ma $45^\\circ + 70^\\circ = 115^\\circ$.",
+      "note": "To skrót z dwóch faktów: $\\delta = 180^\\circ - \\gamma$ (kąty przyległe) oraz $\\alpha + \\beta = 180^\\circ - \\gamma$ (suma kątów trójkąta)."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pole trójkąta bez dzielenia przez 2",
+     "work": [
+      "Pole trójkąta $P = 24$, podstawa $a = 8$.",
+      "$8 \\cdot h = 24$",
+      "$h = 3$"
+     ],
+     "note": "Pominięto dzielenie przez 2 we wzorze na pole trójkąta. Równanie $a \\cdot h = P$ dotyczy równoległoboku."
+    },
+    {
+     "type": "trap_right",
+     "title": "Wysokość ze wzoru na pole trójkąta",
+     "work": [
+      "Pole trójkąta $P = 24$, podstawa $a = 8$.",
+      "$\\frac{8 \\cdot h}{2} = 24$",
+      "$4h = 24$",
+      "$h = 6$"
+     ],
+     "note": "Możesz też od razu podwoić pole: $a \\cdot h = 2P = 48$, skąd $h = 48 : 8 = 6$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Pole trójkąta jest równe $30\\text{ cm}^2$, a jego podstawa ma długość $12\\text{ cm}$. Maja oblicza wysokość $h$ opuszczoną na tę podstawę. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Dane: $P = 30\\text{ cm}^2$, $a = 12\\text{ cm}$.",
+      "$12 \\cdot h = 30$",
+      "$h = 30 : 12$",
+      "$h = 2{,}5\\text{ cm}$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Zabrakło dzielenia przez 2 we wzorze $P = \\frac{a \\cdot h}{2}$. Iloczyn podstawy i wysokości jest równy podwojonemu polu ($2P = 60$).",
+     "fix": "$\\frac{12 \\cdot h}{2} = 30 \\Rightarrow 6h = 30 \\Rightarrow h = 5\\text{ cm}$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:4.3",
+   "title": "Twierdzenie Pitagorasa",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Obliczanie przeciwprostokątnej",
+     "principle": "W trójkącie prostokątnym suma kwadratów długości przyprostokątnych jest równa kwadratowi długości przeciwprostokątnej. Gdy szukasz przeciwprostokątnej, dodaj kwadraty i spierwiastkuj wynik.",
+     "formula": "$c^2 = a^2 + b^2$",
+     "example": {
+      "text": "Dla przyprostokątnych $6$ i $8$: $c^2 = 6^2 + 8^2 = 36 + 64 = 100$, więc $c = \\sqrt{100} = 10$.",
+      "note": "Przeciwprostokątna leży naprzeciw kąta prostego i jest najdłuższym bokiem. Zapamiętaj częste trójki: $3, 4, 5$ oraz $5, 12, 13$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "12",
+      "page": 10
+     },
+     "prompt": "Na kartce w kratkę Jurek wykonał rysunek. Na tym rysunku punkty $M$, $W$, $S$ oznaczają położenia odpowiednio: muzeum, wieży widokowej oraz schroniska. Wieża widokowa znajduje się 3 km na północ i 4 km na zachód od schroniska. Muzeum znajduje się 5 km na wschód od schroniska.\n\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Odległość w linii prostej schroniska od muzeum jest równa odległości w linii prostej schroniska od wieży widokowej.",
+      "S2. Odległość w linii prostej muzeum od wieży widokowej jest mniejsza niż 10 km."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza obliczanie odległości w terenie.",
+     "solution": [
+      "Od schroniska $S$ do muzeum $M$ jest w linii prostej $5\\text{ km}$.",
+      "Od $S$ do wieży $W$ jest $3\\text{ km}$ na północ i $4\\text{ km}$ na zachód: $|SW|^2 = 3^2 + 4^2 = 9 + 16 = 25$, więc $|SW| = 5\\text{ km} = |SM|$ – zdanie 1. to P.",
+      "Między $W$ ($4\\text{ km}$ na zachód od $S$) a $M$ ($5\\text{ km}$ na wschód od $S$) jest $4 + 5 = 9\\text{ km}$ w poziomie i $3\\text{ km}$ w pionie.",
+      "$|MW|^2 = 9^2 + 3^2 = 81 + 9 = 90$, więc $|MW| = \\sqrt{90}\\text{ km}$. Ponieważ $\\sqrt{90} < \\sqrt{100} = 10$, odległość jest mniejsza niż $10\\text{ km}$ – zdanie 2. to P."
+     ],
+     "answer": "PP (oba zdania są prawdziwe)"
+    },
+    {
+     "type": "rule",
+     "title": "Obliczanie przyprostokątnej",
+     "principle": "Gdy znasz przeciwprostokątną i jedną przyprostokątną, od kwadratu przeciwprostokątnej odejmij kwadrat znanej przyprostokątnej.",
+     "formula": "$a^2 = c^2 - b^2$",
+     "example": {
+      "text": "Dla przeciwprostokątnej $c = 13$ i przyprostokątnej $b = 5$: $a^2 = 13^2 - 5^2 = 169 - 25 = 144$, więc $a = \\sqrt{144} = 12$.",
+      "note": "Zawsze najpierw wskaż kąt prosty i najdłuższy bok – to od jego kwadratu odejmujesz."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "12",
+      "page": 12
+     },
+     "prompt": "W prostokącie $ABCD$ punkty $E$ i $F$ są środkami boków $BC$ i $CD$ (zobacz rysunek). Długość odcinka $EC$ jest równa 6 cm, a długość odcinka $EF$ jest równa 10 cm.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nObwód prostokąta $ABCD$ jest równy",
+     "options": [
+      "A. 64 cm",
+      "B. 56 cm",
+      "C. 40 cm",
+      "D. 28 cm"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie łączy własności prostokąta z trójkątem prostokątnym.",
+     "solution": [
+      "W trójkącie prostokątnym $ECF$ (kąt prosty przy $C$): $|FC|^2 = 10^2 - 6^2 = 100 - 36 = 64$, więc $|FC| = 8\\text{ cm}$.",
+      "Punkty $E$ i $F$ są środkami boków prostokąta, więc $|BC| = 2 \\cdot 6 = 12\\text{ cm}$ oraz $|CD| = 2 \\cdot 8 = 16\\text{ cm}$.",
+      "Obwód prostokąta $ABCD$: $2 \\cdot (12 + 16) = 2 \\cdot 28 = 56\\text{ cm}$."
+     ],
+     "answer": "B ($56\\text{ cm}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Wysokość w trójkącie równoramiennym",
+     "principle": "Wysokość opuszczona na podstawę w trójkącie równoramiennym dzieli tę podstawę na dwie równe części, a cały trójkąt na dwa przystające trójkąty prostokątne.",
+     "formula": "$h^2 = r^2 - \\left(\\frac{a}{2}\\right)^2$ ($r$ – ramię, $a$ – podstawa)",
+     "example": {
+      "text": "Ramię $r = 10$, podstawa $a = 12$ (połowa podstawy to $6$): $h^2 = 10^2 - 6^2 = 100 - 36 = 64$, więc $h = 8$.",
+      "note": "Do twierdzenia Pitagorasa bierz połowę podstawy, ale we wzorze na pole całego trójkąta użyj pełnej podstawy $a$. Licząc bok rombu, też bierz połowy: obu przekątnych."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Różnica długości w trapezie i przy słupach",
+     "principle": "W trapezie prostokątnym poprowadź wysokość z końca krótszej podstawy leżącego na ramieniu ukośnym, a przy dwóch słupach na równym gruncie poziomy odcinek od czubka niższego. W powstałym trójkącie prostokątnym jedna przyprostokątna to różnica długości.",
+     "formula": "$d = a - b$ (dla $a > b$)",
+     "example": {
+      "text": "Dwa słupy mają wysokości $3\\text{ m}$ i $8\\text{ m}$ i stoją w odległości $12\\text{ m}$. Różnica wysokości to $8 - 3 = 5\\text{ m}$, więc napięta lina między wierzchołkami ma $\\sqrt{5^2 + 12^2} = \\sqrt{169} = 13\\text{ m}$.",
+      "note": "Nie wstawiaj do twierdzenia Pitagorasa całej dłuższej podstawy ani całej wysokości wyższego słupa – najpierw odejmij krótszą długość."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wysokość na przeciwprostokątną",
+     "principle": "Pole trójkąta prostokątnego zapiszesz na dwa sposoby: z przyprostokątnych albo z przeciwprostokątnej i opuszczonej na nią wysokości. Porównanie tych zapisów daje wysokość.",
+     "formula": "$\\frac{a \\cdot b}{2} = \\frac{c \\cdot h}{2} \\Rightarrow a \\cdot b = c \\cdot h$",
+     "example": {
+      "text": "W trójkącie prostokątnym o bokach $3$, $4$ i $5$: $3 \\cdot 4 = 5 \\cdot h$, więc $h = \\frac{12}{5} = 2{,}4$.",
+      "note": "Wysokość opuszczona na przeciwprostokątną jest zawsze krótsza od obu przyprostokątnych."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2021,
+      "number": "19",
+      "page": 17
+     },
+     "prompt": "Dany jest prostokąt $ABCD$ o wymiarach $12$ cm i $16$ cm. Odcinek $AC$ jest przekątną tego prostokąta. Odcinek $DS$ jest wysokością trójkąta $ACD$ (patrz rysunek).\n\nOblicz długość odcinka $DS$. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie łączy własności prostokąta z wiadomościami o trójkącie prostokątnym.",
+     "solution": [
+      "Trójkąt $ACD$ jest prostokątny o przyprostokątnych $12\\text{ cm}$ i $16\\text{ cm}$.",
+      "Oblicz przeciwprostokątną $AC$: $|AC|^2 = 12^2 + 16^2 = 144 + 256 = 400$, więc $|AC| = 20\\text{ cm}$.",
+      "Porównaj dwa zapisy pola trójkąta $ACD$: $\\frac{12 \\cdot 16}{2} = \\frac{20 \\cdot |DS|}{2}$, czyli $96 = 10 \\cdot |DS|$.",
+      "Podziel przez $10$: $|DS| = 9{,}6\\text{ cm}$."
+     ],
+     "answer": "$9{,}6\\text{ cm}$"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Dodawanie kwadratów zamiast odejmowania",
+     "work": [
+      "Przeciwprostokątna $c = 10$, przyprostokątna $b = 6$.",
+      "$a^2 = 10^2 + 6^2$",
+      "$a^2 = 100 + 36 = 136$",
+      "$a = \\sqrt{136}$"
+     ],
+     "note": "Dodano kwadraty, choć szukana jest przyprostokątna. Wynik $\\sqrt{136} > 10$ jest większy od przeciwprostokątnej, co jest niemożliwe."
+    },
+    {
+     "type": "trap_right",
+     "title": "Odejmowanie kwadratów dla przyprostokątnej",
+     "work": [
+      "Przeciwprostokątna $c = 10$, przyprostokątna $b = 6$.",
+      "$a^2 = 10^2 - 6^2$",
+      "$a^2 = 100 - 36 = 64$",
+      "$a = 8$"
+     ],
+     "note": "Gdy szukasz przyprostokątnej, od kwadratu przeciwprostokątnej odejmij kwadrat znanej przyprostokątnej."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Drabina o długości $17\\text{ m}$ jest oparta o pionową ścianę, a jej dół stoi w odległości $8\\text{ m}$ od ściany. Tomek oblicza wysokość $h$, na którą sięga drabina. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Drabina jest przeciwprostokątną ($17\\text{ m}$), a $8\\text{ m}$ i $h$ to przyprostokątne.",
+      "$h^2 = 17^2 + 8^2$",
+      "$h^2 = 289 + 64 = 353$",
+      "$h = \\sqrt{353}\\text{ m}$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Wysokość $h$ jest przyprostokątną, więc od kwadratu długości drabiny trzeba odjąć kwadrat odległości od ściany, zamiast je dodawać.",
+     "fix": "$h^2 = 17^2 - 8^2 = 289 - 64 = 225 \\Rightarrow h = 15\\text{ m}$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:4.4",
+   "title": "Trójkąty szczególne i przekątna kwadratu",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Przekątna kwadratu",
+     "principle": "Długość przekątnej kwadratu jest równa długości jego boku pomnożonej przez $\\sqrt{2}$.",
+     "formula": "$d = a\\sqrt{2}$",
+     "example": {
+      "text": "Kwadrat o boku $a = 5$ ma przekątną długości $d = 5\\sqrt{2}$.",
+      "note": "Wzór wynika z twierdzenia Pitagorasa: $d^2 = a^2 + a^2 = 2a^2$. Nie myl go z przekątną sześcianu ($a\\sqrt{3}$)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Bok kwadratu z przekątnej",
+     "principle": "Aby z przekątnej kwadratu wyznaczyć bok, podziel przekątną przez $\\sqrt{2}$ i usuń pierwiastek z mianownika, mnożąc licznik i mianownik przez $\\sqrt{2}$.",
+     "formula": "$a = \\frac{d}{\\sqrt{2}} = \\frac{d\\sqrt{2}}{2}$",
+     "example": {
+      "text": "Dla przekątnej $d = 8$: $a = \\frac{8}{\\sqrt{2}} = \\frac{8\\sqrt{2}}{2} = 4\\sqrt{2}$.",
+      "note": "Jeśli szukasz od razu pola kwadratu o znanej przekątnej, możesz użyć wzoru $P = \\frac{d^2}{2}$, np. dla $d = 8$: $P = \\frac{64}{2} = 32$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Trójkąt o kątach 45°, 45°, 90°",
+     "principle": "W trójkącie prostokątnym równoramiennym (połowie kwadratu) obie przyprostokątne są równe, a przeciwprostokątna jest od nich $\\sqrt{2}$ razy dłuższa.",
+     "formula": "boki: $a,\\ a,\\ a\\sqrt{2}$",
+     "example": {
+      "text": "Gdy każda przyprostokątna ma długość $7$, przeciwprostokątna ma długość $7\\sqrt{2}$.",
+      "note": "Pole takiego trójkąta to $P = \\frac{a^2}{2}$. Jeśli znasz przeciwprostokątną, np. $8\\sqrt{2}$, od razu odczytujesz przyprostokątną $a = 8$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "20",
+      "page": 23
+     },
+     "prompt": "Z kartonu wycięto prostokąt $ABCD$ o wymiarach $3$ i $9$ (zobacz rysunek 1.). Następnie ten prostokąt rozcięto na dwie figury: trapez prostokątny oraz trójkąt prostokątny równoramienny. Z tych figur złożono równoległobok $KLMN$, który nie jest prostokątem (zobacz rysunek 2.).\n\nOblicz obwód równoległoboku $KLMN$. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie łączy rozcinanie i składanie figur z obliczaniem długości boków.",
+     "solution": [
+      "Przyprostokątne odciętego trójkąta są równe, a jedna z nich to krótszy bok prostokąta, więc obie mają długość $3$.",
+      "Jego przeciwprostokątna jest równa $a\\sqrt{2} = 3\\sqrt{2}$ (tak samo z Pitagorasa: $\\sqrt{3^2 + 3^2} = \\sqrt{18} = 3\\sqrt{2}$).",
+      "Trapez ma podstawy $9$ i $9 - 3 = 6$. Dołożony trójkąt wydłuża krótszą o $3$, więc równoległobok $KLMN$ ma boki $9$ oraz $3\\sqrt{2}$.",
+      "Obwód równoległoboku: $2 \\cdot 9 + 2 \\cdot 3\\sqrt{2} = 18 + 6\\sqrt{2}$."
+     ],
+     "answer": "$18 + 6\\sqrt{2}$"
+    },
+    {
+     "type": "rule",
+     "title": "Trójkąt o kątach 30°, 60°, 90°",
+     "principle": "W trójkącie o kątach $30^\\circ, 60^\\circ, 90^\\circ$ bok naprzeciw kąta $30^\\circ$ to połowa przeciwprostokątnej, a bok naprzeciw kąta $60^\\circ$ jest od niego $\\sqrt{3}$ razy dłuższy.",
+     "formula": "naprzeciw $30^\\circ$: $a$, naprzeciw $60^\\circ$: $a\\sqrt{3}$, naprzeciw $90^\\circ$: $2a$",
+     "example": {
+      "text": "Dla najkrótszego boku $a = 4$ pozostałe boki mają długości $4\\sqrt{3}$ (naprzeciw $60^\\circ$) oraz $8$ (przeciwprostokątna).",
+      "note": "Gdy znasz bok naprzeciw $60^\\circ$, np. $a\\sqrt{3} = 9$, podziel przez $\\sqrt{3}$: $a = \\frac{9}{\\sqrt{3}} = \\frac{9\\sqrt{3}}{3} = 3\\sqrt{3}$, a przeciwprostokątna to $6\\sqrt{3}$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "14",
+      "page": 14
+     },
+     "prompt": "Dany jest trójkąt równoboczny $ABC$ o boku długości 10 cm. W tym trójkącie poprowadzono wysokość $CD$. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Obwód trójkąta $ADC$ jest równy",
+     "options": [
+      "A. $10\\sqrt{3}$ cm",
+      "B. $20\\sqrt{3}$ cm",
+      "C. $(5 + 5\\sqrt{3})$ cm",
+      "D. $(15 + 5\\sqrt{3})$ cm"
+     ],
+     "connection": "Zadanie sprawdza własności trójkąta równobocznego.",
+     "solution": [
+      "W trójkącie $ADC$ kąt przy $A$ ma $60^\\circ$, przy $D$ jest kąt prosty, więc przy $C$ zostaje $30^\\circ$.",
+      "Przeciwprostokątna ma długość $|AC| = 10\\text{ cm}$, więc bok naprzeciw $30^\\circ$ to połowa przeciwprostokątnej: $|AD| = 5\\text{ cm}$.",
+      "Bok naprzeciw $60^\\circ$ (wysokość $CD$) ma długość $|CD| = 5\\sqrt{3}\\text{ cm}$.",
+      "Obwód trójkąta $ADC$: $10 + 5 + 5\\sqrt{3} = (15 + 5\\sqrt{3})\\text{ cm}$."
+     ],
+     "answer": "D ($(15 + 5\\sqrt{3})\\text{ cm}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Wysokość trójkąta równobocznego",
+     "principle": "Wysokość trójkąta równobocznego jest równa połowie długości jego boku pomnożonej przez $\\sqrt{3}$.",
+     "formula": "$h = \\frac{a\\sqrt{3}}{2}$",
+     "example": {
+      "text": "Trójkąt równoboczny o boku $a = 6$ ma wysokość $h = \\frac{6\\sqrt{3}}{2} = 3\\sqrt{3}$.",
+      "note": "Aby z wysokości wyznaczyć bok, pomnóż przez $2$ i podziel przez $\\sqrt{3}$, np. gdy $h = 6\\sqrt{3}$, to $a = 12$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pole trójkąta równobocznego",
+     "principle": "Pole trójkąta równobocznego jest równe ćwierci kwadratu jego boku pomnożonej przez $\\sqrt{3}$.",
+     "formula": "$P = \\frac{a^2\\sqrt{3}}{4}$",
+     "example": {
+      "text": "Dla boku $a = 4$: $P = \\frac{4^2\\sqrt{3}}{4} = \\frac{16\\sqrt{3}}{4} = 4\\sqrt{3}$.",
+      "note": "Pamiętaj o czwórce w mianowniku (nie dwójce). Sześciokąt foremny o boku $a$ składa się z 6 takich trójkątów, a romb o boku $a$ i kącie $60^\\circ$ z 2 takich trójkątów."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "10",
+      "page": 8
+     },
+     "prompt": "Dany jest trójkąt równoboczny o boku długości 2 cm. Oceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Wysokość tego trójkąta jest równa $\\sqrt{3}$ cm.",
+      "S2. Pole tego trójkąta jest równe $\\sqrt{3}$ cm²."
+     ],
+     "connection": "Zadanie sprawdza wysokość i pole trójkąta równobocznego.",
+     "solution": [
+      "Wysokość: $h = \\frac{2\\sqrt{3}}{2} = \\sqrt{3}\\text{ cm}$ – zdanie 1. jest prawdziwe (P).",
+      "Pole: $P = \\frac{2^2\\sqrt{3}}{4} = \\frac{4\\sqrt{3}}{4} = \\sqrt{3}\\text{ cm}^2$ – zdanie 2. jest prawdziwe (P)."
+     ],
+     "answer": "PP (oba zdania są prawdziwe)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Zamiana boków przy 30° i 60°",
+     "work": [
+      "Przeciwprostokątna ma długość $10$, szukamy boku naprzeciw kąta $30^\\circ$.",
+      "Połowa przeciwprostokątnej to $5$.",
+      "Bok naprzeciw kąta $30^\\circ$ ma długość $5\\sqrt{3}$."
+     ],
+     "note": "Długość $5\\sqrt{3}$ ma dłuższa przyprostokątna (leżąca naprzeciw kąta $60^\\circ$), a nie najkrótszy bok naprzeciw $30^\\circ$."
+    },
+    {
+     "type": "trap_right",
+     "title": "Właściwe boki naprzeciw 30° i 60°",
+     "work": [
+      "Przeciwprostokątna to $2a = 10$, więc $a = 5$.",
+      "Bok naprzeciw kąta $30^\\circ$ ma długość $a = 5$.",
+      "Bok naprzeciw kąta $60^\\circ$ ma długość $a\\sqrt{3} = 5\\sqrt{3}$."
+     ],
+     "note": "Zapamiętaj kolejność od najmniejszego do największego: kąt $30^\\circ \\to a$, kąt $60^\\circ \\to a\\sqrt{3}$, kąt $90^\\circ \\to 2a$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "W trójkącie o kątach $30^\\circ, 60^\\circ, 90^\\circ$ przeciwprostokątna ma długość $12$. Ola oblicza długość boku naprzeciw kąta $60^\\circ$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Przeciwprostokątna ma długość $2a = 12$.",
+      "Połowa przeciwprostokątnej to $a = 6$.",
+      "Bok naprzeciw kąta $60^\\circ$ to połowa przeciwprostokątnej, czyli $6$.",
+      "Szukany bok ma długość $6$."
+     ],
+     "wrongLine": 2,
+     "explanation": "Połowa przeciwprostokątnej ($6$) to bok naprzeciw kąta $30^\\circ$, a nie $60^\\circ$. Bok naprzeciw kąta $60^\\circ$ trzeba jeszcze pomnożyć przez $\\sqrt{3}$.",
+     "fix": "Bok naprzeciw kąta $60^\\circ$ ma długość $a\\sqrt{3} = 6\\sqrt{3}$."
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
-import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
+import { findMathLesson, MATH_LESSON_1_1, MATH_LESSONS } from '../../data/mathLessonMock';
 import {
   mapRemoteTaskToTaskDefinition,
   type RemoteChapterPack,
@@ -14,6 +14,8 @@ import type {
   SubjectId,
   TaskDefinition,
 } from '../../types/domain';
+import type { LessonSlidesPack } from '../../types/lessonSlides';
+import { topicLabel } from '../../lib/topicLabel';
 import { contentPackService } from './contentPackService';
 
 export interface ChapterDescriptor {
@@ -174,9 +176,8 @@ export const SUBJECT_CHAPTERS: Record<SubjectId, readonly ChapterDescriptor[]> =
 };
 
 function formatSkillTag(tag: string): string {
-  const cleaned = tag.replace(/[_-]+/g, ' ').trim();
-  if (!cleaned) return 'Zadania egzaminacyjne';
-  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  const formatted = topicLabel(tag);
+  return formatted || 'Zadania egzaminacyjne';
 }
 
 function formatNodeNumber(lessonId: string): string {
@@ -236,6 +237,16 @@ function buildGeneratedTheory(
   }
 
   return cards;
+}
+
+/** Slajdy są plikiem statycznym aplikacji; ich brak nie blokuje zadań. */
+async function loadSlidesPack(chapterId: string): Promise<LessonSlidesPack | null> {
+  try {
+    const res = await fetch(`/lessons/${chapterId}.json`);
+    return res.ok ? ((await res.json()) as LessonSlidesPack) : null;
+  } catch {
+    return null;
+  }
 }
 
 class ContentRegistryStore {
@@ -380,10 +391,12 @@ class ContentRegistryStore {
       mappedTasks.push(mapped);
 
       if (remote.lessonEligible === false) continue;
-      const lessonIds =
+      // Startowa lekcja 1.1 ma własne zadania o potęgach, więc zadania banku z 1.1 (podzielność) są lekcją 1.5.
+      const lessonIds = (
         remote.taxonomy.lessonIds.length > 0
           ? remote.taxonomy.lessonIds
-          : [`lesson:${chapter.chapterNumber}.1`];
+          : [`lesson:${chapter.chapterNumber}.1`]
+      ).map((id) => (chapter.chapterId === 'math_ch01' && id === MATH_LESSON_1_1.id ? 'lesson:1.5' : id));
 
       for (const lid of lessonIds) {
         const list = byLesson.get(lid) ?? [];
@@ -394,6 +407,7 @@ class ContentRegistryStore {
 
     this.chapterTasks[chapter.chapterId] = mappedTasks;
 
+    if (chapter.chapterId === 'math_ch01') byLesson.set(MATH_LESSON_1_1.id, []);
     const sortedLessonIds = Array.from(byLesson.keys()).sort(compareLessonIds);
     const finalLessonIds: string[] = [];
 
@@ -449,7 +463,7 @@ class ContentRegistryStore {
     const task = (async () => {
       try {
         const chapters = SUBJECT_CHAPTERS[subjectId];
-        const [chapterPacks, sheetsPack] = await Promise.all([
+        const [chapterPacks, sheetsPack, slidePacks] = await Promise.all([
           Promise.all(
             chapters.map(async (ch) => ({
               chapter: ch,
@@ -457,12 +471,23 @@ class ContentRegistryStore {
             }))
           ),
           contentPackService.loadCkeSheetsPack(subjectId),
+          Promise.all(chapters.map((ch) => loadSlidesPack(ch.chapterId))),
         ]);
+
+        // Brak manifestu (offline) daje same puste paczki; to błąd, który wolno ponowić.
+        if (chapterPacks.every(({ pack }) => !pack)) {
+          throw new Error('Nie udało się pobrać zadań z Firebase.');
+        }
 
         for (const { chapter, pack } of chapterPacks) {
           if (pack) {
             this.ingestChapterPack(chapter, pack);
           }
+        }
+
+        for (const { lessonId, title, slides } of slidePacks.flatMap((pack) => pack?.lessons ?? [])) {
+          const lesson = this.getLessonById(lessonId);
+          if (lesson) this.lessonsById[lessonId] = { ...lesson, title, slides };
         }
 
         if (sheetsPack) {

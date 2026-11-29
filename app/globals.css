@@ -1,23 +1,43 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Promienie: kratka 8, kontrolka 12, karta i panel 16. */
+@theme {
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Default: Nocturne Gaming (Dark) */
+/* Arkusz E8 — negatyw tuszu (Dark, domyślny) */
 :root,
 .dark {
   color-scheme: dark;
-  --bg-canvas: #080C16;
-  --bg-surface: #11192B;
-  --bg-elevated: #19243D;
-  --border-subtle: #24324E;
-  --border-3d-edge: #050811;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --accent-primary: #FFB800;
-  --accent-primary-edge: #B45309;
-  --on-accent: #080C16;
-  --accent-text: #FFC933;
+  --bg-canvas: #0A0B0E;
+  --bg-surface: #181B21;
+  --bg-elevated: #232831;
+  --bg-inset: #0F1115;
+  --bg-raised: #2A303A;
+  --danger-text: #FB7185;
+  --hover-tint: rgb(255 255 255 / 0.1);
+  --hover-brightness: 1.14;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px -8px rgb(0 0 0 / 0.6);
+  --shadow-sheet: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.5), 0 22px 40px -16px rgb(0 0 0 / 0.85);
+  --shadow-float: 0 4px 18px rgb(0 0 0 / 0.55);
+  --shadow-well: inset 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-action: 0 8px 16px -8px rgb(0 0 0 / 0.8);
+  --border-subtle: #343841;
+  --border-3d-edge: #050607;
+  --text-primary: #F3F4F6;
+  --text-secondary: #A5ABB5;
+  --ink: #F3F4F6;
+  --accent-primary: #FFD60A;
+  --accent-primary-edge: #A88A00;
+  --on-accent: #111316;
+  --accent-text: #FFD60A;
   --success: #10B981;
   --success-edge: #047857;
   --on-success: #080C16;
@@ -36,20 +56,31 @@
   --medal-bronze: #F59E0B;
 }
 
-/* Solar Gaming (Light) */
+/* Arkusz E8 — kartka na biurku (Light) */
 [data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #F4F6FB;
+  --bg-canvas: #DFE3EA;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F8FAFC;
-  --border-subtle: #DCE3F0;
-  --border-3d-edge: #CBD5E1;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --accent-primary: #D97706;
-  --accent-primary-edge: #92400E;
-  --on-accent: #0F172A;
-  --accent-text: #92400E;
+  --bg-elevated: #EEF1F5;
+  --bg-inset: #E1E5EC;
+  --bg-raised: #FFFFFF;
+  --danger-text: #BE123C;
+  --hover-tint: rgb(17 19 22 / 0.1);
+  --hover-brightness: 0.82;
+  --shadow-card: 0 1px 2px rgb(24 32 56 / 0.08), 0 8px 18px -8px rgb(24 32 56 / 0.2);
+  --shadow-sheet: 0 2px 4px rgb(24 32 56 / 0.1), 0 22px 40px -16px rgb(24 32 56 / 0.4);
+  --shadow-float: 0 4px 18px rgb(24 32 56 / 0.14);
+  --shadow-well: inset 0 1px 2px rgb(24 32 56 / 0.14);
+  --shadow-action: 0 8px 16px -8px rgb(92 70 0 / 0.55);
+  --border-subtle: #C8CDD4;
+  --border-3d-edge: #9AA1AB;
+  --text-primary: #111316;
+  --text-secondary: #4B515B;
+  --ink: #111316;
+  --accent-primary: #E0B400;
+  --accent-primary-edge: #111316;
+  --on-accent: #111316;
+  --accent-text: #6E5200;
   --success: #047857;
   --success-edge: #065F46;
   --on-success: #FFFFFF;
@@ -68,7 +99,24 @@
   --medal-bronze: #9A3412;
 }
 
-html { scroll-padding-block: 4rem 5rem; }
+/* Kolor przedmiotu: data-subject na <html> (aktywny) albo na elemencie listy przedmiotów. */
+:root,
+[data-subject='math'] { --subject: #3148B8; --subject-text: #A3B3FF; }
+[data-subject='polish'] { --subject: #8E2668; --subject-text: #F2A5D2; }
+[data-subject='english'] { --subject: #0B6675; --subject-text: #6FD0DD; }
+[data-theme='light'],
+[data-theme='light'] [data-subject='math'],
+[data-theme='light'][data-subject='math'] { --subject-text: #3148B8; }
+[data-theme='light'] [data-subject='polish'],
+[data-theme='light'][data-subject='polish'] { --subject-text: #8E2668; }
+[data-theme='light'] [data-subject='english'],
+[data-theme='light'][data-subject='english'] { --subject-text: #0B6675; }
+
+.subject-icon { color: var(--subject-text); }
+.nav-current { background: color-mix(in srgb, var(--subject-text) 16%, var(--bg-surface)); }
+
+html { scroll-padding-block: 4rem 5rem; caret-color: var(--accent-text); scrollbar-color: var(--border-subtle) var(--bg-canvas); }
+::selection { background: #FFD60A; color: #111316; }
 
 html,
 body {
@@ -84,22 +132,10 @@ h2,
 h3,
 h4,
 .font-display {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Archivo Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  font-stretch: 88%;
 }
 
-/* Shine sweep animation for shop card purchase */
-@keyframes shineSweep {
-  0% {
-    transform: translateX(-140%) skewX(-20deg);
-  }
-  100% {
-    transform: translateX(240%) skewX(-20deg);
-  }
-}
-
-.animate-shine-sweep {
-  animation: shineSweep 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
 
 /* KaTeX horizontal scroll safety on mobile */
 .katex-display {
@@ -113,26 +149,22 @@ h4,
   font-size: clamp(1.65rem, 1.35rem + 1.2vw, 2.25rem);
   font-weight: 800;
   line-height: 1.16;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-.study-panel,
-.study-feature {
+.study-panel {
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 1.125rem;
-}
-
-.study-feature {
-  border-color: color-mix(in srgb, var(--accent-text) 45%, var(--border-subtle));
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
 }
 
 .study-board {
   position: relative;
   isolation: isolate;
   border: 1px solid var(--border-subtle);
-  border-radius: 0.875rem;
+  border-radius: 1rem;
   background-color: var(--bg-canvas);
   background-image:
     linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
@@ -145,7 +177,7 @@ h4,
 .study-board-mark {
   position: absolute;
   z-index: -1;
-  font: 800 clamp(1.2rem, 3vw, 2.1rem)/1 'Plus Jakarta Sans', sans-serif;
+  font: 800 clamp(1.2rem, 3vw, 2.1rem)/1 'Archivo Variable', sans-serif;
   color: var(--accent-text);
   opacity: 0.75;
   inset: 21% auto auto 8%;
@@ -212,14 +244,9 @@ h4,
 
 .study-lesson-symbol {
   color: var(--accent-text);
-  font: 800 clamp(2rem, 8vw, 3.5rem)/1 'Plus Jakarta Sans', sans-serif;
+  font: 800 clamp(2rem, 8vw, 3.5rem)/1 'Archivo Variable', sans-serif;
 }
 
-.learn-map-header {
-  background-image: repeating-linear-gradient(
-    135deg, transparent 0 15px, color-mix(in srgb, var(--accent-text) 6%, transparent) 15px 16px
-  );
-}
 
 .learn-route { display: grid; gap: 0.95rem; padding-left: 0.125rem; }
 
@@ -239,10 +266,10 @@ h4,
   top: 2.8rem;
   bottom: -2.2rem;
   left: calc(var(--route-column) / 2 - 1px);
-  border-left: 2px dashed var(--border-subtle);
+  border-left: 2px solid var(--border-subtle);
 }
 
-.learn-stop[data-state='done']::after { border-color: var(--success); border-left-style: solid; }
+.learn-stop[data-state='done']::after { border-color: var(--subject-text); }
 
 .learn-marker {
   z-index: 1;
@@ -251,24 +278,17 @@ h4,
   width: var(--route-column);
   aspect-ratio: 1;
   margin-top: 0.82rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: 0.9rem;
-  background: var(--bg-elevated);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   color: var(--text-secondary);
 }
 
 .learn-marker-dot { width: 0.45rem; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
-.learn-stop[data-state='done'] .learn-marker { color: var(--success); border-color: var(--success); }
-.learn-stop[data-state='current'] .learn-marker {
-  background: var(--accent-primary);
-  color: var(--on-accent);
-  border-color: var(--accent-primary-edge);
-  box-shadow: 0 3px var(--accent-primary-edge);
-}
-.learn-stop[data-state='current'] .learn-lesson {
-  border-color: var(--accent-text);
-  box-shadow: 0 3px color-mix(in srgb, var(--accent-text) 22%, transparent);
-}
+.learn-stop[data-state='done'] .learn-marker { background: var(--subject); color: #FFFFFF; }
+.learn-stop[data-state='current'] .learn-marker { background: var(--subject); color: #FFFFFF; box-shadow: var(--shadow-sheet); }
+.learn-stop[data-state='current'] .learn-lesson { box-shadow: var(--shadow-sheet); }
 
 .worked-example { display: grid; }
 .worked-example-step {
@@ -285,16 +305,16 @@ h4,
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: 0.625rem;
-  color: var(--accent-text);
-  background: color-mix(in srgb, var(--accent-text) 10%, var(--bg-surface));
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  font-variant-numeric: tabular-nums;
   font-size: 0.8rem;
   font-weight: 800;
 }
 
 .worked-equation {
   margin-top: 0.45rem;
-  border-radius: 0.65rem;
+  border-radius: 0.75rem;
   padding-inline: 0.45rem;
   background: var(--bg-canvas);
   font-size: clamp(0.875rem, 3.8vw, 1.0625rem);
@@ -368,16 +388,17 @@ h4,
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: var(--bg-elevated);
+  background: var(--bg-inset);
+  box-shadow: var(--shadow-well);
 }
 
-.study-progress::-webkit-progress-bar { background: var(--bg-elevated); }
-.study-progress::-webkit-progress-value { background: var(--accent-text); }
-.study-progress::-moz-progress-bar { background: var(--accent-text); }
+.study-progress::-webkit-progress-bar { background: transparent; }
+.study-progress::-webkit-progress-value { background: var(--subject-text); border-radius: 999px; }
+.study-progress::-moz-progress-bar { background: var(--subject-text); border-radius: 999px; }
 
 .study-stat {
   margin-top: 0.25rem;
-  font: 800 1.375rem/1.2 'Plus Jakarta Sans', sans-serif;
+  font: 800 1.375rem/1.2 'Archivo Variable', sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -395,7 +416,10 @@ h4,
   cursor: pointer;
 }
 
-.study-link svg { color: var(--accent-text); }
+.study-link:first-child { border-radius: 1rem 1rem 0 0; }
+.study-link:last-child { border-radius: 0 0 1rem 1rem; }
+.study-link:only-child { border-radius: 1rem; }
+.study-link svg { color: var(--subject-text); }
 .study-link svg:last-child { grid-column: 4; color: var(--text-secondary); }
 .study-link small { color: var(--text-secondary); }
 
@@ -403,7 +427,7 @@ h4,
   .study-link:hover { background: var(--bg-elevated); }
 }
 
-:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+:where(button, a, input, textarea, select, [tabindex]:not([tabindex='-1'])):focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
@@ -417,10 +441,8 @@ h4,
   .welcome-orbit { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-shine-sweep { display: none; }
-}
 
+html[data-pointer] :is(button, [role='tab'], [role='radio']):focus-visible { outline: none; }
 
 .study-dialog {
   position: fixed;
@@ -501,7 +523,7 @@ html:has(.study-dialog[open]) { overflow-y: hidden; }
   z-index: 1;
   bottom: env(safe-area-inset-bottom, 0px);
   padding: 0.25rem 0.875rem 0.875rem;
-  border-radius: 0 0 1.125rem 1.125rem;
+  border-radius: 0 0 1rem 1rem;
   background: var(--bg-surface);
 }
 
@@ -540,4 +562,160 @@ html:has(.study-dialog[open]) { overflow-y: hidden; }
     width: 100%;
     opacity: 0.7;
   }
+}
+
+/* ---- Arkusz E8: Start ---- */
+.sheet {
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sheet);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  /* Tekst nagłówka czyta te zmienne, więc podmiana działa dla wszystkich dzieci. */
+  --text-primary: #FFFFFF;
+  --text-secondary: #E6EAF6;
+  background: var(--subject);
+  color: var(--text-primary);
+}
+
+/* Biały przycisk na kolorze przedmiotu, w obu motywach. */
+.sheet-head .btn[data-variant='secondary'] { background: #FFFFFF; border-color: #FFFFFF; color: #111316; }
+.sheet-head .btn[data-variant='secondary']:hover:not(:disabled) { background: #D5DCF0; border-color: #111316; color: #111316; }
+.sheet-head .btn:focus-visible { outline-color: #FFFFFF; }
+
+.sheet-body { padding: 1.25rem 1rem 1rem; }
+
+.digit-box,
+.task-number,
+.task-box {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  font-family: 'Archivo Variable', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.digit-box {
+  width: 1.75rem;
+  height: 2.125rem;
+  border: 0;
+  background: #FFFFFF;
+  color: #111316;
+  font-size: 1.25rem;
+  font-stretch: 80%;
+}
+
+.task-number {
+  flex: none;
+  min-width: 3rem;
+  height: 3rem;
+  padding-inline: 0.375rem;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--subject-text) 16%, var(--bg-surface));
+  color: var(--subject-text);
+  font-size: 1.125rem;
+  font-stretch: 80%;
+}
+
+.task-box {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  background: var(--bg-inset);
+  box-shadow: var(--shadow-well);
+  animation: task-box-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+.task-box[data-current] { color: #FFFFFF; background: var(--subject); box-shadow: none; }
+.task-box[data-outcome='correct'] { border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg-surface); }
+.task-box[data-outcome='wrong'] { border: 1.5px solid var(--danger); color: var(--danger); }
+.task-box[data-outcome='partial'],
+.task-box[data-outcome='ungraded'] { border: 1.5px solid var(--ink); color: var(--text-primary); }
+
+@keyframes task-box-in {
+  from { opacity: 0.25; transform: translateY(3px); clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+
+@media (min-width: 640px) {
+  .sheet-head { padding: 0.875rem 1.25rem; }
+  .sheet-body { padding: 1.5rem 1.25rem 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-box { animation: none; }
+}
+
+/* ---- Przyciski: płaskie, miękki cień tylko pod primary ---- */
+/* W warstwie components, żeby klasy Tailwinda z className mogły je nadpisać. */
+@layer components {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+.btn[data-size='sm'] { min-height: 2.75rem; padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
+.btn[data-size='lg'] { min-height: 3rem; padding: 0.625rem 1.25rem; font-size: 1rem; }
+
+.btn[data-variant='primary'] { background: #FFD60A; color: #111316; box-shadow: var(--shadow-action); }
+.btn[data-variant='secondary'] { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle); }
+.btn[data-variant='success'] { background: var(--success); color: var(--on-success); }
+.btn[data-variant='danger'] { background: var(--danger); color: var(--on-danger); }
+.btn[data-variant='info'] { background: var(--info); color: var(--on-info); }
+
+@media (hover: hover) {
+  .btn[data-variant='primary']:hover:not(:disabled) { background: #E0B000; }
+  .btn[data-variant='secondary']:hover:not(:disabled) { background: color-mix(in srgb, var(--text-primary) 12%, var(--bg-surface)); border-color: var(--text-primary); }
+  .btn[data-variant='success']:hover:not(:disabled),
+  .btn[data-variant='danger']:hover:not(:disabled),
+  .btn[data-variant='info']:hover:not(:disabled) { filter: brightness(var(--hover-brightness)); }
+}
+.btn.btn-picked { background: color-mix(in srgb, var(--subject-text) 16%, var(--bg-surface)); border-color: var(--subject-text); }
+.btn.btn-picked:hover:not(:disabled) { background: color-mix(in srgb, var(--subject-text) 30%, var(--bg-surface)); border-color: var(--subject-text); }
+.btn:active:not(:disabled) { filter: brightness(0.88); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.btn:disabled { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-subtle); cursor: not-allowed; box-shadow: none; }
+}
+
+/* Najechanie: pozostałe przyciski (karty, zakładki, odpowiedzi) ciemnieją lub jaśnieją, a opis przechodzi na tekst główny. */
+@media (hover: hover) {
+  button:not(.btn, :disabled, [aria-disabled='true']):hover {
+    --text-secondary: var(--text-primary);
+    background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
+  }
+}
+
+/* ---- Slajdy lekcji ---- */
+.lesson-formula {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--subject-text) 14%, var(--bg-surface));
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.0625rem;
+  font-weight: 700;
 }

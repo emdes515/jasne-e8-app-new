@@ -565,6 +565,7 @@ export function FamilyOnboarding() {
                           key={subject.id}
                           type="button"
                           className={styles.subjectCard}
+                          data-subject={subject.id}
                           data-tone={subject.tone}
                           aria-pressed={active}
                           onClick={() => {

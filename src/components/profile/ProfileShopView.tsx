@@ -91,13 +91,13 @@ export function ProfileShopView() {
   const getFrameBorderClass = (frame: LumiLoadout['profileFrame']) => {
     switch (frame) {
       case 'emerald_impulse_frame':
-        return 'border-[var(--success)] shadow-[0_6px_0_0_var(--success-edge)]';
+        return 'border-[var(--success)]';
       case 'gold_ring_frame':
-        return 'border-[var(--accent-primary)] shadow-[0_6px_0_0_var(--accent-primary-edge)]';
+        return 'border-[var(--accent-primary)]';
       case 'cyber_plasma_frame':
-        return 'border-[var(--info)] shadow-[0_6px_0_0_var(--info-edge)]';
+        return 'border-[var(--info)]';
       default:
-        return 'border-[var(--border-subtle)] shadow-[0_6px_0_0_var(--border-3d-edge)]';
+        return 'border-transparent';
     }
   };
 
@@ -114,7 +114,7 @@ export function ProfileShopView() {
           variants={STAGGER_ITEM_VARIANTS}
           role="tablist"
           aria-label="Sekcje Profilu i Sklepu"
-          className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)]"
+          className="grid grid-cols-2 gap-1 p-1 rounded-md bg-[var(--bg-inset)] shadow-[var(--shadow-well)]"
         >
           <button
             type="button"
@@ -124,26 +124,26 @@ export function ProfileShopView() {
               playSound('tabSwitch');
               setSectionTab('profile');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] px-4 rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
           >
             {sectionTab === 'profile' && (
               <motion.span
                 layoutId="profile-shop-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                className="absolute inset-0 rounded-sm bg-[var(--bg-raised)] shadow-[var(--shadow-card)]"
               />
             )}
             <User
               className={`relative z-10 w-4 h-4 ${
                 sectionTab === 'profile'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--accent-text)]'
+                  ? 'text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)]'
               }`}
             />
             <span
               className={`relative z-10 ${
                 sectionTab === 'profile'
-                  ? 'text-[var(--on-accent)]'
+                  ? 'text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -159,26 +159,26 @@ export function ProfileShopView() {
               playSound('tabSwitch');
               setSectionTab('shop');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] px-4 rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
           >
             {sectionTab === 'shop' && (
               <motion.span
                 layoutId="profile-shop-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                className="absolute inset-0 rounded-sm bg-[var(--bg-raised)] shadow-[var(--shadow-card)]"
               />
             )}
             <ShoppingBag
               className={`relative z-10 w-4 h-4 ${
                 sectionTab === 'shop'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--accent-text)]'
+                  ? 'text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)]'
               }`}
             />
             <span
-              className={`relative z-10 ${
+              className={`relative z-10 tabular-nums ${
                 sectionTab === 'shop'
-                  ? 'text-[var(--on-accent)]'
+                  ? 'text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -195,12 +195,12 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Karta Gracza"
-              className={`rounded-3xl bg-[var(--bg-surface)] border-2 p-5 sm:p-6 ${getFrameBorderClass(
+              className={`rounded-lg bg-[var(--bg-surface)] shadow-[var(--shadow-card)] border p-5 sm:p-6 ${getFrameBorderClass(
                 state.loadout.profileFrame
               )}`}
             >
               <div className="flex flex-col sm:flex-row items-center gap-5">
-                <div className="p-3 rounded-3xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shrink-0">
+                <div className="p-3 rounded-lg bg-[var(--bg-inset)] shadow-[var(--shadow-well)] shrink-0">
                   <LumiMascot
                     mood="happy"
                     loadout={state.loadout}
@@ -210,12 +210,12 @@ export function ProfileShopView() {
 
                 <div className="flex-1 w-full text-center sm:text-left space-y-2">
                   <div>
-                    <div className="text-xs font-extrabold font-display text-[var(--accent-text)]">
-                      {PLAYER_TITLE_LABELS[state.loadout.playerTitle]}
-                    </div>
                     <h1 className="text-2xl font-extrabold font-display text-[var(--text-primary)]">
                       {state.nickname}
                     </h1>
+                    <div className="text-xs font-extrabold font-display text-[var(--accent-text)]">
+                      {PLAYER_TITLE_LABELS[state.loadout.playerTitle]}
+                    </div>
                     <div className="text-xs text-[var(--text-secondary)]">
                       Ramka: {PROFILE_FRAME_LABELS[state.loadout.profileFrame]}{' '}
                       · Kolor Lumi:{' '}
@@ -224,7 +224,7 @@ export function ProfileShopView() {
                   </div>
 
                   {/* Rank E8 Progress */}
-                  <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-left">
+                  <div className="p-3.5 rounded-md bg-[var(--bg-elevated)] text-left">
                     <div className="flex items-center justify-between text-xs font-bold mb-1">
                       <span className="flex items-center gap-1.5 font-extrabold font-display text-[var(--text-primary)]">
                         <Crown className="w-4 h-4 text-[var(--accent-text)]" />
@@ -234,9 +234,9 @@ export function ProfileShopView() {
                         {state.xp} XP
                       </span>
                     </div>
-                    <div className="h-2.5 w-full rounded-full bg-[var(--bg-canvas)] overflow-hidden">
+                    <div className="h-2.5 w-full rounded-full bg-[var(--bg-inset)] shadow-[var(--shadow-well)] overflow-hidden">
                       <div
-                        className="h-full bg-[var(--accent-primary)] rounded-full transition-all"
+                        className="h-full bg-[var(--subject-text)] transition-all"
                         style={{ width: `${rankInfo.progressPercent}%` }}
                       />
                     </div>
@@ -249,7 +249,7 @@ export function ProfileShopView() {
 
                   {/* Streak Shields & Quick Shop CTA */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--info)] tabular-nums">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--info-text)] tabular-nums">
                       <Shield className="w-4 h-4" />
                       <span>Tarcze Serii: {state.streakShields}/2</span>
                     </div>
@@ -291,10 +291,10 @@ export function ProfileShopView() {
             >
               <div className="flex items-start gap-3 min-w-0">
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  className={`w-10 h-10 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-center justify-center shrink-0 ${
                     cloudUser
-                      ? 'bg-[var(--success)]/15 text-[var(--success)]'
-                      : 'bg-[var(--info)]/15 text-[var(--info)]'
+                      ? 'text-[var(--success-text)]'
+                      : 'text-[var(--text-primary)]'
                   }`}
                 >
                   {cloudUser ? <ShieldCheck className="w-5 h-5" /> : <Cloud className="w-5 h-5" />}
@@ -320,18 +320,18 @@ export function ProfileShopView() {
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <Link
                   href="/pro#opiekunowie"
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-bold text-[var(--info)] hover:underline"
+                  className="inline-flex min-h-11 items-center rounded-md px-3 text-xs font-bold text-[var(--info-text)] hover:underline"
                 >
                   Informacje dla opiekunów
                 </Link>
                 <Link
                   href="/prywatnosc"
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-bold text-[var(--info)] hover:underline"
+                  className="inline-flex min-h-11 items-center rounded-md px-3 text-xs font-bold text-[var(--info-text)] hover:underline"
                 >
                   Prywatność i RODO
                 </Link>
                 <TactileButton
-                  variant={cloudUser ? 'secondary' : 'info'}
+                  variant="secondary"
                   size="sm"
                   className="shrink-0"
                   onClick={() => setAccountModalOpen(true)}
@@ -395,20 +395,28 @@ export function ProfileShopView() {
                           setSectionTab('shop');
                           return;
                         }
-                        const catalogItem = SHOP_CATALOG.find(
-                          (it) => it.id === skin.itemId
+                        // Kolory startowe nie są w sklepie, więc nie mają wpisu w katalogu.
+                        purchaseOrEquipShopItem(
+                          SHOP_CATALOG.find((it) => it.id === skin.itemId) ?? {
+                            id: skin.itemId,
+                            category: 'mascot',
+                            name: LUMI_COLOR_LABELS[skin.id],
+                            description: '',
+                            price: 0,
+                            rarity: 'common',
+                            slot: 'colorScheme',
+                            slotValue: skin.id,
+                          }
                         );
-                        if (catalogItem) {
-                          purchaseOrEquipShopItem(catalogItem);
-                        }
                       }}
                       disabled={!owned}
-                      className={`min-h-[48px] p-2 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 text-xs font-bold transition-all ${
+                      aria-pressed={active}
+                      className={`min-h-[48px] p-2 rounded-md border flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors ${
                         active
-                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]'
+                          ? 'nav-current border-[var(--subject-text)]'
                           : owned
                           ? 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] cursor-pointer'
-                          : 'bg-[var(--bg-canvas)]/20 border-[var(--border-subtle)] opacity-45 cursor-not-allowed'
+                          : 'border-transparent bg-[var(--bg-inset)] shadow-[var(--shadow-well)] text-[var(--text-secondary)] cursor-not-allowed'
                       }`}
                     >
                       <span
@@ -438,10 +446,10 @@ export function ProfileShopView() {
                   return (
                     <div
                       key={r.id}
-                      className={`p-3 rounded-2xl border-2 text-center ${
+                      className={`p-3 rounded-md border text-center ${
                         unlocked
-                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]'
-                          : 'bg-[var(--bg-canvas)]/60 border-dashed border-[var(--border-subtle)]'
+                          ? 'nav-current border-[var(--subject-text)]'
+                          : 'border-transparent bg-[var(--bg-inset)] shadow-[var(--shadow-well)]'
                       }`}
                     >
                       <div
@@ -482,7 +490,8 @@ export function ProfileShopView() {
 
                 <div className="grid grid-cols-2 gap-2 shrink-0">
                   <TactileButton
-                    variant={state.theme === 'dark' ? 'primary' : 'secondary'}
+                    variant="secondary"
+                    className={state.theme === 'dark' ? 'btn-picked' : ''}
                     size="sm"
                     onClick={() => setTheme('dark')}
                   >
@@ -490,7 +499,8 @@ export function ProfileShopView() {
                     <span>Nocturne Dark</span>
                   </TactileButton>
                   <TactileButton
-                    variant={state.theme === 'light' ? 'primary' : 'secondary'}
+                    variant="secondary"
+                    className={state.theme === 'light' ? 'btn-picked' : ''}
                     size="sm"
                     onClick={() => setTheme('light')}
                   >
@@ -512,7 +522,9 @@ export function ProfileShopView() {
                 </div>
 
                 <TactileButton
-                  variant={state.sfxEnabled ? 'success' : 'secondary'}
+                  variant="secondary"
+                  className={state.sfxEnabled ? 'btn-picked' : ''}
+                  aria-pressed={state.sfxEnabled}
                   size="sm"
                   onClick={() => setSfxEnabled(!state.sfxEnabled)}
                 >
@@ -551,15 +563,15 @@ export function ProfileShopView() {
                       setNickInput(e.target.value);
                       setNickError(null);
                     }}
-                    className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-bold text-[var(--text-primary)]"
+                    className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-md bg-[var(--bg-elevated)] border-[1.5px] border-[var(--border-subtle)] focus:border-[var(--ink)] focus:outline-none text-sm font-bold text-[var(--text-primary)]"
                   />
-                  <TactileButton type="submit" variant="primary" size="sm">
+                  <TactileButton type="submit" variant="secondary" size="sm" className="shrink-0">
                     <Check className="w-4 h-4" />
                     <span>Zapisz nick</span>
                   </TactileButton>
                 </div>
                 {nickError && (
-                  <p className="text-xs font-bold text-[var(--danger)]">
+                  <p className="text-xs font-bold text-[var(--danger-text)]">
                     {nickError}
                   </p>
                 )}
@@ -576,7 +588,8 @@ export function ProfileShopView() {
                     return (
                       <TactileButton
                         key={mins}
-                        variant={active ? 'primary' : 'secondary'}
+                        variant="secondary"
+                        className={`tabular-nums ${active ? 'btn-picked' : ''}`}
                         size="sm"
                         onClick={() =>
                           updateProfileSettings({ dailyGoalMinutes: mins })
@@ -601,7 +614,7 @@ export function ProfileShopView() {
                     setProductTourOpen(true);
                   }}
                 >
-                  <Compass className="w-4 h-4 text-[var(--accent-text)]" />
+                  <Compass className="w-4 h-4" />
                   <span>Pokaż przewodnik</span>
                 </TactileButton>
 
@@ -672,7 +685,7 @@ export function ProfileShopView() {
                 className="block text-xs font-extrabold font-display text-[var(--text-secondary)] mb-1.5"
               >
                 Wpisz wielkimi literami słowo{' '}
-                <strong className="text-[var(--danger)]">RESET</strong>, aby
+                <strong className="text-[var(--danger-text)]">RESET</strong>, aby
                 potwierdzić:
               </label>
               <input
@@ -681,7 +694,7 @@ export function ProfileShopView() {
                 value={resetConfirmWord}
                 onChange={(e) => setResetConfirmWord(e.target.value)}
                 placeholder="RESET"
-                className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--danger)] focus:outline-none text-base font-extrabold font-display text-[var(--text-primary)]"
+                className="w-full min-h-[48px] px-4 rounded-md bg-[var(--bg-elevated)] border-[1.5px] border-[var(--border-subtle)] focus:border-[var(--danger)] focus:outline-none text-base font-extrabold font-display text-[var(--text-primary)]"
               />
             </div>
 
@@ -698,6 +711,7 @@ export function ProfileShopView() {
                 variant="danger"
                 size="md"
                 fullWidth
+                data-press="release"
                 disabled={resetConfirmWord.trim() !== 'RESET'}
                 onClick={() => {
                   if (resetConfirmWord.trim() !== 'RESET') return;

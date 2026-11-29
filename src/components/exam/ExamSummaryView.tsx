@@ -1,4 +1,5 @@
 'use client';
+import { topicLabel } from '../../lib/topicLabel';
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
@@ -87,9 +88,6 @@ export function ExamSummaryView({
         </div>
 
         <div>
-          <div className="text-xs font-extrabold font-display text-[var(--accent-text)] mb-1">
-            Miniarkusz z matematyki
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
             Wynik arkusza:{' '}
             <CountUpNumber
@@ -98,14 +96,17 @@ export function ExamSummaryView({
               suffix="%"
             />
           </h1>
+          <div className="text-xs font-bold text-[var(--text-secondary)] mt-1">
+            {record.title}
+          </div>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 tabular-nums">
-            Zadanie otwarte ma ocenę symulowaną. Porównaj swoje obliczenia z rozwiązaniem.
+            Zadania otwarte mają ocenę symulowaną. Porównaj swoje obliczenia z rozwiązaniem.
           </p>
         </div>
 
         {/* Reward Stats Row */}
         <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex flex-col items-center">
+          <div className="p-3.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col items-center">
             <Trophy className="w-5 h-5 text-[var(--accent-text)] mb-1" />
             <span className="text-lg font-extrabold font-display tabular-nums">
               <CountUpNumber
@@ -120,7 +121,7 @@ export function ExamSummaryView({
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex flex-col items-center">
+          <div className="p-3.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col items-center">
             <Coins className="w-5 h-5 text-[var(--accent-text)] mb-1" />
             <span className="text-lg font-extrabold font-display tabular-nums">
               <CountUpNumber
@@ -134,7 +135,7 @@ export function ExamSummaryView({
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex flex-col items-center">
+          <div className="p-3.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col items-center">
             <CheckCircle2 className="w-5 h-5 text-[var(--success)] mb-1" />
             <span className="text-lg font-extrabold font-display tabular-nums">
               {record.pointsEarned}/{record.pointsMax}
@@ -146,12 +147,12 @@ export function ExamSummaryView({
         </div>
 
         {mistakesAddedCount > 0 ? (
-          <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)] text-xs font-bold text-[var(--text-primary)]">
+          <div className="p-3.5 rounded-md bg-[var(--danger)]/12 border border-[var(--danger)] text-xs font-bold text-[var(--text-primary)]">
             Błędne zadania ({mistakesAddedCount}) zostały automatycznie dodane
             do Banku Błędów.
           </div>
         ) : (
-          <div className="p-3.5 rounded-2xl bg-[var(--success)]/12 border border-[var(--success)] text-xs font-bold text-[var(--success)]">
+          <div className="p-3.5 rounded-md bg-[var(--success)]/12 border border-[var(--success)] text-xs font-bold text-[var(--success)]">
             Nie dodano nowych zadań do banku błędów.
           </div>
         )}
@@ -191,7 +192,7 @@ export function ExamSummaryView({
             <button
               type="button"
               onClick={() => setActiveTab('vault')}
-              className="text-xs font-extrabold font-display text-[var(--accent-text)] hover:underline cursor-pointer"
+              className="min-h-11 text-xs font-extrabold font-display text-[var(--accent-text)] hover:underline cursor-pointer"
             >
               Otwórz powtórki
             </button>
@@ -218,15 +219,15 @@ export function ExamSummaryView({
                   ) : item.outcome === 'partial' ? (
                     <AlertCircle className="w-5 h-5 text-[var(--accent-text)] shrink-0" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-[var(--danger)] shrink-0" />
+                    <XCircle className="w-5 h-5 text-[var(--danger-text)] shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-[var(--text-primary)]">Zadanie {idx + 1} · {item.task.topicTag}</div>
+                    <div className="text-sm font-bold text-[var(--text-primary)]">Zadanie {idx + 1} · {topicLabel(item.task.topicTag)}</div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="px-2.5 py-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display tabular-nums">
+                  <span className="px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display tabular-nums">
                     {item.pointsEarned}/{item.pointsMax} pkt
                   </span>
                   {isOpen ? (
@@ -239,7 +240,7 @@ export function ExamSummaryView({
 
               {isOpen && (
                 <div className="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-3 text-xs sm:text-sm">
-                  <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                  <div className="p-3 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
                     <div className="font-bold text-[var(--text-secondary)] mb-1">
                       Treść zadania:
                     </div>
@@ -249,7 +250,7 @@ export function ExamSummaryView({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
+                    <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
                       <div className="text-xs font-bold text-[var(--text-secondary)]">
                         Twoja odpowiedź:
                       </div>
@@ -257,14 +258,14 @@ export function ExamSummaryView({
                         {item.userAnswer.trim() ? (
                           <MathText text={item.userAnswer} />
                         ) : (
-                          <span className="text-[var(--danger)]">
+                          <span className="text-[var(--danger-text)]">
                             Brak odpowiedzi (pominięto)
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
+                    <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
                       <div className="text-xs font-bold text-[var(--text-secondary)]">
                         Poprawna odpowiedź
                       </div>
@@ -278,13 +279,13 @@ export function ExamSummaryView({
                   {item.work?.mode === 'photo' && <OpenWorkPhoto photo={item.work.photo} disabled onChange={() => {}} />}
 
                   {item.aiEvaluation && (
-                    <div className="p-3.5 rounded-xl bg-[var(--info)]/10 border border-[var(--info)] space-y-1.5">
+                    <div className="p-3.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-extrabold font-display text-xs text-[var(--info)]">
+                        <span className="inline-flex items-center gap-1.5 font-extrabold font-display text-xs tabular-nums text-[var(--info-text)]">
                           <Bot className="w-4 h-4" />
-                          <span>{item.aiEvaluation.score}/2 pkt</span>
+                          <span>{item.pointsEarned}/{item.pointsMax} pkt</span>
                         </span>
-                        <span className="text-[11px] font-extrabold text-[var(--info)]">
+                        <span className="text-[11px] font-extrabold text-[var(--info-text)]">
                           {item.aiEvaluation.label}
                         </span>
                       </div>

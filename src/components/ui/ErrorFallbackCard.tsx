@@ -1,5 +1,7 @@
 'use client';
 
+import { TactileButton } from './TactileButton';
+
 interface ErrorFallbackCardProps {
   description: string;
   onRetry: () => void;
@@ -26,20 +28,22 @@ export function ErrorFallbackCard({
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <button
-            type="button"
+          <TactileButton
+            variant="primary"
+            size="lg"
+            fullWidth
             onClick={onRetry}
-            className="w-full min-h-[48px] px-5 py-2.5 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_5px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] active:translate-y-0.5 text-sm font-bold font-display cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
           >
             Spróbuj ponownie
-          </button>
-          <button
-            type="button"
+          </TactileButton>
+          <TactileButton
+            variant="secondary"
+            size="lg"
+            fullWidth
             onClick={() => window.location.assign('/')}
-            className="w-full min-h-[48px] px-5 py-2.5 rounded-2xl bg-[var(--bg-elevated)] text-[var(--text-primary)] border-2 border-[var(--border-subtle)] hover:border-[var(--text-secondary)] text-sm font-bold font-display cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
           >
             Wróć na start
-          </button>
+          </TactileButton>
         </div>
       </section>
     </main>

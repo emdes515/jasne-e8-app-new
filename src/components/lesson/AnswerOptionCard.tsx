@@ -4,7 +4,6 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { TaskOption } from '../../types/domain';
-import { SPRING_TACTILE } from '../../lib/motionPresets';
 import { MathText } from '../ui/MathText';
 
 interface AnswerOptionCardProps {
@@ -35,20 +34,20 @@ export function AnswerOptionCard({
       return 'bg-[var(--success)]/10 border-[var(--success)]';
     }
     if (selected) {
-      return 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]';
+      return 'nav-current border-[var(--subject-text)]';
     }
     return 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--text-secondary)]';
   };
 
   const getBadgeStyle = () => {
     if (checkedState === 'correct' || checkedState === 'missed_correct') {
-      return 'bg-[var(--success)] text-[var(--on-success)] border-[var(--success-edge)]';
+      return 'bg-[var(--success)] text-[var(--on-success)] border-[var(--success)]';
     }
     if (checkedState === 'wrong') {
-      return 'bg-[var(--danger)] text-[var(--on-danger)] border-[var(--danger-edge)]';
+      return 'bg-[var(--danger)] text-[var(--on-danger)] border-[var(--danger)]';
     }
     if (selected) {
-      return 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]';
+      return 'bg-[var(--subject)] text-white border-transparent';
     }
     return 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]';
   };
@@ -61,14 +60,12 @@ export function AnswerOptionCard({
       : option.id;
 
   return (
-    <motion.button
+    <button
       type="button"
       disabled={disabled}
       aria-pressed={selected}
       onClick={() => !disabled && onSelect(option.id)}
-      whileTap={disabled || prefersReduced ? undefined : { scale: 0.99 }}
-      transition={SPRING_TACTILE}
-      className={`relative w-full min-h-[52px] px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-3.5 text-left select-none transition-colors ${getCardStyle()} ${
+      className={`relative w-full min-h-[52px] px-3.5 py-2.5 rounded-md border flex items-center justify-between gap-3.5 text-left select-none transition-colors ${getCardStyle()} ${
         disabled
           ? 'cursor-default'
           : 'cursor-pointer'
@@ -77,7 +74,7 @@ export function AnswerOptionCard({
       <div className="flex items-center gap-3.5 min-w-0">
         {/* Letter / Check / X Square Badge */}
         <span
-          className={`w-8 h-8 rounded-md border flex items-center justify-center font-extrabold font-display text-sm shrink-0 transition-colors ${getBadgeStyle()}`}
+          className={`w-8 h-8 rounded-sm border flex items-center justify-center font-extrabold font-display text-sm shrink-0 transition-colors ${getBadgeStyle()}`}
         >
           {checkedState === 'correct' || checkedState === 'missed_correct' ? (
             <svg
@@ -106,8 +103,6 @@ export function AnswerOptionCard({
           <MathText text={option.label} />
         </div>
       </div>
-
-      {/* Golden +XP Particles flying up on correct answer (Choreography #4) */}
-    </motion.button>
+    </button>
   );
 }

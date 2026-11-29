@@ -1,17 +1,43 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, BookmarkCheck, Flame, Lock, Play, Timer, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, BookmarkCheck, Check, Lock, Minus, Timer, Trophy, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
+import type { SubjectId, TaskEvalOutcome } from '../../types/domain';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { JasneLogo } from '../brand/JasneLogo';
-import { TactileButton } from '../ui/TactileButton';
 import { DailyChallengesCard } from './DailyChallengesCard';
 import { StartStreakPanel } from './StartStreakPanel';
+
+// Harmonogram CKE E8 2027 (termin główny). shortcut: daty wpisane ręcznie, przenieść do Remote Config przed sezonem 2028.
+const EXAM: Record<SubjectId, { name: string; date: [number, number, number]; label: string }> = {
+  polish: { name: 'Język polski', date: [2027, 4, 10], label: '10 maja 2027' },
+  math: { name: 'Matematyka', date: [2027, 4, 11], label: '11 maja 2027' },
+  english: { name: 'Język angielski', date: [2027, 4, 12], label: '12 maja 2027' },
+};
+
+export function daysUntil(date: [number, number, number], now = new Date()) {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((Date.UTC(...date) - today) / 86_400_000);
+}
+
+const OUTCOME_ICON: Record<TaskEvalOutcome, typeof Check> = {
+  correct: Check,
+  partial: Minus,
+  wrong: X,
+  ungraded: Minus,
+};
+
+const OUTCOME_LABEL: Record<TaskEvalOutcome, string> = {
+  correct: 'dobrze',
+  partial: 'częściowo',
+  wrong: 'błąd',
+  ungraded: 'do oceny',
+};
 
 export function StartView() {
   const { state, hasStudentAccount, setActiveTab, openLessonTheory, startLessonTasks, setFormulasOpen, playSound } = useAppState();
@@ -24,23 +50,31 @@ export function StartView() {
     lesson.id === 'lesson:p1.1' ||
     lesson.id === 'lesson:e1.1';
   const requiresAccount = !isStarter && !hasStudentAccount;
-  const hasPausedTasks = Boolean(getLessonAttempt(state, lesson.id));
+  const attempt = getLessonAttempt(state, lesson.id);
+  const hasPausedTasks = Boolean(attempt);
   const hasPausedTheory = Boolean(state.theoryCards?.[lesson.id]);
   const [playWelcome] = useState(() => {
     try { return !sessionStorage.getItem('jasne-e8:welcomed'); } catch { return false; }
   });
+  const exam = EXAM[state.activeSubject];
+  // StartView renderuje się tylko po hydratacji stanu z localStorage, więc data klienta jest bezpieczna.
+  const daysLeft = daysUntil(exam.date);
   useEffect(() => {
     try { sessionStorage.setItem('jasne-e8:welcomed', '1'); } catch { /* Storage is optional. */ }
   }, []);
+
   const completed = state.completedLessonIds.includes(lesson.id);
   const reviewCount = state.mistakeBank.length + state.savedTasks.length;
-  const accuracy = state.accuracyPointsPossible
-    ? Math.round((state.accuracyPointsEarned / state.accuracyPointsPossible) * 100)
-    : null;
+  const answeredCount = attempt ? Object.keys(attempt.answers ?? {}).length : 0;
+  const taskCount = lesson.tasks.length;
 
-  const lessonAction = (hasPausedTasks || hasPausedTheory) ? 'Wznów lekcję' : completed ? 'Powtórz materiał' : 'Otwórz lekcję';
-  const subjectName = state.activeSubject === 'polish' ? 'Język polski' : 'Język angielski';
+  const lessonAction = hasPausedTasks || hasPausedTheory ? 'Wznów lekcję' : completed ? 'Powtórz lekcję' : 'Ucz się';
   const lumiBanner = getLumiCompanionMessage(state, goal.percent);
+  const progressCaption = attempt
+    ? `${answeredCount} z ${taskCount} zadań`
+    : completed
+      ? 'Lekcja ukończona'
+      : '';
 
   return (
     <div className="space-y-5 lg:space-y-4">
@@ -54,64 +88,95 @@ export function StartView() {
             className="lg:hidden mb-1"
           />
           <h1 className="page-heading [overflow-wrap:anywhere]">{state.totalTasksSolved > 0 ? 'Miło Cię widzieć' : 'Cześć'}, {state.nickname}!</h1>
-          {/* Speech bubble visible on mobile/tablet where Lumi sits in this header (on >=1440px Lumi + speech bubble live in DesktopCompanionPanel) */}
-          <p className="min-[1440px]:hidden inline-block rounded-2xl rounded-tl-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] leading-snug max-w-md">
+          <p className="min-[1440px]:hidden text-sm text-[var(--text-secondary)] leading-snug max-w-md">
             {lumiBanner.message}
           </p>
         </div>
         <div className="welcome-orbit min-[1440px]:hidden" aria-hidden="true">
-          <span className="welcome-track" />
-          <span className="welcome-spark">✦</span>
-          <LumiMascot
-            mood={lumiBanner.mood}
-            loadout={state.loadout}
-            size="sm"
-          />
+          <LumiMascot mood={lumiBanner.mood} loadout={state.loadout} size="sm" />
         </div>
       </header>
 
-      <StartStreakPanel />
-
-      <section aria-labelledby="start-lesson" className="study-feature grid gap-4 p-4 sm:gap-5 sm:p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,40%)] sm:items-center">
-        <div className="study-board study-lesson-art flex min-h-24 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">
-          <span className="study-board-mark">{isMath ? '2³' : 'A'}</span>
-          <span className="study-lesson-symbol" aria-hidden="true">{isMath ? '½' : '↗'}</span>
-          <span className="study-board-mark">{isMath ? '√9' : 'B'}</span>
-        </div>
-        <div className="min-w-0 sm:py-2">
-          <h2 id="start-lesson" className="text-xl sm:text-2xl font-extrabold tracking-tight text-pretty">
-            {lesson.title}
-          </h2>
-          <p className="mt-2 mb-4 text-sm text-[var(--text-secondary)]">
-            {requiresAccount ? 'Do tej lekcji potrzebne jest bezpłatne konto ucznia.' : lesson.subtitle}
+      <section aria-labelledby="start-lesson" className="sheet">
+        <div className="sheet-head">
+          <p className="min-w-0">
+            <span className="block font-display font-extrabold text-[0.95rem] leading-tight">Egzamin ósmoklasisty</span>
+            <span className="block text-xs text-[var(--text-secondary)]">{exam.name} · {exam.label}</span>
           </p>
-          <TactileButton
+          {daysLeft > 0 && (
+            <p className="flex shrink-0 items-center gap-2" aria-label={`Do egzaminu zostało ${daysLeft} dni`}>
+              <span className="flex gap-1" aria-hidden="true">
+                {String(daysLeft).split('').map((digit, index) => (
+                  <span key={index} className="digit-box">{digit}</span>
+                ))}
+              </span>
+              <span className="text-xs font-semibold leading-tight text-[var(--text-secondary)]" aria-hidden="true">dni<br />do E8</span>
+            </p>
+          )}
+        </div>
+
+        <div className="sheet-body">
+          <div className="flex items-start gap-3 sm:gap-4">
+            <span className="task-number" aria-hidden="true">{lesson.nodeNumber}</span>
+            <div className="min-w-0">
+              <h2 id="start-lesson" className="font-display text-[1.375rem] sm:text-[1.625rem] font-extrabold leading-[1.15] text-balance">
+                {lesson.title}
+              </h2>
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)] text-pretty">
+                {requiresAccount ? 'Do tej lekcji potrzebne jest bezpłatne konto ucznia.' : lesson.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <ol className="flex flex-wrap gap-1.5" aria-label={`Zadania w lekcji: ${progressCaption || `${taskCount} zadań`}`}>
+              {lesson.tasks.map((task, index) => {
+                const outcome = attempt?.answers?.[task.id]?.outcome;
+                const Icon = outcome ? OUTCOME_ICON[outcome] : null;
+                const isCurrent = Boolean(attempt) && !outcome && index === attempt?.currentIndex;
+                return (
+                  <li
+                    key={task.id}
+                    className="task-box"
+                    data-outcome={outcome}
+                    data-current={isCurrent || undefined}
+                    style={{ '--i': index } as React.CSSProperties}
+                    aria-label={`Zadanie ${index + 1}${outcome ? `: ${OUTCOME_LABEL[outcome]}` : ''}`}
+                  >
+                    {Icon ? <Icon size={16} strokeWidth={3} aria-hidden="true" /> : <span aria-hidden="true">{index + 1}</span>}
+                  </li>
+                );
+              })}
+            </ol>
+            <span className="text-xs font-semibold text-[var(--text-secondary)]" aria-hidden="true">{progressCaption}</span>
+          </div>
+
+          <button
+            type="button"
+            className="btn mt-5 w-full sm:w-auto sm:min-w-[14rem]" data-variant="primary" data-size="lg"
             onClick={() => {
               if (state.hearts <= 0 && !isStarter) openLessonTheory(lesson.id, completed);
               else if (hasPausedTasks && !hasPausedTheory) startLessonTasks(lesson.id);
               else openLessonTheory(lesson.id, completed);
             }}
-            className="w-full sm:w-auto"
           >
-            {requiresAccount ? <Lock size={17} aria-hidden="true" /> : <Play size={17} />}
-            {requiresAccount ? 'Odblokuj lekcję' : lessonAction}
-          </TactileButton>
+            {requiresAccount && <Lock size={18} aria-hidden="true" />}
+            <span>{requiresAccount ? 'Odblokuj lekcję' : lessonAction}</span>
+            {!requiresAccount && <ArrowRight size={18} aria-hidden="true" />}
+          </button>
         </div>
       </section>
 
-      <section aria-label="Postępy w nauce" className="study-panel p-4 sm:p-5">
-        <div className="flex justify-between gap-3 text-sm font-semibold">
-          <h2>Cel na dziś</h2>
-          <span className="text-[var(--text-secondary)]">{state.dailyGoalMinutes} min</span>
+      <section aria-labelledby="start-goal" className="study-panel p-4 sm:px-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="start-goal" className="text-base font-extrabold">Cel na dziś</h2>
+          <span className="text-sm font-semibold tabular-nums text-[var(--text-secondary)]">{state.dailyGoalMinutes} min</span>
         </div>
         <progress className="study-progress my-2" aria-label="Realizacja celu na dziś" value={goal.percent} max={100} />
         <p className="text-sm text-[var(--text-secondary)]">{goal.percent >= 100 ? 'Cel osiągnięty' : goal.caption}</p>
-        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-4 sm:gap-4">
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Zadania</dt><dd className="study-stat">{state.totalTasksSolved}</dd></div>
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Skuteczność</dt><dd className="study-stat">{accuracy === null ? '—' : `${accuracy}%`}</dd></div>
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Rekord combo</dt><dd className="study-stat inline-flex items-center gap-1"><Flame size={16} className="text-[var(--combo-fire)]" />{state.bestCombo}</dd></div>
-        </dl>
       </section>
+
+      <StartStreakPanel />
 
       <section aria-labelledby="start-tools">
         <h2 id="start-tools" className="mb-2 text-lg font-extrabold">Do ćwiczenia</h2>
