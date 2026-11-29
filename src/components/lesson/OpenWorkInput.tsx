@@ -1,10 +1,11 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Camera, Eraser, Keyboard, Pencil, Undo2 } from 'lucide-react';
 import { OpenWorkPad } from './OpenWorkPad';
 import { OpenWorkPhoto } from './OpenWorkPhoto';
 import { OpenMathKeyboard } from './OpenMathKeyboard';
+import { WritingChecklistHelper } from './WritingChecklistHelper';
 import {
   applyMathKeyAction,
   clampSelection,
@@ -12,13 +13,17 @@ import {
   MAX_OPEN_TEXT_LENGTH,
   type MathKeyAction,
 } from '../../lib/mathEditor';
-import type { OpenWorkDraft, OpenWorkMode } from '../../lib/openWork';
+import type { OpenWorkDraft } from '../../lib/openWork';
+import type { SubjectId } from '../../types/domain';
 
-const methods = [
+const textMethod = { id: 'text', label: 'Klawiatura', Icon: Keyboard } as const;
+const photoMethod = { id: 'photo', label: 'Zdjęcie', Icon: Camera } as const;
+const mathMethods = [
   { id: 'draw', label: 'Odręcznie', Icon: Pencil },
-  { id: 'photo', label: 'Zdjęcie', Icon: Camera },
-  { id: 'text', label: 'Klawiatura', Icon: Keyboard },
+  photoMethod,
+  textMethod,
 ] as const;
+const writingMethods = [textMethod, photoMethod] as const;
 
 const RESULT_HELPER_CHARS = [
   { char: '−' as const, label: '−', ariaLabel: 'Wstaw znak minus (−)' },
@@ -33,6 +38,7 @@ export function OpenWorkInput({
   onTextChange,
   disabled,
   optionalResult = false,
+  subjectId = 'math',
 }: {
   work: OpenWorkDraft;
   onWorkChange: (patch: Partial<OpenWorkDraft>) => void;
@@ -40,7 +46,13 @@ export function OpenWorkInput({
   onTextChange: (value: string) => void;
   disabled: boolean;
   optionalResult?: boolean;
+  subjectId?: SubjectId;
 }) {
+  const isMathSubject = subjectId === 'math';
+  const methods = isMathSubject ? mathMethods : writingMethods;
+  const mode = !isMathSubject && work.mode === 'draw' ? 'text' : work.mode;
+  const maxTextLength = isMathSubject ? MAX_OPEN_TEXT_LENGTH : 2500;
+  const isWritingSubject = subjectId === 'polish' || subjectId === 'english';
   const textField = useRef<HTMLTextAreaElement>(null);
   const resultField = useRef<HTMLInputElement>(null);
   const selectionRef = useRef<{ start: number; end: number }>({
@@ -52,9 +64,11 @@ export function OpenWorkInput({
   const [mathPadOpen, setMathPadOpen] = useState(false);
   const [undoStack, setUndoStack] = useState<string[]>([]);
 
-  function selectMode(mode: OpenWorkMode) {
-    onWorkChange({ mode });
-  }
+  useEffect(() => {
+    if (work.mode !== mode) {
+      onWorkChange({ mode });
+    }
+  }, [mode, onWorkChange, work.mode]);
 
   function syncSelectionFromField() {
     const field = textField.current;
@@ -177,15 +191,15 @@ export function OpenWorkInput({
     <div className="space-y-4">
       <fieldset disabled={disabled}>
         <legend className="mb-2 text-sm font-bold">Jak zapiszesz rozwiązanie?</legend>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className={`grid gap-1.5 ${isMathSubject ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {methods.map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"
-              aria-pressed={work.mode === id}
-              onClick={() => selectMode(id)}
+              aria-pressed={mode === id}
+              onClick={() => onWorkChange({ mode: id })}
               className={`flex min-h-12 items-center justify-center gap-1 rounded-md border px-1.5 text-xs font-semibold sm:gap-2 sm:text-sm cursor-pointer transition-colors ${
-                work.mode === id
+                mode === id
                   ? 'border-[var(--subject-text)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
               }`}
@@ -197,14 +211,14 @@ export function OpenWorkInput({
         </div>
       </fieldset>
 
-      {work.mode === 'draw' && (
+      {mode === 'draw' && (
         <OpenWorkPad
           strokes={work.strokes}
           disabled={disabled}
           onChange={(strokes) => onWorkChange({ strokes })}
         />
       )}
-      {work.mode === 'photo' && (
+      {mode === 'photo' && (
         <OpenWorkPhoto
           savesDraft={optionalResult}
           photo={work.photo}
@@ -212,7 +226,7 @@ export function OpenWorkInput({
           onChange={(photo) => onWorkChange({ photo })}
         />
       )}
-      {work.mode === 'text' ? (
+      {mode === 'text' ? (
         <div className="space-y-1.5">
           {/* Zintegrowana karta Notatnika Matematycznego */}
           <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden focus-within:border-[var(--ink)] transition-colors">
@@ -222,7 +236,7 @@ export function OpenWorkInput({
                 htmlFor={textId}
                 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate"
               >
-                Zapisz obliczenia i wynik
+                {isMathSubject ? 'Zapisz obliczenia i wynik' : 'Zapisz swoją odpowiedź'}
               </label>
 
               {!disabled && (
@@ -263,10 +277,10 @@ export function OpenWorkInput({
             <textarea
               ref={textField}
               id={textId}
-              rows={5}
-              maxLength={MAX_OPEN_TEXT_LENGTH}
+              rows={isMathSubject ? 5 : 6}
+              maxLength={maxTextLength}
               disabled={disabled}
-              inputMode={mathPadOpen ? 'none' : 'text'}
+              inputMode={isMathSubject && mathPadOpen ? 'none' : 'text'}
               value={text}
               onChange={handleTextareaChange}
               onSelect={syncSelectionFromField}
@@ -274,30 +288,45 @@ export function OpenWorkInput({
               onKeyUp={syncSelectionFromField}
               onFocus={syncSelectionFromField}
               placeholder={
-                'Np. Dane: a = 7 cm\nObliczenia: P = 7 · 7 = 49 cm²\nOdp.: Pole wynosi 49 cm².'
+                isMathSubject
+                  ? 'Np. Dane: a = 7 cm\nObliczenia: P = 7 · 7 = 49 cm²\nOdp.: Pole wynosi 49 cm².'
+                  : 'Wpisz swoją odpowiedź pełnym zdaniem lub w punktach…'
               }
               className="w-full resize-y bg-transparent px-3.5 py-3 text-base leading-relaxed tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/65 focus:outline-none"
             />
 
-            {/* Dokowana hybrydowa klawiatura matematyczna */}
-            <OpenMathKeyboard
-              expanded={mathPadOpen}
-              onToggleExpanded={() => {
-                syncSelectionFromField();
-                setMathPadOpen((prev) => !prev);
-              }}
-              onCloseToSystemKeyboard={handleSwitchToSystemKeyboard}
-              onKeyAction={handleKeyAction}
-              disabled={disabled}
-            />
+            {isMathSubject && (
+              <OpenMathKeyboard
+                expanded={mathPadOpen}
+                onToggleExpanded={() => {
+                  syncSelectionFromField();
+                  setMathPadOpen((prev) => !prev);
+                }}
+                onCloseToSystemKeyboard={handleSwitchToSystemKeyboard}
+                onKeyAction={handleKeyAction}
+                disabled={disabled}
+              />
+            )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-secondary)]">
-            <span>Łącz tekst z klawiatury i symbole z paska.</span>
-            <span className="tabular-nums font-semibold shrink-0">
-              {text.length}/{MAX_OPEN_TEXT_LENGTH}
-            </span>
-          </div>
+          {isWritingSubject ? (
+            <WritingChecklistHelper
+              subjectId={subjectId}
+              text={text}
+              maxChars={maxTextLength}
+            />
+          ) : (
+            <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-secondary)]">
+              <span>
+                {isMathSubject
+                  ? 'Łącz tekst z klawiatury i symbole z paska.'
+                  : 'Wpisz odpowiedź i sprawdź lub porównaj z kluczem CKE.'}
+              </span>
+              <span className="tabular-nums font-semibold shrink-0">
+                {text.length}/{maxTextLength}
+              </span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-2">

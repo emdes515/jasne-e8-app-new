@@ -5,6 +5,8 @@ import { ArrowRight, BookOpen, BookmarkCheck, Check, Lock, Minus, Timer, Trophy,
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
+import { fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
+import { selectMicroLessonTaskIds } from '../../lib/microLesson';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import type { SubjectId, TaskEvalOutcome } from '../../types/domain';
@@ -59,14 +61,18 @@ export function StartView() {
   const exam = EXAM[state.activeSubject];
   // StartView renderuje się tylko po hydratacji stanu z localStorage, więc data klienta jest bezpieczna.
   const daysLeft = daysUntil(exam.date);
+  const [liveOps, setLiveOps] = useState<LiveOpsConfig | null>(null);
   useEffect(() => {
     try { sessionStorage.setItem('jasne-e8:welcomed', '1'); } catch { /* Storage is optional. */ }
+    void fetchLiveOpsConfig().then((cfg) => {
+      if (cfg) setLiveOps(cfg);
+    });
   }, []);
-
   const completed = state.completedLessonIds.includes(lesson.id);
   const reviewCount = state.mistakeBank.length + state.savedTasks.length;
   const answeredCount = attempt ? Object.keys(attempt.answers ?? {}).length : 0;
-  const taskCount = lesson.tasks.length;
+  const taskIds = attempt?.taskIds ?? selectMicroLessonTaskIds(lesson, state);
+  const taskCount = taskIds.length;
 
   const lessonAction = hasPausedTasks || hasPausedTheory ? 'Wznów lekcję' : completed ? 'Powtórz lekcję' : 'Ucz się';
   const lumiBanner = getLumiCompanionMessage(state, goal.percent);
@@ -96,6 +102,13 @@ export function StartView() {
           <LumiMascot mood={lumiBanner.mood} loadout={state.loadout} size="sm" />
         </div>
       </header>
+
+      {liveOps?.bannerEnabled && (liveOps.bannerTitlePl || liveOps.bannerBodyPl) && (
+        <section aria-label="Komunikat egzaminacyjny" className="study-panel px-4 py-3 text-sm">
+          {liveOps.bannerTitlePl && <p className="font-extrabold">{liveOps.bannerTitlePl}</p>}
+          {liveOps.bannerBodyPl && <p className="text-[var(--text-secondary)]">{liveOps.bannerBodyPl}</p>}
+        </section>
+      )}
 
       <section aria-labelledby="start-lesson" className="sheet">
         <div className="sheet-head">
@@ -130,13 +143,13 @@ export function StartView() {
 
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <ol className="flex flex-wrap gap-1.5" aria-label={`Zadania w lekcji: ${progressCaption || `${taskCount} zadań`}`}>
-              {lesson.tasks.map((task, index) => {
-                const outcome = attempt?.answers?.[task.id]?.outcome;
+              {taskIds.map((taskId, index) => {
+                const outcome = attempt?.answers?.[taskId]?.outcome;
                 const Icon = outcome ? OUTCOME_ICON[outcome] : null;
                 const isCurrent = Boolean(attempt) && !outcome && index === attempt?.currentIndex;
                 return (
                   <li
-                    key={task.id}
+                    key={taskId}
                     className="task-box"
                     data-outcome={outcome}
                     data-current={isCurrent || undefined}

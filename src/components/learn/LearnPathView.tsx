@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BookOpen, Check, Lock, Flag, Play, RotateCcw, Loader2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Lock, Flag, Play, RotateCcw, Loader2 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt } from '../../data/mathLessonMock';
 import {
   contentRegistry,
   useSubjectContent,
 } from '../../services/content/contentRegistry';
+import { MICRO_LESSON_LIMIT } from '../../lib/microLesson';
 import { slideId } from '../../types/lessonSlides';
 import { TactileButton } from '../ui/TactileButton';
 
@@ -35,13 +36,45 @@ export function LearnPathView() {
     setFormulasOpen,
   } = useAppState();
   const { chapters, loading, error } = useSubjectContent(state.activeSubject);
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(
-    chapters[0]?.chapterId ?? 'math_ch01'
-  );
+  const storageKey = `jasne-e8:selected-chapter:${state.activeSubject}`;
+  const [selectedChapterId, setSelectedChapterId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(`jasne-e8:selected-chapter:${state.activeSubject}`);
+        if (saved && chapters.some((ch) => ch.chapterId === saved)) return saved;
+      } catch {
+        // optional
+      }
+    }
+    return chapters[0]?.chapterId ?? 'math_ch01';
+  });
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved && chapters.some((ch) => ch.chapterId === saved)) {
+          setSelectedChapterId(saved);
+          return;
+        }
+      } catch {
+        // optional
+      }
+    }
     setSelectedChapterId(chapters[0]?.chapterId ?? 'math_ch01');
-  }, [state.activeSubject, chapters]);
+  }, [state.activeSubject, chapters, storageKey]);
+
+  const handleSelectChapter = (chapterId: string) => {
+    setSelectedChapterId(chapterId);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(storageKey, chapterId);
+      } catch {
+        // optional
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const activeChapter =
     chapters.find((ch) => ch.chapterId === selectedChapterId) ?? chapters[0];
@@ -49,6 +82,7 @@ export function LearnPathView() {
     ? contentRegistry.getLessonsForChapter(state.activeSubject, activeChapter.chapterId)
     : [];
 
+  const extras = activeChapter ? contentRegistry.getChapterExtras(activeChapter.chapterId) : [];
   const recommendedId = contentRegistry.getRecommendedLesson(
     state,
     state.activeSubject
@@ -154,7 +188,7 @@ export function LearnPathView() {
                       ? ' · Następna na ścieżce'
                       : ''}
                   </p>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{lesson.subtitle}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{lesson.subtitle}{lesson.tasks.length > MICRO_LESSON_LIMIT ? ` · po ${MICRO_LESSON_LIMIT} na raz` : ''}</p>
                   {lockedByGuest ? (
                     <div className="mt-3">
                       <TactileButton
@@ -233,6 +267,21 @@ export function LearnPathView() {
         </ol>
       )}
 
+      {extras.length > 0 && (
+        <section aria-labelledby="chapter-extras">
+          <h2 id="chapter-extras" className="mb-2 text-lg font-extrabold tracking-tight">Do powtórki</h2>
+          <div className="study-panel divide-y divide-[var(--border-subtle)]">
+            {extras.map((extra) => (
+              <button key={extra.id} type="button" className="study-link" onClick={() => openLessonTheory(extra.id, true)}>
+                {hasStudentAccount ? <BookOpen size={20} /> : <Lock size={20} />}
+                <span>{extra.title}</span>
+                <ArrowRight size={16} />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="all-chapters" className="space-y-3.5">
         <div className="flex items-baseline justify-between gap-2">
           <h2
@@ -259,12 +308,7 @@ export function LearnPathView() {
               <button
                 key={chapter.chapterId}
                 type="button"
-                onClick={() => {
-                  setSelectedChapterId(chapter.chapterId);
-                  if (typeof window !== 'undefined') {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }
-                }}
+                onClick={() => handleSelectChapter(chapter.chapterId)}
                 className={`study-panel flex items-start justify-between gap-3 p-4 text-left transition-colors cursor-pointer ${
                   isSelected
                     ? '!border-[var(--subject-text)]'

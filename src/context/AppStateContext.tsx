@@ -27,6 +27,7 @@ import {
   ThemeMode,
 } from '../types/domain';
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
+import { purchaseItemInCloud } from '../services/storage/economyClient';
 import { clearLessonDraftPhotos, saveLessonDraftPhoto } from '../services/storage/lessonDraftPhoto';
 import { createInitialAppState } from '../services/storage/localStateRepo';
 import { soundEngine, SoundEvent } from '../services/audio/soundEngine';
@@ -55,6 +56,30 @@ import { getRescueTaskIds } from '../lib/rescueMission';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../data/mathLessonMock';
 import { contentRegistry } from '../services/content/contentRegistry';
 import { slideId } from '../types/lessonSlides';
+import { markTasksSeen, selectMicroLessonTaskIds } from '../lib/microLesson';
+import {
+  fetchAndMergeCloudUserState,
+  recordExamAttemptInCloud,
+  syncUserProgressToCloud,
+} from '../services/storage/cloudUserSync';
+
+function buildCloudSyncSignature(state: AppState): string {
+  return JSON.stringify([
+    state.nickname,
+    state.activeSubject,
+    state.dailyGoalMinutes,
+    state.theme,
+    state.sfxEnabled,
+    state.xp,
+    state.streakDays,
+    state.bestCombo,
+    state.totalTasksSolved,
+    state.completedLessonIds,
+    state.mistakeBank.map((m) => `${m.key}:${m.correctStreak}:${m.lastMistakeAt}`),
+    state.savedTasks.map((s) => s.key),
+    state.loadout,
+  ]);
+}
 
 function isStarterFreeLesson(lessonId: string): boolean {
   return (
@@ -258,6 +283,11 @@ interface AppStateContextValue {
     >;
   }) => ExamAttemptRecord;
 
+  // Cloud Sync
+  cloudSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
+  lastCloudSyncAt: number | null;
+  syncNow: () => Promise<boolean>;
+
   // Full Local Reset
   resetAllLocalProgress: () => void;
 }
@@ -283,6 +313,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   } | null>(null);
   const { user: accountUser } = useCloudAuthUser();
   const hasStudentAccount = Boolean(accountUser);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [lastCloudSyncAt, setLastCloudSyncAt] = useState<number | null>(null);
   const [lessonAccountRequest, setLessonAccountRequest] = useState<{ lessonId: string; action: "theory" | "tasks"; review?: boolean } | null>(null);
   const [requestedLessonStage, setLessonViewStage] = useState<
     'none' | 'theory' | 'tasks' | 'summary'
@@ -293,6 +325,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
 
   const stateRef = useRef(state);
+  const shopPurchasePendingRef = useRef(false);
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
@@ -388,6 +421,95 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     void contentRegistry.ensureSubjectLoaded(state.activeSubject);
   }, [hydrated, state.activeSubject]);
+
+  // Dwukierunkowa synchronizacja postępów z Cloud Firestore (1 odczyt przy logowaniu, zdebouncowany zapis co 3s)
+  const cloudMergedUidRef = useRef<string | null>(null);
+  const lastSyncedSigRef = useRef<string>('');
+  useEffect(() => {
+    if (!hydrated || !accountUser || accountUser.isAnonymous) {
+      cloudMergedUidRef.current = null;
+      setCloudSyncStatus('idle');
+      setLastCloudSyncAt(null);
+      return;
+    }
+    if (cloudMergedUidRef.current === accountUser.uid) return;
+    let active = true;
+    setCloudSyncStatus('syncing');
+    void fetchAndMergeCloudUserState(accountUser, () => stateRef.current)
+      .then((merged) => {
+        if (!active) return;
+        cloudMergedUidRef.current = accountUser.uid;
+        if (merged) {
+          lastSyncedSigRef.current = buildCloudSyncSignature(merged);
+          stateRef.current = merged;
+          setState(merged);
+        } else {
+          lastSyncedSigRef.current = buildCloudSyncSignature(stateRef.current);
+        }
+        setCloudSyncStatus('synced');
+        setLastCloudSyncAt(Date.now());
+      })
+      .catch(() => {
+        if (!active) return;
+        setCloudSyncStatus('error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [hydrated, accountUser]);
+
+  const cloudSig = buildCloudSyncSignature(state);
+  useEffect(() => {
+    if (!hydrated || !accountUser || accountUser.isAnonymous) return;
+    if (cloudMergedUidRef.current !== accountUser.uid) return;
+    if (cloudSig === lastSyncedSigRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      const snapshot = stateRef.current;
+      const sentSig = buildCloudSyncSignature(snapshot);
+      setCloudSyncStatus('syncing');
+      void syncUserProgressToCloud(accountUser, snapshot).then((ok) => {
+        if (ok) {
+          lastSyncedSigRef.current = sentSig;
+          setCloudSyncStatus('synced');
+          setLastCloudSyncAt(Date.now());
+        } else {
+          setCloudSyncStatus('error');
+        }
+      });
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, accountUser, cloudSig]);
+
+  const syncNow = useCallback(async (): Promise<boolean> => {
+    if (!accountUser || accountUser.isAnonymous) return false;
+    setCloudSyncStatus('syncing');
+    // Zapis bez wcześniejszego scalenia nadpisałby postępy z chmury.
+    if (cloudMergedUidRef.current !== accountUser.uid) {
+      try {
+        const merged = await fetchAndMergeCloudUserState(accountUser, () => stateRef.current);
+        if (merged) {
+          stateRef.current = merged;
+          setState(merged);
+        }
+      } catch {
+        setCloudSyncStatus('error');
+        return false;
+      }
+    }
+    const snapshot = stateRef.current;
+    const sentSig = buildCloudSyncSignature(snapshot);
+    const ok = await syncUserProgressToCloud(accountUser, snapshot);
+    if (ok) {
+      cloudMergedUidRef.current = accountUser.uid;
+      lastSyncedSigRef.current = sentSig;
+      setCloudSyncStatus('synced');
+      setLastCloudSyncAt(Date.now());
+    } else {
+      setCloudSyncStatus('error');
+    }
+    return ok;
+  }, [accountUser]);
 
   // Sync theme to documentElement immediately
   useEffect(() => {
@@ -712,7 +834,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           contentId: lesson.id,
           subjectId: lesson.subjectId,
           title: lesson.title,
-          taskIds: lesson.tasks.map((task) => task.id),
+          taskIds: selectMicroLessonTaskIds(lesson, current),
           currentIndex: 0,
           answers: {},
           comboCount: 0,
@@ -1275,6 +1397,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         : session.reviewLessonId
           ? { ...prev.lessonReviewTasks, [session.reviewLessonId]: reviewTaskIds }
           : prev.lessonReviewTasks,
+      lessonSeenTasks: isLesson
+        ? {
+            ...prev.lessonSeenTasks,
+            [session.contentId]: markTasksSeen(
+              contentRegistry.getLessonById(session.contentId)?.tasks.map((task) => task.id) ?? [],
+              prev.lessonSeenTasks?.[session.contentId],
+              session.taskIds,
+            ),
+          }
+        : prev.lessonSeenTasks,
       rewardLedger: updatedLedger,
       activeSession: null,
     }));
@@ -1414,6 +1546,70 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [playSound, pushToast]
   );
 
+  const commitShopPurchase = useCallback(
+    (
+      type: 'streak_shield' | 'shop_item',
+      itemId: string,
+      price: number,
+      grant: (current: AppState) => AppState,
+      revoke: (current: AppState) => AppState,
+      successMessage: string,
+    ) => {
+      if (shopPurchasePendingRef.current) {
+        pushToast('Poczekaj na potwierdzenie poprzedniego zakupu.', 'info');
+        return false;
+      }
+
+      const apply = (current: AppState) => grant({
+        ...current,
+        coins: Math.max(0, current.coins - price),
+      });
+      stateRef.current = apply(stateRef.current);
+      setState(apply);
+
+      if (!accountUser || accountUser.isAnonymous) {
+        pushToast(successMessage, 'success');
+        return true;
+      }
+
+      const idempotencyKey = Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) =>
+        part.toString(16).padStart(8, '0'),
+      ).join('');
+      const reject = (message: string) => {
+        setState((current) => revoke({ ...current, coins: current.coins + price }));
+        pushToast(message, 'warning');
+      };
+
+      shopPurchasePendingRef.current = true;
+      void purchaseItemInCloud({ type, itemId, idempotencyKey })
+        .then((result) => {
+          if (result.status === 'rejected') {
+            reject(result.message);
+            return;
+          }
+          if (result.status === 'confirmed' && result.price !== undefined && result.price !== price) {
+            const confirmedPrice = result.price;
+            setState((current) => ({
+              ...current,
+              coins: Math.max(0, current.coins + price - confirmedPrice),
+            }));
+          }
+          pushToast(
+            result.status === 'unavailable'
+              ? 'Zakup zapisano na tym urządzeniu. Serwer go nie potwierdził.'
+              : successMessage,
+            result.status === 'unavailable' ? 'info' : 'success',
+          );
+        })
+        .catch(() => reject('Nie udało się zweryfikować zakupu.'))
+        .finally(() => {
+          shopPurchasePendingRef.current = false;
+        });
+      return true;
+    },
+    [accountUser, pushToast]
+  );
+
   const purchaseOrEquipShopItem = useCallback(
     (item: ShopItemDefinition) => {
       const cur = stateRef.current;
@@ -1441,14 +1637,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           return { ok: false, reason: 'not_enough_coins' };
         }
 
+        const purchased = commitShopPurchase(
+          'streak_shield',
+          item.id,
+          STREAK_SHIELD_PRICE,
+          (current) => ({
+            ...current,
+            streakShields: Math.min(MAX_STREAK_SHIELDS, current.streakShields + 1),
+          }),
+          (current) => ({ ...current, streakShields: Math.max(0, current.streakShields - 1) }),
+          'Kupiono Tarczę Serii! Twoja seria jest chroniona.',
+        );
+        if (!purchased) return { ok: false, reason: 'purchase_pending' };
         playSound('purchase');
         setShieldBurstTick(Date.now());
-        setState((prev) => ({
-          ...prev,
-          coins: Math.max(0, prev.coins - STREAK_SHIELD_PRICE),
-          streakShields: Math.min(MAX_STREAK_SHIELDS, prev.streakShields + 1),
-        }));
-        pushToast('Kupiono Tarczę Serii! Twoja seria jest chroniona.', 'success');
         return { ok: true, action: 'purchased' as const };
       }
 
@@ -1509,26 +1711,34 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, reason: 'not_enough_coins' };
       }
 
+      const { slot, slotValue } = item;
+      const purchased = commitShopPurchase(
+        'shop_item',
+        item.id,
+        item.price,
+        (current) => ({
+          ...current,
+          ownedItemIds: [...current.ownedItemIds, item.id],
+          loadout: slot && slotValue ? { ...current.loadout, [slot]: slotValue } : current.loadout,
+        }),
+        (current) => ({
+          ...current,
+          ownedItemIds: current.ownedItemIds.filter((id) => id !== item.id),
+          loadout: slot && slotValue && current.loadout[slot] === slotValue
+            ? { ...current.loadout, [slot]: cur.loadout[slot] }
+            : current.loadout,
+        }),
+        `Kupiono i założono: ${item.name}!`,
+      );
+      if (!purchased) return { ok: false, reason: 'purchase_pending' };
       playSound('purchase');
-      setState((prev) => ({
-        ...prev,
-        coins: Math.max(0, prev.coins - item.price),
-        ownedItemIds: [...prev.ownedItemIds, item.id],
-        loadout:
-          item.slot && item.slotValue
-            ? {
-                ...prev.loadout,
-                [item.slot]: item.slotValue,
-              }
-            : prev.loadout,
-      }));
-      pushToast(`Kupiono i założono: ${item.name}!`, 'success');
       return { ok: true, action: 'purchased' as const };
     },
-    [playSound, pushToast]
+    [commitShopPurchase, playSound, pushToast]
   );
 
   const buyHeartWithCoins = useCallback((): boolean => {
+    if (shopPurchasePendingRef.current) return false;
     const cur = stateRef.current;
     if (cur.hearts >= MAX_HEARTS) {
       pushToast('Serca są już pełne (5/5)!', 'info');
@@ -1708,6 +1918,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         examHistory: [record, ...prev.examHistory].slice(0, 30),
       }));
 
+      const currentAuthUser = getFirebaseAuthClient()?.currentUser;
+      if (currentAuthUser && !currentAuthUser.isAnonymous) {
+        void recordExamAttemptInCloud(currentAuthUser, record);
+      }
+
       return record;
     },
     [playSound]
@@ -1715,6 +1930,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const resetAllLocalProgress = useCallback(() => {
     appStateRepository.clearAll();
+    // Czyścimy tylko urządzenie. Bez tego pusty stan nadpisałby postępy w chmurze.
+    cloudMergedUidRef.current = null;
     void clearLessonDraftPhotos().catch(() => {});
     const fresh = createInitialAppState();
     soundEngine.setEnabled(fresh.sfxEnabled);
@@ -1796,6 +2013,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      cloudSyncStatus,
+      lastCloudSyncAt,
+      syncNow,
       resetAllLocalProgress,
     }),
     [
@@ -1849,6 +2069,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      cloudSyncStatus,
+      lastCloudSyncAt,
+      syncNow,
       resetAllLocalProgress,
     ]
   );

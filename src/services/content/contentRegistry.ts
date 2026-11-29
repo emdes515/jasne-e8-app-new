@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { findMathLesson, MATH_LESSON_1_1, MATH_LESSONS } from '../../data/mathLessonMock';
+import { POLISH_LEKTURY_PASSPORTS } from '../../data/polishLekturyPassports';
 import {
   mapRemoteTaskToTaskDefinition,
   type RemoteChapterPack,
@@ -32,50 +34,50 @@ export const SUBJECT_CHAPTERS: Record<SubjectId, readonly ChapterDescriptor[]> =
       chapterId: 'math_ch01',
       chapterNumber: 1,
       subjectId: 'math',
-      title: 'Liczby, potęgi i pierwiastki',
-      subtitle: 'Fundament każdego arkusza CKE — pewne punkty na start',
+      title: 'Liczby, ułamki, procenty i zadania tekstowe',
+      subtitle: 'Działania na ułamkach, podzielność, NWD/NWW, procenty i prędkość',
     },
     {
       chapterId: 'math_ch02',
       chapterNumber: 2,
       subjectId: 'math',
-      title: 'Wyrażenia algebraiczne i równania',
-      subtitle: 'Redukcja wyrazów podobnych i budowanie równań do zadań',
+      title: 'Potęgi, pierwiastki i notacja wykładnicza',
+      subtitle: 'Prawa działań na potęgach, wyłączanie czynnika i szacowanie',
     },
     {
       chapterId: 'math_ch03',
       chapterNumber: 3,
       subjectId: 'math',
-      title: 'Proporcjonalność i zadania tekstowe',
-      subtitle: 'Prędkość, droga, czas, skale mapy i stężenia',
+      title: 'Wyrażenia algebraiczne, równania i proporcje',
+      subtitle: 'Redukcja wyrazów, równania liniowe, przekształcanie wzorów',
     },
     {
       chapterId: 'math_ch04',
       chapterNumber: 4,
       subjectId: 'math',
-      title: 'Geometria płaska — kąty, trójkąty, Pitagoras',
-      subtitle: 'Twierdzenie Pitagorasa i trójkąty szczególne 30°-60°-90°',
+      title: 'Kąty, trójkąty i twierdzenie Pitagorasa',
+      subtitle: 'Twierdzenie Pitagorasa, trójkąty szczególne 30°-60°-90° i własności kątów',
     },
     {
       chapterId: 'math_ch05',
       chapterNumber: 5,
       subjectId: 'math',
-      title: 'Pola figur i układ współrzędnych',
-      subtitle: 'Czworokąty, długość odcinka i środek odcinka w układzie XY',
+      title: 'Czworokąty, pola figur i układ współrzędnych',
+      subtitle: 'Pola i obwody czworokątów, długość i środek odcinka w układzie XY',
     },
     {
       chapterId: 'math_ch06',
       chapterNumber: 6,
       subjectId: 'math',
       title: 'Bryły — graniastosłupy i ostrosłupy',
-      subtitle: 'Objętości, pola powierzchni i odcinki w bryłach',
+      subtitle: 'Objętości, pola powierzchni i Pitagoras w bryłach',
     },
     {
       chapterId: 'math_ch07',
       chapterNumber: 7,
       subjectId: 'math',
-      title: 'Statystyka, prawdopodobieństwo i wykresy',
-      subtitle: 'Średnia arytmetyczna, drzewka i klasyczne zadania z kulami',
+      title: 'Statystyka, wykresy i prawdopodobieństwo',
+      subtitle: 'Średnia arytmetyczna, odczyt diagramów i klasyczne zadania z kulami',
     },
   ],
   polish: [
@@ -84,49 +86,49 @@ export const SUBJECT_CHAPTERS: Record<SubjectId, readonly ChapterDescriptor[]> =
       chapterNumber: 1,
       subjectId: 'polish',
       title: 'Lektury obowiązkowe — część 1',
-      subtitle: 'Kamienie na szaniec, Mały Książę, Opowieść wigilijna, Quo vadis',
+      subtitle: 'Opowieść wigilijna, Kamienie na szaniec, Mały Książę, Artysta',
     },
     {
       chapterId: 'pol_ch02',
       chapterNumber: 2,
       subjectId: 'polish',
-      title: 'Lektury obowiązkowe — część 2 i epika',
-      subtitle: 'Pan Tadeusz, Balladyna, Dziady cz. II, Zemsta, Syzyfowe prace',
+      title: 'Lektury obowiązkowe — część 2 i liryka',
+      subtitle: 'Zemsta, Balladyna, Pan Tadeusz, Kochanowski, Dziady cz. II',
     },
     {
       chapterId: 'pol_ch03',
       chapterNumber: 3,
       subjectId: 'polish',
-      title: 'Poezja, liryka i środki stylistyczne',
-      subtitle: 'Kochanowski, Mickiewicz, Szymborska oraz analiza wiersza',
+      title: 'Lektury kl. IV–VI, mity i motywy literackie',
+      subtitle: 'Chłopcy z Placu Broni, Hobbit, Kajko i Kokosz, mity greckie',
     },
     {
       chapterId: 'pol_ch04',
       chapterNumber: 4,
       subjectId: 'polish',
-      title: 'Czytanie ze zrozumieniem i argumentacja',
-      subtitle: 'Praca z tekstem nieliterackim, teza, kontekst i wnioski CKE',
+      title: 'Czytanie ze zrozumieniem, środki stylistyczne i gatunki',
+      subtitle: 'Praca z tekstem, rodzaje i gatunki literackie, fakt a opinia, frazeologia',
     },
     {
       chapterId: 'pol_ch05',
       chapterNumber: 5,
       subjectId: 'polish',
-      title: 'Gramatyka, składnia i części mowy',
-      subtitle: 'Imiesłowy, zdania złożone, funkcje składniowe i słowotwórstwo',
+      title: 'Części mowy, fleksja i słowotwórstwo',
+      subtitle: 'Odmiana wyrazów, imiesłowy, formanty, synonimy i antonimy',
     },
     {
       chapterId: 'pol_ch06',
       chapterNumber: 6,
       subjectId: 'polish',
-      title: 'Ortografia, interpunkcja i kultura języka',
-      subtitle: 'Przecinki w zdaniach złożonych, pisownia łączna i rozdzielna',
+      title: 'Składnia, części zdania i interpunkcja',
+      subtitle: 'Podmiot, orzeczenie, zdania złożone, wykresy zdań i przecinki',
     },
     {
       chapterId: 'pol_ch07',
       chapterNumber: 7,
       subjectId: 'polish',
       title: 'Formy wypowiedzi pisemnej E8',
-      subtitle: 'Rozprawka, przemówienie, opowiadanie, ogłoszenie i zaproszenie',
+      subtitle: 'Zaproszenie, ogłoszenie, rozprawka, argumentacja i opowiadanie',
     },
   ],
   english: [
@@ -135,42 +137,42 @@ export const SUBJECT_CHAPTERS: Record<SubjectId, readonly ChapterDescriptor[]> =
       chapterNumber: 1,
       subjectId: 'english',
       title: 'Czasy gramatyczne i struktury',
-      subtitle: 'Present Simple/Continuous, Past, Present Perfect, Future',
+      subtitle: 'Present Simple/Continuous, Past Simple/Continuous, czasowniki nieregularne',
     },
     {
       chapterId: 'eng_ch02',
       chapterNumber: 2,
       subjectId: 'english',
-      title: 'Słownictwo i życie codzienne',
-      subtitle: 'Człowiek, dom, szkoła, praca, zakupy, podróże i zdrowie',
+      title: 'Stopniowanie i czasowniki modalne',
+      subtitle: 'Stopniowanie przymiotników, must/should/can, too/enough, as…as',
     },
     {
       chapterId: 'eng_ch03',
       chapterNumber: 3,
       subjectId: 'english',
-      title: 'Funkcje i reakcje językowe',
-      subtitle: 'Dialogi, pytania, prośby, odmowy i sytuacje komunikacyjne',
+      title: 'Słownictwo i kolokacje',
+      subtitle: 'Dom, szkoła, praca, zakupy, życie codzienne i phrasal verbs',
     },
     {
       chapterId: 'eng_ch04',
       chapterNumber: 4,
       subjectId: 'english',
-      title: 'Rozumienie tekstów pisanych',
-      subtitle: 'Dobieranie nagłówków, prawda/fałsz i szczegóły w tekście',
+      title: 'Środki językowe i transformacje',
+      subtitle: 'Uzupełnianie luk, transformacje zdań, formy czasowników i szyk',
     },
     {
       chapterId: 'eng_ch05',
       chapterNumber: 5,
       subjectId: 'english',
-      title: 'Znajomość środków językowych',
-      subtitle: 'Tłumaczenie fragmentów, parafrazy, minidialogi i luki',
+      title: 'Rozumienie tekstów pisanych',
+      subtitle: 'Krótkie teksty, dobieranie zdań do luk, spójność i parafrazy',
     },
     {
       chapterId: 'eng_ch06',
       chapterNumber: 6,
       subjectId: 'english',
-      title: 'Wypowiedź pisemna i e-mail E8',
-      subtitle: 'Struktura e-maila, zwroty otwierające, rozwijanie punktów',
+      title: 'Funkcje i reakcje językowe',
+      subtitle: 'Pytanie o informację, prośby, propozycje, zgoda i uprzejme reakcje',
     },
   ],
 };
@@ -184,11 +186,36 @@ function formatNodeNumber(lessonId: string): string {
   return lessonId.replace(/^lesson:/, '').replace(/^[pe](?=\d)/, '');
 }
 
+/** Materiały do powtórki poza ścieżką lekcji: przewodnik działu i Paszporty Lektur. Nie mają zadań. */
+const CHAPTER_EXTRAS: Record<string, LessonDefinition[]> = Object.fromEntries(
+  Object.values(SUBJECT_CHAPTERS).flat().map((chapter) => {
+    const base = {
+      nodeNumber: '',
+      subjectId: chapter.subjectId,
+      chapterNumber: chapter.chapterNumber,
+      chapterTitle: chapter.title,
+      rewardCoins: 0,
+      tasks: [],
+    };
+    const guide = CHAPTER_BENTO_GUIDES[chapter.chapterId];
+    return [chapter.chapterId, [
+      ...(guide?.length
+        ? [{ ...base, id: `powtorka_${chapter.chapterId}`, title: 'Powtórka działu', subtitle: chapter.subtitle, theory: guide }]
+        : []),
+      ...POLISH_LEKTURY_PASSPORTS.filter((p) => p.chapterId === chapter.chapterId).map((p) => ({
+        ...base, id: p.id, title: p.title, subtitle: p.subtitle, theory: p.theory,
+      })),
+    ]];
+  })
+);
+const EXTRA_BY_ID = new Map(Object.values(CHAPTER_EXTRAS).flat().map((lesson) => [lesson.id, lesson]));
+
 function compareLessonIds(a: string, b: string): number {
   return a.localeCompare(b, 'pl', { numeric: true });
 }
 
 function buildGeneratedTheory(
+  chapterId: string,
   title: string,
   chapterTitle: string,
   tasks: RemoteTaskRecord[]
@@ -201,14 +228,46 @@ function buildGeneratedTheory(
     .flatMap((t) => t.staticHints ?? [])
     .map((h) => `${h.title}: ${h.body}`)
     .filter((v, idx, arr) => arr.indexOf(v) === idx)
-    .slice(0, 4);
+    .slice(0, 2);
 
-  const sampleTask = tasks[0];
+  const sampleTask = tasks.find((t) => (t.explanation?.steps?.length ?? 0) > 0) ?? tasks[0];
   const sampleSteps = (sampleTask?.explanation?.steps ?? []).slice(0, 3).map((step, i) => ({
     stepNumber: i + 1,
     title: `Krok ${i + 1}`,
     content: step,
   }));
+
+  const chapterGuide = CHAPTER_BENTO_GUIDES[chapterId];
+  if (chapterGuide && chapterGuide.length > 0) {
+    return chapterGuide.map((card) => {
+      if (card.id === 'essence') {
+        const extraBullets: string[] = [];
+        if (uniqueTags.length > 0) {
+          extraBullets.push(`**Zakres tej lekcji:** ${uniqueTags.join(', ')}.`);
+        }
+        if (hintBullets.length > 0) {
+          extraBullets.push(...hintBullets);
+        }
+        return {
+          ...card,
+          title: `${title} — w pigułce`,
+          subtitle: `${chapterTitle} · ${tasks.length} zadań CKE i treningowych`,
+          bullets: [...(card.bullets ?? []), ...extraBullets],
+        };
+      }
+
+      if (card.id === 'example' && sampleTask && sampleSteps.length > 0) {
+        return {
+          ...card,
+          title: 'Przykładowy tok rozumowania z tej lekcji',
+          subtitle: sampleTask.prompt.slice(0, 120) + (sampleTask.prompt.length > 120 ? '…' : ''),
+          steps: sampleSteps,
+        };
+      }
+
+      return { ...card };
+    });
+  }
 
   const cards: BentoTheoryCard[] = [
     {
@@ -220,7 +279,7 @@ function buildGeneratedTheory(
           ? [
               `Zakres lekcji: ${uniqueTags.join(', ')}.`,
               ...(hintBullets.length > 0
-                ? hintBullets.slice(0, 3)
+                ? hintBullets
                 : ['Przeczytaj uważnie polecenie i zwróć uwagę na szczegóły w treści zadania.']),
             ]
           : ['Lekcja zawiera zestaw zadań przygotowujących do egzaminu ósmoklasisty.'],
@@ -287,7 +346,7 @@ class ContentRegistryStore {
   }
 
   getLessonById(lessonId: string): LessonDefinition | undefined {
-    return this.lessonsById[lessonId] ?? findMathLesson(lessonId);
+    return this.lessonsById[lessonId] ?? findMathLesson(lessonId) ?? EXTRA_BY_ID.get(lessonId);
   }
 
   getLessonsForChapter(subjectId: SubjectId, chapterId: string): LessonDefinition[] {
@@ -306,6 +365,10 @@ class ContentRegistryStore {
   getLessonsForSubject(subjectId: SubjectId): LessonDefinition[] {
     const chapters = SUBJECT_CHAPTERS[subjectId];
     return chapters.flatMap((ch) => this.getLessonsForChapter(subjectId, ch.chapterId));
+  }
+
+  getChapterExtras(chapterId: string): LessonDefinition[] {
+    return CHAPTER_EXTRAS[chapterId] ?? [];
   }
 
   getChapterTaskCount(chapterId: string): number {
@@ -439,7 +502,7 @@ class ContentRegistryStore {
         title,
         subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
         rewardCoins: 20,
-        theory: buildGeneratedTheory(title, chapter.title, rawTasks),
+        theory: buildGeneratedTheory(chapter.chapterId, title, chapter.title, rawTasks),
         tasks: lessonTasks,
       };
       finalLessonIds.push(lid);

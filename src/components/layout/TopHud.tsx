@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Flame, Shield, Coins, BookOpen } from 'lucide-react';
+import { Flame, Shield, Coins, BookOpen, Cloud, CloudOff, RefreshCw } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { SubjectSwitcher } from './SubjectSwitcher';
 import { CountUpNumber } from '../ui/CountUpNumber';
@@ -37,6 +37,9 @@ export function TopHud() {
     shieldBurstTick,
     heartEventTick,
     playSound,
+    hasStudentAccount,
+    cloudSyncStatus,
+    lastCloudSyncAt,
   } = useAppState();
 
   const [streakInfoOpen, setStreakInfoOpen] = useState(false);
@@ -77,8 +80,43 @@ export function TopHud() {
           )}
         </div>
 
-        {/* Right: 3 Tactile Resource Counters (min 44x44px hitboxes, 8px gap, single-line AC-M2) */}
+        {/* Right: Cloud Sync Indicator + 3 Tactile Resource Counters (min 44x44px hitboxes, 8px gap, single-line AC-M2) */}
         <div className="flex items-center gap-1 min-[360px]:gap-2 shrink-0">
+          {hasStudentAccount && (
+            <span
+              role="status"
+              title={
+                cloudSyncStatus === 'syncing'
+                  ? 'Synchronizowanie postępów z chmurą…'
+                  : cloudSyncStatus === 'error'
+                    ? 'Błąd synchronizacji z chmurą'
+                    : cloudSyncStatus === 'synced'
+                      ? `Zsynchronizowano z chmurą${lastCloudSyncAt ? ` (${new Date(lastCloudSyncAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })})` : ''}`
+                      : 'Synchronizacja z chmurą gotowa'
+              }
+              aria-label={
+                cloudSyncStatus === 'syncing'
+                  ? 'Synchronizowanie z chmurą'
+                  : cloudSyncStatus === 'error'
+                    ? 'Błąd synchronizacji z chmurą'
+                    : cloudSyncStatus === 'synced'
+                      ? 'Zsynchronizowano z chmurą'
+                      : 'Synchronizacja z chmurą gotowa'
+              }
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)]"
+            >
+              {cloudSyncStatus === 'syncing' ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none text-[var(--info)]" aria-hidden="true" />
+              ) : cloudSyncStatus === 'error' ? (
+                <CloudOff className="w-3.5 h-3.5 text-[var(--danger)]" aria-hidden="true" />
+              ) : cloudSyncStatus === 'synced' ? (
+                <Cloud className="w-3.5 h-3.5 text-[var(--success)]" aria-hidden="true" />
+              ) : (
+                <Cloud className="w-3.5 h-3.5 text-[var(--text-secondary)]/70" aria-hidden="true" />
+              )}
+            </span>
+          )}
+
           {/* 1. Streak + Streak Shield */}
           <button
             type="button"

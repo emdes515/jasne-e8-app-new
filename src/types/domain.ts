@@ -355,6 +355,7 @@ export interface AppState {
   openTheory?: { lessonId: string; review: boolean };
   taskSessionPaused?: boolean;
   lessonReviewTasks?: Record<string, string[]>;
+  lessonSeenTasks?: Record<string, string[]>;
 
   // Exam history
   examHistory: ExamAttemptRecord[];

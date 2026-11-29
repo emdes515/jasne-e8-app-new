@@ -7,7 +7,10 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       'Krótkie lekcje Bento, zadania CKE, powtórki i próbny miniarkusz z matematyki do egzaminu ósmoklasisty.',
     lang: 'pl',
+    id: '/',
     start_url: '/',
+    scope: '/',
+    orientation: 'portrait',
     display: 'standalone',
     background_color: '#111316',
     theme_color: '#111316',

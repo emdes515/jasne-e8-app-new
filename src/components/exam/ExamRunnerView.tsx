@@ -16,12 +16,14 @@ import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry } from '../../services/content/contentRegistry';
 import { ExamAttemptRecord, TaskDefinition, TaskEvalOutcome } from '../../types/domain';
 import { CompositeTaskInput } from '../lesson/CompositeTaskInput';
+import { evaluateOpenTaskWithClient } from '../../services/ai/aiTutorClient';
 import { aiTutorService } from '../../services/ai/aiTutorMock';
 import {
   calculateTaskXp,
   getComboMultiplier,
 } from '../../lib/gamification';
 import { MathText } from '../ui/MathText';
+import { TaskVisualBox } from '../ui/TaskVisualBox';
 import { TactileButton } from '../ui/TactileButton';
 import { BottomSheet } from '../ui/BottomSheet';
 import { SmartMathKeyboard } from '../lesson/SmartMathKeyboard';
@@ -50,6 +52,10 @@ function formatTimerMMSS(secondsLeft: number): string {
   return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
+function getDefaultOpenWork(subjectId: TaskDefinition['subjectId']): OpenWorkDraft {
+  return { ...EMPTY_OPEN_WORK, mode: subjectId === 'math' ? 'draw' : 'text' };
+}
+
 export function ExamRunnerView({
   title,
   tasks: propTasks,
@@ -70,14 +76,17 @@ export function ExamRunnerView({
   const [openTexts, setOpenTexts] = useState<Record<string, string>>({});
   const answers = useMemo(() => {
     const result = { ...closedAnswers };
-    for (const [id, work] of Object.entries(openDrafts)) {
-      result[id] = getOpenAnswer(work, openTexts[id] ?? '');
+    for (const task of tasks) {
+      if (task.type !== 'open') continue;
+      const work = openDrafts[task.id] ?? getDefaultOpenWork(task.subjectId);
+      result[task.id] = getOpenAnswer(work, openTexts[task.id] ?? '');
     }
     return result;
-  }, [closedAnswers, openDrafts, openTexts]);
+  }, [closedAnswers, openDrafts, openTexts, tasks]);
   const [gridOpen, setGridOpen] = useState(false);
   const [abortModalOpen, setAbortModalOpen] = useState(false);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookmarkAnimTick, setBookmarkAnimTick] = useState(0);
 
   // Deadline timestamp strictly in memory (F5 discards incomplete exam attempt per AC-X3!)
@@ -85,6 +94,13 @@ export function ExamRunnerView({
   const [deadline] = useState(() => Date.now() + totalDurationMs);
   const warningPlayedRef = useRef<boolean>(false);
   const submittedRef = useRef<boolean>(false);
+  const mountedRef = useRef<boolean>(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const [secondsLeft, setSecondsLeft] = useState<number>(durationMinutes * 60);
 
@@ -95,9 +111,30 @@ export function ExamRunnerView({
     [state.savedTasks]
   );
 
-  const evaluateAndSubmitExam = useCallback(() => {
+  const evaluateAndSubmitExam = useCallback(async () => {
     if (submittedRef.current) return;
     submittedRef.current = true;
+    setIsSubmitting(true);
+
+    const openEvaluations = await Promise.all(tasks.map((task) => {
+      const rubric = task.rubric;
+      if (task.type !== 'open' || !rubric) return undefined;
+
+      const answer = answers[task.id] ?? '';
+      const work = openDrafts[task.id];
+      if (work && work.mode !== 'text') {
+        return evaluateVisualWork(answer, rubric.expectedResult, rubric.resultOnly);
+      }
+      if (!answer) return aiTutorService.evaluateOpenTaskSync(answer, rubric);
+
+      return evaluateOpenTaskWithClient({
+        subjectId: task.subjectId,
+        prompt: task.prompt,
+        studentAnswer: answer,
+        expectedResult: rubric.expectedResult,
+        explanationSteps: task.explanationSteps ?? [],
+      }, rubric);
+    }));
 
     let runningCombo = 0;
     const summaryMap: Record<
@@ -112,12 +149,12 @@ export function ExamRunnerView({
     > = {};
     const details: ExamTaskEvaluationDetail[] = [];
 
-    for (const task of tasks) {
+    for (const [index, task] of tasks.entries()) {
       const rawAns = (answers[task.id] ?? '').trim();
       let outcome: TaskEvalOutcome = 'wrong';
       let pointsEarned = 0;
       const pointsMax = getTaskMaxPoints(task);
-      let aiEvaluation = undefined;
+      const aiEvaluation = openEvaluations[index];
 
       if (
         task.type === 'abcd' ||
@@ -126,7 +163,11 @@ export function ExamRunnerView({
         task.type === 'dual_choice' ||
         task.type === 'choice_with_reason'
       ) {
-        if (rawAns && rawAns === task.correctAnswer) {
+        const normalize = (v: string) =>
+          task.type === 'dual_choice' || task.type === 'choice_with_reason'
+            ? v.replaceAll(':', '')
+            : v;
+        if (rawAns && normalize(rawAns) === normalize(task.correctAnswer)) {
           outcome = 'correct';
           pointsEarned = pointsMax;
         }
@@ -135,11 +176,7 @@ export function ExamRunnerView({
           outcome = 'correct';
           pointsEarned = pointsMax;
         }
-      } else if (task.type === 'open' && task.rubric) {
-        const work = openDrafts[task.id];
-        aiEvaluation = work && work.mode !== 'text'
-          ? evaluateVisualWork(rawAns, task.rubric.expectedResult, task.rubric.resultOnly)
-          : aiTutorService.evaluateOpenTaskSync(rawAns, task.rubric);
+      } else if (aiEvaluation) {
         ({ points: pointsEarned, outcome } = scoreOpenTask(aiEvaluation.score, pointsMax));
       }
 
@@ -174,11 +211,13 @@ export function ExamRunnerView({
         pointsEarned,
         pointsMax,
         xpEarned,
-        aiEvaluation,
+        // Podsumowanie odczytuje punkty, etykietę i informację zwrotną w obu formatach oceny.
+        aiEvaluation: aiEvaluation as ExamTaskEvaluationDetail['aiEvaluation'],
         work: rawAns ? openDrafts[task.id] : undefined,
       });
     }
 
+    if (!mountedRef.current) return;
     const record = completeMiniExam({ title, answers: summaryMap });
     onFinishExam(record, details);
   }, [answers, completeMiniExam, onFinishExam, openDrafts, tasks, title]);
@@ -186,6 +225,7 @@ export function ExamRunnerView({
   // Timer strictly computed from `deadline - Date.now()` + visibilitychange listener (AC-X1, AC-X2)
   useEffect(() => {
     const updateClock = () => {
+      if (submittedRef.current) return;
       const remMs = deadline - Date.now();
       const remSec = Math.max(0, Math.ceil(remMs / 1000));
       setSecondsLeft(remSec);
@@ -195,8 +235,8 @@ export function ExamRunnerView({
         playSound('timerWarning');
       }
 
-      if (remSec <= 0 && !submittedRef.current) {
-        evaluateAndSubmitExam();
+      if (remSec <= 0) {
+        void evaluateAndSubmitExam();
       }
     };
 
@@ -220,7 +260,7 @@ export function ExamRunnerView({
     `${currentTask.id}:${currentTask.subjectId}`
   );
   const currentAnswer = answers[currentTask.id] ?? '';
-  const currentOpenDraft = openDrafts[currentTask.id] ?? EMPTY_OPEN_WORK;
+  const currentOpenDraft = openDrafts[currentTask.id] ?? getDefaultOpenWork(currentTask.subjectId);
   const currentOpenText = openTexts[currentTask.id] ?? '';
   const answeredCount = tasks.filter(
     (t) => (answers[t.id] ?? '').trim().length > 0
@@ -232,6 +272,14 @@ export function ExamRunnerView({
       [currentTask.id]: val,
     }));
   };
+
+  if (isSubmitting) {
+    return (
+      <p role="status" className="study-panel p-4 text-sm font-bold text-[var(--text-primary)]">
+        Sprawdzamy arkusz…
+      </p>
+    );
+  }
 
   return (
     <>
@@ -374,6 +422,7 @@ export function ExamRunnerView({
               <div className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-relaxed">
                 <MathText text={currentTask.prompt} />
               </div>
+              <TaskVisualBox visual={currentTask.visual} />
             </div>
 
             {/* ABCD / True-False options */}
@@ -439,6 +488,7 @@ export function ExamRunnerView({
               <SmartMathKeyboard
                 value={currentAnswer}
                 onChange={setTaskAnswer}
+                variant={currentTask.subjectId === 'math' ? 'math' : 'plain'}
               />
             )}
 
@@ -449,7 +499,10 @@ export function ExamRunnerView({
                   work={currentOpenDraft}
                   onWorkChange={(patch) => setOpenDrafts((drafts) => ({
                     ...drafts,
-                    [currentTask.id]: { ...(drafts[currentTask.id] ?? EMPTY_OPEN_WORK), ...patch },
+                    [currentTask.id]: {
+                      ...(drafts[currentTask.id] ?? getDefaultOpenWork(currentTask.subjectId)),
+                      ...patch,
+                    },
                   }))}
                   value={currentOpenText}
                   onChange={(text) => setOpenTexts((previous) => ({ ...previous, [currentTask.id]: text }))}
@@ -457,11 +510,12 @@ export function ExamRunnerView({
                   evaluation={null}
                   disabled={false}
                   onEvaluate={() => {}}
+                  subjectId={currentTask.subjectId}
                   loadout={state.loadout}
                   hideEvaluateButton
                 />
                 <p className="text-xs text-[var(--text-secondary)]">
-                  Po oddaniu arkusza zobaczysz ocenę symulowaną i rozwiązanie.
+                  Po oddaniu arkusza zobaczysz ocenę i rozwiązanie.
                 </p>
               </div>
             )}
@@ -556,7 +610,7 @@ export function ExamRunnerView({
               data-press="release"
               onClick={() => {
                 setSubmitModalOpen(false);
-                evaluateAndSubmitExam();
+                void evaluateAndSubmitExam();
               }}
             >
               Oddaj arkusz

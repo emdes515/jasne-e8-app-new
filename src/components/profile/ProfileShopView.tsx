@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
@@ -48,6 +48,7 @@ import { TactileButton } from '../ui/TactileButton';
 import { BottomSheet } from '../ui/BottomSheet';
 import { CloudAccountModal, useCloudAuthUser } from '../auth/CloudAccountModal';
 import { StudyReminderSettings } from '../reminders/StudyReminderSettings';
+import { fetchShopCatalog } from '../../services/content/shopCatalogService';
 import { MascotDressingRoom } from './MascotDressingRoom';
 
 export function ProfileShopView() {
@@ -68,6 +69,17 @@ export function ProfileShopView() {
 
   const [nickInput, setNickInput] = useState(state.nickname);
   const [nickError, setNickError] = useState<string | null>(null);
+  const [shopCatalog, setShopCatalog] = useState(SHOP_CATALOG);
+
+  useEffect(() => {
+    let active = true;
+    void fetchShopCatalog().then((catalog) => {
+      if (active) setShopCatalog(catalog);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Two-step Reset Local Progress modals (Master Spec Section 6.9 Part A & AC-V7)
   const [resetStep, setResetStep] = useState<0 | 1 | 2>(0);
@@ -188,7 +200,7 @@ export function ProfileShopView() {
         </motion.div>
 
         {sectionTab === 'shop' ? (
-          <MascotDressingRoom />
+          <MascotDressingRoom catalog={shopCatalog} />
         ) : (
           <div className="space-y-5">
             {/* Hero Player Card */}
@@ -397,6 +409,7 @@ export function ProfileShopView() {
                         }
                         // Kolory startowe nie są w sklepie, więc nie mają wpisu w katalogu.
                         purchaseOrEquipShopItem(
+                          shopCatalog.find((it) => it.id === skin.itemId) ??
                           SHOP_CATALOG.find((it) => it.id === skin.itemId) ?? {
                             id: skin.itemId,
                             category: 'mascot',

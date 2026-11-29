@@ -81,7 +81,7 @@ const ALGEBRA_TOP_ROW: KeyDef[] = [
   { id: 'a-pct', label: '%', ariaLabel: 'Procent (%)', action: { kind: 'raw', value: '%' } },
   { id: 'a-slash', label: '/', ariaLabel: 'Kreska ułamkowa (/)', action: { kind: 'raw', value: '/' } },
   { id: 'a-pow', label: '^', ariaLabel: 'Potęga (^)', action: { kind: 'raw', value: '^' } },
-  { id: 'a-imp', label: '⇒', ariaLabel: 'Wynika, że (⇒)', action: { kind: 'operator', value: '⇒' }, tone: 'operator' },
+  { id: 'a-eq', label: '=', ariaLabel: 'Równa się (=)', action: { kind: 'operator', value: '=' }, tone: 'operator' },
 ];
 
 const ALGEBRA_GRID: KeyDef[] = [

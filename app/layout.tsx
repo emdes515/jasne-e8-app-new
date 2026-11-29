@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
@@ -50,6 +51,15 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <PressToActivate />
         {children}
+        {process.env.NODE_ENV === 'production' && (
+          <Script id="register-service-worker" strategy="lazyOnload">
+            {`if (window.isSecureContext && 'serviceWorker' in navigator) {
+              navigator.serviceWorker.register('/sw.js').catch((error) => {
+                console.warn('Nie udało się zarejestrować Service Workera.', error);
+              });
+            }`}
+          </Script>
+        )}
       </body>
     </html>
   );

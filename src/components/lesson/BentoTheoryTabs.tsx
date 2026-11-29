@@ -13,6 +13,7 @@ import {
   X,
   CheckCircle2,
   XCircle,
+  Quote,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { BentoTheoryCard, LessonDefinition } from '../../types/domain';
@@ -31,15 +32,111 @@ interface BentoTheoryTabsProps {
   onStartTasks: () => void;
 }
 
-const TAB_CONFIG: Record<BentoTheoryCard['id'], {
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = {
-  essence: { label: 'Esencja', icon: Lightbulb },
-  formulas: { label: 'Reguły', icon: BookOpen },
-  example: { label: 'Przykład', icon: ListOrdered },
-  trap: { label: 'Pułapka E8', icon: ShieldAlert },
+const TAB_ICONS: Record<
+  BentoTheoryCard['id'],
+  React.ComponentType<{ className?: string }>
+> = {
+  essence: Lightbulb,
+  formulas: BookOpen,
+  example: ListOrdered,
+  trap: ShieldAlert,
 };
+
+const TAB_LABELS: Record<
+  'math' | 'polish_lektura' | 'polish' | 'english',
+  Record<BentoTheoryCard['id'], string>
+> = {
+  math: {
+    essence: 'Esencja',
+    formulas: 'Wzory',
+    example: 'Przykład',
+    trap: 'Pułapka E8',
+  },
+  polish_lektura: {
+    essence: 'Streszczenie',
+    formulas: 'Bohaterowie i motywy',
+    example: 'Argument na E8',
+    trap: 'Pułapka CKE',
+  },
+  polish: {
+    essence: 'Zasady',
+    formulas: 'Ściąga',
+    example: 'Wzorcowy przykład',
+    trap: 'Pułapka CKE',
+  },
+  english: {
+    essence: 'Zasady',
+    formulas: 'Zwroty i struktury',
+    example: 'Przykład',
+    trap: 'Pułapka CKE',
+  },
+};
+
+function getTabLabel(lesson: LessonDefinition, cardId: BentoTheoryCard['id']): string {
+  if (lesson.subjectId === 'polish') {
+    const isLektura =
+      lesson.id.startsWith('pol_lektura_') || lesson.title.startsWith('Paszport:');
+    return (isLektura ? TAB_LABELS.polish_lektura : TAB_LABELS.polish)[cardId];
+  }
+  if (lesson.subjectId === 'english') {
+    return TAB_LABELS.english[cardId];
+  }
+  return TAB_LABELS.math[cardId];
+}
+
+/**
+ * Strips `\text{...}` LaTeX wrappers and common math spacing tokens
+ * so Polish/English editorial notes render as clean prose.
+ */
+function stripTextWrappers(segment: string): string {
+  let result = '';
+  let i = 0;
+
+  while (i < segment.length) {
+    if (segment.startsWith('\\text{', i)) {
+      i += 6;
+      let depth = 1;
+      let inner = '';
+      while (i < segment.length && depth > 0) {
+        if (segment[i] === '{') depth += 1;
+        else if (segment[i] === '}') depth -= 1;
+        if (depth > 0) inner += segment[i];
+        i += 1;
+      }
+      result += stripTextWrappers(inner);
+      continue;
+    }
+    result += segment[i];
+    i += 1;
+  }
+
+  return result
+    .replace(/\\qquad/g, '  ')
+    .replace(/\\quad/g, ' ')
+    .replace(/\\[,;:]/g, ' ')
+    .replace(/\\(?:implies|Rightarrow|rightarrow|to)\b/g, '→')
+    .replace(/\\neq\b/g, '≠')
+    .replace(/\\\\(?![a-zA-Z])/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ');
+}
+
+/**
+ * Strips `\text{...}` LaTeX wrappers and common math spacing tokens outside `$...$`
+ * so Polish/English editorial notes render as clean prose while preserving inline math.
+ */
+function cleanEditorialText(raw: string): string {
+  if (!raw) return '';
+  return raw
+    .split(/(\$[^$]+\$)/g)
+    .map((part) => (part.startsWith('$') && part.endsWith('$') ? part : stripTextWrappers(part)))
+    .join('')
+    .trim();
+}
+
+function EditorialText({ text }: { text: string }) {
+  const cleaned = cleanEditorialText(text);
+  return <MathText text={cleaned} className="leading-relaxed whitespace-pre-line" />;
+}
 
 export function BentoTheoryTabs({
   lesson,
@@ -84,6 +181,8 @@ export function BentoTheoryTabs({
   }, [cardIndex]);
 
   const isZeroHearts = state.hearts <= 0;
+  const isHumanities =
+    lesson.subjectId === 'polish' || lesson.subjectId === 'english';
 
   return (
     <div className="space-y-3.5 sm:space-y-4 pb-5">
@@ -121,7 +220,7 @@ export function BentoTheoryTabs({
             {lesson.title}
           </h1>
           <div className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
-            Lekcja {lesson.nodeNumber}
+            {lesson.nodeNumber ? `Lekcja ${lesson.nodeNumber}` : lesson.chapterTitle}
           </div>
         </div>
       </div>
@@ -133,8 +232,8 @@ export function BentoTheoryTabs({
         className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-md bg-[var(--bg-inset)] shadow-[var(--shadow-well)]"
       >
         {lesson.theory.map((card, index) => {
-          const tab = TAB_CONFIG[card.id];
-          const IconComp = tab.icon;
+          const IconComp = TAB_ICONS[card.id];
+          const label = getTabLabel(lesson, card.id);
           const isSelected = index === cardIndex;
           return (
             <button
@@ -143,7 +242,7 @@ export function BentoTheoryTabs({
               role="tab"
               aria-selected={isSelected}
               onClick={() => selectCard(index)}
-              className="relative min-h-[46px] px-3 py-2 rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+              className="relative min-h-[46px] px-2.5 sm:px-3 py-2 rounded-md flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
             >
               {isSelected && (
                 <motion.span
@@ -160,13 +259,13 @@ export function BentoTheoryTabs({
                 }`}
               />
               <span
-                className={`relative z-10 whitespace-nowrap ${
+                className={`relative z-10 text-center leading-tight ${
                   isSelected
                     ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {tab.label}
+                {label}
               </span>
             </button>
           );
@@ -209,28 +308,51 @@ export function BentoTheoryTabs({
           </div>
         )}
 
-        {/* 2. Formulas Cassetons */}
+        {/* 2. Formulas Cassetons / Editorial Note Cards */}
         {currentCard.formulas && (
           <div className="space-y-3">
-            {currentCard.formulas.map((f, i) => (
-              <div
-                key={i}
-                className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2"
-              >
-                <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                  {f.name}
+            {currentCard.formulas.map((f, i) =>
+              isHumanities ? (
+                <div
+                  key={i}
+                  className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2.5"
+                >
+                  <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
+                    <span className="w-6 h-6 rounded-md bg-[var(--accent-primary)]/15 text-[var(--accent-text)] flex items-center justify-center shrink-0">
+                      <Quote className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <span>{f.name}</span>
+                  </div>
+                  <div className="px-3.5 py-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent-primary)] text-sm sm:text-[15px] leading-relaxed text-[var(--text-primary)]">
+                    <EditorialText text={f.latex} />
+                  </div>
+                  <div className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                    <strong className="text-[var(--accent-text)]">
+                      Kiedy użyć:
+                    </strong>{' '}
+                    <EditorialText text={f.whenToUse} />
+                  </div>
                 </div>
-                <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
-                  <MathText text={f.latex} block />
+              ) : (
+                <div
+                  key={i}
+                  className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2"
+                >
+                  <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                    {f.name}
+                  </div>
+                  <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+                    <MathText text={f.latex} block />
+                  </div>
+                  <div className="text-xs text-[var(--text-secondary)]">
+                    <strong className="text-[var(--accent-text)]">
+                      Kiedy użyć:
+                    </strong>{' '}
+                    <MathText text={f.whenToUse} />
+                  </div>
                 </div>
-                <div className="text-xs text-[var(--text-secondary)]">
-                  <strong className="text-[var(--accent-text)]">
-                    Kiedy użyć:
-                  </strong>{' '}
-                  <MathText text={f.whenToUse} />
-                </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
         )}
 
@@ -245,9 +367,22 @@ export function BentoTheoryTabs({
                   <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
                     <MathText text={step.content} />
                   </p>
-                  {step.equations?.map((equation) => (
-                    <MathText key={equation} text={equation} block className={index === steps.length - 1 ? 'worked-equation worked-equation-result' : 'worked-equation'} />
-                  ))}
+                  {step.equations?.map((equation) =>
+                    isHumanities ? (
+                      <div
+                        key={equation}
+                        className={
+                          index === steps.length - 1
+                            ? 'mt-2 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/40 px-3.5 py-2.5 text-sm leading-relaxed font-semibold text-[var(--text-primary)]'
+                            : 'mt-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] border-l-2 border-l-[var(--accent-primary)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--text-primary)]'
+                        }
+                      >
+                        <EditorialText text={equation} />
+                      </div>
+                    ) : (
+                      <MathText key={equation} text={equation} block className={index === steps.length - 1 ? 'worked-equation worked-equation-result' : 'worked-equation'} />
+                    )
+                  )}
                 </div>
               </li>
             ))}
@@ -259,14 +394,20 @@ export function BentoTheoryTabs({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* WRONG */}
             <div className="p-4 rounded-md bg-[var(--danger)]/10 border border-[var(--danger)] space-y-2.5">
-              <div className="flex items-center gap-2 text-sm font-extrabold font-display text-[var(--danger-text)]">
-                <XCircle className="w-5 h-5 shrink-0" />
-                <span>{currentCard.trap.wrongTitle}</span>
+              <div className="flex items-center gap-2 text-sm font-extrabold font-display">
+                <XCircle className="w-5 h-5 shrink-0 text-[var(--danger-text)]" />
+                <span className="text-[var(--text-primary)]">{currentCard.trap.wrongTitle}</span>
               </div>
-              <div className="px-2 py-2.5 sm:p-3 rounded-md bg-[var(--bg-canvas)] text-sm sm:text-base text-center">
-                <MathText text={currentCard.trap.wrongMath} block />
-              </div>
-              <p className="text-xs text-[var(--text-primary)] leading-relaxed">
+              {isHumanities ? (
+                <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--danger)] text-left text-sm leading-relaxed text-[var(--text-primary)]">
+                  <EditorialText text={currentCard.trap.wrongMath} />
+                </div>
+              ) : (
+                <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+                  <MathText text={currentCard.trap.wrongMath} block />
+                </div>
+              )}
+              <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
                 {currentCard.trap.wrongNote}
               </p>
             </div>
@@ -277,10 +418,16 @@ export function BentoTheoryTabs({
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>{currentCard.trap.rightTitle}</span>
               </div>
-              <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
-                <MathText text={currentCard.trap.rightMath} block />
-              </div>
-              <p className="text-xs text-[var(--text-primary)] leading-relaxed">
+              {isHumanities ? (
+                <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--success)] text-left text-sm leading-relaxed text-[var(--text-primary)]">
+                  <EditorialText text={currentCard.trap.rightMath} />
+                </div>
+              ) : (
+                <div className="p-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+                  <MathText text={currentCard.trap.rightMath} block />
+                </div>
+              )}
+              <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
                 {currentCard.trap.rightNote}
               </p>
             </div>
