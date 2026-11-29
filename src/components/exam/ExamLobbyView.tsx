@@ -217,6 +217,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
               variant="primary"
               size="lg"
               className="w-full sm:w-auto shrink-0"
+              disabled={contentRegistry.getMiniExamTasksForSubject(state.activeSubject).length === 0}
               onClick={startMiniExam}
             >
               <Play className="w-5 h-5" />

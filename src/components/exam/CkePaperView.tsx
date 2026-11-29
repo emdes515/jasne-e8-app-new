@@ -174,7 +174,11 @@ export function CkePaperView({ paper, onExit, onDone }: { paper: CkePaper; onExi
         }];
       })
     );
-    const record = completeMiniExam({ title, answers });
+    const record = completeMiniExam({
+      title,
+      answers,
+      sheet: { sheetId: `cke_${paper.id}`, mode: 'cke_sheet', durationSec: paper.minutes * 60 },
+    });
     try { localStorage.removeItem(ckeDraftKey(paper.id)); } catch { /* jw. */ }
     pushToast(`Wynik zapisany: ${record.pointsEarned}/${record.pointsMax} pkt`, 'success');
     onDone();

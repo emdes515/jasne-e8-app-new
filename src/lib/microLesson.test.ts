@@ -16,6 +16,13 @@ test('błędy wracają jako pierwsze', () => {
   assert.deepEqual(selectMicroLessonTaskIds(lesson, { mistakeBank }), ['t19', ...ids.slice(0, 7)]);
 });
 
+test('osiem stałych błędów nie blokuje pozostałych zadań, a pusta lista nie kasuje historii', () => {
+  const mistakeBank = ids.slice(0, 8).map((taskId) => ({ key: taskId, taskId, subjectId: 'math' as const, lastMistakeAt: 1, correctStreak: 0 as const }));
+  const lessonSeenTasks = { [lesson.id]: ids.slice(0, 8) };
+  assert.deepEqual(selectMicroLessonTaskIds(lesson, { mistakeBank, lessonSeenTasks }), ids.slice(8, 16));
+  assert.deepEqual(markTasksSeen([], ['t1'], ['t2']), ['t1', 't2']);
+});
+
 test('trzy podejścia pokazują wszystkie 20 zadań, potem runda zaczyna się od nowa', () => {
   let seen: string[] = [];
   const shown = new Set<string>();

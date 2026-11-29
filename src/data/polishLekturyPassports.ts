@@ -105,9 +105,9 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         title: 'Streszczenie fabuły w pigułce',
         subtitle: 'Prawdziwe losy Rudego, Alka i Zośki w okupowanej Warszawie',
         bullets: [
-          '**Młodość przed wojną:** Jan Bytnar (Rudy), Maciej Aleksy Dawidowski (Alek) i Tadeusz Zawadzki (Zośka) to maturzyści warszawskiego liceum im. Stefana Batorego, harcerze z drużyny „Buki”.',
+          '**Młodość przed wojną:** Jan Bytnar (Rudy), Maciej Aleksy Dawidowski (Alek) i Tadeusz Zawadzki (Zośka) to maturzyści warszawskiego liceum im. Stefana Batorego, harcerze z grupy „Buki”.',
           '**Mały Sabotaż („Wawer”):** Po wybuchu II wojny światowej chłopcy malują kotwice Polski Walczącej, zrywają hitlerowskie flagi, rozbijają witryny fotografów i zdejmują niemiecką tablicę z pomnika Kopernika (akcja Alka).',
-          '**Akcja pod Arsenałem (26 III 1943):** Po aresztowaniu i brutalnym przesłuchiwaniu Rudego przez Gestapo na Pawiaku, Zośka organizuje zbrojną akcję odbicia przyjaciela podczas przewozu więźniów.',
+          '**Akcja pod Arsenałem (26 III 1943):** Po aresztowaniu i brutalnym przesłuchiwaniu Rudego przez Gestapo w siedzibie przy alei Szucha, Zośka organizuje zbrojną akcję odbicia przyjaciela podczas przewozu więźniów.',
           '**Cena wolności:** Skatowany Rudy i ciężko ranny w akcji Alek umierają tego samego dnia (30 III 1943); Zośka ginie kilka miesięcy później podczas ataku na strażnicę w Sieczychach.',
         ],
       },
@@ -118,7 +118,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         formulas: [
           {
             name: 'Rudy (Jan Bytnar) — intelekt i niezłomność',
-            latex: 'Wynalazca Małego Sabotażu (wieczne pióro) + nie wydał nikogo mimo tortur Gestapo',
+            latex: 'Pomysłowy uczestnik Małego Sabotażu (wynalazca „wiecznego pióra” do malowania) + nie wydał nikogo mimo tortur Gestapo',
             whenToUse: 'Do tematów o sile ducha, wierności ideałom i odporności psychicznej.',
           },
           {
@@ -203,7 +203,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           },
           {
             name: 'Róża — piękno, duma i wyjątkowość',
-            latex: 'Miliony identycznych róż w ogrodzie vs jedna Róża na B-612 (wyjątkowa przez troskę)',
+            latex: 'Pięć tysięcy podobnych róż w ogrodzie vs jedna Róża na B-612 (wyjątkowa przez troskę)',
             whenToUse: 'Gdy analizujesz, dlaczego relacje i wspólny czas nadają rzeczom prawdziwą wartość.',
           },
           {
@@ -267,8 +267,8 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         bullets: [
           '**Marzenie o sławie:** Kogut czyta ogłoszenie o naborze zwierząt do cyrku i postanawia zostać wielkim artystą.',
           '**Przesadna ambicja:** Podczas rozmowy z Dyrektorem cyrku Kogut wstydzi się swojej natury i przedstawia się jako Lew, licząc na wyższą pozycję i podziw.',
-          '**Kompromitacja na próbie:** Dyrektor każe „lwowi” zaryczeć. Kogut potrafi jednak tylko zapiać („kukuryku!”), co natychmiast demaskuje jego kłamstwo.',
-          '**Puenta Lisa:** Gdy Kogut odchodzi zawiedziony, trzeźwo myślący Lis zauważa, że Kogut mógł przynajmniej udawać ptaka albo… pozostać sobą, zamiast silić się na kogoś większego.',
+          '**Kompromitacja na próbie:** Dyrektor każe „lwowi” zaryczeć. Próba ryku się nie udaje. Dyrektor proponuje mu występ w roli ptaka.',
+          '**Puenta Lisa:** Obrażony Kogut odmawia udawania ptaka. Puenta brzmi: „Czy widziałeś kiedy artystę bez ambicji?”.',
         ],
       },
       {
@@ -307,8 +307,8 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 2,
             title: 'Przywołaj konkret z lektury',
-            content: 'Kogut w opowiadaniu „Artysta” podał się przed Dyrektorem cyrku za lwa, ale podczas próby głosu wydał z siebie jedynie pianie i stracił pracę.',
-            equations: ['Przykład: Próba zaryczenia kończy się „kukuryku” i odrzuceniem Koguta przez Dyrektora.'],
+            content: 'Kogut w opowiadaniu „Artysta” podał się przed Dyrektorem cyrku za lwa, ale podczas próby głosu nie potrafił zaryczeć, a potem sam odrzucił proponowaną mu rolę ptaka.',
+            equations: ['Przykład: Po nieudanym ryku Kogut obraża się i odrzuca propozycję Dyrektora.'],
           },
           {
             stepNumber: 3,
@@ -351,8 +351,8 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         bullets: [
           '**Sąsiedzki konflikt:** Porywczy Cześnik Raptusiewicz i pozornie pobożny Rejent Milczek mieszkają w jednym zamku i toczą zażartą wojnę o stary mur graniczny.',
           '**Miłość ponad podziałami:** Podopieczna Cześnika, Klara, i syn Rejenta, Wacław, kochają się w tajemnicy i szukają sposobu na przełamanie uporu opiekunów.',
-          '**Intrygi i podstępy:** Rejent zmusza murarzy do naprawy muru, a potem chce ożenić Wacława z bogatą Podstoliną. Cześnik w odwecie (tytułowa zemsta) zmusza Wacława do ślubu z Klarą.',
-          '**Zaskakująca zgoda:** Okazuje się, że ślub Wacława i Klary był ich wspólnym marzeniem, a Klara zachowuje majątek. Obaj sąsiedzi podają sobie ręce na zgodę („Zgoda, a Bóg wtedy rękę poda”).',
+          '**Intrygi i podstępy:** Rejent każe murarzom naprawić mur, a potem chce ożenić Wacława z bogatą Podstoliną. Cześnik w odwecie (tytułowa zemsta) zmusza Wacława do ślubu z Klarą.',
+          '**Zaskakująca zgoda:** Okazuje się, że ślub Wacława i Klary był ich wspólnym marzeniem, a majątek, którym dotąd dysponowała Podstolina, przypada Klarze. Obaj sąsiedzi podają sobie ręce na zgodę („Zgoda, a Bóg wtedy rękę poda”).',
         ],
       },
       {
@@ -391,7 +391,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 2,
             title: 'Przywołaj konkret z lektury',
-            content: 'W „Zemście” Cześnik i Rejent przez błahy mur graniczny niszczą spokój w zamku i próbują rozdzielić Klarę oraz Wacława, by dopiec sąsiadowi.',
+            content: 'W „Zemście” Cześnik i Rejent przez błahy mur graniczny niszczą spokój w zamku, a Rejent próbuje rozdzielić Klarę i Wacława, żeniąc syna z Podstoliną.',
             equations: ['Przykład: Dopiero niespodziewany ślub zakochanych zmusza obu zwaśnionych szlachciców do zgody.'],
           },
           {
@@ -429,7 +429,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         title: 'Streszczenie fabuły w pigułce',
         subtitle: 'Droga po koronę znaczona zbrodniami i sprawiedliwy sąd',
         bullets: [
-          '**Krwawy konkurs:** Zamożny książę Kirkor szuka żony w chacie ubogiej Wdowy. Dwie córki — dumna Balladyna i dobra Alina — idą zbierać maliny: ta, która uzbiera pełny dzban, zostanie żoną księcia.',
+          '**Krwawy konkurs:** Zamożny hrabia Kirkor szuka żony w chacie ubogiej Wdowy. Dwie córki — dumna Balladyna i dobra Alina — idą zbierać maliny: ta, która pierwsza przyniesie pełny dzban, zostanie żoną hrabiego.',
           '**Pierwsza zbrodnia:** Gdy Alina zbiera więcej owoców, Balladyna zabija siostrę nożem. Na jej czole pojawia się nieusuwalna krwawa plama — znak winy.',
           '**Lawina zbrodni:** Aby ukryć prawdę i zdobyć władzę, Balladyna poślubia Kirkora, zdradza go z Kostrynem, morduje Pustelnika i Grabca, wypędza matkę, a potem truje samego Kostryna.',
           '**Sąd i kara:** Zostawszy królową, Balladyna musi wydawać wyroki jako sędzia. Trzykrotnie skazuje nieznanego sprawcę na śmierć — i sama ginie od uderzenia pioruna.',
@@ -471,7 +471,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 2,
             title: 'Przywołaj konkret z lektury',
-            content: 'Balladyna zabija własną siostrę Alinę dla korony i ręki Kirkora, a później — by ukryć prawdę — wypiera się matki i truje wspólnika Kostryna.',
+            content: 'Balladyna zabija własną siostrę Alinę dla ręki Kirkora, a później — by ukryć prawdę — wypiera się matki i truje wspólnika Kostryna.',
             equations: ['Przykład: Krwawa plama na czole i samotność na tronie kończą się wyrokiem śmierci wydanym na samą siebie.'],
           },
           {
@@ -512,7 +512,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           '**Powrót do Soplicowa:** Młody Tadeusz Soplica wraca ze szkół do rodzinnego dworku Sędziego, gdzie poznaje Zosię oraz zalotną Telimenę.',
           '**Spór o zamek:** Sędzia Soplica i Hrabia (podburzany przez mściwego Gerwazego) walczą o stary zamek Horeszków. Gerwazy organizuje zajazd na Soplicowo.',
           '**Tajemnica księdza Robaka:** Pokorny bernardyn i emisariusz niepodległościowy to w rzeczywistości Jacek Soplica, który przed laty w gniewie zastrzelił Stolnika Horeszkę.',
-          '**Odkupienie i finał (1812):** Podczas bitwy z Moskalami ksiądz Robak ratuje Gerwazego i Tadeusza, przed śmiercią uzyskuje przebaczenie wroga. Wiosną 1812 r. przybywają wojska polskie, a Tadeusz i Zosia biorą ślub przy dźwiękach poloneza.',
+          '**Odkupienie i finał (1812):** Podczas bitwy z Moskalami ksiądz Robak ratuje Hrabiego i Gerwazego, przed śmiercią uzyskuje przebaczenie wroga. Wiosną 1812 r. przybywają wojska polskie, a Tadeusz i Zosia świętują zaręczyny, a uczcie towarzyszy polonez.',
         ],
       },
       {
@@ -551,7 +551,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 2,
             title: 'Przywołaj konkret z lektury',
-            content: 'Jacek Soplica po zabójstwie Stolnika przywdział habit bernardyna jako ksiądz Robak, przygotowywał powstanie na Litwie i zasłonił własnym ciałem Gerwazego.',
+            content: 'Jacek Soplica po zabójstwie Stolnika przywdział habit bernardyna jako ksiądz Robak, przygotowywał powstanie na Litwie, zasłonił własnym ciałem Hrabiego i ocalił Gerwazego.',
             equations: ['Przykład: Spowiedź Jacka Soplicy przed Gerwazym i pośmiertne przywrócenie mu czci.'],
           },
           {
@@ -692,7 +692,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           },
           {
             name: 'Środki stylistyczne w liryce Kochanowskiego',
-            latex: 'Apostrofa („Szlachetne zdrowie...”), zdrobnienia („ubiórki”, „letniczek”), porównanie homeryckie (Tren V)',
+            latex: 'Apostrofa („Szlachetne zdrowie...”), zdrobnienia („letniczek”, „giezłeczko”), porównanie homeryckie (Tren V)',
             whenToUse: 'W zadaniach testowych analizujących język i funkcję środków poetyckich.',
           },
         ],
@@ -732,7 +732,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           wrongNote: '„Na dom w Czarnolesie” to fraszka o wdzięczności, natomiast „Tren VIII” to utwór żałobny o pustce po śmierci córki.',
           rightTitle: 'DOBRZE (rozróżnienie)',
           rightMath: 'Fraszka = krótki wiersz refleksyjny lub żartobliwy | Tren = wiersz żałobny ku czci zmarłej osoby',
-          rightNote: 'W „Trenie V” mała oliwka podcięta przez ogrodnika jest metaforą przedwczesnej śmierci Urszulki.',
+          rightNote: 'W „Trenie V” obraz małej oliwki podciętej przez sadownika (porównanie homeryckie) przedstawia przedwczesną śmierć Urszulki.',
         },
       },
     ],
@@ -835,7 +835,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         bullets: [
           '**Nieoczekiwana wyprawa:** Spokojny hobbit Bilbo Baggins za namową czarodzieja Gandalfa dołącza jako „włamywacz” do kompanii trzynastu krasnoludów pod wodzą Thorina Dębowej Tarczy.',
           '**Cel podróży:** Drużyna wyrusza do Samotnej Góry, by odzyskać dawne królestwo i skarb krasnoludów strzeżony przez smoka Smauga.',
-          '**Próby po drodze:** Bilbo przechodzi przez trolle, gobliny (gdzie znajduje Jedyny Pierścień w jaskini Golluma), Mroczną Puszczę (ratuje krasnoludy przed pająkami i elfami) oraz rozmowę ze smokiem.',
+          '**Próby po drodze:** Bilbo przechodzi przez trolle, gobliny (gdzie znajduje magiczny pierścień w jaskini Golluma), Mroczną Puszczę (ratuje krasnoludy przed pająkami i elfami) oraz rozmowę ze smokiem.',
           '**Powrót odmienionego hobbita:** Po Bitwie Pięciu Armii i śmierci Thorina Bilbo wraca do Shire jako bogatszy wewnętrznie, dojrzały przyjaciel, który potrafi poświęcić własny zysk dla pokoju (Arcyklejnot).',
         ],
       },
@@ -875,7 +875,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 2,
             title: 'Przywołaj konkret z lektury',
-            content: 'Bilbo Baggins z początku bał się samej myśli o przygodzie, jednak w Mrocznej Puszczy samotnie uratował trzynastu krasnoludów z sieci gigantycznych pająków, a później z więzienia leśnych elfów.',
+            content: 'Bilbo Baggins z początku bał się samej myśli o przygodzie, jednak w Mrocznej Puszczy samotnie uratował dwunastu krasnoludów z sieci gigantycznych pająków, a później z więzienia leśnych elfów.',
             equations: ['Przykład: Spryt i odwaga Bilba w Mrocznej Puszczy oraz oddanie Arcyklejnotu, by zapobiec wojnie.'],
           },
           {
@@ -913,9 +913,9 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         title: 'Streszczenie fabuły w pigułce',
         subtitle: 'Wyprawa na Łysą Górę i obrona Mirmiłowa przed Zbójcerzami',
         bullets: [
-          '**Marzenie kasztelana:** Mirmił zazdrości zbójcerzowi Hegemonowi i chce nauczyć się latać na miotle. Wyrusza z Kajkiem i Kokoszem do szkoły czarownic na Łysej Górze.',
-          '**Podstęp Zbójcerzy:** Korzystając z nieobecności dzielnych wojów, Hegemon i Kapral przygotowują atak na bezbronne Mirmiłowo (z pomocą latającego kufra).',
-          '**Nauka i powrót:** Na Łysej Górze bohaterowie zdobywają magiczną maść do latania i przechodzą zabawne perypetie u czarownic (m.in. Jaga i Łamignat).',
+          '**Marzenie kasztelana:** Mirmił, zachęcony podstępem Hegemona, chce nauczyć się latać na miotle. Wyrusza z Kajkiem i Kokoszem do szkoły czarownic na Łysej Górze.',
+          '**Podstęp Zbójcerzy:** Korzystając z nieobecności dzielnych wojów, Hegemon i Kapral przygotowują atak na bezbronne Mirmiłowo.',
+          '**Nauka i powrót:** Na Łysej Górze bohaterowie zdobywają magiczną maść do latania i przechodzą zabawne perypetie u czarownic (wcześniej u Jagi, żony Łamignata).',
           '**Zwycięstwo sprytu i przyjaźni:** Kajko, Kokosz i Mirmił wracają w porę i wspólnymi siłami odpierają atak Zbójcerzy, udowadniając, że jedność grodu jest silniejsza niż przemoc.',
         ],
       },
@@ -994,7 +994,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         subtitle: 'Mity o Prometeuszu, Syzyfie, Dedalu i Ikarze oraz Demeter i Korze',
         bullets: [
           '**Mit o Prometeuszu:** Tytan ulepił człowieka z gliny i łez, a potem wykradł bogom ogień dla ludzi. Zeus ukarał go przykuciem do skał Kaukazu, gdzie orzeł wyjadał mu odrastającą wątrobę.',
-          '**Mit o Dedalu i Ikarze:** Wynalazca Dedal skonstruował skrzydła z piór i wosku, by uciec z Krety. Rozważny ojciec leciał nisko, lecz lekkomyślny Ikar wzbił się zbyt blisko słońca, wosk się stopił i chłopak zginął w morzu.',
+          '**Mit o Dedalu i Ikarze:** Wynalazca Dedal skonstruował skrzydła z piór i wosku, by uciec z Krety. Rozważny ojciec leciał na średniej wysokości, lecz lekkomyślny Ikar wzbił się zbyt blisko słońca, wosk się stopił i chłopak zginął w morzu.',
           '**Mit o Syzyfie:** Przebiegły król Koryntu oszukał bogów (uwięził Tanatosa, wrócił z Hadesu). Za karę musi wiecznie wtaczać pod górę ciężki głaz, który tuż przed szczytem spada w dół.',
           '**Mit o Demeter i Korze:** Hades porwał Korę (Persefonę) do podziemi. Zrozpaczona bogini urodzaju Demeter sprawiła, że ziemia zamarła. Zeus nakazał kompromis: gdy Kora wraca do matki — trwa wiosna i lato; gdy wraca do Hadesu — jesień i zima.',
         ],

@@ -39,6 +39,7 @@ export function OpenWorkInput({
   disabled,
   optionalResult = false,
   subjectId = 'math',
+  allowPhoto = true,
 }: {
   work: OpenWorkDraft;
   onWorkChange: (patch: Partial<OpenWorkDraft>) => void;
@@ -47,9 +48,11 @@ export function OpenWorkInput({
   disabled: boolean;
   optionalResult?: boolean;
   subjectId?: SubjectId;
+  /** Wypracowania ze zdjęcia nie da się ocenić automatycznie. */
+  allowPhoto?: boolean;
 }) {
   const isMathSubject = subjectId === 'math';
-  const methods = isMathSubject ? mathMethods : writingMethods;
+  const methods = isMathSubject ? mathMethods : allowPhoto ? writingMethods : [textMethod];
   const mode = !isMathSubject && work.mode === 'draw' ? 'text' : work.mode;
   const maxTextLength = isMathSubject ? MAX_OPEN_TEXT_LENGTH : 2500;
   const isWritingSubject = subjectId === 'polish' || subjectId === 'english';

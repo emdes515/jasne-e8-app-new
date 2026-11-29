@@ -24,6 +24,7 @@ function formatPolishPlural(count: number, one: string, few: string, many: strin
 
 interface CloudRankingPlayer {
   id: string;
+  isCurrentUser?: boolean;
   nickname: string;
   xp: number;
   streakDays: number;
@@ -72,7 +73,13 @@ export function RankingView() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch('/api/ranking', { cache: 'no-store', signal: controller.signal })
+    Promise.resolve(accountUser?.getIdToken())
+      .catch(() => undefined)
+      .then((token) => fetch('/api/ranking', {
+        cache: 'no-store',
+        signal: controller.signal,
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }))
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { players?: CloudRankingPlayer[]; source?: string } | null) => {
         if (
@@ -89,7 +96,7 @@ export function RankingView() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [accountUser]);
 
   const isCloudMode = Boolean(cloudPlayers && cloudPlayers.length > 0);
 
@@ -123,7 +130,7 @@ export function RankingView() {
 
     let mergedCurrentUser = false;
     const mappedCloud: Array<Omit<LeaderboardEntry, 'rank'>> = cloudPlayers.map((p) => {
-      const isMe = Boolean(accountUser?.uid && p.id === accountUser.uid);
+      const isMe = Boolean(p.isCurrentUser);
       if (isMe) {
         mergedCurrentUser = true;
         return currentUserEntry;

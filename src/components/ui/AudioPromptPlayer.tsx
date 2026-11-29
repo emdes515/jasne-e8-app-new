@@ -73,10 +73,12 @@ export function AudioPromptPlayer({
     try {
       await audio.play();
       if (attempt === playAttemptRef.current) setIsPlaying(true);
-    } catch {
+    } catch (error) {
       if (attempt === playAttemptRef.current) {
         setIsPlaying(false);
-        setHasError(true);
+        // Blokada autoodtwarzania lub przerwanie to nie uszkodzony plik.
+        const name = error instanceof DOMException ? error.name : '';
+        setHasError(name !== 'NotAllowedError' && name !== 'AbortError');
       }
     }
   };
@@ -138,6 +140,7 @@ export function AudioPromptPlayer({
       <div className="flex items-center gap-3">
         <button
           type="button"
+          data-press="release"
           onClick={togglePlay}
           disabled={hasError || !trimmedSrc}
           aria-label={isPlaying ? 'Wstrzymaj nagranie' : 'Odtwórz nagranie'}

@@ -56,8 +56,10 @@ import { getRescueTaskIds } from '../lib/rescueMission';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../data/mathLessonMock';
 import { contentRegistry } from '../services/content/contentRegistry';
 import { slideId } from '../types/lessonSlides';
+import { switchStateOwner } from '../lib/accountOwner';
 import { markTasksSeen, selectMicroLessonTaskIds } from '../lib/microLesson';
 import {
+  type CloudSheetInfo,
   fetchAndMergeCloudUserState,
   recordExamAttemptInCloud,
   syncUserProgressToCloud,
@@ -270,6 +272,7 @@ interface AppStateContextValue {
 
   // Exam Completion
   completeMiniExam: (params: {
+    sheet?: CloudSheetInfo;
     title: string;
     answers: Record<
       string,
@@ -425,7 +428,33 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   // Dwukierunkowa synchronizacja postępów z Cloud Firestore (1 odczyt przy logowaniu, zdebouncowany zapis co 3s)
   const cloudMergedUidRef = useRef<string | null>(null);
   const lastSyncedSigRef = useRef<string>('');
+  // Rośnie przy zmianie konta i czyszczeniu urządzenia. Odpowiedzi ze starszej epoki są pomijane.
+  const syncEpochRef = useRef(0);
+
+  const mergeFromCloud = useCallback(async (user: NonNullable<typeof accountUser>): Promise<boolean> => {
+    const epoch = syncEpochRef.current;
+    const own = switchStateOwner(localStorage, user.uid, stateRef.current, createInitialAppState);
+    if (own) {
+      stateRef.current = own;
+      setState(own);
+      setLessonViewStage('none');
+    }
+    const merged = await fetchAndMergeCloudUserState(user, () => stateRef.current);
+    if (epoch !== syncEpochRef.current) return false;
+    if (merged) {
+      stateRef.current = merged;
+      setState(merged);
+    }
+    cloudMergedUidRef.current = user.uid;
+    // Pusty podpis: scalony stan może mieć postępy, których chmura jeszcze nie zna.
+    lastSyncedSigRef.current = '';
+    setCloudSyncStatus('synced');
+    setLastCloudSyncAt(Date.now());
+    return true;
+  }, []);
+
   useEffect(() => {
+    syncEpochRef.current += 1;
     if (!hydrated || !accountUser || accountUser.isAnonymous) {
       cloudMergedUidRef.current = null;
       setCloudSyncStatus('idle');
@@ -434,29 +463,32 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     }
     if (cloudMergedUidRef.current === accountUser.uid) return;
     let active = true;
+    cloudMergedUidRef.current = null;
     setCloudSyncStatus('syncing');
-    void fetchAndMergeCloudUserState(accountUser, () => stateRef.current)
-      .then((merged) => {
-        if (!active) return;
-        cloudMergedUidRef.current = accountUser.uid;
-        if (merged) {
-          lastSyncedSigRef.current = buildCloudSyncSignature(merged);
-          stateRef.current = merged;
-          setState(merged);
-        } else {
-          lastSyncedSigRef.current = buildCloudSyncSignature(stateRef.current);
-        }
-        setCloudSyncStatus('synced');
-        setLastCloudSyncAt(Date.now());
-      })
-      .catch(() => {
-        if (!active) return;
-        setCloudSyncStatus('error');
-      });
+    void mergeFromCloud(accountUser).catch(() => {
+      if (active) setCloudSyncStatus('error');
+    });
     return () => {
       active = false;
     };
-  }, [hydrated, accountUser]);
+  }, [hydrated, accountUser, mergeFromCloud]);
+
+  const pushToCloud = useCallback(async (user: NonNullable<typeof accountUser>): Promise<boolean> => {
+    const epoch = syncEpochRef.current;
+    const snapshot = stateRef.current;
+    const sentSig = buildCloudSyncSignature(snapshot);
+    setCloudSyncStatus('syncing');
+    const ok = await syncUserProgressToCloud(user, snapshot);
+    if (epoch !== syncEpochRef.current) return false;
+    if (ok) {
+      lastSyncedSigRef.current = sentSig;
+      setCloudSyncStatus('synced');
+      setLastCloudSyncAt(Date.now());
+    } else {
+      setCloudSyncStatus('error');
+    }
+    return ok;
+  }, []);
 
   const cloudSig = buildCloudSyncSignature(state);
   useEffect(() => {
@@ -465,51 +497,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     if (cloudSig === lastSyncedSigRef.current) return;
 
     const timer = window.setTimeout(() => {
-      const snapshot = stateRef.current;
-      const sentSig = buildCloudSyncSignature(snapshot);
-      setCloudSyncStatus('syncing');
-      void syncUserProgressToCloud(accountUser, snapshot).then((ok) => {
-        if (ok) {
-          lastSyncedSigRef.current = sentSig;
-          setCloudSyncStatus('synced');
-          setLastCloudSyncAt(Date.now());
-        } else {
-          setCloudSyncStatus('error');
-        }
-      });
+      if (cloudMergedUidRef.current === accountUser.uid) void pushToCloud(accountUser);
     }, 3000);
     return () => window.clearTimeout(timer);
-  }, [hydrated, accountUser, cloudSig]);
+  }, [hydrated, accountUser, cloudSig, lastCloudSyncAt, pushToCloud]);
 
   const syncNow = useCallback(async (): Promise<boolean> => {
     if (!accountUser || accountUser.isAnonymous) return false;
-    setCloudSyncStatus('syncing');
     // Zapis bez wcześniejszego scalenia nadpisałby postępy z chmury.
     if (cloudMergedUidRef.current !== accountUser.uid) {
+      setCloudSyncStatus('syncing');
       try {
-        const merged = await fetchAndMergeCloudUserState(accountUser, () => stateRef.current);
-        if (merged) {
-          stateRef.current = merged;
-          setState(merged);
-        }
+        if (!(await mergeFromCloud(accountUser))) return false;
       } catch {
         setCloudSyncStatus('error');
         return false;
       }
     }
-    const snapshot = stateRef.current;
-    const sentSig = buildCloudSyncSignature(snapshot);
-    const ok = await syncUserProgressToCloud(accountUser, snapshot);
-    if (ok) {
-      cloudMergedUidRef.current = accountUser.uid;
-      lastSyncedSigRef.current = sentSig;
-      setCloudSyncStatus('synced');
-      setLastCloudSyncAt(Date.now());
-    } else {
-      setCloudSyncStatus('error');
-    }
-    return ok;
-  }, [accountUser]);
+    return pushToCloud(accountUser);
+  }, [accountUser, mergeFromCloud, pushToCloud]);
 
   // Sync theme to documentElement immediately
   useEffect(() => {
@@ -1770,6 +1776,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const completeMiniExam = useCallback(
     (params: {
       title: string;
+      sheet?: CloudSheetInfo;
       answers: Record<
         string,
         {
@@ -1920,7 +1927,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       const currentAuthUser = getFirebaseAuthClient()?.currentUser;
       if (currentAuthUser && !currentAuthUser.isAnonymous) {
-        void recordExamAttemptInCloud(currentAuthUser, record);
+        void recordExamAttemptInCloud(currentAuthUser, record, params.sheet);
       }
 
       return record;
@@ -1932,9 +1939,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     appStateRepository.clearAll();
     // Czyścimy tylko urządzenie. Bez tego pusty stan nadpisałby postępy w chmurze.
     cloudMergedUidRef.current = null;
+    syncEpochRef.current += 1;
+    setCloudSyncStatus('idle');
     void clearLessonDraftPhotos().catch(() => {});
     const fresh = createInitialAppState();
     soundEngine.setEnabled(fresh.sfxEnabled);
+    stateRef.current = fresh;
     setState(fresh);
     setActiveTabState('start');
     setLessonViewStage('none');

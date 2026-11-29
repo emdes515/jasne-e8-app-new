@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export interface PublicRankingPlayerDto {
   id: string;
+  isCurrentUser: boolean;
   nickname: string;
   xp: number;
   streakDays: number;
@@ -59,7 +60,7 @@ function sanitizeAvatarLoadout(value: unknown): Record<string, string> | null {
  * Publiczny ranking top 20 uczniów z Firestore.
  * Zwraca wyłącznie bezpieczne pola publiczne lub pusty fallback przy braku Admin SDK / błędzie.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const app = getFirebaseAdminApp();
   if (!app) {
     return NextResponse.json(
@@ -72,6 +73,11 @@ export async function GET() {
     const { getFirestore } = await import('firebase-admin/firestore');
     const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
     const db = getFirestore(app, databaseId);
+
+    // Token jest opcjonalny: służy tylko do oznaczenia własnego wiersza.
+    const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
+    const { getAuth } = await import('firebase-admin/auth');
+    const callerUid = token ? (await getAuth(app).verifyIdToken(token).catch(() => null))?.uid : undefined;
 
     const snapshot = await db
       .collection('users')
@@ -86,6 +92,7 @@ export async function GET() {
 
       return {
         id: `rank-${index + 1}`,
+        isCurrentUser: doc.id === callerUid,
         nickname: asNonEmptyString(profile?.nickname) ?? 'Uczeń E8',
         xp: asFiniteNumber(gamification?.xp, 0),
         streakDays: asFiniteNumber(gamification?.streakDays, 0),

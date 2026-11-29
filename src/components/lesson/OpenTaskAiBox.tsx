@@ -147,6 +147,7 @@ export function OpenTaskAiBox({
   return (
     <div className="space-y-4">
       <OpenWorkInput
+        allowPhoto={!hideEvaluateButton || subjectId === 'math'}
         work={work}
         onWorkChange={onWorkChange}
         text={value}

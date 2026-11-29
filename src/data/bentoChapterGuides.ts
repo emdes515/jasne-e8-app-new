@@ -93,7 +93,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     {
       id: 'formulas',
       title: 'Prawa działań na potęgach i pierwiastkach',
-      subtitle: 'Zestaw wzorów z karty E8',
+      subtitle: 'Zestaw wzorów, które trzeba znać na E8',
       formulas: [
         {
           name: 'Mnożenie i dzielenie potęg o tej samej podstawie',
@@ -180,7 +180,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
           whenToUse: 'W zadaniach ze skalą, przepisami kulinarnymi, podobieństwem i procentami.',
         },
         {
-          name: 'Średnia i równania z treścią',
+          name: 'Procentowe porównania w równaniach z treścią',
           latex: '\\text{liczba o } p\\% \\text{ większa od } x: \\; x + \\frac{p}{100}x',
           whenToUse: 'Gdy w zadaniu tekstowym jedna wielkość jest opisana względem drugiej.',
         },
@@ -282,7 +282,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     {
       id: 'trap',
       title: 'Pułapka E8 — Mylenie przyprostokątnej z przeciwprostokątną',
-      subtitle: 'Nie każda szukana krawędź stoi po prawej stronie wzoru',
+      subtitle: 'Nie każdy szukany bok stoi po prawej stronie wzoru',
       trap: {
         wrongTitle: 'ŹLE (dodawanie kwadratu przeciwprostokątnej)',
         wrongMath: 'b^2 = 5^2 + 13^2 = 194',
@@ -451,12 +451,12 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
         '**Średnia arytmetyczna:** suma wszystkich danych podzielona przez ich liczbę. Jeśli znasz średnią $n$ liczb, od razu znasz ich sumę: $S = \\bar{x} \\cdot n$.',
         '**Wykresy i diagramy:** sprawdzaj dokładnie legendę, jednostki na osiach (np. tysiące, procenty) i skalę słupków.',
         '**Diagram kołowy:** cały okrąg to $100\\%$ i jednocześnie $360^\\circ$ — czyli $1\\% = 3{,}6^\\circ$, a $10\\% = 36^\\circ$.',
-        '**Prawdopodobieństwo:** wartość $P(A)$ zawsze spełnia $0 \\le P(A) \\le 1$; wynik podawaj w ułamku nieskracalnym (lub zgodnie z poleceniem).',
+        '**Prawdopodobieństwo:** wartość $P(A)$ zawsze spełnia $0 \\le P(A) \\le 1$; wynik podawaj w postaci ułamka nieskracalnego (lub zgodnie z poleceniem).',
       ],
     },
     {
       id: 'formulas',
-      title: 'Wzory statystyczne i kombinatoryczne',
+      title: 'Wzory ze statystyki i prawdopodobieństwa',
       subtitle: 'Szybkie obliczenia dla średniej i losowania',
       formulas: [
         {
@@ -858,14 +858,14 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Różne rodzaje „to” i wykrycie imiesłowu',
+      title: 'Pułapka E8 — Przymiotnik czy imiesłów?',
       subtitle: 'Uwaga na pułapki z przymiotnikiem, przysłówkiem i imiesłowem',
       trap: {
         wrongTitle: 'ŹLE (mylenie przymiotnika z imiesłowem)',
         wrongMath: '„zielony” i „zmęczony” to ta sama część mowy',
         wrongNote: '„Zielony” to przymiotnik (nie pochodzi od czasownika), a „zmęczony” pochodzi od czasownika *zmęczyć* — to imiesłów przymiotnikowy bierny.',
         rightTitle: 'DOBRZE (test czasownika)',
-        rightMath: 'zmęczony ← zmęczyć (imiesłów) | zielony (brak czasownika → przymiotnik)',
+        rightMath: 'zmęczony ← zmęczyć (imiesłów) | zielony (nie pochodzi od czasownika → przymiotnik)',
         rightNote: 'Zawsze sprawdzaj, czy wyraz nazywa czynność/stan pochodzący bezpośrednio od czasownika.',
       },
     },
@@ -880,7 +880,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
         '**Podmiot i orzeczenie:** tworzą trzon zdania. Orzeczenie bywa **czasownikowe** (*czyta*) lub **imienne** (*jest uczniem* = łącznik + orzecznik).',
         '**Określenia:** **przydawka** (jaki? czyj? ile?), **dopełnienie** (kogo? czego? komu? o kim?), **okolicznik** (gdzie? kiedy? jak? dlaczego?).',
         '**Zdania złożone:** **współrzędnie** (zdania równorzędne: łączne, rozłączne, przeciwstawne, wynikowe) oraz **podrzędnie** (jedno zdanie odpowiada na pytanie drugiego).',
-        '**Interpunkcja:** przecinek stawiamy przed *ale, lecz, jednak, więc, dlatego, że, który, gdy, ponieważ*, a także wokół **imiesłowowego równoważnika zdania** (*Idąc do szkoły, spotkałem kolegę*).',
+        '**Interpunkcja:** przecinek zwykle stawiamy przed *ale, lecz, więc, że, który, gdy, ponieważ* wprowadzającymi zdanie składowe, a także wokół **imiesłowowego równoważnika zdania** (*Idąc do szkoły, spotkałem kolegę*).',
       ],
     },
     {
@@ -894,9 +894,9 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
           whenToUse: 'Uwaga: jeśli spójnik się powtarza (np. „i..., i...”), przed drugim stawiasz przecinek!',
         },
         {
-          name: 'Kiedy ZAWSZE stawiamy przecinek',
+          name: 'Kiedy zwykle stawiamy przecinek',
           latex: 'ale, lecz, jednak, więc, zatem, dlatego, że, iż, aby, ponieważ, który, gdzie',
-          whenToUse: 'W zdaniach przeciwstawnych, wynikowych i wszystkich podrzędnych (także przed *ponieważ* i *że*).',
+          whenToUse: 'W zdaniach przeciwstawnych, wynikowych i wszystkich podrzędnych (także przed *ponieważ* i *że*). Wyjątek: „jednak” i „zatem” w środku zdania pojedynczego („Chciał jednak zostać”).',
         },
         {
           name: 'Orzeczenie imienne',
@@ -949,12 +949,12 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     {
       id: 'essence',
       title: 'Formy wypowiedzi pisemnej E8',
-      subtitle: 'Krótkie formy użytkowe + rozprawka lub opowiadanie (min. 200 słów)',
+      subtitle: 'Krótkie formy użytkowe + wypowiedź argumentacyjna (np. rozprawka, przemówienie) lub opowiadanie (min. 200 słów)',
       bullets: [
-        '**Zaproszenie / Ogłoszenie (3 pkt):** musi zawierać komplet **5 informacji**: KTO? KOGO/DO KOGO? NA CO/O CZYM? KIEDY? GDZIE? + zwrot grzecznościowy lub argument zachęcający.',
-        '**Rozprawka (min. 200 słów):** wstęp z **tezą** (lub hipotezą), rozwinięcie z co najmniej **dwoma argumentami** popartymi konkretnymi przykładami (w tym z lektury obowiązkowej!) i zakończenie z podsumowaniem.',
+        '**Zaproszenie / Ogłoszenie (3 pkt):** musi zawierać komplet **5 informacji**: KTO? KOGO/DO KOGO? NA CO/O CZYM? KIEDY? GDZIE? + dwa argumenty zachęcające, w tym co najmniej jeden związany z tematyką wydarzenia (zgodnie z poleceniem).',
+        '**Rozprawka (min. 200 słów):** wstęp z **tezą** (lub hipotezą), rozwinięcie z co najmniej **dwoma argumentami** popartymi konkretnymi przykładami (z lektury obowiązkowej i z innego utworu literackiego!) i zakończenie z podsumowaniem.',
         '**Opowiadanie twórcze (min. 200 słów):** fabuła (wstęp, rozwinięcie, punkt kulminacyjny, rozwiązanie), dialog, opis przeżyć/miejsca oraz obowiązkowe nawiązanie do lektury z polecenia.',
-        '**Akcja i spójność:** stosuj akapity i wyrazy łączące (*po pierwsze, z kolei, podsumowując*), żeby egzaminator widział wyraźną strukturę.',
+        '**Akapity i spójność:** stosuj akapity i wyrazy łączące (*po pierwsze, z kolei, podsumowując*), żeby egzaminator widział wyraźną strukturę.',
       ],
     },
     {
@@ -1011,7 +1011,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
       trap: {
         wrongTitle: 'ŹLE (suche streszczenie lektury)',
         wrongMath: '„Scrooge był skąpy. Potem przyszły trzy duchy i na końcu kupił indyka.”',
-        wrongNote: 'Samo opowiadanie fabuły bez powiązania z tezą to streszczenie, a praca wyraźnie za krótka (≤ 180 słów) otrzymuje 0 pkt za kompozycję (CKE nadal ocenia realizację tematu).',
+        wrongNote: 'Samo opowiadanie fabuły bez powiązania z tezą to streszczenie, a praca wyraźnie za krótka (≤ 180 słów) jest oceniana tylko za realizację tematu, elementy twórcze lub retoryczne i kompetencje literackie; w pozostałych kryteriach otrzymuje 0 pkt.',
         rightTitle: 'DOBRZE (przykład podporządkowany tezie)',
         rightMath: '„Przemiana Scrooge’a po wizycie duchów dowodzi, że każdy człowiek ma szansę naprawić swoje błędy.”',
         rightNote: 'Policz słowa na koniec (ok. 10–12 linijek to ok. 100 słów) i sprawdź, czy nie pominięto żadnego warunku z polecenia.',
@@ -1212,7 +1212,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
         {
           stepNumber: 2,
           title: 'Dobierz przyimek przed dniem tygodnia',
-          content: 'Przed nazwami dni tygodnia zawsze używamy *on*.',
+          content: 'Przed nazwami dni tygodnia zwykle używamy *on* (ale nie po *next, last, this, every*).',
           equations: ['on Saturday'],
         },
       ],
@@ -1241,7 +1241,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
         '**Strona bierna (Passive Voice):** `be` (w odpowiednim czasie) + `III forma` (*The book was written in 1990*). Używasz, gdy ważniejsza jest czynność niż wykonawca.',
         '**Tryby warunkowe (Conditionals):** **0** (prawdy ogólne: *If + Present Simple, Present Simple*), **I** (realna przyszłość: *If + Present Simple, will + V*), **II** (gdybanie: *If + Past Simple, would + V*).',
         '**Rzeczowniki policzalne i niepoliczalne:** *many / a few* (policzalne w l. mn.) vs *much / a little* (niepoliczalne: *information, advice, money, homework* — zawsze bez *-s* i w l. poj.!).',
-        '**Transformacje ze słowem kluczem:** nie wolno zmieniać podanego słowa ani przekroczyć limitu wyrazów (zazwyczaj do 3 lub 4 słów w luce).',
+        '**Transformacje ze słowem kluczem:** sprawdź w poleceniu, czy wolno zmienić formę podanych wyrazów, i nie przekraczaj limitu (w arkuszach 2025–2026: 3 wyrazy).',
       ],
     },
     {
@@ -1260,7 +1260,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
           whenToUse: 'W zdaniach z warunkiem na przyszłość — pamiętaj, że po *if* i *when* nie wstawiamy *will*!',
         },
         {
-          name: 'Konstrukcja „There is / There are” i „used to”',
+          name: 'Konstrukcja „used to” i pytanie „How long”',
           latex: 'S + used to + V (podst.) (kiedyś, dawniej) | How long (+ Present Perfect)',
           whenToUse: 'Przy opisie dawnych nawyków (*used to*) oraz czasu trwania czynności (*since / for*).',
         },

@@ -328,7 +328,7 @@ export function LearnPathView() {
                   </p>
                 </div>
                 <span className="shrink-0 rounded-md border border-[var(--border-subtle)] px-2 py-1 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
-                  {chLessons.length > 0 ? `${chLessons.length} lekcji` : '…'}
+                  {chLessons.length > 0 ? `${chLessons.length} ${chLessons.length === 1 ? 'lekcja' : chLessons.length < 5 ? 'lekcje' : 'lekcji'}` : '…'}
                 </span>
               </button>
             );

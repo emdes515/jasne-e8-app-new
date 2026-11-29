@@ -19,6 +19,12 @@ import type {
   SubjectId,
 } from '../../types/domain';
 
+export interface CloudSheetInfo {
+  sheetId: string;
+  mode: string;
+  durationSec: number;
+}
+
 function lessonSubject(lessonId: string): SubjectId {
   if (lessonId.startsWith('lesson:p')) return 'polish';
   if (lessonId.startsWith('lesson:e')) return 'english';
@@ -155,7 +161,7 @@ export async function fetchAndMergeCloudUserState(
 ): Promise<AppState | null> {
   if (user.isAnonymous) return null;
   const db = getDb();
-  if (!db) return null;
+  if (!db) throw new Error('Brak połączenia z Firestore.');
 
   const userRef = doc(db, 'users', user.uid);
   const subjects: SubjectId[] = ['math', 'polish', 'english'];
@@ -170,7 +176,7 @@ export async function fetchAndMergeCloudUserState(
 
   if (!userSnap.exists()) {
     await initializeCloudUserProfile(user, local);
-    await syncUserProgressToCloud(user, local);
+    if (!(await syncUserProgressToCloud(user, local))) throw new Error('Pierwszy zapis do chmury się nie udał.');
     return null;
   }
 
@@ -228,11 +234,27 @@ export async function fetchAndMergeCloudUserState(
   const cloudSolved =
     typeof cloudGamif.totalTasksSolved === 'number' ? cloudGamif.totalTasksSolved : 0;
 
+  const cloudDay =
+    typeof cloudGamif.lastCompletedPlayerDay === 'string' ? cloudGamif.lastCompletedPlayerDay : null;
+  // Daty RRRR-MM-DD porównują się jak tekst; starsza skasowałaby serię.
+  const lastDay = (cloudDay ?? '') > (local.lastCompletedPlayerDay ?? '') ? cloudDay : local.lastCompletedPlayerDay;
+
+  // Nowe urządzenie bierze ustawienia z konta, inaczej pierwszy zapis nadpisałby je domyślnymi.
+  const cloudPrefs = (cloudRoot.prefs ?? {}) as Record<string, unknown>;
+  const fresh = local.xp === 0;
+  const goal = cloudProfile.dailyGoalMinutes;
+
   const mergedXp = Math.max(local.xp, cloudXp);
   const mergedRanks = detectNewRankUp(mergedXp, local.achievedRankIds).updatedAchievedRankIds;
 
   return {
     ...local,
+    ...(fresh && cloudProfile.avatarLoadout && typeof cloudProfile.avatarLoadout === 'object'
+      ? { loadout: { ...local.loadout, ...cloudProfile.avatarLoadout } }
+      : {}),
+    ...(fresh && typeof goal === 'number' && goal > 0 ? { dailyGoalMinutes: goal as AppState['dailyGoalMinutes'] } : {}),
+    ...(fresh && (cloudPrefs.theme === 'light' || cloudPrefs.theme === 'dark') ? { theme: cloudPrefs.theme } : {}),
+    ...(fresh && typeof cloudPrefs.sfxEnabled === 'boolean' ? { sfxEnabled: cloudPrefs.sfxEnabled } : {}),
     nickname:
       typeof cloudProfile.nickname === 'string' && cloudProfile.nickname.trim() && local.xp === 0
         ? cloudProfile.nickname
@@ -242,11 +264,7 @@ export async function fetchAndMergeCloudUserState(
     streakDays: Math.max(local.streakDays, cloudStreak),
     bestCombo: Math.max(local.bestCombo, cloudCombo),
     totalTasksSolved: Math.max(local.totalTasksSolved, cloudSolved),
-    lastCompletedPlayerDay:
-      local.lastCompletedPlayerDay ??
-      (typeof cloudGamif.lastCompletedPlayerDay === 'string'
-        ? cloudGamif.lastCompletedPlayerDay
-        : null),
+    lastCompletedPlayerDay: lastDay,
     completedLessonIds: Array.from(mergedCompleted).slice(0, 500),
     mistakeBank: Array.from(mistakeMap.values())
       .sort((a, b) => b.lastMistakeAt - a.lastMistakeAt)
@@ -309,7 +327,8 @@ export async function syncUserProgressToCloud(
  */
 export async function recordExamAttemptInCloud(
   user: User,
-  attempt: ExamAttemptRecord
+  attempt: ExamAttemptRecord,
+  sheet: CloudSheetInfo = { sheetId: `mini_exam_${attempt.subjectId}`, mode: 'mini_exam', durationSec: 900 }
 ): Promise<boolean> {
   if (user.isAnonymous) return false;
   const db = getDb();
@@ -318,12 +337,10 @@ export async function recordExamAttemptInCloud(
   try {
     const ref = doc(db, 'users', user.uid, 'exam_attempts', attempt.id);
     await setDoc(ref, {
-      sheetId: `mini_exam_${attempt.subjectId}`,
-      mode: 'mini_exam',
+      ...sheet,
       scorePercent: Math.max(0, Math.min(100, attempt.scorePercent)),
       pointsEarned: Math.max(0, attempt.pointsEarned),
       pointsMax: Math.max(1, attempt.pointsMax),
-      durationSec: 900,
       completedAt: serverTimestamp(),
     });
     return true;
