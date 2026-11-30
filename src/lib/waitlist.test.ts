@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { getWaitlistSiteOrigin, sendWaitlistEmail } from './waitlistMailer';
+import { getWaitlistSiteOrigin, parseWaitlistMailFrom, sendWaitlistEmail } from './waitlistMailer';
 import { checkWaitlistRateLimit } from './waitlistRateLimit';
 import {
   generateUniquePromoCode,
@@ -12,6 +12,7 @@ import {
   hashWaitlistValue,
   maskEmail,
   normalizeEmail,
+  normalizePromoCode,
   sanitizeNickname,
   validateGuardianConfirmInput,
   validateWaitlistRegistrationInput,
@@ -20,9 +21,11 @@ import {
 import {
   claimWaitlistWelcomeEmail,
   confirmGuardianWaitlistEntry,
+  findWaitlistEntryByPromoCode,
   finishWaitlistWelcomeEmail,
   getGuardianConfirmationPreview,
   getWaitlistPublicStats,
+  queryWaitlistEntries,
   registerWaitlistEntry,
   WaitlistStoreError,
 } from './waitlistStore';
@@ -688,5 +691,247 @@ test('Lokalny limit oddziela zakresy i resetuje licznik po zamknięciu okna', ()
   assert.equal(checkWaitlistRateLimit('waitlist:get:test', '127.0.0.1', 1, 100, 1099), false);
   assert.equal(checkWaitlistRateLimit('waitlist:post:test', '127.0.0.1', 1, 100, 1099), true);
   assert.equal(checkWaitlistRateLimit('waitlist:get:test', '127.0.0.1', 1, 100, 1100), true);
+  assert.equal(checkWaitlistRateLimit('waitlist:get:test', '127.0.0.1', 0, 100, 1100), false);
+});
+
+test('parseWaitlistMailFrom oraz SMTP obsługują cytowane nadawcy, goły e-mail, port 465 i nie-mailowy SMTP_USER', async () => {
+  assert.deepEqual(parseWaitlistMailFrom(undefined), {
+    fromName: 'Jasne.',
+    fromEmail: 'kontakt@e8jasne.pl',
+    formattedFrom: 'Jasne. <kontakt@e8jasne.pl>',
+  });
+  assert.deepEqual(parseWaitlistMailFrom('zespol@e8jasne.pl'), {
+    fromName: 'Jasne.',
+    fromEmail: 'zespol@e8jasne.pl',
+    formattedFrom: 'Jasne. <zespol@e8jasne.pl>',
+  });
+  assert.deepEqual(parseWaitlistMailFrom('"Jasne." <kontakt@e8jasne.pl>'), {
+    fromName: 'Jasne.',
+    fromEmail: 'kontakt@e8jasne.pl',
+    formattedFrom: 'Jasne. <kontakt@e8jasne.pl>',
+  });
+  assert.deepEqual(parseWaitlistMailFrom('"Jasne. E8 <kontakt@e8jasne.pl>"'), {
+    fromName: 'Jasne. E8',
+    fromEmail: 'kontakt@e8jasne.pl',
+    formattedFrom: 'Jasne. E8 <kontakt@e8jasne.pl>',
+  });
+  assert.equal(
+    getWaitlistSiteOrigin('https://niezaufany.example/api/waitlist', { NEXT_PUBLIC_SITE_URL: 'e8jasne.pl' }),
+    'https://e8jasne.pl',
+  );
+
+  const nodemailer = (await import('nodemailer')).default;
+  const originalTransport = nodemailer.createTransport;
+  const savedEnv = mailEnvKeys.map((key) => [key, process.env[key]] as const);
+  let transportOptions: unknown;
+  let sentMessage: unknown;
+
+  try {
+    for (const key of mailEnvKeys) delete process.env[key];
+    Object.assign(process.env, {
+      SMTP_HOST: 'smtp.home.pl',
+      SMTP_PORT: '465',
+      SMTP_SECURE: ' ',
+      SMTP_USER: 'apikey',
+      SMTP_PASS: 'sekret',
+      WAITLIST_MAIL_FROM: '"Jasne." <kontakt@e8jasne.pl>',
+    });
+    nodemailer.createTransport = ((options: unknown) => {
+      transportOptions = options;
+      return {
+        sendMail: async (mail: unknown) => {
+          sentMessage = mail;
+          return { accepted: ['uczen@domena.pl'], rejected: [] };
+        },
+      };
+    }) as typeof nodemailer.createTransport;
+
+    const res = await sendWaitlistEmail({
+      to: 'uczen@domena.pl',
+      kind: 'welcome_confirmed',
+      promoReserved: true,
+      promoCode: 'J8-A234-B567',
+    });
+    assert.deepEqual(res, { sent: true, provider: 'smtp' });
+    assert.deepEqual(transportOptions, {
+      host: 'smtp.home.pl',
+      port: 465,
+      secure: true,
+      requireTLS: false,
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+      auth: { user: 'apikey', pass: 'sekret' },
+    });
+    assert.deepEqual(sentMessage && typeof sentMessage === 'object' && 'envelope' in sentMessage && sentMessage.envelope, {
+      from: 'kontakt@e8jasne.pl',
+      to: 'uczen@domena.pl',
+    });
+    assert.equal(sentMessage && typeof sentMessage === 'object' && 'from' in sentMessage && sentMessage.from, 'Jasne. <kontakt@e8jasne.pl>');
+  } finally {
+    nodemailer.createTransport = originalTransport;
+    for (const [key, value] of savedEnv) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test('Starszy wpis bez promoCode, wygasły lock wysyłki oraz wyszukiwanie kodów i filtrowanie działają stabilnie', async () => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'jasne-waitlist-heal-'));
+  const localFilePath = path.join(tempDir, 'waitlist.json');
+  const email = 'legacy@domena.pl';
+  const legacyHash = hashEmail(email);
+  let now = 1_764_500_000_000;
+  const options = { forceLocalPreview: true, localFilePath, now: () => now };
+
+  try {
+    await fs.writeFile(
+      localFilePath,
+      JSON.stringify({
+        entries: {
+          [legacyHash]: {
+            campaignId: 'waitlist_launch_2026',
+            discountPercent: 50,
+            discountMonths: 2,
+            emailHash: legacyHash,
+            email,
+            maskedEmail: maskEmail(email),
+            role: 'parent_guardian',
+            grade: 'grade8',
+            subjects: ['math'],
+            status: 'confirmed',
+            offerCode: 'E8PASS_50_2M',
+            policyVersion: '2026-11-30',
+            waitlistNoticeAccepted: true,
+            guardianAuthorityConfirmed: true,
+            age16PlusConfirmed: false,
+            promoEmailAccepted: true,
+            promoReserved: true,
+            promoCodeStatus: 'reserved',
+            welcomeEmailPending: true,
+            welcomeEmailLease: { id: 'stuck-worker', expiresAt: now + 10_000 },
+            createdAt: now - 5000,
+            updatedAt: now - 5000,
+            confirmedAt: now - 5000,
+          },
+        },
+        tokens: {},
+        promoCodes: {},
+        totalConfirmed: 1,
+      }),
+      'utf8',
+    );
+
+    // W trakcie aktywnej dzierżawy inny worker otrzymuje status busy.
+    assert.deepEqual(await claimWaitlistWelcomeEmail(legacyHash, options), { status: 'busy' });
+
+    // Po wygaśnięciu dzierżawy nowy worker przejmuje wysyłkę i generuje brakujący kod J8-.
+    now += 15_000;
+    const claimed = await claimWaitlistWelcomeEmail(legacyHash, options);
+    assert.equal(claimed.status, 'claimed');
+    if (claimed.status !== 'claimed') return;
+    assert.match(claimed.promoCode ?? '', /^J8-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+
+    // Stary worker nie może nadpisać ani zamknąć dzierżawy nowego workera.
+    await finishWaitlistWelcomeEmail(legacyHash, 'stuck-worker', true, options);
+    assert.deepEqual(await claimWaitlistWelcomeEmail(legacyHash, options), { status: 'busy' });
+
+    await finishWaitlistWelcomeEmail(legacyHash, claimed.id, true, options);
+
+    assert.equal(normalizePromoCode(` ${claimed.promoCode!.toLowerCase().replace(/-/g, ' – ')} `), claimed.promoCode);
+    assert.equal(normalizePromoCode(claimed.promoCode!.replace(/-/g, '').toLowerCase()), claimed.promoCode);
+    const found = await findWaitlistEntryByPromoCode(`  ${claimed.promoCode!.toLowerCase()}  `, options);
+    assert.equal(found?.emailHash, legacyHash);
+    assert.equal(found?.promoCodeStatus, 'sent');
+
+    const queried = await queryWaitlistEntries(
+      { status: 'confirmed', role: 'parent_guardian', grade: 'grade8', promoCodeStatus: 'sent' },
+      options,
+    );
+    assert.equal(queried.length, 1);
+    assert.equal(queried[0].emailHash, legacyHash);
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('POST /api/waitlist/confirm zachowuje potwierdzenie opiekuna i pozwala ponowić mail przy błędzie wysyłki', async () => {
+  const storePath = path.join(process.cwd(), '.next', 'cache', 'waitlist-dev-store.json');
+  const previousStore = await fs.readFile(storePath, 'utf8').catch(() => null);
+  const savedEnv = [
+    ['NODE_ENV', process.env.NODE_ENV],
+    ['FIREBASE_SERVICE_ACCOUNT_JSON', process.env.FIREBASE_SERVICE_ACCOUNT_JSON],
+    ['FIREBASE_PROJECT_ID', process.env.FIREBASE_PROJECT_ID],
+    ['RESEND_API_KEY', process.env.RESEND_API_KEY],
+    ...mailEnvKeys.map((key) => [key, process.env[key]] as const),
+  ] as const;
+  const originalFetch = globalThis.fetch;
+
+  try {
+    await fs.rm(storePath, { force: true });
+    delete process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    delete process.env.FIREBASE_PROJECT_ID;
+    for (const key of mailEnvKeys) delete process.env[key];
+    process.env.RESEND_API_KEY = 'failing-key';
+    globalThis.fetch = async () => {
+      throw new Error('temporary network outage');
+    };
+
+    const validated = validateWaitlistRegistrationInput({
+      role: 'student_under_16',
+      grade: 'grade8',
+      subjects: ['math'],
+      guardianEmail: 'confirm.blip@domena.pl',
+    });
+    assert.ok(validated.ok && !validated.honeypot);
+    if (!validated.ok || validated.honeypot) return;
+
+    const reg = await registerWaitlistEntry(validated.data, { forceLocalPreview: true, localFilePath: storePath });
+    assert.ok(reg.status === 'pending_guardian');
+    const token = new URL(`https://e8jasne.pl${reg.confirmPath}`).searchParams.get('token') ?? '';
+
+    const { POST } = await import('../../app/api/waitlist/confirm/route');
+    const req = new Request('https://e8jasne.pl/api/waitlist/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token,
+        guardianAuthorityConfirmed: true,
+        waitlistNoticeAccepted: true,
+        promoEmailAccepted: true,
+      }),
+    });
+
+    const response = await POST(req);
+    assert.equal(response.status, 200);
+    const payload = (await response.json()) as { ok: boolean; status: string; promoCode?: string; emailSent: boolean };
+    assert.equal(payload.ok, true);
+    assert.equal(payload.status, 'confirmed');
+    assert.equal(payload.emailSent, false);
+    assert.match(payload.promoCode ?? '', /^J8-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+
+    // Dzierżawa musi być zwolniona, a ponowna próba wysłania maila powitalnego od razu możliwa.
+    const retryClaim = await claimWaitlistWelcomeEmail(validated.data.emailHash, {
+      forceLocalPreview: true,
+      localFilePath: storePath,
+    });
+    assert.equal(retryClaim.status, 'claimed');
+    if (retryClaim.status === 'claimed') {
+      assert.equal(retryClaim.promoCode, payload.promoCode);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const [key, value] of savedEnv) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    if (previousStore === null) {
+      await fs.rm(storePath, { force: true });
+    } else {
+      await fs.mkdir(path.dirname(storePath), { recursive: true });
+      await fs.writeFile(storePath, previousStore, 'utf8');
+    }
+  }
 });
 

@@ -61,7 +61,7 @@ const BENEFITS = [
 ] as const;
 
 const FREE_PLAN_ITEMS = [
-  'Podstawowe lekcje i\u00A0zadania startowe z\u00A0matematyki',
+  'Lekcje i\u00A0zadania startowe z\u00A0matematyki, polskiego i\u00A0angielskiego',
   'Bank błędów i\u00A0odrabianie serc w\u00A0Misji ratunkowej',
   'Dostęp bez reklam i\u00A0bez podawania karty',
 ] as const;
@@ -69,14 +69,14 @@ const FREE_PLAN_ITEMS = [
 const PASS_E8_PRO_ITEMS = [
   'Wszystko z\u00A0darmowego konta ucznia',
   'Nauka bez limitu serc z\u00A0matematyki, polskiego i\u00A0angielskiego od\u00A0premiery',
-  'AI\u00A0Tutor od\u00A0premiery z\u00A0podpowiedziami krok po\u00A0kroku do\u00A0własnych rozwiązań',
-  'Pełne arkusze próbne E8 z\u00A0zegarem oraz nagrania audio od\u00A0premiery',
+  'AI\u00A0Tutor krok po\u00A0kroku do\u00A0własnych obliczeń i\u00A0argumentacji',
+  'Pełne arkusze próbne E8 z\u00A0zegarem oraz nagrania audio',
 ] as const;
 
 const FAQ_ITEMS = [
   {
     q: 'Czy zapis na\u00A0listę startową coś kosztuje albo wiąże się z\u00A0subskrypcją?',
-    a: 'Zapis jest bezpłatny i\u00A0nie wymaga karty. Jeśli zarezerwujesz rabat, w\u00A0dniu premiery dostaniesz kod\u00A0-50% na\u00A0pierwsze 2\u00A0miesiące Pass\u00A0E8\u00A0Pro. Sam zapis nie uruchamia subskrypcji.',
+    a: 'Zapis jest bezpłatny i\u00A0nie wymaga karty. Po\u00A0potwierdzonym zapisie otrzymasz indywidualny kod (J8-XXXX-XXXX) na\u00A050% zniżki na\u00A0pierwsze 2\u00A0miesiące Pass\u00A0E8\u00A0Pro, ważny od\u00A0premiery. Sam zapis nie uruchamia subskrypcji.',
   },
   {
     q: 'Jakie przedmioty i\u00A0funkcje będą dostępne od\u00A0premiery?',
@@ -157,7 +157,7 @@ export function WaitlistBenefitsBento() {
 
           {/* Porównanie planów: Darmowe konto vs Pass E8 Pro */}
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            <article className="flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-control)] p-6 sm:p-7">
+            <article className="flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 sm:p-7">
               <div>
                 <div className="flex items-start justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
                   <div>
@@ -235,7 +235,7 @@ export function WaitlistBenefitsBento() {
 
               <div className="mt-6 pt-4 border-t border-[var(--accent-text)]/20 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-[var(--text-secondary)]">
-                  Bez karty dzisiaj · kod wyślemy w&nbsp;dniu premiery
+                  Bez karty dzisiaj · kod ważny od&nbsp;premiery
                 </span>
                 <TactileButton variant="primary" size="sm" onClick={scrollToForm}>
                   <span>Zarezerwuj -50%</span>

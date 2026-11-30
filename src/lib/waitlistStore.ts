@@ -221,6 +221,7 @@ function buildConfirmedEntry(entry: StoredWaitlistEntry, promo: WaitlistPromoCod
   delete confirmed.activeGuardianTokenHash;
   delete confirmed.expiresAt;
   delete confirmed.expiresAtTimestamp;
+  delete confirmed.welcomeEmailLease;
   return confirmed;
 }
 
@@ -341,7 +342,24 @@ export async function registerWaitlistEntry(
     return withLocalStoreLock(async () => {
       const store = await readLocalStore(backend.filePath);
       const existing = store.entries[input.emailHash];
-      if (existing?.status === 'confirmed') return duplicate(existing);
+      if (existing?.status === 'confirmed') {
+        if (existing.promoReserved && !existing.promoCode) {
+          const promo = await reservePromoCode(input.emailHash, nowMs, (code) => Object.hasOwn(store.promoCodes, code));
+          const promoCodeStatus = existing.welcomeEmailPending === false ? 'sent' : 'reserved';
+          store.promoCodes[promo.promoCode] = { ...promo, status: promoCodeStatus };
+          const healed: StoredWaitlistEntry = {
+            ...existing,
+            promoCode: promo.promoCode,
+            promoCodeHash: promo.promoCodeHash,
+            promoCodeStatus,
+            updatedAt: nowMs,
+          };
+          store.entries[input.emailHash] = healed;
+          await writeLocalStore(backend.filePath, store);
+          return duplicate(healed);
+        }
+        return duplicate(existing);
+      }
 
       if (input.status === 'pending_guardian') {
         const { entry, token, result } = pending(existing);
@@ -365,7 +383,28 @@ export async function registerWaitlistEntry(
   const entryRef = db.doc(`waitlist_entries/${input.emailHash}`);
   return db.runTransaction(async (tx) => {
     const existing = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
-    if (existing?.status === 'confirmed') return duplicate(existing);
+    if (existing?.status === 'confirmed') {
+      if (existing.promoReserved && !existing.promoCode) {
+        const promo = await reservePromoCode(input.emailHash, nowMs, async (code) => (
+          await tx.get(db.collection('waitlist_promo_codes').doc(code))
+        ).exists);
+        const promoCodeStatus = existing.welcomeEmailPending === false ? 'sent' : 'reserved';
+        tx.create(db.collection('waitlist_promo_codes').doc(promo.promoCode), {
+          ...promo,
+          status: promoCodeStatus,
+          createdAtTimestamp: Timestamp.fromMillis(promo.createdAt),
+        });
+        tx.update(entryRef, {
+          promoCode: promo.promoCode,
+          promoCodeHash: promo.promoCodeHash,
+          promoCodeStatus,
+          updatedAt: nowMs,
+          updatedAtTimestamp: Timestamp.fromMillis(nowMs),
+        });
+        return duplicate({ ...existing, promoCode: promo.promoCode, promoCodeHash: promo.promoCodeHash, promoCodeStatus });
+      }
+      return duplicate(existing);
+    }
 
     if (input.status === 'pending_guardian') {
       const { entry, token, result } = pending(existing);
@@ -386,28 +425,55 @@ export async function registerWaitlistEntry(
   });
 }
 
-async function updateWelcomeDelivery<T>(
+type WelcomeEmailClaim = { status: 'done' | 'busy' } | { status: 'claimed'; id: string; promoCode?: string };
+
+function buildPromoRecordForEntry(entry: StoredWaitlistEntry, promoCode: string, status: WaitlistPromoCodeRecord['status']): WaitlistPromoCodeRecord {
+  return {
+    ...WAITLIST_CAMPAIGN,
+    promoCode,
+    promoCodeHash: entry.promoCodeHash ?? hashPromoCode(promoCode),
+    emailHash: entry.emailHash,
+    offerCode: WAITLIST_OFFER_CODE,
+    status,
+    createdAt: entry.confirmedAt ?? entry.createdAt,
+  };
+}
+
+export async function claimWaitlistWelcomeEmail(
   emailHash: string,
-  change: (entry?: StoredWaitlistEntry) => {
-    result: T;
-    patch?: Pick<StoredWaitlistEntry, 'welcomeEmailPending' | 'welcomeEmailLease'> &
-      Partial<Pick<StoredWaitlistEntry, 'promoCodeStatus' | 'updatedAt'>>;
-  },
   options?: WaitlistStoreOptions,
-): Promise<T> {
+): Promise<WelcomeEmailClaim> {
+  const now = options?.now?.() ?? Date.now();
   const backend = getActiveBackend(options);
+
+  function isLeaseActive(entry: StoredWaitlistEntry): boolean {
+    const expiresAt = entry.welcomeEmailLease?.expiresAt;
+    return typeof expiresAt === 'number' && Number.isFinite(expiresAt) && expiresAt > now;
+  }
+
   if (backend.mode === 'local_preview') {
     return withLocalStoreLock(async () => {
       const store = await readLocalStore(backend.filePath);
       const entry = store.entries[emailHash];
-      const { result, patch } = change(entry);
-      if (entry && patch) {
-        Object.assign(entry, patch);
-        const promo = entry.promoCode ? store.promoCodes[entry.promoCode] : undefined;
-        if (promo && patch.promoCodeStatus === 'sent') promo.status = 'sent';
-        await writeLocalStore(backend.filePath, store);
+      if (!entry || entry.status !== 'confirmed' || !entry.welcomeEmailPending) {
+        return { status: 'done' };
       }
-      return result;
+      if (isLeaseActive(entry)) return { status: 'busy' };
+
+      const id = randomUUID();
+      let promoCode = entry.promoCode;
+      if (entry.promoReserved && !promoCode) {
+        const promo = await reservePromoCode(emailHash, now, (code) => Object.hasOwn(store.promoCodes, code));
+        store.promoCodes[promo.promoCode] = promo;
+        promoCode = promo.promoCode;
+        entry.promoCode = promo.promoCode;
+        entry.promoCodeHash = promo.promoCodeHash;
+        entry.promoCodeStatus = 'reserved';
+        entry.updatedAt = now;
+      }
+      entry.welcomeEmailLease = { id, expiresAt: now + 60_000 };
+      await writeLocalStore(backend.filePath, store);
+      return { status: 'claimed', id, promoCode };
     });
   }
 
@@ -415,55 +481,100 @@ async function updateWelcomeDelivery<T>(
   const entryRef = db.doc(`waitlist_entries/${emailHash}`);
   return db.runTransaction(async (tx) => {
     const entry = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
-    const { result, patch } = change(entry);
-    if (patch) {
-      tx.update(entryRef, {
-        ...patch,
-        ...(patch.updatedAt !== undefined ? { updatedAtTimestamp: Timestamp.fromMillis(patch.updatedAt) } : {}),
-      });
-      if (entry?.promoCode && patch.promoCodeStatus === 'sent') {
-        tx.update(db.collection('waitlist_promo_codes').doc(entry.promoCode), { status: 'sent' });
-      }
+    if (!entry || entry.status !== 'confirmed' || !entry.welcomeEmailPending) {
+      return { status: 'done' };
     }
-    return result;
+    if (isLeaseActive(entry)) return { status: 'busy' };
+
+    const id = randomUUID();
+    const patch: Record<string, unknown> = {
+      welcomeEmailLease: { id, expiresAt: now + 60_000 },
+    };
+    let promoCode = entry.promoCode;
+    if (entry.promoReserved && !promoCode) {
+      const promo = await reserveFirestorePromoCode(db, tx, emailHash, now);
+      promoCode = promo.promoCode;
+      patch.promoCode = promo.promoCode;
+      patch.promoCodeHash = promo.promoCodeHash;
+      patch.promoCodeStatus = 'reserved';
+      patch.updatedAt = now;
+      patch.updatedAtTimestamp = Timestamp.fromMillis(now);
+    }
+    tx.update(entryRef, patch);
+    return { status: 'claimed', id, promoCode };
   });
 }
 
-type WelcomeEmailClaim = { status: 'done' | 'busy' } | { status: 'claimed'; id: string; promoCode?: string };
+export async function finishWaitlistWelcomeEmail(
+  emailHash: string,
+  id: string,
+  sent: boolean,
+  options?: WaitlistStoreOptions,
+) {
+  const now = options?.now?.() ?? Date.now();
+  const backend = getActiveBackend(options);
 
-export async function claimWaitlistWelcomeEmail(emailHash: string, options?: WaitlistStoreOptions) {
-  return updateWelcomeDelivery<WelcomeEmailClaim>(
-    emailHash,
-    (entry) => {
-      if (!entry?.welcomeEmailPending) return { result: { status: 'done' } };
-      const now = options?.now?.() ?? Date.now();
-      if (entry.welcomeEmailLease && entry.welcomeEmailLease.expiresAt > now) {
-        return { result: { status: 'busy' } };
+  function shouldMarkPromoSent(entry: StoredWaitlistEntry): boolean {
+    return (
+      sent &&
+      Boolean(entry.promoCode) &&
+      entry.promoCodeStatus !== 'redeemed' &&
+      entry.promoCodeStatus !== 'expired'
+    );
+  }
+
+  if (backend.mode === 'local_preview') {
+    await withLocalStoreLock(async () => {
+      const store = await readLocalStore(backend.filePath);
+      const entry = store.entries[emailHash];
+      if (!entry || entry.welcomeEmailLease?.id !== id) return;
+
+      entry.welcomeEmailPending = !sent;
+      entry.welcomeEmailLease = null;
+      if (shouldMarkPromoSent(entry) && entry.promoCode) {
+        entry.promoCodeStatus = 'sent';
+        entry.updatedAt = now;
+        const promo = store.promoCodes[entry.promoCode];
+        if (promo) {
+          promo.status = 'sent';
+        } else {
+          store.promoCodes[entry.promoCode] = buildPromoRecordForEntry(entry, entry.promoCode, 'sent');
+        }
       }
-      const id = randomUUID();
-      return {
-        result: { status: 'claimed', id, promoCode: entry.promoCode },
-        patch: { welcomeEmailLease: { id, expiresAt: now + 60_000 } },
-      };
-    },
-    options,
-  );
-}
+      await writeLocalStore(backend.filePath, store);
+    });
+    return;
+  }
 
-export async function finishWaitlistWelcomeEmail(emailHash: string, id: string, sent: boolean, options?: WaitlistStoreOptions) {
-  await updateWelcomeDelivery(emailHash, (entry) => {
-    if (entry?.welcomeEmailLease?.id !== id) return { result: undefined };
-    return {
-      result: undefined,
-      patch: {
-        welcomeEmailPending: !sent,
-        welcomeEmailLease: null,
-        ...(sent && entry.promoCodeStatus === 'reserved'
-          ? { promoCodeStatus: 'sent', updatedAt: options?.now?.() ?? Date.now() }
-          : {}),
-      },
-    };
-  }, options);
+  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+  const entryRef = db.doc(`waitlist_entries/${emailHash}`);
+  await db.runTransaction(async (tx) => {
+    const entry = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
+    if (!entry || entry.welcomeEmailLease?.id !== id) return;
+
+    const markSent = shouldMarkPromoSent(entry);
+    const promoRef = markSent && entry.promoCode ? db.collection('waitlist_promo_codes').doc(entry.promoCode) : null;
+    const promoSnap = promoRef ? await tx.get(promoRef) : null;
+
+    tx.update(entryRef, {
+      welcomeEmailPending: !sent,
+      welcomeEmailLease: null,
+      ...(markSent
+        ? { promoCodeStatus: 'sent', updatedAt: now, updatedAtTimestamp: Timestamp.fromMillis(now) }
+        : {}),
+    });
+    if (promoRef && promoSnap && entry.promoCode) {
+      if (promoSnap.exists) {
+        tx.update(promoRef, { status: 'sent' });
+      } else {
+        const promoRecord = buildPromoRecordForEntry(entry, entry.promoCode, 'sent');
+        tx.create(promoRef, {
+          ...promoRecord,
+          createdAtTimestamp: Timestamp.fromMillis(promoRecord.createdAt),
+        });
+      }
+    }
+  });
 }
 
 export async function getWaitlistPublicStats(
@@ -667,9 +778,24 @@ function getAdminWaitlistFirestore(): Firestore {
   return getFirestore(adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
 }
 
-export async function queryWaitlistEntries({
-  status, role, grade, promoCodeStatus, limit = 100,
-}: WaitlistQueryFilters = {}): Promise<WaitlistEntryRecord[]> {
+export async function queryWaitlistEntries(
+  { status, role, grade, promoCodeStatus, limit = 100 }: WaitlistQueryFilters = {},
+  options?: WaitlistStoreOptions,
+): Promise<WaitlistEntryRecord[]> {
+  const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(500, Math.trunc(limit))) : 100;
+  if (options?.forceLocalPreview) {
+    const store = await readLocalStore(options.localFilePath ?? DEFAULT_LOCAL_STORE_PATH);
+    return Object.values(store.entries)
+      .filter((entry) =>
+        (status === undefined || entry.status === status) &&
+        (role === undefined || entry.role === role) &&
+        (grade === undefined || entry.grade === grade) &&
+        (promoCodeStatus === undefined || entry.promoCodeStatus === promoCodeStatus),
+      )
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, boundedLimit);
+  }
+
   const db = getAdminWaitlistFirestore();
   let query: Query = db.collection('waitlist_entries');
   if (status !== undefined) query = query.where('status', '==', status);
@@ -677,21 +803,36 @@ export async function queryWaitlistEntries({
   if (grade !== undefined) query = query.where('grade', '==', grade);
   if (promoCodeStatus !== undefined) query = query.where('promoCodeStatus', '==', promoCodeStatus);
 
-  const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(500, Math.trunc(limit))) : 100;
   const snapshot = await query.orderBy('createdAtTimestamp', 'desc').limit(boundedLimit).get();
   return snapshot.docs.map((doc) => doc.data() as WaitlistEntryRecord);
 }
 
-export async function findWaitlistEntryByPromoCode(promoCode: string): Promise<WaitlistEntryRecord | null> {
+export async function findWaitlistEntryByPromoCode(
+  promoCode: string,
+  options?: WaitlistStoreOptions,
+): Promise<WaitlistEntryRecord | null> {
   const code = normalizePromoCode(promoCode);
   if (!code) return null;
+
+  if (options?.forceLocalPreview) {
+    const store = await readLocalStore(options.localFilePath ?? DEFAULT_LOCAL_STORE_PATH);
+    const promo = store.promoCodes[code];
+    if (promo) {
+      const entry = store.entries[promo.emailHash];
+      if (entry && normalizePromoCode(entry.promoCode ?? '') === code) return entry;
+    }
+    return (
+      Object.values(store.entries).find((entry) => normalizePromoCode(entry.promoCode ?? '') === code) ??
+      null
+    );
+  }
 
   const db = getAdminWaitlistFirestore();
   const entries = db.collection('waitlist_entries');
   const promo = (await db.collection('waitlist_promo_codes').doc(code).get()).data() as WaitlistPromoCodeRecord | undefined;
   if (promo) {
     const entry = (await entries.doc(promo.emailHash).get()).data() as WaitlistEntryRecord | undefined;
-    if (entry?.promoCode === code) return entry;
+    if (entry && normalizePromoCode(entry.promoCode ?? '') === code) return entry;
   }
 
   const fallback = await entries.where('promoCode', '==', code).limit(1).get();

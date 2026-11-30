@@ -70,17 +70,19 @@ export default function PrivacyPage() {
           </h2>
           <ol className={`${text} mt-4 max-w-[72ch] list-decimal space-y-3 pl-5 marker:font-bold marker:text-[var(--accent-text)]`}>
             <li>
-              Lista startowa to bezpłatna usługa e-mail. Obejmuje wiadomość o premierze, aktualizacje dotyczące
-              JASNE E8 oraz indywidualny kod rezerwacyjny na 50% zniżki na pierwsze 2 miesiące Pass E8 Pro.
+              Lista startowa to bezpłatna usługa e-mail. Obejmuje wiadomość o premierze JASNE E8
+              (matematyka, język polski, język angielski i AI Tutor) oraz indywidualny kod rezerwacyjny
+              (J8-XXXX-XXXX) na 50% zniżki na pierwsze 2 miesiące Pass E8 Pro.
             </li>
             <li>
-              Zgoda na te wiadomości jest warunkiem zapisu na listę (art. 398 Prawa komunikacji elektronicznej).
-              Zapis nie powoduje naliczenia opłat ani uruchomienia automatycznej subskrypcji.
+              Zapis na listę wymaga jednej zgody na wiadomość o premierze oraz wysyłkę kodu -50%
+              (art. 398 Prawa komunikacji elektronicznej). Zapis nie powoduje naliczenia opłat ani
+              uruchomienia automatycznej subskrypcji.
             </li>
             <li>
-              Kod wysyłamy e-mailem po potwierdzonym zapisie. Od premiery można go użyć jeden raz przy
-              zakupie Pass E8 Pro. Aby dokonać zakupu, trzeba mieć ukończone 18 lat. Dla młodszego ucznia zakupu
-              dokonuje rodzic lub opiekun prawny.
+              Kod udostępniamy po potwierdzonym zapisie i wysyłamy e-mailem. Od premiery można go użyć
+              jeden raz przy zakupie Pass E8 Pro. Aby dokonać zakupu, trzeba mieć ukończone 18 lat. Dla
+              młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
             </li>
             <li>
               Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny za pomocą linku w e-mailu.
@@ -107,7 +109,7 @@ export default function PrivacyPage() {
               </article>
             ))}
           </div>
-          <Link href="/pro#opiekunowie" className={`${styles.textLink} mt-2`}>
+          <Link href="/pro#opiekunowie" className={`${styles.textLink} mt-3`}>
             Informacje dla opiekunów <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </section>
@@ -135,9 +137,10 @@ export default function PrivacyPage() {
               <h3 className="font-display font-extrabold">Cel i podstawa prawna</h3>
               <p className={`${text} mt-1`}>
                 Dane listy przetwarzamy na podstawie zgody (art. 6 ust. 1 lit. a RODO), żeby obsłużyć zapis
-                oraz wysłać informacje o premierze, aktualizacje produktu i kod. Przy zapisie ucznia poniżej 16 lat
-                zgodę wyraża lub potwierdza rodzic lub opiekun prawny (art. 8 RODO). Zgoda na przesyłanie informacji
-                handlowych pocztą elektroniczną wynika z art. 398 Prawa komunikacji elektronicznej.
+                oraz wysłać wiadomość o premierze JASNE E8 i kod -50% na Pass E8 Pro. Przy zapisie ucznia
+                poniżej 16 lat zgodę wyraża lub potwierdza rodzic lub opiekun prawny (art. 8 RODO). Zgoda na
+                przesyłanie tej informacji pocztą elektroniczną wynika z art. 398 Prawa komunikacji
+                elektronicznej.
               </p>
             </div>
             <div>
@@ -155,8 +158,8 @@ export default function PrivacyPage() {
               <p className={`${text} mt-1`}>
                 Dane przetwarzamy w celu obsługi listy do zakończenia wysyłki wiadomości związanych z premierą
                 lub do wcześniejszego wycofania zgody. Link do potwierdzenia zapisu przez opiekuna jest ważny
-                przez 7 dni. Podanie danych i wyrażenie zgody jest dobrowolne. Bez nich zapis i wysyłka kodu
-                nie są możliwe.
+                przez 7 dni. Podanie adresu e-mail i wyrażenie zgody na wiadomość o premierze oraz kod -50%
+                jest dobrowolne, lecz niezbędne do zapisu na listę startową i otrzymania kodu rezerwacyjnego.
               </p>
             </div>
             <div>

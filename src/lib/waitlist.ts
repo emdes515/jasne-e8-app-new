@@ -32,7 +32,7 @@ const VALID_SUBJECTS: readonly SubjectId[] = ['math', 'polish', 'english'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
 const PROMO_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-const PROMO_CODE_PATTERN = /^J8-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+const PROMO_CODE_FLEX_PATTERN = /^J8-?([2-9A-HJ-NP-Z]{4})-?([2-9A-HJ-NP-Z]{4})$/;
 
 export interface ValidatedWaitlistInput {
   role: WaitlistRole;
@@ -144,12 +144,19 @@ export function hashEmail(email: string): string {
 }
 
 export function normalizePromoCode(code: string): string | null {
-  const normalized = code.trim().toUpperCase();
-  return PROMO_CODE_PATTERN.test(normalized) ? normalized : null;
+  if (typeof code !== 'string') return null;
+  const compact = code
+    .trim()
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/\s+/g, '')
+    .toUpperCase();
+  const match = PROMO_CODE_FLEX_PATTERN.exec(compact);
+  return match ? `J8-${match[1]}-${match[2]}` : null;
 }
 
 export function hashPromoCode(code: string): string {
-  return hashWaitlistValue(code.trim().toUpperCase());
+  const canonical = normalizePromoCode(code) ?? (typeof code === 'string' ? code.trim().toUpperCase() : '');
+  return hashWaitlistValue(canonical);
 }
 
 /** Generuje losowego kandydata. Unikalność kodu zapewnia transakcja zapisu. */

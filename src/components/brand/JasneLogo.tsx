@@ -123,7 +123,17 @@ export function JasneBulbMark({
           filter: 'drop-shadow(0 1px 0 var(--brand-logo-outline))',
         }}
       >
-        {/* Zewnętrzny kontur żarówki */}
+        {/* Zewnętrzny kontur żarówki (podkład obrysu zapewnia kontrast ≥ 3:1 w Solar Light) */}
+        <motion.path
+          d={BULB_OUTLINE_PATH}
+          stroke="var(--brand-logo-outline)"
+          strokeWidth="5.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={isIgniting ? { pathLength: 0.2, opacity: 0.4 } : false}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={isIgniting ? { duration: 0.34, ease: EASE_OUT_CUBIC } : undefined}
+        />
         <motion.path
           d={BULB_OUTLINE_PATH}
           stroke={`url(#${goldStrokeId})`}
@@ -322,7 +332,7 @@ export function JasneLogo({
       <span className="flex flex-col text-left">
         <span className="inline-flex items-center gap-1.5 leading-none">
           <span
-            className={`brand-wordmark font-extrabold font-display tracking-tight ${cfg.titleClass}`}
+            className={`text-[var(--accent-text)] font-extrabold font-display tracking-tight ${cfg.titleClass}`}
           >
             Jasne.
           </span>

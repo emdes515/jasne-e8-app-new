@@ -1,3 +1,8 @@
+import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getFirebaseAdminApp } from './firebaseAdmin';
+
 interface RateLimitBucket {
   count: number;
   resetAt: number;
@@ -25,12 +30,20 @@ export function checkWaitlistRateLimit(
   windowMs = 10 * 60 * 1000,
   nowMs = Date.now(),
 ): boolean {
-  const key = `${scope}:${ipKey}`;
+  if (!Number.isFinite(maxRequests) || maxRequests <= 0) return false;
+
+  const key = JSON.stringify([scope, ipKey]);
 
   if (buckets.size > 1000) {
     for (const [entryKey, bucket] of buckets.entries()) {
       if (bucket.resetAt <= nowMs) {
         buckets.delete(entryKey);
+      }
+    }
+    if (buckets.size > 5000) {
+      for (const entryKey of buckets.keys()) {
+        buckets.delete(entryKey);
+        if (buckets.size <= 4000) break;
       }
     }
   }
@@ -48,11 +61,6 @@ export function checkWaitlistRateLimit(
   existing.count += 1;
   return true;
 }
-import { createHash } from 'node:crypto';
-import { isIP } from 'node:net';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { getFirebaseAdminApp } from './firebaseAdmin';
-
 
 /** Zwraca null, gdy współdzielony licznik jest niedostępny. */
 export async function checkSharedWaitlistRateLimit(
@@ -61,6 +69,8 @@ export async function checkSharedWaitlistRateLimit(
   maxRequests: number,
   windowMs = 10 * 60 * 1000,
 ): Promise<boolean | null> {
+  if (!Number.isFinite(maxRequests) || maxRequests <= 0) return false;
+
   const adminApp = getFirebaseAdminApp();
   if (!adminApp) return checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
 
@@ -70,12 +80,19 @@ export async function checkSharedWaitlistRateLimit(
     const bucketRef = db.doc(`waitlist_ratelimits/${bucketKey}`);
     return await db.runTransaction(async (transaction) => {
       const now = Date.now();
-      const bucket = (await transaction.get(bucketRef)).data() as RateLimitBucket | undefined;
-      const active = bucket && bucket.resetAt > now;
-      const count = active ? bucket.count : 0;
+      const bucket = (await transaction.get(bucketRef)).data() as Partial<RateLimitBucket> | undefined;
+      const active =
+        bucket !== undefined &&
+        typeof bucket.resetAt === 'number' &&
+        Number.isFinite(bucket.resetAt) &&
+        bucket.resetAt > now;
+      const count =
+        active && typeof bucket.count === 'number' && Number.isFinite(bucket.count) && bucket.count >= 0
+          ? bucket.count
+          : 0;
       if (count >= maxRequests) return false;
 
-      const resetAt = active ? bucket.resetAt : now + windowMs;
+      const resetAt = active && typeof bucket.resetAt === 'number' ? bucket.resetAt : now + windowMs;
       transaction.set(bucketRef, { count: count + 1, resetAt, expiresAtTimestamp: Timestamp.fromMillis(resetAt) });
       return true;
     });

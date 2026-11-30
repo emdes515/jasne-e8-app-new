@@ -1,4 +1,4 @@
-import { WAITLIST_PROMO_LABEL } from './waitlist';
+import { normalizeEmail, WAITLIST_PROMO_LABEL } from './waitlist';
 
 const siteOrigin = 'https://e8jasne.pl';
 const contactEmail = 'kontakt@e8jasne.pl';
@@ -21,11 +21,22 @@ const footerHtml = `
 
 export function getWaitlistSiteOrigin(requestUrl: string, env: Readonly<Partial<NodeJS.ProcessEnv>> = process.env): string {
   const configured = env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) return new URL(configured).origin;
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.origin;
+    } catch {
+      // Niepoprawny adres w konfiguracji — przejście na kanoniczny origin.
+    }
+  }
 
   if (env.NODE_ENV !== 'production') {
-    const url = new URL(requestUrl);
-    if (url.hostname === 'localhost') return url.origin;
+    try {
+      const url = new URL(requestUrl);
+      if (url.hostname === 'localhost') return url.origin;
+    } catch {
+      // Brak poprawnego URL żądania — użyj kanonicznego originu.
+    }
   }
   return siteOrigin;
 }
@@ -233,6 +244,43 @@ async function sendViaBrevo(params: {
   if (!res.ok) throw Object.assign(new Error(), { code: 'HTTP_ERROR', responseCode: res.status });
 }
 
+function stripMatchingQuotes(value: string): string {
+  const trimmed = value.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+export function parseWaitlistMailFrom(
+  rawFrom: string | undefined,
+  fallbackEmail = contactEmail,
+): { fromName: string; fromEmail: string; formattedFrom: string } {
+  const cleaned = (rawFrom ?? '').replace(/[\r\n\u0000-\u001F\u007F]/g, '').trim();
+  const unwrapped =
+    /^"[^"]*<[^>]+>"$/.test(cleaned) ||
+    /^'[^']*<[^>]+>'$/.test(cleaned) ||
+    /^"[^"@]+@[^"@]+"$/.test(cleaned) ||
+    /^'[^'@]+@[^'@]+'$/.test(cleaned)
+      ? stripMatchingQuotes(cleaned)
+      : cleaned;
+
+  const match = unwrapped.match(/^(.*?)<([^>]+)>$/);
+  if (match) {
+    const rawName = stripMatchingQuotes(match[1]).replace(/\\(["'])/g, '$1').replace(/[<>]/g, '').trim();
+    const fromName = rawName || 'Jasne.';
+    const fromEmail = normalizeEmail(stripMatchingQuotes(match[2])) ?? fallbackEmail;
+    return { fromName, fromEmail, formattedFrom: `${fromName} <${fromEmail}>` };
+  }
+
+  const fromEmail = normalizeEmail(unwrapped) ?? fallbackEmail;
+  return { fromName: 'Jasne.', fromEmail, formattedFrom: `Jasne. <${fromEmail}>` };
+}
+
 async function sendViaSmtp(params: {
   host: string;
   port: number;
@@ -240,6 +288,7 @@ async function sendViaSmtp(params: {
   user: string;
   pass: string;
   from: string;
+  envelopeFrom: string;
   to: string;
   subject: string;
   text: string;
@@ -263,12 +312,12 @@ async function sendViaSmtp(params: {
   const info = await transporter.sendMail({
     from: params.from,
     to: params.to,
-    envelope: { from: params.user, to: params.to },
+    envelope: { from: params.envelopeFrom, to: params.to },
     subject: params.subject,
     text: params.text,
     html: params.html,
   });
-  if (info.rejected.length > 0 || (info.pending?.length ?? 0) > 0 || info.accepted.length === 0) {
+  if ((info.rejected?.length ?? 0) > 0 || (info.pending?.length ?? 0) > 0 || (info.accepted?.length ?? 0) === 0) {
     throw Object.assign(new Error(), { code: 'ERECIPIENT' });
   }
 }
@@ -278,6 +327,8 @@ type DeliveryProvider = Exclude<MailProvider, 'none'>;
 const deliveryMessages = new Map<string, string>([
   ['EAUTH', 'Uwierzytelnianie SMTP nie powiodło się.'],
   ['ECONNECTION', 'Nawiązanie połączenia SMTP nie powiodło się.'],
+  ['ECONNREFUSED', 'Serwer SMTP odrzucił połączenie.'],
+  ['ECONNRESET', 'Połączenie SMTP zostało przerwane.'],
   ['ETIMEDOUT', 'Przekroczono limit czasu SMTP.'],
   ['ESOCKET', 'Błąd połączenia SMTP.'],
   ['ETLS', 'Negocjacja TLS nie powiodła się.'],
@@ -285,8 +336,11 @@ const deliveryMessages = new Map<string, string>([
   ['EMESSAGE', 'Serwer SMTP odrzucił wiadomość.'],
   ['ERECIPIENT', 'Serwer SMTP nie zaakceptował odbiorcy.'],
   ['EDNS', 'Nie udało się rozwiązać nazwy serwera SMTP.'],
+  ['ENOTFOUND', 'Nie znaleziono hosta serwera SMTP.'],
+  ['EAI_AGAIN', 'Tymczasowy błąd DNS przy łączeniu z SMTP.'],
   ['HTTP_ERROR', 'API operatora zwróciło błąd HTTP.'],
   ['TimeoutError', 'Przekroczono limit czasu API operatora.'],
+  ['AbortError', 'Przerwano żądanie do API operatora.'],
   ['CONFIG', 'Konfiguracja SMTP jest niepełna.'],
 ]);
 const smtpCommands = new Set(['CONN', 'EHLO', 'HELO', 'STARTTLS', 'AUTH', 'AUTH PLAIN', 'AUTH LOGIN', 'MAIL FROM', 'RCPT TO', 'DATA']);
@@ -334,16 +388,15 @@ export async function sendWaitlistEmail(
   const smtpHost = process.env.SMTP_HOST?.trim();
   const smtpUser = process.env.SMTP_USER?.trim();
   const smtpPass = process.env.SMTP_PASS?.trim();
-  const smtpPortRaw = Number(process.env.SMTP_PORT || '465');
-  const smtpPort = Number.isFinite(smtpPortRaw) && smtpPortRaw > 0 ? smtpPortRaw : 465;
-  const smtpSecure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : smtpPort === 465;
+  const smtpPortRaw = Number(process.env.SMTP_PORT?.trim() || '465');
+  const smtpPort = Number.isInteger(smtpPortRaw) && smtpPortRaw >= 1 && smtpPortRaw <= 65535 ? smtpPortRaw : 465;
+  const smtpSecureRaw = process.env.SMTP_SECURE?.trim().toLowerCase();
+  const smtpSecure = smtpSecureRaw === 'true' ? true : smtpSecureRaw === 'false' ? false : smtpPort === 465;
 
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
-  const fromRaw = process.env.WAITLIST_MAIL_FROM?.trim() || `Jasne. <${smtpUser || contactEmail}>`;
-  const match = fromRaw.match(/^(.*)<([^>]+)>$/);
-  const fromName = match?.[1].trim() || 'Jasne.';
-  const fromEmail = match?.[2].trim() || fromRaw;
+  const { fromName, fromEmail, formattedFrom } = parseWaitlistMailFrom(process.env.WAITLIST_MAIL_FROM, contactEmail);
+  const smtpSenderEmail = smtpUser && normalizeEmail(smtpUser) ? smtpUser : fromEmail;
   let provider: MailProvider = 'none';
 
   if (smtpHost && smtpUser && smtpPass) {
@@ -354,7 +407,8 @@ export async function sendWaitlistEmail(
       secure: smtpSecure,
       user: smtpUser,
       pass: smtpPass,
-      from: `${fromName} <${smtpUser}>`,
+      from: `${fromName} <${smtpSenderEmail}>`,
+      envelopeFrom: smtpSenderEmail,
       to: input.to,
       ...content,
     }));
@@ -368,7 +422,7 @@ export async function sendWaitlistEmail(
     provider = 'resend';
     const sent = await tryDelivery(provider, () => sendViaResend({
       apiKey: resendKey,
-      from: fromRaw,
+      from: formattedFrom,
       to: input.to,
       ...content,
     }));

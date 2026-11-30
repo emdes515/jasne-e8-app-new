@@ -24,11 +24,15 @@ export function WaitlistPageHeader({ page }: { page: 'pro' | 'privacy' }) {
   return (
     <header className={styles.top}>
       <div className={styles.frame}>
-        <JasneLogo size="sm" animated="none" showSubtitle hideSubtitleOnMobile />
+        <Link href="/" aria-label="Jasne. E8 — strona główna" className="shrink-0 rounded-xl">
+          <JasneLogo size="sm" animated="none" showSubtitle hideSubtitleOnMobile />
+        </Link>
         <nav aria-label="Nawigacja główna" className={styles.topLinks}>
           <Link href="/" className={styles.textLink}>
             <ArrowLeft size={16} aria-hidden="true" />
-            Lista startowa
+            <span>
+              Lista<span className="hidden min-[380px]:inline">&nbsp;startowa</span>
+            </span>
           </Link>
           {page === 'privacy' ? (
             <Link href="/pro" className={styles.textLink}>Pass E8 Pro</Link>
@@ -47,12 +51,16 @@ export function WaitlistPageFooter() {
       <div className={styles.frame}>
         <div className={styles.footerCopy}>
           <JasneLogo size="sm" animated="none" showSubtitle />
-          <p>Zapis jest bezpłatny. Kod daje 50% zniżki na pierwsze 2 miesiące Pass E8 Pro po premierze.</p>
+          <p>
+            Zapis na e8jasne.pl jest bezpłatny. Indywidualny kod (J8-XXXX-XXXX) daje 50% zniżki na
+            pierwsze 2 miesiące Pass E8 Pro po premierze.
+          </p>
         </div>
         <nav aria-label="Linki w stopce" className={styles.footerLinks}>
           <Link href="/pro" className={styles.textLink}>Porównanie planów</Link>
           <Link href="/prywatnosc" className={styles.textLink}>Prywatność i RODO</Link>
           <Link href="/prywatnosc#regulamin" className={styles.textLink}>Regulamin listy</Link>
+          <a href="mailto:kontakt@e8jasne.pl" className={styles.textLink}>kontakt@e8jasne.pl</a>
         </nav>
       </div>
     </footer>

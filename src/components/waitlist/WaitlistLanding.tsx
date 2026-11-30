@@ -103,9 +103,9 @@ export function WaitlistLanding() {
                 </h1>
 
                 <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] max-w-[54ch]">
-                  Od&nbsp;premiery poćwiczysz zadania w&nbsp;stylu CKE z&nbsp;matematyki, polskiego
-                  i&nbsp;angielskiego. Lumi podpowie, co&nbsp;poprawić w&nbsp;Twoim rozwiązaniu.
-                  Zapis na&nbsp;listę jest bezpłatny. Możesz też zarezerwować kod{' '}
+                  Od&nbsp;premiery poćwiczysz zadania w&nbsp;stylu CKE z&nbsp;matematyki, języka polskiego
+                  i&nbsp;angielskiego, z&nbsp;pomocą AI&nbsp;Tutora Lumi. Zapis na&nbsp;listę jest bezpłatny
+                  i&nbsp;rezerwuje Twój indywidualny kod{' '}
                   <strong className="font-bold text-[var(--text-primary)]">
                     -50% na&nbsp;pierwsze 2&nbsp;miesiące Pass&nbsp;E8&nbsp;Pro
                   </strong>.
@@ -148,8 +148,8 @@ export function WaitlistLanding() {
             <div className="space-y-2 max-w-md">
               <JasneLogo size="sm" animated="none" showSubtitle />
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                Zapis na&nbsp;listę startową nie jest umową ani subskrypcją. Kod rabatowy -50%
-                dotyczy pierwszych 2&nbsp;miesięcy Pass&nbsp;E8&nbsp;Pro po&nbsp;premierze.
+                Zapis na&nbsp;listę startową e8jasne.pl nie jest umową ani subskrypcją. Indywidualny kod
+                rabatowy -50% dotyczy pierwszych 2&nbsp;miesięcy Pass&nbsp;E8&nbsp;Pro po&nbsp;premierze.
               </p>
             </div>
 
@@ -169,6 +169,12 @@ export function WaitlistLanding() {
               >
                 Prywatność i&nbsp;RODO
               </Link>
+              <a
+                href="mailto:kontakt@e8jasne.pl"
+                className="min-h-[44px] inline-flex items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline"
+              >
+                kontakt@e8jasne.pl
+              </a>
             </nav>
           </div>
         </footer>

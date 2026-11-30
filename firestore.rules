@@ -200,6 +200,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /waitlist_ratelimits/{bucketKey} {
+      allow read, write: if false;
+    }
+
     // ========================================================================
     // 3. DANE UŻYTKOWNIKA (/users/{uid})
     // ========================================================================

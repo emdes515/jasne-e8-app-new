@@ -390,7 +390,7 @@ export function WaitlistFormSection() {
                       <motion.span
                         layoutId={`${formId}-audience-pill`}
                         transition={prefersReduced ? { duration: 0.12 } : SPRING_SNAPPY}
-                        className="absolute inset-0 rounded-lg bg-[var(--accent-primary)] border border-[var(--accent-primary-edge)]/60"
+                        className="absolute inset-0 rounded-lg bg-[var(--accent-primary)] border border-[var(--accent-primary-edge)]"
                         aria-hidden="true"
                       />
                     )}
@@ -436,7 +436,7 @@ export function WaitlistFormSection() {
                   placeholder={
                     isUnder16 ? 'np. mama@domena.pl…' : 'np. imie@domena.pl…'
                   }
-                  className="w-full min-h-[48px] rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-control)] focus:border-[var(--accent-text)] caret-[var(--accent-primary)] pl-10 pr-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors"
+                  className="w-full min-h-[48px] rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-control)] focus:border-[var(--accent-text)] caret-[var(--accent-text)] pl-10 pr-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors"
                 />
               </div>
             </div>
@@ -460,7 +460,7 @@ export function WaitlistFormSection() {
                       setErrorMessage(null);
                       setInvalidField(null);
                     }}
-                    className="w-4 h-4 rounded accent-[var(--accent-primary)] cursor-pointer"
+                    className="w-4 h-4 rounded accent-[var(--accent-text)] cursor-pointer"
                   />
                 </label>
                 <div className="grid min-w-0 pt-2.5 text-[var(--text-secondary)]">
@@ -511,7 +511,7 @@ export function WaitlistFormSection() {
                   aria-hidden={isUnder16 || undefined}
                   className={`col-start-1 row-start-1 pl-[2.625rem] text-[var(--text-secondary)] ${isUnder16 ? 'invisible' : ''}`}
                 >
-                  Po&nbsp;zapisie otrzymasz indywidualny kod rezerwacyjny{' '}
+                  Po&nbsp;zapisie otrzymasz indywidualny kod rezerwacyjny (J8-XXXX-XXXX){' '}
                   <strong className="font-semibold text-[var(--text-primary)]">-50% na&nbsp;Pass E8 Pro</strong>.
                 </p>
               </div>
@@ -540,7 +540,7 @@ export function WaitlistFormSection() {
                   role="alert"
                   className="flex items-center gap-2 rounded-xl border border-[var(--danger)] bg-[var(--danger)]/12 px-3.5 py-2.5 font-semibold text-[var(--text-primary)]"
                 >
-                  <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 text-[var(--danger-text)] shrink-0" aria-hidden="true" />
                   <span className="min-w-0 wrap-anywhere">{errorMessage}</span>
                 </div>
               )}

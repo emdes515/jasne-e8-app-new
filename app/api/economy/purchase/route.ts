@@ -23,7 +23,9 @@ export async function POST(request: Request) {
 
     const { getAuth } = await import('firebase-admin/auth');
     const identity = await getAuth(adminApp).verifyIdToken(token, true).catch(() => null);
-    if (!identity) return json({ error: 'Sesja jest nieprawidłowa lub wygasła.' }, 401);
+    if (!identity || identity.firebase?.sign_in_provider === 'anonymous') {
+      return json({ error: 'Sesja jest nieprawidłowa lub wygasła.' }, 401);
+    }
 
     const appCheckToken = request.headers.get('X-Firebase-AppCheck');
     if (!appCheckToken) return json({ error: 'Weryfikacja aplikacji nie powiodła się.' }, 401);

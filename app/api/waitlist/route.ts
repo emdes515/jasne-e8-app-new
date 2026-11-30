@@ -103,20 +103,24 @@ export async function POST(request: Request) {
     if (claim?.status === 'busy') {
       return json({ ok: false, error: 'Wysyłka wiadomości jeszcze trwa. Spróbuj ponownie za chwilę.' }, 503);
     }
-    const mailResult = result.status === 'pending_guardian'
-      ? await sendWaitlistEmail({
-        to: email, kind: 'guardian_confirm', confirmUrl: new URL(result.confirmPath, origin).href, promoReserved: false,
-      })
-      : claim?.status === 'claimed'
+    let mailResult: Awaited<ReturnType<typeof sendWaitlistEmail>> | undefined;
+    try {
+      mailResult = result.status === 'pending_guardian'
         ? await sendWaitlistEmail({
-          to: email,
-          kind: 'welcome_confirmed',
-          promoReserved: result.promoReserved,
-          promoCode: claim.promoCode,
+          to: email, kind: 'guardian_confirm', confirmUrl: new URL(result.confirmPath, origin).href, promoReserved: false,
         })
-        : undefined;
-    if (claim?.status === 'claimed') {
-      await finishWaitlistWelcomeEmail(emailHash, claim.id, mailResult?.sent === true);
+        : claim?.status === 'claimed'
+          ? await sendWaitlistEmail({
+            to: email,
+            kind: 'welcome_confirmed',
+            promoReserved: result.promoReserved,
+            promoCode: claim.promoCode,
+          })
+          : undefined;
+    } finally {
+      if (claim?.status === 'claimed') {
+        await finishWaitlistWelcomeEmail(emailHash, claim.id, mailResult?.sent === true).catch(() => undefined);
+      }
     }
     if (mailResult && !mailResult.sent && (process.env.NODE_ENV === 'production' || mailResult.provider !== 'none')) {
       return json({ ok: false, error: 'Nie udało się wysłać wiadomości e-mail. Spróbuj ponownie za chwilę.' }, 503);

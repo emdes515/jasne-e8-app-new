@@ -37,7 +37,6 @@ export default function ProPage() {
         <main id="main-content" className={styles.content} tabIndex={-1}>
           <section className={styles.hero} aria-labelledby="pro-title">
             <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>Dostęp od premiery</p>
               <h1 id="pro-title">Przygotuj się do <em>egzaminu ósmoklasisty</em></h1>
               <p>
                 Od premiery możesz ćwiczyć matematykę, język polski i język angielski. Pass E8 Pro obejmuje też
@@ -82,7 +81,8 @@ export default function ProPage() {
                   ))}
                 </ul>
                 <p className={styles.note}>
-                  Po potwierdzonym zapisie otrzymasz indywidualny kod. Od premiery daje 50% zniżki na pierwsze 2 miesiące.
+                  Po potwierdzonym zapisie otrzymasz indywidualny kod (J8-XXXX-XXXX). Od premiery daje 50%
+                  zniżki na pierwsze 2 miesiące.
                 </p>
                 <Link href="/#rezerwacja" className={`${styles.jump} mt-3`}>
                   Zarezerwuj -50% na liście startowej <ArrowRight size={17} aria-hidden="true" />
@@ -104,7 +104,7 @@ export default function ProPage() {
                 Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny. Do zakupu Pass E8 Pro po premierze
                 trzeba mieć ukończone 18 lat. Dla młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-3">
+              <div className="flex flex-wrap items-start gap-3 pt-3">
                 <ShareGuardianInfoButton />
                 <Link
                   href="/prywatnosc#wiek"

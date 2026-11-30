@@ -43,7 +43,7 @@ export function ShareGuardianInfoButton() {
       {manualUrl && (
         <input
           aria-label="Link dla opiekuna"
-          className="mt-2 min-h-11 w-full rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 text-sm"
+          className="mt-2 min-h-11 w-full rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-text)]"
           readOnly
           value={manualUrl}
           onFocus={(event) => event.currentTarget.select()}

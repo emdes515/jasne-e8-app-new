@@ -221,7 +221,7 @@ export function GuardianConfirmView() {
       ) : loadError || !preview ? (
         <div className="space-y-5">
           <div className="flex items-start gap-3.5">
-            <span className="w-10 h-10 rounded-xl bg-[var(--danger)]/15 grid place-items-center shrink-0 text-[var(--danger)]">
+            <span className="w-10 h-10 rounded-xl bg-[var(--danger)]/15 grid place-items-center shrink-0 text-[var(--danger-text)]">
               <AlertCircle className="w-5 h-5" aria-hidden="true" />
             </span>
             <div>
@@ -236,7 +236,7 @@ export function GuardianConfirmView() {
 
           <Link
             href="/#rezerwacja"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold transition-[filter,transform] hover:brightness-105 active:translate-y-0.5 motion-reduce:transition-none"
           >
             <span>Wróć do&nbsp;listy startowej</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -265,7 +265,7 @@ export function GuardianConfirmView() {
 
           <Link
             href="/#rezerwacja"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold transition-[filter,transform] hover:brightness-105 active:translate-y-0.5 motion-reduce:transition-none"
           >
             <span>Przejdź do&nbsp;listy startowej</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -318,7 +318,7 @@ export function GuardianConfirmView() {
 
           <Link
             href="/"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold transition-[filter,transform] hover:brightness-105 active:translate-y-0.5 motion-reduce:transition-none"
           >
             <span>Wróć na&nbsp;stronę główną</span>
           </Link>
@@ -359,7 +359,7 @@ export function GuardianConfirmView() {
                     setRodoConsentAccepted(e.target.checked);
                     setSubmitError(null);
                   }}
-                  className="w-4 h-4 rounded accent-[var(--accent-primary)] cursor-pointer"
+                  className="w-4 h-4 rounded accent-[var(--accent-text)] cursor-pointer"
                 />
               </label>
               <div className="pt-2.5 text-[var(--text-primary)]">
@@ -386,7 +386,7 @@ export function GuardianConfirmView() {
                 </Link>
                 <label htmlFor={`${formId}-rodo`} className="cursor-pointer">
                   {' '}(art.&nbsp;8 RODO) oraz wyrażam zgodę (art.&nbsp;398 PKE) na&nbsp;otrzymanie
-                  informacji o&nbsp;premierze Jasne. i&nbsp;kodu{' '}
+                  informacji o&nbsp;premierze JASNE E8 i&nbsp;kodu{' '}
                   <strong className="text-[var(--accent-text)]">
                     -50% na&nbsp;pierwsze 2&nbsp;miesiące Pass E8 Pro
                   </strong>{' '}
@@ -419,7 +419,7 @@ export function GuardianConfirmView() {
                 role="alert"
                 className="flex items-center gap-2 rounded-xl border border-[var(--danger)] bg-[var(--danger)]/12 px-3.5 py-2.5 font-semibold text-[var(--text-primary)]"
               >
-                <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" aria-hidden="true" />
+                <AlertCircle className="w-4 h-4 text-[var(--danger-text)] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 wrap-anywhere">{submitError}</span>
               </div>
             )}

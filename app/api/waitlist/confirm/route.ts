@@ -88,23 +88,40 @@ export async function POST(request: Request) {
     return json({ ok: false, error: validated.error }, validated.status);
   }
 
+  let confirmation: Awaited<ReturnType<typeof confirmGuardianWaitlistEntry>>;
   try {
-    const { email, emailHash, ...result } = await confirmGuardianWaitlistEntry(validated.data);
-    const claim = await claimWaitlistWelcomeEmail(emailHash);
-    const mailResult = claim.status === 'claimed' ? await sendWaitlistEmail({
-      to: email,
-      kind: 'welcome_confirmed',
-      promoReserved: result.promoReserved,
-      promoCode: result.promoCode,
-    }) : undefined;
-    if (claim.status === 'claimed') {
-      await finishWaitlistWelcomeEmail(emailHash, claim.id, mailResult?.sent === true);
-    }
-    return json({ ...result, emailSent: mailResult?.sent ?? (claim.status === 'done') });
+    confirmation = await confirmGuardianWaitlistEntry(validated.data);
   } catch (error) {
     if (error instanceof WaitlistStoreError) {
       return json({ ok: false, error: error.message, code: error.code }, error.status);
     }
     return json({ ok: false, error: 'Nie udało się potwierdzić zgłoszenia.' }, 503);
   }
+
+  const { email, emailHash, ...result } = confirmation;
+  let emailSent = false;
+  let claimId: string | undefined;
+  try {
+    const claim = await claimWaitlistWelcomeEmail(emailHash);
+    if (claim.status === 'claimed') {
+      claimId = claim.id;
+      const mailResult = await sendWaitlistEmail({
+        to: email,
+        kind: 'welcome_confirmed',
+        promoReserved: result.promoReserved,
+        promoCode: claim.promoCode ?? result.promoCode,
+      });
+      emailSent = mailResult.sent;
+    } else if (claim.status === 'done') {
+      emailSent = true;
+    }
+  } catch {
+    emailSent = false;
+  } finally {
+    if (claimId) {
+      await finishWaitlistWelcomeEmail(emailHash, claimId, emailSent).catch(() => undefined);
+    }
+  }
+
+  return json({ ...result, emailSent });
 }

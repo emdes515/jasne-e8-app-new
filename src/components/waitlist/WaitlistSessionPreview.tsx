@@ -239,7 +239,7 @@ export function WaitlistSessionPreview() {
           <button
             type="submit"
             aria-disabled={!canSubmit}
-            className={'mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 font-display text-sm font-extrabold text-[var(--on-accent)] shadow-[0_2px_0_var(--accent-edge)] transition-[filter,transform,box-shadow] hover:brightness-105 aria-disabled:cursor-default aria-disabled:bg-[var(--bg-elevated)] aria-disabled:text-[var(--text-secondary)] aria-disabled:shadow-none aria-disabled:hover:brightness-100 active:translate-y-px motion-reduce:transition-none ' + FOCUS_STYLE}
+            className={'mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 py-1.5 font-display text-sm font-extrabold text-[var(--on-accent)] shadow-[0_2px_0_var(--accent-primary-edge)] transition-[filter,transform,box-shadow] hover:brightness-105 aria-disabled:cursor-default aria-disabled:border-[var(--border-subtle)] aria-disabled:bg-[var(--bg-elevated)] aria-disabled:text-[var(--text-secondary)] aria-disabled:shadow-none aria-disabled:hover:brightness-100 active:translate-y-px motion-reduce:transition-none ' + FOCUS_STYLE}
           >
             Sprawdź z&nbsp;AI Tutorem
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />

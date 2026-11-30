@@ -17,7 +17,7 @@ const subjectInstructions = {
 };
 
 function isEvaluateOpenRequest(value: unknown): value is EvaluateOpenRequest {
-  if (!value || typeof value !== 'object') return false;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const input = value as Partial<EvaluateOpenRequest>;
   return (input.subjectId === 'math' || input.subjectId === 'polish' || input.subjectId === 'english') &&
     typeof input.prompt === 'string' && input.prompt.trim().length > 0 &&
@@ -26,49 +26,60 @@ function isEvaluateOpenRequest(value: unknown): value is EvaluateOpenRequest {
     Array.isArray(input.explanationSteps) && input.explanationSteps.every((step) => typeof step === 'string');
 }
 
+function json(body: object, status = 200) {
+  return Response.json(body, {
+    status,
+    headers: { 'Cache-Control': 'private, no-store' },
+  });
+}
+
 export async function POST(request: Request) {
   const adminApp = getFirebaseAdminApp();
   if (!adminApp) {
-    return Response.json({ error: 'Usługa oceny AI jest niedostępna.' }, { status: 503 });
+    return json({ error: 'Usługa oceny AI jest niedostępna.' }, 503);
   }
 
   const token = request.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (!token) {
-    return Response.json({ error: 'Wymagane uwierzytelnienie.' }, { status: 401 });
+    return json({ error: 'Wymagane uwierzytelnienie.' }, 401);
   }
 
   let uid: string;
   try {
     const { getAuth } = await import('firebase-admin/auth');
-    ({ uid } = await getAuth(adminApp).verifyIdToken(token, true));
+    const identity = await getAuth(adminApp).verifyIdToken(token, true);
+    if (identity.firebase?.sign_in_provider === 'anonymous') {
+      return json({ error: 'Wymagane zalogowane konto.' }, 401);
+    }
+    uid = identity.uid;
   } catch {
-    return Response.json({ error: 'Nieprawidłowy token.' }, { status: 401 });
+    return json({ error: 'Nieprawidłowy token.' }, 401);
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
-  if (!apiKey) return Response.json({ fallback: true }, { status: 503 });
+  if (!apiKey) return json({ fallback: true }, 503);
 
   if (Number(request.headers.get('content-length')) > MAX_REQUEST_LENGTH) {
-    return Response.json({ fallback: true }, { status: 413 });
+    return json({ fallback: true }, 413);
   }
 
   let input: unknown;
   try {
     const raw = await request.text();
     if (Buffer.byteLength(raw, 'utf8') > MAX_REQUEST_LENGTH) {
-      return Response.json({ fallback: true }, { status: 413 });
+      return json({ fallback: true }, 413);
     }
     input = JSON.parse(raw);
   } catch {
-    return Response.json({ fallback: true }, { status: 400 });
+    return json({ fallback: true }, 400);
   }
   if (!isEvaluateOpenRequest(input)) {
-    return Response.json({ fallback: true }, { status: 400 });
+    return json({ fallback: true }, 400);
   }
 
   const { subjectId, prompt, studentAnswer, expectedResult, explanationSteps } = input;
   if (!studentAnswer.trim()) {
-    return Response.json({
+    return json({
       score: 0,
       feedback: 'Odpowiedź jest pusta. Zapisz rozwiązanie zadania.',
       expectedResultFound: false,
@@ -77,10 +88,10 @@ export async function POST(request: Request) {
 
   const allowed = await checkSharedWaitlistRateLimit('ai:evaluate-open', uid, 12);
   if (allowed === null) {
-    return Response.json({ error: 'Usługa oceny AI jest niedostępna.' }, { status: 503 });
+    return json({ error: 'Usługa oceny AI jest niedostępna.' }, 503);
   }
   if (!allowed) {
-    return Response.json({ error: 'Limit ocen AI został przekroczony. Spróbuj ponownie za kilka minut.' }, { status: 429 });
+    return json({ error: 'Limit ocen AI został przekroczony. Spróbuj ponownie za kilka minut.' }, 429);
   }
 
   try {
@@ -114,7 +125,7 @@ export async function POST(request: Request) {
     });
     const result: unknown = JSON.parse(response.text ?? 'null');
     if (isEvaluateOpenResponse(result)) {
-      return Response.json({
+      return json({
         score: result.score,
         feedback: result.feedback,
         expectedResultFound: result.expectedResultFound,
@@ -124,5 +135,5 @@ export async function POST(request: Request) {
     // Klient oceni odpowiedź lokalnie, gdy usługa Gemini jest niedostępna.
   }
 
-  return Response.json({ fallback: true }, { status: 502 });
+  return json({ fallback: true }, 502);
 }
