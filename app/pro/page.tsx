@@ -31,7 +31,10 @@ export default function ProPage() {
     <AppStateProvider>
       <main className={styles.page}>
         <header className={styles.top}>
-          <Link href="/" className={styles.back}><ArrowLeft size={18} aria-hidden="true" /> Wróć do nauki</Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/" className={styles.back}><ArrowLeft size={18} aria-hidden="true" /> Lista startowa</Link>
+            <Link href="/app" className={styles.back}>Podgląd aplikacji</Link>
+          </div>
           <span className="font-display font-extrabold">JASNE E8</span>
         </header>
 

@@ -126,13 +126,21 @@ export default function PrivacyPage() {
       <main className="mx-auto min-h-svh w-full max-w-[70rem] px-4 pb-14 pt-2 sm:px-6 sm:pt-4 lg:px-10">
         <header className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <Link
-              href="/"
-              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              <ArrowLeft size={18} aria-hidden="true" />
-              Wróć do nauki
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link
+                href="/"
+                className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                <ArrowLeft size={18} aria-hidden="true" />
+                Lista startowa
+              </Link>
+              <Link
+                href="/app"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[var(--info)] transition-colors hover:underline"
+              >
+                Podgląd aplikacji
+              </Link>
+            </div>
             <span className="font-display text-base font-extrabold">JASNE E8</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -320,7 +328,13 @@ export default function PrivacyPage() {
                 href="/"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[var(--accent-text)] hover:underline"
               >
-                Wróć do nauki
+                Lista startowa
+              </Link>
+              <Link
+                href="/app"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[var(--info)] hover:underline"
+              >
+                Podgląd aplikacji
               </Link>
             </div>
           </article>

@@ -14,7 +14,7 @@ export function FreeAccountAction() {
 
   if (!configured || user) {
     return (
-      <Link href="/" className={styles.freeAction}>
+      <Link href="/app" className={styles.freeAction}>
         Przejdź do aplikacji <ArrowRight size={17} aria-hidden="true" />
       </Link>
     );
@@ -29,7 +29,7 @@ export function FreeAccountAction() {
         <CloudAccountModal
           open
           onClose={() => setOpen(false)}
-          onSuccess={() => router.push('/')}
+          onSuccess={() => router.push('/app')}
           showPlanLink={false}
         />
       )}
