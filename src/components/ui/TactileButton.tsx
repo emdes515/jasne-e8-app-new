@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { SPRING_TACTILE } from '../../lib/motionPresets';
+import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 
 export type TactileButtonVariant =
   | 'primary'
@@ -28,6 +29,8 @@ export function TactileButton({
   children,
   ...rest
 }: TactileButtonProps) {
+  const prefersReduced = useHydrationSafeReducedMotion();
+
   const variantStyles: Record<TactileButtonVariant, string> = {
     primary:
       'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)] shadow-[0_5px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]',
@@ -51,9 +54,9 @@ export function TactileButton({
     <motion.button
       type="button"
       disabled={disabled}
-      whileTap={disabled ? undefined : { y: variant === 'secondary' ? 1 : 3 }}
+      whileTap={disabled || prefersReduced ? undefined : { y: variant === 'secondary' ? 1 : 3 }}
       transition={SPRING_TACTILE}
-      className={`inline-flex items-center justify-center gap-2 border-2 font-display tracking-tight select-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+      className={`inline-flex items-center justify-center gap-2 border-2 font-display tracking-tight select-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
         disabled
           ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] opacity-75 cursor-not-allowed active:translate-y-0'
           : `${variantStyles[variant]} cursor-pointer`

@@ -34,7 +34,7 @@ function renderInlineWithMath(text: string): string {
           return katex.renderToString(expr, {
             displayMode: true,
             throwOnError: false,
-            output: 'html',
+            output: 'htmlAndMathml',
           });
         } catch {
           return escapeHtml(expr);
@@ -46,7 +46,7 @@ function renderInlineWithMath(text: string): string {
           return katex.renderToString(expr, {
             displayMode: false,
             throwOnError: false,
-            output: 'html',
+            output: 'htmlAndMathml',
           });
         } catch {
           return escapeHtml(expr);
@@ -146,7 +146,7 @@ export function MathText({ text, block = false, className = '' }: MathTextProps)
         return katex.renderToString(text, {
           displayMode: true,
           throwOnError: false,
-          output: 'html',
+          output: 'htmlAndMathml',
         });
       } catch {
         return escapeHtml(text);

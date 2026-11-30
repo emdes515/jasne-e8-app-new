@@ -48,7 +48,7 @@ export default function LoadingPreviewPage() {
           <header className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
             <div className="space-y-2">
               <Link
-                href="/"
+                href="/app"
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-1 -ml-1 rounded-lg text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />

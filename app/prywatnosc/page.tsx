@@ -1,331 +1,195 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Check,
-  Database,
-  Eye,
-  Landmark,
-  Lock,
-  PencilLine,
-  ShieldCheck,
-  Trash2,
-  Undo2,
-  X,
-} from 'lucide-react';
-import { AppStateProvider } from '../../src/context/AppStateContext';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { CURRENT_PRIVACY_POLICY_VERSION } from '../../src/lib/legalAgeGate';
+import { WaitlistPageFooter, WaitlistPageHeader, WaitlistThemeSync } from '../pro/FreeAccountAction';
+import styles from '../pro/pro.module.css';
 
 export const metadata: Metadata = {
-  title: 'Prywatność i RODO | JASNE E8',
-  description:
-    'Proste zasady prywatności w JASNE E8: wiek a zakładanie konta, zakres zbieranych danych, prawa ucznia i opiekuna oraz status pilotażu.',
+  title: 'Prywatność i regulamin listy startowej | JASNE E8',
+  description: 'Zasady listy startowej JASNE E8, kodu na Pass E8 Pro i przetwarzania danych osobowych.',
 };
 
-type AgeRule = {
-  index: string;
-  title: string;
-  tag: string;
-  points: readonly string[];
-};
-
-const AGE_RULES: readonly AgeRule[] = [
+const ageRules = [
   {
-    index: '01',
     title: 'Poniżej 13 lat',
-    tag: 'Konto zakłada opiekun',
-    points: [
-      'Zgodnie z art. 12 Kodeksu cywilnego osoba poniżej 13 lat nie ma zdolności do czynności prawnych.',
-      'Art. 8 RODO wymaga zgody rodzica lub opiekuna prawnego na przetwarzanie danych dziecka.',
-      'Konto w aplikacji zakłada wyłącznie rodzic lub opiekun prawny.',
-      'Pierwsza lekcja działa lokalnie, bez konta i bez wysyłania danych na serwer.',
-    ],
+    detail: 'Zapis potwierdza rodzic lub opiekun prawny. Po premierze to on zakłada konto ucznia. Osoby poniżej 13 lat nie mają zdolności do czynności prawnych (art. 12 Kodeksu cywilnego).',
   },
   {
-    index: '02',
     title: '13–15 lat',
-    tag: 'Konto z udziałem opiekuna',
-    points: [
-      'Art. 15 i 20 Kodeksu cywilnego dają ograniczoną zdolność do czynności prawnych w drobnych, bieżących sprawach.',
-      'Polska nie obniżyła progu 16 lat z art. 8 RODO, więc zgoda opiekuna nadal jest potrzebna.',
-      'Założenie konta w aplikacji wymaga udziału lub zgody rodzica albo opiekuna prawnego.',
-    ],
+    detail: 'Zapis potwierdza rodzic lub opiekun prawny. Założenie konta ucznia również wymaga jego udziału. Ograniczona zdolność do czynności prawnych (art. 15 i 20 Kodeksu cywilnego) nie zmienia wymogu zgody opiekuna z art. 8 RODO.',
   },
   {
-    index: '03',
     title: '16–17 lat',
-    tag: 'Samodzielna zgoda na darmowe konto',
-    points: [
-      'Art. 8 ust. 1 RODO pozwala samodzielnie zgodzić się na przetwarzanie danych przy darmowym koncie ucznia.',
-      'Przyszłe płatne plany, takie jak Pass E8 Pro, będą wymagały ukończenia 18 lat albo umowy zawartej przez opiekuna.',
-    ],
+    detail: 'Możesz samodzielnie zapisać się na listę i wyrazić zgodę na przetwarzanie danych. Po premierze możesz założyć bezpłatne konto. Pass E8 Pro kupuje dla Ciebie rodzic lub opiekun prawny.',
   },
   {
-    index: '04',
-    title: '18 lat i więcej lub opiekun',
-    tag: 'Pełna zdolność',
-    points: [
-      'Dorosła osoba ma pełną zdolność do czynności prawnych.',
-      'Może założyć konto dla ucznia poniżej 16 lat albo uczyć się na własnym koncie.',
-    ],
+    title: 'Od 18 lat',
+    detail: 'Możesz samodzielnie zapisać się na listę, założyć konto i po premierze kupić Pass E8 Pro. Jako rodzic lub opiekun prawny możesz też potwierdzić zapis ucznia i kupić dla niego dostęp.',
   },
 ];
 
-const ACCOUNT_DATA = [
-  'Adres e-mail użyty przy rejestracji lub logowaniu.',
-  'Ksywka wybrana w profilu — zalecamy nick zamiast imienia i nazwiska.',
-  'Przedział wieku, potrzebny do ustalenia zasad zgody.',
-  'Zapisana ścieżka zgody na RODO i regulamin oraz wersja i czas tej zgody.',
-  'Postępy w nauce: ukończone lekcje, odpowiedzi i powtórki.',
+const rights = [
+  'Dostęp do danych i uzyskanie ich kopii',
+  'Sprostowanie danych',
+  'Usunięcie danych',
+  'Ograniczenie przetwarzania',
+  'Przeniesienie danych w przypadkach przewidzianych w RODO',
+  'Sprzeciw wobec przetwarzania danych na potrzeby marketingu bezpośredniego',
+  'Wycofanie zgody w dowolnym momencie',
+  'Skarga do Prezesa Urzędu Ochrony Danych Osobowych',
 ];
 
-const NOT_COLLECTED = [
-  'Nie prosimy o PESEL, datę urodzenia, adres zamieszkania ani skany dokumentów.',
-  'Nie wyświetlamy reklam i nie prowadzimy profilowania marketingowego.',
-];
-
-const RIGHTS = [
-  { icon: Eye, title: 'Dostęp do danych', detail: 'Sprawdź, jakie dane o Tobie przechowujemy.' },
-  { icon: PencilLine, title: 'Sprostowanie', detail: 'Poproś o poprawienie danych, które są nieaktualne.' },
-  { icon: Trash2, title: 'Usunięcie konta i danych', detail: 'Możesz zrezygnować i usunąć konto wraz z postępami.' },
-  { icon: Undo2, title: 'Wycofanie zgody', detail: 'Zgodę można wycofać w dowolnym momencie, bez podawania powodu.' },
-  { icon: Lock, title: 'Ograniczenie przetwarzania', detail: 'Poproś o czasowe wstrzymanie części operacji na danych.' },
-  { icon: Landmark, title: 'Skarga do UODO', detail: 'Możesz złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.' },
-];
-
-const DATA_ROWS = [
-  {
-    icon: Database,
-    title: 'Tryb bez konta (pierwsza lekcja)',
-    iconClass: 'text-[var(--info)]',
-    dotClass: 'bg-[var(--info)]',
-    points: [
-      'Postępy i ustawienia zapisują się wyłącznie lokalnie w pamięci przeglądarki (localStorage) na Twoim urządzeniu.',
-      'Nie wysyłamy wtedy danych osobowych na serwer.',
-    ],
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Konto ucznia',
-    iconClass: 'text-[var(--accent-text)]',
-    dotClass: 'bg-[var(--accent-text)]',
-    points: ACCOUNT_DATA,
-  },
-  {
-    icon: X,
-    title: 'Czego nie zbieramy',
-    iconClass: 'text-[var(--danger)]',
-    dotClass: 'bg-[var(--danger)]',
-    points: NOT_COLLECTED,
-  },
-];
+const sectionTitle = 'font-display text-xl font-extrabold tracking-tight sm:text-2xl';
+const text = 'text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base';
 
 export default function PrivacyPage() {
   return (
-    <AppStateProvider>
-      <main className="mx-auto min-h-svh w-full max-w-[70rem] px-4 pb-14 pt-2 sm:px-6 sm:pt-4 lg:px-10">
-        <header className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <Link
-              href="/"
-              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              <ArrowLeft size={18} aria-hidden="true" />
-              Wróć do nauki
-            </Link>
-            <span className="font-display text-base font-extrabold">JASNE E8</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link
-              href="/pro#opiekunowie"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--accent-text)] hover:underline"
-            >
-              Informacje dla opiekunów
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-            <p className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
-              Wersja dokumentu: 2026-11-24
-            </p>
-          </div>
-        </header>
+    <div className={styles.page}>
+      <WaitlistThemeSync />
+      <a href="#main-content" className={styles.skipLink}>Przejdź do treści</a>
+      <WaitlistPageHeader page="privacy" />
 
-        <section className="study-panel mt-4 p-5 sm:mt-6 sm:p-8 lg:p-10" aria-labelledby="privacy-title">
-          <p className="text-[0.8125rem] font-bold text-[var(--accent-text)]">Prywatność i RODO</p>
-          <h1 id="privacy-title" className="page-heading mt-2">
-            Twoje dane, jasne zasady
-          </h1>
-          <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            Piszemy prostym językiem — tak, żeby uczeń ósmej klasy i rodzic rozumieli wszystko bez słownika prawniczego.
-            Poniżej znajdziesz zasady wieku i zgody, zakres danych, Twoje prawa oraz informację o statusie pilotażu.
+      <main id="main-content" className={styles.content} tabIndex={-1}>
+        <div className={`${styles.legalCard} ${styles.legalIntro} p-5 sm:p-8 lg:p-10`}>
+          <h1 className={styles.legalTitle}>Prywatność i regulamin</h1>
+          <p className={`${text} mt-3 max-w-[64ch]`}>
+            Sprawdź, jak działa lista startowa JASNE E8, kiedy potrzebna jest zgoda opiekuna i jak przetwarzamy Twoje dane.
           </p>
+          <nav aria-label="Na tej stronie" className="mt-3 flex flex-wrap gap-x-5">
+            <a href="#regulamin" className={styles.textLink}>Regulamin listy</a>
+            <a href="#wiek" className={styles.textLink}>Wiek i zgoda opiekuna</a>
+            <a href="#prywatnosc" className={styles.textLink}>Informacja RODO</a>
+          </nav>
+        </div>
+
+        <section id="regulamin" aria-labelledby="regulamin-title" className={`${styles.legalCard} mt-6 p-5 sm:p-8`}>
+          <h2 id="regulamin-title" className={`${sectionTitle} flex items-start gap-2.5`}>
+            <ShieldCheck size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--accent-text)]" />
+            Regulamin listy startowej (v{CURRENT_PRIVACY_POLICY_VERSION})
+          </h2>
+          <ol className={`${text} mt-4 max-w-[72ch] list-decimal space-y-3 pl-5 marker:font-bold marker:text-[var(--accent-text)]`}>
+            <li>
+              Lista startowa to bezpłatna usługa e-mail. Obejmuje wiadomość o premierze JASNE E8
+              (matematyka, język polski, język angielski i AI Tutor) oraz indywidualny kod rezerwacyjny
+              (J8-XXXX-XXXX) na 50% zniżki na pierwsze 2 miesiące Pass E8 Pro.
+            </li>
+            <li>
+              Zapis na listę wymaga jednej zgody na wiadomość o premierze oraz wysyłkę kodu -50%
+              (art. 398 Prawa komunikacji elektronicznej). Zapis nie powoduje naliczenia opłat ani
+              uruchomienia automatycznej subskrypcji.
+            </li>
+            <li>
+              Kod udostępniamy po potwierdzonym zapisie i wysyłamy e-mailem. Od premiery można go użyć
+              jeden raz przy zakupie Pass E8 Pro. Aby dokonać zakupu, trzeba mieć ukończone 18 lat. Dla
+              młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
+            </li>
+            <li>
+              Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny za pomocą linku w e-mailu.
+              Zgłoszenie wygasa po 7 dniach, jeśli opiekun go nie potwierdzi.
+            </li>
+            <li>
+              Możesz w każdej chwili wycofać zgodę i zrezygnować z listy. Wystarczy napisać na
+              {' '}<a href="mailto:kontakt@e8jasne.pl" className={styles.contactLink}>kontakt@e8jasne.pl</a>.
+              Wtedy przestaniemy wysyłać wiadomości z listy, w tym kod, jeśli jeszcze go nie wysłaliśmy.
+            </li>
+          </ol>
+          <Link href="/#rezerwacja" className={`${styles.jump} mt-4`}>
+            Wróć do zapisu <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </section>
 
-        <section className="mt-8 sm:mt-10" aria-labelledby="wiek-title" id="wiek">
-          <h2 id="wiek-title" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
-            Wiek a zakładanie konta w Polsce
-          </h2>
-          <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-            Zasady wynikają z art. 8 RODO oraz z Kodeksu cywilnego. W Polsce próg samodzielnej zgody to 16 lat i nie
-            został obniżony.
-          </p>
+        <section id="wiek" aria-labelledby="wiek-title" className="mt-8 sm:mt-10">
+          <h2 id="wiek-title" className={sectionTitle}>Wiek i zgoda opiekuna</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {AGE_RULES.map((rule) => (
-              <article key={rule.index} className="study-panel flex min-w-0 flex-col gap-2 p-4 sm:p-5">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-elevated)] font-display text-sm font-extrabold text-[var(--accent-text)]"
-                  >
-                    {rule.index}
-                  </span>
-                  <h3 className="min-w-0 font-display text-base font-extrabold sm:text-lg">{rule.title}</h3>
-                </div>
-                <p className="text-xs font-bold uppercase tracking-wide text-[var(--info)]">{rule.tag}</p>
-                <ul className="mt-1 grid gap-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {rule.points.map((point) => (
-                    <li key={point} className="flex gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[var(--accent-text)]"
-                      />
-                      <span className="min-w-0 break-words">{point}</span>
-                    </li>
-                  ))}
-                </ul>
+            {ageRules.map(({ title, detail }) => (
+              <article key={title} className={`${styles.legalCard} p-4 sm:p-5`}>
+                <h3 className="font-display font-extrabold">{title}</h3>
+                <p className={`${text} mt-1`}>{detail}</p>
               </article>
             ))}
           </div>
+          <Link href="/pro#opiekunowie" className={`${styles.textLink} mt-3`}>
+            Informacje dla opiekunów <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </section>
 
-        <section className="mt-8 sm:mt-10" aria-labelledby="dane-title">
-          <h2 id="dane-title" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
-            Jakie dane przetwarzamy
-          </h2>
-          <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-            Zbieramy tylko to, co jest naprawdę potrzebne do nauki — tak działa zasada minimalizacji z art. 5 RODO.
-            Zakres opisujemy zgodnie z art. 13 RODO.
-          </p>
-          <div className="mt-4 grid gap-3 lg:grid-cols-3">
-            {DATA_ROWS.map(({ icon: Icon, title, iconClass, dotClass, points }) => (
-              <article key={title} className="study-panel flex min-w-0 flex-col p-4 sm:p-5">
-                <span className={`grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-elevated)] ${iconClass}`}>
-                  <Icon size={19} aria-hidden="true" />
-                </span>
-                <h3 className="mt-3 font-display text-base font-extrabold">{title}</h3>
-                <ul className="mt-2 grid gap-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {points.map((point) => (
-                    <li key={point} className="flex gap-2.5">
-                      <span aria-hidden="true" className={`mt-[0.45rem] size-1.5 shrink-0 rounded-full ${dotClass}`} />
-                      <span className="min-w-0 break-words">{point}</span>
-                    </li>
-                  ))}
-                </ul>
-                {title === 'Czego nie zbieramy' ? (
-                  <p className="mt-3 flex items-start gap-2 border-t border-[var(--border-subtle)] pt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--success)]" />
-                    <span className="min-w-0 break-words">
-                      Baza Cloud Firestore działa w regionie europejskim (europe-central2, Warszawa), a logowanie
-                      Firebase Auth (Google LLC) przetwarza dane w USA na podstawie standardowych klauzul umownych
-                      (SCC / EU–US DPF).
-                    </span>
-                  </p>
-                ) : null}
-              </article>
-            ))}
+        <section id="prywatnosc" aria-labelledby="rodo-title" className="mt-8 sm:mt-10">
+          <h2 id="rodo-title" className={sectionTitle}>Informacja o przetwarzaniu danych (art. 13 RODO)</h2>
+          <div className={`${styles.legalCard} mt-4 grid gap-6 p-5 sm:grid-cols-2 sm:p-8`}>
+            <div>
+              <h3 className="font-display font-extrabold">Administrator i kontakt</h3>
+              <p className={`${text} mt-1`}>
+                Za przetwarzanie danych odpowiada operator JASNE E8 (e8jasne.pl). Sprawy dotyczące danych,
+                wycofania zgody i reklamacji dotyczących listy startowej możesz zgłosić na
+                {' '}<a href="mailto:kontakt@e8jasne.pl" className={styles.contactLink}>kontakt@e8jasne.pl</a>.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-display font-extrabold">Dane listy startowej</h3>
+              <p className={`${text} mt-1`}>
+                Zapisujemy adres e-mail, wybraną rolę i wynikający z niej przedział wieku, informacje o zgodach
+                i ich potwierdzeniu, wersję regulaminu, czas zapisu oraz indywidualny kod rezerwacyjny na 50% zniżki.
+                Przy zgłoszeniu ucznia poniżej 16 lat używamy adresu e-mail opiekuna do potwierdzenia zapisu.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-display font-extrabold">Cel i podstawa prawna</h3>
+              <p className={`${text} mt-1`}>
+                Dane listy przetwarzamy na podstawie zgody (art. 6 ust. 1 lit. a RODO), żeby obsłużyć zapis
+                oraz wysłać wiadomość o premierze JASNE E8 i kod -50% na Pass E8 Pro. Przy zapisie ucznia
+                poniżej 16 lat zgodę wyraża lub potwierdza rodzic lub opiekun prawny (art. 8 RODO). Zgoda na
+                przesyłanie tej informacji pocztą elektroniczną wynika z art. 398 Prawa komunikacji
+                elektronicznej.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-display font-extrabold">Dostawcy usług i transfery poza EOG</h3>
+              <p className={`${text} mt-1`}>
+                Korzystamy z Google/Firebase (Cloud Firestore w regionie europe-central2 w Warszawie), Vercel
+                (hosting) oraz dostawcy poczty wybranego z home.pl SMTP, Resend lub Brevo. Dane mogą być
+                przekazywane poza Europejski Obszar Gospodarczy. Podstawą takiego transferu może być decyzja
+                Komisji Europejskiej stwierdzająca odpowiedni stopień ochrony lub standardowe klauzule umowne.
+                Informacje o podstawie konkretnego transferu i kopię zabezpieczeń można uzyskać pod adresem kontaktowym.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-display font-extrabold">Okres przechowywania i warunki zapisu</h3>
+              <p className={`${text} mt-1`}>
+                Dane przetwarzamy w celu obsługi listy do zakończenia wysyłki wiadomości związanych z premierą
+                lub do wcześniejszego wycofania zgody. Link do potwierdzenia zapisu przez opiekuna jest ważny
+                przez 7 dni. Podanie adresu e-mail i wyrażenie zgody na wiadomość o premierze oraz kod -50%
+                jest dobrowolne, lecz niezbędne do zapisu na listę startową i otrzymania kodu rezerwacyjnego.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-display font-extrabold">Dane konta ucznia od premiery</h3>
+              <p className={`${text} mt-1`}>
+                Aby obsługiwać konto (art. 6 ust. 1 lit. b RODO), przetwarzamy adres e-mail, nazwę profilu,
+                przedział wieku, zapis zgód i postępy w nauce. Pierwsza lekcja będzie dostępna bez konta,
+                z zapisem postępów na urządzeniu. Do zapisu na listę i korzystania z konta nie prosimy o PESEL,
+                datę urodzenia ani skany dokumentów.
+              </p>
+            </div>
           </div>
         </section>
 
-        <section className="mt-8 sm:mt-10" aria-labelledby="prawa-title">
-          <h2 id="prawa-title" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
-            Twoje prawa i prawa opiekuna
-          </h2>
-          <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-            Z każdego z tych praw możesz skorzystać w dowolnym momencie. Rodzic lub opiekun prawny może zgłosić
-            prośbę w imieniu ucznia poniżej 16 lat.
-          </p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {RIGHTS.map(({ icon: Icon, title, detail }) => (
-              <li key={title} className="study-panel flex min-w-0 items-start gap-3 p-4">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--bg-elevated)] text-[var(--accent-text)]">
-                  <Icon size={18} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-display text-sm font-extrabold sm:text-base">{title}</h3>
-                  <p className="mt-1 break-words text-sm leading-relaxed text-[var(--text-secondary)]">{detail}</p>
-                </div>
-              </li>
-            ))}
+        <section aria-labelledby="rights-title" className={`${styles.legalCard} mt-6 p-5 sm:p-8`}>
+          <h2 id="rights-title" className={sectionTitle}>Twoje prawa</h2>
+          <ul className={`${text} mt-3 grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2`}>
+            {rights.map((right) => <li key={right}>{right}</li>)}
           </ul>
-        </section>
-
-        <section className="mt-8 sm:mt-10" aria-labelledby="rodo-art13-title">
-          <h2 id="rodo-art13-title" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
-            Pełna informacja RODO (art. 13)
-          </h2>
-          <div className="study-panel mt-4 grid gap-3 p-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:grid-cols-2 sm:p-6">
-            <div>
-              <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Administrator i kontakt</h3>
-              <p className="mt-1">
-                W fazie pilotażu aplikację rozwija zespół JASNE E8. Przed uruchomieniem publicznej oferty oraz usług
-                płatnych opublikujemy tutaj pełne dane rejestrowe administratora i dedykowany adres kontaktowy ds. danych.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Cele i podstawy prawne</h3>
-              <p className="mt-1">
-                Obsługa konta i nauki: art. 6 ust. 1 lit. b RODO (realizacja usługi). Dla uczniów poniżej 16 lat zgoda
-                rodzica lub opiekuna prawnego: art. 6 ust. 1 lit. a w zw. z art. 8 ust. 1 RODO.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Odbiorcy i transfer poza EOG</h3>
-              <p className="mt-1">
-                Odbiorcami technicznymi są Google/Firebase (Cloud Firestore w Warszawie europe-central2; Firebase Auth w
-                USA na podstawie SCC / EU–US Data Privacy Framework) oraz Vercel (hosting).
-              </p>
-            </div>
-            <div>
-              <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Okres przechowywania i dobrowolność</h3>
-              <p className="mt-1">
-                Dane konta przechowujemy do usunięcia konta lub wycofania zgody; tryb gościa działa wyłącznie w
-                localStorage na urządzeniu. Podanie e-maila jest dobrowolne, ale potrzebne do odblokowania lekcji od 2.
-                wzwyż.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-8 sm:mt-10" aria-labelledby="pilot-title" id="regulamin">
-          <article className="study-panel min-w-0 border-[color:var(--info)] p-4 sm:p-6">
-            <h2 id="pilot-title" className="flex items-start gap-2 font-display text-lg font-extrabold sm:text-xl">
-              <ShieldCheck size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--info)]" />
-              Zasady pilotażu (Regulamin v2026-11-24)
-            </h2>
-            <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-              JASNE E8 działa w bezpłatnej fazie pilotażu: lekcje i zadania z matematyki są dostępne teraz, a dla
-              języka polskiego i angielskiego udostępniamy plany działów. W pilotażu weryfikacja zgody rodzica poniżej
-              16 lat opiera się na oświadczeniu i koncie opiekuna (kolejny etap doda weryfikację mailową). Aplikacja
-              nie pobiera opłat, nie wyświetla reklam i nie nakłania do zakupów; przed uruchomieniem płatnego Pass E8
-              Pro opublikujemy pełne dane administratora i regulamin usług odpłatnych.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                href="/pro#opiekunowie"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-sm font-bold text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]"
-              >
-                Zasady dla opiekunów
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-              <Link
-                href="/"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[var(--accent-text)] hover:underline"
-              >
-                Wróć do nauki
-              </Link>
-            </div>
-          </article>
+          <p className={`${text} mt-3`}>
+            Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania przed jej wycofaniem. W sprawie praw
+            ucznia poniżej 16 lat może się z nami skontaktować jego rodzic lub opiekun prawny.
+          </p>
+          <p className={`${text} mt-2`}>
+            Dane z listy startowej nie służą do profilowania. Na ich podstawie nie podejmujemy zautomatyzowanych
+            decyzji, które wywołują skutki prawne lub podobnie istotnie wpływają na uczestników.
+          </p>
         </section>
       </main>
-    </AppStateProvider>
+      <WaitlistPageFooter />
+    </div>
   );
 }

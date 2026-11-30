@@ -13,7 +13,8 @@ service cloud.firestore {
     // ------------------------------------------------------------------------
 
     function isSignedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function isOwner(uid) {
@@ -61,8 +62,7 @@ service cloud.firestore {
 
     function isValidGamificationPublic(g) {
       return g is map
-        && g.size() <= 15
-        && !g.keys().hasAny(['coins', 'hearts', 'plan', 'role', 'aiQuota', 'streakShields', 'isAdmin'])
+        && g.keys().hasOnly(['xp', 'rankId', 'streakDays', 'bestCombo', 'lastCompletedPlayerDay', 'totalTasksSolved'])
         && (!('xp' in g) || isIntInRange(g.xp, 0, 10000000))
         && (!('rankId' in g) || isBoundedString(g.rankId, 1, 40))
         && (!('streakDays' in g) || isIntInRange(g.streakDays, 0, 5000))
@@ -165,13 +165,11 @@ service cloud.firestore {
     // ========================================================================
 
     match /meta/{docId} {
-      allow read: if true;
-      allow write: if false;
+      allow get: if docId in ['content_manifest', 'waitlist_stats'];
     }
 
     match /config/{docId} {
-      allow read: if true;
-      allow write: if false;
+      allow get: if docId in ['live_ops', 'shop_catalog'];
     }
 
     match /content/{collection}/{docId} {
@@ -188,6 +186,22 @@ service cloud.firestore {
     }
 
     match /server_config/{docId} {
+      allow read, write: if false;
+    }
+
+    match /waitlist_entries/{emailHash} {
+      allow read, write: if false;
+    }
+
+    match /waitlist_tokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    match /waitlist_promo_codes/{code} {
+      allow read, write: if false;
+    }
+
+    match /waitlist_ratelimits/{bucketKey} {
       allow read, write: if false;
     }
 

@@ -1,42 +1,54 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Share2 } from 'lucide-react';
-import { TactileButton } from '../../src/components/ui/TactileButton';
+import { Share2 } from 'lucide-react';
+import styles from './pro.module.css';
 
 export function ShareGuardianInfoButton() {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState('');
+  const [manualUrl, setManualUrl] = useState('');
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/prywatnosc#wiek`;
-    const shareData = {
-      title: 'JASNE E8 — zasady dla uczniów i opiekunów',
-      text: 'Zasady korzystania z JASNE E8 dla uczniów i opiekunów: matematyka jest gotowa teraz, język polski i angielski w przygotowaniu. Bez ukrytych opłat, reklam i nakłaniania do zakupów.',
-      url: shareUrl,
-    };
+    const url = new URL('/prywatnosc#wiek', window.location.origin).href;
+    setStatus('');
+    setManualUrl('');
 
-    try {
-      if (typeof navigator.share === 'function') {
-        await navigator.share(shareData);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'JASNE E8 — zasady dla uczniów i opiekunów', url });
         return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
       }
-    } catch {
-      // Anulowanie udostępniania przez użytkownika lub brak wsparcia
     }
 
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
+      await navigator.clipboard.writeText(url);
+      setStatus('Link dla opiekuna został skopiowany.');
     } catch {
-      // Brak dostępu do schowka
+      setManualUrl(url);
+      setStatus('Skopiuj link dla opiekuna z pola poniżej.');
     }
   };
 
   return (
-    <TactileButton variant="secondary" size="md" onClick={handleShare}>
-      {copied ? <Check size={17} aria-hidden="true" /> : <Share2 size={17} aria-hidden="true" />}
-      <span>{copied ? 'Skopiowano link dla opiekuna' : 'Udostępnij informacje o JASNE E8'}</span>
-    </TactileButton>
+    <div>
+      <button type="button" className={styles.secondaryAction} onClick={handleShare}>
+        <Share2 size={17} aria-hidden="true" />
+        Udostępnij informacje opiekunowi
+      </button>
+      <p role="status" className={status ? 'mt-2 text-sm text-[var(--text-secondary)]' : 'sr-only'}>
+        {status}
+      </p>
+      {manualUrl && (
+        <input
+          aria-label="Link dla opiekuna"
+          className="mt-2 min-h-11 w-full rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-text)]"
+          readOnly
+          value={manualUrl}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+      )}
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
@@ -181,20 +181,46 @@ function getLumiSpeech(params: {
   return 'Wszystko masz pod pełną kontrolą — możesz od razu założyć konto i uczyć się w swoim tempie albo najpierw sprawdzić 1. lekcję.';
 }
 
+function loadOnboardingDraft(): Record<string, unknown> {
+  try {
+    const raw = window.localStorage.getItem(ONBOARDING_DRAFT_KEY);
+    return raw ? JSON.parse(raw) ?? {} : {};
+  } catch {
+    return {};
+  }
+}
+
 export function FamilyOnboarding() {
   const { completeOnboarding, playSound } = useAppState();
   const reduced = useReducedMotion();
 
-  const [step, setStep] = useState(0);
-  const [selectedSubject, setSelectedSubject] = useState<SubjectId>('math');
-  const [studyStage, setStudyStage] = useState<StudyStageId>('grade8');
-  const [dailyGoalMinutes, setDailyGoalMinutes] = useState<DailyGoalMinutes>(10);
-  const [starterColor, setStarterColor] = useState<StarterColorId>('gold_spark');
+  const [draft] = useState(loadOnboardingDraft);
+  const [step, setStep] = useState(
+    draft.step === 1 || draft.step === 2 ? draft.step : 0,
+  );
+  const [selectedSubject, setSelectedSubject] = useState<SubjectId>(
+    draft.selectedSubject === 'polish' || draft.selectedSubject === 'english' ? draft.selectedSubject : 'math',
+  );
+  const [studyStage, setStudyStage] = useState<StudyStageId>(
+    draft.studyStage === 'grade7' || draft.studyStage === 'revision' ? draft.studyStage : 'grade8',
+  );
+  const [dailyGoalMinutes, setDailyGoalMinutes] = useState<DailyGoalMinutes>(
+    draft.dailyGoalMinutes === 5 || draft.dailyGoalMinutes === 15 ? draft.dailyGoalMinutes : 10,
+  );
+  const [starterColor, setStarterColor] = useState<StarterColorId>(
+    draft.starterColor === 'blue_wave' || draft.starterColor === 'emerald_pulse' ? draft.starterColor : 'gold_spark',
+  );
   const [lumiStyled, setLumiStyled] = useState(false);
-  const [nickname, setNickname] = useState('BłyskLogiki');
+  const [nickname, setNickname] = useState(
+    typeof draft.nickname === 'string' && draft.nickname.trim() ? draft.nickname : 'BłyskLogiki',
+  );
   const [nicknameError, setNicknameError] = useState<string | null>(null);
-  const [ageBracket, setAgeBracket] = useState<AgeBracket | null>(null);
-  const [adultConsentPath, setAdultConsentPath] = useState<ConsentPath>('guardian_for_minor');
+  const [ageBracket, setAgeBracket] = useState<AgeBracket | null>(
+    isValidAgeBracket(draft.ageBracket) ? draft.ageBracket : null,
+  );
+  const [adultConsentPath, setAdultConsentPath] = useState<ConsentPath>(
+    draft.adultConsentPath === 'self_16_plus' ? 'self_16_plus' : 'guardian_for_minor',
+  );
   const [modalConfig, setModalConfig] = useState<ModalConfig>({
     open: false,
     skipGuardianGate: false,
@@ -231,41 +257,6 @@ export function FamilyOnboarding() {
     },
     [playSound]
   );
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const raw = window.localStorage.getItem(ONBOARDING_DRAFT_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as Record<string, unknown>;
-      if (typeof parsed.step === 'number' && parsed.step >= 0 && parsed.step <= 2) {
-        setStep(parsed.step);
-      }
-      if (parsed.selectedSubject === 'math' || parsed.selectedSubject === 'polish' || parsed.selectedSubject === 'english') {
-        setSelectedSubject(parsed.selectedSubject);
-      }
-      if (parsed.studyStage === 'grade8' || parsed.studyStage === 'grade7' || parsed.studyStage === 'revision') {
-        setStudyStage(parsed.studyStage);
-      }
-      if (parsed.dailyGoalMinutes === 5 || parsed.dailyGoalMinutes === 10 || parsed.dailyGoalMinutes === 15) {
-        setDailyGoalMinutes(parsed.dailyGoalMinutes);
-      }
-      if (parsed.starterColor === 'gold_spark' || parsed.starterColor === 'blue_wave' || parsed.starterColor === 'emerald_pulse') {
-        setStarterColor(parsed.starterColor);
-      }
-      if (typeof parsed.nickname === 'string' && parsed.nickname.trim().length > 0) {
-        setNickname(parsed.nickname);
-      }
-      if (isValidAgeBracket(parsed.ageBracket)) {
-        setAgeBracket(parsed.ageBracket);
-      }
-      if (parsed.adultConsentPath === 'guardian_for_minor' || parsed.adultConsentPath === 'self_16_plus') {
-        setAdultConsentPath(parsed.adultConsentPath);
-      }
-    } catch {
-      // Niepoprawny szkic jest ignorowany
-    }
-  }, []);
 
   const effectiveAudience: OnboardingAudience =
     ageBracket === 'adult_or_guardian' && adultConsentPath === 'guardian_for_minor'

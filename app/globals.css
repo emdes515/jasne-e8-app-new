@@ -3,7 +3,8 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Default: Nocturne Gaming (Dark) */
+/* Wartości marki z src/lib/brandTokens.ts. Kontrast i role opisuje docs/BRAND_COLORS.md. */
+/* Nocturne Dark (domyślny) */
 :root,
 .dark {
   color-scheme: dark;
@@ -11,13 +12,19 @@
   --bg-surface: #11192B;
   --bg-elevated: #19243D;
   --border-subtle: #24324E;
+  --border-control: #64748B;
   --border-3d-edge: #050811;
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
-  --accent-primary: #FFB800;
-  --accent-primary-edge: #B45309;
-  --on-accent: #080C16;
-  --accent-text: #FFC933;
+  --accent-primary: #F2CA24;
+  --accent-primary-edge: #B5920A;
+  --on-accent: var(--bg-canvas);
+  --accent-text: #F7D74C;
+  --focus-ring: var(--accent-text);
+  --brand-logo-highlight: var(--accent-text);
+  --brand-logo-outline: var(--accent-primary-edge);
+  --brand-wordmark: var(--accent-text);
+  --brand-wordmark-stroke: 0;
   --success: #10B981;
   --success-edge: #047857;
   --on-success: #080C16;
@@ -25,31 +32,38 @@
   --danger: #F43F5E;
   --danger-edge: #BE123C;
   --on-danger: #080C16;
+  --danger-text: #FB7185;
   --info: #38BDF8;
   --info-edge: #0284C7;
   --on-info: #080C16;
   --info-text: #38BDF8;
   --combo-fire: #F97316;
   --rarity-epic: #A855F7;
-  --medal-gold: #FFB800;
+  --medal-gold: var(--accent-primary);
   --medal-silver: #CBD5E1;
   --medal-bronze: #F59E0B;
 }
 
-/* Solar Gaming (Light) */
+/* Solar Light */
 [data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #F4F6FB;
+  --bg-canvas: #FAF8F2;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F8FAFC;
-  --border-subtle: #DCE3F0;
-  --border-3d-edge: #CBD5E1;
+  --bg-elevated: #F7F5EE;
+  --border-subtle: #E5E1D5;
+  --border-control: #817965;
+  --border-3d-edge: #D3CCBC;
   --text-primary: #0F172A;
   --text-secondary: #475569;
-  --accent-primary: #D97706;
-  --accent-primary-edge: #92400E;
-  --on-accent: #0F172A;
-  --accent-text: #92400E;
+  --accent-primary: #ECC42A;
+  --accent-primary-edge: #9E7C00;
+  --on-accent: var(--text-primary);
+  --accent-text: #735800;
+  --focus-ring: var(--accent-text);
+  --brand-logo-highlight: #F7D74C;
+  --brand-logo-outline: var(--accent-primary-edge);
+  --brand-wordmark: var(--accent-primary);
+  --brand-wordmark-stroke: 1px;
   --success: #047857;
   --success-edge: #065F46;
   --on-success: #FFFFFF;
@@ -57,15 +71,34 @@
   --danger: #BE123C;
   --danger-edge: #9F1239;
   --on-danger: #FFFFFF;
+  --danger-text: #BE123C;
   --info: #0369A1;
   --info-edge: #0369A1;
   --on-info: #FFFFFF;
   --info-text: #075985;
   --combo-fire: #C2410C;
   --rarity-epic: #7E22CE;
-  --medal-gold: #92400E;
+  --medal-gold: var(--accent-text);
   --medal-silver: #475569;
   --medal-bronze: #9A3412;
+}
+
+.brand-wordmark {
+  color: var(--brand-wordmark);
+  -webkit-text-stroke: var(--brand-wordmark-stroke) var(--accent-text);
+  paint-order: stroke fill;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waitlist-hero-underline {
+    stroke-dasharray: 1;
+    animation: waitlist-underline-draw 480ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  }
+}
+
+@keyframes waitlist-underline-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
 
 html { scroll-padding-block: 4rem 5rem; }
@@ -403,8 +436,9 @@ h4,
   .study-link:hover { background: var(--bg-elevated); }
 }
 
-:where(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-text);
+/* Wskaźnik fokusu ma pierwszeństwo przed narzędziowymi kolorami i outline-none. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 
 interface CountUpNumberProps {
@@ -19,16 +19,23 @@ export function CountUpNumber({
   className = '',
 }: CountUpNumberProps) {
   const prefersReduced = useReducedMotion();
+
+  return (
+    <span className={`tabular-nums ${className}`}>
+      {prefix}
+      {prefersReduced || durationMs <= 0 ? value : <AnimatedNumber value={value} durationMs={durationMs} />}
+      {suffix}
+    </span>
+  );
+}
+
+function AnimatedNumber({ value, durationMs }: { value: number; durationMs: number }) {
   const [displayValue, setDisplayValue] = useState(value);
+  const lastValue = useRef(value);
 
   useEffect(() => {
-    if (prefersReduced) {
-      setDisplayValue(value);
-      return;
-    }
-
     let rafId: number;
-    const startVal = displayValue;
+    const startVal = lastValue.current;
     const diff = value - startVal;
     if (diff === 0) return;
 
@@ -39,7 +46,9 @@ export function CountUpNumber({
       const progress = Math.min(1, elapsed / durationMs);
       // easeOutCubic
       const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplayValue(Math.round(startVal + diff * eased));
+      const nextValue = progress === 1 ? value : Math.round(startVal + diff * eased);
+      lastValue.current = nextValue;
+      setDisplayValue(nextValue);
       if (progress < 1) {
         rafId = requestAnimationFrame(step);
       }
@@ -47,14 +56,7 @@ export function CountUpNumber({
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, durationMs, prefersReduced]);
+  }, [value, durationMs]);
 
-  return (
-    <span className={`tabular-nums ${className}`}>
-      {prefix}
-      {displayValue}
-      {suffix}
-    </span>
-  );
+  return displayValue;
 }

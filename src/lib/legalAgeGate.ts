@@ -8,7 +8,7 @@ import type {
 
 export type { AgeBracket, ConsentPath, LegalConsentRecord };
 
-export const CURRENT_PRIVACY_POLICY_VERSION = '2026-11-24';
+export const CURRENT_PRIVACY_POLICY_VERSION = '2026-11-30';
 
 export interface AgeBracketOption {
   id: AgeBracket;
@@ -58,9 +58,9 @@ export const AGE_BRACKET_OPTIONS: AgeBracketOption[] = [
     defaultConsentPath: 'self_16_plus',
     legalTitle: 'Samodzielna zgoda na darmowe konto (16+)',
     legalExplanation:
-      'Od ukończenia 16 lat możesz samodzielnie wyrazić zgodę na przetwarzanie danych w ramach bezpłatnego konta ucznia (art. 8 ust. 1 RODO w Polsce). Jako zasadę produktu przyszłe płatne plany Pro udostępniamy wyłącznie osobom pełnoletnim (18+) lub opiekunom (art. 15–18 Kodeksu cywilnego).',
+      'Od ukończenia 16 lat możesz samodzielnie wyrazić zgodę na przetwarzanie danych w ramach bezpłatnego konta ucznia (art. 8 ust. 1 RODO w Polsce). Jako zasadę produktu przyszłe płatne plany Pass E8 Pro udostępniamy wyłącznie osobom pełnoletnim (18+) lub opiekunom (art. 15–18 Kodeksu cywilnego).',
     lumiSpeech:
-      'Darmowe konto możesz założyć samodzielnie! Ewentualny plan Pro będzie dostępny od 18 lat lub przez opiekuna.',
+      'Darmowe konto możesz założyć samodzielnie! Ewentualny Pass E8 Pro będzie dostępny od 18 lat lub przez opiekuna.',
   },
   {
     id: 'adult_or_guardian',
