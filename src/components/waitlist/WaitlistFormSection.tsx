@@ -392,15 +392,7 @@ export function WaitlistFormSection() {
                   </div>
                 )}
 
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)]">
-                  <Link
-                    href="/app"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-4 py-2 text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
-                  >
-                    <span>Wypróbuj bezpłatne lekcje już teraz</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-                  </Link>
-
+                <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border-subtle)]">
                   <button
                     type="button"
                     onClick={() => {

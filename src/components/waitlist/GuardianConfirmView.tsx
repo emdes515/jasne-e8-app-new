@@ -320,15 +320,8 @@ export function GuardianConfirmView() {
 
                 <div className="flex flex-wrap gap-3">
                   <Link
-                    href="/app"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
-                  >
-                    <span>Otwórz podgląd aplikacji ucznia</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                  <Link
                     href="/"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] px-5 py-2.5 font-display text-sm font-bold text-[var(--text-primary)] hover:border-[var(--text-secondary)]"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
                   >
                     <span>Wróć na&nbsp;stronę główną</span>
                   </Link>

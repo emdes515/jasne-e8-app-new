@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
 import {
   ArrowDown,
-  ArrowRight,
   Check,
   Moon,
   ShieldCheck,
@@ -60,12 +59,6 @@ export function WaitlistLanding() {
               >
                 FAQ
               </a>
-              <Link
-                href="/app"
-                className="min-h-[44px] px-3 inline-flex items-center text-xs font-bold text-[var(--info-text)] hover:underline"
-              >
-                Podgląd aplikacji
-              </Link>
             </nav>
 
             <div className="flex items-center gap-2">
@@ -135,14 +128,6 @@ export function WaitlistLanding() {
                     <span>Zarezerwuj -50% E8Pass</span>
                     <ArrowDown className="w-4 h-4" aria-hidden="true" />
                   </TactileButton>
-
-                  <Link
-                    href="/app"
-                    className="inline-flex min-h-[54px] items-center gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 font-display text-sm font-bold tracking-tight text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors"
-                  >
-                    <span>Sprawdź podgląd aplikacji</span>
-                    <ArrowRight className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-                  </Link>
                 </div>
 
                 <ul className="pt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[var(--text-secondary)]">
@@ -190,9 +175,6 @@ export function WaitlistLanding() {
             </div>
 
             <nav aria-label="Linki w stopce" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold">
-              <Link href="/app" className="min-h-[44px] inline-flex items-center text-[var(--text-primary)] hover:text-[var(--accent-text)]">
-                Podgląd aplikacji (/app)
-              </Link>
               <Link href="/pro" className="min-h-[44px] inline-flex items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
                 Porównanie planów
               </Link>

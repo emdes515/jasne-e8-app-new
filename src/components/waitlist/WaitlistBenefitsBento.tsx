@@ -101,8 +101,8 @@ const FAQ_ITEMS = [
     a: 'Tak. Darmowe konto zostaje z\u00A0podstawowymi lekcjami, Bankiem błędów i\u00A0Misją ratunkową. E8Pass jest opcjonalnym rozszerzeniem dla osób, które chcą uczyć się bez limitu serc i\u00A0korzystać z\u00A0szerszej analizy AI\u00A0Tutora.',
   },
   {
-    q: 'Co już działa w\u00A0aplikacji dzisiaj, a\u00A0co dochodzi na\u00A0start?',
-    a: 'Już teraz pod adresem /app możesz przetestować lekcje i\u00A0zadania z\u00A0matematyki, miniarkusz egzaminacyjny oraz plany działów z\u00A0polskiego i\u00A0angielskiego. Pełne pakiety lektur i\u00A0nagrań audio dołączamy w\u00A0ramach premiery E8Pass.',
+    q: 'Co będzie gotowe na\u00A0pierwszy dzień startu aplikacji?',
+    a: 'Na\u00A0otwarcie listy udostępniamy pełną ścieżkę matematyki (20\u00A0działów E8 z\u00A0lekcjami Bento i\u00A0miniarkuszem) oraz moduły języka polskiego i\u00A0angielskiego. Kolejne pakiety zadań i\u00A0nagrań audio będą pojawiać się w\u00A0ramach E8Pass.',
   },
   {
     q: 'Jak dokładnie działa rabat -50% na\u00A0pierwsze 2\u00A0miesiące?',
