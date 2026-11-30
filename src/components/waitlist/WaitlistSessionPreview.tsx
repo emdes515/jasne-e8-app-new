@@ -480,10 +480,10 @@ export function WaitlistSessionPreview() {
                   >
                     <div className="inline-flex items-center gap-1 font-bold text-[var(--success-text)]">
                       <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Klucz CKE</span>
+                      <span>AI Tutor · 2/2 pkt</span>
                     </div>
                     <div className="text-[var(--text-primary)] font-semibold">
-                      <MathText text="$2^{10} : 2^4 = 2^{10-4} = 2^6$" />
+                      <MathText text="Poprawny zapis krok po kroku: $2^{10} : 2^4 = 2^{10-4} = 2^6$." />
                     </div>
                   </motion.div>
                 </div>

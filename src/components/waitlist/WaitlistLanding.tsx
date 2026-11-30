@@ -14,6 +14,7 @@ const HERO_EASE = [0.16, 1, 0.3, 1] as const;
 
 const HERO_POINTS = [
   'Prawdziwe zadania z\u00A0arkuszy CKE',
+  'AI\u00A0Tutor, który pomaga krok po\u00A0kroku i\u00A0ocenia zadania',
   'Krótkie sesje po\u00A010\u00A0minut dziennie',
   '0\u00A0zł teraz — bez podawania karty',
 ] as const;
