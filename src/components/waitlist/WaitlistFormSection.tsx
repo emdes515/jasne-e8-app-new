@@ -1,18 +1,14 @@
 'use client';
 
-import React, { useId, useState, useSyncExternalStore } from 'react';
+import React, { useId, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowRight,
-  Check,
   CheckCircle2,
   Clock,
-  Copy,
-  ExternalLink,
   Mail,
-  Share2,
 } from 'lucide-react';
 import type { LumiMood } from '../../types/domain';
 import type { WaitlistStatus } from '../../lib/waitlist';
@@ -26,12 +22,11 @@ type FormAudience = 'adult_or_16_plus' | 'under_16';
 interface SubmitSuccessState {
   status: WaitlistStatus;
   promoReserved: boolean;
-  confirmPath?: string;
   alreadyRegistered: boolean;
+  emailSent: boolean;
 }
 
 const SIMPLE_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const emptySubscribe = () => () => {};
 
 export function WaitlistFormSection() {
   const formId = useId();
@@ -47,18 +42,6 @@ export function WaitlistFormSection() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<SubmitSuccessState | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  const originUrl = useSyncExternalStore(
-    emptySubscribe,
-    () => window.location.origin,
-    () => '',
-  );
-  const canNativeShare = useSyncExternalStore(
-    emptySubscribe,
-    () => typeof navigator !== 'undefined' && typeof navigator.share === 'function',
-    () => false,
-  );
 
   const activeEmail = audience === 'under_16' ? guardianEmail : email;
   const hasValidEmailInput = SIMPLE_EMAIL_PATTERN.test(activeEmail.trim());
@@ -137,8 +120,8 @@ export function WaitlistFormSection() {
             error?: string;
             status?: WaitlistStatus;
             promoReserved?: boolean;
-            confirmPath?: string;
             alreadyRegistered?: boolean;
+            emailSent?: boolean;
           }
         | null;
 
@@ -152,8 +135,8 @@ export function WaitlistFormSection() {
       setSuccessData({
         status: json.status,
         promoReserved: Boolean(json.promoReserved),
-        confirmPath: json.confirmPath,
         alreadyRegistered: Boolean(json.alreadyRegistered),
+        emailSent: Boolean(json.emailSent),
       });
 
       if (json.status === 'confirmed') {
@@ -163,36 +146,6 @@ export function WaitlistFormSection() {
       setErrorMessage('Brak połączenia z\u00A0serwerem. Spróbuj ponownie za\u00A0chwilę.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const fullConfirmUrl = successData?.confirmPath
-    ? originUrl
-      ? `${originUrl}${successData.confirmPath}`
-      : successData.confirmPath
-    : '';
-
-  const handleCopyGuardianLink = async () => {
-    if (!fullConfirmUrl) return;
-    try {
-      await navigator.clipboard.writeText(fullConfirmUrl);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2600);
-    } catch {
-      // Fallback ignored if clipboard blocked
-    }
-  };
-
-  const handleShareGuardianLink = async () => {
-    if (!fullConfirmUrl || !canNativeShare) return;
-    try {
-      await navigator.share({
-        title: 'Potwierdzenie listy startowej JASNE E8',
-        text: 'Prośba o\u00A0potwierdzenie zapisu na\u00A0listę startową JASNE E8 i\u00A0zniżki -50% na\u00A0E8Pass.',
-        url: fullConfirmUrl,
-      });
-    } catch {
-      // User dismissed share sheet
     }
   };
 
@@ -253,65 +206,18 @@ export function WaitlistFormSection() {
                   {successData.status === 'confirmed'
                     ? successData.alreadyRegistered
                       ? 'Twój zapis jest już aktywny'
-                      : 'Miejsce na\u00A0liście potwierdzone'
-                    : 'Przekaż link rodzicowi'}
+                      : 'Sprawdź swoją skrzynkę'
+                    : 'Wysłaliśmy wiadomość do\u00A0rodzica'}
                 </h3>
                 <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
                   {successData.status === 'confirmed'
                     ? successData.promoReserved
-                      ? 'Zarezerwowaliśmy kod -50% na\u00A0pierwsze 2\u00A0miesiące E8Pass. Wyślemy go w\u00A0dniu premiery.'
-                      : 'Zapisaliśmy Twój adres na\u00A0listę startową JASNE E8. Odezwiemy się w\u00A0dniu premiery.'
-                    : 'Zapis potwierdzi rodzic lub opiekun — po\u00A0zatwierdzeniu otrzymacie kod -50% na\u00A0E8Pass. Możesz też od\u00A0razu przekazać poniższy link (ważny 7\u00A0dni):'}
+                      ? 'Wysłaliśmy potwierdzenie na\u00A0Twój adres e-mail. W\u00A0dniu premiery otrzymasz tam kod -50% na\u00A0pierwsze 2\u00A0miesiące E8Pass.'
+                      : 'Wysłaliśmy potwierdzenie zapisu na\u00A0Twój adres e-mail. Odezwiemy się w\u00A0dniu premiery.'
+                    : 'Wysłaliśmy na\u00A0e-mail rodzica lub opiekuna prośbę o\u00A0potwierdzenie zapisu. Po\u00A0zatwierdzeniu w\u00A0wiadomości otrzymacie kod -50% na\u00A0E8Pass.'}
                 </p>
               </div>
             </div>
-
-            {successData.status === 'pending_guardian' && successData.confirmPath && (
-              <div className="space-y-3">
-                <div className="rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs font-mono break-all text-[var(--text-primary)] select-all">
-                  {fullConfirmUrl}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <TactileButton
-                    variant="primary"
-                    size="sm"
-                    onClick={handleCopyGuardianLink}
-                  >
-                    {copiedLink ? (
-                      <>
-                        <Check className="w-4 h-4" aria-hidden="true" />
-                        <span>Skopiowano</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4" aria-hidden="true" />
-                        <span>Skopiuj link</span>
-                      </>
-                    )}
-                  </TactileButton>
-
-                  {canNativeShare && (
-                    <TactileButton
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleShareGuardianLink}
-                    >
-                      <Share2 className="w-4 h-4" aria-hidden="true" />
-                      <span>Udostępnij</span>
-                    </TactileButton>
-                  )}
-
-                  <Link
-                    href={successData.confirmPath}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-bold text-[var(--info-text)] underline underline-offset-4"
-                  >
-                    <span>Otwórz stronę potwierdzenia</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            )}
 
             <div className="pt-3 border-t border-[var(--border-subtle)]">
               <button
@@ -514,7 +420,7 @@ export function WaitlistFormSection() {
                 <span>Zapisuję…</span>
               ) : audience === 'under_16' ? (
                 <>
-                  <span>Wygeneruj link dla rodzica</span>
+                  <span>Wyślij prośbę do&nbsp;rodzica</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </>
               ) : promoEmailAccepted ? (

@@ -6,6 +6,7 @@ import {
   validateWaitlistRegistrationInput,
 } from '../../../src/lib/waitlist';
 import { checkWaitlistRateLimit, getClientIpKey } from '../../../src/lib/waitlistRateLimit';
+import { sendWaitlistEmail } from '../../../src/lib/waitlistMailer';
 import {
   getWaitlistPublicStats,
   registerWaitlistEntry,
@@ -84,7 +85,29 @@ export async function POST(request: Request) {
 
   try {
     const result = await registerWaitlistEntry(validated.data);
-    return json(result);
+    const origin = new URL(request.url).origin;
+    const confirmUrl = result.confirmPath ? `${origin}${result.confirmPath}` : undefined;
+
+    let emailSent = false;
+    if (!result.alreadyRegistered) {
+      const mailResult = await sendWaitlistEmail({
+        to: validated.data.email,
+        kind: result.status === 'pending_guardian' ? 'guardian_confirm' : 'welcome_confirmed',
+        confirmUrl,
+        promoReserved: result.promoReserved,
+      });
+      emailSent = mailResult.sent;
+    }
+
+    return json({
+      ok: result.ok,
+      status: result.status,
+      promoReserved: result.promoReserved,
+      promoCodeLabel: result.promoCodeLabel,
+      alreadyRegistered: result.alreadyRegistered,
+      storageMode: result.storageMode,
+      emailSent,
+    });
   } catch (error) {
     if (error instanceof WaitlistStoreError) {
       return json({ ok: false, error: error.message }, error.status);
