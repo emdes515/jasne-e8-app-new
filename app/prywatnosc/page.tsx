@@ -17,9 +17,9 @@ import {
 import { AppStateProvider } from '../../src/context/AppStateContext';
 
 export const metadata: Metadata = {
-  title: 'Prywatność i RODO | JASNE E8',
+  title: 'Prywatność i RODO | Jasne.',
   description:
-    'Proste zasady prywatności w JASNE E8: wiek a zakładanie konta, zakres zbieranych danych, prawa ucznia i opiekuna oraz status pilotażu.',
+    'Zasady prywatności, RODO oraz regulamin listy startowej Jasne. E8: jakie dane zbieramy, jak działa zgoda rodzica poniżej 16 lat oraz prawa użytkownika.',
 };
 
 type AgeRule = {
@@ -96,17 +96,18 @@ const RIGHTS = [
 const DATA_ROWS = [
   {
     icon: Database,
-    title: 'Tryb bez konta (pierwsza lekcja)',
+    title: 'Lista startowa (waitlist) i rabat -50%',
     iconClass: 'text-[var(--info)]',
     dotClass: 'bg-[var(--info)]',
     points: [
-      'Postępy i ustawienia zapisują się wyłącznie lokalnie w pamięci przeglądarki (localStorage) na Twoim urządzeniu.',
-      'Nie wysyłamy wtedy danych osobowych na serwer.',
+      'Przechowujemy wyłącznie podany adres e-mail, przedział wieku (16+ / rodzic lub <16 lat) oraz znacznik wyrażonych zgód i czasu zapisu.',
+      'Dla osób poniżej 16 lat zapis wymaga potwierdzenia przez rodzica lub opiekuna za pomocą jednorazowego linku (ważnego 7 dni).',
+      'Dane służą wyłącznie do powiadomienia o starcie aplikacji oraz — jeśli zaznaczono osobną zgodę — wysłania kodu rabatowego -50% na pierwsze 2 miesiące E8Pass.',
     ],
   },
   {
     icon: ShieldCheck,
-    title: 'Konto ucznia',
+    title: 'Konto ucznia w aplikacji',
     iconClass: 'text-[var(--accent-text)]',
     dotClass: 'bg-[var(--accent-text)]',
     points: ACCOUNT_DATA,
@@ -126,22 +127,14 @@ export default function PrivacyPage() {
       <main className="mx-auto min-h-svh w-full max-w-[70rem] px-4 pb-14 pt-2 sm:px-6 sm:pt-4 lg:px-10">
         <header className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Link
-                href="/"
-                className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-              >
-                <ArrowLeft size={18} aria-hidden="true" />
-                Lista startowa
-              </Link>
-              <Link
-                href="/app"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[var(--info)] transition-colors hover:underline"
-              >
-                Podgląd aplikacji
-              </Link>
-            </div>
-            <span className="font-display text-base font-extrabold">JASNE E8</span>
+            <Link
+              href="/"
+              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+              Wróć na listę startową
+            </Link>
+            <span className="font-display text-base font-extrabold text-[var(--accent-text)]">Jasne.</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
@@ -152,7 +145,7 @@ export default function PrivacyPage() {
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
             <p className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
-              Wersja dokumentu: 2026-11-24
+              Wersja dokumentu: 2026-11-30
             </p>
           </div>
         </header>
@@ -270,34 +263,36 @@ export default function PrivacyPage() {
           <h2 id="rodo-art13-title" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
             Pełna informacja RODO (art. 13)
           </h2>
-          <div className="study-panel mt-4 grid gap-3 p-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:grid-cols-2 sm:p-6">
+          <div className="study-panel mt-4 grid gap-4 p-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:grid-cols-2 sm:p-6">
             <div>
               <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Administrator i kontakt</h3>
               <p className="mt-1">
-                W fazie pilotażu aplikację rozwija zespół JASNE E8. Przed uruchomieniem publicznej oferty oraz usług
-                płatnych opublikujemy tutaj pełne dane rejestrowe administratora i dedykowany adres kontaktowy ds. danych.
+                Administratorem danych serwisu Jasne. jest zespół JASNE E8. W sprawach ochrony danych osobowych oraz
+                wycofania zgody możesz skontaktować się pod adresem: <strong className="text-[var(--text-primary)]">kontakt@jasne-e8.pl</strong>.
+                Przed uruchomieniem płatnej sprzedaży E8Pass opublikujemy w tym miejscu pełne dane rejestrowe podmiotu.
               </p>
             </div>
             <div>
               <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Cele i podstawy prawne</h3>
               <p className="mt-1">
-                Obsługa konta i nauki: art. 6 ust. 1 lit. b RODO (realizacja usługi). Dla uczniów poniżej 16 lat zgoda
-                rodzica lub opiekuna prawnego: art. 6 ust. 1 lit. a w zw. z art. 8 ust. 1 RODO.
+                Zapis na listę startową i powiadomienie o starcie: art. 6 ust. 1 lit. a RODO (zgoda), a poniżej 16 lat —
+                zgoda opiekuna (art. 8 ust. 1 RODO). Wysyłka kodu rabatowego -50% E8Pass: dobrowolna zgoda marketingowa
+                (art. 398 Prawa komunikacji elektronicznej). Obsługa konta w aplikacji: art. 6 ust. 1 lit. b RODO.
               </p>
             </div>
             <div>
               <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Odbiorcy i transfer poza EOG</h3>
               <p className="mt-1">
-                Odbiorcami technicznymi są Google/Firebase (Cloud Firestore w Warszawie europe-central2; Firebase Auth w
-                USA na podstawie SCC / EU–US Data Privacy Framework) oraz Vercel (hosting).
+                Odbiorcami technicznymi są Google/Firebase (Cloud Firestore w regionie europe-central2 Warszawa; Firebase Auth
+                w USA na podstawie standardowych klauzul umownych SCC / EU–US Data Privacy Framework) oraz Vercel (hosting).
               </p>
             </div>
             <div>
               <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Okres przechowywania i dobrowolność</h3>
               <p className="mt-1">
-                Dane konta przechowujemy do usunięcia konta lub wycofania zgody; tryb gościa działa wyłącznie w
-                localStorage na urządzeniu. Podanie e-maila jest dobrowolne, ale potrzebne do odblokowania lekcji od 2.
-                wzwyż.
+                Adres e-mail z listy startowej przechowujemy do dnia premiery i realizacji powiadomienia lub do wcześniejszego
+                wycofania zgody. Niepotwierdzone zgłoszenia wymagające zgody opiekuna wygasają po 7 dniach. Podanie e-maila
+                jest dobrowolne, ale niezbędne do otrzymania powiadomienia o starcie i zniżki -50%.
               </p>
             </div>
           </div>
@@ -307,16 +302,25 @@ export default function PrivacyPage() {
           <article className="study-panel min-w-0 border-[color:var(--info)] p-4 sm:p-6">
             <h2 id="pilot-title" className="flex items-start gap-2 font-display text-lg font-extrabold sm:text-xl">
               <ShieldCheck size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--info)]" />
-              Zasady pilotażu (Regulamin v2026-11-24)
+              Regulamin listy startowej (v2026-11-30)
             </h2>
-            <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-              JASNE E8 działa w bezpłatnej fazie pilotażu: lekcje i zadania z matematyki są dostępne teraz, a dla
-              języka polskiego i angielskiego udostępniamy plany działów. W pilotażu weryfikacja zgody rodzica poniżej
-              16 lat opiera się na oświadczeniu i koncie opiekuna (kolejny etap doda weryfikację mailową). Aplikacja
-              nie pobiera opłat, nie wyświetla reklam i nie nakłania do zakupów; przed uruchomieniem płatnego Pass E8
-              Pro opublikujemy pełne dane administratora i regulamin usług odpłatnych.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
+            <ul className="mt-3 space-y-2 max-w-[72ch] text-sm leading-relaxed text-[var(--text-secondary)] list-disc pl-5">
+              <li>
+                Zapis na listę startową Jasne. jest w pełni bezpłatny, nie stanowi umowy zakupu ani nie tworzy automatycznej subskrypcji.
+              </li>
+              <li>
+                Osoby zapisane na listę startową (po potwierdzeniu zgody marketingowej) otrzymają w dniu premiery jednorazowy kod
+                uprawniający do zniżki -50% na pierwsze 2 miesiące planu E8Pass.
+              </li>
+              <li>
+                W przypadku uczniów poniżej 16 roku życia zapis na listę startową i odbiór kodu rabatowego wymaga potwierdzenia przez
+                rodzica lub opiekuna prawnego za pośrednictwem wygenerowanego linku (art. 8 RODO).
+              </li>
+              <li>
+                Z listy startowej można zrezygnować w każdej chwili, wysyłając prośbę o usunięcie adresu e-mail lub wycofanie zgody.
+              </li>
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-3">
               <Link
                 href="/pro#opiekunowie"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-sm font-bold text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]"
@@ -328,13 +332,7 @@ export default function PrivacyPage() {
                 href="/"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[var(--accent-text)] hover:underline"
               >
-                Lista startowa
-              </Link>
-              <Link
-                href="/app"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[var(--info)] hover:underline"
-              >
-                Podgląd aplikacji
+                Wróć na listę startową
               </Link>
             </div>
           </article>

@@ -10,9 +10,9 @@ import { WaitlistFormSection } from './WaitlistFormSection';
 import { WaitlistBenefitsBento } from './WaitlistBenefitsBento';
 
 const HERO_POINTS = [
-  'Matematyka, polski i\u00A0angielski pod arkusz CKE',
-  'Krótkie sesje 10\u00A0min dziennie',
-  '0\u00A0zł teraz, bez podawania karty',
+  'Prawdziwe zadania z\u00A0arkuszy CKE',
+  'Krótkie sesje po\u00A010\u00A0minut dziennie',
+  '0\u00A0zł teraz — bez podawania karty',
 ] as const;
 
 export function WaitlistLanding() {
@@ -101,9 +101,9 @@ export function WaitlistLanding() {
                 </h1>
 
                 <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] max-w-[54ch]">
-                  JASNE E8 rozbija materiał do&nbsp;egzaminu na&nbsp;przejrzyste sesje
-                  z&nbsp;matematyki, polskiego i&nbsp;angielskiego. Zapisz się na&nbsp;listę
-                  startową, aby odebrać{' '}
+                  Uczysz się na&nbsp;prawdziwych zadaniach CKE z&nbsp;matematyki, polskiego
+                  i&nbsp;angielskiego — bez zakuwania z&nbsp;grubych repetytoriów. Zapisz się
+                  na&nbsp;listę startową i&nbsp;odbierz{' '}
                   <strong className="font-bold text-[var(--text-primary)]">
                     -50% na&nbsp;pierwsze 2&nbsp;miesiące E8Pass
                   </strong>{' '}
