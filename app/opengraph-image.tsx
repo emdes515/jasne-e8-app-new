@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { brandThemes } from '../src/lib/brandTokens';
 
-export const alt = 'Jasne. — Egzamin ósmoklasisty. Lista startowa · Pass E8 Pro -50%';
+export const alt = 'Jasne. — Egzamin ósmoklasisty. Lekcje Bento i AI Tutor';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -29,7 +29,7 @@ export default function SocialImage() {
         — Egzamin ósmoklasisty
       </div>
       <div style={{ fontSize: 36, color: accentText, marginTop: 56 }}>
-        Lista startowa · Pass E8 Pro -50%
+        Lekcje Bento · Zadania CKE · AI Tutor
       </div>
     </div>,
     size,

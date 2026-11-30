@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: ['/', '/pro', '/prywatnosc'],
-      disallow: ['/app', '/loading-preview', '/waitlist/potwierdz', '/api/'],
+      disallow: ['/loading-preview', '/api/'],
     },
     sitemap: 'https://e8jasne.pl/sitemap.xml',
   };

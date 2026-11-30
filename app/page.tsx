@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import { WaitlistLanding } from '../src/components/waitlist/WaitlistLanding';
+import { AppStateProvider } from '../src/context/AppStateContext';
+import { AppShell } from '../src/components/layout/AppShell';
+import 'katex/dist/katex.min.css';
 
-const title = 'JASNE E8 — Przygotuj się do egzaminu ósmoklasisty (-50% na Pass E8 Pro)';
+const title = 'JASNE E8 | Przygotowanie do egzaminu ósmoklasisty';
 const description =
-  'Przygotuj się do egzaminu ósmoklasisty w 10 minut dziennie z matematyki, polskiego i angielskiego. Dołącz do bezpłatnej listy startowej JASNE E8 i zarezerwuj -50% na pierwsze 2 miesiące Pass E8 Pro.';
+  'Krótkie lekcje Bento, zadania CKE, Bank błędów i AI Tutor z matematyki, języka polskiego i angielskiego do egzaminu ósmoklasisty.';
 
 export const metadata: Metadata = {
   title,
@@ -25,5 +27,9 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <WaitlistLanding />;
+  return (
+    <AppStateProvider>
+      <AppShell />
+    </AppStateProvider>
+  );
 }
