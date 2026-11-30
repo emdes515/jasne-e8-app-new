@@ -36,59 +36,59 @@ const WaitlistSessionPreview = dynamic(
 const BENEFITS = [
   {
     icon: Lightbulb,
-    title: 'Zasada i\u00A0pułapka CKE',
+    title: 'Najpierw zasada i\u00A0typowa pułapka',
     detail:
-      'Przed zadaniem poznajesz regułę i\u00A0widzisz, w\u00A0którym miejscu najłatwiej się pomylić.',
+      'Przed każdym zadaniem dostajesz krótką ściągę z\u00A0regułą CKE i\u00A0miejscem, w\u00A0którym ósmoklasiści najczęściej tracą punkty.',
   },
   {
     icon: PencilLine,
-    title: 'Twój zapis rozwiązania',
+    title: 'Liczysz w\u00A0notatniku krok po\u00A0kroku',
     detail:
-      'W\u00A0zadaniu otwartym wpisujesz własne obliczenia albo argumentację, tak jak w\u00A0arkuszu egzaminacyjnym.',
+      'Wpisujesz obliczenia na\u00A0klawiaturze matematycznej albo argumentację w\u00A0zadaniu otwartym, tak jak na\u00A0egzaminie.',
   },
   {
     icon: MessageSquareText,
-    title: 'Wskazówka od\u00A0Lumi',
+    title: 'Lumi wskazuje konkretny błąd',
     detail:
-      'AI\u00A0Tutor odnosi się do\u00A0konkretnego kroku w\u00A0Twoim zapisie i\u00A0podpowiada, jak pójść dalej.',
+      'AI\u00A0Tutor sprawdza Twój tok rozumowania i\u00A0podpowiada dokładnie przy tym kroku, w\u00A0którym potrzebujesz wsparcia.',
   },
   {
     icon: History,
-    title: 'Bank błędów i\u00A010\u00A0minut dziennie',
+    title: 'Powtórki w\u00A010\u00A0minut dziennie',
     detail:
-      'Zadania, w\u00A0których pojawił się błąd, wracają w\u00A0kolejnych krótkich sesjach.',
+      'Każda pomyłka trafia do\u00A0Banku błędów i\u00A0wraca w\u00A0krótkich powtórkach, aż opanujesz dany typ zadań.',
   },
 ] as const;
 
 const FREE_PLAN_ITEMS = [
   'Lekcje i\u00A0zadania startowe z\u00A0matematyki, polskiego i\u00A0angielskiego',
   'Bank błędów i\u00A0odrabianie serc w\u00A0Misji ratunkowej',
-  'Dostęp bez reklam i\u00A0bez podawania karty',
+  'Nauka bez reklam i\u00A0bez podawania karty płatniczej',
 ] as const;
 
 const PASS_E8_PRO_ITEMS = [
   'Wszystko z\u00A0darmowego konta ucznia',
-  'Nauka bez limitu serc z\u00A0matematyki, polskiego i\u00A0angielskiego od\u00A0premiery',
-  'AI\u00A0Tutor krok po\u00A0kroku do\u00A0własnych obliczeń i\u00A0argumentacji',
-  'Pełne arkusze próbne E8 z\u00A0zegarem oraz nagrania audio',
+  'Matematyka, polski i\u00A0angielski bez limitu serc od\u00A0premiery',
+  'AI\u00A0Tutor sprawdzający krok po\u00A0kroku własne obliczenia i\u00A0argumentację',
+  'Pełne arkusze próbne E8 z\u00A0zegarem oraz nagrania audio z\u00A0angielskiego',
 ] as const;
 
 const FAQ_ITEMS = [
   {
-    q: 'Czy zapis na\u00A0listę startową coś kosztuje albo wiąże się z\u00A0subskrypcją?',
-    a: 'Zapis jest bezpłatny i\u00A0nie wymaga karty. Po\u00A0potwierdzonym zapisie otrzymasz indywidualny kod (J8-XXXX-XXXX) na\u00A050% zniżki na\u00A0pierwsze 2\u00A0miesiące Pass\u00A0E8\u00A0Pro, ważny od\u00A0premiery. Sam zapis nie uruchamia subskrypcji.',
+    q: 'Czy zapis na\u00A0listę startową coś kosztuje albo włącza subskrypcję?',
+    a: 'Zapis jest całkowicie bezpłatny i\u00A0nie wymaga karty. Po\u00A0potwierdzeniu maila od\u00A0razu otrzymujesz indywidualny kod (J8-XXXX-XXXX) na\u00A0-50% na\u00A0pierwsze 2\u00A0miesiące Pass\u00A0E8\u00A0Pro po\u00A0premierze.',
   },
   {
-    q: 'Jakie przedmioty i\u00A0funkcje będą dostępne od\u00A0premiery?',
-    a: 'Od\u00A0premiery w\u00A0Pass\u00A0E8\u00A0Pro będą dostępne matematyka, język polski i\u00A0język angielski. Skorzystasz też z\u00A0AI\u00A0Tutora, pełnych arkuszy próbnych z\u00A0zegarem i\u00A0nagrań audio.',
+    q: 'Co dokładnie będzie dostępne w\u00A0dniu premiery?',
+    a: 'Od\u00A0pierwszego dnia ruszamy z\u00A0trzema przedmiotami E8: matematyką, językiem polskim i\u00A0językiem angielskim. Od\u00A0razu skorzystasz też z\u00A0AI\u00A0Tutora Lumi, pełnych arkuszy próbnych z\u00A0zegarem i\u00A0nagrań audio.',
   },
   {
-    q: 'Dlaczego uczeń poniżej 16\u00A0lat potrzebuje potwierdzenia rodzica?',
-    a: 'Zgodnie z\u00A0prawem w\u00A0Polsce (art.\u00A08 RODO) samodzielną zgodę na\u00A0zapis można wyrazić od\u00A016.\u00A0roku życia. Młodsi uczniowie podają e-mail rodzica lub opiekuna, który zatwierdza udział jednym kliknięciem.',
+    q: 'Dlaczego uczeń poniżej 16\u00A0lat potrzebuje zgody rodzica?',
+    a: 'Zgodnie z\u00A0art.\u00A08 RODO w\u00A0Polsce samodzielny zapis jest możliwy od\u00A016.\u00A0roku życia. Młodsi uczniowie wpisują e-mail rodzica lub opiekuna, który zatwierdza udział i\u00A0kod zniżkowy jednym kliknięciem.',
   },
   {
-    q: 'Czy po\u00A0premierze będzie darmowe konto?',
-    a: 'Tak. Od\u00A0premiery darmowe konto obejmie lekcje startowe, Bank błędów i\u00A0Misję ratunkową. Pass\u00A0E8\u00A0Pro odblokuje naukę bez limitu serc i\u00A0pełną bazę zadań.',
+    q: 'Czy będzie można uczyć się też na\u00A0darmowym koncie?',
+    a: 'Tak. Darmowe konto zostaje z\u00A0Tobą na\u00A0stałe i\u00A0zawiera lekcje startowe, Bank błędów oraz Misję ratunkową. Pass\u00A0E8\u00A0Pro odblokowuje naukę bez limitu serc, pełną pulę zadań i\u00A0arkusze próbne.',
   },
 ] as const;
 
@@ -119,10 +119,11 @@ export function WaitlistBenefitsBento() {
               id="pass-e8-pro-benefits-title"
               className="text-2xl sm:text-3xl font-extrabold font-display tracking-[-0.025em] text-[var(--text-primary)]"
             >
-              Jak wygląda nauka w&nbsp;Jasne.
+              Zobacz, jak wygląda zadanie w&nbsp;Jasne.
             </h2>
             <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-              Spróbuj zadania otwartego i&nbsp;sprawdź, jak Lumi odpowiada na&nbsp;różne zapisy rozwiązania.
+              Kliknij gotową próbę albo wpisz obliczenia na&nbsp;klawiaturze matematycznej i&nbsp;sprawdź,
+              jak Lumi reaguje na&nbsp;Twój tok rozwiązania.
             </p>
           </div>
 

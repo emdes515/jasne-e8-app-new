@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { WaitlistLanding } from '../src/components/waitlist/WaitlistLanding';
 
-const title = 'JASNE E8 — Lista startowa i Pass E8 Pro (-50% na pierwsze 2 miesiące)';
+const title = 'JASNE E8 — Przygotuj się do egzaminu ósmoklasisty (-50% na Pass E8 Pro)';
 const description =
-  'Zapisz się na listę startową JASNE E8 i zarezerwuj 50% zniżki na pierwsze dwa miesiące Pass E8 Pro. Przygotuj się do egzaminu ósmoklasisty z krótkimi lekcjami i zadaniami CKE.';
+  'Przygotuj się do egzaminu ósmoklasisty w 10 minut dziennie z matematyki, polskiego i angielskiego. Dołącz do bezpłatnej listy startowej JASNE E8 i zarezerwuj -50% na pierwsze 2 miesiące Pass E8 Pro.';
 
 export const metadata: Metadata = {
   title,
