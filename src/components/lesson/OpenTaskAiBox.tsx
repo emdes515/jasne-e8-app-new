@@ -62,20 +62,10 @@ function AiAnalysisScannerCard({
       transition={{ duration: 0.22 }}
       role="status"
       aria-live="polite"
-      className="relative overflow-hidden rounded-2xl border-2 border-[var(--info)]/55 bg-[var(--bg-elevated)] p-4 sm:p-5 space-y-4"
+      className="relative overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 sm:p-5 space-y-4"
     >
-      {/* Animated horizontal scanner sweep */}
-      {!prefersReduced && (
-        <motion.div
-          aria-hidden="true"
-          animate={{ y: ['0%', '340%', '0%'] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-[var(--info)]/12 to-transparent"
-        />
-      )}
-
       <div className="relative z-10 flex items-center gap-3.5">
-        <div className="shrink-0 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-1.5">
+        <div className="shrink-0 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-1.5">
           <LumiMascot mood="thinking" loadout={loadout} size="sm" tutorScholarCap />
         </div>
         <div className="min-w-0 flex-1">
@@ -83,7 +73,7 @@ function AiAnalysisScannerCard({
             <p className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
               Lumi Tutor analizuje rozwiązanie
             </p>
-            <span className="shrink-0 rounded-full bg-[var(--info)]/15 px-2 py-0.5 text-[11px] font-extrabold font-display text-[var(--info)] tabular-nums">
+            <span className="shrink-0 rounded-md border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] font-extrabold font-display text-[var(--text-primary)] tabular-nums">
               ~{remainingSec} s
             </span>
           </div>
@@ -97,9 +87,9 @@ function AiAnalysisScannerCard({
 
       {/* Smooth 5s progress bar */}
       <div className="relative z-10 space-y-1.5">
-        <div className="h-2.5 w-full rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden">
+        <div className="h-2.5 w-full rounded-sm bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden">
           <div
-            className="h-full rounded-full bg-[var(--info)] transition-[width] duration-150 ease-linear"
+            className="h-full bg-[var(--subject-text)] transition-[width] duration-150 ease-linear"
             style={{ width: `${Math.max(6, progress)}%` }}
           />
         </div>
@@ -124,7 +114,7 @@ function AiAnalysisScannerCard({
               {isDone ? (
                 <Check className="w-3.5 h-3.5 shrink-0 text-[var(--success)]" />
               ) : isActive ? (
-                <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin text-[var(--info)]" />
+                <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin text-[var(--text-primary)]" />
               ) : (
                 <span className="inline-block w-3.5 h-3.5 rounded-full border border-current opacity-40 shrink-0" />
               )}
@@ -157,6 +147,7 @@ export function OpenTaskAiBox({
   return (
     <div className="space-y-4">
       <OpenWorkInput
+        allowPhoto={!hideEvaluateButton || subjectId === 'math'}
         work={work}
         onWorkChange={onWorkChange}
         text={value}
@@ -190,7 +181,7 @@ export function OpenTaskAiBox({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22 }}
-            className={`p-4 rounded-2xl border-2 space-y-3 ${
+            className={`p-4 rounded-md border space-y-3 ${
               evaluation.score === 2
                 ? 'bg-[var(--success)]/12 border-[var(--success)]'
                 : evaluation.score === 1
@@ -207,7 +198,7 @@ export function OpenTaskAiBox({
                     className={`w-5 h-5 ${
                       evaluation.score === 1
                         ? 'text-[var(--accent-text)]'
-                        : 'text-[var(--danger)]'
+                        : 'text-[var(--danger-text)]'
                     }`}
                   />
                 )}
@@ -217,7 +208,7 @@ export function OpenTaskAiBox({
               </div>
 
               {/* Mandatory constant Phase 1 label (AC-A1, AC-A5) */}
-              <span className="text-xs font-extrabold font-display text-[var(--info)]">
+              <span className="text-xs font-extrabold font-display text-[var(--info-text)]">
                 {evaluation.label}
               </span>
             </div>

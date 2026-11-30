@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BookOpen, Check, Lock, Flag, Play, RotateCcw, Loader2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Lock, Flag, Play, RotateCcw, Loader2 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt } from '../../data/mathLessonMock';
 import {
   contentRegistry,
   useSubjectContent,
 } from '../../services/content/contentRegistry';
+import { MICRO_LESSON_LIMIT } from '../../lib/microLesson';
+import { slideId } from '../../types/lessonSlides';
 import { TactileButton } from '../ui/TactileButton';
 
 const SUBJECT_NAMES = {
@@ -80,6 +82,7 @@ export function LearnPathView() {
     ? contentRegistry.getLessonsForChapter(state.activeSubject, activeChapter.chapterId)
     : [];
 
+  const extras = activeChapter ? contentRegistry.getChapterExtras(activeChapter.chapterId) : [];
   const recommendedId = contentRegistry.getRecommendedLesson(
     state,
     state.activeSubject
@@ -90,20 +93,20 @@ export function LearnPathView() {
 
   return (
     <div className="space-y-7">
-      <header className="learn-map-header study-feature relative overflow-hidden p-4 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="mb-1 text-sm font-semibold text-[var(--accent-text)]">
+      <header className="sheet">
+        <div className="sheet-head">
+          <div className="min-w-0">
+            <h1 className="page-heading">{activeChapter?.title ?? 'Ścieżka nauki'}</h1>
+            <p className="mt-1 text-sm tabular-nums text-[var(--text-secondary)]">
               {SUBJECT_NAMES[state.activeSubject]} · Dział {activeChapter?.chapterNumber ?? 1} z{' '}
               {chapters.length}
             </p>
-            <h1 className="page-heading">{activeChapter?.title ?? 'Ścieżka nauki'}</h1>
           </div>
           {state.activeSubject === 'math' && (
             <TactileButton
               variant="secondary"
               size="sm"
-              className="sm:hidden"
+              className="shrink-0 sm:hidden"
               onClick={() => setFormulasOpen(true)}
             >
               <BookOpen size={16} />
@@ -111,21 +114,23 @@ export function LearnPathView() {
             </TactileButton>
           )}
         </div>
-        <progress
-          className="study-progress my-3"
-          aria-label="Ukończone lekcje działu"
-          value={finished}
-          max={Math.max(1, chapterLessons.length)}
-        />
-        <p className="text-sm text-[var(--text-secondary)]">
-          {loading && chapterLessons.length === 0
-            ? 'Pobieram lekcje i zadania z Firebase…'
-            : `Ukończono ${finished} z ${chapterLessons.length} lekcji`}
-        </p>
+        <div className="p-4 sm:px-5">
+          <progress
+            className="study-progress mb-3"
+            aria-label="Ukończone lekcje działu"
+            value={finished}
+            max={Math.max(1, chapterLessons.length)}
+          />
+          <p className="text-sm tabular-nums text-[var(--text-secondary)]">
+            {loading && chapterLessons.length === 0
+              ? 'Pobieram lekcje i zadania z Firebase…'
+              : `Ukończono ${finished} z ${chapterLessons.length} lekcji`}
+          </p>
+        </div>
       </header>
 
       {error && chapterLessons.length === 0 && (
-        <div className="study-panel p-4 text-sm text-[var(--danger)]">
+        <div className="study-panel p-4 text-sm text-[var(--danger-text)]">
           Nie udało się pobrać paczki zadań ({error}). Sprawdź połączenie i odśwież stronę.
         </div>
       )}
@@ -142,7 +147,9 @@ export function LearnPathView() {
             const attempt = getLessonAttempt(state, lesson.id);
             const theoryCard = state.theoryCards?.[lesson.id];
             const theoryIndex = theoryCard
-              ? lesson.theory.findIndex((card) => card.id === theoryCard)
+              ? lesson.slides
+                ? lesson.slides.findIndex((_, i) => slideId(i) === theoryCard)
+                : lesson.theory.findIndex((card) => card.id === theoryCard)
               : -1;
             const reviewIds =
               state.lessonReviewTasks?.[lesson.id] ??
@@ -170,7 +177,8 @@ export function LearnPathView() {
                   )}
                 </span>
                 <article className="learn-lesson study-panel min-w-0 p-3.5 sm:p-5">
-                  <p className="mb-1 text-xs font-bold text-[var(--accent-text)]">
+                  <h2 className="text-base font-extrabold text-pretty sm:text-xl">{lesson.title}</h2>
+                  <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
                     Lekcja {lesson.nodeNumber}
                     {lockedByGuest
                       ? ' · Wymagane konto ucznia'
@@ -180,12 +188,11 @@ export function LearnPathView() {
                       ? ' · Następna na ścieżce'
                       : ''}
                   </p>
-                  <h2 className="text-base font-extrabold text-pretty sm:text-xl">{lesson.title}</h2>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{lesson.subtitle}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{lesson.subtitle}{lesson.tasks.length > MICRO_LESSON_LIMIT ? ` · po ${MICRO_LESSON_LIMIT} na raz` : ''}</p>
                   {lockedByGuest ? (
                     <div className="mt-3">
                       <TactileButton
-                        variant="info"
+                        variant="secondary"
                         size="sm"
                         onClick={() => openLessonTheory(lesson.id)}
                       >
@@ -197,7 +204,7 @@ export function LearnPathView() {
                       {(attempt || theoryIndex >= 0) && (
                         <p className="mt-2 text-xs font-bold text-[var(--text-secondary)]">
                           {theoryIndex >= 0
-                            ? 'Karta ' + (theoryIndex + 1) + ' z ' + lesson.theory.length
+                            ? 'Slajd ' + (theoryIndex + 1) + ' z ' + (lesson.slides ?? lesson.theory).length
                             : attempt &&
                               'Zapisano ' +
                                 Object.keys(attempt.answers).length +
@@ -208,7 +215,11 @@ export function LearnPathView() {
                       )}
                       <div className="mt-3 flex flex-wrap gap-2">
                         {attempt && (
-                          <TactileButton size="sm" onClick={() => startLessonTasks(lesson.id)}>
+                          <TactileButton
+                            variant={current ? 'primary' : 'secondary'}
+                            size="sm"
+                            onClick={() => startLessonTasks(lesson.id)}
+                          >
                             <Play size={16} /> Wznów zadania
                           </TactileButton>
                         )}
@@ -256,6 +267,21 @@ export function LearnPathView() {
         </ol>
       )}
 
+      {extras.length > 0 && (
+        <section aria-labelledby="chapter-extras">
+          <h2 id="chapter-extras" className="mb-2 text-lg font-extrabold tracking-tight">Do powtórki</h2>
+          <div className="study-panel divide-y divide-[var(--border-subtle)]">
+            {extras.map((extra) => (
+              <button key={extra.id} type="button" className="study-link" onClick={() => openLessonTheory(extra.id, true)}>
+                {hasStudentAccount ? <BookOpen size={20} /> : <Lock size={20} />}
+                <span>{extra.title}</span>
+                <ArrowRight size={16} />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="all-chapters" className="space-y-3.5">
         <div className="flex items-baseline justify-between gap-2">
           <h2
@@ -285,24 +311,24 @@ export function LearnPathView() {
                 onClick={() => handleSelectChapter(chapter.chapterId)}
                 className={`study-panel flex items-start justify-between gap-3 p-4 text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
-                    : 'hover:border-[var(--accent-primary)]'
+                    ? '!border-[var(--subject-text)]'
+                    : 'hover:!border-[var(--border-subtle)]'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-[var(--accent-text)]">
+                  <h3 className="text-base font-extrabold text-[var(--text-primary)]">
+                    {chapter.title}
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
                     Dział {chapter.chapterNumber}
                     {chTasks > 0 ? ` · ${chTasks} zadań` : ''}
                   </p>
-                  <h3 className="mt-1 text-base font-extrabold text-[var(--text-primary)]">
-                    {chapter.title}
-                  </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {chapter.subtitle}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold text-[var(--text-secondary)]">
-                  {chLessons.length > 0 ? `${chLessons.length} lekcji` : '…'}
+                <span className="shrink-0 rounded-md border border-[var(--border-subtle)] px-2 py-1 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
+                  {chLessons.length > 0 ? `${chLessons.length} ${chLessons.length === 1 ? 'lekcja' : chLessons.length < 5 ? 'lekcje' : 'lekcji'}` : '…'}
                 </span>
               </button>
             );

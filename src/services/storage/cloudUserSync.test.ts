@@ -108,7 +108,7 @@ test('scala ukończone lekcje trzech przedmiotów i wybiera maksimum każdej sta
       [`${userPath}/progress/polish`]: { completedLessonIds: ['lesson:p1.1', 'lesson:p2.1'] },
       [`${userPath}/progress/english`]: { completedLessonIds: ['lesson:e1.1'] },
     }, async ({ reads }) => {
-      const merged = await fetchAndMergeCloudUserState(user, local);
+      const merged = await fetchAndMergeCloudUserState(user, () => local);
 
       assert.ok(merged);
       assert.deepEqual([merged.xp, merged.streakDays, merged.bestCombo], expected);
@@ -137,7 +137,7 @@ test('w banku błędów zachowuje nowszą wersję wpisu i usuwa najstarsze ponad
     [`${userPath}/progress/polish`]: { mistakeBank: [makeMistake(localNewer.taskId, 'polish', 300)] },
     [`${userPath}/progress/english`]: { mistakeBank: [cloudNewer, cloudOnly] },
   }, async () => {
-    const merged = await fetchAndMergeCloudUserState(user, local);
+    const merged = await fetchAndMergeCloudUserState(user, () => local);
 
     assert.ok(merged);
     assert.deepEqual(merged.mistakeBank, [cloudNewer, cloudOnly, localNewer, ...entries.slice(3).reverse()]);
@@ -155,7 +155,7 @@ test('w zapisanych zadaniach zachowuje czas istniejącego wpisu i usuwa najstars
     [`${userPath}/progress/english`]: { savedTaskIds: ['cloud-only'] },
   }, async () => {
     const beforeFetch = Date.now();
-    const merged = await fetchAndMergeCloudUserState(user, local);
+    const merged = await fetchAndMergeCloudUserState(user, () => local);
 
     assert.ok(merged);
     const [cloudSaved, ...retained] = merged.savedTasks;
@@ -209,11 +209,31 @@ test('pomija odczyt i zapis Firestore dla użytkownika anonimowego', async () =>
   const state = createInitialAppState();
 
   await withFirestore({}, async ({ reads, writes, transactions }) => {
-    assert.equal(await fetchAndMergeCloudUserState(anonymous, state), null);
+    assert.equal(await fetchAndMergeCloudUserState(anonymous, () => state), null);
     assert.equal(await syncUserProgressToCloud(anonymous, state), false);
     assert.equal(await recordExamAttemptInCloud(anonymous, attempt), false);
     assert.deepEqual(reads, []);
     assert.deepEqual(writes, []);
     assert.deepEqual(transactions, []);
+  });
+});
+
+test('błąd odczytu chmury rzuca wyjątek i niczego nie zapisuje', async () => {
+  const error = new Error('brak sieci');
+  const broken = Object.defineProperty({}, userPath, { get() { throw error; } }) as Record<string, firestore.DocumentData>;
+  await withFirestore(broken, async ({ writes }) => {
+    await assert.rejects(fetchAndMergeCloudUserState(user, () => createInitialAppState()), error);
+    assert.deepEqual(writes, []);
+  });
+});
+
+test('scala z postępami zrobionymi w trakcie odczytu', async () => {
+  let local = createInitialAppState();
+  await withFirestore({ [userPath]: { gamificationPublic: { xp: 5 } } }, async () => {
+    const pending = fetchAndMergeCloudUserState(user, () => local);
+    local = { ...local, xp: 50, completedLessonIds: ['lesson:1.1'] };
+    const merged = await pending;
+    assert.equal(merged?.xp, 50);
+    assert.deepEqual(merged?.completedLessonIds, ['lesson:1.1']);
   });
 });

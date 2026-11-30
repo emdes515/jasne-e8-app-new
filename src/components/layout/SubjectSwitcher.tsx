@@ -14,8 +14,6 @@ export const SUBJECT_META: Record<
     name: string;
     shortName: string; // below 430px: Mat., Pol., Ang.
     mediumName: string;
-    accentColor: string;
-    accentTextClass: string;
     statusLabel: string;
     icon: React.ComponentType<{ className?: string }>;
   }
@@ -25,8 +23,6 @@ export const SUBJECT_META: Record<
     name: 'Matematyka',
     shortName: 'Mat.',
     mediumName: 'Matma',
-    accentColor: 'var(--accent-primary)',
-    accentTextClass: 'text-[var(--on-accent)]',
     statusLabel: 'Lekcja i miniarkusz',
     icon: Calculator,
   },
@@ -35,9 +31,7 @@ export const SUBJECT_META: Record<
     name: 'Język polski',
     shortName: 'Pol.',
     mediumName: 'Polski',
-    accentColor: 'var(--danger)',
-    accentTextClass: 'text-[var(--on-danger)]',
-    statusLabel: 'Plan działów',
+    statusLabel: 'Lekcje i zadania',
     icon: BookType,
   },
   english: {
@@ -45,9 +39,7 @@ export const SUBJECT_META: Record<
     name: 'Język angielski',
     shortName: 'Ang.',
     mediumName: 'Angielski',
-    accentColor: 'var(--success)',
-    accentTextClass: 'text-[var(--on-success)]',
-    statusLabel: 'Plan działów',
+    statusLabel: 'Lekcje i zadania',
     icon: Globe,
   },
 };
@@ -100,9 +92,9 @@ export function SubjectSwitcher() {
           setSheetOpen(true);
         }}
         aria-label={`Zmień przedmiot (obecnie ${currentMeta.name})`}
-        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer shrink-0"
+        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer shrink-0"
       >
-        <IconComp className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+        <IconComp className="w-4 h-4 subject-icon shrink-0" />
         {/* Below 430px shows Mat./Pol./Ang., >= 430px shows Matma/Polski/Angielski */}
         <span className="inline min-[430px]:hidden">{currentMeta.shortName}</span>
         <span className="hidden min-[430px]:inline">{currentMeta.mediumName}</span>
@@ -120,7 +112,7 @@ export function SubjectSwitcher() {
       >
         {pendingSubject ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)]">
+            <div className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
               <h3 className="text-base font-extrabold font-display mb-1">
                 Zmienić przedmiot w trakcie sesji?
               </h3>
@@ -159,18 +151,18 @@ export function SubjectSwitcher() {
               return (
                 <button
                   key={subId}
+                  data-subject={subId}
                   type="button"
                   onClick={() => handleSelectSubject(subId)}
-                  className={`w-full text-left p-4 rounded-2xl border-2 flex items-center justify-between transition-all cursor-pointer ${
+                  className={`w-full min-h-[44px] text-left p-4 rounded-md border flex items-center justify-between transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
+                      ? 'nav-current border-[var(--subject-text)]'
                       : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)] hover:border-[var(--text-secondary)]'
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center border border-black/20 ${meta.accentTextClass}`}
-                      style={{ backgroundColor: meta.accentColor }}
+                      className={`w-10 h-10 rounded-md flex items-center justify-center bg-[var(--subject)] text-white`}
                     >
                       <SubIcon className="w-5 h-5" />
                     </div>
@@ -184,7 +176,7 @@ export function SubjectSwitcher() {
                     </div>
                   </div>
                   {isSelected && (
-                    <span className="w-6 h-6 rounded-full bg-[var(--accent-primary)] text-[var(--on-accent)] flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-sm bg-[var(--subject)] text-white flex items-center justify-center shrink-0">
                       <Check className="w-4 h-4" />
                     </span>
                   )}

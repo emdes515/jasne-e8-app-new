@@ -1,0 +1,477 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "pol_ch02",
+ "lessons": [
+  {
+   "lessonId": "lesson:p2.1",
+   "title": "„Zemsta”: spór o mur, bohaterowie i komizm",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Cześnik i Rejent",
+     "principle": "Dwaj sąsiedzi mieszkają w częściach jednego zamku i kłócą się o mur graniczny. Cześnik Raptusiewicz działa gwałtownie i otwarcie, a Rejent Milczek podstępnie, udając pokorę.",
+     "formula": "Cześnik: gniew → szabla | Rejent: pozorna pokora → intryga i fałszywe zeznania",
+     "example": {
+      "text": "Rejent powtarza, że niech się dzieje wola nieba, a jednocześnie każe murarzom podpisać zeznania przeciw Cześnikowi.",
+      "note": "Cześnik wtrąca „mocium panie”. Choć jest porywczy, w swoim domu szanuje prawo gościnności nawet wobec wroga."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Papkin i Podstolina",
+     "principle": "Józef Papkin to samochwała i tchórz: przedstawia się jako lew północy, a drży przed niebezpieczeństwem. Podstolina myśli o korzyściach: przyjmuje oświadczyny Cześnika, potem godzi się na ślub z Wacławem, a w końcu zostaje bez męża.",
+     "example": {
+      "text": "Klara, do której zaleca się Papkin, stawia mu trudne warunki, między innymi żąda żywego krokodyla.",
+      "note": "W ten sposób z dystansem i żartem zbywa zalotnika."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Trzy rodzaje komizmu",
+     "principle": "Komizm postaci wynika z cech bohatera, sytuacyjny z tego, co się dzieje, a słowny ze sposobu mówienia. W odpowiedzi nazwij rodzaj i wyjaśnij, co dokładnie śmieszy.",
+     "formula": "cechy bohatera → postaci | zdarzenie → sytuacyjny | wypowiedź → słowny",
+     "example": {
+      "text": "Cześnik dyktuje Dyndalskiemu list do Wacława w imieniu Klary, a ten zapisuje także przerywnik „mocium panie”.",
+      "note": "Śmieszy powtarzane wtrącenie (komizm słowny) i dyktowanie, przez które list traci sens (komizm sytuacyjny)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Intryga i finał",
+     "principle": "„Zemsta” to komedia w czterech aktach. Gdy Podstolina ma poślubić Wacława, Cześnik na złość Rejentowi doprowadza do ślubu Wacława z Klarą. Młodzi się kochają, a zemsta prowadzi do zgody.",
+     "formula": "oświadczyny Cześnika → plan Rejenta → ślub Wacława i Klary → zgoda",
+     "example": {
+      "text": "Ten sam ślub jest dla Klary i Wacława spełnieniem miłości, a dla Cześnika sposobem na dokuczenie sąsiadowi.",
+      "note": "Cześnik nie kieruje się przede wszystkim szczęściem młodych."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2022,
+      "number": "5",
+      "page": 7
+     },
+     "prompt": "Na podstawie całego utworu Zemsta ułóż poniższe treści zgodnie z porządkiem chronologicznym. Wpisz litery A, B, D, E w kratki we właściwej kolejności.\n\nA. Przybycie Papkina do domu Cześnika.\nB. Decyzja Cześnika o ślubie Wacława i Klary.\nC. Przyjęcie przez Podstolinę oświadczyn Cześnika.\nD. Zakończenie konfliktu między Cześnikiem a Rejentem.\nE. Plany Rejenta dotyczące małżeństwa Wacława z Podstoliną.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza znajomość przebiegu zdarzeń w „Zemście”.",
+     "solution": [
+      "Na początku Papkin przybywa do domu Cześnika (A).",
+      "Potem Podstolina przyjmuje oświadczyny Cześnika (C). Ta litera jest już w drugiej kratce.",
+      "Następnie Rejent planuje małżeństwo Wacława z Podstoliną (E).",
+      "W odpowiedzi Cześnik postanawia ożenić Wacława z Klarą (B).",
+      "Na końcu konflikt sąsiadów wygasa (D)."
+     ],
+     "answer": "A C E B D"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2022,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nWypowiedź Wacława: „Tak jest – zgoda, / A Bóg wtedy rękę poda”, jest puentą Zemsty i stanowi nawiązanie do",
+     "options": [
+      "A. pogodzenia się Cześnika z Rejentem.",
+      "B. wyznania Klarze miłości przez Papkina.",
+      "C. spotkania Wacława i Podstoliny po latach.",
+      "D. rozmowy Rejenta z Wacławem o ślubie z Podstoliną."
+     ],
+     "connection": "Zadanie sprawdza rozumienie puenty „Zemsty”.",
+     "solution": [
+      "Słowa Wacława zamykają całą komedię.",
+      "Mówią o zgodzie, a przez całą akcję skłóceni byli Cześnik i Rejent.",
+      "Puenta nawiązuje więc do ich pogodzenia się."
+     ],
+     "answer": "A – pogodzenia się Cześnika z Rejentem."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Czyje to słowa?",
+     "work": [
+      "Cześnik, pozornie pokorny, powtarza, że niech się dzieje wola nieba.",
+      "Rejent, porywczy i głośny, wtrąca „mocium panie”."
+     ],
+     "note": "Zamieniono miejscami obu bohaterów: ich powiedzenia i charaktery."
+    },
+    {
+     "type": "trap_right",
+     "title": "Czyje to słowa?",
+     "work": [
+      "Cześnik, porywczy i głośny, wtrąca „mocium panie”.",
+      "Rejent, pozornie pokorny, powtarza, że niech się dzieje wola nieba."
+     ],
+     "note": "Łącz powiedzenie z charakterem i sposobem działania bohatera."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj notatkę o „Zemście”. Wskaż zdanie z pierwszym błędem.",
+     "lines": [
+      "Cześnik i Rejent toczą spór o mur graniczny.",
+      "Cześnik w gniewie gotów jest chwycić za szablę.",
+      "Rejent dyktuje list i co chwilę wtrąca „mocium panie”.",
+      "Konflikt kończy się zgodą sąsiadów."
+     ],
+     "wrongLine": 2,
+     "explanation": "Przerywnik „mocium panie” należy do Cześnika. To on dyktuje Dyndalskiemu list w imieniu Klary.",
+     "fix": "Cześnik dyktuje list i co chwilę wtrąca „mocium panie”."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p2.2",
+   "title": "„Balladyna”: władza, zbrodnia i kara",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Dwie siostry",
+     "principle": "Alina i Balladyna, córki ubogiej Wdowy, są skontrastowane. Alina jest pogodna i serdeczna. Balladyna jest zazdrosna, wyniosła i pragnie bogactwa.",
+     "formula": "Alina: dobroć i serdeczność | Balladyna: zazdrość i żądza bogactwa",
+     "example": {
+      "text": "O tym, która siostra poślubi Kirkora, ma rozstrzygnąć zbieranie malin: wygra ta, która pierwsza wróci z pełnym dzbanem.",
+      "note": "Alina szybciej zapełnia dzban. Mówi, że może oddałaby maliny, gdyby siostra ładnie poprosiła. Balladyna ją zabija."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kirkor i Pustelnik",
+     "principle": "Pustelnik to wygnany prawowity król Popiel III. Szlachetny rycerz Kirkor radzi się go w sprawie małżeństwa, a po ślubie wyrusza walczyć o przywrócenie tronu prawowitemu władcy.",
+     "example": {
+      "text": "Gdy Kirkor opuszcza zamek, Balladyna wiąże się z Fon Kostrynem, dowódcą straży.",
+      "note": "Kostryn staje się jej wspólnikiem."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zbrodnia rodzi zbrodnię",
+     "principle": "Po zabiciu Aliny na czole Balladyny zostaje krwawa plama, której nie da się zmyć: piętno winy. Strach przed ujawnieniem prawdy i żądza władzy popychają bohaterkę do kolejnych złych czynów.",
+     "formula": "zbrodnia → strach i żądza władzy → następna zbrodnia",
+     "example": {
+      "text": "Balladyna wypiera się matki i wypędza ją w burzliwą noc. Zabija śpiącego Grabca, aby zdobyć koronę, a Kostryna truje chlebem ukrojonym zatrutym nożem.",
+      "note": "Ginie też rycerz Gralon, zabity jej mieczem od tyłu. Kostrynowi Balladyna każe „skończyć” z Pustelnikiem, którego znaleziono powieszonego."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2023,
+      "number": "5",
+      "page": 9
+     },
+     "prompt": "Wyjaśnij, do jakiej tajemnicy nawiązuje Balladyna w słowach: „Już przeszłość zamknięta / W grobach… Ja sama panią tajemnicy”. W odpowiedzi odwołaj się do znajomości całego utworu Juliusza Słowackiego.",
+     "connection": "Zadanie sprawdza rozumienie słów bohaterki na tle całej „Balladyny”.",
+     "solution": [
+      "Balladyna mówi to po śmierci Kostryna, swojego wspólnika i świadka.",
+      "Przeszłość „zamknięta w grobach” wiąże się z ludźmi, którzy przez nią stracili życie.",
+      "Tajemnicą są zbrodnie popełnione w drodze do tronu."
+     ],
+     "answer": "Balladyna ma na myśli własne zbrodnie popełnione w drodze do tronu, między innymi zabicie Aliny i Grabca oraz otrucie Kostryna."
+    },
+    {
+     "type": "rule",
+     "title": "Fantastyka i wolna wola",
+     "principle": "W tym romantycznym dramacie w pięciu aktach świat ludzi przenika się ze światem Goplany, Skierki i Chochlika. Czary wpływają na zdarzenia, ale o zbrodni decyduje sama Balladyna.",
+     "formula": "czary → wpływ na zdarzenia | wybór człowieka → odpowiedzialność",
+     "example": {
+      "text": "Goplana, zakochana w Grabcu, snuje intrygę, przez którą Kirkor trafia do chaty Wdowy.",
+      "note": "Utwór łączy realizm z fantastyką, a obok tragicznych zdarzeń pojawiają się sceny komiczne."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2023,
+      "number": "6",
+      "page": 9
+     },
+     "prompt": "Odwołując się do znajomości całego utworu „Balladyna”, dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nCechą charakterystyczną świata przedstawionego w utworze „Balladyna” jest",
+     "options": [
+      "A. czas akcji nieprzekraczający jednej doby.",
+      "B. łączenie elementów realistycznych i fantastycznych.",
+      "C. brak związku przyczynowo-skutkowego między wydarzeniami.",
+      "D. umiejscowienie rozgrywających się wydarzeń w jednym miejscu."
+     ],
+     "connection": "Zadanie sprawdza cechy świata przedstawionego w „Balladynie”.",
+     "solution": [
+      "W dramacie działają ludzie oraz istoty fantastyczne, na przykład Goplana.",
+      "Akcja trwa dłużej niż dobę i toczy się w różnych miejscach, więc A i D odpadają.",
+      "Wydarzenia wynikają jedne z drugich, więc C odpada. Zostaje B."
+     ],
+     "answer": "B – łączenie elementów realistycznych i fantastycznych."
+    },
+    {
+     "type": "rule",
+     "title": "Sąd i nieuchronna kara",
+     "principle": "W akcie V królowa Balladyna sądzi trzy sprawy dotyczące własnych zbrodni i trzy razy wydaje wyrok śmierci. Potem ginie od pioruna: zbrodnia nie pozostaje bez kary.",
+     "formula": "3 oskarżenia → 3 wyroki na samą siebie → piorun",
+     "example": {
+      "text": "Wdowa skarży się na wyrodną córkę, ale nawet na torturach nie zdradza jej imienia.",
+      "note": "Miłość matki kontrastuje z bezwzględnością córki."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Co zrobiła Wdowa?",
+     "work": [
+      "Wdowa podaje sądowi imię córki.",
+      "Dzięki temu sędziowie skazują Balladynę."
+     ],
+     "note": "To nieprawda: Wdowa milczy, a wyroki wydaje sama Balladyna."
+    },
+    {
+     "type": "trap_right",
+     "title": "Co zrobiła Wdowa?",
+     "work": [
+      "Wdowa mimo tortur nie zdradza imienia córki.",
+      "Balladyna wydaje wyrok śmierci na nieujawnionego sprawcę, czyli na siebie."
+     ],
+     "note": "Karę wymierza ostatecznie piorun."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj odpowiedź o finale „Balladyny”. Wskaż zdanie z pierwszym błędem.",
+     "lines": [
+      "W akcie V Balladyna jako królowa zasiada do sądu.",
+      "Pierwszą skargę wnosi lekarz: Kostryn został otruty.",
+      "Lekarz wskazuje królową jako winną, więc kanclerz skazuje ją na śmierć.",
+      "Na końcu Balladyna ginie od pioruna."
+     ],
+     "wrongLine": 2,
+     "explanation": "Lekarz nie wskazuje winnych, a wyrok wydaje sama Balladyna.",
+     "fix": "Lekarz nie zna sprawcy, a Balladyna orzeka, że otrawiciel jest winien śmierci."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p2.3",
+   "title": "Mickiewicz: epopeja, dramat, ballada i wiersz",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Soplicowo i grzeczność",
+     "principle": "„Pan Tadeusz” to epopeja w 12 księgach pisana trzynastozgłoskowcem. Inwokacja zaczyna się apostrofą do Litwy porównanej do zdrowia. Soplicowo jest ostoją polskich obyczajów i tradycji.",
+     "formula": "Inwokacja: ojczyzna jak zdrowie | Soplicowo: tradycja i polskość",
+     "example": {
+      "text": "W księdze I Sędzia tłumaczy przy stole, że grzeczności trzeba się długo uczyć i że różnym osobom należy ją okazywać inaczej.",
+      "note": "Polskość dworu podkreśla też stary zegar, który wygrywa Mazurka Dąbrowskiego."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2021,
+      "number": "2",
+      "page": 6
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nAdam Mickiewicz\nPAN TADEUSZ\n\nGoście weszli w porządku i stanęli kołem;\nPodkomorzy najwyższe brał miejsce za stołem;\nZ wieku mu i z urzędu ten zaszczyt należy,\nIdąc, kłaniał się damom, starcom i młodzieży.\n[…]\n\nPan Tadeusz, choć młodzik, ale prawem gościa\nWysoko siadł przy damach obok Jegomościa¹;\nMiędzy nim i stryjaszkiem jedno pozostało\nPuste miejsce, jak gdyby na kogoś czekało.\nStryj nieraz na to miejsce i na drzwi poglądał,\nJakby czyjegoś przyjścia był pewny i żądał.\nI Tadeusz wzrok stryja ku drzwiom odprowadzał,\nI z nim na miejscu pustem oczy swe osadzał.\n[…]\nTo miejsce jest zagadką, młodź lubi zagadki;\nRoztargniony, do swojej nadobnej sąsiadki\nLedwo słów kilka wyrzekł, do Podkomorzanki;\nNie zmienia jej talerzów, nie nalewa szklanki\nI panien nie zabawia przez rozmowy grzeczne,\nZ których by wychowanie poznano stołeczne.\n[…]\n\nDano trzecią potrawę. Wtem pan Podkomorzy,\nWlawszy kropelkę wina w szklankę panny Róży,\nA młodszej przysunąwszy z talerzem ogórki,\nRzekł: „Muszę ja wam służyć, moje panny córki,\nChoć stary i niezgrabny”. Zatem się rzuciło\nKilku młodych od stołu i pannom służyło.\nSędzia, z boku rzuciwszy wzrok na Tadeusza\nI poprawiwszy nieco wylotów kontusza²,\nNalał węgrzyna³ i rzekł:\n\n„Dziś nowym zwyczajem,\nMy na naukę młodzież do stolicy dajem\nI nie przeczym, że nasi synowie i wnuki\nMają od starych więcej książkowej nauki;\nAle co dzień postrzegam, jak młodź cierpi na tem,\nŻe nie ma szkół uczących żyć z ludźmi i światem.\nDawniej na dwory pańskie jachał szlachcic młody;\nJa sam lat dziesięć byłem dworskim Wojewody,\nOjca Podkomorzego, Mościwego Pana.\n[…]\n\nOn mnie radą do usług publicznych sposobił,\nZ opieki nie wypuścił, aż człowiekiem zrobił.\n[…]\nPrzynajmniej tom skorzystał, że mi w moim domu\nNikt nigdy nie zarzuci, bym uchybił komu\nW uczciwości, w grzeczności; a ja powiem śmiało:\nGrzeczność nie jest nauką łatwą ani małą.\nNiełatwą, bo nie na tym kończy się, jak nogą\nZręcznie wierzgnąć, z uśmiechem witać lada⁴ kogo;\nBo taka grzeczność modna zda mi się kupiecka,\nAle nie staropolska, ani też szlachecka.\nGrzeczność wszystkim należy, lecz każdemu inna;\nBo nie jest bez grzeczności i miłość dziecinna,\nI wzgląd męża dla żony przy ludziach, i pana\nDla sług swoich, a w każdej jest pewna odmiana.\nTrzeba się długo uczyć, ażeby nie zbłądzić\nI każdemu powinną⁵ uczciwość wyrządzić [...]”.\n\nTo mówiąc Sędzia gości obejrzał porządkiem;\nBo choć zawsze i płynnie mówił, i z rozsądkiem,\nWiedział, że niecierpliwa młodzież teraźniejsza,\nŻe ją nudzi rzecz długa, choć najwymowniejsza.\nAle wszyscy słuchali w milczeniu głębokiem;\nSędzia Podkomorzego zdał się radzić okiem,\nPodkomorzy pochwałą rzeczy nie przerywał,\nAle częstym skinieniem głowy potakiwał.\nSędzia milczał, on jeszcze skinieniem przyzwalał;\nWięc Sędzia jego puchar i swój kielich nalał\nI dalej mówił:\n\n„Grzeczność nie jest rzeczą małą;\nKiedy się człowiek uczy ważyć, jak przystało,\nDrugich wiek, urodzenie, cnoty, obyczaje,\nWtenczas i swoją ważność zarazem poznaje;\nJak na szalach żebyśmy nasz ciężar poznali,\nMusim kogoś posadzić na przeciwnej szali.\nZaś godna jest Waszmościów uwagi osobnej\nGrzeczność, którą powinna młodź dla płci nadobnej⁶ […]”.\n\nAdam Mickiewicz, Pan Tadeusz, Wrocław 2019.\n\n¹ Jegomość – tu: Podkomorzy.\n² Kontusz – staropolski strój męski, długa suknia rozcięta z przodu.\n³ Węgrzyn – słodkie wino węgierskie.\n⁴ Lada – tu: byle.\n⁵ Powinna – tu: należna, stosowna.\n⁶ Którą powinna młodź dla płci nadobnej – tu: którą młodzi mężczyźni powinni okazywać kobietom.\n\nDokończ zdanie tak, aby było zgodne z treścią przytoczonego fragmentu. Wybierz właściwą odpowiedź spośród podanych.\n\nBezpośrednim pretekstem do zabrania głosu przez Sędziego była",
+     "options": [
+      "A. nieuprzejmość Tadeusza wobec Podkomorzego.",
+      "B. reakcja Podkomorzego na zachowanie Tadeusza.",
+      "C. skarga Podkomorzanek na zachowanie młodzieńców.",
+      "D. niegrzeczna wypowiedź Tadeusza skierowana do sąsiadki."
+     ],
+     "connection": "Zadanie sprawdza rozumienie fragmentu „Pana Tadeusza”.",
+     "solution": [
+      "Roztargniony Tadeusz nie zajmuje się swoją sąsiadką przy stole.",
+      "Podkomorzy sam zaczyna usługiwać pannom i mówi: „Muszę ja wam służyć, moje panny córki”.",
+      "Wtedy Sędzia spogląda na Tadeusza i zabiera głos.",
+      "Pretekstem jest więc reakcja Podkomorzego na to zachowanie."
+     ],
+     "answer": "B – reakcja Podkomorzego na zachowanie Tadeusza."
+    },
+    {
+     "type": "rule",
+     "title": "Przemiana Jacka Soplicy",
+     "principle": "Porywczy Jacek Soplica zabił Stolnika Horeszkę. Jako bernardyn, ksiądz Robak, pokutuje i służy ojczyźnie jako żołnierz oraz emisariusz. Przed śmiercią wyznaje prawdę Gerwazemu i otrzymuje przebaczenie.",
+     "formula": "wina → pokuta i służba ojczyźnie → przebaczenie",
+     "example": {
+      "text": "Spowiedź Jacka znajduje się w księdze X, a w księdze XI zostaje on pośmiertnie zrehabilitowany.",
+      "note": "Gerwazy wyjawia mu, że umierający Stolnik dał znak przebaczenia."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zgoda i koncert Jankiela",
+     "principle": "W księdze XII trwa uczta zaręczynowa Tadeusza i Zosi, młodzi chcą uwłaszczyć chłopów, a Jankiel gra na cymbałach. Jego koncert to muzyczna opowieść o losach Polski.",
+     "formula": "element muzyki → wydarzenie lub nastrój z historii Polski",
+     "example": {
+      "text": "Polonez przywołuje Konstytucję 3 maja, fałszywy akord zdradę targowicką, a pod koniec brzmi Mazurek Dąbrowskiego.",
+      "note": "Wśród słuchaczy jest generał Dąbrowski."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Duchy w „Dziadach” cz. II",
+     "principle": "Podczas obrzędu prowadzonego przez Guślarza zjawiają się duchy lekkie, ciężkie i pośrednie. Dzieciom zabrakło goryczy, Złemu Panu litości dla ludzi, a Zosi prawdziwego udziału w ziemskim życiu i miłości.",
+     "formula": "Józio i Rózia: gorycz | Zły Pan: człowieczeństwo | Zosia: więź z ziemią",
+     "example": {
+      "text": "Zły Pan za życia nie miał litości dla poddanych, dlatego teraz ludzie nie mogą mu pomóc.",
+      "note": "Józio i Rózia to duchy lekkie, Zły Pan ciężki, a Zosia pośredni."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "„Świtezianka”",
+     "principle": "W balladzie strzelec przysięga dziewczynie wierność, po czym ulega urokowi nimfy z jeziora. Okazuje się, że to ta sama istota. Za złamanie przysięgi spotyka go kara.",
+     "formula": "przysięga → zdrada → kara",
+     "example": {
+      "text": "Woda pochłania strzelca, a jego dusza nie zaznaje spokoju.",
+      "note": "Przyroda i świat fantastyczny stoją tu na straży praw moralnych."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "„Reduta Ordona”",
+     "principle": "Wiersz zestawia ogromne wojsko posłuszne carowi z garstką polskich obrońców. Ten kontrast podkreśla ich bohaterstwo i potępia tyranię.",
+     "formula": "potęga tyrana kontra garstka obrońców → bohaterstwo",
+     "example": {
+      "text": "Gdy wróg zdobywa redutę, Ordon wysadza ją w powietrze, aby nie wpadła w ręce nieprzyjaciela.",
+      "note": "Tak przedstawia to wiersz. Prawdziwy oficer Ordon przeżył wybuch."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Czy każdemu duchowi można pomóc?",
+     "work": [
+      "Zły Pan prosi o jedzenie i napój.",
+      "Wieśniacy zaspokajają jego potrzeby i otwierają mu drogę do nieba."
+     ],
+     "note": "Zły Pan nie okazał ludziom litości, więc nie mogą mu pomóc."
+    },
+    {
+     "type": "trap_right",
+     "title": "Czy każdemu duchowi można pomóc?",
+     "work": [
+      "Zły Pan prosi o jedzenie i napój.",
+      "Ptaki, duchy skrzywdzonych poddanych, nie pozwalają mu się posilić. Pomoc jest niemożliwa."
+     ],
+     "note": "Los widma jest karą za brak człowieczeństwa."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj notatkę o „Dziadach” cz. II. Wskaż zdanie z pierwszym błędem.",
+     "lines": [
+      "Józio i Rózia należą do duchów lekkich.",
+      "Dzieci proszą o dwa ziarnka gorczycy.",
+      "Zosia należy do duchów pośrednich.",
+      "Młodzieńcy chwytają Zosię za ręce i od razu otwierają jej drogę do nieba."
+     ],
+     "wrongLine": 3,
+     "explanation": "Wieśniacy nie mogą pomóc Zosi podczas obrzędu. Guślarz mówi im: „to są marne cienie”.",
+     "fix": "Guślarz zapowiada, że Zosia musi jeszcze latać z wiatrem przez dwa lata, zanim trafi do nieba."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p2.4",
+   "title": "Kochanowski i czytanie poezji",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Fraszki o tym, co cenne",
+     "principle": "W „Na zdrowie” zdrowie okazuje się cenniejsze od innych dóbr. W „Na dom w Czarnolesie” poeta prosi między innymi o zdrowie, czyste sumienie i życzliwość ludzi.",
+     "formula": "fraszka = krótki wiersz żartobliwy lub refleksyjny",
+     "example": {
+      "text": "„Ślachetne zdrowie, / Nikt się nie dowie, / Jako smakujesz, / Aż się zepsujesz”.",
+      "note": "Wartość zdrowia dostrzega się dopiero wtedy, gdy go zabraknie."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "„Na lipę”: kto mówi?",
+     "principle": "Podmiot liryczny to osoba lub postać mówiąca w wierszu, a adresat to ten, do kogo się mówi. W „Na lipę” uosobione drzewo zaprasza Gościa do odpoczynku w cieniu.",
+     "formula": "podmiot: lipa → adresat: Gość",
+     "example": {
+      "text": "„Gościu, siądź pod mym liściem, a odpoczni sobie!”",
+      "note": "Słowa „pod mym liściem” wskazują, że mówi lipa. Fraszka chwali odpoczynek blisko natury."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Rozpacz w „Trenach”",
+     "principle": "Po śmierci Urszulki mówiący ojciec wyraża ból. W „Trenie VII” tęsknotę budzą ubranka córki, a wyrażają ją czułe zdrobnienia. W „Trenie VIII” ból oddaje kontrast dawnej radości i obecnej pustki w domu.",
+     "formula": "pamiątki i zdrobnienia → tęsknota | dawna radość, dziś pustka → ból",
+     "example": {
+      "text": "„Pełno nas, a jakoby nikogo nie było” („Tren VIII”).",
+      "note": "W domu są ludzie, ale brak jednego dziecka zmienił wszystko."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Bajka i jej morał",
+     "principle": "Bajka to krótki, zwykle wierszowany utwór z nauką wyrażoną wprost lub ukrytą. W „Ptaszkach w klatce” Ignacego Krasickiego stary i młody czyżyk inaczej oceniają niewolę.",
+     "formula": "rozmowa → różne postawy → morał",
+     "example": {
+      "text": "Stary czyżyk mówi: „Jam był wolny, dziś w klatce – i dlatego płaczę”.",
+      "note": "Młody urodził się w klatce i nie zna swobody. Wygody nie zastąpią wolności."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Nowy wiersz: szukaj dowodów",
+     "principle": "Wiersz można analizować bez wcześniejszej znajomości. Ustal, kto mówi, co przeżywa i jak patrzy na świat. Każdy wniosek oprzyj na słowach z tekstu.",
+     "formula": "kto mówi? + co czuje? + które wersy to pokazują?",
+     "example": {
+      "text": "Słowa Wisławy Szymborskiej „zrodziliśmy się bez wprawy” (z wiersza „Nic dwa razy”) wskazują, że życia nie można wcześniej przećwiczyć.",
+      "note": "Przyjmij opinię o wierszu tylko wtedy, gdy potwierdza ją tekst."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2024,
+      "number": "15.1",
+      "page": 14
+     },
+     "prompt": "Przeczytaj wiersz „Dar” Czesława Miłosza.\n\nCzesław Miłosz (1911–2004)\nJeden z najwybitniejszych polskich poetów, prozaik, eseista, historyk literatury. W 1980 r. otrzymał Nagrodę Nobla w dziedzinie literatury.\n\nCzesław Miłosz\nDAR\n\nDzień taki szczęśliwy.\nMgła opadła wcześnie, pracowałem w ogrodzie.\nKolibry przystawały nad kwiatem kaprifolium¹.\nNie było na ziemi rzeczy, którą chciałbym mieć.\nNie znałem nikogo, komu warto byłoby zazdrościć.\nCo przydarzyło się złego, zapomniałem.\nNie wstydziłem się myśleć, że byłem, kim jestem.\nNie czułem w ciele żadnego bólu.\nProstując się, widziałem niebieskie morze i żagle.\n\nBerkeley, 1971\n\nCzesław Miłosz, Dar, [w:] tegoż, Wiersze wszystkie, Kraków 2018.\n\n¹ Kapryfolium – tu: kaprifolium – pnący krzew o różowych, białych lub żółtawych kwiatach.\n\nSpośród podanych niżej sformułowań wybierz te trzy, które dotyczą podmiotu lirycznego wiersza „Dar”. Następnie zapisz oznaczenia literowe tych sformułowań w miejscach wyznaczonych kropkami.\n\nA. Akceptacja siebie.\nB. Odczuwanie spokoju.\nC. Zaspokajanie ambicji.\nD. Bliska więź z innymi ludźmi.\nE. Kontakt ze światem przyrody.\n\nSformułowania, które dotyczą podmiotu lirycznego wiersza „Dar”, oznaczono literami: … , … oraz … .",
+     "connection": "Zadanie sprawdza charakteryzowanie podmiotu lirycznego.",
+     "solution": [
+      "A pasuje: „Nie wstydziłem się myśleć, że byłem, kim jestem”.",
+      "B pasuje: dzień jest szczęśliwy, nie ma w nim zazdrości ani bólu.",
+      "E pasuje: widać ogród, kolibry i morze.",
+      "C odpada: mówiący nie pragnie niczego mieć. D odpada: wiersz nie pokazuje bliskiej więzi z ludźmi."
+     ],
+     "answer": "A, B, E"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Podmiot czy adresat?",
+     "work": [
+      "W słowach „Gościu, siądź pod mym liściem” zwrot dotyczy Gościa.",
+      "Gość jest więc podmiotem lirycznym."
+     ],
+     "note": "Zwrot „Gościu” wskazuje adresata, nie osobę mówiącą."
+    },
+    {
+     "type": "trap_right",
+     "title": "Podmiot czy adresat?",
+     "work": [
+      "Słowa „pod mym liściem” wypowiada lipa: to ona jest podmiotem lirycznym.",
+      "Zwrot „Gościu” wskazuje adresata."
+     ],
+     "note": "Zapytaj osobno: kto mówi i do kogo?"
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj analizę „Trenu VIII”. Wskaż zdanie z pierwszym błędem.",
+     "lines": [
+      "Utwór zaczyna się słowami: „Wielkieś mi uczyniła pustki w domu moim”.",
+      "Dalej pada zwrot do zmarłego dziecka: „Moja droga Orszulo”.",
+      "Podmiotem lirycznym jest więc Urszulka, która zwraca się do ojca.",
+      "Wiersz wyraża ból po stracie."
+     ],
+     "wrongLine": 2,
+     "explanation": "Urszulka jest adresatką. Zwrot do niej pokazuje, do kogo skierowane są słowa.",
+     "fix": "Podmiotem lirycznym jest ojciec, który zwraca się do zmarłej Urszulki."
+    }
+   ]
+  }
+ ]
+}

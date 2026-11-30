@@ -1,0 +1,570 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "pol_ch04",
+ "lessons": [
+  {
+   "lessonId": "lesson:p4.1",
+   "title": "Rodzaje i gatunki literackie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Epika, liryka, dramat",
+     "principle": "W epice narrator opowiada o zdarzeniach. W liryce podmiot liryczny wyraża przeżycia i myśli. Dramat jest zwykle przeznaczony na scenę: tworzą go wypowiedzi postaci (tekst główny) i didaskalia (tekst poboczny).",
+     "formula": "narrator → epika | podmiot liryczny → liryka | wypowiedzi postaci + didaskalia → dramat",
+     "example": {
+      "text": "Epika: „Pan Tadeusz”, „Latarnik”. Liryka: „Tren VIII”, „Na zdrowie”. Dramat: „Zemsta”, „Balladyna”.",
+      "note": "Wiersz nie przesądza o rodzaju: „Pan Tadeusz” ma narratora, więc to epika. Fabułę mają i epika, i dramat."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2021,
+      "number": "7.1",
+      "page": 8
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nDo tego samego rodzaju literackiego co Pan Tadeusz Adama Mickiewicza należy",
+     "options": [
+      "A. Zemsta Aleksandra Fredry.",
+      "B. Tren VIII Jana Kochanowskiego.",
+      "C. Balladyna Juliusza Słowackiego.",
+      "D. Quo vadis Henryka Sienkiewicza."
+     ],
+     "connection": "Zadanie sprawdza rodzaje literackie.",
+     "solution": [
+      "„Pan Tadeusz” ma narratora i fabułę, więc należy do epiki.",
+      "„Zemsta” i „Balladyna” to dramaty, a „Tren VIII” to liryka.",
+      "„Quo vadis” jest powieścią, czyli także epiką."
+     ],
+     "answer": "D – „Quo vadis” Henryka Sienkiewicza."
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2021,
+      "number": "7.2",
+      "page": 8
+     },
+     "prompt": "Podaj jedną cechę charakterystyczną dla rodzaju literackiego, do którego należy Pan Tadeusz Adama Mickiewicza.",
+     "connection": "Zadanie sprawdza cechy rodzajów literackich.",
+     "solution": [
+      "„Pan Tadeusz” należy do epiki.",
+      "W epice o zdarzeniach opowiada narrator. To wystarczy jako jedna cecha."
+     ],
+     "answer": "Obecność narratora (uznawane są też: świat przedstawiony, fabuła, opisy, opowiadanie)."
+    },
+    {
+     "type": "rule",
+     "title": "Kto opowiada?",
+     "principle": "Narrator pierwszoosobowy mówi „ja” i zwykle uczestniczy w zdarzeniach. Trzecioosobowy opowiada o innych. Gdy wie o wszystkim, także o myślach bohaterów, nazywamy go wszechwiedzącym. Narratora nie utożsamiaj z autorem.",
+     "formula": "1. os. → zwykle uczestnik | 3. os. + znajomość myśli → wszechwiedzący",
+     "example": {
+      "text": "„Wstąpiłem na działo” („Reduta Ordona”) – 1. osoba. „Próbował zebrać myśl i objąć swe nowe położenie” („Latarnik”) – 3. osoba.",
+      "note": "W drugim przykładzie narrator wie, co dzieje się w myślach Skawińskiego."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2026,
+      "number": "5",
+      "page": 7
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nStanisław Lem\nPRZYJACIEL AUTOMATEUSZA\n\nPewien robot, mając wyruszyć w daleką a niebezpieczną drogę, posłyszał o wielce pożytecznym urządzeniu, które wynalazca jego nazwał elektrycznym przyjacielem. Pomyślał, że raźniej mu będzie na duszy, jeśli otrzyma towarzysza, choćby miała nim być tylko maszyna, udał się więc do wynalazcy i poprosił, aby opowiedział o sztucznym przyjacielu.\n– Służę ci – odparł wynalazca. (Jak wiadomo, w bajkach wszyscy się „tykają”¹, nawet smoków nie tytułuje się panami i jedynie do królów trzeba się odzywać w liczbie mnogiej). To mówiąc, wyjął z kieszeni garść metalowych ziarenek, podobnych do drobnego śrutu.\n– Co to jest? – zdziwił się robot.\n– A jak się nazywasz, bo zapomniałem cię o to zapytać we właściwym miejscu tej bajki? – spytał wynalazca.\n– Nazywam się Automateusz.\n– To dla mnie za długie, będę cię nazywał Automkiem.\n– Kiedy to od Automasza, ale niech ci będzie – odparł tamten.\n– A zatem, mój zacny Automku, masz przed sobą garść elektroprzyjaciół. Musisz wiedzieć, że z powołania i specjalizacji jestem miniaturyzatorem. To znaczy urządzenia wielkie i ciężkie zmieniam na małe i przenośne. Każde takie ziarenko jest koncentratem elektrycznego myślenia, niezmiernie wszechstronnym i rozumnym. Nie powiem ci, że to geniusz, gdyż byłaby to przesada, podobna do fałszywej reklamy. Co prawda, zamiarem moim jest właśnie stworzyć elektrycznych geniuszów i nie spocznę, póki nie zrobię tak malutkich, aby ich można było nosić w kieszeni tysiące; dopiero kiedy wsypię ich do worków i będę sprzedawał na wagę, jak piasek, dopnę wymarzonego celu. Ale mniejsza o te moje plany na przyszłość, na razie sprzedaję elektroprzyjaciół na sztuki, i to niedrogo: za jednego biorę tyle, ile zaważy, w brylantach. Przyznasz chyba, jaka to umiarkowana cena, wziąwszy pod uwagę, że możesz takiego elektroprzyjaciela włożyć do ucha, gdzie będzie ci szeptał dobre rady i służył wszelką informacją. […] Czy bierzesz go? Gdybyś reflektował na tuzin, mógłbym odstąpić taniej…\n– Nie, na razie wystarczy mi jeden – odparł Automateusz. – Ale chciałbym jeszcze wiedzieć, czego właściwie mogę się po nim spodziewać? Czy potrafi dopomóc w ciężkiej sytuacji życiowej?\n– Jasne, przecież po to właśnie jest! – odparł pogodnie wynalazca. Podrzucił na dłoni garść ziaren, lśniących metalicznie, gdyż były sporządzone z rzadkich metali, i ciągnął: – Oczywiście, nie możesz liczyć na pomoc w sensie fizycznym, ale nie o nią przecież chodzi. Pokrzepiające uwagi, dobre i bystre rady, rozsądne refleksje, korzystne dla ciebie wskazania, napomnienia, przestrogi, jak również słowa otuchy, sentencje, dodające wiary we własne siły, oraz głębokie myśli, pozwalające sprostać każdej, jakiejkolwiek trudnej, a nawet groźnej sytuacji – oto tylko drobna część repertuaru moich elektroprzyjaciół. Są absolutnie oddani, wierni, stale przytomni, bo nigdy nie śpią, są też nad wyraz trwali, estetyczni, a sam widzisz, jacy poręczni! Więc jak, bierzesz tylko jednego?\n– Tak – odparł Automateusz. – Powiedz mi jeszcze, proszę, co będzie, jeżeli mi go ktoś ukradnie? Czy wróci do mnie? Czy doprowadzi złodzieja do zguby?\n– Co to, to nie – odrzekł wynalazca. – Będzie mu służył tak samo pilnie i wiernie jak poprzednio tobie. Nie możesz wymagać zbyt wiele, mój Automku, nie opuści cię w biedzie, jeśli ty jego nie opuścisz. Ale to ci nie grozi, jeżeli tylko włożysz go do ucha i będziesz miał je zawsze zatkane watą…\n– Dobrze – zgodził się Automateusz. – A jak mam do niego mówić?\n– Wcale nie musisz mówić, wystarczy, abyś bezdźwięcznie wyszeptał cokolwiek, a usłyszy cię doskonale. Co do jego imienia, to zwie się Wuch. Możesz mówić doń „mój Wuchu”, to wystarczy.\n– Doskonale – odparł Automateusz.\nZważyli Wucha, wynalazca otrzymał zań ładny brylancik, a robot, uspokojony, że ma już towarzysza, bliską duszę na daleką drogę, ruszył przed siebie.\n\nStanisław Lem, Przyjaciel Automateusza, [w:] tenże, Bajki robotów, Kraków 2017.\n¹ Tykać się – zwracając się do kogoś, mówić mu ty; mówić komuś po imieniu.\n\nNa podstawie przytoczonego fragmentu utworu „Przyjaciel Automateusza” oceń prawdziwość podanych stwierdzeń. Wybierz P, jeśli stwierdzenie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Z pierwszego akapitu przytoczonego fragmentu utworu wynika, że narrator wie, o czym myśli Automateusz.",
+      "S2. Zdanie umieszczone w nawiasie jest komentarzem narratora do pierwszej wypowiedzi wynalazcy."
+     ],
+     "connection": "Zadanie sprawdza rolę narratora w utworze.",
+     "solution": [
+      "W pierwszym akapicie czytamy o robocie: „Pomyślał, że raźniej mu będzie na duszy”. Narrator zna więc jego myśli: P.",
+      "Zdanie w nawiasie nie należy do dialogu. Narrator objaśnia w nim, dlaczego wynalazca zwraca się do robota na „ty”: P."
+     ],
+     "answer": "1. P, 2. P"
+    },
+    {
+     "type": "rule",
+     "title": "Liryka bezpośrednia i pośrednia",
+     "principle": "W liryce bezpośredniej podmiot liryczny mówi wprost o sobie, używając 1. osoby. W pośredniej nie mówi o sobie wprost: nastrój i myśli wyraża przez opis lub sytuację.",
+     "formula": "„ja”, „mój”, czasownik w 1. os. → bezpośrednia | opis bez „ja” → pośrednia",
+     "example": {
+      "text": "„Wielkieś mi uczyniła pustki w domu moim” („Tren VIII”).",
+      "note": "Wyrazy „mi” i „moim” wskazują na lirykę bezpośrednią. Sam nastrojowy opis parku, bez form 1. osoby, należałby do pośredniej."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Ważne gatunki",
+     "principle": "Gatunek to kategoria węższa niż rodzaj. Nowela jest krótka i zwykle jednowątkowa. Epopeja to rozbudowany utwór o losach zbiorowości w przełomowym czasie. Komedia jest dramatem o pogodnym zakończeniu.",
+     "formula": "rodzaj (np. epika) → gatunek (np. nowela) → utwór",
+     "example": {
+      "text": "„Latarnik” – nowela, „Pan Tadeusz” – epopeja, „Mały Książę” – powiastka filozoficzna, „Zemsta” – komedia.",
+      "note": "„Kamienie na szaniec” to literatura faktu: opowiadają o prawdziwych ludziach i zdarzeniach."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Bajka to nie baśń",
+     "principle": "Bajka to krótki utwór, zwykle wierszowany, z morałem. Jej bohaterami są często zwierzęta, które mają cechy ludzkie. Baśń to utwór epicki, w którym świat realny łączy się z magią, a czas i miejsce są zwykle nieokreślone.",
+     "formula": "krótki utwór + morał → bajka | magia + nieokreślony czas → baśń",
+     "example": {
+      "text": "Krótki wiersz o zwierzętach zakończony pouczeniem to bajka. Opowieść o zaczarowanym królestwie to baśń.",
+      "note": "W mowie potocznej te nazwy się mieszają, więc w odpowiedzi użyj właściwego terminu."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Ballada łączy rodzaje",
+     "principle": "Ballada ma cechy epiki (narrator, fabuła), liryki (nastrojowość, strofy, środki poetyckie) i dramatu (dialogi, napięcie). Takie połączenie nazywamy synkretyzmem rodzajowym.",
+     "formula": "ballada = cechy epiki + liryki + dramatu",
+     "example": {
+      "text": "„Świtezianka”: narrator opowiada „Ona mu z kosza daje maliny”, a strzelec mówi do dziewczyny „Powiedz mi piękna, luba dziewczyno”.",
+      "note": "Opowiadanie to cecha epiki, a rozmowa postaci – dramatu."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Czy wiersz oznacza lirykę?",
+     "work": [
+      "„Pan Tadeusz” jest napisany wierszem.",
+      "Należy więc do liryki."
+     ],
+     "note": "Wierszem można napisać utwór epicki, liryczny i dramatyczny. Sama forma nie wystarcza."
+    },
+    {
+     "type": "trap_right",
+     "title": "Czy wiersz oznacza lirykę?",
+     "work": [
+      "W „Panu Tadeuszu” narrator opowiada o losach bohaterów.",
+      "Utwór należy do epiki, choć jest wierszowany."
+     ],
+     "note": "Pytaj, czy opowiada narrator, czy mówi podmiot liryczny, czy rozmawiają postacie."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj notatkę o „Dziadach” cz. II. Wskaż zdanie z pierwszym błędem.",
+     "lines": [
+      "W utworze wypowiadają się między innymi Guślarz i Starzec.",
+      "Obok ich wypowiedzi występują didaskalia.",
+      "Utwór należy do liryki, ponieważ postacie mówią wierszem.",
+      "Wśród postaci są także duchy."
+     ],
+     "wrongLine": 2,
+     "explanation": "O rodzaju nie decyduje wiersz. Wypowiedzi postaci i didaskalia są cechami dramatu.",
+     "fix": "Utwór należy do dramatu, choć postacie mówią wierszem."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p4.2",
+   "title": "Środki stylistyczne i budowa wiersza",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Epitet i porównanie",
+     "principle": "Epitet to określenie rzeczownika, najczęściej przymiotnik. Porównanie zestawia dwa zjawiska za pomocą wyrazu takiego jak „jak”, „niczym”, „niby” albo „jakby”.",
+     "formula": "określenie rzeczownika → epitet | A + jak / niczym / niby + B → porównanie",
+     "example": {
+      "text": "„Pan Tadeusz”: w wyrażeniu „bursztynowy świerzop” epitetem jest „bursztynowy”, a „gryka jak śnieg biała” zawiera porównanie.",
+      "note": "Bursztyn i śnieg pozwalają wyobrazić sobie barwy pól: żółtą i białą."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Metafora i funkcja środka",
+     "principle": "Metafora (przenośnia) łączy wyrazy tak, że powstaje nowe, niedosłowne znaczenie. Opisując funkcję środka, powiedz, co pokazuje właśnie w tym tekście: jaki nastrój, cechę lub ocenę.",
+     "formula": "środek + cytat + konkretny efekt w tekście = funkcja",
+     "example": {
+      "text": "„I przed narodem niosą oświaty kaganiec” („Testament mój”).",
+      "note": "Kaganiec to dawna lampka. Przenośnia ukazuje wiedzę jako światło, które wskazuje narodowi drogę."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2020,
+      "number": "10",
+      "page": 9
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nHenryk Sienkiewicz\nQUO VADIS\n\nSkończywszy wreszcie ułożoną poprzednio pieśń, [Neron] począł improwizować, szukając wielkich porównań w widoku, który się przed nim roztaczał. […]\nPo krótkiej chwili milczenia zawrzała burza oklasków. Lecz z oddali odpowiedziało mu wycie tłumów. Teraz nikt już nie wątpił, że to cezar rozkazał spalić miasto, by sobie wyprawić widowisko i śpiewać przy nim pieśni. […]\nNero zwrócił się do Tygellina:\n– Czy mogę liczyć na wierność żołnierzy?\n– Tak, boski! – odpowiedział prefekt.\nLecz Petroniusz wzruszył ramionami.\n– Na ich wierność, lecz nie na ich liczbę – rzekł. – Zostań tymczasem tu, gdzie jesteś, bo tu najbezpieczniej, a ten lud trzeba uspokoić.\nTegoż zdania był i Seneka, i konsul Licyniusz. Tymczasem w dole wzburzenie rosło. Lud zbroił się w kamienie, w drągi od namiotów, w deski z wozów i taczek i w rozmaite żelaziwo. Po niejakim czasie kilku z przywódców kohort przyszło z oznajmieniem, że pretorianie¹, napierani przez tłumy, zachowują z największym wysileniem linię bojową i nie mając rozkazu uderzenia, nie wiedzą, co czynić.\n– Bogowie! – rzekł Nero. – Co za noc! Z jednej strony pożar, z drugiej rozhukane morze ludu. […]\n– Panie – odpowiedział niepewnym głosem Tygellin – ja zrobiłem wszystko, co mogłem, ale niebezpieczeństwo jest groźne… Przemów, panie, do ludu i poczyń mu obietnice.\n– Cezar miałby przemawiać do tłuszczy²? Niech to uczyni inny w moim imieniu. Kto się tego podejmie?\n– Ja! – odrzekł spokojnie Petroniusz.\n– Idź, przyjacielu! Tyś mi najwierniejszy w każdej potrzebie… Idź i nie szczędź³ obietnic.\n[…]\nPetroniusz, stanąwszy u stóp arkad, kazał sobie podać białego konia i siadłszy na niego, pojechał na czele towarzyszy przez głębokie szeregi pretoriańskie ku czarnej, wyjącej tłuszczy, bezbronny, mając w ręku cienką laskę z kości słoniowej, którą się zwykle podpierał.\nI przyjechawszy tuż, wparł konia w tłumy. […] Rozszalała fala wnet otoczyła jego i orszak, za nią widać było istotnie jakby morze głów, ruchome, kotłujące się, straszne.\nWrzaski wzmogły się jeszcze i zmieniły się w nieludzki ryk; drągi, widły, a nawet i miecze chwiały się nad głową Petroniusza, drapieżne ręce wyciągały się ku cuglom jego konia i ku niemu, lecz on wjeżdżał coraz głębiej, zimny, obojętny, pogardliwy. Chwilami uderzał laską po głowach najzuchwalszych, tak jakby torował sobie drogę w zwykłym ścisku, i ta jego pewność, ten spokój zdumiewały jednakże rozhukaną tłuszczę. Poznano go wreszcie i liczne głosy poczęły wołać:\n– Petroniusz! Arbiter elegantiarum!⁴ Petroniusz!… […]\nWówczas wyprostował się na koniu i począł mówić donośnym, spokojnym głosem:\n– Obywatele! Niech ci, którzy mnie usłyszą, powtórzą słowa moje tym, którzy stoją dalej, wszyscy zaś niechaj się zachowają jak ludzie, nie jak zwierzęta w arenach.\n– Słuchamy! Słuchamy!…\n– Zatem słuchajcie. Miasto zostanie odbudowane. Ogrody Lukulla, Mecenasa, Cezara i Agrypiny będą dla was otwarte! Od jutra rozpocznie się rozdawnictwo zboża, wina i oliwy, tak aby każdy mógł napełnić brzuch aż do gardła! Potem cezar wyprawi wam igrzyska, jakich świat nie widział dotąd, przy których czekają was uczty i dary. Bogatsi będziecie po pożarze niż przed pożarem!\nOdpowiedział mu pomruk, który rozchodził się tak od środka na wszystkie strony, jak rozchodzą się fale na wodzie, w którą wrzucił ktoś kamień: to bliżsi powtarzali dalszym jego słowa. Potem tu i ówdzie ozwały się okrzyki gniewne lub potakujące, które zmieniły się wreszcie w jeden powszechny, olbrzymi wrzask:\n– Panem et circenses!⁵…\n\nHenryk Sienkiewicz, Quo vadis, Wrocław 2002.\n\n¹ Pretorianie – żołnierze gwardii przybocznej cezara.\n² Tłuszcza – tłum; tu: pogardliwie o protestujących mieszkańcach Rzymu.\n³ Nie szczędzić – tu: nie ograniczać.\n⁴ Arbiter elegantiarum (łac.) – autorytet w sprawach mody, elegancji i dobrego smaku.\n⁵ Panem et circenses! (łac.) – „Chleba i igrzysk!” – zawołanie rzymskiego ludu domagającego się darmowego wyżywienia i rozrywek.\n\nOceń prawdziwość podanych stwierdzeń. Wybierz P, jeśli stwierdzenie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Sformułowania „rozszalała fala” i „morze głów” podkreślają liczebność pretorianów powstrzymujących protestujący tłum.",
+      "S2. O stosunku Nerona do buntującego się tłumu świadczy określenie „tłuszcza”, którego cezar używa w swojej wypowiedzi."
+     ],
+     "connection": "Zadanie sprawdza znaczenie sformułowań w tekście literackim.",
+     "solution": [
+      "„Rozszalała fala” i „morze głów” oznaczają tłum, który otacza Petroniusza, a nie pretorianów. Zdanie 1. jest fałszywe.",
+      "Neron nazywa ludzi „tłuszczą”. Przypis wyjaśnia, że to określenie pogardliwe. Zdanie 2. jest prawdziwe."
+     ],
+     "answer": "1. F, 2. P"
+    },
+    {
+     "type": "rule",
+     "title": "Ożywienie a uosobienie",
+     "principle": "Ożywienie (animizacja) nadaje rzeczom lub zjawiskom cechy istot żywych. Uosobienie (personifikacja) nadaje im, a także zwierzętom lub pojęciom, cechy typowo ludzkie, na przykład mowę lub ludzkie uczucia.",
+     "formula": "cecha istoty żywej → ożywienie | cecha typowo ludzka → uosobienie",
+     "example": {
+      "text": "„Pali piersią, rwie zębem, oddechem zabija” – ożywienie kuli („Reduta Ordona”). Wiatr szeptał tajemnice – uosobienie wiatru.",
+      "note": "Zęby i oddech ma także zwierzę. Tajemnice może szeptać człowiek."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zwrot, powtórzenie, wyolbrzymienie",
+     "principle": "Apostrofa to bezpośredni, często uroczysty zwrot do adresata, także zmarłego albo pojęcia. Anafora to powtórzenie na początku kolejnych wersów lub zdań. Hiperbola to wyolbrzymienie.",
+     "formula": "zwrot → apostrofa | ten sam początek → anafora | przesada → hiperbola",
+     "example": {
+      "text": "Anafora w „Reducie Ordona”: „Car dziwi się — ze strachu drżą Petersburczany, / Car gniewa się — ze strachu mrą jego dworzany”.",
+      "note": "Apostrofa: „Moja droga Orszulo” („Tren VIII”). Hiperbola: „huk jak stu gromów” („Reduta Ordona”), tu wyrażona porównaniem."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kontrast, zdrobnienie, onomatopeja",
+     "principle": "Kontrast zestawia przeciwieństwa. Zdrobnienie może wyrażać czułość albo lekceważenie. Onomatopeja naśladuje dźwięk brzmieniem wyrazu.",
+     "formula": "przeciwieństwo → kontrast | brzmienie jak dźwięk → onomatopeja",
+     "example": {
+      "text": "„Pełno nas, a jakoby nikogo nie było” – kontrast („Tren VIII”). „Zwiędła szeleszcze gałązka” – onomatopeja w słowie „szeleszcze” („Świtezianka”).",
+      "note": "Zdrobnienie „maluczką” w „Trenie VIII” wyraża czułość. Wyraz „cichy” mówi o dźwięku, ale go nie naśladuje."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Sylaby i rymy",
+     "principle": "Licząc sylaby, policz samogłoski, ale pomiń „i”, które tylko zmiękcza, oraz „u” w połączeniach typu „au” w słowie „auto”. Rym męski obejmuje jedną, akcentowaną sylabę, a żeński zaczyna się w akcentowanej sylabie przedostatniej. Układ rymów zapisujemy literami.",
+     "formula": "aabb → parzyste | abab → krzyżowe | abba → okalające",
+     "example": {
+      "text": "Li-two Oj-czy-zno mo-ja ty jes-teś jak zdro-wie: 2 + 3 + 2 + 1 + 2 + 1 + 2 = 13 sylab.",
+      "note": "W „zdrowie” litera „i” tylko zmiękcza „w”. Rym „zdrowie – dowie” z „Pana Tadeusza” jest żeński i parzysty."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Czy „mgła – szkła” to rym żeński?",
+     "work": [
+      "Wyraz „mgła” jest rodzaju żeńskiego.",
+      "Rym „mgła – szkła” jest więc żeński."
+     ],
+     "note": "Nazwa rymu nie zależy od rodzaju gramatycznego wyrazu."
+    },
+    {
+     "type": "trap_right",
+     "title": "Czy „mgła – szkła” to rym żeński?",
+     "work": [
+      "Wyrazy „mgła” i „szkła” mają po jednej sylabie.",
+      "Rym „mgła – szkła” jest męski."
+     ],
+     "note": "Sprawdź liczbę sylab i miejsce akcentu."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "W „Trenie VIII” sąsiadują wersy: „Teraz wszytko umilkło, szczere pustki w domu, / Nie masz zabawki, nie masz rośmiać sie nikomu”. Wskaż pierwsze błędne zdanie analizy.",
+     "lines": [
+      "Oba wersy mają po 13 sylab.",
+      "Rymują się ich ostatnie wyrazy: „domu” i „nikomu”.",
+      "Rym jest męski, bo rzeczownik „dom” ma rodzaj męski.",
+      "Rymujące się wersy sąsiadują ze sobą, więc rym jest parzysty."
+     ],
+     "wrongLine": 2,
+     "explanation": "Liczy się akcent: w wyrazach do-mu i ni-ko-mu pada on na przedostatnią sylabę. Rodzaj rzeczownika nie ma znaczenia.",
+     "fix": "Rym jest żeński, bo akcent w obu wyrazach pada na przedostatnią sylabę."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p4.3",
+   "title": "Czytanie tekstu: informacje, opinie, akapity",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Fakt czy opinia",
+     "principle": "Fakt można sprawdzić, na przykład w dokumencie lub przez pomiar. Opinia wyraża ocenę, przekonanie albo powinność. Jedno zdanie może zawierać fakt i opinię.",
+     "formula": "da się sprawdzić → fakt | ocena, „warto”, „powinien” → opinia",
+     "example": {
+      "text": "Ruiny opuszczone w XIV wieku są najbardziej fascynującym miejscem w regionie.",
+      "note": "Wiek opuszczenia można sprawdzić, ale „najbardziej fascynującym” to ocena. Sam stopień wyższy nie wystarcza: „Wisła jest dłuższa od Odry” to fakt."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Informacje w tekście",
+     "principle": "Do każdej odpowiedzi znajdź potwierdzenie w tekście, a nie w swojej wiedzy. Porównaj czasowniki oraz kierunek przyczyny i skutku. Jeśli polecenie wskazuje akapit, szukaj tylko w nim.",
+     "formula": "stwierdzenie → miejsce w tekście → porównanie sensu",
+     "example": {
+      "text": "Tekst: Niebieskie światło ekranu opóźnia zasypianie. Stwierdzenie: Niebieskie światło ekranu przyspiesza zasypianie.",
+      "note": "Zmieniono jeden czasownik na przeciwny, więc stwierdzenie jest fałszywe."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2023,
+      "number": "13",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nJolanta Maria Berent\nODBLOKUJ SWÓJ TALENT\n\nUważasz, że masz jakiś talent? Wykorzystujesz go? Pozwalasz, żeby cię napędzał? Tak naprawdę na jednym talencie się nie kończy. Zdaniem autorów testu Gallupa¹ masz ich znacznie więcej! Może rzeczywiście nie potrafisz rysować, nie grasz na żadnym instrumencie, śpiewając, nie zawsze trafiasz w nutę, a w kuchni sprawdzasz się najlepiej przy robieniu herbaty, ale na pewno masz inne zalety, które za talent można uznać.\n\nPonieważ słowo „talent” łączone jest zwykle ze zdolnościami artystycznymi lub z jakąś praktyczną umiejętnością, często uznajemy, że jesteśmy raczej umiarkowanie utalentowani. Owszem, coś potrafimy, coś nam „wychodzi”, coś lubimy... Ale talent? To dar, który spływa na wybranych! A gdyby przyjąć, że każdy został nim obdarzony?\n\nTalentów jest sporo. Dokładnie 34. Przynajmniej tak twierdzą badacze Instytutu Gallupa, którzy przez dziesięciolecia prześwietlali ludzkie cechy, by wyłowić te najcenniejsze. Czy wpadłbyś na to, że talentem jest bliskość? Albo rozwaga, odpowiedzialność? Dla badaczy talent to „powtarzający się wzorzec zachowania, myślenia i odczuwania, który może znaleźć praktyczne zastosowanie”. Innymi słowy: sposób, w jaki stawiasz czoło określonym sytuacjom, prawdziwy motor twoich działań. Coś, co łatwo przychodzi, po co chętnie sięgasz i co przynosi ponadprzeciętne rezultaty. Może twój dar to „rywalizacja” (chętnie mierzysz się z innymi), „bezstronność” (z łatwością rozwiązujesz konflikty), a może „optymizm” (twoja szklanka jest zawsze w połowie pełna).\n\nJak przejawiają się Gallupowskie talenty na co dzień? Weźmy na przykład „elastyczność”. Człowiek z wysokim poziomem tej cechy postrzega przyszłość nieco inaczej niż pozostali. Ona jest po prostu bliżej. Kiedy słyszy: „chodź na zebranie, robimy plany na trzy lata”, ma ochotę uciekać. On zajmuje się tym, co ma przed nosem. Nie znosi harmonogramów, uporządkowanych schematów działania, ścisłych procedur. Reaguje na to, co wydarza się teraz. Z kolei ktoś z talentem „uczenie się” czerpie wielką przyjemność ze zdobywania wiedzy. Dla niego proces nauki nie ma końca. Wciąż eksperymentuje, sprawdza, zgłębia.\n\nNie da się jednak ukryć, że każdy talent może też mieć ciemną stronę. Weźmy „naprawianie”. Jeśli masz ten talent, prawdopodobnie jesteś postrzegany jako osoba, która potrafi rozwiązać każdy problem. Tacy ludzie ulepszają, odnawiają, wskrzeszają. Mają rentgen w oczach – widzą, co nie działa, i wiedzą, jak to zmienić. Wszystko świetnie, póki nie zaczną naprawiać innych…\n\nOdkrycie własnych talentów bywa energetyzującym doświadczeniem. Ważne, by zrozumieć ich istotę. Odkryć, które są zaniedbane i niedocenione, i znaleźć sposób na ich odblokowanie. Badacze zauważają, że talenty nie są dane nam raz na całe życie. Można je rozwijać i świadomie kształtować. Ważne więc, by skupiać się na swoich mocnych stronach, ale też – by włączać do codziennego życia nowe sposoby działania i reagowania. Stanie się ono wtedy ciekawsze, bogatsze. Talent bez naszego wsparcia może przecież zmarnieć. Ale to już wiemy od dawna – z pewnej przypowieści².\n\nNa podstawie: Jolanta Maria Berent, Odkorkuj swój talent. Według Instytutu Gallupa jest ich aż 34, www.focus.pl.\n\n¹ Test Gallupa – test, który umożliwia ocenę natężenia cech zwanych talentami.\n² Z pewnej przypowieści – nawiązanie do biblijnej przypowieści o talentach; zgodnie z jej przesłaniem każdy człowiek otrzymuje jakiś dar albo jakąś umiejętność, które powinien pomnożyć, czyli rozwinąć.\n\nSpośród podanych pytań wskaż to, na które można znaleźć odpowiedź w 5. akapicie tekstu Jolanty Marii Berent. Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. Jak badacze definiują talent?",
+      "B. W jaki sposób można odkryć swoje talenty?",
+      "C. Czy posiadane talenty mogą mieć jakieś minusy?",
+      "D. Jak pielęgnowanie talentów wpływa na nasze życie?"
+     ],
+     "connection": "Zadanie sprawdza wyszukiwanie informacji w tekście.",
+     "solution": [
+      "Akapit 5. zaczyna się od stwierdzenia, że „każdy talent może też mieć ciemną stronę”.",
+      "Przykładem jest „naprawianie”, które staje się kłopotem, gdy ktoś zaczyna naprawiać innych.",
+      "Definicja talentu jest w akapicie 3., a odkrywanie i rozwijanie talentów – w akapicie 6. Zostaje C."
+     ],
+     "answer": "C – „Czy posiadane talenty mogą mieć jakieś minusy?”"
+    },
+    {
+     "type": "rule",
+     "title": "Śródtytuł",
+     "principle": "Dobry śródtytuł obejmuje główny temat akapitu i nie dodaje niczego od siebie. Gdy polecenie wymaga równoważnika zdania, nie używaj czasownika w formie osobowej ani formy na -no, -to.",
+     "formula": "śródtytuł = temat całego akapitu bez dopowiedzeń",
+     "example": {
+      "text": "Akapit o korzyściach z uli w mieście. Trafnie: Zalety pasiek miejskich.",
+      "note": "„Pszczoły dobrze czują się w mieście” to zdanie z orzeczeniem, więc nie jest równoważnikiem. „Miód” nie obejmuje całego tematu."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Streszczenie",
+     "principle": "Streszczenie przekazuje własnymi słowami najważniejsze myśli tekstu w logicznej kolejności. Pomiń drobne szczegóły, cytaty i własne oceny.",
+     "formula": "główne myśli + własne słowa − szczegóły − oceny",
+     "example": {
+      "text": "Tekst: Wiele gatunków ptaków, na przykład bocian biały i jaskółka, odlatuje z Polski na zimę. Streszczenie: Liczne ptaki opuszczają Polskę na zimę.",
+      "note": "Nazwy gatunków są tu przykładami, więc można je pominąć."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Związki między akapitami",
+     "principle": "Ustal, co wnosi każdy akapit: wprowadza temat, wyjaśnia przyczynę, daje przykład, rozwija myśl lub podsumowuje. W odpowiedzi nazwij związek i odwołaj się do treści obu akapitów.",
+     "formula": "akapit 1.: zjawisko → akapit 2.: przyczyny, kontynuacja lub wniosek",
+     "example": {
+      "text": "Akapit 1.: Gry planszowe znów są popularne. Akapit 2.: Ludzie szukają w nich bezpośredniego kontaktu.",
+      "note": "Akapit 2. wyjaśnia przyczynę zjawiska opisanego w akapicie 1."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2026,
+      "number": "14",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nStephen Hawking¹\nCZY MOŻEMY KSZTAŁTOWAĆ NASZĄ PRZYSZŁOŚĆ?\n\nGdy pomyślę o geniuszu, od razu przychodzi mi do głowy Einstein². Skąd się wzięły jego genialne idee? Być może z połączenia takich cech jak wnikliwa intuicja, nieschematyczne myślenie i wybitny intelekt. Einstein potrafił zajrzeć pod powierzchnię rzeczywistości, aby dotrzeć do jej głębokiej struktury. Nie ulegał dyktatowi zdrowego rozsądku. Miał odwagę zgłębiać idee, które innym zdawały się niedorzeczne. I to wyzwoliło kreatywne moce jego umysłu, co zapewniło mu rangę największego geniusza nie tylko jego czasów, lecz także wszystkich czasów.\n\nSto lat później fizycy wiedzą znacznie więcej o wszechświecie aniżeli Einstein. Dysponujemy obecnie potężnymi narzędziami badawczymi, jak akceleratory cząstek³, superkomputery czy teleskopy kosmiczne. A jednak wyobraźnia nadal ma ogromne znaczenie. Dzięki niej możemy m.in. przemieszczać się bez ograniczeń w czasie i przestrzeni czy rozpatrywać najbardziej egzotyczne zjawiska przyrody.\n\nJako małego chłopca niezwykle interesowało mnie, jak rozmaite rzeczy działają. W owych czasach można było po prostu coś rozebrać i podpatrzeć mechanizm. Nie zawsze udawało się ponownie złożyć zabawki, które rozłożyłem na części, jednak niewątpliwie w ten sposób nauczyłem się więcej niż współcześnie chłopiec lub dziewczynka, którzy próbowali zrobić to samo ze smartfonem.\n\nMoja obecna praca również polega na dociekaniu, jak coś działa, tyle że w znacznie większej skali. Już nie demontuję miniaturowych kolejek, lecz usiłuję dojść do tego, jak działa wszechświat. Jest to skomplikowane zajęcie, które fascynowało mnie i przyprawiało o dreszcz emocji przez całe moje dorosłe życie. Poszczęściło mi się, że żyłem w okresie wspaniałego rozkwitu obranej przeze mnie dyscypliny, kosmologii, która zajmuje się badaniem początków wszechświata.\n\nObecnie, dzięki pracom teoretycznym i sukcesom badań eksperymentalnych, kosmologia doprowadziła do tego, że wszechświat ma przed nami coraz mniej tajemnic. Jednak nadal są wielkie pytania, na które nie znamy odpowiedzi, i przed nami jest jeszcze wiele pracy.\n\nCo więc czeka tych, którzy są młodzi w chwili obecnej? Mogę powiedzieć z pełnym przekonaniem, że ich przyszłość będzie uzależniona od nauki i techniki w większym stopniu niż wcześniejszych pokoleń. Będą oni musieli poznać naukę lepiej niż ktokolwiek przed nimi, gdyż będzie ona stanowić o ich codziennym życiu.\n\nTak naprawdę nie wiemy, na czym będzie polegać następne wielkie odkrycie naukowe ani kto tego dokona. Jeżeli ukażemy satysfakcję, jaką dają odkrycia, zastosujemy innowacyjne i przystępne sposoby upowszechniania wiedzy, to istotnie zwiększymy szansę na odnalezienie nowego Einsteina i zainspirowanie go do podjęcia pracy naukowej. Kimkolwiek on się okaże.\n\nPamiętajcie zatem, aby kierować wzrok ku gwiazdom, a nie – patrzeć na własne stopy. Próbujcie rozeznać się w tym, co widzicie, i zadawajcie sobie pytanie, dlaczego wszechświat w ogóle istnieje. Bądźcie dociekliwi. Najważniejsze, aby się nie poddawać. Puśćcie wodze swojej wyobraźni. Kształt przyszłości zależy od was.\n\nNa podstawie: Stephen Hawking, Czy możemy kształtować naszą przyszłość?, [w:] tenże, Krótkie odpowiedzi na wielkie pytania, przeł. Marek Krośniak, Poznań 2018.\n¹ Stephen Hawking (1942–2018) – wybitny brytyjski fizyk i astronom.\n² Albert Einstein (1879–1955) – wybitny fizyk i matematyk, laureat Nagrody Nobla.\n³ Akcelerator cząstek – urządzenie służące do nadawania cząstkom elementarnym wielkich prędkości, stosowane m.in. w fizyce jądrowej.\n\nWyjaśnij, jaki związek zachodzi między treścią akapitów 3. i 4.",
+     "connection": "Zadanie sprawdza związki treści między akapitami.",
+     "solution": [
+      "Akapit 3.: w dzieciństwie autor sprawdzał, jak działają zabawki.",
+      "Akapit 4.: w pracy naukowej bada, jak działa wszechświat. Słowo „również” nawiązuje do poprzedniego akapitu.",
+      "Nazwij związek: akapit 4. nawiązuje do akapitu 3. i rozwija jego myśl."
+     ],
+     "answer": "Akapit 4. nawiązuje do akapitu 3. i rozwija jego myśl: autor, który w dzieciństwie chciał wiedzieć, jak działają zabawki, jako naukowiec z tą samą ciekawością bada działanie wszechświata."
+    },
+    {
+     "type": "rule",
+     "title": "Tekst, który przekonuje",
+     "principle": "Funkcja perswazyjna polega na wpływaniu na poglądy lub działania odbiorcy. Mogą ją zdradzać tryb rozkazujący, pytania retoryczne, wykrzyknienia i słowa oceniające. Nie decyduje sam temat.",
+     "formula": "wpływ na poglądy lub działania (np. rozkaz, ocena) → perswazja",
+     "example": {
+      "text": "Zabierz na zakupy własną torbę! To najlepsze, co możesz zrobić dla rzek.",
+      "note": "Tryb rozkazujący i ocena mają skłonić do działania. Sama informacja o liczbie zużytych toreb nie musi do niczego przekonywać."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Czy data oznacza fakt?",
+     "work": [
+      "„Park otwarty w 2019 roku jest najpiękniejszym miejscem w mieście”.",
+      "To wyłącznie fakt, bo podano rok."
+     ],
+     "note": "Datę można sprawdzić, ale słowo „najpiękniejszym” wyraża ocenę."
+    },
+    {
+     "type": "trap_right",
+     "title": "Czy data oznacza fakt?",
+     "work": [
+      "„Park otwarty w 2019 roku jest najpiękniejszym miejscem w mieście”.",
+      "Rok otwarcia to fakt, a nazwanie parku najpiękniejszym miejscem to opinia."
+     ],
+     "note": "W każdym zdaniu oddziel to, co sprawdzalne, od oceny."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "W zadaniu oceniano zdania z recenzji spektaklu. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "„Spektakl trwał 120 minut” – fakt, bo czas można zmierzyć.",
+      "„Aktorzy zagrali zachwycająco” – opinia, bo to ocena.",
+      "„Akcja spektaklu z 14 października była zbyt powolna” – tylko fakt, bo jest data.",
+      "„Bilety sprzedawano w kasie teatru” – fakt, bo można to sprawdzić."
+     ],
+     "wrongLine": 2,
+     "explanation": "Termin spektaklu można sprawdzić, ale słowa „zbyt powolna” wyrażają ocenę. Data nie zmienia oceny w fakt.",
+     "fix": "To zdanie zawiera opinię, bo ocenia tempo akcji."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p4.4",
+   "title": "Plakat, symbol, ironia i frazeologia",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Odczytywanie plakatu",
+     "principle": "Wybierz element graficzny, nazwij go dokładnie i wyjaśnij jego sens w utworze. Zwróć uwagę na przedmioty, barwy, układ i napisy. Sam opis obrazka nie wystarcza.",
+     "formula": "element → sens przenośny → związek z treścią utworu",
+     "example": {
+      "text": "Wyobraź sobie plakat „Zemsty”: pęknięty mur i dwie skrzyżowane szable.",
+      "note": "Mur przypomina przedmiot sporu, pęknięcie może oznaczać podział, a szable – konflikt Cześnika i Rejenta."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Symbol a alegoria",
+     "principle": "Alegoria ma zwykle jedno, utrwalone znaczenie przenośne. Symbol jest wieloznaczny, a jego sens odczytuje się z kontekstu. Znaczenie znane z innych utworów sprawdź w danym tekście.",
+     "formula": "jedno utrwalone znaczenie → alegoria | wiele możliwych znaczeń → symbol",
+     "example": {
+      "text": "Lis w bajkach bywa alegorią chytrości. Czerwona plama na czole Balladyny jest symbolem.",
+      "note": "Plamę można odczytać jako znak zbrodni, winy, której nie da się zmazać, lub zapowiedź kary."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "3",
+      "page": 5
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nAntoine de Saint-Exupéry\nMAŁY KSIĄŻĘ\n\nW ten sposób Mały Książę oswoił lisa. A gdy godzina rozstania była bliska, lis powiedział:\n– Ach, będę płakać!\n– To twoja wina – odpowiedział Mały Książę – nie życzyłem ci nic złego. Sam chciałeś, abym cię oswoił…\n– Oczywiście – odparł lis.\n– Ale będziesz płakać?\n– Oczywiście.\n– A więc nic nie zyskałeś na oswojeniu?\n– Zyskałem coś ze względu na kolor zboża – powiedział lis, a później dorzucił: – Idź jeszcze raz zobaczyć róże. Zrozumiesz wtedy, że twoja róża jest jedyna na świecie. Gdy przyjdziesz pożegnać się ze mną, zrobię ci prezent z pewnej tajemnicy.\n\nMały Książę poszedł zobaczyć się z różami.\n– Nie jesteście podobne do mojej róży, nie macie jeszcze żadnej wartości – powiedział różom. – Nikt was nie oswoił i wy nie oswoiłyście nikogo. Jesteście takie, jaki był dawniej lis. Był zwykłym lisem, podobnym do stu tysięcy innych lisów. Lecz zrobiłem go swoim przyjacielem i teraz jest dla mnie jedyny na świecie.\nRóże bardzo się zawstydziły.\n– Jesteście piękne, lecz próżne – powiedział im jeszcze. – Nie można dla was poświęcić życia. Oczywiście moja róża wydawałaby się zwykłemu przechodniowi podobna do was. Lecz dla mnie ona jedna ma większe znaczenie niż wy wszystkie razem, ponieważ ją właśnie podlewałem. Ponieważ ją przykrywałem kloszem. Ponieważ ją właśnie osłaniałem. Ponieważ właśnie dla jej bezpieczeństwa zabijałem gąsienice (z wyjątkiem dwóch czy trzech, z których chciałem mieć motyle). Ponieważ słuchałem jej skarg, jej wychwalań się, a czasem jej milczenia. Ponieważ... jest moją różą.\n\nPowrócił do lisa.\n– Żegnaj – powiedział.\n– Żegnaj – odpowiedział lis. – A oto mój sekret. Jest bardzo prosty: dobrze widzi się tylko sercem. Najważniejsze jest niewidoczne dla oczu.\n– Najważniejsze jest niewidoczne dla oczu – powtórzył Mały Książę, aby zapamiętać.\n– Twoja róża ma dla ciebie tak wielkie znaczenie, ponieważ poświęciłeś jej wiele czasu.\n– Ponieważ poświęciłem jej wiele czasu… – powtórzył Mały Książę, aby zapamiętać.\n– Ludzie zapomnieli o tej prawdzie – rzekł lis. – Lecz tobie nie wolno zapomnieć. Stajesz się odpowiedzialny na zawsze za to, co oswoiłeś. Jesteś odpowiedzialny za twoją różę.\n– Jestem odpowiedzialny za moją różę… – powtórzył Mały Książę, aby zapamiętać.\n\nAntoine de Saint-Exupéry, Mały Książę, tłum. Jan Szwykowski, Warszawa 2011.\n\nOceń prawdziwość podanych stwierdzeń w odniesieniu do przytoczonego fragmentu oraz całego utworu „Mały Książę”. Wybierz P, jeśli stwierdzenie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Wszystkie róże przedstawione w utworze „Mały Książę” są symbolem skromności.",
+      "S2. W utworze „Mały Książę” lis jest uosobieniem przebiegłości i chytrości."
+     ],
+     "connection": "Zadanie sprawdza symbolikę w „Małym Księciu”.",
+     "solution": [
+      "Mały Książę mówi różom: „Jesteście piękne, lecz próżne”. Nie są więc symbolem skromności: F.",
+      "Lis uczy Małego Księcia, czym jest przyjaźń i odpowiedzialność. Tutaj nie uosabia przebiegłości i chytrości: F."
+     ],
+     "answer": "1. F, 2. F"
+    },
+    {
+     "type": "rule",
+     "title": "Ironia",
+     "principle": "W ironii ukryty sens różni się od dosłownego i często jest mu przeciwny. Nadawca liczy na to, że odbiorca rozpozna sprzeczność dzięki sytuacji, więc ironia nie jest zwykłym kłamstwem.",
+     "formula": "dosłowna pochwała + negatywny fakt → ironia",
+     "example": {
+      "text": "Ktoś spóźnia się 40 minut i słyszy: „Doprawdy imponująca punktualność!”.",
+      "note": "Przesadna pochwała kłóci się z faktem, więc w rzeczywistości jest krytyką."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Związki frazeologiczne",
+     "principle": "Związek frazeologiczny ma utrwaloną budowę, a jego sens jest często przenośny. Odczytuj znaczenie całości w kontekście, a nie każdego wyrazu osobno. Podobnie odczytuj sens przysłów.",
+     "formula": "cały zwrot + kontekst → znaczenie",
+     "example": {
+      "text": "Nie rzucaj słów na wiatr! Drużyna zakasała rękawy.",
+      "note": "„Rzucać słowa na wiatr” – mówić coś bez pokrycia, nie dotrzymywać obietnic. „Zakasać rękawy” – energicznie wziąć się do pracy."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "17",
+      "page": 14
+     },
+     "prompt": "Które z podanych niżej powiedzeń wyraża podobną myśl, co słowa Arystotelesa „Kiedy dwóch idzie razem, każdy z nich lepiej działa i myśli”? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. Działać na dwa fronty.",
+      "B. Co dwie głowy, to nie jedna.",
+      "C. Trzymać dwie sroki za ogon.",
+      "D. Upiec dwie pieczenie na jednym ogniu."
+     ],
+     "connection": "Zadanie sprawdza rozumienie powiedzeń.",
+     "solution": [
+      "Arystoteles mówi, że dwie osoby razem działają i myślą lepiej.",
+      "Odpowiedzi A i C mówią o zajmowaniu się kilkoma sprawami naraz, a D – o osiągnięciu dwóch celów jednym działaniem.",
+      "Odpowiedź B mówi o przewadze wspólnego myślenia."
+     ],
+     "answer": "B – „Co dwie głowy, to nie jedna”."
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2024,
+      "number": "4",
+      "page": 6
+     },
+     "prompt": "Przeczytaj poniższy fragment.\n\nW każdej pracy, jaką trzeba było robić, Zośka brał osobiście żywy i bezpośredni udział. Przewodził w czasie szaleństwa „victorii”, bił rekordy w czasie rysowania „kotwic”.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nPodkreślona część wypowiedzenia oznacza, że Zośka działał przede wszystkim",
+     "options": [
+      "A. szybko.",
+      "B. konsekwentnie.",
+      "C. bez zastanowienia.",
+      "D. z zaangażowaniem."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza rozumienie wyrażeń w tekście.",
+     "solution": [
+      "„Brać żywy udział” oznacza uczestniczyć w czymś czynnie i z zapałem.",
+      "Kontekst to potwierdza: Zośka przewodził i bił rekordy.",
+      "Najlepiej oddaje to określenie „z zaangażowaniem”."
+     ],
+     "answer": "D – z zaangażowaniem."
+    },
+    {
+     "type": "rule",
+     "title": "Błędy frazeologiczne",
+     "principle": "Błąd powstaje między innymi wtedy, gdy krzyżuje się dwa zwroty (kontaminacja), zmienia utrwalony wyraz albo używa zwrotu w niewłaściwym znaczeniu.",
+     "formula": "zwrot 1. + zwrot 2. → błędne skrzyżowanie",
+     "example": {
+      "text": "Błędnie: odgrywać znaczenie. Poprawnie: odgrywać rolę albo mieć znaczenie.",
+      "note": "Błędne jest też „w każdym bądź razie”. Poprawnie: „w każdym razie” albo „bądź co bądź”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Rękawica czy ręcznik?",
+     "work": [
+      "Marek stracił nadzieję na wygraną i się poddał.",
+      "Rzucił więc rękawicę przeciwnikowi."
+     ],
+     "note": "Pomylono dwa podobnie brzmiące zwroty o różnych znaczeniach."
+    },
+    {
+     "type": "trap_right",
+     "title": "Rękawica czy ręcznik?",
+     "work": [
+      "Marek stracił nadzieję na wygraną i się poddał.",
+      "Rzucił więc ręcznik."
+     ],
+     "note": "„Rzucić ręcznik” – poddać się. „Rzucić komuś rękawicę” – wyzwać kogoś do walki lub sporu."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj notatkę o drużynie szkolnej. Wskaż zdanie z pierwszym błędem frazeologicznym.",
+     "lines": [
+      "Przed turniejem drużyna zakasała rękawy i ciężko trenowała.",
+      "Trener nie rzucał słów na wiatr: zgodnie z obietnicą kupił nowe stroje.",
+      "Po zwycięstwie drużyna zbierała laury, czyli przestała się starać.",
+      "Przed kolejnym sezonem znów wzięła się w garść."
+     ],
+     "wrongLine": 2,
+     "explanation": "„Zbierać laury” znaczy zdobywać uznanie i odnosić sukcesy. Kto po sukcesie przestaje się starać, „spoczywa na laurach”.",
+     "fix": "Po zwycięstwie drużyna spoczęła na laurach, czyli przestała się starać."
+    }
+   ]
+  }
+ ]
+}

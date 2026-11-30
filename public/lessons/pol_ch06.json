@@ -1,0 +1,510 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "pol_ch06",
+ "lessons": [
+  {
+   "lessonId": "lesson:p6.1",
+   "title": "Części zdania — podmiot, orzeczenie i określenia",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Rodzaje podmiotu",
+     "principle": "Podmiot wskazuje wykonawcę czynności lub nosiciela stanu. Wyróżniamy podmiot gramatyczny (w mianowniku), domyślny (wynika z formy orzeczenia), szeregowy (kilka podmiotów razem) oraz logiczny – stojący w dopełniaczu m.in. przy czasownikach oznaczających brak lub ubywanie oraz po „nie ma”.",
+     "formula": "kto? co? (M.) → gramatyczny | brakuje kogo? czego? (D.) → logiczny | „Cześnik i Rejent” → szeregowy",
+     "example": {
+      "text": "„Alek wlepił wzrok” – gramatyczny; „Wracaliśmy do domu” – domyślny (my); „Cześnik i Rejent kłócili się” – szeregowy; „Brakuje nam czasu” – logiczny („czasu”).",
+      "note": "W zdaniu „Brakuje nam czasu” zaimek „nam” stoi w celowniku (komu?) i jest dopełnieniem, a nie podmiotem."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Orzeczenie czasownikowe a imienne",
+     "principle": "Orzeczenie czasownikowe tworzy czasownik w formie osobowej (lub bezosobnik na „-no/-to”). Orzeczenie imienne składa się z łącznika (np. „być, zostać, stać się, okazać się”) i orzecznika (najczęściej rzeczownika lub przymiotnika) – łącznik z orzecznikiem tworzą jedno orzeczenie.",
+     "formula": "czasownikowe = czasownik | imienne = łącznik (być / zostać / stać się) + orzecznik",
+     "example": {
+      "text": "„Balladyna wbiła nóż” – orzeczenie czasownikowe („wbiła”, a „nóż” to dopełnienie). „Młody Scrooge został uczniem” – orzeczenie imienne („został” + „uczniem”).",
+      "note": "„Być” i „zostać” nie zawsze są łącznikami: w „Rejent został w domu” orzeczenie „został” jest czasownikowe."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2020,
+      "number": "18.2",
+      "page": 15
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nTaki sam typ orzeczenia jak w wypowiedzeniu „Stąd efektem oddawania się pasji jest poczucie naładowania akumulatorów” występuje w zdaniu",
+     "options": [
+      "A. Życie z pasją dobrze zaspokaja także potrzebę przynależności.",
+      "B. Dzięki pasji stajemy się też ciekawszym człowiekiem dla innych.",
+      "C. To z kolei daje nam większe zadowolenie z samych siebie, wyższe poczucie własnej wartości.",
+      "D. W naszej kulturze słowo „pasja” najczęściej kojarzy się z czymś dostarczającym bardzo silnych emocji."
+     ],
+     "connection": "Zadanie sprawdza typy orzeczeń.",
+     "solution": [
+      "W zdaniu „Stąd efektem oddawania się pasji jest poczucie naładowania akumulatorów” występuje orzeczenie imienne: łącznik „jest” + orzecznik rzeczownikowy „efektem”.",
+      "W zdaniu B („Dzięki pasji stajemy się też ciekawszym człowiekiem dla innych”) również jest orzeczenie imienne: łącznik „stajemy się” + orzecznik „człowiekiem”.",
+      "Zdania A („zaspokaja”), C („daje”) i D („kojarzy się”) zawierają orzeczenia czasownikowe."
+     ],
+     "answer": "B – Dzięki pasji stajemy się też ciekawszym człowiekiem dla innych."
+    },
+    {
+     "type": "rule",
+     "title": "Przydawka — określenie rzeczownika",
+     "principle": "Przydawka określa rzeczownik (albo zaimek rzeczowny) i odpowiada na pytania „jaki? który? czyj? ile? z czego? czego?”. Nie przeocz przydawki dopełniaczowej – rzeczownika w dopełniaczu określającego inny rzeczownik (np. „drzwi biura”, „kształt przyszłości”).",
+     "formula": "określa rzeczownik (jaki? czyj? ile? czego?) → przydawka",
+     "example": {
+      "text": "Zdanie „Stary, skąpy, zgorzkniały Scrooge zamknął drzwi ciemnego biura.” zawiera 5 przydawek: „stary”, „skąpy”, „zgorzkniały” (do „Scrooge”), „biura” (do „drzwi”) i „ciemnego” (do „biura”).",
+      "note": "Choć „biura” odpowiada na pytanie „czego?”, określa rzeczownik „drzwi”, a nie czasownik – dlatego jest przydawką, nie dopełnieniem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2026,
+      "number": "16",
+      "page": 14
+     },
+     "prompt": "Oceń prawdziwość podanych stwierdzeń. Wybierz P, jeśli stwierdzenie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. W wypowiedzeniu „Kształt przyszłości zależy od was” podkreślony wyraz pełni funkcję podmiotu.",
+      "S2. W wypowiedzeniu „Kształt przyszłości zależy od was” podkreślony wyraz pełni funkcję przydawki."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza funkcje wyrazów w zdaniu.",
+     "solution": [
+      "W zdaniu „Kształt przyszłości zależy od was” orzeczeniem jest „zależy”, a podmiotem wyraz „Kształt” (co zależy?).",
+      "Wyrażenie „od was” odpowiada na pytanie „od kogo?” przy czasowniku i jest dopełnieniem, nie podmiotem – stwierdzenie 1. jest fałszywe (F).",
+      "Wyraz „przyszłości” określa rzeczownik „Kształt” (kształt czego?), więc pełni funkcję przydawki dopełniaczowej – stwierdzenie 2. jest prawdziwe (P)."
+     ],
+     "answer": "1 – F, 2 – P (FP)"
+    },
+    {
+     "type": "rule",
+     "title": "Dopełnienie bliższe i dalsze",
+     "principle": "Dopełnienie określa czasownik (rzadziej przymiotnik lub przysłówek) i odpowiada na pytania przypadków zależnych (kogo? czego? komu? czemu? kogo? co? kim? czym? o kim? o czym?). Dopełnienie bliższe przy zamianie zdania na stronę bierną staje się podmiotem, a dalsze – nie.",
+     "formula": "czasownik + przypadek zależny → dopełnienie (bliższe w stronie biernej przechodzi w podmiot)",
+     "example": {
+      "text": "W zdaniu „Duch wskazał Scrooge’owi grób.” wyraz „Scrooge’owi” (komu?) to dopełnienie dalsze, a „grób” (co?) to dopełnienie bliższe, bo można powiedzieć: „Grób został wskazany Scrooge’owi.”",
+      "note": "W zdaniu „Cześnik wymachiwał szablą.” wyraz „szablą” (czym?) to dopełnienie dalsze, a nie okolicznik sposobu."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Okolicznik i wyrażenie przyimkowe",
+     "principle": "Okolicznik określa głównie czasownik i wskazuje miejsce (gdzie? skąd? dokąd?), czas (kiedy? jak długo?), sposób (jak?), przyczynę (dlaczego?) lub cel (po co?). Wyrażenie przyimkowe może być okolicznikiem („do domu”), ale też dopełnieniem („zależy od was”).",
+     "formula": "gdzie? skąd? dokąd? kiedy? jak? dlaczego? po co? → okolicznik",
+     "example": {
+      "text": "Zdanie „Wczoraj Rudy szybko wrócił do domu.” zawiera 3 okoliczniki: „wczoraj” (czasu), „szybko” (sposobu) i „do domu” (miejsca). Przyimek „do” analizujesz razem z rzeczownikiem.",
+      "note": "W wyrażeniu „w zimnym biurze” okolicznikiem jest „w biurze”, a „zimnym” (jakim?) to przydawka określająca rzeczownik „biurze”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Podmiot logiczny i przydawka dopełniaczowa",
+     "work": [
+      "Zdanie: „Brakuje nam planu miasta.”",
+      "Podmiot to zaimek „nam”, bo wskazuje osoby.",
+      "Wyraz „miasta” to dopełnienie, bo odpowiada na pytanie „czego?”."
+     ],
+     "note": "Zaimek „nam” stoi w celowniku i jest dopełnieniem. Wyraz „miasta” określa rzeczownik „planu”, więc nie może być dopełnieniem czasownika."
+    },
+    {
+     "type": "trap_right",
+     "title": "Podmiot logiczny i przydawka dopełniaczowa",
+     "work": [
+      "Zdanie: „Brakuje nam planu miasta.”",
+      "Podmiot logiczny to „planu” (dopełniacz przy czasowniku „brakuje”), a „nam” to dopełnienie.",
+      "Wyraz „miasta” określa rzeczownik „planu” (planu czego?), więc jest przydawką."
+     ],
+     "note": "Pytanie „kogo? czego?” nie rozstrzyga samo: sprawdź, czy wyraz określa rzeczownik (przydawka), czy czasownik (dopełnienie albo podmiot logiczny przy „brakuje”)."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Uczeń przeprowadził rozbiór zdania „Brakowało nam ciepła domowego ogniska.” Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Orzeczeniem czasownikowym w tym zdaniu jest wyraz „brakowało”.",
+      "Wyraz „domowego” określa rzeczownik „ogniska” (jakiego?), więc jest przydawką.",
+      "Podmiotem w tym zdaniu jest zaimek „nam”, a rzeczownik „ogniska” pełni funkcję dopełnienia.",
+      "Wypowiedzenie ma tylko jedno orzeczenie, dlatego jest zdaniem pojedynczym."
+     ],
+     "wrongLine": 2,
+     "explanation": "Przy czasowniku „brakowało” podmiotem logicznym w dopełniaczu jest „ciepła” (czego brakowało?), zaimek „nam” to dopełnienie w celowniku, a „ogniska” określa rzeczownik „ciepła”, więc jest przydawką dopełniaczową.",
+     "fix": "Podmiotem logicznym jest rzeczownik „ciepła”, zaimek „nam” pełni funkcję dopełnienia, a rzeczownik „ogniska” jest przydawką dopełniaczową."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p6.2",
+   "title": "Rodzaje wypowiedzeń i zdania złożone współrzędnie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Zdanie pojedyncze, złożone i równoważnik",
+     "principle": "O typie wypowiedzenia decyduje liczba orzeczeń (w tym orzeczeń imiennych oraz bezosobników na „-no/-to”), a nie długość ani przecinki. Zero orzeczeń daje równoważnik zdania, jedno orzeczenie – zdanie pojedyncze, a dwa lub więcej – zdanie złożone.",
+     "formula": "0 orzeczeń → równoważnik | 1 → zdanie pojedyncze | 2 lub więcej → zdanie złożone",
+     "example": {
+      "text": "W tekście: „Wigilia. Scrooge siedział sam w kantorze. Zimno, ciemno. Cisza. Nagle pukanie do drzwi. Ktoś wszedł.” są 4 równoważniki zdań i 2 zdania pojedyncze.",
+      "note": "„Zimno, ciemno.” to jeden równoważnik mimo przecinka. Krótkie „Papkin uciekł.” ma orzeczenie, więc jest zdaniem pojedynczym."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2026,
+      "number": "8.1",
+      "page": 9
+     },
+     "prompt": "Uzupełnij poniższe zdanie. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D.\n\nWypowiedzenie „Każde takie ziarenko jest koncentratem elektrycznego myślenia, niezmiernie wszechstronnym i rozumnym” jest zdaniem A / B, podobnie jak wypowiedzenie C / D.",
+     "options": [
+      "A. pojedynczym",
+      "B. złożonym",
+      "C. Gdybyś reflektował na tuzin, mógłbym odstąpić taniej",
+      "D. A zatem, mój zacny Automku, masz przed sobą garść elektroprzyjaciół"
+     ],
+     "connection": "Zadanie sprawdza rodzaje wypowiedzeń.",
+     "solution": [
+      "Wypowiedzenie „Każde takie ziarenko jest koncentratem elektrycznego myślenia, niezmiernie wszechstronnym i rozumnym” ma jedno orzeczenie imienne („jest koncentratem”), więc to zdanie pojedyncze (A).",
+      "W propozycji C są dwa orzeczenia („[gdy]byś reflektował”, „mógłbym odstąpić”), czyli to zdanie złożone.",
+      "W propozycji D jest jedno orzeczenie („masz”), a „mój zacny Automku” to wołacz w przecinkach – to również zdanie pojedyncze (D)."
+     ],
+     "answer": "AD – pojedynczym; A zatem, mój zacny Automku, masz przed sobą garść elektroprzyjaciół"
+    },
+    {
+     "type": "rule",
+     "title": "Cztery typy zdań złożonych współrzędnie",
+     "principle": "W zdaniu złożonym współrzędnie zdania składowe są równorzędne – żadne nie odpowiada na pytanie drugiego. Wyróżniamy cztery rodzaje: łączne, rozłączne, przeciwstawne i wynikowe. O typie decyduje relacja znaczeniowa i spójnik.",
+     "formula": "łączne (i, oraz, ani): 1 — 2 | rozłączne (lub, albo, czy): 1 <—> 2 | przeciwstawne (ale, lecz, a): 1 >—< 2 | wynikowe (więc, dlatego): 1 —> 2",
+     "example": {
+      "text": "„Lis poprosił o oswojenie, więc Mały Książę przychodził codziennie.” – zdanie wynikowe (skutek). „Alina zebrała maliny, a Balladyna wciąż szukała.” – przeciwstawne (kontrast).",
+      "note": "Nie myl podobnie brzmiących spójników: „albo” wprowadza wybór (zdanie rozłączne), a „ale” – kontrast (zdanie przeciwstawne)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Przecinek w zdaniach współrzędnie złożonych — zasada główna",
+     "principle": "Przed pojedynczym spójnikiem łącznym lub rozłącznym („i, oraz, lub, albo, bądź, czy, ani, ni”) nie stawiamy przecinka. Zdania połączone przeciwstawnie („ale, lecz, jednak”), wynikowo („więc, dlatego, zatem, toteż”) lub bez spójnika rozdzielamy przecinkiem.",
+     "formula": "bez przecinka: 1× i, oraz, lub, albo, bądź, czy, ani | z przecinkiem: ale, lecz, jednak, więc, dlatego, bezspójnikowe",
+     "example": {
+      "text": "Poprawnie: „Mały Książę podlewał różę i osłaniał ją kloszem.”, „Kochał różę, ale nie rozumiał jej słów.” oraz bez spójnika: „Jedźmy, sprawdzimy.”",
+      "note": "Przecinek przed „ale” i „lecz” stawiamy także w zdaniu pojedynczym, np. „Rudy był wrażliwy, ale odważny.”"
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2023,
+      "number": "8",
+      "page": 10
+     },
+     "prompt": "Na lekcji języka polskiego uczniowie mieli za zadanie przygotować karty do gry z najważniejszymi informacjami dotyczącymi Balladyny. Autor jednej z kart nie zadbał jednak o poprawność interpunkcyjną. Wybierz zdanie, w którym interpunkcja jest niepoprawna.",
+     "options": [
+      "A. Córka Wdowy była próżną i leniwą dziewczyną, która niechętnie pomagała w domu.",
+      "B. Siostra Aliny działała impulsywnie i nie zastanawiała się nad konsekwencjami swoich czynów.",
+      "C. Tytułowa bohaterka była bardzo ambitna, dlatego dążyła do realizacji celu za wszelką cenę.",
+      "D. Żona Kirkora zapewniała męża o swoim uczuciu ale tak naprawdę wcale go nie kochała."
+     ],
+     "connection": "Zadanie sprawdza zasady interpunkcji.",
+     "solution": [
+      "Zdania A i B mają poprawną interpunkcję: przed pojedynczym „i” nie ma przecinka, a w zdaniu A przecinek poprawnie stoi przed „która”.",
+      "Zdanie C jest poprawne: przed spójnikiem wynikowym „dlatego” postawiono przecinek.",
+      "W zdaniu D zabrakło obowiązkowego przecinka przed spójnikiem przeciwstawnym „ale” („…o swoim uczuciu, ale tak naprawdę…”)."
+     ],
+     "answer": "D – Żona Kirkora zapewniała męża o swoim uczuciu ale tak naprawdę wcale go nie kochała."
+    },
+    {
+     "type": "rule",
+     "title": "Powtórzony spójnik i przecinek przed „a”",
+     "principle": "Gdy spójnik łączny lub rozłączny powtarza się w tej samej funkcji, stawiamy przecinek przed drugim i kolejnym. Przed przeciwstawnym „a” stawiamy przecinek, ale pomijamy go, gdy „a” znaczy tyle co „i” oraz w połączeniu „między … a …”.",
+     "formula": "albo …, albo … (przecinek!) | między X a Y (bez przecinka!) | „i” po wtrąceniu → przecinek zamyka wtrącenie",
+     "example": {
+      "text": "Poprawnie: „Bilbo albo zostanie w norce, albo wyruszy z krasnoludami.”, „Spór między Cześnikiem a Rejentem trwał długo.” oraz „Kasia czyta, a Tomek rysuje.”",
+      "note": "W zdaniu „Scrooge obudził się, otworzył okno i zawołał chłopca, a ten pobiegł.” są 4 zdania składowe: przecinek rozdziela połączenie bezspójnikowe i poprzedza „a”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Krótkie zdanie i przecinek przed „ale”",
+     "work": [
+      "„Papkin uciekł.” to równoważnik zdania, bo ma tylko dwa wyrazy.",
+      "Zapis „Cześnik pragnął zemsty ale Rejent nie ustąpił.” jest poprawny."
+     ],
+     "note": "Długość wypowiedzenia nie decyduje o jego rodzaju – czasownik „uciekł” jest orzeczeniem. Przed spójnikiem przeciwstawnym „ale” przecinek jest obowiązkowy."
+    },
+    {
+     "type": "trap_right",
+     "title": "Krótkie zdanie i przecinek przed „ale”",
+     "work": [
+      "„Papkin uciekł.” zawiera jedno orzeczenie („uciekł”), więc jest zdaniem pojedynczym.",
+      "„Cześnik pragnął zemsty, ale Rejent nie ustąpił.” – przed „ale” stoi przecinek."
+     ],
+     "note": "Zawsze najpierw policz orzeczenia, a potem sprawdź rodzaj spójnika przed postawieniem lub usunięciem przecinka."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Maja analizowała wypowiedzenia nawiązujące do lektur. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Wypowiedzenie „Cisza przed burzą.” nie ma orzeczenia, więc jest równoważnikiem zdania.",
+      "Zdanie „Scrooge był bogaty, lecz żył samotnie.” jest złożone współrzędnie przeciwstawnie i ma poprawny przecinek przed „lecz”.",
+      "Wypowiedzenie „Wacław milczał.” jest równoważnikiem zdania, a w zdaniu „Klara kochała Wacława ale bała się stryja.” przed „ale” nie stawiamy przecinka.",
+      "W zdaniu „Albo podpiszesz zgodę, albo czeka nas proces.” przecinek przed powtórzonym „albo” jest obowiązkowy."
+     ],
+     "wrongLine": 2,
+     "explanation": "„Wacław milczał.” ma orzeczenie „milczał”, więc jest zdaniem pojedynczym, a przed spójnikiem przeciwstawnym „ale” przecinek jest obowiązkowy.",
+     "fix": "Wypowiedzenie „Wacław milczał.” jest zdaniem pojedynczym, a zdanie powinno brzmieć: „Klara kochała Wacława, ale bała się stryja.”"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p6.3",
+   "title": "Zdania złożone podrzędnie i imiesłowowy równoważnik",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Zdanie nadrzędne i podrzędne",
+     "principle": "W zdaniu złożonym podrzędnie zdanie podrzędne uzupełnia nadrzędne: od nadrzędnego można zadać pytanie, na które odpowiada podrzędne. W zdaniu złożonym współrzędnie zdania składowe są równorzędne i takiego pytania się nie zadaje.",
+     "formula": "pytanie od jednego zdania składowego do drugiego → złożone podrzędnie | brak takiego pytania → złożone współrzędnie",
+     "example": {
+      "text": "„Wiem (co?), gdzie mieszka Papkin.” – zdanie złożone podrzędnie. „Papkin mówił, a Klara słuchała.” – zdanie złożone współrzędnie.",
+      "note": "Pytanie wynika z sensu, nie z pierwszego wyrazu: w „Wiem, gdzie mieszka Papkin” pytamy „wiem co?”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zdanie wielokrotnie złożone",
+     "principle": "Zdanie wielokrotnie złożone zawiera co najmniej trzy zdania składowe (trzy lub więcej orzeczeń), połączone współrzędnie, podrzędnie lub mieszanie. Pamiętaj, że orzeczenie imienne (np. „jest niewidoczne”) liczy się jako jedno orzeczenie.",
+     "formula": "3 lub więcej orzeczeń = zdanie wielokrotnie złożone",
+     "example": {
+      "text": "„Scrooge zrozumiał, że popełnił błędy, i postanowił, że się zmieni.” ma 4 orzeczenia: „zrozumiał”, „popełnił”, „postanowił” i „zmieni się”.",
+      "note": "Łącząc zdania pojedyncze w wielokrotnie złożone, usuń zbędne powtórzenia podmiotu, zachowaj sens i zadbaj o przecinki."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "16",
+      "page": 14
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nWypowiedzenie „Kiedy dwóch idzie razem, każdy z nich lepiej działa i myśli” jest zdaniem",
+     "options": [
+      "A. pojedynczym.",
+      "B. złożonym podrzędnie.",
+      "C. wielokrotnie złożonym.",
+      "D. złożonym współrzędnie."
+     ],
+     "connection": "Zadanie sprawdza rodzaje wypowiedzeń.",
+     "solution": [
+      "W wypowiedzeniu „Kiedy dwóch idzie razem, każdy z nich lepiej działa i myśli” znajdź orzeczenia: 1) „idzie”, 2) „działa”, 3) „myśli”.",
+      "Trzy orzeczenia oznaczają trzy zdania składowe (jedno podrzędne i dwa współrzędne).",
+      "Wypowiedzenie złożone z co najmniej trzech zdań składowych to zdanie wielokrotnie złożone (C)."
+     ],
+     "answer": "C – wielokrotnie złożonym."
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2026,
+      "number": "8.2",
+      "page": 9
+     },
+     "prompt": "Przekształć trzy poniższe zdania pojedyncze w zdanie wielokrotnie złożone, zachowując sens wypowiedzi. Wykorzystaj dwa spójniki wybrane spośród podanych w ramce.\nUwaga. W zadaniu będzie oceniana poprawność interpunkcyjna.\n\nczy   i   którzy   lub   ponieważ   więc\n\n1. Wynalazcy udało się stworzyć elektroprzyjaciół.\n2. Elektroprzyjaciele byli niewielkich rozmiarów.\n3. Elektroprzyjaciele mieścili się nawet w kieszeni.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza przekształcanie wypowiedzeń i interpunkcję.",
+     "solution": [
+      "Zdanie 2. charakteryzuje elektroprzyjaciół ze zdania 1. – połącz je wyrazem „którzy” (albo spójnikiem „i”) i usuń powtórzenie rzeczownika.",
+      "Zdanie 3. podaje skutek ich niewielkich rozmiarów – wprowadź je spójnikiem wynikowym „więc”, zachowując słowo „nawet”.",
+      "Postaw przecinki przed „którzy” i przed „więc” (w wersji z „i” przed pojedynczym „i” nie stawiaj przecinka).",
+      "Na 2 punkty: zachowany sens, dwa wyrazy z ramki (liczy się też „którzy” łączące zdania) i poprawna interpunkcja."
+     ],
+     "answer": "Wynalazcy udało się stworzyć elektroprzyjaciół, którzy byli niewielkich rozmiarów, więc mieścili się nawet w kieszeni."
+    },
+    {
+     "type": "rule",
+     "title": "Imiesłowowy równoważnik zdania i jego interpunkcja",
+     "principle": "Zdanie podrzędne można często zastąpić równoważnikiem z imiesłowem: na „-ąc” (czynności równoczesne) lub „-wszy/-łszy” (czynność wcześniejsza). Równoważnik oddzielamy przecinkiem, nawet gdy to sam imiesłów („Szedł, śpiewając.”). Nie dajemy przecinka między „i” a imiesłowem.",
+     "formula": "równoczesne → -ąc | wcześniejsze → -wszy/-łszy | w środku zdania → przecinki z obu stron | „i” + imiesłów → bez przecinka między nimi",
+     "example": {
+      "text": "„Gdy Mały Książę opuścił planetę, odwiedził króla.” → „Opuściwszy planetę, Mały Książę odwiedził króla.” W środku zdania: „Bilbo, popijając herbatę, wspominał smoka.” Po „i”: „Usiadł i popijając herbatę, wspominał smoka.”",
+      "note": "Forma „Opuszczając planetę, odwiedził króla” jest błędna, bo opuszczenie planety poprzedziło wizytę – czynność wcześniejsza wymaga „-wszy”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Warunek tożsamości podmiotu w równoważniku",
+     "principle": "Wykonawca czynności nazwanej imiesłowem przysłówkowym musi być taki sam jak podmiot zdania głównego. Gdy wykonawcy są różni, powstaje błąd składniowy. Naprawisz go, np. zamieniając równoważnik na pełne zdanie podrzędne ze spójnikiem „gdy” lub „kiedy”.",
+     "formula": "wykonawca imiesłowu = podmiot zdania głównego | różni wykonawcy → zamień na „gdy/kiedy + zdanie”",
+     "example": {
+      "text": "Błąd: „Siedząc przy kominku, do Scrooge’a przyszedł duch Marleya.” (wychodzi, że to duch siedział przy kominku). Poprawnie: „Gdy Scrooge siedział przy kominku, przyszedł do niego duch Marleya.”",
+      "note": "Dopuszczalne są zdania bezosobowe z tym samym domyślnym sprawcą, np. „Wchodząc do sali, należy wyciszyć telefon”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Różni wykonawcy w imiesłowowym równoważniku",
+     "work": [
+      "„Wracając ze szkoły, zaczął padać deszcz.”",
+      "Czynności działy się w tym samym czasie, więc imiesłów „wracając” jest użyty poprawnie."
+     ],
+     "note": "Sama równoczesność nie wystarcza. Podmiotem zdania głównego jest „deszcz”, więc z wypowiedzenia wynika, że to deszcz wracał ze szkoły."
+    },
+    {
+     "type": "trap_right",
+     "title": "Różni wykonawcy w imiesłowowym równoważniku",
+     "work": [
+      "„Gdy uczniowie wracali ze szkoły, zaczął padać deszcz.”",
+      "Albo z jednym podmiotem: „Wracając ze szkoły, uczniowie zmokli w deszczu.”"
+     ],
+     "note": "Gdy wykonawcy są różni, zamień równoważnik na zdanie podrzędne z „gdy/kiedy” albo dobierz zdanie główne z tym samym podmiotem."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj cztery zdania z wypracowania o „Opowieści wigilijnej”. Wskaż linijkę z pierwszym błędem składniowym.",
+     "lines": [
+      "Gdy Scrooge zamknął drzwi kantoru, wrócił samotnie do ciemnego domu.",
+      "Usłyszawszy brzęk ciężkiego łańcucha, starzec zamarł z przerażenia.",
+      "Wchodząc do zimnego pokoju, nagle zgasła świeczka Scrooge’a.",
+      "Patrząc na własny grób, Scrooge obiecał poprawę."
+     ],
+     "wrongLine": 2,
+     "explanation": "Podmiotem zdania głównego jest „świeczka”, więc imiesłowowy równoważnik sugeruje, że to świeczka wchodziła do pokoju.",
+     "fix": "Gdy Scrooge wchodził do zimnego pokoju, nagle zgasła jego świeczka."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p6.4",
+   "title": "Ortografia i interpunkcja w zadaniach E8",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Pisownia partykuły „nie” (zasady od 2026 r.)",
+     "principle": "„Nie” piszemy łącznie z rzeczownikami, imiesłowami przymiotnikowymi oraz przymiotnikami i przysłówkami od nich utworzonymi – w każdym stopniu. Rozdzielnie m.in. z czasownikami, imiesłowami przysłówkowymi, liczebnikami, zaimkami i przysłówkami nie od przymiotników.",
+     "formula": "łącznie: rzecz., im. przymiotnikowe, przym. i przysł. od przym. (też wyższy i najwyższy) | rozdzielnie: czas., im. przysłówkowe, licz., zaim., inne przysł.",
+     "example": {
+      "text": "Łącznie: nieprzyjaciel, niepalący, nieładny, nieładniejszy, nienajlepiej. Rozdzielnie: nie wiem, nie czytając, nie dwa, nie każdy, nie dziś. Wyjątki łączne: nienawidzić, niepokoić (nie istnieją bez „nie-”), niejeden, niewiele.",
+      "note": "W przeciwstawieniu oraz po „wcale” i „bynajmniej” piszemy rozdzielnie: „nie ładny, lecz brzydki”, „wcale nie ładny”. Dawna pisownia „nie najlepiej” od 2026 r. nie obowiązuje: piszemy „nienajlepiej”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pisownia „ó” i „u” — zasady i wyjątki",
+     "principle": "„Ó” piszemy, gdy wymienia się na „o, e, a”, w zakończeniach „-ów, -ówka, -ówna” oraz w wyrazach niewymiennych. „U” piszemy zwykle na początku wyrazu, na końcu, w cząstkach „-unek, -ulec, -uszek” i w czasownikach na „-uję, -ujesz”. Koniecznie zapamiętaj szkolne wyjątki.",
+     "formula": "ó: wymiana na o/e/a + -ów/-ówka/-ówna (wyj. m.in. skuwka, wsuwka, zasuwka) | u: początek (wyj. ósmy, ów, ówczesny), koniec, -unek, -uję",
+     "example": {
+      "text": "Wymiana: sposób (sposobu), dwóch (dwoje), ogród (ogrodu), pióro (pierze), skrócić (skracać). Zakończenia: uczniów, wędrówka, ale m.in. wyjątki: skuwka, wsuwka, zasuwka. Przez „u”: ulica, domu, rachunek, maluję – ale „ó” na początku: ósmy, ósemka, ów, ówczesny.",
+      "note": "„Ó” niewymienne trzeba zapamiętać (np. król, góra, róża, później, próżny). Na końcu polskiego wyrazu nigdy nie piszemy „ó”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "10",
+      "page": 8
+     },
+     "prompt": "W którym z wyrazów pisownia „ó” jest zgodna z tą samą szczegółową zasadą ortograficzną, co zastosowana w wyrazie „sposób”? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. róża",
+      "B. dwóch",
+      "C. próżne",
+      "D. później"
+     ],
+     "connection": "Zadanie sprawdza zasady pisowni „ó”.",
+     "solution": [
+      "W wyrazie „sposób” piszemy „ó”, ponieważ wymienia się ono na „o” w odmianie: sposób – sposobu, sposoby.",
+      "Tę samą zasadę (wymiana „ó : o”) potwierdza wyraz „dwóch” (dwóch – dwoje, dwoić się) – odpowiedź B.",
+      "W wyrazach „róża” (A), „próżne” (C) i „później” (D) występuje „ó” niewymienne."
+     ],
+     "answer": "B – dwóch"
+    },
+    {
+     "type": "rule",
+     "title": "Pisownia „rz” i „ż” — zasady i wyjątki",
+     "principle": "„Rz” piszemy przy wymianie na „r”, zwykle w nazwach zawodów i wykonawców na „-arz, -erz” oraz po „p, b, t, d, k, g, ch, j, w” – poza wyjątkami i stopniowaniem na „-szy”. „Ż” piszemy przy wymianie na „g, dz, h, z, ź, s”, po „l, ł, r, n” oraz w partykułach „-ż, -że”.",
+     "formula": "rz: wymiana na r + po p, b, t, d, k, g, ch, j, w (wyj. pszczoła, kształt, lepszy) | ż: wymiana na g, dz, h, z, ź, s + po l, ł, r, n",
+     "example": {
+      "text": "„Rz”: morze (morski), przyjemność, potrzeba, rycerz. Wyjątki po spółgłoskach: pszczoła, pszenica, kształt, bukszpan, piegża, gżegżółka oraz stopień wyższy i najwyższy (lepszy, twardszy, największy). „Ż”: ważyć (waga), mnożyć (mnogi), drużyna (druh), bliżej (blisko), lżej, inżynier.",
+      "note": "Zasada „rz” po spółgłosce nie działa na granicy przedrostka i rdzenia (np. od-żyć, ob-żarstwo). Niewymienne „rz” i „ż” zapamiętaj (kurz, rzadko, żaba, życie)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pisownia „ch” i „h” — zasady i wyjątki",
+     "principle": "„Ch” piszemy przy wymianie na „sz”, po literze „s” oraz na końcu wyrazu (z wyjątkiem „druh”). „H” piszemy, gdy wymienia się na „g, ż, z”, a także w wielu wyrazach zapożyczonych (m.in. z cząstkami „hiper-, hydro-”) oraz w części wyrazów dźwiękonaśladowczych.",
+     "formula": "ch: wymiana na sz + po „s” + koniec wyrazu (wyj. druh) | h: wymiana na g, ż, z + zapożyczenia",
+     "example": {
+      "text": "„Ch”: mucha (muszka), cichy (cisza), schody, wschód, dach, orzech, a także niewymienne: chleb, chmura, chwalić. „H”: wahać się (waga), druh (drużyna), błahy (błazen), historia, harcerz, bohater, hałas, huk.",
+      "note": "Nie wszystkie wyrazy dźwiękonaśladowcze mają „h” – przez „ch” piszemy m.in. „chichot”, „chrapać” i „chrzęst”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zdania podrzędne, wtrącenia i zakazy przecinkowe",
+     "principle": "Zdanie podrzędne oddzielamy przecinkiem, a wtrącone w środek nadrzędnego – dwoma przecinkami (także tuż przed „i”). Równorzędne człony wyliczenia rozdzielamy przecinkiem. Nie oddzielamy pojedynczym przecinkiem podmiotu od orzeczenia ani nie stawiamy go przed porównawczym „jak, niż” bez orzeczenia.",
+     "formula": "wtrącenie: „…, [zdanie], …” (2 przecinki, też przed „i”) | wyliczenie: A, B i C | podmiot — BEZ przecinka — orzeczenie",
+     "example": {
+      "text": "„Wacław, którego kochała Klara, był synem Rejenta.” oraz „Kiedy Ola wyjrzała, zobaczyła chłopca, który niósł paczkę, i pomachała mu.” Bez przecinka: „biały jak śnieg” (brak orzeczenia po „jak”), ale z przecinkiem: „zrobił tak, jak obiecał”.",
+      "note": "Spójniki złożone („mimo że, dlatego że, podczas gdy”) zwykle poprzedzamy jednym przecinkiem przed całością: „Udało się, mimo że było trudno.”"
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "10",
+      "page": 9
+     },
+     "prompt": "Uczniowie w ramach projektu przygotowali krótkie notatki na temat okoliczności powstania wybranych lektur szkolnych. W jednej z notatek zabrakło trzech przecinków. Uzupełnij poniższy zapis tak, aby był zgodny z zasadami interpunkcji.\n\nW 1906 r. profesor Kornel Rupp poprosił Ferenca Molnára, który był już wtedy znanym dziennikarzem o pomoc. Chodziło o wsparcie szkolnego tygodnika, którego Rupp był redaktorem. Wspólnie wpadli na pomysł aby w czasopiśmie publikować w odcinkach powieść dla młodzieży. Rok później ukazało się pierwsze wydanie „Chłopców z Placu Broni”, książki, która przyniosła autorowi sławę. Utwór został przetłumaczony na ponad 40 języków co przyczyniło się do jego popularności na świecie.",
+     "connection": "Zadanie sprawdza zasady interpunkcji.",
+     "solution": [
+      "Zdanie 1.: „…poprosił Ferenca Molnára, który był już wtedy znanym dziennikarzem, o pomoc.” – brakuje zamykającego przecinka po wyrazie „dziennikarzem” (koniec zdania wtrąconego).",
+      "Zdanie 3.: „Wspólnie wpadli na pomysł, aby w czasopiśmie publikować…” – brakuje przecinka przed spójnikiem „aby”.",
+      "Zdanie 5.: „Utwór został przetłumaczony na ponad 40 języków, co przyczyniło się…” – brakuje przecinka przed zaimkiem „co” (zdanie podrzędne).",
+      "Zdania 2. i 4. mają już poprawną interpunkcję."
+     ],
+     "answer": "Brakujące trzy przecinki: po wyrazie „dziennikarzem”, przed spójnikiem „aby” (po „pomysł”) oraz przed zaimkiem „co” (po „języków”)."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "„Nie” ze stopniem najwyższym i wtrącenie",
+     "work": [
+      "„Chłopiec, który niósł paczkę i spieszył się do domu dostał nie najgorszą nagrodę.”",
+      "Zapis „nie najgorszą” i brak przecinka po „domu” są poprawne."
+     ],
+     "note": "Od 2026 r. „nie” z przymiotnikiem w stopniu najwyższym piszemy łącznie: „nienajgorszą”. Zdanie wtrącone wymaga drugiego przecinka po „domu”."
+    },
+    {
+     "type": "trap_right",
+     "title": "„Nie” ze stopniem najwyższym i wtrącenie",
+     "work": [
+      "„Chłopiec, który niósł paczkę i spieszył się do domu, dostał nienajgorszą nagrodę.”",
+      "Przecinek po „domu” zamyka zdanie wtrącone przed orzeczeniem „dostał”."
+     ],
+     "note": "„Nie” z przymiotnikiem i przysłówkiem odprzymiotnikowym piszemy łącznie w każdym stopniu. Zdanie wtrącone zamknij przecinkiem."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj cztery zdania z fiszki o „Zemście”. Wskaż linijkę z pierwszym błędem ortograficznym lub interpunkcyjnym.",
+     "lines": [
+      "Cześnik, który nie znosił Rejenta, planował zemstę.",
+      "Papkin często chwalił się odwagą, choć w rzeczywistości był tchórzliwy.",
+      "Mur, który Rejent kazał naprawić był w nie najlepszym stanie.",
+      "W finale obaj sąsiedzi pogodzili się, mimo że wcześniej długo się spierali."
+     ],
+     "wrongLine": 2,
+     "explanation": "Po zdaniu wtrąconym „który Rejent kazał naprawić” brakuje zamykającego przecinka, a „nie” z przymiotnikiem w stopniu najwyższym piszemy od 2026 r. łącznie.",
+     "fix": "Mur, który Rejent kazał naprawić, był w nienajlepszym stanie."
+    }
+   ]
+  }
+ ]
+}

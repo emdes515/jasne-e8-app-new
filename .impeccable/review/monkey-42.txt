@@ -1,0 +1,156 @@
+0	zmiana	Powtórki 0
+1	zmiana	Nauka
+2	—	Nauka
+3	zmiana	Seria dni: 0. Tarcze serii: 0
+4	zmiana	Zamknij panel
+5	zmiana	Powtórki
+6	zmiana	Bank błędów (0)
+7	zmiana	Seria dni: 0. Tarcze serii: 0
+8	zmiana	Przejdź do sklepu
+9	zmiana	Maskotka Lumi 8
+10	zmiana	Egzamin
+11	zmiana	Profil
+12	zmiana	Seria dni: 0. Tarcze serii: 0
+13	zmiana	Zamknij
+14	zmiana	Ranking E8
+15	zmiana	ZosiaMatma 14 dni 142 zadań 91% celności 3372 pkt 
+16	zmiana	Zamknij panel
+17	zmiana	#5 Oliwia_CKE 3 dni 41 zadań 82% celności 919 pkt 
+18	zmiana	Zamknij panel
+19	zmiana	Egzamin
+20	zmiana	Start
+21	zmiana	Otwórz siatkę pytań 1-5
+22	zmiana	Przejdź do zadania 6 (pominięte)
+23	zmiana	Zapisz do powtórki
+24	zmiana	B parzystymi
+25	zmiana	D 36
+26	zmiana	C 30
+27	zmiana	D 36
+28	zmiana	A nieparzystymi
+29	—	A nieparzystymi
+30	zmiana	Następne zadanie
+31	zmiana	A 210
+32	zmiana	Zapisz do powtórki
+33	zmiana	Zad. 3
+34	zmiana	Zamknij powiadomienie
+35	zmiana	Zad. 4
+36	zmiana	A 2 8 ⋅3 5
+37	zmiana	Zakończ
+38	zmiana	Kontynuuj pisanie
+39	zmiana	Zad. 1
+40	zmiana	Zad. 5
+41	zmiana	Zapisz do powtórki
+42	zmiana	Zad. 4
+43	zmiana	Zad. 3
+44	zmiana	Zad. 3
+45	zmiana	D z
+46	zmiana	Otwórz siatkę pytań 1-5
+47	zmiana	Przejdź do zadania 12 (pominięte)
+48	zmiana	Otwórz siatkę pytań 1-5
+49	zmiana	Przejdź do zadania 14 (pominięte)
+50	zmiana	D 450
+51	zmiana	Poprzednie
+52	zmiana	Zad. 2
+53	zmiana	Zad. 1
+54	zmiana	Zad. 4
+55	zmiana	Zad. 6
+56	zmiana	Zad. 5
+57	zmiana	Poprzednie
+58	zmiana	Następne zadanie
+59	zmiana	Zapisane
+60	zmiana	Zad. 5
+61	zmiana	Zad. 2
+62	zmiana	Zad. 3
+63	zmiana	A w
+64	zmiana	Zad. 3
+65	zmiana	Poprzednie
+66	zmiana	Zakończ
+67	zmiana	Odrzuć próbę
+68	zmiana	Serca: 5 z 5
+69	zmiana	Zamknij panel
+70	zmiana	Serca: 5 z 5
+71	zmiana	Zamknij panel
+72	zmiana	Monety: 120. Kliknij, aby przejść do Sklepu Lumi
+73	zmiana	Sklep Lumi (120)
+74	zmiana	Zmień przedmiot (obecnie Matematyka)
+75	zmiana	Zamknij panel
+76	zmiana	Monety: 120. Kliknij, aby przejść do Sklepu Lumi
+77	zmiana	Ramki i tytuły 7
+78	zmiana	Kup (120)
+79	zmiana	Powtórki
+80	zmiana	Nauka
+81	zmiana	Wzory E8
+82	zmiana	Geometria i Pitagoras
+83	zmiana	Potęgi i pierwiastki
+84	zmiana	Pola i objętości brył
+85	zmiana	Procenty i proporcje
+86	zmiana	Geometria i Pitagoras
+87	zmiana	Pola i objętości brył
+88	zmiana	Potęgi i pierwiastki
+89	zmiana	Procenty i proporcje
+90	zmiana	Geometria i Pitagoras
+91	zmiana	Procenty i proporcje
+92	zmiana	Ułamki i liczby
+93	zmiana	Wszystkie
+94	—	Wszystkie
+95	zmiana	Zamknij panel
+96	zmiana	Seria dni: 0. Tarcze serii: 0
+97	zmiana	Zamknij panel
+98	zmiana	Powtórki
+99	zmiana	Wszystkie
+100	—	Wszystkie
+101	zmiana	Egzamin
+102	zmiana	Rozpocznij miniarkusz
+103	zmiana	Zakończ
+104	zmiana	Kontynuuj pisanie
+105	zmiana	A 2014
+106	zmiana	Otwórz siatkę pytań 1-5
+107	zmiana	Przejdź do zadania 2 (pominięte)
+108	zmiana	Zad. 1
+109	zmiana	D 2204
+110	—	D 2204
+111	zmiana	Otwórz siatkę pytań 1-5
+112	zmiana	Przejdź do zadania 3 (pominięte)
+113	zmiana	Zad. 3
+114	zmiana	F · Fałsz
+115	zmiana	Zakończ
+116	zmiana	Zamknij panel
+117	zmiana	Zad. 3
+118	zmiana	Zad. 3
+119	zmiana	P · Prawda
+120	zmiana	Zad. 3
+121	zmiana	Zapisz do powtórki
+122	zmiana	P · Prawda
+123	zmiana	Zad. 1
+124	zmiana	D 2204
+125	zmiana	A 2014
+126	zmiana	Otwórz siatkę pytań 1-5
+127	zmiana	Przejdź do zadania 4 (pominięte)
+128	zmiana	Zad. 2
+129	zmiana	Zad. 5
+130	zmiana	Zdjęcie
+131	zmiana	Zakończ
+132	zmiana	Odrzuć próbę
+133	zmiana	Nauka
+134	zmiana	Monety: 0. Kliknij, aby przejść do Sklepu Lumi
+135	zmiana	Ramki i tytuły 7
+136	zmiana	Wspomagacze 2
+137	zmiana	Pass E8 Pro 2
+138	—	Pass E8 Pro 2
+139	zmiana	Nauka
+140	zmiana	Profil
+141	zmiana	Serca: 5 z 5
+142	zmiana	Zamknij panel
+143	zmiana	Prywatność i RODO
+144	zmiana	Zmień przedmiot (obecnie Matematyka)
+145	zmiana	Język polski Plan działów
+146	zmiana	Informacje dla opiekunów
+147	zmiana	Przejdź do Sklepu Lumi
+148	zmiana	Profil
+149	zmiana	Monety: 0. Kliknij, aby przejść do Sklepu Lumi
+{
+  "steps": 150,
+  "distinctButtons": 71,
+  "deadCandidates": [],
+  "jsErrors": []
+}

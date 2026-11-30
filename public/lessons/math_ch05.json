@@ -1,0 +1,592 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "math_ch05",
+ "lessons": [
+  {
+   "lessonId": "lesson:5.1",
+   "title": "Czworokąty: kąty, pola i obwody",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Suma kątów czworokąta",
+     "principle": "Kąty wewnętrzne każdego czworokąta dają razem $360^\\circ$.",
+     "formula": "$\\alpha + \\beta + \\gamma + \\delta = 360^\\circ$",
+     "example": {
+      "text": "Trzy kąty mają $80^\\circ$, $100^\\circ$ i $70^\\circ$. Czwarty: $360^\\circ - 250^\\circ = 110^\\circ$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "11",
+      "page": 10
+     },
+     "prompt": "Kąty wewnętrzne czworokąta oznaczono: $\\alpha$, $\\beta$, $\\gamma$ oraz $\\delta$. Miara kąta $\\beta$ jest o $70^\\circ$ większa od miary kąta $\\alpha$, miara kąta $\\gamma$ jest dwukrotnie większa od miary kąta $\\alpha$. Kąt $\\delta$ jest kątem prostym.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nMiara kąta $\\beta$ jest równa",
+     "options": [
+      "A. $50^\\circ$",
+      "B. $85^\\circ$",
+      "C. $120^\\circ$",
+      "D. $155^\\circ$"
+     ],
+     "connection": "Zadanie sprawdza kąty czworokąta.",
+     "solution": [
+      "Kąty to $\\alpha$, $\\alpha + 70^\\circ$, $2\\alpha$ i $90^\\circ$.",
+      "$\\alpha + (\\alpha + 70^\\circ) + 2\\alpha + 90^\\circ = 360^\\circ$",
+      "$4\\alpha = 200^\\circ$, więc $\\alpha = 50^\\circ$.",
+      "$\\beta = 50^\\circ + 70^\\circ = 120^\\circ$"
+     ],
+     "answer": "C ($120^\\circ$)"
+    },
+    {
+     "type": "rule",
+     "title": "Kąty przy tym samym ramieniu",
+     "principle": "W trapezie dwa kąty przy tym samym ramieniu dają razem $180^\\circ$. W równoległoboku tak samo: dwa kąty przy tym samym boku.",
+     "formula": "$\\alpha + \\delta = 180^\\circ$",
+     "example": {
+      "text": "Równoległobok ma kąt $55^\\circ$. Kąt obok niego: $180^\\circ - 55^\\circ = 125^\\circ$.",
+      "note": "W równoległoboku kąty naprzeciw siebie są równe."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "18",
+      "page": 24
+     },
+     "prompt": "Na rysunku przedstawiono trapez $ABCD$, w którym kąt $ABC$ ma miarę $48^\\circ$. Odcinek $EC$ dzieli ten trapez na równoległobok $AECD$ i trójkąt $EBC$, w którym kąt $BCE$ ma miarę $57^\\circ$ (zobacz rysunek).\n\nOblicz miary kątów $DAB$, $BCD$, $CDA$ trapezu $ABCD$. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza własności kątów w trapezie, równoległoboku i trójkącie.",
+     "solution": [
+      "W trójkącie $EBC$ kąt przy $E$: $180^\\circ - 48^\\circ - 57^\\circ = 75^\\circ$.",
+      "$AD \\parallel EC$, więc kąty odpowiadające $DAB$ i $CEB$ są równe: kąt $DAB$ ma $75^\\circ$.",
+      "Przy ramieniu $BC$: kąt $BCD$ ma $180^\\circ - 48^\\circ = 132^\\circ$.",
+      "Przy ramieniu $AD$: kąt $CDA$ ma $180^\\circ - 75^\\circ = 105^\\circ$."
+     ],
+     "answer": "Kąt $DAB$: $75^\\circ$, kąt $BCD$: $132^\\circ$, kąt $CDA$: $105^\\circ$."
+    },
+    {
+     "type": "rule",
+     "title": "Obwód i pole prostokąta",
+     "principle": "Obwód prostokąta to podwojona suma długości dwóch sąsiednich boków, a pole to ich iloczyn.",
+     "formula": "$L = 2(a + b) \\qquad P = a \\cdot b$",
+     "example": {
+      "text": "Boki $4$ cm i $7$ cm: $L = 2 \\cdot 11 = 22$ cm, $P = 4 \\cdot 7 = 28$ cm$^2$.",
+      "note": "Przed liczeniem zapisz oba boki w tej samej jednostce."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "20",
+      "page": 24
+     },
+     "prompt": "Boisko szkolne ma kształt prostokąta o wymiarach 46 m i 30 m. Postanowiono posiać na nim trawę. Do obsiania $40\\text{ m}^2$ powierzchni jest potrzebny jeden kilogram nasion trawy. Nasiona trawy są sprzedawane tylko w 10-kilogramowych workach, po 163 zł za jeden worek. Oblicz koszt zakupu nasion trawy potrzebnych do obsiania tego boiska. Zapisz obliczenia.",
+     "connection": "Zadanie łączy pole prostokąta z obliczeniem praktycznym.",
+     "solution": [
+      "Pole boiska: $46 \\cdot 30 = 1380$ m$^2$.",
+      "Potrzebne nasiona: $1380 : 40 = 34{,}5$ kg.",
+      "$34{,}5 : 10 = 3{,}45$, więc potrzeba $4$ worków.",
+      "Koszt: $4 \\cdot 163 = 652$ zł."
+     ],
+     "answer": "652 zł"
+    },
+    {
+     "type": "rule",
+     "title": "Pole równoległoboku",
+     "principle": "Pole równoległoboku to bok razy wysokość opuszczona właśnie na ten bok.",
+     "formula": "$P = a \\cdot h$",
+     "example": {
+      "text": "$a = 9$ cm, $h = 4$ cm: $P = 9 \\cdot 4 = 36$ cm$^2$.",
+      "note": "Wysokość jest prostopadła do boku. Drugi bok równoległoboku zwykle nie jest wysokością."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Romb i jego przekątne",
+     "principle": "Przekątne rombu są prostopadłe i dzielą się na połowy. Pole to połowa iloczynu przekątnych.",
+     "formula": "$P = \\frac{e \\cdot f}{2} \\qquad a^2 = \\left(\\frac{e}{2}\\right)^2 + \\left(\\frac{f}{2}\\right)^2$",
+     "example": {
+      "text": "$e = 6$, $f = 8$: $P = \\frac{6 \\cdot 8}{2} = 24$, a $a^2 = 3^2 + 4^2 = 25$, więc $a = 5$.",
+      "note": "$e$ i $f$ to przekątne, $a$ to bok. Romb jest równoległobokiem, więc działa też $P = a \\cdot h$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "18",
+      "page": 18
+     },
+     "prompt": "Dany jest romb $ABCD$. Obwód tego rombu jest równy 52 cm, a przekątna $AC$ ma długość 24 cm. Oblicz długość przekątnej $BD$ rombu $ABCD$. Zapisz obliczenia.",
+     "connection": "Zadanie sprawdza własności rombu.",
+     "solution": [
+      "Bok rombu: $52 : 4 = 13$ cm.",
+      "Połowa przekątnej $AC$: $24 : 2 = 12$ cm.",
+      "Połowę przekątnej $BD$ oznacz przez $x$. Z twierdzenia Pitagorasa: $x^2 + 12^2 = 13^2$.",
+      "$x^2 = 169 - 144 = 25$, więc $x = 5$ cm.",
+      "$BD = 2 \\cdot 5 = 10$ cm."
+     ],
+     "answer": "10 cm"
+    },
+    {
+     "type": "rule",
+     "title": "Pole trapezu",
+     "principle": "Pole trapezu to połowa sumy podstaw pomnożona przez wysokość.",
+     "formula": "$P = \\frac{(a + b) \\cdot h}{2}$",
+     "example": {
+      "text": "Podstawy $5$ i $7$, wysokość $4$: $P = \\frac{(5 + 7) \\cdot 4}{2} = 24$.",
+      "note": "Podstawy to dwa boki równoległe."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "19",
+      "page": 22
+     },
+     "prompt": "Ogródek pani Anny ma kształt trapezu, którego podstawy mają długości 18 m i 12 m, a wysokość jest równa 9 m. Pani Anna chce zmienić swój ogródek w łąkę kwietną. Jedno opakowanie z nasionami wybrane przez panią Annę wystarcza na obsianie 25 m² powierzchni i kosztuje 23,80 zł. Oblicz, ile złotych musi zapłacić pani Anna za najmniejszą liczbę opakowań z nasionami potrzebnych na obsianie całej powierzchni tego ogródka. Zapisz obliczenia.",
+     "connection": "Zadanie łączy pole trapezu z obliczeniem praktycznym.",
+     "solution": [
+      "Pole ogródka: $\\frac{(18 + 12) \\cdot 9}{2} = 135$ m$^2$.",
+      "$135 : 25 = 5{,}4$, więc potrzeba $6$ opakowań.",
+      "Koszt: $6 \\cdot 23{,}80 = 142{,}80$ zł."
+     ],
+     "answer": "142,80 zł"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Bok rombu z przekątnych $12$ i $16$",
+     "work": [
+      "$a^2 = 12^2 + 16^2$",
+      "$a^2 = 400$",
+      "$a = 20$"
+     ],
+     "note": "Do twierdzenia Pitagorasa wstawiono całe przekątne zamiast ich połów."
+    },
+    {
+     "type": "trap_right",
+     "title": "Bok rombu z przekątnych $12$ i $16$",
+     "work": [
+      "$a^2 = 6^2 + 8^2$",
+      "$a^2 = 100$",
+      "$a = 10$"
+     ],
+     "note": "Przekątne dzielą się na połowy, więc przyprostokątne mają długości $6$ i $8$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przekątne rombu mają $10$ cm i $24$ cm. Wskaż linijkę z pierwszym błędem w obliczaniu boku $a$.",
+     "lines": [
+      "Przekątne rombu przecinają się pod kątem prostym.",
+      "$a^2 = 10^2 + 24^2$",
+      "$a^2 = 676$",
+      "$a = 26$ cm"
+     ],
+     "wrongLine": 1,
+     "explanation": "W trójkącie prostokątnym przy boku rombu leżą połowy przekątnych, a nie całe przekątne.",
+     "fix": "$a^2 = 5^2 + 12^2 = 169$, więc $a = 13$ cm."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:5.2",
+   "title": "Okrąg, koło i oś symetrii",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Promień i średnica",
+     "principle": "Promień to połowa średnicy.",
+     "formula": "$r = \\frac{d}{2}$",
+     "example": {
+      "text": "Średnica ma $18$ cm, więc promień: $18 : 2 = 9$ cm.",
+      "note": "Średnica łączy dwa punkty okręgu i przechodzi przez jego środek."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Długość okręgu",
+     "principle": "Długość okręgu to $2\\pi$ razy promień, czyli $\\pi$ razy średnica.",
+     "formula": "$L = 2\\pi r = \\pi d$",
+     "example": {
+      "text": "$r = 5$ cm: $L = 2\\pi \\cdot 5 = 10\\pi$ cm."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pole koła",
+     "principle": "Pole koła to $\\pi$ razy kwadrat promienia.",
+     "formula": "$P = \\pi r^2$",
+     "example": {
+      "text": "$r = 4$ cm: $P = \\pi \\cdot 4^2 = 16\\pi$ cm$^2$.",
+      "note": "Do kwadratu podnosisz tylko promień."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Oś symetrii",
+     "principle": "Gdy złożysz figurę wzdłuż jej osi symetrii, obie części się pokryją.",
+     "formula": "$n$-kąt foremny ma $n$ osi symetrii",
+     "example": {
+      "text": "Kwadrat ma $4$ osie symetrii, a prostokąt, który nie jest kwadratem, tylko $2$.",
+      "note": "Przekątna takiego prostokąta nie jest jego osią symetrii."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pole koła o średnicy $10$",
+     "work": [
+      "$P = \\pi \\cdot 10^2$",
+      "$P = 100\\pi$"
+     ],
+     "note": "Zamiast promienia wstawiono średnicę."
+    },
+    {
+     "type": "trap_right",
+     "title": "Pole koła o średnicy $10$",
+     "work": [
+      "$r = 10 : 2 = 5$",
+      "$P = \\pi \\cdot 5^2 = 25\\pi$"
+     ],
+     "note": "Przed użyciem wzoru na pole znajdź promień."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Okrąg ma długość $12\\pi$. Wskaż linijkę z pierwszym błędem w obliczaniu pola koła ograniczonego tym okręgiem.",
+     "lines": [
+      "$2\\pi r = 12\\pi$",
+      "$r = 12$",
+      "$P = \\pi \\cdot 12^2$",
+      "$P = 144\\pi$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Liczba $12$ to średnica. Aby otrzymać promień, trzeba obie strony podzielić przez $2\\pi$.",
+     "fix": "$r = 6$, więc $P = \\pi \\cdot 6^2 = 36\\pi$."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:5.3",
+   "title": "Układ współrzędnych: punkty, odcinki i pola",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Przesuwanie punktu",
+     "principle": "Pierwsza współrzędna zmienia się przy ruchu w poziomie, a druga przy ruchu w pionie.",
+     "formula": "$(x, y) \\rightarrow (x + a, y + b)$",
+     "example": {
+      "text": "Punkt $(2, 1)$ przesuwasz o $3$ w prawo i o $4$ w dół: $(2 + 3, 1 - 4) = (5, -3)$.",
+      "note": "W prawo i w górę dodajesz, w lewo i w dół odejmujesz."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "12",
+      "page": 12
+     },
+     "prompt": "W układzie współrzędnych $(x, y)$ zaznaczono pięć punktów $P_1$, $P_2$, $P_3$, $P_4$ oraz $P_5$ (zobacz rysunek). Wszystkie współrzędne tych punktów są liczbami całkowitymi.\nPunkt $P_1$ ma współrzędne $(-1, -2)$.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nJeżeli współrzędną $x$ punktu $P_1$ zwiększymy o $4$, a współrzędną $y$ tego punktu zwiększymy o $3$, to otrzymamy współrzędne punktu",
+     "options": [
+      "A. $P_2$",
+      "B. $P_3$",
+      "C. $P_4$",
+      "D. $P_5$"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza położenie punktów w układzie współrzędnych.",
+     "solution": [
+      "Nowa współrzędna $x$: $-1 + 4 = 3$.",
+      "Nowa współrzędna $y$: $-2 + 3 = 1$.",
+      "Punkt $(3, 1)$ to $P_2$."
+     ],
+     "answer": "A ($P_2$)"
+    },
+    {
+     "type": "rule",
+     "title": "Odbicia w układzie współrzędnych",
+     "principle": "Odbicie względem osi $x$ zmienia znak $y$, względem osi $y$ znak $x$, a względem początku układu oba znaki.",
+     "formula": "oś $x$: $(x, -y)$, oś $y$: $(-x, y)$, początek układu: $(-x, -y)$",
+     "example": {
+      "text": "Punkt $(2, -5)$ po odbiciu względem osi $x$ to $(2, 5)$.",
+      "note": "Zmiana znaku oznacza liczbę przeciwną: z minusa robi się plus, z plusa minus, a zero zostaje bez zmian."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Odcinek poziomy i pionowy",
+     "principle": "Końce takiego odcinka mają jedną współrzędną wspólną. Jego długość to różnica drugich współrzędnych: od większej odejmij mniejszą.",
+     "formula": "$d = x_2 - x_1$ dla $x_2 > x_1$",
+     "example": {
+      "text": "Punkty $(-2, 1)$ i $(4, 1)$: $d = 4 - (-2) = 6$.",
+      "note": "W pionie liczysz tak samo na współrzędnych $y$. Taki odcinek bywa podstawą lub wysokością przy liczeniu pola."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Odcinek ukośny",
+     "principle": "Odległości między końcami w poziomie i w pionie to przyprostokątne, a odcinek ukośny to przeciwprostokątna.",
+     "formula": "$d^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2$",
+     "example": {
+      "text": "Punkty $(1, 2)$ i $(4, 6)$: $d^2 = 3^2 + 4^2 = 25$, więc $d = 5$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Środek odcinka",
+     "principle": "Każda współrzędna środka odcinka to średnia odpowiednich współrzędnych jego końców.",
+     "formula": "$S = \\left(\\frac{x_1 + x_2}{2}, \\frac{y_1 + y_2}{2}\\right)$",
+     "example": {
+      "text": "Końce $(2, 6)$ i $(8, -2)$: $S = \\left(\\frac{10}{2}, \\frac{4}{2}\\right) = (5, 2)$.",
+      "note": "Gdy znasz jeden koniec i środek, podstaw je do wzoru i wyznacz drugi koniec."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "9",
+      "page": 8
+     },
+     "prompt": "W układzie współrzędnych wyznaczono odcinek o końcach w punktach $K$ i $L$. Punkty te mają współrzędne $K = (-17, 6)$ oraz $L = (15, -4)$.\n\nNa którym rysunku zakropkowana część płaszczyzny zawiera środek odcinka $KL$? Wybierz właściwą odpowiedź spośród podanych.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza wiadomości o odcinku w układzie współrzędnych.",
+     "solution": [
+      "$x_S = \\frac{-17 + 15}{2} = -1$",
+      "$y_S = \\frac{6 + (-4)}{2} = 1$",
+      "Punkt $(-1, 1)$ ma ujemne $x$ i dodatnie $y$, więc leży w II ćwiartce (lewej górnej)."
+     ],
+     "answer": "B (II ćwiartka)"
+    },
+    {
+     "type": "rule",
+     "title": "Czwarty wierzchołek równoległoboku",
+     "principle": "W równoległoboku $ABCD$ (wierzchołki po kolei) droga z $A$ do $B$ jest taka sama jak z $D$ do $C$: tyle samo w poziomie i w pionie.",
+     "formula": "$x_B = x_A + (x_C - x_D) \\qquad y_B = y_A + (y_C - y_D)$",
+     "example": {
+      "text": "$A = (0, 0)$, $D = (1, 3)$, $C = (5, 3)$. Z $D$ do $C$ idziesz $4$ w prawo, więc $B = (4, 0)$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "14",
+      "page": 14
+     },
+     "prompt": "W układzie współrzędnych $(x, y)$ zaznaczono trzy punkty, które są wierzchołkami równoległoboku $ABCD$: $A = (-3, -2)$, $C = (4, 2)$, $D = (-1, 2)$ (zobacz rysunek).\nWspółrzędna $x$ wierzchołka $B$, niezaznaczonego na rysunku, jest liczbą dodatnią.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nNiezaznaczony na rysunku wierzchołek $B$ tego równoległoboku ma współrzędne",
+     "options": [
+      "A. $(4, -2)$",
+      "B. $(3, -2)$",
+      "C. $(2, -2)$",
+      "D. $(6, -2)$"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza własności równoległoboku w układzie współrzędnych.",
+     "solution": [
+      "Z $D = (-1, 2)$ do $C = (4, 2)$ idziesz $5$ w prawo.",
+      "$B = (-3 + 5, -2) = (2, -2)$"
+     ],
+     "answer": "C ($(2, -2)$)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Odległość $(-3, 0)$ od $(5, 0)$",
+     "work": [
+      "$d = 5 - 3$",
+      "$d = 2$"
+     ],
+     "note": "Zgubiono minus przy współrzędnej $-3$."
+    },
+    {
+     "type": "trap_right",
+     "title": "Odległość $(-3, 0)$ od $(5, 0)$",
+     "work": [
+      "$d = 5 - (-3)$",
+      "$d = 5 + 3 = 8$"
+     ],
+     "note": "Odejmowanie liczby ujemnej to dodawanie. Od $-3$ do $0$ są $3$ jednostki, a od $0$ do $5$ jeszcze $5$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Dane są punkty $A = (-2, 1)$ i $B = (4, 9)$. Wskaż linijkę z pierwszym błędem w obliczaniu długości odcinka $AB$.",
+     "lines": [
+      "Różnica współrzędnych $x$: $4 - 2 = 2$",
+      "Różnica współrzędnych $y$: $9 - 1 = 8$",
+      "$d^2 = 2^2 + 8^2 = 68$",
+      "$d = \\sqrt{68}$"
+     ],
+     "wrongLine": 0,
+     "explanation": "Współrzędna $x$ punktu $A$ to $-2$, więc trzeba odjąć liczbę ujemną.",
+     "fix": "$4 - (-2) = 6$, więc $d^2 = 6^2 + 8^2 = 100$ i $d = 10$."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:5.4",
+   "title": "Złożone zadania z planimetrii i dowody",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Pole przez odejmowanie",
+     "principle": "Pole złożonej figury często łatwo obliczyć: od pola całości odejmij pola odciętych części.",
+     "formula": "$P = P_{\\text{całości}} - P_{\\text{odciętych części}}$",
+     "example": {
+      "text": "Z kwadratu o boku $10$ wycięto prostokąt $3 \\times 4$. Zostaje $100 - 12 = 88$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "20",
+      "page": 26
+     },
+     "prompt": "Dany jest kwadrat $ABCD$ o boku długości $15$ cm. Każdy z boków $AB$ i $CD$ podzielono na trzy równe części, a każdy z boków $AD$ i $BC$ podzielono na pięć równych części. Na boku $BC$ zaznaczono punkt $E$, na boku $CD$ zaznaczono punkt $F$, a ponadto poprowadzono odcinki $AE$ i $AF$ (zobacz rysunek).\n\nOblicz pole czworokąta $AECF$. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza obliczanie pól wielokątów.",
+     "solution": [
+      "$BC$ ma $5$ części po $3$ cm, więc $BE = 2 \\cdot 3 = 6$ cm.",
+      "$CD$ ma $3$ części po $5$ cm, więc $DF = 2 \\cdot 5 = 10$ cm.",
+      "$P_{ABE} = \\frac{15 \\cdot 6}{2} = 45$ cm$^2$",
+      "$P_{ADF} = \\frac{15 \\cdot 10}{2} = 75$ cm$^2$",
+      "$P_{AECF} = 15^2 - 45 - 75 = 105$ cm$^2$"
+     ],
+     "answer": "105 cm$^2$"
+    },
+    {
+     "type": "rule",
+     "title": "Duża figura z małych",
+     "principle": "Wymiary dużej figury zapisz za pomocą boku małej, a potem ułóż równanie na pole.",
+     "formula": "$\\text{długość} \\cdot \\text{szerokość} = P$",
+     "example": {
+      "text": "Dwa jednakowe kwadraty o boku $x$ tworzą prostokąt o polu $50$. Wtedy $2x \\cdot x = 50$, $x^2 = 25$, $x = 5$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "20",
+      "page": 18
+     },
+     "prompt": "Prostokątną działkę o powierzchni $3750\\ \\text{m}^2$ podzielono na trzy prostokątne działki o jednakowych wymiarach, w sposób przedstawiony na rysunku.\n\nJakie wymiary miała działka przed podziałem? Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie łączy pole prostokąta z analizą rysunku.",
+     "solution": [
+      "Krótszy bok małej działki oznacz przez $a$. Dwie poziome działki są razem tak wysokie jak pionowa, więc jej dłuższy bok to $2a$.",
+      "Duża działka ma boki $2a$ oraz $a + 2a = 3a$.",
+      "$2a \\cdot 3a = 3750$",
+      "$6a^2 = 3750$, więc $a^2 = 625$ i $a = 25$ m.",
+      "$2a = 50$ m, $3a = 75$ m."
+     ],
+     "answer": "50 m i 75 m"
+    },
+    {
+     "type": "rule",
+     "title": "Równe kąty, równe boki",
+     "principle": "Jeśli w trójkącie dwa kąty są równe, to boki leżące naprzeciw nich też są równe. Tak można przenieść długość.",
+     "formula": "$\\alpha = \\beta \\Rightarrow a = b$ (boki $a$, $b$ leżą naprzeciw kątów $\\alpha$, $\\beta$)",
+     "example": {
+      "text": "W trójkącie $KLM$ kąty przy $K$ i $L$ są równe. Jeśli $KM = 5$, to także $LM = 5$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "17",
+      "page": 17
+     },
+     "prompt": "Prostokąt $ABCD$ podzielono na trzy trójkąty: $AED$, $ACE$, $ABC$ (zobacz rysunek). Na rysunku podano również długości dwóch boków trójkąta $AED$ oraz zaznaczono dwa kąty trójkąta $ACE$, o takiej samej mierze $\\alpha$.\n\nOblicz pole trapezu $ABCE$. Zapisz obliczenia.",
+     "originalOpen": true,
+     "connection": "Zadanie łączy własności trójkątów z polem trapezu.",
+     "solution": [
+      "Trójkąt $AED$ jest prostokątny: $AE^2 = 15^2 + 20^2 = 625$, więc $AE = 25$ cm.",
+      "Kąty $EAC$ i $ACE$ są równe, więc $EC = AE = 25$ cm.",
+      "$AB = DC = 15 + 25 = 40$ cm",
+      "Pole trapezu: $\\frac{(40 + 25) \\cdot 20}{2} = 650$ cm$^2$."
+     ],
+     "answer": "650 cm$^2$"
+    },
+    {
+     "type": "rule",
+     "title": "Wspólna wysokość trójkątów",
+     "principle": "Gdy dwa trójkąty mają równe wysokości, ich pola są w takim stosunku jak podstawy, na które te wysokości opuszczono.",
+     "formula": "$\\frac{P_1}{P_2} = \\frac{a_1}{a_2}$",
+     "example": {
+      "text": "Trójkąty o wspólnej wysokości mają podstawy $6$ i $2$. Pierwszy ma pole $3$ razy większe."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Rozcinanie figury",
+     "principle": "Rozcięcie prostokąta wzdłuż odcinka na dwie części nie zmienia łącznego pola. Suma obwodów rośnie o dwie długości cięcia.",
+     "formula": "$L_{\\text{po}} = L_{\\text{przed}} + 2c$",
+     "example": {
+      "text": "Kwadrat o boku $6$ rozcięto równolegle do boku: suma obwodów to $24 + 2 \\cdot 6 = 36$.",
+      "note": "$c$ to długość cięcia. Każda część dostaje ten odcinek jako nowy fragment brzegu."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Dowód na literach",
+     "principle": "W dowodzie używaj liter zamiast konkretnych liczb i podawaj powód każdego kroku.",
+     "example": {
+      "text": "Podstawą trójkąta jest bok $a$ prostokąta, a trzeci wierzchołek leży na boku przeciwległym. Wysokość jest równa bokowi $b$, więc pole to $\\frac{ab}{2}$, czyli połowa pola prostokąta $ab$.",
+      "note": "Jeden przykład liczbowy nie jest dowodem."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Wnętrze ramki $20 \\times 15$",
+     "work": [
+      "Wymiary zewnętrzne: $20 \\times 15$, szerokość ramki: $2$.",
+      "$20 - 2 = 18$",
+      "$15 - 2 = 13$",
+      "Wnętrze ma wymiary $18 \\times 13$."
+     ],
+     "note": "Szerokość ramki odjęto tylko z jednej strony."
+    },
+    {
+     "type": "trap_right",
+     "title": "Wnętrze ramki $20 \\times 15$",
+     "work": [
+      "Wymiary zewnętrzne: $20 \\times 15$, szerokość ramki: $2$.",
+      "$20 - 2 \\cdot 2 = 16$",
+      "$15 - 2 \\cdot 2 = 11$",
+      "Wnętrze ma wymiary $16 \\times 11$."
+     ],
+     "note": "Ramka zabiera miejsce z obu końców każdego wymiaru."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ramka ma zewnętrzne wymiary $30$ cm i $24$ cm oraz szerokość $3$ cm. Wskaż linijkę z pierwszym błędem w obliczaniu pola samej ramki.",
+     "lines": [
+      "Pole zewnętrzne: $30 \\cdot 24 = 720$ cm$^2$.",
+      "Wymiary wnętrza: $30 - 3 = 27$ cm i $24 - 3 = 21$ cm.",
+      "Pole wnętrza: $27 \\cdot 21 = 567$ cm$^2$.",
+      "Pole ramki: $720 - 567 = 153$ cm$^2$."
+     ],
+     "wrongLine": 1,
+     "explanation": "Od każdego wymiaru trzeba odjąć dwie szerokości ramki.",
+     "fix": "Wnętrze: $24$ cm i $18$ cm. Pole ramki: $720 - 432 = 288$ cm$^2$."
+    }
+   ]
+  }
+ ]
+}

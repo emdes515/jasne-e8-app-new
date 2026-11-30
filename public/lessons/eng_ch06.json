@@ -1,0 +1,910 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "eng_ch06",
+ "lessons": [
+  {
+   "lessonId": "lesson:e6.1",
+   "title": "Prośby, polecenia, propozycje, przeprosiny",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Prośba o pomoc: pytanie z you",
+     "principle": "Gdy chcesz, żeby rozmówca coś dla ciebie zrobił, zapytaj go o to. Could i would brzmią uprzejmiej niż can.",
+     "formula": "Can / Could / Will / Would you + V?",
+     "example": {
+      "text": "Could you close the window, please?",
+      "note": "Po you stoi czasownik w formie podstawowej, bez to."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "6.2",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialog. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójny i logiczny tekst. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nNatalie: I’m going swimming, and what about you, John? 6.1. (doing) _____ anything this afternoon?\nJohn: Yes, I’m going jogging. Have you seen my red hat anywhere?\nNatalie: No, sorry. But the black one is on the shelf.\nJohn: No, the black hat is too warm. 6.2. (help) _____ me look for the red one?\nNatalie: Sure, no problem. Let’s check in the wardrobe.\n\nUzupełnij lukę 6.2.",
+     "connection": "John chce, żeby to Natalie coś zrobiła – to prośba do rozmówcy.",
+     "solution": [
+      "John prosi Natalie o pomoc w szukaniu czapki, więc pytanie dotyczy „you”.",
+      "Podane słowo „help” zostaje bez zmian: Can you help me look for the red one?",
+      "Limit to trzy wyrazy razem z „help”."
+     ],
+     "answer": "Can you help (akceptowane też: Could / Will / Would you help)"
+    },
+    {
+     "type": "rule",
+     "title": "Pytanie o pozwolenie: pytanie z I",
+     "principle": "Gdy to ty chcesz coś zrobić i prosisz o zgodę, pytasz o siebie. May jest bardziej oficjalne niż can.",
+     "formula": "Can / Could / May I + V?",
+     "example": {
+      "text": "May I sit here?",
+      "note": "Odpowiedź może brzmieć: Yes, of course. / Sorry, this seat is taken."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "6.2",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nUzupełnij lukę 6.2.:\nX: Mum, I’ve finished tidying up my room. 6.2. (go) _____ out now?\nY: OK, but make sure you are back home by 7 p.m.",
+     "connection": "Dziecko pyta mamę o zgodę dla siebie.",
+     "solution": [
+      "Odpowiedź „OK, but…” pokazuje, że padło pytanie o pozwolenie.",
+      "Pytający chce wyjść, więc podmiotem jest I: Can I go out now?"
+     ],
+     "answer": "Can I go (akceptowane też: May I go, Could I go)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "6.2",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nUzupełnij lukę 6.2.:\nX: Brian, 6.2. (borrow) _____ your scooter this afternoon?\nY: Sure, but don’t let anyone else use it!",
+     "connection": "Zwróć uwagę na odpowiedź Briana i ustal, o co pyta rozmówca.",
+     "solution": [
+      "Osoba X chce sama pożyczyć hulajnogę, więc pyta z I.",
+      "Borrow znaczy „pożyczyć od kogoś”: Brian, can I borrow your scooter this afternoon?"
+     ],
+     "answer": "can I borrow (akceptowane też: could I / may I borrow)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "6.1",
+      "page": 7
+     },
+     "prompt": "Uzupełnij rozmowę telefoniczną. Wpisz w każdą lukę (6.1.–6.3.) brakujący fragment wypowiedzi, tak aby otrzymać spójny i logiczny tekst. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\nGrandma: Hello Ben.\nBen: Good morning Grandma. 6.1. (ask) _____ you to do something for me?\nGrandma: Sure. What is it?\nBen: Well, we are organising a cake sale at our school.\nGrandma: Sounds great!\nBen: I want to make a chocolate cake but I 6.2. (no) _____ how to do it.\nGrandma: No problem, I’ll make it for you.\nBen: Oh, I 6.3. (like) _____ it myself. I just need you to show me how.\nGrandma: OK, come over at 5 o’clock, then.\nBen: Thank you so much! See you in the afternoon!\n\nUzupełnij lukę 6.1.",
+     "connection": "Ben pyta, czy wolno mu o coś poprosić.",
+     "solution": [
+      "W nawiasie jest „ask”, a dalej „you to do something for me”.",
+      "To Ben będzie pytał, więc: Can I ask you to do something for me?"
+     ],
+     "answer": "Can I ask (akceptowane też: Could I ask, May I ask)"
+    },
+    {
+     "type": "rule",
+     "title": "Polecenie i zakaz: tryb rozkazujący",
+     "principle": "Polecenie zaczyna się od czasownika w formie podstawowej. Zakaz tworzysz przez Don't. Dodane please łagodzi ton.",
+     "formula": "V…! / Don't + V…!",
+     "example": {
+      "text": "Sit down, please. Don't run!",
+      "note": "W poleceniu zwykle nie ma podmiotu you."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "6.1",
+      "page": 7
+     },
+     "prompt": "(Fragment zadania) Uzupełnij dialogi. Wpisz w każdą lukę 6.1.–6.3. brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Luki należy uzupełnić w języku angielskim.\nUwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n– What are we going to do today?\n– Today we are going to read a story, so 6.1. _____ on page 24. Before we start, tell me who you can see in the picture.",
+     "originalOpen": true,
+     "connection": "Nauczyciel mówi uczniom, co mają zrobić.",
+     "solution": [
+      "Dalej stoi „on page 24”, więc chodzi o otwarcie książek na tej stronie.",
+      "Polecenie zaczynamy od czasownika: open your books on page 24."
+     ],
+     "answer": "open your books (akceptowane też np. open your book)"
+    },
+    {
+     "type": "rule",
+     "title": "Życzenie i propozycja pomocy",
+     "principle": "Własne życzenie wyrażasz uprzejmie przez I'd like (I would like). Pomoc lub rzecz proponujesz pytaniem.",
+     "formula": "I'd like + to + V / rzecz; Can I…? / Would you like…?",
+     "example": {
+      "text": "I'd like a glass of water. Would you like some help?",
+      "note": "I like = lubię; I would like = chcę (uprzejmie)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "6.3",
+      "page": 7
+     },
+     "prompt": "Uzupełnij rozmowę telefoniczną. Wpisz w każdą lukę (6.1.–6.3.) brakujący fragment wypowiedzi, tak aby otrzymać spójny i logiczny tekst. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\nGrandma: Hello Ben.\nBen: Good morning Grandma. 6.1. (ask) _____ you to do something for me?\nGrandma: Sure. What is it?\nBen: Well, we are organising a cake sale at our school.\nGrandma: Sounds great!\nBen: I want to make a chocolate cake but I 6.2. (no) _____ how to do it.\nGrandma: No problem, I’ll make it for you.\nBen: Oh, I 6.3. (like) _____ it myself. I just need you to show me how.\nGrandma: OK, come over at 5 o’clock, then.\nBen: Thank you so much! See you in the afternoon!\n\nUzupełnij lukę 6.3.",
+     "connection": "Ben grzecznie wyraża własne życzenie.",
+     "solution": [
+      "Babcia chce upiec ciasto za Bena, a on mówi, że wolałby zrobić je sam.",
+      "Po would like stoi to i czasownik: I would like to make it myself.",
+      "Cztery wyrazy razem z „like” mieszczą się w limicie."
+     ],
+     "answer": "would like to make (akceptowane też: would like to do / bake)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "5.1",
+      "page": 6
+     },
+     "prompt": "(Fragment zadania) Wybierz właściwą reakcję.\n\n5.1. Twojemu koledze zepsuła się drukarka. Jak zaoferujesz mu pomoc?",
+     "options": [
+      "A. Can I borrow your printer?",
+      "B. Would you like to use my printer?",
+      "C. Which printer did you break?"
+     ],
+     "connection": "Szukasz pytania, którym coś proponujesz.",
+     "solution": [
+      "Pomoc to udostępnienie własnej drukarki.",
+      "B: „Would you like to use my printer?” – propozycja.",
+      "A to prośba o pożyczenie jego drukarki, C to pytanie, którą drukarkę zepsuł."
+     ],
+     "answer": "B. Would you like to use my printer?"
+    },
+    {
+     "type": "rule",
+     "title": "Podziękowania i przeprosiny",
+     "principle": "Na podziękowanie i na przeprosiny odpowiada się innymi zwrotami. Czytaj reakcję rozmówcy: pomaga ustalić, co padło wcześniej.",
+     "formula": "podziękowanie → You're welcome. / przeprosiny → That's all right. / No problem.",
+     "example": {
+      "text": "I'm sorry I'm late. – That's all right.",
+      "note": "Przy przeprosinach możesz też wyjaśnić, co się stało."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "6.3",
+      "page": 7
+     },
+     "prompt": "(Fragment zadania) Uzupełnij dialogi. Wpisz w każdą lukę 6.1.–6.3. brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Luki należy uzupełnić w języku angielskim.\nUwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n– 6.3. _____ for walking me to the park.\n– You’re welcome. It’s not a problem at all.",
+     "originalOpen": true,
+     "connection": "Zwróć uwagę na odpowiedź dziewczynki.",
+     "solution": [
+      "„You're welcome” to odpowiedź na podziękowanie.",
+      "Po luce stoi „for walking me to the park”: Thank you for walking me to the park."
+     ],
+     "answer": "Thank you (akceptowane też: Thanks)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "5.3",
+      "page": 6
+     },
+     "prompt": "(Fragment zadania) Wybierz właściwą reakcję.\n\n5.3. Pokłóciłeś/Pokłóciłaś się z koleżanką. Jak ją przeprosisz?",
+     "options": [
+      "A. Sorry, you must try again later.",
+      "B. Sorry, I didn’t mean to upset you.",
+      "C. There’s nothing to be sorry about."
+     ],
+     "connection": "Przeprosiny mają pasować do kłótni.",
+     "solution": [
+      "B przeprasza i wyjaśnia, że zdenerwowanie koleżanki nie było zamierzone.",
+      "A każe komuś spróbować później.",
+      "C to odpowiedź osoby, która słyszy przeprosiny: nie ma za co przepraszać."
+     ],
+     "answer": "B. Sorry, I didn’t mean to upset you."
+    },
+    {
+     "type": "rule",
+     "title": "Przyjęcie i odmowa propozycji",
+     "principle": "Propozycję przyjmij, pokazując, że ci się podoba. Odmawiając, przeproś i podaj powód.",
+     "formula": "zgoda: Great idea! / I'd love to.; odmowa: I'm sorry, but… + powód",
+     "example": {
+      "text": "Let's play chess. – I'd love to, but I have a test tomorrow.",
+      "note": "Samo „No.” brzmi niegrzecznie."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "5.4",
+      "page": 6
+     },
+     "prompt": "(Fragment zadania) Wybierz właściwą reakcję.\n\n5.4. Kolega proponuje Ci wyjazd na narty. Jego pomysł Ci się podoba. Co mu powiesz?",
+     "options": [
+      "A. Do you like my idea?",
+      "B. I’m feeling well, thanks.",
+      "C. Sounds like fun!"
+     ],
+     "connection": "Potrzebna jest reakcja, która przyjmuje propozycję.",
+     "solution": [
+      "„Sounds like fun!” znaczy: zapowiada się świetnie.",
+      "A pyta o twój pomysł, a to pomysł kolegi.",
+      "B odpowiada na pytanie o samopoczucie."
+     ],
+     "answer": "C. Sounds like fun!"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "5.3",
+      "page": 6
+     },
+     "prompt": "(Fragment zadania) Wybierz właściwą reakcję.\n\n5.3. Kolega prosi Cię o pomoc w rozwiązaniu zadania. Jak mu odmówisz?",
+     "options": [
+      "A. I’m afraid that’s not true.",
+      "B. Excuse me, but I don’t know him.",
+      "C. I’m sorry, I don’t know how to do it."
+     ],
+     "connection": "Szukasz grzecznej odmowy.",
+     "solution": [
+      "C przeprasza i podaje powód: nie wiem, jak to zrobić.",
+      "A zaprzecza czyjejś informacji.",
+      "B mówi o nieznajomej osobie, a nie o zadaniu."
+     ],
+     "answer": "C. I’m sorry, I don’t know how to do it."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "To po can i could",
+     "work": [
+      "Can I to go out?"
+     ],
+     "note": "Po czasowniku modalnym nie stawia się to."
+    },
+    {
+     "type": "trap_right",
+     "title": "To po can i could",
+     "work": [
+      "Can I go out?"
+     ],
+     "note": "Po can, could, may i would you czasownik stoi bez to. Uwaga: would like to + V ma to, bo należy ono do like."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Rozmowa na lekcji. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Excuse me, I have a question.",
+      "Could you to repeat the last sentence?",
+      "Of course. Listen carefully.",
+      "Thank you very much."
+     ],
+     "wrongLine": 1,
+     "explanation": "Po could you czasownik repeat stoi bez to.",
+     "fix": "Could you repeat the last sentence?"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e6.2",
+   "title": "Opinie, informacje i pytanie o drogę",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Pytanie o opinię i własne zdanie",
+     "principle": "O opinię często pytasz czasownikiem think – w Present Simple potrzebuje on operatora do lub does. Swoje zdanie zacznij od I think albo In my opinion.",
+     "formula": "What + do/does + podmiot + think about…? – I think… / In my opinion…",
+     "example": {
+      "text": "In my opinion, this song is great. I think it's the best one on the album."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "6.2",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nUzupełnij lukę 6.2.:\nX: What 6.2. (think) _____ about your new room?\nY: It’s much bigger and nicer than the one I had before.",
+     "connection": "To pytanie o opinię na temat nowego pokoju.",
+     "solution": [
+      "Odpowiedź ocenia pokój, więc pytanie brzmi: co o nim myślisz?",
+      "Szyk: What + do + you + think about your new room?"
+     ],
+     "answer": "do you think"
+    },
+    {
+     "type": "rule",
+     "title": "Zgoda i sprzeciw",
+     "principle": "Agree to czasownik: I agree, bez am. Sprzeciw wyrazisz przeczeniem: I don't agree, I don't think so. So po think zastępuje to, co ktoś przed chwilą powiedział; po agree go nie dodawaj.",
+     "formula": "I agree (with you). / I don't + czasownik opinii",
+     "example": {
+      "text": "I agree with Anna, but I don't agree with Tom."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "6.1",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n– It’s the best comedy I’ve seen this year!\n– Really? I 6.1. ________ so. The one we saw last week was much better.\n\n– Your sister looks younger than you. 6.2. ________ she?\n– Sixteen. It was her birthday last Saturday.\n\nUzupełnij lukę 6.1.",
+     "connection": "Druga osoba uważa inaczej: wcześniejsza komedia była lepsza.",
+     "solution": [
+      "Za luką stoi „so”, które zastępuje opinię rozmówcy.",
+      "Sprzeciw: I don't think so.",
+      "„Don't agree so” nie jest poprawnym zwrotem."
+     ],
+     "answer": "don’t think (akceptowane też: wouldn’t say)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "5.4",
+      "page": 6
+     },
+     "prompt": "(Fragment zadania) Wybierz właściwą reakcję.\n\n5.4. Podczas dyskusji z kolegą chcesz przyznać mu rację. Co powiesz?",
+     "options": [
+      "A. You’re right.",
+      "B. You can’t be serious.",
+      "C. You should agree with me."
+     ],
+     "connection": "„Przyznać rację” to wyrazić zgodę.",
+     "solution": [
+      "A znaczy: masz rację.",
+      "B znaczy: chyba nie mówisz poważnie – to niedowierzanie.",
+      "C żąda, żeby to kolega zgodził się z tobą."
+     ],
+     "answer": "A. You’re right."
+    },
+    {
+     "type": "rule",
+     "title": "Pytania zaczynające się od How",
+     "principle": "How z kolejnym słowem pyta o konkret: liczbę, ilość, cenę, wiek, częstotliwość czy długość. W pytaniu zwykle potem stoi be albo operator, a po nim podmiot.",
+     "formula": "How + słowo + be/operator + podmiot…?",
+     "example": {
+      "text": "How long is the film? – Two hours.",
+      "note": "Dopasuj słowo po How do odpowiedzi, którą widzisz w dialogu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "6.2",
+      "page": 8
+     },
+     "prompt": "Uzupełnij dialog. Wpisz w lukę brakujący fragment wypowiedzi, tak aby otrzymać spójny i logiczny tekst. Wykorzystaj wyraz podany w nawiasie, ale nie zmieniaj jego formy. Lukę należy uzupełnić w języku angielskim.\nUwaga! W lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\nX: I love these shoes. (much) _____ they?\nY: £25.\nX: Great. I’ll take them.",
+     "connection": "Odpowiedź „£25” to cena.",
+     "solution": [
+      "O cenę pytamy „How much…?”.",
+      "„Shoes” i „they” to liczba mnoga, więc czasownik to are: How much are they?"
+     ],
+     "answer": "How much are"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "6.2",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n– It’s the best comedy I’ve seen this year!\n– Really? I 6.1. ________ so. The one we saw last week was much better.\n\n– Your sister looks younger than you. 6.2. ________ she?\n– Sixteen. It was her birthday last Saturday.\n\nUzupełnij lukę 6.2.",
+     "connection": "Odpowiedź „Sixteen” i urodziny wskazują na wiek.",
+     "solution": [
+      "O wiek pytamy „How old…?”.",
+      "Podmiot to she, więc: How old is she?"
+     ],
+     "answer": "How old is"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "6.1",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nUzupełnij lukę 6.1.:\nX: Mark, 6.1. (how) _____ do you go to dance classes?\nY: Twice a week.",
+     "connection": "Odpowiedź „Twice a week” mówi, jak często.",
+     "solution": [
+      "O częstotliwość pytamy „How often…?”.",
+      "Reszta pytania jest podana: how often do you go to dance classes?"
+     ],
+     "answer": "how often (akceptowane też: how many times)"
+    },
+    {
+     "type": "rule",
+     "title": "Pytanie o drogę",
+     "principle": "Zacznij od Excuse me. Zapytaj, gdzie coś jest, jak tam dojść albo jak to daleko (How i przymiotnik).",
+     "formula": "Excuse me, where is…? / how can I get to…? / How + przymiotnik + is it to…?",
+     "example": {
+      "text": "Excuse me, how can I get to the bank? – Go straight on and turn left."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "6.1",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nUzupełnij lukę 6.1.:\nX: Excuse me, 6.1. (how) _____ is it to the National Museum?\nY: It’s about half a kilometre. You can walk there.",
+     "connection": "Odpowiedź podaje odległość: pół kilometra.",
+     "solution": [
+      "Pytanie dotyczy tego, jak daleko jest do muzeum.",
+      "„Daleko” to far: Excuse me, how far is it to the National Museum?"
+     ],
+     "answer": "how far"
+    },
+    {
+     "type": "rule",
+     "title": "Brak czegoś i miejsce urodzenia",
+     "principle": "Have no + rzeczownik znaczy „nie mieć” czegoś – także czasu czy pomysłu. O tym, gdzie i kiedy ktoś się urodził, mówisz, łącząc czas przeszły czasownika be ze słowem born.",
+     "formula": "have no + rzeczownik; be (w Past Simple) + born",
+     "example": {
+      "text": "Sorry, I have no time today. My dad was born in Łódź."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "6.2",
+      "page": 7
+     },
+     "prompt": "Uzupełnij rozmowę telefoniczną. Wpisz w każdą lukę (6.1.–6.3.) brakujący fragment wypowiedzi, tak aby otrzymać spójny i logiczny tekst. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\nGrandma: Hello Ben.\nBen: Good morning Grandma. 6.1. (ask) _____ you to do something for me?\nGrandma: Sure. What is it?\nBen: Well, we are organising a cake sale at our school.\nGrandma: Sounds great!\nBen: I want to make a chocolate cake but I 6.2. (no) _____ how to do it.\nGrandma: No problem, I’ll make it for you.\nBen: Oh, I 6.3. (like) _____ it myself. I just need you to show me how.\nGrandma: OK, come over at 5 o’clock, then.\nBen: Thank you so much! See you in the afternoon!\n\nUzupełnij lukę 6.2.",
+     "connection": "Ben nie wie, jak zrobić ciasto, więc babcia chce mu pomóc.",
+     "solution": [
+      "W nawiasie jest „no”, a przed luką I.",
+      "„Nie mam pojęcia” to I have no idea.",
+      "Całość: I have no idea how to do it."
+     ],
+     "answer": "have no idea (akceptowane też: have no clue)"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "6.1",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialogi. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójne i logiczne teksty. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nUzupełnij lukę 6.1.:\nX: Where is Tom from?\nY: He 6.1. (born) _____ in Spain, but he lives in London.",
+     "connection": "Tom mieszka w Londynie, ale urodził się gdzie indziej.",
+     "solution": [
+      "Podane słowo to „born”, podmiot to he.",
+      "Narodziny to przeszłość: He was born in Spain."
+     ],
+     "answer": "was born"
+    },
+    {
+     "type": "rule",
+     "title": "Reakcja na nowinę",
+     "principle": "Najpierw ustal, jaką emocję masz wyrazić: zdziwienie, radość czy współczucie. Dopiero potem wybierz zwrot.",
+     "formula": "zdziwienie / radość / współczucie → osobny zwrot",
+     "example": {
+      "text": "I've lost my dog. – Oh no, I'm sorry to hear that.",
+      "note": "Wow, that's amazing! pasuje do niezwykłej, dobrej wiadomości. Radość: I'm glad to hear it."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "5.1",
+      "page": 6
+     },
+     "prompt": "(Fragment zadania) Wybierz właściwą reakcję.\n\n5.1. Koleżanka informuje Cię, że znany pisarz będzie podpisywał swoje książki w lokalnej bibliotece. Bardzo Cię to zaskoczyło. Co jej powiesz?",
+     "options": [
+      "A. Really? I can’t believe it!",
+      "B. That doesn’t surprise me at all!",
+      "C. You’ll never guess what happened!"
+     ],
+     "connection": "Masz wyrazić duże zaskoczenie.",
+     "solution": [
+      "A: naprawdę? nie do wiary – to zdziwienie.",
+      "B mówi, że wcale cię to nie dziwi.",
+      "C zapowiada własną nowinę."
+     ],
+     "answer": "A. Really? I can’t believe it!"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "5.4",
+      "page": 6
+     },
+     "prompt": "(Fragment zadania) Wybierz właściwą reakcję.\n\n5.4. Twoja koleżanka mówi, że czuje się już lepiej. Jak wyrazisz swoje zadowolenie?",
+     "options": [
+      "A. I hope you’ve enjoyed it.",
+      "B. I think I’m very well, thanks.",
+      "C. I’m glad to hear it."
+     ],
+     "connection": "Masz pokazać, że cieszy cię dobra wiadomość.",
+     "solution": [
+      "C: miło to słyszeć.",
+      "A wyraża nadzieję, że coś się komuś podobało.",
+      "B mówi o twoim samopoczuciu."
+     ],
+     "answer": "C. I’m glad to hear it."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Agree z czasownikiem be",
+     "work": [
+      "I am agree with you."
+     ],
+     "note": "Agree jest czasownikiem, więc nie dodaje się przed nim am."
+    },
+    {
+     "type": "trap_right",
+     "title": "Agree z czasownikiem be",
+     "work": [
+      "I agree with you.",
+      "I don't agree with you."
+     ],
+     "note": "Po polsku mówimy „jestem tego samego zdania”, po angielsku sam czasownik agree."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Wpis z dyskusji o filmie. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "I think the film was great.",
+      "My sister is agree with me.",
+      "Our dad doesn't agree with us.",
+      "He says it was too long."
+     ],
+     "wrongLine": 1,
+     "explanation": "Przed czasownikiem agree nie może stać is.",
+     "fix": "My sister agrees with me."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e6.3",
+   "title": "E-mail i wiadomość: trzy podpunkty",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "E-mail do kolegi: styl i układ",
+     "principle": "Do kolegi pisz swobodnie: powitanie, wstęp, trzy podpunkty, pożegnanie i podpis XYZ. Gdy powitanie i początek są już podane, nie powtarzaj ich, tylko pisz dalej.",
+     "formula": "Hi + imię, … Best wishes, XYZ",
+     "example": {
+      "text": "Hi Tom, … Write back soon! Best wishes, XYZ",
+      "note": "Formalne „Yours faithfully” nie pasuje do kolegi."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Każdy podpunkt trzeba rozwinąć",
+     "principle": "Odpowiedz na podpunkt i dodaj szczegół lub powód – zwykle wystarczą dwa zdania. Samo very albo a lot to za mało. Gdy podpunkt ma dwie części, zrealizuj obie.",
+     "formula": "odpowiedź + szczegół lub powód",
+     "example": {
+      "text": "The concert was fantastic. My favourite band played for two hours.",
+      "note": "Drugie zdanie wnosi nową informację."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "14",
+      "page": 16
+     },
+     "prompt": "Właśnie wróciłeś/wróciłaś z zagranicznej wycieczki szkolnej. W e-mailu do kolegi poznanego za granicą:\n• wyjaśnij, dlaczego uważasz wycieczkę za udaną\n• napisz, jaki problem Twoja grupa miała w drodze powrotnej\n• zaproś kolegę do siebie i zaproponuj, jak spędzicie wolny czas.\nNapisz swoją wypowiedź w języku angielskim. Podpisz się jako XYZ.\nRozwiń swoją wypowiedź w każdym z trzech podpunktów, tak aby osoba nieznająca polecenia w języku polskim uzyskała wszystkie wskazane w nim informacje. Pamiętaj, że długość wypowiedzi powinna wynosić od 50 do 120 wyrazów (nie licząc wyrazów podanych na początku wypowiedzi). Oceniane są: umiejętność pełnego przekazania informacji, spójność, bogactwo językowe oraz poprawność językowa.\n\njack@xyz.uk\nMy trip abroad\nHi Jack,\nI had a great time during my school trip abroad.",
+     "connection": "W każdym podpunkcie potrzebne są co najmniej dwie informacje; w trzecim: zaproszenie i pomysł.",
+     "solution": [
+      "To przykładowa odpowiedź – poprawnych tekstów może być wiele. Dalszy ciąg po podanym początku (80 wyrazów bez podpisu):",
+      "I think the trip was a real success because we explored an old castle and tried delicious local food. I also made some new friends, and you were one of them!",
+      "Unfortunately, we had a problem on our way back. Our coach broke down, so we had to wait three hours for another one.",
+      "Would you like to visit me in July? We could ride our bikes to the lake and have a picnic there.",
+      "Write back soon!\nBest wishes,\nXYZ"
+     ],
+     "answer": "Przykład spełnia podpunkty: powody sukcesu (zamek, jedzenie, nowi znajomi); problem w drodze powrotnej (zepsuty autokar i czekanie); zaproszenie na lipiec i plan (rowery, piknik)."
+    },
+    {
+     "type": "rule",
+     "title": "Czas wynika z podpunktu",
+     "principle": "To, co się stało, opisz w czasie przeszłym. Obecny problem – w teraźniejszym. Zamiar wyraź przez be going to.",
+     "formula": "co się stało → Past; jak jest → Present; plan → am/is/are going to + V",
+     "example": {
+      "text": "I missed the bus yesterday. Now I need a lift. I'm going to get up earlier."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "14",
+      "page": 16
+     },
+     "prompt": "Twój telefon komórkowy się zepsuł. W e-mailu do kolegi z Anglii:\n• opisz, w jakich okolicznościach zepsuł się Twój telefon\n• wyjaśnij, dlaczego niedziałający telefon jest dla Ciebie kłopotem\n• poinformuj, co zamierzasz zrobić, aby mieć nowy telefon.\nNapisz swoją wypowiedź w języku angielskim. Podpisz się jako XYZ.\nRozwiń swoją wypowiedź w każdym z trzech podpunktów, tak aby osoba nieznająca polecenia w języku polskim uzyskała wszystkie wskazane w nim informacje. Pamiętaj, że długość wypowiedzi powinna wynosić od 50 do 120 wyrazów (nie licząc wyrazów podanych na początku wypowiedzi). Oceniane są: umiejętność pełnego przekazania informacji, spójność, bogactwo językowe oraz poprawność językowa.\n\njack@abc.com\nMy phone!\nHi Jack,\nSomething is wrong with my mobile phone!",
+     "connection": "Trzy podpunkty to trzy czasy: przeszłość, teraźniejszość i plan.",
+     "solution": [
+      "To przykładowa odpowiedź – poprawnych tekstów może być wiele. Dalszy ciąg po podanym początku (75 wyrazów bez podpisu):",
+      "I was cycling to school yesterday when it fell out of my pocket. A car drove over it and the screen broke into pieces.",
+      "It is a real problem because I can't call my parents or chat with my friends. I also use my phone to check the bus timetable.",
+      "I'm going to help my uncle in his shop at weekends and save some money. Then I will buy a new phone.",
+      "Bye for now,\nXYZ"
+     ],
+     "answer": "Przykład spełnia podpunkty: okoliczności (jazda rowerem, upadek, samochód); kłopot (brak kontaktu i rozkładu jazdy); plan (praca u wujka, oszczędzanie, zakup)."
+    },
+    {
+     "type": "rule",
+     "title": "Uzasadnij i wyjaśnij",
+     "principle": "Przy „uzasadnij” musi być jasne, dlaczego tak jest – najłatwiej pokazać to przez because lub That's why. Przy „wyjaśnij” sprawdź, o co dokładnie pyta polecenie: dlaczego, kto czy w jaki sposób.",
+     "formula": "opinia + because + powód; powód. That's why + skutek",
+     "example": {
+      "text": "I joined the club because I love chess."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "14",
+      "page": 16
+     },
+     "prompt": "Przygotowałeś/Przygotowałaś album ze zdjęciami w prezencie dla Twojej cioci. W e-mailu do kolegi z Anglii:\n• uzasadnij, dlaczego album ze zdjęciami jest dobrym prezentem dla cioci\n• wyjaśnij, kto i w jaki sposób pomógł Ci przygotować ten prezent\n• opisz jedno ze zdjęć z tego albumu.\nNapisz swoją wypowiedź w języku angielskim. Podpisz się jako XYZ.\nRozwiń swoją wypowiedź w każdym z trzech podpunktów, tak aby osoba nieznająca polecenia w języku polskim uzyskała wszystkie wskazane w nim informacje. Pamiętaj, że długość wypowiedzi powinna wynosić od 50 do 120 wyrazów (nie licząc wyrazów podanych na początku wypowiedzi). Oceniane są: umiejętność pełnego przekazania informacji, spójność, bogactwo językowe oraz poprawność językowa.\n\noliver@abc.com\nA photo album\nHi Oliver,\nGuess what! I’ve made a photo album for my aunt.",
+     "connection": "Pierwszy podpunkt wymaga powodu, a drugi ma dwie części: kto i jak.",
+     "solution": [
+      "To przykładowa odpowiedź – poprawnych tekstów może być wiele. Dalszy ciąg po podanym początku (81 wyrazów bez podpisu):",
+      "I think it is a perfect present because my aunt loves family memories and often looks at old pictures.",
+      "My dad helped me a lot. He found some photos on his computer and printed them for me. Then we stuck them into the album together.",
+      "My favourite photo shows my aunt on a beach. She is wearing a big yellow hat and laughing because our dog is trying to steal her sandwich.",
+      "What do you think about my idea?\nBest wishes,\nXYZ"
+     ],
+     "answer": "Przykład spełnia podpunkty: powód (ciocia lubi rodzinne wspomnienia); pomocnik i sposób (tata znalazł i wydrukował zdjęcia); opis zdjęcia (plaża, kapelusz, pies)."
+    },
+    {
+     "type": "rule",
+     "title": "Limit słów i plan",
+     "principle": "E-mail ma mieć od 50 do 120 wyrazów. Podany początek się nie liczy, podpis XYZ też nie. Forma skrócona, np. don't, to jeden wyraz.",
+     "formula": "plan: 3 podpunkty × 2–3 zdania",
+     "example": {
+      "text": "I can't come on Friday. → 5 wyrazów",
+      "note": "Przy mniej niż 40 wyrazach punkty można dostać tylko za treść."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Podpunkt tylko wspomniany",
+     "work": [
+      "Podpunkt: napisz o problemie na wycieczce.",
+      "There was a problem."
+     ],
+     "note": "Czytelnik nadal nie wie, co się stało."
+    },
+    {
+     "type": "trap_right",
+     "title": "Podpunkt rozwinięty",
+     "work": [
+      "Podpunkt: napisz o problemie na wycieczce.",
+      "I lost my wallet at the museum, so I couldn't buy any souvenirs."
+     ],
+     "note": "Wiadomo, jaki był problem, gdzie się pojawił i jaki miał skutek."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "E-mail o rowerze. Podpunkty: jaki był problem z rowerem, dlaczego rower jest potrzebny, co zamierzasz zrobić. Wskaż linijkę, w której podpunkt jest tylko wspomniany.",
+     "lines": [
+      "Hi Tom, I want to tell you about my bike.",
+      "I had a problem with it.",
+      "I need it because I ride it to school every day.",
+      "I'm going to take it to a repair shop and pay with my pocket money."
+     ],
+     "wrongLine": 1,
+     "explanation": "Zdanie nie mówi, jaki to był problem.",
+     "fix": "The chain broke when I was riding in the park, so I had to walk home."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e6.4",
+   "title": "Poprawność: łączniki i sprawdzanie tekstu",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Because, so, but",
+     "principle": "Because wprowadza powód, so – skutek, a but – coś przeciwnego do oczekiwań.",
+     "formula": "skutek + because + powód; powód + so + skutek; A, but B",
+     "example": {
+      "text": "I was tired, so I went to bed. I went to bed because I was tired."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "12.1",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.1.\n\nEARTH DAY PROJECT\nYou won’t need to buy anything 12.1. _____ this bird feeder is made with materials you can find around the house!",
+     "options": [
+      "A. but",
+      "B. so",
+      "C. because"
+     ],
+     "connection": "Sprawdź, jak łączą się dwie części tego zdania.",
+     "solution": [
+      "Pierwsza część: niczego nie trzeba kupować.",
+      "Druga część wyjaśnia dlaczego: karmnik powstaje z rzeczy, które są w domu.",
+      "Przed powodem stoi because."
+     ],
+     "answer": "C. because"
+    },
+    {
+     "type": "rule",
+     "title": "Although bez but",
+     "principle": "Although znaczy „chociaż” i samo pokazuje kontrast. W tym samym zdaniu nie dodawaj już but.",
+     "formula": "Although + zdanie, zdanie",
+     "example": {
+      "text": "Although it was cold, we swam in the lake.",
+      "note": "To samo: It was cold, but we swam in the lake."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kolejność: first, then, finally",
+     "principle": "Te słowa porządkują opowieść. Uwaga: at first znaczy „na początku” (potem coś się zmienia), a at last – „nareszcie, w końcu”.",
+     "formula": "First(ly)… Then… Finally…; at first ≠ at last",
+     "example": {
+      "text": "We waited and waited. At last, the bus came."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "12.3",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.3.\n\nQUILLING – ART FOR EVERYONE\nIf you want to give someone a unique present, try quilling. […] Quilling may be difficult 12.3. _____, but with a little practice, you can become a real artist.",
+     "options": [
+      "A. at first",
+      "B. at all",
+      "C. at last"
+     ],
+     "connection": "Przeczytaj obie części zdania połączone słowem „but”.",
+     "solution": [
+      "Trudność dotyczy początku, zanim nabierze się wprawy.",
+      "„Na początku” to at first.",
+      "At all pojawia się zwykle w przeczeniach i pytaniach, a at last znaczy „nareszcie”."
+     ],
+     "answer": "A. at first"
+    },
+    {
+     "type": "rule",
+     "title": "So czy such",
+     "principle": "Oba słowa wzmacniają. So stoi przed samym przymiotnikiem lub przysłówkiem (ale też: so many, so much). Such stoi przed rzeczownikiem, także gdy ma on przymiotnik; przy liczbie pojedynczej policzalnej dodaj a lub an.",
+     "formula": "so + przymiotnik/przysłówek; such (a/an) + przymiotnik + rzeczownik",
+     "example": {
+      "text": "The water was so cold. It was such a cold day."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "12.3",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.3.\n\nICE CREAM FOR A SMILE\nThe machine first appeared at a music festival in Portugal. It was 12.3. _____ a great hit that its producers are thinking about making more of their ice cream machines soon.",
+     "options": [
+      "A. such",
+      "B. what",
+      "C. so"
+     ],
+     "connection": "Sprawdź, jakie części mowy stoją bezpośrednio za luką.",
+     "solution": [
+      "„A great hit” to rzeczownik z przymiotnikiem i przedimkiem a.",
+      "Przed takim układem stoi such: such a great hit that…",
+      "So nie może stać bezpośrednio przed „a great hit”."
+     ],
+     "answer": "A. such"
+    },
+    {
+     "type": "rule",
+     "title": "Wielkie litery",
+     "principle": "Po angielsku wielką literą piszesz zaimek I oraz nazwy dni, miesięcy, narodowości i języków.",
+     "example": {
+      "text": "On Monday in May I met a Spanish girl. She speaks English."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Sprawdź tekst etapami",
+     "principle": "Czytaj swoją pracę kilka razy, za każdym razem szukając czegoś innego: podpunktów, czasów i końcówki -s, pisowni, łączników.",
+     "formula": "treść → czasowniki → pisownia → łączniki",
+     "example": {
+      "text": "He go to school. → He goes to school."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "14",
+      "page": 18
+     },
+     "prompt": "Twój kolega wrócił niedawno do Polski po kilku latach pobytu za granicą. W e-mailu do koleżanki z Anglii:\n• poinformuj, w jakich okolicznościach spotkałeś(-aś) się z tym kolegą po jego powrocie do Polski\n• opisz, jak wygląda teraz ten kolega\n• napisz, jaki problem miał kolega po powrocie do Polski.\nNapisz swoją wypowiedź w języku angielskim. Podpisz się jako XYZ.\nRozwiń swoją wypowiedź w każdym z trzech podpunktów, tak aby osoba nieznająca polecenia w języku polskim uzyskała wszystkie wskazane w nim informacje. Pamiętaj, że długość wypowiedzi powinna wynosić od 50 do 120 wyrazów (nie licząc wyrazów podanych na początku wypowiedzi). Oceniane są: umiejętność pełnego przekazania informacji, spójność, bogactwo językowe oraz poprawność językowa.\n\nmary@abc.com\nMy old friend\nHi Mary,\nGuess what! My old friend has just returned to Poland after living abroad for a few years.",
+     "connection": "Po napisaniu sprawdź: trzy podpunkty, czasy, -s i łączniki.",
+     "solution": [
+      "To przykładowa odpowiedź – poprawnych tekstów może być wiele. Dalszy ciąg po podanym początku (74 wyrazy bez podpisu):",
+      "I met him last Saturday at my cousin's birthday party. At first I didn't recognise him!",
+      "Kuba is much taller than before and he has got short curly hair. He also wears round glasses now.",
+      "Unfortunately, he had a problem after he came back. Some school subjects were difficult for him because he didn't know many Polish words. That's why I helped him with his homework.",
+      "Write soon and tell me your news.\nBye,\nXYZ"
+     ],
+     "answer": "Przykład spełnia podpunkty: spotkanie (sobota, urodziny); wygląd (wzrost, włosy, okulary); problem (trudności w szkole z powodu słownictwa i pomoc)."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Although i but razem",
+     "work": [
+      "Although it was raining, but we went out."
+     ],
+     "note": "Jedno zdanie dostało dwa łączniki kontrastu."
+    },
+    {
+     "type": "trap_right",
+     "title": "Although i but razem",
+     "work": [
+      "Although it was raining, we went out.",
+      "It was raining, but we went out."
+     ],
+     "note": "Wybierz jeden z dwóch łączników."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Opis wycieczki. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Last Friday we visited a toy museum.",
+      "First, we saw some very old dolls.",
+      "Although the museum was small, but we liked it.",
+      "We were tired, so we went home by bus."
+     ],
+     "wrongLine": 2,
+     "explanation": "Po although nie dodaje się but.",
+     "fix": "Although the museum was small, we liked it."
+    }
+   ]
+  }
+ ]
+}

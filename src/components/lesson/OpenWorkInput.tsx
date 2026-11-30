@@ -39,6 +39,7 @@ export function OpenWorkInput({
   disabled,
   optionalResult = false,
   subjectId = 'math',
+  allowPhoto = true,
 }: {
   work: OpenWorkDraft;
   onWorkChange: (patch: Partial<OpenWorkDraft>) => void;
@@ -47,9 +48,11 @@ export function OpenWorkInput({
   disabled: boolean;
   optionalResult?: boolean;
   subjectId?: SubjectId;
+  /** Wypracowania ze zdjęcia nie da się ocenić automatycznie. */
+  allowPhoto?: boolean;
 }) {
   const isMathSubject = subjectId === 'math';
-  const methods = isMathSubject ? mathMethods : writingMethods;
+  const methods = isMathSubject ? mathMethods : allowPhoto ? writingMethods : [textMethod];
   const mode = !isMathSubject && work.mode === 'draw' ? 'text' : work.mode;
   const maxTextLength = isMathSubject ? MAX_OPEN_TEXT_LENGTH : 2500;
   const isWritingSubject = subjectId === 'polish' || subjectId === 'english';
@@ -198,9 +201,9 @@ export function OpenWorkInput({
               type="button"
               aria-pressed={mode === id}
               onClick={() => onWorkChange({ mode: id })}
-              className={`flex min-h-12 items-center justify-center gap-1 rounded-xl border px-1.5 text-xs font-semibold sm:gap-2 sm:text-sm cursor-pointer transition-colors ${
+              className={`flex min-h-12 items-center justify-center gap-1 rounded-md border px-1.5 text-xs font-semibold sm:gap-2 sm:text-sm cursor-pointer transition-colors ${
                 mode === id
-                  ? 'border-[var(--accent-text)] bg-[var(--accent-primary)]/12 text-[var(--accent-text)]'
+                  ? 'border-[var(--subject-text)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
               }`}
             >
@@ -229,7 +232,7 @@ export function OpenWorkInput({
       {mode === 'text' ? (
         <div className="space-y-1.5">
           {/* Zintegrowana karta Notatnika Matematycznego */}
-          <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden focus-within:border-[var(--accent-primary)] transition-colors">
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden focus-within:border-[var(--ink)] transition-colors">
             {/* Nagłówek edytora z Cofnij / Wyczyść */}
             <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65">
               <label
@@ -247,7 +250,7 @@ export function OpenWorkInput({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={handleUndo}
                     aria-label="Cofnij ostatnią zmianę"
-                    className={`min-h-[44px] min-w-[44px] px-2.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors select-none ${
+                    className={`min-h-[44px] min-w-[44px] px-2.5 rounded-md border text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors select-none ${
                       undoStack.length === 0
                         ? 'border-transparent text-[var(--text-secondary)]/45 cursor-not-allowed'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'
@@ -263,7 +266,7 @@ export function OpenWorkInput({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={handleClear}
                       aria-label="Wyczyść zapis rozwiązania"
-                      className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--danger)] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer select-none"
+                      className="min-h-[44px] min-w-[44px] px-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--danger-text)] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer select-none"
                     >
                       <Eraser className="w-3.5 h-3.5" aria-hidden="true" />
                       <span className="hidden min-[440px]:inline">Wyczyść</span>
@@ -344,7 +347,7 @@ export function OpenWorkInput({
               maxLength={32}
               placeholder="Wpisz samą liczbę"
               aria-describedby={resultId + '-check'}
-              className="min-h-12 flex-1 min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base tabular-nums"
+              className="min-h-12 flex-1 min-w-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base tabular-nums"
               onChange={(event) => onWorkChange({ result: event.target.value })}
             />
             {!disabled && (
@@ -356,7 +359,7 @@ export function OpenWorkInput({
                     aria-label={btn.ariaLabel}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleInsertResultChar(btn.char)}
-                    className="min-h-[44px] min-w-[42px] sm:min-w-[44px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-base font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:translate-y-[1px] active:shadow-none flex items-center justify-center cursor-pointer select-none"
+                    className="min-h-[44px] min-w-[44px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-base font-extrabold font-display text-[var(--accent-text)] transition-colors flex items-center justify-center cursor-pointer select-none"
                   >
                     {btn.label}
                   </button>

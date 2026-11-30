@@ -19,6 +19,12 @@ import type {
   SubjectId,
 } from '../../types/domain';
 
+export interface CloudSheetInfo {
+  sheetId: string;
+  mode: string;
+  durationSec: number;
+}
+
 function lessonSubject(lessonId: string): SubjectId {
   if (lessonId.startsWith('lesson:p')) return 'polish';
   if (lessonId.startsWith('lesson:e')) return 'english';
@@ -146,115 +152,127 @@ export async function syncLegalConsentToCloud(
 
 /**
  * Pobiera stan profilu i postępy 3 przedmiotów z Firestore (max 4 ready na start sesji)
- * i bezpiecznie scala z lokalnym stanem urządzenia.
+ * i bezpiecznie scala z lokalnym stanem urządzenia. Błąd odczytu rzuca wyjątek:
+ * gdyby wyglądał jak brak danych, następny zapis nadpisałby chmurę.
  */
 export async function fetchAndMergeCloudUserState(
   user: User,
-  local: AppState
+  getLocal: () => AppState
 ): Promise<AppState | null> {
   if (user.isAnonymous) return null;
   const db = getDb();
-  if (!db) return null;
+  if (!db) throw new Error('Brak połączenia z Firestore.');
 
-  try {
-    const userRef = doc(db, 'users', user.uid);
-    const subjects: SubjectId[] = ['math', 'polish', 'english'];
+  const userRef = doc(db, 'users', user.uid);
+  const subjects: SubjectId[] = ['math', 'polish', 'english'];
 
-    const [userSnap, ...progressSnaps] = await Promise.all([
-      getDoc(userRef),
-      ...subjects.map((sub) => getDoc(doc(db, 'users', user.uid, 'progress', sub))),
-    ]);
+  const [userSnap, ...progressSnaps] = await Promise.all([
+    getDoc(userRef),
+    ...subjects.map((sub) => getDoc(doc(db, 'users', user.uid, 'progress', sub))),
+  ]);
 
-    if (!userSnap.exists()) {
-      await initializeCloudUserProfile(user, local);
-      await syncUserProgressToCloud(user, local);
-      return null;
-    }
+  // Stan czytamy po odczycie z sieci, żeby nie zgubić postępów zrobionych w trakcie.
+  const local = getLocal();
 
-    const cloudRoot = userSnap.data() as Record<string, unknown>;
-    const cloudProfile = (cloudRoot.profile ?? {}) as Record<string, unknown>;
-    const cloudGamif = (cloudRoot.gamificationPublic ?? {}) as Record<string, unknown>;
-
-    const mergedCompleted = new Set<string>(local.completedLessonIds);
-    const mistakeMap = new Map<string, MistakeBankEntry>(
-      local.mistakeBank.map((m) => [m.key, m])
-    );
-    const savedMap = new Map<string, SavedTaskEntry>(
-      local.savedTasks.map((s) => [s.key, s])
-    );
-
-    subjects.forEach((sub, idx) => {
-      const snap = progressSnaps[idx];
-      if (!snap.exists()) return;
-      const data = snap.data() as Record<string, unknown>;
-
-      if (Array.isArray(data.completedLessonIds)) {
-        for (const lid of data.completedLessonIds) {
-          if (typeof lid === 'string') mergedCompleted.add(lid);
-        }
-      }
-
-      if (Array.isArray(data.mistakeBank)) {
-        for (const raw of data.mistakeBank) {
-          if (raw && typeof raw === 'object' && typeof (raw as MistakeBankEntry).taskId === 'string') {
-            const entry = raw as MistakeBankEntry;
-            const key = entry.key || `${entry.taskId}:${sub}`;
-            const prev = mistakeMap.get(key);
-            if (!prev || entry.lastMistakeAt > prev.lastMistakeAt) {
-              mistakeMap.set(key, { ...entry, key, subjectId: sub });
-            }
-          }
-        }
-      }
-
-      if (Array.isArray(data.savedTaskIds)) {
-        for (const tid of data.savedTaskIds) {
-          if (typeof tid === 'string') {
-            const key = `${tid}:${sub}`;
-            if (!savedMap.has(key)) {
-              savedMap.set(key, { key, taskId: tid, subjectId: sub, savedAt: Date.now() });
-            }
-          }
-        }
-      }
-    });
-
-    const cloudXp = typeof cloudGamif.xp === 'number' ? cloudGamif.xp : 0;
-    const cloudStreak = typeof cloudGamif.streakDays === 'number' ? cloudGamif.streakDays : 0;
-    const cloudCombo = typeof cloudGamif.bestCombo === 'number' ? cloudGamif.bestCombo : 0;
-    const cloudSolved =
-      typeof cloudGamif.totalTasksSolved === 'number' ? cloudGamif.totalTasksSolved : 0;
-
-    const mergedXp = Math.max(local.xp, cloudXp);
-    const mergedRanks = detectNewRankUp(mergedXp, local.achievedRankIds).updatedAchievedRankIds;
-
-    return {
-      ...local,
-      nickname:
-        typeof cloudProfile.nickname === 'string' && cloudProfile.nickname.trim() && local.xp === 0
-          ? cloudProfile.nickname
-          : local.nickname,
-      xp: mergedXp,
-      achievedRankIds: Array.from(new Set([...local.achievedRankIds, ...mergedRanks])),
-      streakDays: Math.max(local.streakDays, cloudStreak),
-      bestCombo: Math.max(local.bestCombo, cloudCombo),
-      totalTasksSolved: Math.max(local.totalTasksSolved, cloudSolved),
-      lastCompletedPlayerDay:
-        local.lastCompletedPlayerDay ??
-        (typeof cloudGamif.lastCompletedPlayerDay === 'string'
-          ? cloudGamif.lastCompletedPlayerDay
-          : null),
-      completedLessonIds: Array.from(mergedCompleted).slice(0, 500),
-      mistakeBank: Array.from(mistakeMap.values())
-        .sort((a, b) => b.lastMistakeAt - a.lastMistakeAt)
-        .slice(0, MAX_VAULT_FIFO_SIZE),
-      savedTasks: Array.from(savedMap.values())
-        .sort((a, b) => b.savedAt - a.savedAt)
-        .slice(0, MAX_VAULT_FIFO_SIZE),
-    };
-  } catch {
+  if (!userSnap.exists()) {
+    await initializeCloudUserProfile(user, local);
+    if (!(await syncUserProgressToCloud(user, local))) throw new Error('Pierwszy zapis do chmury się nie udał.');
     return null;
   }
+
+  const cloudRoot = userSnap.data() as Record<string, unknown>;
+  const cloudProfile = (cloudRoot.profile ?? {}) as Record<string, unknown>;
+  const cloudGamif = (cloudRoot.gamificationPublic ?? {}) as Record<string, unknown>;
+
+  const mergedCompleted = new Set<string>(local.completedLessonIds);
+  const mistakeMap = new Map<string, MistakeBankEntry>(
+    local.mistakeBank.map((m) => [m.key, m])
+  );
+  const savedMap = new Map<string, SavedTaskEntry>(
+    local.savedTasks.map((s) => [s.key, s])
+  );
+
+  subjects.forEach((sub, idx) => {
+    const snap = progressSnaps[idx];
+    if (!snap.exists()) return;
+    const data = snap.data() as Record<string, unknown>;
+
+    if (Array.isArray(data.completedLessonIds)) {
+      for (const lid of data.completedLessonIds) {
+        if (typeof lid === 'string') mergedCompleted.add(lid);
+      }
+    }
+
+    if (Array.isArray(data.mistakeBank)) {
+      for (const raw of data.mistakeBank) {
+        if (raw && typeof raw === 'object' && typeof (raw as MistakeBankEntry).taskId === 'string') {
+          const entry = raw as MistakeBankEntry;
+          const key = entry.key || `${entry.taskId}:${sub}`;
+          const prev = mistakeMap.get(key);
+          if (!prev || entry.lastMistakeAt > prev.lastMistakeAt) {
+            mistakeMap.set(key, { ...entry, key, subjectId: sub });
+          }
+        }
+      }
+    }
+
+    if (Array.isArray(data.savedTaskIds)) {
+      for (const tid of data.savedTaskIds) {
+        if (typeof tid === 'string') {
+          const key = `${tid}:${sub}`;
+          if (!savedMap.has(key)) {
+            savedMap.set(key, { key, taskId: tid, subjectId: sub, savedAt: Date.now() });
+          }
+        }
+      }
+    }
+  });
+
+  const cloudXp = typeof cloudGamif.xp === 'number' ? cloudGamif.xp : 0;
+  const cloudStreak = typeof cloudGamif.streakDays === 'number' ? cloudGamif.streakDays : 0;
+  const cloudCombo = typeof cloudGamif.bestCombo === 'number' ? cloudGamif.bestCombo : 0;
+  const cloudSolved =
+    typeof cloudGamif.totalTasksSolved === 'number' ? cloudGamif.totalTasksSolved : 0;
+
+  const cloudDay =
+    typeof cloudGamif.lastCompletedPlayerDay === 'string' ? cloudGamif.lastCompletedPlayerDay : null;
+  // Daty RRRR-MM-DD porównują się jak tekst; starsza skasowałaby serię.
+  const lastDay = (cloudDay ?? '') > (local.lastCompletedPlayerDay ?? '') ? cloudDay : local.lastCompletedPlayerDay;
+
+  // Nowe urządzenie bierze ustawienia z konta, inaczej pierwszy zapis nadpisałby je domyślnymi.
+  const cloudPrefs = (cloudRoot.prefs ?? {}) as Record<string, unknown>;
+  const fresh = local.xp === 0;
+  const goal = cloudProfile.dailyGoalMinutes;
+
+  const mergedXp = Math.max(local.xp, cloudXp);
+  const mergedRanks = detectNewRankUp(mergedXp, local.achievedRankIds).updatedAchievedRankIds;
+
+  return {
+    ...local,
+    ...(fresh && cloudProfile.avatarLoadout && typeof cloudProfile.avatarLoadout === 'object'
+      ? { loadout: { ...local.loadout, ...cloudProfile.avatarLoadout } }
+      : {}),
+    ...(fresh && typeof goal === 'number' && goal > 0 ? { dailyGoalMinutes: goal as AppState['dailyGoalMinutes'] } : {}),
+    ...(fresh && (cloudPrefs.theme === 'light' || cloudPrefs.theme === 'dark') ? { theme: cloudPrefs.theme } : {}),
+    ...(fresh && typeof cloudPrefs.sfxEnabled === 'boolean' ? { sfxEnabled: cloudPrefs.sfxEnabled } : {}),
+    nickname:
+      typeof cloudProfile.nickname === 'string' && cloudProfile.nickname.trim() && local.xp === 0
+        ? cloudProfile.nickname
+        : local.nickname,
+    xp: mergedXp,
+    achievedRankIds: Array.from(new Set([...local.achievedRankIds, ...mergedRanks])),
+    streakDays: Math.max(local.streakDays, cloudStreak),
+    bestCombo: Math.max(local.bestCombo, cloudCombo),
+    totalTasksSolved: Math.max(local.totalTasksSolved, cloudSolved),
+    lastCompletedPlayerDay: lastDay,
+    completedLessonIds: Array.from(mergedCompleted).slice(0, 500),
+    mistakeBank: Array.from(mistakeMap.values())
+      .sort((a, b) => b.lastMistakeAt - a.lastMistakeAt)
+      .slice(0, MAX_VAULT_FIFO_SIZE),
+    savedTasks: Array.from(savedMap.values())
+      .sort((a, b) => b.savedAt - a.savedAt)
+      .slice(0, MAX_VAULT_FIFO_SIZE),
+  };
 }
 
 /**
@@ -309,7 +327,8 @@ export async function syncUserProgressToCloud(
  */
 export async function recordExamAttemptInCloud(
   user: User,
-  attempt: ExamAttemptRecord
+  attempt: ExamAttemptRecord,
+  sheet: CloudSheetInfo = { sheetId: `mini_exam_${attempt.subjectId}`, mode: 'mini_exam', durationSec: 900 }
 ): Promise<boolean> {
   if (user.isAnonymous) return false;
   const db = getDb();
@@ -318,12 +337,10 @@ export async function recordExamAttemptInCloud(
   try {
     const ref = doc(db, 'users', user.uid, 'exam_attempts', attempt.id);
     await setDoc(ref, {
-      sheetId: `mini_exam_${attempt.subjectId}`,
-      mode: 'mini_exam',
+      ...sheet,
       scorePercent: Math.max(0, Math.min(100, attempt.scorePercent)),
       pointsEarned: Math.max(0, attempt.pointsEarned),
       pointsMax: Math.max(1, attempt.pointsMax),
-      durationSec: 900,
       completedAt: serverTimestamp(),
     });
     return true;

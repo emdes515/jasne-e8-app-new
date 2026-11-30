@@ -1,0 +1,582 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "math_ch07",
+ "lessons": [
+  {
+   "lessonId": "lesson:7.1",
+   "title": "Tabele, diagramy i wykresy",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Diagram słupkowy",
+     "principle": "Najpierw sprawdź, co opisują osie i w jakich jednostkach. Dopiero potem odczytaj wartość z każdego słupka i licz.",
+     "example": {
+      "text": "Słupki pokazują liczbę książek: 12, 15 i 9. Razem: $12 + 15 + 9 = 36$ książek.",
+      "note": "Największa różnica między słupkami to $15 - 9 = 6$ książek."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "1",
+      "page": 4
+     },
+     "prompt": "Ala codziennie uczyła się języka hiszpańskiego. Na diagramie przedstawiono, ile czasu przeznaczyła na naukę tego języka w kolejnych dniach tygodnia od poniedziałku do soboty.\n\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Ala przez cztery dni – od poniedziałku do czwartku – na naukę języka hiszpańskiego przeznaczyła łącznie 2 godziny i 10 minut.",
+      "S2. Na naukę języka hiszpańskiego w sobotę Ala przeznaczyła o 40% czasu mniej niż w piątek."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza odczytywanie danych z diagramu i ich porównywanie.",
+     "solution": [
+      "Od poniedziałku do czwartku: $25 + 30 + 40 + 35 = 130$ min.",
+      "$130$ min $= 120$ min $+ 10$ min, czyli 2 godziny i 10 minut. Zdanie 1. jest prawdziwe.",
+      "Sobota w porównaniu z piątkiem: $50 - 30 = 20$ min mniej.",
+      "Porównujesz z piątkiem: $\\frac{20}{50} = \\frac{40}{100} = 40\\%$. Zdanie 2. jest prawdziwe."
+     ],
+     "answer": "PP (oba zdania są prawdziwe)"
+    },
+    {
+     "type": "rule",
+     "title": "Całe koło to 100%",
+     "principle": "Wszystkie części diagramu kołowego dają razem 100%. Brakującą część obliczysz, gdy od 100% odejmiesz sumę pozostałych.",
+     "formula": "$100\\% - \\text{suma pozostałych części}$",
+     "example": {
+      "text": "Dwie z trzech części mają $40\\%$ i $35\\%$. Trzecia: $100\\% - (40\\% + 35\\%) = 25\\%$.",
+      "note": "Najpierw dodaj wszystkie znane części, potem odejmij ich sumę od 100%."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "1",
+      "page": 4
+     },
+     "prompt": "Test z matematyki składa się z $40$ zadań. Na diagramie przedstawiono procentowy podział liczby zadań w teście na zadania z pięciu działów: algebry, planimetrii, stereometrii, arytmetyki, statystyki.\n\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nLiczba zadań z arytmetyki w tym teście jest równa",
+     "options": [
+      "A. 14",
+      "B. 18",
+      "C. 26",
+      "D. 35"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza odczytywanie diagramu procentowego.",
+     "solution": [
+      "Suma znanych części: $20\\% + 25\\% + 15\\% + 5\\% = 65\\%$.",
+      "Arytmetyka: $100\\% - 65\\% = 35\\%$.",
+      "Liczba zadań: $35\\% \\cdot 40 = 0{,}35 \\cdot 40 = 14$."
+     ],
+     "answer": "A (14)"
+    },
+    {
+     "type": "rule",
+     "title": "Od jednego wycinka do całości",
+     "principle": "Gdy wiesz, ile osób to $p\\%$, oblicz, ile to $1\\%$. Potem obliczysz liczbę osób dla każdego wycinka i dla całości.",
+     "formula": "$1\\% = \\frac{\\text{liczba dla } p\\%}{p} \\quad (p > 0)$",
+     "example": {
+      "text": "$20\\%$ to 8 osób. Wtedy $1\\%$ to $8 : 20 = 0{,}4$, więc $35\\%$ to $35 \\cdot 0{,}4 = 14$ osób.",
+      "note": "Można też szybciej: $20\\%$ to 8 osób, więc $5\\%$ to $8 : 4 = 2$ osoby, a $35\\%$ to $7 \\cdot 2 = 14$ osób."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "1",
+      "page": 4
+     },
+     "prompt": "Wśród uczniów klas ósmych przeprowadzono ankietę. Jedno z pytań tej ankiety zamieszczono poniżej.\n\nKażdy z uczniów wypełniających ankietę zaznaczył tylko jedną odpowiedź. Czworo spośród ankietowanych zaznaczyło odpowiedź żadne z wymienionych. Procentowy rozkład udzielonych odpowiedzi uczniów przedstawiono na poniższym diagramie.\n\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. W ankiecie wzięło udział 80 uczniów.",
+      "S2. Filmy fantasy wybrało o 20 uczniów więcej niż uczniów, którzy wybrali filmy przyrodnicze."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza odczytywanie diagramu procentowego.",
+     "solution": [
+      "$5\\%$ to 4 osoby, a $100\\%$ to 20 razy więcej: $20 \\cdot 4 = 80$. Zdanie 1. jest prawdziwe.",
+      "Filmy fantasy: $40\\%$ to $8 \\cdot 5\\%$, czyli $8 \\cdot 4 = 32$ osoby.",
+      "Filmy przyrodnicze: $15\\%$ to $3 \\cdot 5\\%$, czyli $3 \\cdot 4 = 12$ osób.",
+      "Różnica: $32 - 12 = 20$. Zdanie 2. jest prawdziwe."
+     ],
+     "answer": "PP (oba zdania są prawdziwe)"
+    },
+    {
+     "type": "rule",
+     "title": "Kąt wycinka",
+     "principle": "Całe koło ma 360°, więc kąt wycinka to odpowiedni procent z 360°.",
+     "formula": "$\\text{kąt} = \\frac{p}{100} \\cdot 360^\\circ$",
+     "example": {
+      "text": "Wycinek $25\\%$ ma kąt $\\frac{25}{100} \\cdot 360^\\circ = 90^\\circ$.",
+      "note": "W drugą stronę podziel kąt przez $360^\\circ$: $\\frac{36^\\circ}{360^\\circ} = \\frac{1}{10} = 10\\%$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Tabela liczebności",
+     "principle": "Aby obliczyć sumę wartości z tabeli liczebności, każdą wartość pomnóż przez to, ile razy występuje, a iloczyny dodaj.",
+     "formula": "$\\text{suma} = w_1 n_1 + w_2 n_2 + \\ldots$",
+     "example": {
+      "text": "2 osoby mają po 1 książce, a 3 osoby po 2 książki. Razem: $1 \\cdot 2 + 2 \\cdot 3 = 8$ książek.",
+      "note": "Osób jest $2 + 3 = 5$. Nie myl liczby osób z liczbą książek."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wykres proporcjonalności prostej",
+     "principle": "Gdy wielkości są wprost proporcjonalne, ich iloraz jest taki sam dla każdego punktu wykresu poza $(0, 0)$. Oblicz go z jednego punktu i użyj do innych.",
+     "formula": "$\\frac{y}{x} = \\text{stała liczba} \\quad (x \\neq 0)$",
+     "example": {
+      "text": "10 litrów farby wystarcza na $40\\ \\text{m}^2$. Iloraz: $40 : 10 = 4$, czyli 1 litr na $4\\ \\text{m}^2$.",
+      "note": "7 litrów wystarczy więc na $7 \\cdot 4 = 28\\ \\text{m}^2$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "11",
+      "page": 10
+     },
+     "prompt": "Na wykresie przedstawiono zależność pola pomalowanej powierzchni od ilości zużytej farby. Pole pomalowanej powierzchni jest wprost proporcjonalne do ilości zużytej farby.\n\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. 18 litrów tej farby wystarczy na pomalowanie 180 m² powierzchni.",
+      "S2. Na pomalowanie 125 m² powierzchni wystarczy 12 litrów tej farby."
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza odczytywanie wykresu wielkości wprost proporcjonalnych.",
+     "solution": [
+      "Z punktu (5 l, $50\\ \\text{m}^2$): $50 : 5 = 10$, więc 1 litr wystarcza na $10\\ \\text{m}^2$.",
+      "18 litrów: $18 \\cdot 10 = 180\\ \\text{m}^2$. Zdanie 1. jest prawdziwe.",
+      "12 litrów: $12 \\cdot 10 = 120\\ \\text{m}^2$, a to mniej niż $125\\ \\text{m}^2$. Zdanie 2. jest fałszywe."
+     ],
+     "answer": "PF (zdanie 1. prawdziwe, zdanie 2. fałszywe)"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Procent pomylony ze stopniem",
+     "work": [
+      "Wycinek stanowi $30\\%$ koła.",
+      "Kąt wycinka: $30^\\circ$"
+     ],
+     "note": "1% koła to nie 1°. Całe koło ma 360°, a nie 100°."
+    },
+    {
+     "type": "trap_right",
+     "title": "Procent z 360°",
+     "work": [
+      "Wycinek stanowi $30\\%$ koła.",
+      "Kąt wycinka: $\\frac{30}{100} \\cdot 360^\\circ$",
+      "$= 0{,}3 \\cdot 360^\\circ = 108^\\circ$"
+     ],
+     "note": "$1\\%$ koła to $3{,}6^\\circ$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "W klasie jest 25 osób. Wycinek diagramu kołowego dla osób dojeżdżających rowerem ma kąt 72°. Ola oblicza, ile to osób. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Całe koło ma $360^\\circ$ i odpowiada 25 osobom.",
+      "Wycinek $72^\\circ$ to $72\\%$ koła.",
+      "$72\\%$ z 25 to $0{,}72 \\cdot 25 = 18$ osób."
+     ],
+     "wrongLine": 1,
+     "explanation": "Liczbę stopni potraktowano jak liczbę procentów. Kąt trzeba podzielić przez 360°.",
+     "fix": "$\\frac{72^\\circ}{360^\\circ} = \\frac{1}{5} = 20\\%$, więc rowerem dojeżdża $0{,}2 \\cdot 25 = 5$ osób."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:7.2",
+   "title": "Średnia arytmetyczna",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Jak obliczyć średnią",
+     "principle": "Dodaj wszystkie wartości i podziel sumę przez ich liczbę. Wartość, która się powtarza, dodaj tyle razy, ile razy występuje.",
+     "formula": "$\\text{śr} = \\frac{a_1 + a_2 + \\ldots + a_n}{n}$",
+     "example": {
+      "text": "Średnia liczb 4, 6 i 11: $\\frac{4 + 6 + 11}{3} = \\frac{21}{3} = 7$.",
+      "note": "Średnia nie musi być żadną z tych liczb. Nigdy nie jest mniejsza od najmniejszej ani większa od największej."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "8",
+      "page": 8
+     },
+     "prompt": "Na diagramie przedstawiono wyniki (w centymetrach) uzyskane przez zawodników uczestniczących w finale konkursu skoku wzwyż.\n\nIlu zawodników uzyskało wynik wyższy od średniej arytmetycznej wyników wszystkich uczestników finału tego konkursu? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 2",
+      "B. 3",
+      "C. 4",
+      "D. 5"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie łączy odczytywanie diagramu ze średnią arytmetyczną.",
+     "solution": [
+      "Suma: $200 + 205 + 202 + 206 + 208 + 198 + 202 = 1421$ cm.",
+      "Średnia: $1421 : 7 = 203$ cm.",
+      "Wyniki wyższe od 203 cm: 205 cm, 206 cm i 208 cm, czyli 3 zawodników."
+     ],
+     "answer": "B (3)"
+    },
+    {
+     "type": "rule",
+     "title": "Od średniej do sumy",
+     "principle": "Suma to średnia razy liczba elementów. Gdy brakuje jednej wartości, od tej sumy odejmij wszystkie znane.",
+     "formula": "$\\text{suma} = \\text{śr} \\cdot n$",
+     "example": {
+      "text": "Średnia 4 liczb to 5, więc ich suma to $4 \\cdot 5 = 20$. Trzy z nich dają razem 14. Czwarta: $20 - 14 = 6$.",
+      "note": "Średnią mnożysz przez liczbę wszystkich elementów, razem z nieznanym."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2021,
+      "number": "10",
+      "page": 10
+     },
+     "prompt": "Ala kupiła trzy zeszyty i blok rysunkowy. Średnia arytmetyczna cen tych czterech artykułów była równa 6 zł. Zeszyty kosztowały łącznie 15 zł. Ile kosztował blok rysunkowy? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 4 zł",
+      "B. 5 zł",
+      "C. 8 zł",
+      "D. 9 zł"
+     ],
+     "connection": "Zadanie sprawdza średnią arytmetyczną.",
+     "solution": [
+      "Suma cen czterech artykułów: $4 \\cdot 6 = 24$ zł.",
+      "Blok rysunkowy: $24 - 15 = 9$ zł."
+     ],
+     "answer": "D (9 zł)"
+    },
+    {
+     "type": "rule",
+     "title": "Zmiana zestawu",
+     "principle": "Gdy dokładasz element, oblicz sumę przed zmianą i po zmianie. Dołożony element to różnica tych sum.",
+     "formula": "$x = \\text{suma nowa} - \\text{suma stara}$",
+     "example": {
+      "text": "Średnia 2 liczb to 6, a po dołożeniu trzeciej wynosi 7. Dołożona liczba: $3 \\cdot 7 - 2 \\cdot 6 = 21 - 12 = 9$.",
+      "note": "Gdy usuwasz element, odejmij odwrotnie: od sumy starej nową."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "9",
+      "page": 8
+     },
+     "prompt": "Średnia arytmetyczna dwóch liczb $x$ i $y$ jest równa 4, a średnia arytmetyczna trzech liczb $x, y, z$ jest równa 5. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Liczba $z$ jest równa",
+     "options": [
+      "A. 4",
+      "B. 5",
+      "C. 6",
+      "D. 7"
+     ],
+     "connection": "Zadanie sprawdza średnią po zmianie zestawu liczb.",
+     "solution": [
+      "Suma dwóch liczb: $x + y = 2 \\cdot 4 = 8$.",
+      "Suma trzech liczb: $x + y + z = 3 \\cdot 5 = 15$.",
+      "$z = 15 - 8 = 7$"
+     ],
+     "answer": "D (7)"
+    },
+    {
+     "type": "rule",
+     "title": "Średnia połączonych grup",
+     "principle": "Gdy łączysz grupy, oblicz sumę w każdej z nich, dodaj te sumy i podziel przez łączną liczbę elementów.",
+     "formula": "$\\text{śr} = \\frac{n_1 \\cdot \\text{śr}_1 + n_2 \\cdot \\text{śr}_2}{n_1 + n_2}$",
+     "example": {
+      "text": "2 liczby mają średnią 4, a 3 liczby średnią 9. Razem: $\\frac{2 \\cdot 4 + 3 \\cdot 9}{2 + 3} = \\frac{35}{5} = 7$.",
+      "note": "Gdy grupy mają różną liczebność i różne średnie, wynik leży bliżej średniej liczniejszej grupy."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "4",
+      "page": 6
+     },
+     "prompt": "Średnia arytmetyczna czterech liczb $a, b, c, d$ jest równa 9, a średnia arytmetyczna dwóch liczb $e$ i $f$ jest równa 6. Uzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D. Suma liczb $a, b, c, d$ jest o A / B większa od sumy liczb $e$ i $f$. Średnia arytmetyczna liczb $a, b, c, d, e, f$ jest równa C / D.",
+     "options": [
+      "A. 3",
+      "B. 24",
+      "C. 8",
+      "D. 7,5"
+     ],
+     "connection": "Zadanie sprawdza średnią połączonych grup.",
+     "solution": [
+      "$a + b + c + d = 4 \\cdot 9 = 36$",
+      "$e + f = 2 \\cdot 6 = 12$",
+      "Różnica sum: $36 - 12 = 24$.",
+      "Średnia sześciu liczb: $\\frac{36 + 12}{6} = \\frac{48}{6} = 8$."
+     ],
+     "answer": "BC (24 oraz 8)"
+    },
+    {
+     "type": "rule",
+     "title": "Ta sama zmiana każdej liczby",
+     "principle": "Gdy każda wartość rośnie o tę samą liczbę $k$, średnia też rośnie o $k$. Gdy każda maleje o $k$, średnia maleje o $k$.",
+     "formula": "$\\text{śr nowa} = \\text{śr} \\pm k$",
+     "example": {
+      "text": "Średnia 5 liczb to 8. Każdą zwiększono o 3, więc nowa średnia to $8 + 3 = 11$.",
+      "note": "Suma wzrosła o $5 \\cdot 3 = 15$, a $15 : 5 = 3$."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Średnia ze średnich",
+     "work": [
+      "10 osób ma średnią 4, a 5 osób średnią 7.",
+      "Średnia wszystkich: $\\frac{4 + 7}{2} = 5{,}5$"
+     ],
+     "note": "Grupy mają różną liczbę osób, więc nie wolno uśredniać samych średnich."
+    },
+    {
+     "type": "trap_right",
+     "title": "Suma podzielona przez liczbę osób",
+     "work": [
+      "10 osób ma średnią 4, a 5 osób średnią 7.",
+      "Suma: $10 \\cdot 4 + 5 \\cdot 7 = 40 + 35 = 75$",
+      "Średnia wszystkich: $\\frac{75}{10 + 5} = 5$"
+     ],
+     "note": "Większa grupa ma średnią 4, dlatego wynik jest bliżej 4 niż 7."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "W klasie 12 osób ma średnią 20 punktów, a 8 osób średnią 15 punktów. Adam oblicza średnią całej klasy. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Liczba osób: $12 + 8 = 20$",
+      "Średnia klasy: $\\frac{20 + 15}{2}$",
+      "$= \\frac{35}{2} = 17{,}5$ punktu"
+     ],
+     "wrongLine": 1,
+     "explanation": "Uśredniono dwie średnie, chociaż grupy mają różną liczbę osób.",
+     "fix": "$\\frac{12 \\cdot 20 + 8 \\cdot 15}{20} = \\frac{240 + 120}{20} = 18$ punktów"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:7.3",
+   "title": "Zliczanie możliwości i prawdopodobieństwo",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Prawdopodobieństwo",
+     "principle": "Gdy wszystkie wyniki są jednakowo możliwe, liczbę wyników sprzyjających podziel przez liczbę wszystkich.",
+     "formula": "$P = \\frac{\\text{liczba wyników sprzyjających}}{\\text{liczba wszystkich wyników}}$",
+     "example": {
+      "text": "W pudełku są 3 kule białe i 5 czarnych. $P(\\text{biała}) = \\frac{3}{3 + 5} = \\frac{3}{8}$.",
+      "note": "Do wszystkich wyników zalicz także te sprzyjające."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "11",
+      "page": 10
+     },
+     "prompt": "Z urny, w której jest wyłącznie 18 kul białych i 12 kul czarnych, losujemy 1 kulę. Oceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Prawdopodobieństwo wylosowania kuli białej jest równe $\\frac{3}{5}$.",
+      "S2. Prawdopodobieństwo wylosowania kuli czarnej jest mniejsze od $\\frac{1}{3}$."
+     ],
+     "connection": "Zadanie sprawdza obliczanie prawdopodobieństwa.",
+     "solution": [
+      "Wszystkich kul jest $18 + 12 = 30$.",
+      "$P(\\text{biała}) = \\frac{18}{30} = \\frac{3}{5}$. Zdanie 1. jest prawdziwe.",
+      "$P(\\text{czarna}) = \\frac{12}{30}$, a $\\frac{1}{3} = \\frac{10}{30}$.",
+      "$\\frac{12}{30} > \\frac{10}{30}$, więc zdanie 2. jest fałszywe."
+     ],
+     "answer": "PF (zdanie 1. prawdziwe, zdanie 2. fałszywe)"
+    },
+    {
+     "type": "rule",
+     "title": "Ile liczb od a do b",
+     "principle": "Gdy $a$ i $b$ są liczbami całkowitymi ($a \\le b$), liczb całkowitych od $a$ do $b$ włącznie jest o jedną więcej niż różnica $b - a$.",
+     "formula": "$b - a + 1 \\quad (a, b \\text{ całkowite, } a \\le b)$",
+     "example": {
+      "text": "Od 7 do 15 jest $15 - 7 + 1 = 9$ liczb.",
+      "note": "Sama różnica pomija jeden z końców, dlatego dodajesz 1."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "10",
+      "page": 10
+     },
+     "prompt": "Na loterię przygotowano 72 losy i ponumerowano je kolejnymi liczbami naturalnymi od 1 do 72. Wygrywają losy o numerach od 1 do 9 i od 46 do 72. Pozostałe losy są puste. Ada jako pierwsza wyciąga jeden los. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Prawdopodobieństwo wyciągnięcia przez Adę losu pustego jest równe",
+     "options": [
+      "A. $\\frac{26}{72}$",
+      "B. $\\frac{27}{72}$",
+      "C. $\\frac{35}{72}$",
+      "D. $\\frac{36}{72}$"
+     ],
+     "connection": "Zadanie łączy zliczanie z prawdopodobieństwem.",
+     "solution": [
+      "Puste są losy o numerach od 10 do 45.",
+      "Jest ich $45 - 10 + 1 = 36$.",
+      "Wszystkich losów jest 72, więc $P(\\text{los pusty}) = \\frac{36}{72}$."
+     ],
+     "answer": "D ($\\frac{36}{72}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Losowanie bez zwracania",
+     "principle": "Gdy wyjętego elementu nie odkładasz, wszystkich jest o jeden mniej. Sprzyjających ubywa tylko wtedy, gdy wyjęto jeden z nich.",
+     "formula": "po wyjęciu sprzyjającego: $\\frac{k - 1}{n - 1} \\quad (k \\ge 1,\\ n > 1)$",
+     "example": {
+      "text": "Wśród 10 kul są 4 czerwone. Wyjęto jedną czerwoną. Prawdopodobieństwo, że następna też będzie czerwona: $\\frac{4 - 1}{10 - 1} = \\frac{3}{9} = \\frac{1}{3}$.",
+      "note": "Gdyby wyjęto kulę innego koloru, byłoby $\\frac{4}{10 - 1} = \\frac{4}{9}$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2024,
+      "number": "8",
+      "page": 8
+     },
+     "prompt": "Karolina kupiła jedno pudełko balonów. W tabeli podano informacje dotyczące kolorów balonów oraz ich liczby w tym pudełku.\n\nKarolina wyjmowała losowo po jednym balonie z pudełka. Pierwsze dwa wyjęte balony były w kolorze czerwonym.\n\nJakie jest prawdopodobieństwo, że trzeci balon losowo wyjęty przez Karolinę będzie w kolorze czerwonym? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. $\\frac{1}{3}$",
+      "B. $\\frac{5}{16}$",
+      "C. $\\frac{4}{15}$",
+      "D. $\\frac{1}{4}$"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza prawdopodobieństwo w losowaniu z pudełka.",
+     "solution": [
+      "Na początku było $10 + 8 + 6 + 8 = 32$ balony.",
+      "Zostało $32 - 2 = 30$ balonów, w tym $10 - 2 = 8$ czerwonych.",
+      "$P(\\text{czerwony}) = \\frac{8}{30} = \\frac{4}{15}$"
+     ],
+     "answer": "C ($\\frac{4}{15}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Dokładanie elementów",
+     "principle": "Gdy dokładasz elementy jednego rodzaju, rośnie liczba wszystkich. Nową liczbę wszystkich oblicz z prawdopodobieństwa dla grupy, której liczebność się nie zmieniła.",
+     "formula": "$\\frac{k}{n} = P, \\quad \\text{więc} \\quad n = k : P \\quad (P > 0)$",
+     "example": {
+      "text": "Po dołożeniu czarnych kul w pudełku jest 6 białych i $P(\\text{biała}) = \\frac{1}{3}$. Wszystkich kul jest teraz $6 : \\frac{1}{3} = 18$.",
+      "note": "Liczbę dołożonych otrzymasz, gdy od nowej liczby wszystkich odejmiesz starą."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "14",
+      "page": 14
+     },
+     "prompt": "W pudełku było wyłącznie 6 kulek zielonych i 8 kulek niebieskich. Po dołożeniu do tego pudełka pewnej liczby kulek zielonych prawdopodobieństwo wylosowania kulki niebieskiej jest równe $\\frac{1}{4}$. Ile kulek zielonych dołożono do pudełka? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. 10",
+      "B. 16",
+      "C. 18",
+      "D. 24"
+     ],
+     "connection": "Zadanie sprawdza prawdopodobieństwo po zmianie zawartości pudełka.",
+     "solution": [
+      "Po dołożeniu: $\\frac{8}{n} = \\frac{1}{4}$, więc $n = 8 : \\frac{1}{4} = 32$ kulki.",
+      "Na początku było $6 + 8 = 14$ kulek.",
+      "Dołożono $32 - 14 = 18$ kulek."
+     ],
+     "answer": "C (18)"
+    },
+    {
+     "type": "rule",
+     "title": "Mnożenie możliwości",
+     "principle": "Gdy wybierasz kolejno, a liczba możliwości w każdym kroku nie zależy od poprzednich wyborów, pomnóż te liczby.",
+     "formula": "$n_1 \\cdot n_2 \\cdot n_3$",
+     "example": {
+      "text": "3 bluzki i 4 pary spodni dają $3 \\cdot 4 = 12$ zestawów.",
+      "note": "Pierwszą cyfrą liczby wielocyfrowej nie może być 0. Z cyfr 0, 1, 2, które mogą się powtarzać, ułożysz $2 \\cdot 3 = 6$ liczb dwucyfrowych."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wypisywanie możliwości",
+     "principle": "Gdy jeden wybór ogranicza drugi, wypisz wszystkie możliwości po kolei. Gdy w parze kolejność nie ma znaczenia, każdą parę licz raz.",
+     "formula": "liczba par różnych spośród $n$ elementów (bez kolejności): $\\frac{n(n - 1)}{2}$",
+     "example": {
+      "text": "5 osób, każda gra z każdą raz: $\\frac{5 \\cdot 4}{2} = 10$ meczów.",
+      "note": "Mecz A z B to ten sam mecz co B z A, dlatego dzielisz przez 2."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "17",
+      "page": 21
+     },
+     "prompt": "Na rysunku przedstawiono układ miejsc w przedziale ośmioosobowym wagonu kolejowego i zaznaczono kierunek jazdy pociągu. Edyta z Agnieszką planują zakup biletów na wspólną podróż. Wszystkie miejsca w przedziale są wolne. Edyta chce siedzieć przy oknie, natomiast Agnieszka chce siedzieć przodem do kierunku jazdy. Podaj wszystkie możliwości wyboru miejsc spełniające jednocześnie powyższe warunki. Zapisz rozwiązanie.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza wypisywanie możliwości spełniających podane warunki.",
+     "solution": [
+      "Edyta siada przy oknie: na miejscu 45 albo 46. Agnieszka siada przodem do kierunku jazdy: na miejscu 42, 48, 44 albo 46.",
+      "Pary (Edyta, Agnieszka), gdy Edyta wybierze 45: $(45, 42)$, $(45, 48)$, $(45, 44)$, $(45, 46)$.",
+      "Gdy Edyta wybierze 46, Agnieszka nie może tam usiąść: $(46, 42)$, $(46, 48)$, $(46, 44)$.",
+      "Razem: $4 + 3 = 7$ możliwości."
+     ],
+     "answer": "7 możliwości (Edyta, Agnieszka): $(45, 42)$, $(45, 48)$, $(45, 44)$, $(45, 46)$, $(46, 42)$, $(46, 48)$, $(46, 44)$."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Sprzyjające przez pozostałe",
+     "work": [
+      "W pudełku są 2 kule czerwone i 6 zielonych.",
+      "$P(\\text{czerwona}) = \\frac{2}{6} = \\frac{1}{3}$"
+     ],
+     "note": "W mianowniku są tylko kule zielone, a powinny być wszystkie."
+    },
+    {
+     "type": "trap_right",
+     "title": "Sprzyjające przez wszystkie",
+     "work": [
+      "W pudełku są 2 kule czerwone i 6 zielonych.",
+      "Wszystkich kul: $2 + 6 = 8$",
+      "$P(\\text{czerwona}) = \\frac{2}{8} = \\frac{1}{4}$"
+     ],
+     "note": "Do mianownika wpisz liczbę wszystkich kul, razem z czerwonymi."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Na loterii są 4 losy wygrywające i 12 pustych. Iga oblicza prawdopodobieństwo wyciągnięcia losu wygrywającego. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Losy wygrywające: 4, losy puste: 12",
+      "$P = \\frac{4}{12}$",
+      "$= \\frac{1}{3}$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Liczbę losów wygrywających podzielono przez liczbę pustych zamiast przez liczbę wszystkich.",
+     "fix": "$P = \\frac{4}{4 + 12} = \\frac{4}{16} = \\frac{1}{4}$"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,861 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "eng_ch05",
+ "lessons": [
+  {
+   "lessonId": "lesson:e5.1",
+   "title": "Krótkie teksty: cel, adresat, szczegół",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Cel tekstu",
+     "principle": "Cel to odpowiedź na pytanie, po co ktoś napisał tekst: żeby zaprosić, poprosić, ostrzec, poinstruować, podziękować albo się poskarżyć. Szukaj zdania, które mówi to najwyraźniej.",
+     "example": {
+      "text": "“I was given the wrong size and nobody wanted to help me.” → complain (poskarżyć się)",
+      "note": "Przydatne: invite (zaprosić), ask for (poprosić o), warn (ostrzec), advise (doradzić), thank (podziękować)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "7.3",
+      "page": 9
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nDEAR NEIGHBOURS!\nThe local garden centre has given us some fruit trees for free! Let’s meet in our park on Saturday morning to plant them. Bring your kids with you. They will learn how to plant trees and take care of them. See you there!\n\n7.3. The author of this text",
+     "options": [
+      "A. complains about his neighbours’ kids.",
+      "B. thanks his neighbours for coming to the park.",
+      "C. invites his neighbours to do an activity together."
+     ],
+     "connection": "Pytanie dotyczy celu: co autor chce osiągnąć?",
+     "solution": [
+      "Najważniejsze zdanie to „Let’s meet in our park on Saturday morning to plant them.” – propozycja wspólnego sadzenia drzew.",
+      "„Bring your kids with you” to zachęta, a nie skarga na dzieci, więc A odpada.",
+      "Spotkanie dopiero się odbędzie, więc autor nie dziękuje za przyjście (B). Zostaje C: zaprasza."
+     ],
+     "answer": "C. invites his neighbours to do an activity together."
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "7.3",
+      "page": 9
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nJim,\nI won’t be able to drive Amy to her friend’s birthday party at the Kids’ Club.\nPlease take her to the party on your way to football practice. She has to be there at 5 p.m.\nDon’t forget to take the money I’ve left you for a taxi – it’s on the kitchen table.\nI know I can count on you!\nMum\n\n7.3. Mum wrote the note to",
+     "options": [
+      "A. give Jim some instructions.",
+      "B. encourage Jim to go to training.",
+      "C. thank Jim for his help."
+     ],
+     "connection": "Sprawdź, o co mama prosi Jima w notatce.",
+     "solution": [
+      "Mama pisze, co Jim ma zrobić: zabrać Amy na przyjęcie i wziąć pieniądze na taksówkę.",
+      "Takie wskazówki to instructions. Trening jest tylko wspomniany („on your way to football practice”), więc B odpada.",
+      "„I know I can count on you!” znaczy „Wiem, że mogę na ciebie liczyć”. To nie jest podziękowanie (C)."
+     ],
+     "answer": "A. give Jim some instructions."
+    },
+    {
+     "type": "rule",
+     "title": "Adresat tekstu",
+     "principle": "Adresata zdradza to, o co autor prosi i o kim pisze. Osoba wymieniona w tekście nie musi być tą, do której jest on skierowany.",
+     "example": {
+      "text": "“Please return all library books before the summer holidays. Ask your class teacher if you need more time.” → students",
+      "note": "Nauczyciel pojawia się w tekście, ale wiadomość jest do uczniów."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "7.2",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nImportant!\nAs you know, Mr Jackson has signed a new contract in Germany and won’t coach us anymore. We are meeting tonight after the press conference to thank him for the three successful years he’s spent with us. No fans! The meeting is just for the players.\n\n7.2. This notice is for",
+     "options": [
+      "A. fans.",
+      "B. journalists.",
+      "C. team members."
+     ],
+     "connection": "W tekście pojawia się kilka grup. Sprawdź, kogo autor zaprasza.",
+     "solution": [
+      "Ostatnie zdanie mówi wprost: „The meeting is just for the players.” (spotkanie jest tylko dla zawodników).",
+      "Zawodnicy, czyli players, to członkowie drużyny – team members.",
+      "„No fans!” wyklucza A, a „press conference” określa tylko, kiedy odbędzie się spotkanie, więc B odpada."
+     ],
+     "answer": "C. team members."
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "7.2",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nFrom: paul.wilson@mail.com\nTo: Everybody\nSubject: TOP SECRET!\n\nDear All,\nWe are preparing a surprise class photo book with short notes about every pupil. If you want one for your child, the cost is £20. I will collect the money after the meeting next week.\nDon’t forget to send a photo of your son or daughter to secret.album@mail.com. This is also a surprise for the teachers, so please don’t say anything about it to Miss Jackson.\nBest,\nPaul Wilson\n\n7.2. This email was sent to",
+     "options": [
+      "A. parents.",
+      "B. teachers.",
+      "C. students."
+     ],
+     "connection": "Sprawdź, do kogo autor zwraca się przez „your”.",
+     "solution": [
+      "Autor pisze „for your child” oraz „your son or daughter”, więc zwraca się do rodziców.",
+      "Dla nauczycieli ma to być niespodzianka, więc to nie do nich wysłano e-mail (B odpada).",
+      "Uczniowie są tylko tematem albumu („notes about every pupil”), więc C też odpada."
+     ],
+     "answer": "A. parents."
+    },
+    {
+     "type": "rule",
+     "title": "Dwa teksty, jedna odpowiedź",
+     "principle": "Gdy pytanie brzmi „Both texts are about…”, odpowiedź musi pasować do obu tekstów. Opcję prawdziwą tylko dla jednego odrzuć.",
+     "formula": "tekst 1 ✓ + tekst 2 ✓",
+     "example": {
+      "text": "Tekst 1: We sell fresh bread every day.\nTekst 2: My grandma baked a cake for us.\n→ food",
+      "note": "Temat „shopping” pasuje tylko do tekstu 1, a „family” tylko do tekstu 2."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "7.4",
+      "page": 9
+     },
+     "prompt": "Przeczytaj teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nSATURDAY EVENTS IN NOTTINGHAM\n16:00 A guided walk around the historical market square – be prepared for both funny and scary stories from the past.\n18:00 Activities for children and a science quiz.\n\nHi Josh,\nyesterday I was at the new stadium! It was the first game of the season. The stadium looks great and our team won the game. And you won’t believe it, just as I was leaving I met our friend, Isabelle!\nAdam\n\n7.4. Both texts are about",
+     "options": [
+      "A. spending time somewhere.",
+      "B. winning a prize.",
+      "C. meeting a friend."
+     ],
+     "connection": "Sprawdź każdą opcję osobno z pierwszym i z drugim tekstem.",
+     "solution": [
+      "Tekst 1: wydarzenia w Nottingham (spacer, zajęcia dla dzieci, quiz). Tekst 2: mecz na nowym stadionie.",
+      "Oba mówią o spędzaniu czasu w jakimś miejscu, więc pasuje A.",
+      "B odpada: drużyna wygrała mecz, ale o nagrodzie nie ma mowy. C pasuje tylko do tekstu 2."
+     ],
+     "answer": "A. spending time somewhere."
+    },
+    {
+     "type": "rule",
+     "title": "Kilka dat lub liczb",
+     "principle": "Gdy w tekście jest kilka dat, godzin lub liczb, sprawdź, czego dotyczy każda z nich. Dopiero potem wybierz tę, o którą pytają.",
+     "example": {
+      "text": "Buy your tickets by 3 May. The concert is on 9 May.\n3 May → zakup biletów\n9 May → koncert",
+      "note": "By + data znaczy „najpóźniej do”, a on + data – „w dniu”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "10.3",
+      "page": 15
+     },
+     "prompt": "Przeczytaj tekst. Uzupełnij w czacie lukę 10.3. zgodnie z treścią tekstu, tak aby jak najbardziej precyzyjnie oddać sens podanych informacji. Lukę należy uzupełnić w języku polskim.\n\nFOOD FESTIVAL AT OUR LANGUAGE SCHOOL\n14th June at 4 p.m.\n\nWe are going to get together to enjoy traditional food from various countries. The school staff will cook a selection of typical British dishes such as Yorkshire pudding and roast turkey and students will prepare their own favourite national dishes. Then everybody will be able to try food from around the world.\nThe event will take place by the river. We will meet in front of the school at 3.30 p.m. and walk together to the river. There will be tables and electric ovens to heat up the food you have brought.\n• If you want to come to the event and try the dishes, send us an email with your name to register@summerschool.co.uk, by 13th June.\n• If you also plan to bring your favourite national dish, send an email to Ann, ann.bucks@summerschool.co.uk, by 10th June.\nSee you at the festival!\n\nCzat:\n– OK, świetnie! Co jeszcze musimy zrobić?\n– Osoby, które chcą przyjść z przygotowanym daniem, powinny wysłać e-mail najpóźniej do 10.3. _____.",
+     "connection": "W ogłoszeniu są trzy daty. Sprawdź, która dotyczy osób z własnym daniem.",
+     "solution": [
+      "14 czerwca odbędzie się festiwal, a do 13 czerwca zgłaszają się osoby, które chcą przyjść i próbować dań.",
+      "Osób z własnym daniem dotyczy zdanie: „If you also plan to bring your favourite national dish, send an email to Ann (…) by 10th June.”",
+      "Po słowach „najpóźniej do” wpisz po polsku: 10 czerwca."
+     ],
+     "answer": "10 czerwca"
+    },
+    {
+     "type": "rule",
+     "title": "Luka po polsku",
+     "principle": "Polską lukę uzupełnij precyzyjną informacją z tekstu, w formie, która pasuje do słów przed luką i po niej. Nie przepisuj angielskich wyrazów.",
+     "formula": "informacja z tekstu → właściwa forma po polsku",
+     "example": {
+      "text": "Tekst: The workshop is for teenagers.\nLuka: Warsztaty są przeznaczone dla ___. → nastolatków",
+      "note": "Forma „nastolatki” nie pasuje do „dla”, a „dzieci” to informacja nieprecyzyjna."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "10.3",
+      "page": 12
+     },
+     "prompt": "Przeczytaj tekst. Uzupełnij w e-mailu luki 10.1.–10.3. zgodnie z treścią tekstu, tak aby jak najbardziej precyzyjnie oddać jego sens. Luki należy uzupełnić w języku polskim.\n\nGulf World MARINE PARK\nPlan the perfect day with us!\nCheck the schedule for the different attractions at our Marine Park.\n\n- Ocean Walker ($40 | Mon to Sun: 9:00 a.m. – 4:00 p.m.): Take a walk on the bottom of the ocean. You will feel like a real diver. Watch fish and other sea life. It’s 100% safe.\n- Fish Feeding ($10 | Mon to Sun: 11:00 a.m. – 2:00 p.m., Booking required): Why don’t you try feeding our fish while standing on a platform with a glass floor? It’s so exciting to see fish right under your feet!\n- Shark Dive ($55 | Available only during the summer holidays.): Have you ever been eye to eye with a shark? A special capsule will take you underwater to admire these animals!\n- Amazing Dolphins ($15 | Mon to Sun: 12:15 p.m. – 3:15 p.m., Booking required): Would you like to watch our cheerful dolphins dance to the music? You can even suggest a song to be played. An unforgettable experience is guaranteed.\n\n*Please note that all prices are per person.\nNa podstawie: www.ushakamarineworld.co.za\n\nWiadomość\nOd: Magda\nDo: Ola\nTemat: Oceanarium\n\nCześć Olu,\nbardzo się cieszę, że zobaczymy się jeszcze przed końcem roku szkolnego! Tak jak ustaliłyśmy, podczas Twojej wizyty pójdziemy do oceanarium. Właśnie zarezerwowałam nam karmienie ryb na sobotę o 11:00. Myślę, że jest to ciekawe, bo karmi się je z pomostu, który ma 10.1. _____.\nMogłabym jeszcze zarezerwować miejsca na inną atrakcję, np. pokaz delfinów. Daj mi, proszę, znać, czy ten pomysł Ci odpowiada. Podczas tego pokazu delfiny będą 10.2. _____. Niestety nie będziemy mogły zobaczyć rekinów, ponieważ ta atrakcja jest czynna tylko 10.3. _____.\nCzekam na Twoją odpowiedź,\nMagda\n\nUzupełnij lukę 10.3. w języku polskim.",
+     "connection": "Znajdź w tabeli atrakcję z rekinami i przenieś informację na polski.",
+     "solution": [
+      "O rekinach mówi część „Shark Dive”: „Available only during the summer holidays.”",
+      "Available only = dostępne tylko, during the summer holidays = podczas letnich wakacji.",
+      "Po słowach „jest czynna tylko” pasuje: podczas wakacji. Klucz CKE nie uznaje samego „latem”."
+     ],
+     "answer": "podczas (letnich) wakacji / w czasie (letnich) wakacji"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pierwsza data z brzegu",
+     "work": [
+      "Tekst: Sign up by 5 May. The school race is on 12 May.",
+      "Pytanie: When is the race?",
+      "Odpowiedź: on 5 May"
+     ],
+     "note": "5 maja to pierwsza data w tekście, ale dotyczy zapisów, a nie biegu."
+    },
+    {
+     "type": "trap_right",
+     "title": "Pierwsza data z brzegu",
+     "work": [
+      "Tekst: Sign up by 5 May. The school race is on 12 May.",
+      "5 May → sign up (zapisy)",
+      "12 May → race (bieg)",
+      "Odpowiedź: on 12 May"
+     ],
+     "note": "Ustal, czego dotyczy każda data, i dopiero potem odpowiedz."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ogłoszenie: “SWIMMING POOL OPEN: adults 6 a.m.–9 p.m., children 10 a.m.–6 p.m.” Uczeń ustala, od której godziny mogą pływać dzieci. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Szukam godziny otwarcia basenu dla dzieci.",
+      "Dzieci to po angielsku children.",
+      "Pierwsza godzina w tekście to 6 a.m., więc dzieci mogą pływać od 6.00.",
+      "Wpisuję odpowiedź: od 6.00."
+     ],
+     "wrongLine": 2,
+     "explanation": "6 a.m. stoi przy słowie adults, więc dotyczy dorosłych. Została wybrana pierwsza godzina w tekście.",
+     "fix": "Przy children jest 10 a.m.–6 p.m., więc dzieci mogą pływać od 10.00."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e5.2",
+   "title": "Dłuższy tekst: szczegóły i główna myśl",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Najpierw pytanie, potem fragment",
+     "principle": "Przeczytaj pytanie lub zdanie z luką i ustal, czego dokładnie szukasz. Dopiero wtedy znajdź właściwy fragment i przeczytaj go uważnie.",
+     "example": {
+      "text": "Pytanie: How did Ben get to the lake?\nSzukasz środka transportu: We went to the lake by train and came back by car.",
+      "note": "Odpowiedź: by train. Samochód dotyczy powrotu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "10.2",
+      "page": 13
+     },
+     "prompt": "Przeczytaj teksty 1. i 2. Uzupełnij w e-mailu Janka luki 10.1.–10.3. zgodnie z treścią tekstów, tak aby jak najbardziej precyzyjnie oddać sens podanych informacji. Luki należy uzupełnić w języku polskim.\n\nTekst 1. (MARK)\nI just love the mystery gift box idea. It’s such fun getting lots of surprising things. Some time ago I bought a mystery gift box for my mum. She loved all the little things in it, like lipsticks and earrings, but her favourite was a pair of sunglasses. All the items were good quality. I can’t wait to order a mystery gift box for my sister next month!\nŹródło: wattpad.com\n\nTekst 2.\nPainted garden stones – a beautiful and unusual gift for your mum!\nDo it yourself.\nInstructions\n1. Find some flat stones.\n2. Wash the stones and wait for an hour to let them dry.\n3. Paint the stones white, at least twice. Painting them only once is not enough to give them a bright white colour.\n4. Leave the stones for at least 3 hours to let the paint dry.\n5. Take a black marker and write the names of different fruits and vegetables on the stones.\n6. Decorate them with colourful stickers.\n7. Your gift is ready! Your mum can use the stones in her garden to mark where seeds* or plants are growing.\nNa podstawie: craftsbyamanda.com\n* Seeds – nasiona.\n\nWiadomość\nOd: Janek\nDo: Basia\nTemat: Prezent dla mamy\n\nBasiu,\njeżeli nadal nie wymyśliłaś prezentu dla mamy, myślę, że mam dla Ciebie ciekawe pomysły. Czytałem ostatnio opinię chłopaka, który zamówił dla swojej mamy prezent niespodziankę: tajemnicze pudełko wypełnione różnymi drobiazgami. Jego mamie spodobały się zwłaszcza 10.1. _____.\nA jeśli chcesz, możesz też sama zrobić prezent dla mamy. Co sądzisz o ręcznie zdobionych kamykach do oznaczenia roślin w ogrodzie?\nZ instrukcji, którą zobaczyłem w internecie, wynika, że to nic trudnego. Wystarczy, że znajdziesz płaskie kamienie. Potem musisz 10.2. _____ i odczekać godzinę. Następnie malujesz je na biało przynajmniej 10.3. _____.\nA, i najważniejsze! Na tych kamieniach napisz koniecznie nazwy owoców i warzyw, które Twoja mama planuje posiać w ogrodzie. Kamienie możesz też udekorować jakimiś fajnymi naklejkami.\nW razie czego chętnie Ci pomogę.\nTrzymaj się!\nJanek\n\nUzupełnij lukę 10.2.",
+     "connection": "Luka jest między „płaskimi kamieniami” a „odczekaniem godziny”. Znajdź ten krok instrukcji.",
+     "solution": [
+      "E-mail opisuje kroki po kolei: znajdź płaskie kamienie (1.), potem luka, potem odczekaj godzinę.",
+      "W instrukcji odpowiada temu krok 2.: „Wash the stones and wait for an hour to let them dry.”",
+      "Wash the stones = umyć kamienie. Po „musisz” pasuje bezokolicznik: je umyć."
+     ],
+     "answer": "je umyć / umyć (te) kamienie"
+    },
+    {
+     "type": "rule",
+     "title": "To samo innymi słowami",
+     "principle": "Poprawna odpowiedź często jest parafrazą: mówi to samo co tekst, ale innymi słowami.",
+     "formula": "parafraza: “it costs nothing” = “it is free”",
+     "example": {
+      "text": "Tekst: My brother is two years older than me.\nOdpowiedź: I’m younger than my brother.",
+      "note": "Wyrazy się różnią, a odpowiedź wynika z tekstu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "7.1",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nTHE CORPUS MUSEUM\nThe Corpus Museum is a red-brown giant near the city of Leiden in the Netherlands. It is an educational attraction. You enter the body of the museum through one of the giant’s feet, where you buy a ticket for a guided tour. The lift will take you to the knee, where your guide will greet you and begin the tour. You will go through the heart, tongue and one of the ears, and finish in the brain. After the 55-minute tour you can stay in the brain, where there are lots of interactive tasks, for as long as you want. Visitors usually spend about two hours there. You can enjoy your visit even if you do not speak Dutch or English. Our guided tours are available in most European languages.\n\n7.1. The guided tour around the Corpus Museum",
+     "options": [
+      "A. is paid for in the giant’s knee.",
+      "B. is available only in two languages.",
+      "C. lasts less than an hour."
+     ],
+     "connection": "Poszukaj zdania, które mówi to samo co jedna z opcji, ale innymi słowami.",
+     "solution": [
+      "„The 55-minute tour” to zwiedzanie trwające 55 minut, a 55 minut to mniej niż godzina. C jest parafrazą.",
+      "A odpada: bilet kupuje się w stopie olbrzyma („one of the giant’s feet”), a w kolanie zaczyna się zwiedzanie.",
+      "B odpada: zwiedzanie jest dostępne „in most European languages”. Dwie godziny dotyczą pobytu w mózgu."
+     ],
+     "answer": "C. lasts less than an hour."
+    },
+    {
+     "type": "rule",
+     "title": "To samo słowo to za mało",
+     "principle": "Słowo powtórzone z tekstu nie dowodzi, że opcja jest prawdziwa. Sprawdź, kto, co i kiedy zrobił.",
+     "example": {
+      "text": "Tekst: My aunt has a horse. I feed it every weekend.\nOpcja: The author has a horse. ✗",
+      "note": "Koń jest w tekście, ale należy do cioci."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "7.1",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nSARAH’S BLOG\nLast month I took part in a cooking competition at my school! We had to send in a recipe for our favourite after-school snack. The recipes didn’t have to be original: they could be our family recipes or something we had found in a cookbook. I decided to send in a recipe for a toasted sandwich. It’s a snack I saw on a TV cooking programme. The judges liked it and I was invited to make it in the school cafeteria last Friday. I didn’t get into the top three, but I had a lot of fun. And now the really great thing: Tom Burns, the celebrity chef, was one of the judges and he talked to me during the event. He said he really liked my sandwich!\n\n7.1. In the cooking competition, Sarah",
+     "options": [
+      "A. won the first prize.",
+      "B. met a famous person.",
+      "C. made a snack from her family cookbook."
+     ],
+     "connection": "Sprawdź, jak każda z opcji ma się do całego wpisu Sarah.",
+     "solution": [
+      "W tekście jest „family recipes” i „cookbook”, ale Sarah wzięła przepis z programu w telewizji. C odpada.",
+      "„I didn’t get into the top three” – nie była w pierwszej trójce, więc A odpada.",
+      "Tom Burns to „the celebrity chef”, czyli znana osoba, i rozmawiał z Sarah. Pasuje B."
+     ],
+     "answer": "B. met a famous person."
+    },
+    {
+     "type": "rule",
+     "title": "Prawda w całości",
+     "principle": "Zdanie jest zgodne z tekstem tylko wtedy, gdy zgadza się cała jego treść. Jeden fałszywy szczegół wystarczy, żeby je odrzucić.",
+     "formula": "sprawdź: only, never, always, every, not",
+     "example": {
+      "text": "Tekst: I train twice a week, on Mondays and Fridays.\nZdanie: I train every day. ✗",
+      "note": "Trening się zgadza, ale częstotliwość już nie."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Informacja w dwóch miejscach",
+     "principle": "Czasem odpowiedź składasz z dwóch zdań albo z dwóch tekstów. Zaznacz oba fragmenty i połącz je.",
+     "example": {
+      "text": "Tekst: Ola’s bus arrives at 4 p.m. The film starts half an hour later.\nPytanie: What time does the film start? → at 4.30 p.m.",
+      "note": "Żadne zdanie nie podaje tej godziny wprost."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "10.2",
+      "page": 13
+     },
+     "prompt": "Przeczytaj teksty 1 i 2. Uzupełnij w e-mailu Wojtka luki 10.1.–10.3. zgodnie z treścią tekstów, tak aby jak najbardziej precyzyjnie oddać sens podanych informacji. Luki należy uzupełnić w języku polskim.\n\nTekst 1.\nBUBBLE FOOTBALL PARTY\nBubble Football is similar to traditional football. The only difference is that you play inside large bubbles! You are allowed to bump into each other. Sounds like fun?\n• £99 per hour – the price includes fourteen bubbles (one for each player), two goals and a football.\n• Order Bubble Football for a minimum of two hours and get free orange juice for all the players.\n• Our party menu (£9 per person) includes: salad, sandwiches and pizza.\n• You can also order a birthday cake (price depending on size).\nThere is no better party than a Bubble Football Party!\n(Na podstawie: xtremesportsbmd.com, www.goepic.pt)\n\nTekst 2.\nFrom: Bubble Football Party\nTo: wojtek@mail.com\nSubject: RE: Questions about the party\nDear Wojtek,\nI am pleased you would like us to organise your birthday party. Here are the answers to your questions. The best places to play Bubble Football are parks or playgrounds. But a beach is also possible, if you would like to have the party there. A party for 22 people is no problem. We can bring more than the standard number of bubbles, but you will have to pay £11 for each extra bubble.\nI look forward to hearing from you.\nBest wishes,\nRobin Kean\nManager of Bubble Football Party Company\n\nE-mail Wojtka:\nOd: wojtek@mail.com\nDo: piotr@mail.com\nTemat: Urodziny\nCześć Piotrek!\nBardzo się cieszę, że przyjeżdżasz do Brighton na moje urodziny. Ich główną atrakcją będzie Bubble Football. To gra w piłkę nożną, podczas której uczestnicy zakładają na siebie ogromne kule. Powinno być super! Nie byłem pewien, gdzie te urodziny zorganizować, więc napisałem do firmy organizującej przyjęcia, czy moja impreza może się odbyć 10.1. __________. Odpisali, że to miejsce jest OK. Zaprosiłem całą klasę, ale będziemy musieli się wymieniać, ponieważ jednocześnie może grać 10.2. __________ osób. Tyle jest kul w standardowej cenie, a opłata za dodatkowe jest dość wysoka. Zarezerwowałem nam trzy godziny gry. Do jedzenia będą pizza, kanapki i sałatka, a dodatkowo dostaniemy 10.3. __________ za darmo.\nPozdrawiam\nWojtek\n\nUzupełnij lukę 10.2.",
+     "connection": "Połącz cennik z tekstu 1. z informacją o dodatkowych kulach z tekstu 2.",
+     "solution": [
+      "Tekst 1.: cena obejmuje „fourteen bubbles (one for each player)”, czyli 14 kul – po jednej dla gracza.",
+      "Tekst 2.: za każdą kulę ponad standardową liczbę trzeba dopłacić („pay £11 for each extra bubble”).",
+      "W standardowej cenie jednocześnie może więc grać 14 osób. Liczba 22 dotyczy wszystkich uczestników przyjęcia."
+     ],
+     "answer": "14 / czternaście"
+    },
+    {
+     "type": "rule",
+     "title": "Tytuł i główna myśl",
+     "principle": "Tytuł lub temat obejmuje cały tekst, a nie jeden szczegół. Musi też być zgodny z treścią.",
+     "example": {
+      "text": "Tekst: First we made pasta. Then Dad baked a pie and I prepared a salad. → “Cooking together”",
+      "note": "“How to bake a pie” wiąże się tylko z jednym szczegółem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "7.4",
+      "page": 10
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nThere are few animals which love to play as much as young bears do. Recently in a town in Canada, a bear took her little ones to play in an empty children’s playground. The young bears had a lot of fun on the swings. They also had a great time in the pool and the sandbox! Surprisingly, nothing was destroyed!\n\n7.4. What is the best title for this text?",
+     "options": [
+      "A. BEARS DESTROY A PLAYGROUND",
+      "B. ANIMALS VISIT A PLAYGROUND",
+      "C. A PLAYGROUND IN THE FOREST"
+     ],
+     "connection": "Tytuł musi pasować do całości i nie może przeczyć żadnemu zdaniu.",
+     "solution": [
+      "Cały tekst opowiada o tym, że niedźwiedzica zabrała młode na plac zabaw. Tytuł B to obejmuje.",
+      "A przeczy tekstowi: „nothing was destroyed” (nic nie zostało zniszczone).",
+      "C odpada: plac zabaw jest w mieście („in a town in Canada”), o lesie nie ma mowy."
+     ],
+     "answer": "B. ANIMALS VISIT A PLAYGROUND"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Jedno wspólne słowo",
+     "work": [
+      "Tekst: The museum is 20 minutes from the station by bus.",
+      "Zdanie: The bus leaves every 20 minutes.",
+      "Ocena: prawda, bo w tekście jest bus i 20 minutes."
+     ],
+     "note": "Zgadzają się tylko słowa. Tekst mówi o czasie jazdy, a zdanie o tym, jak często odjeżdża autobus."
+    },
+    {
+     "type": "trap_right",
+     "title": "Jedno wspólne słowo",
+     "work": [
+      "Tekst: The museum is 20 minutes from the station by bus.",
+      "Zdanie: The bus leaves every 20 minutes.",
+      "W tekście: jazda trwa 20 minut.",
+      "Ocena: tekst nie mówi, jak często jeździ autobus, więc zdania nie wybieram."
+     ],
+     "note": "Porównuj sens całych zdań, a nie pojedyncze słowa."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ogłoszenie: “Join our Chess Club! Lessons cost £3. After each lesson you get free juice.” Uczeń sprawdza zdanie: “Chess lessons are free.” Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Szukam informacji o cenie zajęć.",
+      "W tekście jest słowo free, więc zajęcia są darmowe.",
+      "Zdanie „Chess lessons are free.” jest więc zgodne z tekstem."
+     ],
+     "wrongLine": 1,
+     "explanation": "Słowo free opisuje tylko sok (free juice). O zajęciach napisano: „Lessons cost £3”.",
+     "fix": "Zajęcia kosztują 3 funty, a darmowy jest sok. Zdanie „Chess lessons are free.” nie jest zgodne z tekstem."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e5.3",
+   "title": "Dobieranie tekstów, zdań i nagłówków",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Najpierw zdania, potem teksty",
+     "principle": "Przeczytaj zdania lub pytania i zaznacz w każdym kluczową informację. Teksty czytaj, szukając właśnie jej.",
+     "example": {
+      "text": "Pytanie: Which hotel is close to the beach?\nSzukasz położenia: You can walk to the sea in two minutes.",
+      "note": "Cena i wygląd pokoi nie mają tu znaczenia."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "9.1",
+      "page": 11
+     },
+     "prompt": "(Fragment zadania) Przeczytaj trzy teksty (A–C) o wiadomościach w butelkach oraz pytanie. Do pytania dopasuj właściwy tekst.\n\nA MESSAGE IN A BOTTLE\n\nA. In 1985, a lonely Swedish sailor put a message in a bottle and threw it into the sea. He addressed it “To Someone Beautiful and Far Away”. He got a reply by post from an Italian woman saying “I’m not beautiful, but this bottle has travelled so far to reach me that I must send you an answer.” They got married two years later and have been together since then. They keep their letters in a safe.\n\nB. In 2018 during a beach party, an Australian woman discovered an old bottle in the sand. Inside she found a piece of paper with the name of a German ship. It was dated June 12, 1886. It turned out that hundreds of such bottles were thrown into the sea to study how ocean water moves. The note is now on display at a local museum.\n\nC. In 2000, a group of tourists were on a boat off the coast of Spain. The engine broke down and they had no radio or mobile phone contact. To make matters worse, there was no food or drinking water left on board. The situation was very serious. They decided to put an SOS message in a bottle. Two days later, a local fisherman found it and contacted rescuers who arrived just in time.\n\nWhich message\n9.1. was part of a scientific experiment?",
+     "options": [
+      "A. Tekst A",
+      "B. Tekst B",
+      "C. Tekst C"
+     ],
+     "connection": "Zaznacz kluczowe słowa w pytaniu i sprawdź każdy z trzech tekstów.",
+     "solution": [
+      "Kluczowa informacja to „scientific experiment” – doświadczenie naukowe.",
+      "W tekście B setki butelek wrzucono do morza „to study how ocean water moves”, czyli żeby zbadać ruch wody.",
+      "Tekst A mówi o znajomości i ślubie, a C o ratunku. Nie ma tam badań."
+     ],
+     "answer": "B"
+    },
+    {
+     "type": "rule",
+     "title": "To samo znaczenie, inne słowa",
+     "principle": "W zadaniach na dobieranie informacja często jest zapisana innymi słowami. Szukaj synonimów i objaśnień.",
+     "formula": "cheap = you won’t pay much",
+     "example": {
+      "text": "Zdanie: The hotel is cheap.\nTekst: You won’t pay much for a room here.",
+      "note": "Słowa cheap nie ma w tekście, ale sens się zgadza."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "9.2",
+      "page": 11
+     },
+     "prompt": "(Fragment zadania) Przeczytaj trzy opisy podcastów (A–C) oraz zdanie. Do zdania dopasuj właściwy opis.\n\nHISTORY PODCASTS YOU’LL LOVE\n\nA. The Past and The Curious\nThis podcast is presented by a history teacher who tells amusing stories about the past. Even when he talks about dramatic battles, important coronations and dangerous journeys, he will always find some little-known details which will bring a smile to your face. Although it’s not a music podcast, there’s a song in each episode so children will easily remember what the podcast was about. In the final part of the podcast there is a quiz which allows listeners to check what they have learned.\n\nB. Forever Ago\nEvery episode explores the history of just one thing, for example the sandwich, the video game or the clock. The podcast teaches listeners to think critically about the past. You’ll discover that all everyday objects have stories to tell. In each episode, a child guest invited to the studio asks questions and the podcast presenter answers them.\n\nC. A History of the World in 100 Objects\nIn each episode, Neil MacGregor presents a different object from the huge collection of the British Museum. He worked at the museum for many years and is the best person for the job. He talks about the people who made and used each object. Some objects that Neil talks about are damaged or not complete. However, all of their stories are fascinating.\n\n9.2. Some items discussed in this podcast are not in perfect condition.",
+     "options": [
+      "A. Opis A",
+      "B. Opis B",
+      "C. Opis C"
+     ],
+     "connection": "Wyrażenia not in perfect condition nie ma w tekstach. Znajdź jego odpowiednik.",
+     "solution": [
+      "„Not in perfect condition” znaczy: w niedoskonałym stanie.",
+      "W opisie C: „Some objects that Neil talks about are damaged or not complete.” – niektóre są uszkodzone lub niekompletne.",
+      "Opis B też mówi o przedmiotach, ale nie wspomina o ich stanie. Opis A dotyczy zabawnych historii."
+     ],
+     "answer": "C"
+    },
+    {
+     "type": "rule",
+     "title": "Przeczenia i warunki",
+     "principle": "Słowa not, only, except, unless lub if mogą całkowicie zmienić dopasowanie. Przeczytaj tekst do końca, razem z przypisami.",
+     "formula": "not allowed ≠ welcome",
+     "example": {
+      "text": "Zdanie: You can pay by card.\nTekst: We accept cash only. ✗",
+      "note": "Cash only = tylko gotówka, więc tekst nie pasuje."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "9.3",
+      "page": 11
+     },
+     "prompt": "(Fragment zadania) Przeczytaj trzy zaproszenia na imprezy związane z biciem rekordów Guinnessa (A–C) oraz zdanie. Do zdania dopasuj właściwe zaproszenie.\n\nA. Break the World Record for NORDIC WALKING\nSunday, 21st May at Embleside Sports Club\nFree of charge!\nFamous actors and singers said Yes! Can YOU say No?\nAll you need is a pair of Nordic poles (you must have your own). Bring your dog with you if you wish.\nNOTE: We are looking for a company to cover the cost of having an official judge from Guinness World Records (£6,500).\n\nB. Join THE LARGEST open-air exercise class\nSouth Park, 14th May\nEmily Stuart, a local fitness instructor, invites you to join her class. Together we will try to break the Guinness World Record.*\nParticipants at all fitness levels are welcome. No special equipment is needed.\nTickets – £5\nA rock concert, food trucks and other attractions will be there as well.\n*For safety reasons dogs and other animals are not allowed.\n\nC. Guinness World Record for the greatest number of surfers riding the same wave\nNorth Beach, 7th May\nThings you need to know about the event:\nFree? Yes, but you have to register and bring your printed ticket.\nPet-friendly? Not this time.\nNote: We have boards and wetsuits for you if you need them.\nAfter the event: BARBECUE!\n\n9.3. You can come with a pet.",
+     "options": [
+      "A. Zaproszenie A",
+      "B. Zaproszenie B",
+      "C. Zaproszenie C"
+     ],
+     "connection": "O zwierzętach mowa w każdym zaproszeniu. Sprawdź, gdzie jest zgoda, a gdzie zakaz.",
+     "solution": [
+      "A: „Bring your dog with you if you wish.” – możesz zabrać psa.",
+      "B: „dogs and other animals are not allowed” – zwierzęta są zabronione.",
+      "C: „Pet-friendly? Not this time.” – tym razem bez zwierząt. Pasuje tylko A."
+     ],
+     "answer": "A"
+    },
+    {
+     "type": "rule",
+     "title": "Już się stało czy dopiero będzie",
+     "principle": "Odróżniaj to, co już się wydarzyło, od planów. Wskazówką są czasy gramatyczne i słowa already, not yet, next.",
+     "formula": "I’ve already… ≠ I’m going to… / I haven’t… yet",
+     "example": {
+      "text": "I’ve already bought a tent. → namiot już jest\nI’m going to buy a tent. → to dopiero plan",
+      "note": "Jeśli pytanie dotyczy przeszłości, plan nie wystarczy."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "9.4",
+      "page": 11
+     },
+     "prompt": "(Fragment zadania) Przeczytaj trzy wpisy (A–C) zamieszczone na forum przez osoby, które będą gościć uczniów w ramach międzynarodowej wymiany, oraz zdanie. Do zdania dopasuj właściwy wpis.\n\nSTUDENT EXCHANGE FORUM\n\nA. Sue\nWe’re going to be a host family for Kostas, a student from Greece. I haven’t talked to him yet and I’m curious about what he’s like. Is he outgoing or shy? Tomorrow I should get his first email and I’m sure we’ll become friends. His room is quite small but I hope that won’t be a problem for him.\n\nB. Molly\nLara, a student from Sweden, is coming to visit my family. I’ve already had some video chats with her. I’ve even seen her brother! Lara makes me laugh a lot and I like her. However, I’m a bit worried because it’ll be the first time someone else is going to share my room. Has anybody else been in a similar situation?\n\nC. Amelia\nInez, a student from Spain, is coming to stay with us for the whole school year. I have two sisters and I’m afraid that Inez might have problems getting on with Jane, the younger one. She’s at a difficult age. Anyway, I’m going to phone Inez for the first time next weekend. I’ll tell her about our house and her room, and ask what she likes to eat. Is there anything else I should do?\n\nThe author of the post\n9.4. has talked to the exchange student a few times so far.",
+     "options": [
+      "A. Wpis A",
+      "B. Wpis B",
+      "C. Wpis C"
+     ],
+     "connection": "Trzy osoby piszą o kontakcie, ale tylko jedna ma rozmowy już za sobą.",
+     "solution": [
+      "Szukasz rozmów, które już się odbyły („has talked”, „so far”).",
+      "A: „I haven’t talked to him yet” – jeszcze nie. C: „I’m going to phone Inez for the first time next weekend” – dopiero plan.",
+      "B: „I’ve already had some video chats with her.” – było już kilka wideorozmów."
+     ],
+     "answer": "B"
+    },
+    {
+     "type": "rule",
+     "title": "Ten sam temat w każdym tekście",
+     "principle": "Gdy wszystkie teksty mówią o tym samym, np. o cenie lub terminie, porównaj szczegóły i wybierz ten, który dokładnie pasuje.",
+     "example": {
+      "text": "Zdanie: This shop is open every day.\nA. Open Monday–Friday ✗\nB. Open seven days a week ✓\nC. Closed on Sundays ✗",
+      "note": "Każdy tekst mówi o dniach otwarcia, ale pasuje tylko B."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "9.2",
+      "page": 11
+     },
+     "prompt": "(Fragment zadania) Przeczytaj trzy oferty kursów (A–C) oraz zdanie. Do zdania dopasuj właściwą ofertę.\n\nA. LEARN TO JUGGLE\nThis course is for people who want to learn how to juggle. Before starting the course you’ll need to buy a set of juggling balls. There are 40 juggling lessons in the course. You can attend the first 3 lessons for free as a guest. The lessons are on Fridays at 7 p.m. They start on 16th January.\n\nB. HOW TO DRAW EYES\nDuring this course you will learn how to draw eyes in detail. These classes are for people who have done the general course in face drawing first. The course begins on 1st December and we will meet every Tuesday and Saturday. You’ll get a 15% discount if you register by 15th November. Don’t buy drawing paper and pencils before the course – during the first lesson we’ll tell you what is necessary for the classes.\n\nC. TAKE A GREAT SHOT\nOur photography course is designed for teens who are new to the world of photography. You will learn about camera settings and how to use light. The camera in your smartphone is enough for the course, so if you haven’t bought a professional one yet, don’t worry! Register before the end of this month and save £50. Our video lessons are already available, so when you get the course password, you can watch them whenever you want. Are you ready for your photo adventure?\n\n9.2. The classes take place once a week.",
+     "options": [
+      "A. Oferta A",
+      "B. Oferta B",
+      "C. Oferta C"
+     ],
+     "connection": "W każdej ofercie jest mowa o tym, kiedy są lekcje. Porównaj, jak często się odbywają.",
+     "solution": [
+      "„Once a week” znaczy raz w tygodniu.",
+      "A: „on Fridays” – w piątki, czyli raz w tygodniu.",
+      "B: „every Tuesday and Saturday” – dwa razy w tygodniu. C: „whenever you want” – kiedy chcesz. Pasuje A."
+     ],
+     "answer": "A"
+    },
+    {
+     "type": "rule",
+     "title": "Nagłówek akapitu",
+     "principle": "Nagłówek streszcza cały akapit. Zapytaj, co łączy wszystkie jego zdania, i pomiń pojedyncze szczegóły.",
+     "formula": "główna myśl akapitu → nagłówek",
+     "example": {
+      "text": "Our library now has comic books, board games and a quiet reading corner. → Something for everyone",
+      "note": "“New comic books” pasuje tylko do części akapitu."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Dopasowanie po słowie",
+     "work": [
+      "Pytanie: Who can play an instrument?",
+      "A. My sister plays the guitar and I love listening to her.",
+      "B. I’ve played the piano in a band for three years.",
+      "Odpowiedź: A, bo jest tam plays the guitar."
+     ],
+     "note": "W A gra siostra, a nie osoba, która to pisze. Zgadza się słowo, ale nie to, kogo dotyczy."
+    },
+    {
+     "type": "trap_right",
+     "title": "Dopasowanie po słowie",
+     "work": [
+      "Pytanie: Who can play an instrument?",
+      "A. My sister plays the guitar and I love listening to her.",
+      "B. I’ve played the piano in a band for three years.",
+      "Odpowiedź: B, bo ta osoba sama gra w zespole."
+     ],
+     "note": "Sprawdź, kogo dotyczy informacja, a nie tylko czy słowo się powtarza."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Pytanie: Which camp teaches you to swim?\nA. Learn to climb in the mountains.\nB. We don’t have a pool, so you can’t swim here, but you can ride horses.\nC. Our instructor will help you feel safe in deep water and move through it on your own.\nWskaż linijkę z pierwszym błędem w rozwiązaniu.",
+     "lines": [
+      "Szukam obozu, na którym można się nauczyć pływać.",
+      "A odpada, bo tam uczą wspinaczki.",
+      "W B jest słowo swim, więc B uczy pływać.",
+      "Wybieram B."
+     ],
+     "wrongLine": 2,
+     "explanation": "Słowo swim występuje w B z przeczeniem: „you can’t swim here”. Na tym obozie nie ma nawet basenu.",
+     "fix": "Pasuje C: instruktor uczy bezpiecznie i samodzielnie poruszać się w wodzie, czyli pływać."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e5.4",
+   "title": "Luki zdaniowe: jak połączyć tekst",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Do czego odsyła zaimek",
+     "principle": "Słowa takie jak he, them, it, this czy more zwykle odsyłają do czegoś, o czym była mowa wcześniej. Znajdź, co zastępują.",
+     "formula": "zaimek → znajdź, co zastępuje",
+     "example": {
+      "text": "I bought two books. They are about space. → they = two books",
+      "note": "Sprawdź też liczbę: they i them najczęściej zastępują kilka osób lub rzeczy, a it – jedną rzecz."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "8.4",
+      "page": 10
+     },
+     "prompt": "Przeczytaj tekst, z którego usunięto cztery zdania. Wpisz w każdą lukę (8.1.–8.4.) literę, którą oznaczono brakujące zdanie (A–E), tak aby otrzymać spójny i logiczny tekst. Uwaga! Jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.\n\nIT ALL STARTED WITH MICKEY MOUSE\n\nIn the early 1950s, Walt Disney started dreaming of an amusement park where whole families could have fun. What inspired him? 8.1. _____ Soon after receiving it, he started to design the park.\n\nIts construction began during the summer of 1954 and the plan was to open it just twelve months later. 8.2. _____ To watch their progress, Disney built a small apartment on the second floor of the Fire House, right in the middle of Disneyland’s Main Street. 8.3. _____ Today, in memory of Walt Disney, the light in his room is always on.\n\nFinally, on July 17, 1955, the park opened to the public. Originally, it had 26 attractions. 8.4. _____ He said: “Disneyland will never be completed. It will continue to grow.”\n\nNa podstawie: waltsdisneyland.wordpress.com\n\nA. The builders had to work 24 hours a day to finish the job on time.\nB. Disneyland was visited by 50 million guests in the last ten years.\nC. A little girl who wanted to meet Mickey Mouse once wrote a letter to him.\nD. Soon, more were added because Disney wanted visitors to return to his park.\nE. At night he left a lamp switched on to let the workers know that he was in his flat.\n\nPodaj literę (A–E) oznaczającą zdanie pasujące do luki 8.4.",
+     "connection": "Sprawdź, co łączy zdanie przed luką i kim jest „he” po niej.",
+     "solution": [
+      "Przed luką: „Originally, it had 26 attractions.” W zdaniu D „more were added” znaczy: dodano więcej atrakcji.",
+      "Po luce jest „He said…”. Zaimek he potrzebuje osoby, a zdanie D wymienia Disneya.",
+      "B też mówi o Disneylandzie, ale nie wymienia osoby, do której mógłby odsyłać zaimek he."
+     ],
+     "answer": "D"
+    },
+    {
+     "type": "rule",
+     "title": "Sprawdź też zdanie po luce",
+     "principle": "Wstawione zdanie musi łączyć się z tym, co jest przed luką, i z tym, co jest po niej. Przeczytaj wszystkie trzy części razem.",
+     "formula": "zdanie przed → luka → zdanie po",
+     "example": {
+      "text": "We were very hungry. ___ It was delicious.\nMum cooked some soup. ✓\nWe didn’t have any food. ✗",
+      "note": "Drugie zdanie pasuje do początku, ale it was delicious nie ma się wtedy do czego odnieść."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "8.3",
+      "page": 10
+     },
+     "prompt": "Przeczytaj tekst, z którego usunięto cztery zdania. Wpisz w każdą lukę (8.1.–8.4.) literę, którą oznaczono brakujące zdanie (A–E), tak aby otrzymać spójny i logiczny tekst. Uwaga! Jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.\n\nIT ALL STARTED WITH MICKEY MOUSE\n\nIn the early 1950s, Walt Disney started dreaming of an amusement park where whole families could have fun. What inspired him? 8.1. _____ Soon after receiving it, he started to design the park.\n\nIts construction began during the summer of 1954 and the plan was to open it just twelve months later. 8.2. _____ To watch their progress, Disney built a small apartment on the second floor of the Fire House, right in the middle of Disneyland’s Main Street. 8.3. _____ Today, in memory of Walt Disney, the light in his room is always on.\n\nFinally, on July 17, 1955, the park opened to the public. Originally, it had 26 attractions. 8.4. _____ He said: “Disneyland will never be completed. It will continue to grow.”\n\nNa podstawie: waltsdisneyland.wordpress.com\n\nA. The builders had to work 24 hours a day to finish the job on time.\nB. Disneyland was visited by 50 million guests in the last ten years.\nC. A little girl who wanted to meet Mickey Mouse once wrote a letter to him.\nD. Soon, more were added because Disney wanted visitors to return to his park.\nE. At night he left a lamp switched on to let the workers know that he was in his flat.\n\nPodaj literę (A–E) oznaczającą zdanie pasujące do luki 8.3.",
+     "connection": "Przeczytaj zdanie po luce. O jakim świetle w nim mowa?",
+     "solution": [
+      "Przed luką Disney buduje małe mieszkanie („a small apartment”).",
+      "Po luce: „the light in his room is always on” – światło w jego pokoju zawsze się świeci.",
+      "Zdanie E łączy oba fragmenty: „a lamp switched on” (światło) oraz „in his flat” (mieszkanie)."
+     ],
+     "answer": "E"
+    },
+    {
+     "type": "rule",
+     "title": "However i but",
+     "principle": "However i but zwykle zapowiadają kontrast: coś innego, niż wynikałoby z poprzedniej myśli.",
+     "formula": "A. However, B (kontrast)",
+     "example": {
+      "text": "The hotel was old. However, our room was very modern.",
+      "note": "Sprawdź, czy dwie połączone myśli naprawdę ze sobą kontrastują."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "8.4",
+      "page": 10
+     },
+     "prompt": "Przeczytaj tekst, z którego usunięto cztery zdania. Wpisz w każdą lukę (8.1.–8.4.) literę, którą oznaczono brakujące zdanie (A–E), tak aby otrzymać spójny i logiczny tekst. Uwaga! Jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.\n\nRAINING POETRY\n\nIf you’re walking in Boston when it rains, make sure to look under your feet. 8.1. _____ It is part of an art project called Raining Poetry. A team of young artists installed the first poem for this year’s National Poetry Month in Boston. 8.2. _____ All of them were painted using a special spray, which cannot be seen on a dry, sunny day. But when raindrops start falling from the sky, the poems appear on the ground.\nBy now you can find the poems in many parts of the city. They were all chosen by Danielle Georges, a poet from Boston. 8.3. _____ The project’s organizers hope that these subjects will inspire people to go for walks in wet weather. So far, all of the poems are in English. 8.4. _____ They plan to start with Portuguese and Spanish, which are widely spoken in Boston.\n\nNa podstawie: www.tweentribune.com\n\nA. However, the project’s organizers are going to add new ones in other languages.\nB. Don’t be surprised if you see a poem on the wet pavement.\nC. That’s why this special paint only lasts about eight weeks.\nD. A few more were added a week after that event.\nE. She selected poems only about water and rain.\n\nPodaj literę (A–E) oznaczającą zdanie pasujące do luki 8.4.",
+     "connection": "Przeczytaj zdanie przed luką i sprawdź, jak łączy się z dalszą częścią.",
+     "solution": [
+      "Przed luką: „So far, all of the poems are in English.” – do tej pory wszystkie wiersze są po angielsku.",
+      "Zdanie A wprowadza kontrast: „However, (…) are going to add new ones in other languages.”",
+      "Po luce „They plan to start with Portuguese and Spanish”: they = the project’s organizers z A."
+     ],
+     "answer": "A"
+    },
+    {
+     "type": "rule",
+     "title": "That’s why i so",
+     "principle": "That’s why i so wprowadzają skutek. Przyczyna powinna stać przed nimi, więc gdy zaczynają zdanie po luce, przyczyna powinna być w brakującym zdaniu.",
+     "formula": "przyczyna → That’s why + skutek",
+     "example": {
+      "text": "It rained all day. That’s why we stayed at home.",
+      "note": "Pytanie kontrolne: dlaczego? (Dlaczego zostaliśmy w domu? Bo padało.)"
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "8.1",
+      "page": 10
+     },
+     "prompt": "Przeczytaj tekst, z którego usunięto trzy zdania. Wpisz w każdą lukę (8.1.–8.3.) literę, którą oznaczono brakujące zdanie (A–D), tak aby otrzymać spójny i logiczny tekst. Uwaga! Jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.\n\nTHE HISTORY OF LEGO\nIt all started in Denmark, over a hundred years ago, with a man called Ole Kirk Christiansen. He had a shop where he sold things made of wood such as chairs and stools. 8.1. _____ That’s why Ole started making wooden toys, which were much cheaper. He called them “Lego” because it sounds similar to the Danish “leg godt”, which means “play well”. They became very popular. However, a few years later something terrible happened. 8.2. _____ But he didn’t give up. He rebuilt it and had a brilliant idea. He started making a completely new kind of toy, which he also called “Lego”. 8.3. _____ It was a huge success! Now, thanks to Ole, kids around the world develop their creativity with Lego.\n(Na podstawie: www.history.com)\n\nWybierz zdanie pasujące do luki 8.1.",
+     "options": [
+      "A. It was a set of small plastic bricks that children could connect to build little houses.",
+      "B. But times were hard and people didn’t have much money for furniture.",
+      "C. Ole was born in Denmark in 1891.",
+      "D. A fire destroyed Ole’s toy shop almost completely."
+     ],
+     "connection": "Po luce stoi That’s why. Dlaczego Ole zaczął robić tańsze zabawki?",
+     "solution": [
+      "Przed luką: Ole sprzedawał rzeczy z drewna, np. krzesła i stołki.",
+      "Po luce: „That’s why Ole started making wooden toys, which were much cheaper.” To skutek, więc w luce musi być przyczyna.",
+      "B podaje przyczynę: ludzie nie mieli dużo pieniędzy na meble („didn’t have much money for furniture”)."
+     ],
+     "answer": "B"
+    },
+    {
+     "type": "rule",
+     "title": "Zapowiedź i wyjaśnienie",
+     "principle": "Gdy tekst zapowiada problem, pomysł lub wydarzenie, w następnym zdaniu szukaj wyjaśnienia, co to dokładnie było.",
+     "formula": "zapowiedź → co dokładnie",
+     "example": {
+      "text": "Then Tom had a great idea. We could camp in his garden.",
+      "note": "Drugie zdanie mówi, na czym polegał pomysł."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "8.2",
+      "page": 10
+     },
+     "prompt": "Przeczytaj tekst, z którego usunięto trzy zdania. Wpisz w każdą lukę (8.1.–8.3.) literę, którą oznaczono brakujące zdanie (A–D), tak aby otrzymać spójny i logiczny tekst. Uwaga! Jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.\n\nCHRIS THE LION\n\nSelling exotic animals is against the law today. But over fifty years ago, a little lion was put on sale at Harrods, London’s famous department store. Two young men, Ace and John, saw him there, sitting in a small cage. 8.1. _____ Finally, they went back and bought him. They named their new pet Chris and took him to their flat. A year passed and Chris grew up. The flat was too small for an adult lion. Ace and John decided to take him to Africa and set him free. However, there was one problem. 8.2. _____ Fortunately, Ace and John found a home for him in a national park, where he soon learned to hunt. Ten months later, Ace and John returned to the park to see how Chris was doing. The lion ran to meet them. That moment was filmed. 8.3. _____ It quickly became a hit.\n\nNa podstawie: scholastic.com\n\nWybierz zdanie pasujące do luki 8.2.",
+     "options": [
+      "A. In 2008, the “Hugging Lion” video was posted on the Internet.",
+      "B. Chris didn’t have the skills needed to survive in the wild.",
+      "C. They went home but couldn’t forget the sad lion.",
+      "D. He knew that Chris had to return to the zoo."
+     ],
+     "connection": "Przed luką zapowiedziano problem. Które zdanie mówi, na czym polegał?",
+     "solution": [
+      "Przed luką: chcieli wypuścić lwa w Afryce, ale „there was one problem”.",
+      "B wyjaśnia problem: lew nie miał umiejętności potrzebnych, żeby przeżyć na wolności.",
+      "Po luce problem się rozwiązuje: w parku narodowym lew szybko nauczył się polować („learned to hunt”)."
+     ],
+     "answer": "B"
+    },
+    {
+     "type": "rule",
+     "title": "Kolejność zdarzeń",
+     "principle": "Zdarzenia muszą następować po sobie logicznie. Pomagają słowa first, then, later, finally oraz zwroty takie jak come back.",
+     "example": {
+      "text": "I lost my umbrella at school. ___ Finally, I found it in the gym.\nI looked for it in every classroom. ✓",
+      "note": "Najpierw zguba, potem szukanie, na końcu znalezienie."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "8.1",
+      "page": 10
+     },
+     "prompt": "Przeczytaj tekst, z którego usunięto trzy zdania. Wpisz w każdą lukę (8.1.–8.3.) literę, którą oznaczono brakujące zdanie (A–D), tak aby otrzymać spójny i logiczny tekst. Uwaga! Jedno zdanie zostało podane dodatkowo i nie pasuje do żadnej luki.\n\nCHRIS THE LION\n\nSelling exotic animals is against the law today. But over fifty years ago, a little lion was put on sale at Harrods, London’s famous department store. Two young men, Ace and John, saw him there, sitting in a small cage. 8.1. _____ Finally, they went back and bought him. They named their new pet Chris and took him to their flat. A year passed and Chris grew up. The flat was too small for an adult lion. Ace and John decided to take him to Africa and set him free. However, there was one problem. 8.2. _____ Fortunately, Ace and John found a home for him in a national park, where he soon learned to hunt. Ten months later, Ace and John returned to the park to see how Chris was doing. The lion ran to meet them. That moment was filmed. 8.3. _____ It quickly became a hit.\n\nNa podstawie: scholastic.com\n\nWybierz zdanie pasujące do luki 8.1.",
+     "options": [
+      "A. In 2008, the “Hugging Lion” video was posted on the Internet.",
+      "B. Chris didn’t have the skills needed to survive in the wild.",
+      "C. They went home but couldn’t forget the sad lion.",
+      "D. He knew that Chris had to return to the zoo."
+     ],
+     "connection": "Po luce są słowa „Finally” i „went back”. Co musiało się zdarzyć wcześniej?",
+     "solution": [
+      "Przed luką Ace i John widzą w sklepie małego lwa w klatce.",
+      "Po luce: „Finally, they went back and bought him.” Żeby wrócić, musieli wcześniej wyjść ze sklepu.",
+      "C wypełnia tę przerwę: poszli do domu, ale nie mogli zapomnieć o smutnym lwie."
+     ],
+     "answer": "C"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Zdanie wybrane po jednym słowie",
+     "work": [
+      "We visited a zoo. ___ They were only two weeks old.",
+      "A. The zoo is near the station.",
+      "B. We saw three baby tigers.",
+      "Wybór: A, bo powtarza się słowo zoo."
+     ],
+     "note": "Po luce jest they, a zdanie A mówi o jednym zoo i o stacji. Nie wiadomo, kto miał dwa tygodnie."
+    },
+    {
+     "type": "trap_right",
+     "title": "Zdanie wybrane po jednym słowie",
+     "work": [
+      "We visited a zoo. ___ They were only two weeks old.",
+      "A. The zoo is near the station.",
+      "B. We saw three baby tigers.",
+      "Wybór: B, bo they = three baby tigers."
+     ],
+     "note": "Zawsze przeczytaj zdanie po luce i sprawdź, do czego odsyła zaimek."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "I was walking my dog in the park. ___ They were under a bench.\nA. The park is very old.\nB. Suddenly, my dog found some keys.\nWskaż linijkę z pierwszym błędem w rozwiązaniu.",
+     "lines": [
+      "Przed luką jest mowa o spacerze z psem w parku.",
+      "Po luce jest zaimek they, czyli liczba mnoga.",
+      "W A powtarza się słowo park, więc A pasuje do luki.",
+      "Wpisuję A."
+     ],
+     "wrongLine": 2,
+     "explanation": "Park to jedna rzecz, więc they nie może go zastąpić. Zdanie A wybrano tylko po powtórzonym słowie.",
+     "fix": "Pasuje B: they = some keys (klucze leżały pod ławką)."
+    }
+   ]
+  }
+ ]
+}

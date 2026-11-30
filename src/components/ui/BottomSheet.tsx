@@ -67,18 +67,18 @@ function SheetDialog({
         onDragEnd={(_, info) => {
           if (info.offset.y > 110 || info.velocity.y > 480) onClose();
         }}
-        className={`w-full ${maxWidthClass} max-h-[min(86dvh,55rem)] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]`}
+        className={`w-full ${maxWidthClass} max-h-[min(86dvh,55rem)] flex flex-col overflow-hidden rounded-t-lg sm:rounded-lg shadow-[var(--shadow-sheet)] bg-[var(--bg-surface)]`}
       >
         {!reducedMotion && (
           <div
             aria-hidden="true"
             onPointerDown={(event) => dragControls.start(event)}
-            className="flex h-6 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing"
+            className="flex h-6 shrink-0 touch-none cursor-grab items-center justify-center bg-[var(--bg-elevated)] active:cursor-grabbing"
           >
-            <span className="h-1 w-9 rounded-full bg-[var(--text-secondary)]/40" />
+            <span className="h-1 w-9 rounded-sm bg-[var(--text-secondary)]/40" />
           </div>
         )}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-extrabold text-pretty">{title}</h2>
             {subtitle && <p id={subtitleId} className="mt-1 text-sm text-[var(--text-secondary)]">{subtitle}</p>}
@@ -88,7 +88,7 @@ function SheetDialog({
             type="button"
             onClick={onClose}
             aria-label="Zamknij panel"
-            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
             <X size={20} />
           </button>

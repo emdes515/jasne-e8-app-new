@@ -6,6 +6,7 @@ import { AppStateProvider } from '../../src/context/AppStateContext';
 import { FreeAccountAction } from './FreeAccountAction';
 import { ShareGuardianInfoButton } from './ShareGuardianInfoButton';
 import styles from './pro.module.css';
+import { JasneLogo } from '../../src/components/brand/JasneLogo';
 
 export const metadata: Metadata = {
   title: 'Porównanie planów | JASNE E8',
@@ -32,7 +33,7 @@ export default function ProPage() {
       <main className={styles.page}>
         <header className={styles.top}>
           <Link href="/" className={styles.back}><ArrowLeft size={18} aria-hidden="true" /> Wróć do nauki</Link>
-          <span className="font-display font-extrabold">JASNE E8</span>
+          <JasneLogo size="sm" />
         </header>
 
         <section className={styles.hero} aria-labelledby="pro-title">
@@ -106,7 +107,7 @@ export default function ProPage() {
               <ShareGuardianInfoButton />
               <Link
                 href="/prywatnosc"
-                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-2.5 font-display text-sm font-bold tracking-tight text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]"
+                className="btn" data-variant="secondary"
               >
                 <ShieldCheck size={17} aria-hidden="true" />
                 Polityka prywatności i zasady RODO

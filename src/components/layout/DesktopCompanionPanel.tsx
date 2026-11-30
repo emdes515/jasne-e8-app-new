@@ -40,13 +40,13 @@ export function DesktopCompanionPanel({ showProgress }: { showProgress: boolean 
           size="sm"
         />
         <div className="w-full space-y-1.5">
-          <div className="text-xs font-extrabold font-display text-[var(--accent-text)]">
+          <div className="text-xs font-extrabold font-display text-[var(--text-secondary)]">
             Lumi
           </div>
-          <div className="relative mt-2 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-primary)] leading-snug">
+          <div className="relative mt-2 rounded-md bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-primary)] leading-snug">
             <span
               aria-hidden="true"
-              className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-[var(--bg-elevated)] border-l border-t border-[var(--border-subtle)]"
+              className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-[var(--bg-elevated)]"
             />
             <span className="relative z-10">„{lumiCompanion.message}”</span>
           </div>
@@ -72,9 +72,9 @@ export function DesktopCompanionPanel({ showProgress }: { showProgress: boolean 
               {dailyGoal.percent}%
             </span>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-[var(--bg-canvas)] overflow-hidden">
+          <div className="h-2.5 w-full rounded-full bg-[var(--bg-inset)] shadow-[var(--shadow-well)] overflow-hidden">
             <div
-              className="h-full bg-[var(--accent-primary)] rounded-full transition-all"
+              className="h-full bg-[var(--subject-text)] transition-all"
               style={{ width: `${dailyGoal.percent}%` }}
             />
           </div>
@@ -93,9 +93,9 @@ export function DesktopCompanionPanel({ showProgress }: { showProgress: boolean 
               {state.xp} XP
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-[var(--bg-canvas)] overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-[var(--bg-inset)] shadow-[var(--shadow-well)] overflow-hidden">
             <div
-              className="h-full bg-[var(--success)] rounded-full transition-all"
+              className="h-full bg-[var(--success)] transition-all"
               style={{ width: `${rankInfo.progressPercent}%` }}
             />
           </div>
@@ -117,7 +117,7 @@ export function DesktopCompanionPanel({ showProgress }: { showProgress: boolean 
             return (
               <div
                 key={ch.challengeId}
-                className="p-2.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1.5"
+                className="p-2.5 rounded-md bg-[var(--bg-elevated)] space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-[var(--text-primary)] [overflow-wrap:anywhere]">

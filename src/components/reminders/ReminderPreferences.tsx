@@ -23,12 +23,12 @@ export function ReminderPreferences({
 
   return (
     <div className="space-y-3">
-      <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5">
+      <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5">
         <Bell size={18} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
         <span className="flex-1 text-sm font-bold">Przypomnienia o nauce</span>
         <input
           type="checkbox"
-          className="size-5 shrink-0 cursor-pointer accent-[var(--accent-primary)]"
+          className="size-5 shrink-0 cursor-pointer accent-[var(--subject-text)]"
           checked={enabled}
           onChange={(event) => onChange(event.target.checked ? DEFAULT_STUDY_REMINDER : null)}
         />
@@ -38,7 +38,7 @@ export function ReminderPreferences({
       </p>
 
       {value && (
-        <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] p-3 sm:p-4">
+        <div className="space-y-4 rounded-md border border-[var(--border-subtle)] p-3 sm:p-4">
           <fieldset>
             <legend className="mb-2 text-sm font-bold">Pora nauki</legend>
             <div className="grid grid-cols-3 gap-1.5">
@@ -48,7 +48,7 @@ export function ReminderPreferences({
                   type="button"
                   aria-pressed={value.time === time}
                   onClick={() => onChange({ ...value, time })}
-                  className="min-h-12 rounded-lg border border-[var(--border-subtle)] px-1.5 py-2 text-xs font-bold hover:bg-[var(--bg-elevated)] aria-pressed:border-[var(--info)] aria-pressed:text-[var(--info)]"
+                  className="min-h-12 rounded-md border border-[var(--border-subtle)] px-1.5 py-2 text-xs font-bold hover:bg-[var(--bg-elevated)] aria-pressed:border-2 aria-pressed:border-[var(--ink)] aria-pressed:bg-[var(--bg-elevated)]"
                 >
                   <span className="block">{label}</span>
                   <span className="tabular-nums">{time}</span>
@@ -84,7 +84,7 @@ export function ReminderPreferences({
                       ...value,
                       days: checked ? value.days.filter((item) => item !== day) : [...value.days, day],
                     })}
-                    className="flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] px-1 text-xs font-bold hover:bg-[var(--bg-elevated)] aria-pressed:border-[var(--info)] aria-pressed:bg-[var(--info)]/10 aria-pressed:text-[var(--info)]"
+                    className="flex min-h-11 items-center justify-center gap-1 rounded-md border border-[var(--border-subtle)] px-1 text-xs font-bold tabular-nums hover:bg-[var(--bg-elevated)] aria-pressed:border-2 aria-pressed:border-[var(--ink)] aria-pressed:bg-[var(--bg-elevated)]"
                   >
                     {checked && <Check size={12} aria-hidden="true" />}
                     {label}

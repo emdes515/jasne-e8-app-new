@@ -1,0 +1,319 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "pol_ch07",
+ "lessons": [
+  {
+   "lessonId": "lesson:p7.1",
+   "title": "Formy użytkowe E8 — zaproszenie i ogłoszenie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Pięć elementów zaproszenia",
+     "principle": "W zaproszeniu na E8 oceniane jest pięć informacji: kto zaprasza, kogo, na co, kiedy i gdzie. Adresata nazwij wprost – samo „Zapraszamy” nie wystarcza. Termin podaj konkretnie, najlepiej jako datę i godzinę.",
+     "formula": "kto + kogo + na co + kiedy + gdzie",
+     "example": {
+      "text": "„Samorząd Uczniowski zaprasza uczniów klas ósmych na bal absolwentów, który odbędzie się 20 czerwca o godz. 18.00 w sali gimnastycznej.”",
+      "note": "To krótkie zaproszenie ma komplet 5 elementów. Zbędne opisy (np. historii szkoły) nie dają dodatkowych punktów."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2022,
+      "number": "18",
+      "page": 17
+     },
+     "prompt": "Napisz zaproszenie na piknik szkolny zorganizowany z okazji Światowego Dnia Życzliwości i Przyjaźni. Zachęć do uczestnictwa w tym wydarzeniu, używając dwóch argumentów.\n\nUwaga: w ocenie wypowiedzi będzie brana pod uwagę poprawność językowa, ortograficzna i interpunkcyjna.",
+     "connection": "Zadanie sprawdza redagowanie zaproszenia.",
+     "solution": [
+      "1. Zapisz pięć elementów: nadawcę (Samorząd Uczniowski), adresata (wszystkich uczniów szkoły), wydarzenie (piknik szkolny z okazji Światowego Dnia Życzliwości i Przyjaźni), pełny termin (data i godzina) oraz miejsce (boisko szkolne).",
+      "2. Dodaj dwa odrębne argumenty zachęcające, np. loterię fantową z nagrodami oraz gry i konkursy integracyjne.",
+      "3. Sprawdź poprawność językową, ortograficzną i interpunkcyjną (1 pkt za poprawność przy nie więcej niż dwóch błędach; z 2 pkt za treść i formę daje to razem 3 pkt)."
+     ],
+     "answer": "Przykładowa odpowiedź (spełnia kryteria CKE na 3 pkt): Zapraszamy wszystkich uczniów naszej szkoły na piknik szkolny zorganizowany z okazji Światowego Dnia Życzliwości i Przyjaźni. Piknik odbędzie się 17 czerwca 2022 r. w godz. 14.00–18.00 na boisku szkolnym. Podczas pikniku będzie można wziąć udział w loterii fantowej oraz w grach i konkursach integracyjnych. Czekamy na Was! Samorząd Uczniowski"
+    },
+    {
+     "type": "rule",
+     "title": "Zaproszenie a ogłoszenie",
+     "principle": "Zaproszenie kierujesz do konkretnego adresata („Serdecznie zapraszamy uczniów…”) i zachęcasz do udziału. Ogłoszenie przede wszystkim informuje szersze grono, np. o zbiórce, spotkaniu lub zaginięciu. W ogłoszeniu o wydarzeniu na E8 oceniane są: kto, komu, co, kiedy i gdzie ogłasza lub organizuje.",
+     "formula": "zaproszenie = konkretny adresat + zachęta | ogłoszenie = szersze grono odbiorców + informacja",
+     "example": {
+      "text": "„Uwaga! Zbiórka makulatury. Organizator: Szkolne Koło Ekologiczne.” – w tym ogłoszeniu brakuje adresata, miejsca i terminu, a okrzyk „Uwaga!” żadnej z tych informacji nie zastępuje.",
+      "note": "W ogłoszeniu o zaginięciu (np. zwierzęcia) podaj opis, miejsce i czas zdarzenia oraz prośbę o kontakt."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "18",
+      "page": 15
+     },
+     "prompt": "Zredaguj ogłoszenie informujące o spotkaniu uczniów chętnych do udziału w szkolnym przedstawieniu pt. „Przyjaciel na zawsze”. Zachęć do przyjścia na spotkanie, używając dwóch argumentów, z których co najmniej jeden będzie nawiązywał do tematyki spotkania.\n\nUwaga: w ocenie wypowiedzi będzie brana pod uwagę poprawność językowa, ortograficzna i interpunkcyjna.",
+     "connection": "Zadanie sprawdza redagowanie ogłoszenia.",
+     "solution": [
+      "1. Wskaż pięć elementów ogłoszenia: kto ogłasza (Samorząd Uczniowski), komu (np. uczniom klas 7–8), co (spotkanie chętnych do udziału w przedstawieniu pt. „Przyjaciel na zawsze”), kiedy (data i godzina) i gdzie (konkretna sala w szkole).",
+      "2. Podaj dwa argumenty zachęcające, w tym co najmniej jeden związany z przedstawieniem, np. zdobycie szczegółowych informacji o planowanym spektaklu oraz poznanie nowych osób.",
+      "3. Zadbaj o kulturalny styl i poprawność językową, ortograficzną oraz interpunkcyjną."
+     ],
+     "answer": "Przykładowa odpowiedź (spełnia kryteria CKE na 3 pkt): OGŁOSZENIE. Uprzejmie informujemy, że 24 maja 2025 r. o godz. 12.30 w sali nr 21 w naszej szkole odbędzie się spotkanie uczniów klas siódmych i ósmych chętnych do udziału w przedstawieniu pt. „Przyjaciel na zawsze”. Zachęcamy do przyjścia – poznacie nowych, ciekawych ludzi i zdobędziecie szczegółowe informacje o planowanym przedstawieniu. Samorząd Uczniowski"
+    },
+    {
+     "type": "rule",
+     "title": "Argumenty zachęcające i funkcja perswazyjna",
+     "principle": "Argument zachęcający wskazuje konkretną korzyść dla odbiorcy (np. nagrody, ciekawi goście, pomoc potrzebującym). Podanie miejsca, godziny czy okrzyku „Uwaga!” to informacja, a nie argument. Zwroty typu „Nie przegap okazji!” i wykrzyknienia pełnią funkcję perswazyjną, ale zachowuj styl kulturalny, bez potocyzmów.",
+     "formula": "argument = konkretna korzyść dla odbiorcy (nie data ani miejsce!)",
+     "example": {
+      "text": "Informacja: „Kiermasz odbędzie się w sali 12.” Argument: „Dochód z kiermaszu przekażemy schronisku, więc każdy zakup pomoże zwierzętom.”",
+      "note": "Gdy polecenie wymaga dwóch argumentów, podaj dwie różne korzyści, a nie jedną powtórzoną innymi słowami."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Niepełny termin i brak adresata",
+     "work": [
+      "„Zapraszamy na szkolny konkurs recytatorski poezji Jana Kochanowskiego.”",
+      "„Konkurs odbędzie się wkrótce w auli szkolnej.”",
+      "„Będzie super, wpadnijcie! Organizator: Koło Polonistyczne.”"
+     ],
+     "note": "Brakuje nazwanego adresata („Zapraszamy” to za mało) i konkretnego terminu („wkrótce” nie mówi, kiedy). Do tego „Będzie super, wpadnijcie!” to styl potoczny, a nie konkretny argument."
+    },
+    {
+     "type": "trap_right",
+     "title": "Kompletne zaproszenie z argumentem",
+     "work": [
+      "„Serdecznie zapraszamy uczniów klas siódmych na szkolny konkurs recytatorski poezji Jana Kochanowskiego.”",
+      "„Konkurs odbędzie się 14 maja o godz. 10.00 w auli szkolnej.”",
+      "„Na zwycięzców czekają nagrody książkowe. Koło Polonistyczne”"
+     ],
+     "note": "Zaproszenie ma wszystkie pięć elementów (kto, kogo, na co, kiedy, gdzie), kulturalny styl i konkretny argument zachęcający."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj projekt zaproszenia na szkolny wieczór poezji. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "ZAPROSZENIE",
+      "Samorząd Uczniowski serdecznie zaprasza uczniów klas ósmych na wieczór poezji.",
+      "Spotkanie odbędzie się niedługo w szkolnej bibliotece.",
+      "Dla uczestników przygotowaliśmy konkurs z nagrodami książkowymi."
+     ],
+     "wrongLine": 2,
+     "explanation": "W linijce 3. słowo „niedługo” nie mówi, kiedy odbędzie się spotkanie, więc brakuje terminu. Linijki 1. i 2. poprawnie podają nagłówek, nadawcę, adresata i wydarzenie.",
+     "fix": "„Spotkanie odbędzie się 15 maja o godz. 17.00 w szkolnej bibliotece.”"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p7.2",
+   "title": "Warsztat rozprawki E8 — teza, hipoteza i argumenty",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Kompozycja trójdzielna i wymóg 200 słów",
+     "principle": "Rozprawka ma 3 części: wstęp (wprowadzenie i teza lub hipoteza), rozwinięcie (akapity z argumentami i lekturami, w tym obowiązkową) oraz zakończenie (wniosek bez nowych argumentów). Wymagane jest co najmniej 200 słów. Przy 180 lub mniej oceniane są tylko: temat, retoryka i kompetencje literackie.",
+     "formula": "wstęp (teza/hipoteza) → rozwinięcie (argumenty + lektury) → zakończenie (wniosek) | ≥ 200 słów",
+     "example": {
+      "text": "Wstęp: temat i teza. Rozwinięcie: dwa akapity z argumentami i lekturami. Zakończenie: wniosek potwierdzający tezę (bez dopisywania trzeciego argumentu).",
+      "note": "Akapity w rozwinięciu nie są osobnymi częściami kompozycyjnymi. Brak odwołania do lektury obowiązkowej oznacza 0 punktów za całą pracę."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Teza a hipoteza",
+     "principle": "Teza to jednoznaczne stwierdzenie, które przyjmujesz od razu i którego bronisz argumentami – nigdy nie ma formy pytania. Hipoteza to przypuszczenie (np. „Przypuszczam, że…”, „Być może…”), które w zakończeniu potwierdzasz albo obalasz na podstawie przedstawionych argumentów.",
+     "formula": "teza = stanowisko (zdanie oznajmujące, nie pytanie) | hipoteza = przypuszczenie → weryfikacja w zakończeniu",
+     "example": {
+      "text": "Temat: „Czy warto być wiernym swoim zasadom?”. Teza: „Uważam, że warto być wiernym swoim zasadom.” Hipoteza: „Przypuszczam, że wierność zasadom przynosi szacunek, lecz czasem wymaga poświęceń.”",
+      "note": "W zakończeniu rozprawki z hipotezą wyraźnie zapisz wniosek wynikający z argumentów."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2020,
+      "number": "17",
+      "page": 14
+     },
+     "prompt": "Na forum internetowym trwa dyskusja na temat „Czy pasja nadaje cel i sens naszemu życiu?”. Zabierz głos w dyskusji – napisz komentarz, w którym przedstawisz swoje stanowisko i poprzesz je dwoma argumentami.",
+     "connection": "Zadanie sprawdza wyrażanie i uzasadnianie stanowiska.",
+     "solution": [
+      "1. Zajmij jasne stanowisko wobec pytania z tematu (np. „Moim zdaniem pasja nadaje cel i sens naszemu życiu.”).",
+      "2. Podaj pierwszy argument: realizacja pasji motywuje do rozwoju i zdobywania nowych umiejętności.",
+      "3. Podaj drugi, odrębny argument: pasja wzbogaca życie o nowe doświadczenia i pozwala poznawać ludzi o podobnych zainteresowaniach."
+     ],
+     "answer": "Przykładowa odpowiedź (spełnia kryteria CKE na 2 pkt): Moim zdaniem pasja nadaje cel i sens naszemu życiu. Człowiek, który ma pasję, rozwija się i stale zdobywa nowe umiejętności. Ponadto dzięki realizacji swoich zainteresowań zyskuje cenne doświadczenia i poznaje inspirujących ludzi."
+    },
+    {
+     "type": "rule",
+     "title": "Budowa mocnego argumentu z lektury",
+     "principle": "Samo hasło („Przyjaźń jest ważna.”) ani samo streszczenie fabuły nie jest pełnym argumentem. Dobry akapit rozwinięcia łączy trzy ogniwa: ogólny argument, trafnie dobrany konkretny przykład z lektury (cytaty nie są obowiązkowe) oraz wniosek łączący ten przykład z tezą.",
+     "formula": "argument (myśl ogólna) + przykład z lektury (konkret) + wniosek (powrót do tezy)",
+     "example": {
+      "text": "Argument: chciwość prowadzi do samotności. Przykład: Ebenezer Scrooge z „Opowieści wigilijnej” odrzucił zaproszenie siostrzeńca Freda na świąteczny obiad i odpychał ludzi, skupiając się wyłącznie na pieniądzach. Wniosek: jego przykład dowodzi, że pogoń za majątkiem niszczy więzi.",
+      "note": "Sprawdzaj, czy przykład naprawdę pasuje do argumentu – oswajanie lisa z „Małego Księcia” ilustruje przyjaźń, a nie odwagę."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2024,
+      "number": "18",
+      "page": 17
+     },
+     "prompt": "Wybierz jeden z podanych tematów i napisz wypracowanie.\n• Pamiętaj o zachowaniu formy wypowiedzi wskazanej w temacie: napisz rozprawkę albo opowiadanie.\n• W wypracowaniu odwołaj się do wybranej lektury obowiązkowej. Lista lektur obowiązkowych znajduje się na stronie 3 tego arkusza egzaminacyjnego.\n• Innym utworem literackim w rozprawce może być także lektura obowiązkowa.\n• Twoja praca powinna liczyć co najmniej 200 wyrazów.\n• Zapisz wypracowanie w wyznaczonym miejscu. Nie pisz na marginesie.\n• Pisz czytelnie.\n• Pamiętaj, że zabronione jest pisanie wypowiedzi obraźliwych, wulgarnych lub propagujących postępowanie niezgodne z prawem albo wypowiedzi aprobujących nieetyczne postępowanie bohatera.\n\nTemat 1.\nNapisz rozprawkę, w której rozważysz trafność stwierdzenia, że warto pomagać innym. W argumentacji odwołaj się do wybranej lektury obowiązkowej oraz do innego utworu literackiego.\n\nTemat 2.\nBez ciebie nie poradziłbym/poradziłabym sobie w tej sytuacji… Napisz opowiadanie o przygodzie z bohaterem wybranej lektury obowiązkowej, którego pomoc sprawiła, że Wasza przygoda zakończyła się szczęśliwie. Wypracowanie powinno dowodzić, że dobrze znasz wybraną lekturę obowiązkową.",
+     "connection": "Zadanie sprawdza redagowanie rozprawki.",
+     "solution": [
+      "1. Wstęp: wprowadź w temat pomocy innym i postaw jednoznaczną tezę (np. „Uważam, że warto pomagać innym, ponieważ bezinteresowne wsparcie ratuje potrzebujących i zmienia samego pomagającego.”).",
+      "2. Argument 1 (lektura obowiązkowa): pomoc pozwala naprawić dawne błędy i odzyskać radość – Ebenezer Scrooge z „Opowieści wigilijnej” po przemianie wysłał rodzinie Cratchitów indyka, dał podwyżkę Bobowi i zyskał życzliwość bliskich.",
+      "3. Argument 2 (inny utwór, tu także lektura obowiązkowa): warto pomagać nawet z narażeniem siebie – w „Kamieniach na szaniec” Zośka i koledzy w akcji pod Arsenałem odbili torturowanego Rudego; mimo że wkrótce zmarł, ostatnie dni spędził wśród bliskich.",
+      "4. Zakończenie: podsumuj argumenty i potwierdź tezę, pilnując długości co najmniej 200 słów."
+     ],
+     "answer": "Przykładowy wstęp i plan (to jeszcze nie jest całe wypracowanie): Wstęp: „Każdy z nas znalazł się kiedyś w sytuacji, w której potrzebował wsparcia. Uważam, że warto pomagać innym, ponieważ bezinteresowne wsparcie ratuje potrzebujących i uszlachetnia samego pomagającego.” Dalej dwa argumenty: 1) przemiana Scrooge’a („Opowieść wigilijna”), 2) akcja pod Arsenałem („Kamienie na szaniec”) oraz podsumowanie bez nowych argumentów."
+    },
+    {
+     "type": "rule",
+     "title": "Spójność, wskaźniki nawiązania i styl",
+     "principle": "Kolejne akapity rozprawki łącz wskaźnikami argumentacji („Po pierwsze”, „Ponadto”, „Kolejnym dowodem jest”, „Podsumowując”), a nie zwrotami z opowiadania („Pewnego dnia”). Pisz w stylu oficjalnym i rzeczowym – potocyzmy (np. „super sprawa”, „mega fajny”) mogą obniżyć ocenę za styl.",
+     "formula": "wskaźniki wywodu (ponadto, dlatego, podsumowując) + styl oficjalny (bez potocyzmów)",
+     "example": {
+      "text": "Zamiast „Moim zdaniem to jest super dowód” napisz: „Moim zdaniem to przekonujący dowód, że warto pomagać innym.”",
+      "note": "Unikaj urwanych myśli i powtórzeń tego samego słowa w sąsiednich zdaniach."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pytanie zamiast tezy i niespójny akapit",
+     "work": [
+      "Wstęp: „Czy warto pomagać innym? Zaraz to sprawdzimy.”",
+      "Rozwinięcie: „Odwaga to ważna cecha. Mały Książę oswoił lisa. To była super opcja.”",
+      "Zakończenie: „Podsumowując, pomoc jest ważna. Ponadto pomaganie poprawia nastrój.”"
+     ],
+     "note": "Wstęp ma pytanie zamiast tezy, rozwinięcie łączy niepasujący przykład (oswajanie lisa dotyczy przyjaźni, nie odwagi) z potocyzmem „super opcja”, a zakończenie wprowadza nowy argument."
+    },
+    {
+     "type": "trap_right",
+     "title": "Jednoznaczna teza i spójny argument",
+     "work": [
+      "Wstęp: „Uważam, że warto pomagać innym, ponieważ wsparcie zmienia ludzkie życie.”",
+      "Rozwinięcie: „Po pierwsze, pomoc daje radość także pomagającemu. Scrooge z «Opowieści wigilijnej» wsparł Cratchitów i odnalazł szczęście. Dowodzi to, że życzliwość buduje więzi.”",
+      "Zakończenie: „Przytoczony przykład potwierdza, że warto nieść pomoc innym.”"
+     ],
+     "note": "Jest wyraźna teza, wskaźnik „Po pierwsze”, dopasowany przykład z wnioskiem, styl oficjalny oraz podsumowanie bez nowych argumentów."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj fragment szkicu rozprawki na temat „Czy warto pomagać innym?”. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Uważam, że warto pomagać innym, ponieważ wzajemne wsparcie buduje zaufanie.",
+      "Po pierwsze, pomoc w trudnej chwili może uratować drugiego człowieka.",
+      "Moim zdaniem to super opcja, a poza tym Mały Książę miał na swojej planecie trzy wulkany.",
+      "Podsumowując, przytoczone argumenty potwierdzają, że warto pomagać potrzebującym."
+     ],
+     "wrongLine": 2,
+     "explanation": "W linijce 3. użyto potocyzmu „super opcja” oraz podano przykład o wulkanach Małego Księcia, który nie ma związku z argumentem o pomaganiu. Linijki 1. i 2. są poprawne: zawierają tezę i jasny argument.",
+     "fix": "„Przykładem jest postawa przyjaciół z «Kamieni na szaniec», którzy w akcji pod Arsenałem odbili Rudego z rąk gestapo. Dzięki temu ostatnie dni spędził wśród bliskich, co dowodzi, że warto pomagać.”"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p7.3",
+   "title": "Opowiadanie twórcze — dialog, retrospekcja i mowa",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Kompozycja, narracja i zgodność z lekturą",
+     "principle": "Opowiadanie wymaga 3 części (wstęp, rozwinięcie, zakończenie) i min. 200 słów (przy 180 słowach lub mniej nie wszystkie kryteria są punktowane). Wybierz spójną narrację: 1-osobową („szedłem, czułem”) lub 3-osobową („szedł, czuł”). Pokaż znajomość lektury przez wierne realia i cechy bohatera.",
+     "formula": "wstęp → rozwinięcie (przygoda zgodna z lekturą) → zakończenie | spójna osoba narracji | ≥ 200 słów",
+     "example": {
+      "text": "„Szedłem przez ciemny las i czułem, że ktoś mnie obserwuje.” – to narracja pierwszoosobowa, bo czasowniki w 1. osobie pokazują, że narrator bierze udział w wydarzeniach.",
+      "note": "Jeśli w opowiadaniu pojawia się Cześnik z „Zemsty”, zachowaj jego porywczość i powiedzonko „mocium panie”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Elementy twórcze, retrospekcja i puenta",
+     "principle": "CKE liczy: opis, charakterystykę bohatera, czas i miejsce akcji, zwrot akcji, punkt kulminacyjny, puentę, dialog, monolog, retrospekcję. Najwyższe oceny wymagają funkcjonalnego użycia co najmniej 6 z nich. Retrospekcja to powrót do wcześniejszych wydarzeń, a puenta – zaskakujące lub refleksyjne zakończenie.",
+     "formula": "retrospekcja = przeszłość (antycypacja = zapowiedź przyszłości) | puenta = zaskakujący lub refleksyjny finał",
+     "example": {
+      "text": "W „Opowieści wigilijnej” wizyta Ducha Wigilijnej Przeszłości pełni funkcję retrospekcji – cofa Scrooge’a do dawnych lat i wyjaśnia przyczyny jego samotności.",
+      "note": "Same elementy twórcze nie zastąpią spójnej fabuły, a ogólne zakończenie w stylu „i żyli długo i szczęśliwie” nie jest udaną puentą."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2026,
+      "number": "18",
+      "page": 16
+     },
+     "prompt": "Wybierz jeden z podanych tematów i napisz wypracowanie.\n• Pamiętaj o zachowaniu formy wypowiedzi wskazanej w temacie: napisz przemówienie albo opowiadanie.\n• W wypracowaniu odwołaj się do wybranej lektury obowiązkowej. Lista lektur obowiązkowych znajduje się na stronach 3 i 4 tego arkusza egzaminacyjnego.\n• Innym utworem literackim w przemówieniu może być także lektura obowiązkowa.\n• Twoja praca powinna liczyć co najmniej 200 wyrazów.\n• Zapisz wypracowanie w wyznaczonym miejscu. Nie pisz na marginesie.\n• Pisz czytelnie.\n• Pamiętaj, że zabronione jest pisanie wypowiedzi obraźliwych, wulgarnych lub propagujących postępowanie niezgodne z prawem albo wypowiedzi aprobujących nieetyczne postępowanie bohatera.\n\nTemat 1.\nNapisz przemówienie skierowane do swoich rówieśników, w którym przekonasz ich, że każdy może kształtować swoją przyszłość. W argumentacji odwołaj się do wybranej lektury obowiązkowej oraz do innego utworu literackiego.\n\nTemat 2.\nNapisz opowiadanie o spotkaniu z bohaterem wybranej lektury obowiązkowej. Podczas wspólnej przygody znaleźliście przedmiot o niezwykłych właściwościach, dzięki któremu Wasza przygoda zakończyła się pomyślnie. Wypracowanie powinno dowodzić, że dobrze znasz wybraną lekturę obowiązkową.",
+     "connection": "Zadanie sprawdza redagowanie opowiadania.",
+     "solution": [
+      "1. Wstęp: wprowadź czas, miejsce i spotkanie z bohaterem lektury obowiązkowej (np. Małym Księciem na pustyni, w narracji pierwszoosobowej).",
+      "2. Rozwinięcie: opisz wspólną trudność (burza piaskowa), odnalezienie niezwykłego przedmiotu (kompasu wskazującego wodę i bezpieczną drogę) oraz dialog i przeżycia wewnętrzne; nawiąż do realiów lektury (planeta B-612, troska o Różę, nauka lisa o patrzeniu sercem).",
+      "3. Zakończenie: doprowadź przygodę do pomyślnego finału dzięki znalezionemu przedmiotowi i zamknij całość refleksyjną puentą (min. 200 słów)."
+     ],
+     "answer": "Przykładowy początek i plan (to jeszcze nie jest całe wypracowanie): Wstęp: „Szedłem przez rozgrzaną pustynię, gdy usłyszałem cichy głos. Na wydmie siedział jasnowłosy chłopiec w długim szaliku. — Czy widziałeś kiedyś różę, która ma cztery kolce? — zapytał Mały Książę.” Rozwinięcie: burza piaskowa, odnalezienie świecącego kompasu wskazującego studnię (zwrot akcji, opis przeżyć, wspomnienie nauk lisa). Zakończenie: szczęśliwy powrót i puenta o odpowiedzialności za bliskich."
+    },
+    {
+     "type": "rule",
+     "title": "Mowa niezależna a mowa zależna",
+     "principle": "Mowa niezależna przytacza słowa postaci dosłownie w dialogu (z myślnikiem lub w cudzysłowie). Mowa zależna relacjonuje wypowiedź słowami narratora po spójniku („że”, „aby”, „by”), partykule „czy” albo słowie pytającym („kiedy”, „gdzie”). Często trzeba przy tym zmienić osobę czasownika („kupię” → „kupi”).",
+     "formula": "dosłowny cytat z myślnikiem → niezależna | relacja z „że / aby / czy / kiedy” (często ze zmianą osoby) → zależna",
+     "example": {
+      "text": "Mowa niezależna: „— Musisz iść do Rejenta — oznajmił Cześnik Papkinowi.” Mowa zależna: „Cześnik oznajmił Papkinowi, że ten musi iść do Rejenta.”",
+      "note": "Pytanie pośrednie ze słowem „kiedy” lub „czy” (np. „Zapytał, kiedy znów się zobaczą.”) również jest mową zależną."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Interpunkcja zapisu dialogu",
+     "principle": "Każdą kwestię zaczynaj od nowej linijki i myślnika. Gdy wtrącenie narratora opisuje mówienie (np. „powiedziała”), nie stawiaj przed nim kropki (zachowaj „?” lub „!”) i zacznij je małą literą. Wtrącenie w środku wypowiedzi zamknij kolejnym myślnikiem – w linijce są wtedy 3 myślniki.",
+     "formula": "— Kwestia — wtrącenie małą literą. | — Kwestia! — krzyknął. | — Cz. 1 — rzekł — cz. 2.",
+     "example": {
+      "text": "„— Chodź tu — powiedziała mama.” | „— Nie poddam się! — krzyknął Alek.” | „— Jeśli zaraz nie wyjdziesz — powiedziała mama — spóźnisz się.”",
+      "note": "Inne zdanie narratora zaczynaj wielką literą po kropce: „— Idę. — Alek wstał od stołu.”"
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Błędny zapis wtrącenia narratora w dialogu",
+     "work": [
+      "— Chodź tutaj. — powiedziała mama.",
+      "— Nie poddam się! — Krzyknął Alek.",
+      "— Jeśli zaraz nie wyjdziesz — powiedziała mama, spóźnisz się."
+     ],
+     "note": "Trzy częste błędy: kropka przed wtrąceniem narratora, wielka litera po wykrzykniku („Krzyknął”) oraz brak trzeciego myślnika zamykającego wtrącenie w środku wypowiedzi."
+    },
+    {
+     "type": "trap_right",
+     "title": "Poprawny zapis dialogu",
+     "work": [
+      "— Chodź tutaj — powiedziała mama.",
+      "— Nie poddam się! — krzyknął Alek.",
+      "— Jeśli zaraz nie wyjdziesz — powiedziała mama — spóźnisz się."
+     ],
+     "note": "Bez kropki przed wtrąceniem, mała litera w „krzyknął” mimo wykrzyknika oraz pełne trzy myślniki przy wtrąceniu rozdzielającym kwestię."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Przeczytaj dialog z opowiadania o spotkaniu z Bilbem Bagginsem. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "— Dokąd prowadzi ta ścieżka? — zapytałem cicho.",
+      "— Prosto w stronę Samotnej Góry — odparł Bilbo.",
+      "— Uważaj na kamienie! — Zawołał Bilbo, widząc osuwisko.",
+      "— Musimy iść ostrożnie — dodał — bo inaczej stracimy drogę."
+     ],
+     "wrongLine": 2,
+     "explanation": "W linijce 3. wtrącenie narratora „Zawołał” napisano wielką literą po wykrzykniku, a wtrącenie opisujące mówienie zaczynamy małą literą. Linijki 1. i 2. są zapisane bezbłędnie.",
+     "fix": "„— Uważaj na kamienie! — zawołał Bilbo, widząc osuwisko.”"
+    }
+   ]
+  }
+ ]
+}

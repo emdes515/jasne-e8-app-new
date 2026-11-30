@@ -33,9 +33,9 @@
   overflow: hidden;
   isolation: isolate;
   margin-bottom: clamp(1.9rem, 4vw, 3rem);
-  border: 1px solid var(--border-subtle);
-  border-radius: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 1rem;
   background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .heroCopy {
@@ -70,7 +70,7 @@
 .jump, .freeAction {
   width: fit-content;
   min-height: 44px;
-  border-radius: .7rem;
+  border-radius: .75rem;
   font-size: .875rem;
   font-weight: 800;
 }
@@ -78,15 +78,16 @@
 .jump {
   margin-top: 1.2rem;
   padding: .6rem .85rem;
-  background: var(--accent-primary);
-  color: var(--on-accent);
-  box-shadow: 0 3px var(--accent-primary-edge);
+  background: #FFD60A;
+  color: #111316;
+  box-shadow: var(--shadow-action);
+  transition: filter 120ms ease-out;
 }
 
 @media (hover: hover) {
-  .jump:hover { filter: brightness(1.08); }
+  .jump:hover { filter: brightness(0.94); }
 }
-.jump:active { translate: 0 2px; box-shadow: 0 1px var(--accent-primary-edge); }
+.jump:active { filter: brightness(0.88); }
 
 .art {
   position: relative;
@@ -94,9 +95,7 @@
   overflow: hidden;
   min-height: 12rem;
   place-items: center;
-  background:
-    radial-gradient(ellipse at center, color-mix(in srgb, var(--accent-primary) 14%, transparent), transparent 70%),
-    var(--bg-elevated);
+  background: var(--bg-elevated);
   border-inline-start: 1px solid var(--border-subtle);
 }
 
@@ -115,15 +114,14 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 1.3rem;
+  border-radius: 1rem;
   padding: clamp(1rem, 3vw, 1.75rem);
   background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .proCard {
-  border-color: color-mix(in srgb, var(--accent-text) 48%, var(--border-subtle));
-  background: linear-gradient(154deg, color-mix(in srgb, var(--accent-primary) 12%, var(--bg-surface)), var(--bg-surface) 54%);
+  box-shadow: var(--shadow-sheet);
 }
 
 .cardTop { justify-content: space-between; }
@@ -133,7 +131,7 @@
   width: 2.65rem;
   height: 2.65rem;
   place-items: center;
-  border-radius: .8rem;
+  border-radius: .5rem;
   background: var(--bg-elevated);
   color: var(--info);
 }

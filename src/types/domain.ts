@@ -108,6 +108,7 @@ export interface OpenTaskRubric {
 }
 
 import type { TaskVisualAsset } from './contentPacks';
+import type { LessonSlide } from './lessonSlides';
 
 export interface TaskStatement {
   id: string;
@@ -170,6 +171,8 @@ export interface LessonDefinition {
   subtitle: string;
   rewardCoins: number;
   theory: BentoTheoryCard[];
+  /** Slajdy z public/lessons; bez nich lekcja pokazuje karty theory. */
+  slides?: LessonSlide[];
   tasks: TaskDefinition[];
 }
 
@@ -225,6 +228,8 @@ export interface ActiveTaskSession {
 
 export interface ExamAttemptRecord {
   id: string;
+  /** Brak w podejściach zapisanych przed 2026-11-29. */
+  title?: string;
   completedAt: number;
   playerDay: string;
   subjectId: SubjectId;
@@ -346,10 +351,11 @@ export interface AppState {
   activeSession: ActiveTaskSession | null;
   pausedLessonSession?: ActiveTaskSession;
   pausedLessons?: Record<string, ActiveTaskSession>;
-  theoryCards?: Record<string, BentoTheoryCard['id']>;
+  theoryCards?: Record<string, string>;
   openTheory?: { lessonId: string; review: boolean };
   taskSessionPaused?: boolean;
   lessonReviewTasks?: Record<string, string[]>;
+  lessonSeenTasks?: Record<string, string[]>;
 
   // Exam history
   examHistory: ExamAttemptRecord[];

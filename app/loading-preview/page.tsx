@@ -60,10 +60,10 @@ export default function LoadingPreviewPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              <TactileButton
+                variant="secondary"
+                size="sm"
                 onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-                className="min-h-[44px] px-4 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] flex items-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer hover:border-[var(--accent-primary)] transition-colors"
               >
                 {theme === 'dark' ? (
                   <>
@@ -76,7 +76,7 @@ export default function LoadingPreviewPage() {
                     <span>Przełącz na Nocturne Dark</span>
                   </>
                 )}
-              </button>
+              </TactileButton>
             </div>
           </header>
 
@@ -85,10 +85,10 @@ export default function LoadingPreviewPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight">
-                  Tożsamość JASNE E8 — Żarówka Tactile 3D
+                  Logo Jasne.
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                  Kliknij dowolne interaktywne logo albo wyzwalacz błysku, żeby zobaczyć impuls i zapłon żarnika.
+                  Kliknij dowolne interaktywne logo albo wyzwalacz błysku, żeby zobaczyć rysowanie łuku żarówki.
                 </p>
               </div>
               <TactileButton
@@ -124,7 +124,7 @@ export default function LoadingPreviewPage() {
                   Sygnet solo (Subtle / Ignition / Loading)
                 </span>
                 <div key={replaySeed} className="flex items-center gap-4">
-                  <JasneBulbMark size={44} animated="subtle" framed sparkTrigger={sparkCount} />
+                  <JasneBulbMark size={44} animated="subtle" sparkTrigger={sparkCount} />
                   <JasneBulbMark size={48} animated="ignition" sparkTrigger={sparkCount} />
                   <JasneBulbMark size={48} animated="loading" sparkTrigger={sparkCount} />
                 </div>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { JasneBulbMark } from '../brand/JasneLogo';
+import { JasneBulbMark, JasneWordmark } from '../brand/JasneLogo';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 
 export type SplashVariant = 'boot' | 'lesson' | 'exam' | 'sync';
@@ -62,7 +62,6 @@ export function AppSplashLoader({
     typeof progress === 'number'
       ? Math.max(0.04, Math.min(1, progress / 100))
       : null;
-  const isExam = variant === 'exam';
 
   return (
     <div
@@ -73,29 +72,19 @@ export function AppSplashLoader({
       className={`relative overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center px-6 py-8 select-none ${
         fullscreen
           ? 'min-h-dvh w-full'
-          : 'min-h-[380px] w-full rounded-3xl border border-[var(--border-subtle)]'
+          : 'min-h-[380px] w-full rounded-lg border border-[var(--border-subtle)]'
       } ${allowSkip && onSkip ? 'cursor-pointer' : ''} ${className}`}
     >
-      {/* Bardzo dyskretna, statyczna poświata za żarówką (max ~5% nasycenia) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: isExam
-            ? 'radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--info) 5%, transparent) 0%, transparent 56%)'
-            : 'radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent-primary) 5%, transparent) 0%, transparent 56%)',
-        }}
-      />
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-sm w-full">
         {previewBadge && (
-          <span className="mb-3 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
+          <span className="mb-3 px-3 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
             {previewBadge}
           </span>
         )}
         {/* Samodzielna żarówka bez kart, orbit ani iskier */}
         <div className="mb-4 flex items-center justify-center">
-          <JasneBulbMark size={84} animated="loading" />
+          <JasneBulbMark size={116} animated="loading" />
         </div>
 
         {/* Typografia wchodząca raz z lekkim wyhamowaniem */}
@@ -114,14 +103,7 @@ export function AppSplashLoader({
               {title}
             </h2>
           ) : (
-            <div className="inline-flex items-center gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--text-primary)]">
-                JASNE
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-[var(--accent-primary)] text-[var(--on-accent)] border border-[var(--accent-primary-edge)] text-sm font-black font-display leading-none">
-                E8
-              </span>
-            </div>
+            <JasneWordmark height={40} className="mx-auto" />
           )}
 
           <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
@@ -132,13 +114,11 @@ export function AppSplashLoader({
         {/* Włosowaty pasek wolframowy (wyłącznie transform: scaleX / translateX na GPU) */}
         <div
           aria-hidden="true"
-          className="mt-5 w-32 sm:w-36 h-[3px] rounded-full bg-[var(--border-subtle)]/75 overflow-hidden relative"
+          className="mt-5 w-32 sm:w-36 h-[3px] bg-[var(--border-subtle)]/75 overflow-hidden relative"
         >
           {progressRatio !== null ? (
             <div
-              className={`h-full w-full rounded-full transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isExam ? 'bg-[var(--info)]' : 'bg-[var(--accent-primary)]'
-              }`}
+              className="h-full w-full bg-[var(--ink)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{
                 transform: `scaleX(${progressRatio})`,
                 transformOrigin: 'left center',
@@ -146,9 +126,7 @@ export function AppSplashLoader({
             />
           ) : (
             <div
-              className={`bulb-filament-sweep absolute inset-y-0 left-0 w-1/2 rounded-full ${
-                isExam ? 'bg-[var(--info)]' : 'bg-[var(--accent-primary)]'
-              }`}
+              className="bulb-filament-sweep absolute inset-y-0 left-0 w-1/2 bg-[var(--ink)]"
             />
           )}
         </div>
@@ -161,7 +139,7 @@ export function AppSplashLoader({
               e.stopPropagation();
               onSkip();
             }}
-            className="mt-5 min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="mt-5 min-h-[44px] px-4 rounded-md text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             Dotknij, aby pominąć
           </button>
@@ -294,10 +272,10 @@ export function BulbContentSkeleton({
           <div className="flex items-center gap-2 shrink-0">
             <div
               aria-hidden="true"
-              className="w-16 h-[3px] rounded-full bg-[var(--border-subtle)] overflow-hidden"
+              className="w-16 h-[3px] bg-[var(--border-subtle)] overflow-hidden"
             >
               <div
-                className="h-full w-full rounded-full bg-[var(--accent-primary)] transition-transform duration-150 ease-out"
+                className="h-full w-full bg-[var(--ink)] transition-transform duration-150 ease-out"
                 style={{
                   transform: `scaleX(${ratio})`,
                   transformOrigin: 'left center',
@@ -319,8 +297,8 @@ export function BulbContentSkeleton({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div className="h-20 rounded-2xl bg-[var(--bg-elevated)]" />
-          <div className="h-20 rounded-2xl bg-[var(--bg-elevated)]" />
+          <div className="h-20 rounded-md bg-[var(--bg-elevated)]" />
+          <div className="h-20 rounded-md bg-[var(--bg-elevated)]" />
         </div>
       </div>
     </div>
@@ -343,7 +321,7 @@ export function BulbInlineLoader({
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] ${className}`}
+      className={`inline-flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] ${className}`}
     >
       <JasneBulbMark size={size} animated="loading" />
       <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">

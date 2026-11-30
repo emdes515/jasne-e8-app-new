@@ -1,12 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
-import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
-import {
-  findMatchingPassportsForTask,
-  isPolishLekturyChapter,
-  POLISH_LEKTURY_PASSPORTS,
-} from '../../data/polishLekturyPassports';
+import { findMathLesson, MATH_LESSON_1_1, MATH_LESSONS } from '../../data/mathLessonMock';
+import { POLISH_LEKTURY_PASSPORTS } from '../../data/polishLekturyPassports';
 import {
   mapRemoteTaskToTaskDefinition,
   type RemoteChapterPack,
@@ -20,6 +16,8 @@ import type {
   SubjectId,
   TaskDefinition,
 } from '../../types/domain';
+import type { LessonSlidesPack } from '../../types/lessonSlides';
+import { topicLabel } from '../../lib/topicLabel';
 import { contentPackService } from './contentPackService';
 
 export interface ChapterDescriptor {
@@ -180,14 +178,37 @@ export const SUBJECT_CHAPTERS: Record<SubjectId, readonly ChapterDescriptor[]> =
 };
 
 function formatSkillTag(tag: string): string {
-  const cleaned = tag.replace(/[_-]+/g, ' ').trim();
-  if (!cleaned) return 'Zadania egzaminacyjne';
-  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  const formatted = topicLabel(tag);
+  return formatted || 'Zadania egzaminacyjne';
 }
 
 function formatNodeNumber(lessonId: string): string {
   return lessonId.replace(/^lesson:/, '').replace(/^[pe](?=\d)/, '');
 }
+
+/** Materiały do powtórki poza ścieżką lekcji: przewodnik działu i Paszporty Lektur. Nie mają zadań. */
+const CHAPTER_EXTRAS: Record<string, LessonDefinition[]> = Object.fromEntries(
+  Object.values(SUBJECT_CHAPTERS).flat().map((chapter) => {
+    const base = {
+      nodeNumber: '',
+      subjectId: chapter.subjectId,
+      chapterNumber: chapter.chapterNumber,
+      chapterTitle: chapter.title,
+      rewardCoins: 0,
+      tasks: [],
+    };
+    const guide = CHAPTER_BENTO_GUIDES[chapter.chapterId];
+    return [chapter.chapterId, [
+      ...(guide?.length
+        ? [{ ...base, id: `powtorka_${chapter.chapterId}`, title: 'Powtórka działu', subtitle: chapter.subtitle, theory: guide }]
+        : []),
+      ...POLISH_LEKTURY_PASSPORTS.filter((p) => p.chapterId === chapter.chapterId).map((p) => ({
+        ...base, id: p.id, title: p.title, subtitle: p.subtitle, theory: p.theory,
+      })),
+    ]];
+  })
+);
+const EXTRA_BY_ID = new Map(Object.values(CHAPTER_EXTRAS).flat().map((lesson) => [lesson.id, lesson]));
 
 function compareLessonIds(a: string, b: string): number {
   return a.localeCompare(b, 'pl', { numeric: true });
@@ -277,6 +298,16 @@ function buildGeneratedTheory(
   return cards;
 }
 
+/** Slajdy są plikiem statycznym aplikacji; ich brak nie blokuje zadań. */
+async function loadSlidesPack(chapterId: string): Promise<LessonSlidesPack | null> {
+  try {
+    const res = await fetch(`/lessons/${chapterId}.json`);
+    return res.ok ? ((await res.json()) as LessonSlidesPack) : null;
+  } catch {
+    return null;
+  }
+}
+
 class ContentRegistryStore {
   private tasksById: Record<string, TaskDefinition> = { ...ALL_TASKS_BY_ID };
   private lessonsById: Record<string, LessonDefinition> = Object.fromEntries(
@@ -315,7 +346,7 @@ class ContentRegistryStore {
   }
 
   getLessonById(lessonId: string): LessonDefinition | undefined {
-    return this.lessonsById[lessonId] ?? findMathLesson(lessonId);
+    return this.lessonsById[lessonId] ?? findMathLesson(lessonId) ?? EXTRA_BY_ID.get(lessonId);
   }
 
   getLessonsForChapter(subjectId: SubjectId, chapterId: string): LessonDefinition[] {
@@ -334,6 +365,10 @@ class ContentRegistryStore {
   getLessonsForSubject(subjectId: SubjectId): LessonDefinition[] {
     const chapters = SUBJECT_CHAPTERS[subjectId];
     return chapters.flatMap((ch) => this.getLessonsForChapter(subjectId, ch.chapterId));
+  }
+
+  getChapterExtras(chapterId: string): LessonDefinition[] {
+    return CHAPTER_EXTRAS[chapterId] ?? [];
   }
 
   getChapterTaskCount(chapterId: string): number {
@@ -409,86 +444,8 @@ class ContentRegistryStore {
     return this.subjectErrors[subjectId];
   }
 
-  private ingestPolishLekturyChapter(
-    chapter: ChapterDescriptor,
-    eligibleTasks: RemoteTaskRecord[]
-  ): string[] {
-    const byPassport = new Map<string, RemoteTaskRecord[]>();
-    const unassignedTasks: RemoteTaskRecord[] = [];
-
-    for (const remote of eligibleTasks) {
-      const matches = findMatchingPassportsForTask(
-        chapter.chapterId,
-        remote.taxonomy.skillTags
-      );
-      if (matches.length === 0) {
-        unassignedTasks.push(remote);
-        continue;
-      }
-      const primaryPassport = matches[0];
-      const list = byPassport.get(primaryPassport.id) ?? [];
-      list.push(remote);
-      byPassport.set(primaryPassport.id, list);
-    }
-
-    const finalLessonIds: string[] = [];
-    const chapterPassports = POLISH_LEKTURY_PASSPORTS.filter(
-      (p) => p.chapterId === chapter.chapterId
-    );
-
-    for (const passport of chapterPassports) {
-      const rawTasks = byPassport.get(passport.id) ?? [];
-      if (rawTasks.length === 0) continue;
-
-      const lessonTasks = rawTasks.map((r) => this.tasksById[r.id]).filter(Boolean);
-      const totalSec = rawTasks.reduce((sum, r) => sum + (r.estimatedSec || 60), 0);
-      const estMin = Math.max(3, Math.round(totalSec / 60));
-      const nodeNumber = `${chapter.chapterNumber}.${finalLessonIds.length + 1}`;
-
-      this.lessonsById[passport.id] = {
-        id: passport.id,
-        nodeNumber,
-        subjectId: chapter.subjectId,
-        chapterNumber: chapter.chapterNumber,
-        chapterTitle: chapter.title,
-        title: passport.title,
-        subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
-        rewardCoins: 20,
-        theory: passport.theory,
-        tasks: lessonTasks,
-      };
-      finalLessonIds.push(passport.id);
-    }
-
-    if (unassignedTasks.length > 0) {
-      const fallbackId = `${chapter.chapterId}_inne`;
-      const lessonTasks = unassignedTasks.map((r) => this.tasksById[r.id]).filter(Boolean);
-      const totalSec = unassignedTasks.reduce((sum, r) => sum + (r.estimatedSec || 60), 0);
-      const estMin = Math.max(3, Math.round(totalSec / 60));
-      const nodeNumber = `${chapter.chapterNumber}.${finalLessonIds.length + 1}`;
-      const title = 'Zadania przekrojowe i motywy';
-
-      this.lessonsById[fallbackId] = {
-        id: fallbackId,
-        nodeNumber,
-        subjectId: chapter.subjectId,
-        chapterNumber: chapter.chapterNumber,
-        chapterTitle: chapter.title,
-        title,
-        subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
-        rewardCoins: 20,
-        theory: buildGeneratedTheory(chapter.chapterId, title, chapter.title, unassignedTasks),
-        tasks: lessonTasks,
-      };
-      finalLessonIds.push(fallbackId);
-    }
-
-    return finalLessonIds;
-  }
-
   private ingestChapterPack(chapter: ChapterDescriptor, pack: RemoteChapterPack) {
     const mappedTasks: TaskDefinition[] = [];
-    const eligibleTasks: RemoteTaskRecord[] = [];
     const byLesson = new Map<string, RemoteTaskRecord[]>();
 
     for (const remote of pack.tasks) {
@@ -497,12 +454,12 @@ class ContentRegistryStore {
       mappedTasks.push(mapped);
 
       if (remote.lessonEligible === false) continue;
-      eligibleTasks.push(remote);
-
-      const lessonIds =
+      // Startowa lekcja 1.1 ma własne zadania o potęgach, więc zadania banku z 1.1 (podzielność) są lekcją 1.5.
+      const lessonIds = (
         remote.taxonomy.lessonIds.length > 0
           ? remote.taxonomy.lessonIds
-          : [`lesson:${chapter.chapterNumber}.1`];
+          : [`lesson:${chapter.chapterNumber}.1`]
+      ).map((id) => (chapter.chapterId === 'math_ch01' && id === MATH_LESSON_1_1.id ? 'lesson:1.5' : id));
 
       for (const lid of lessonIds) {
         const list = byLesson.get(lid) ?? [];
@@ -513,14 +470,7 @@ class ContentRegistryStore {
 
     this.chapterTasks[chapter.chapterId] = mappedTasks;
 
-    if (chapter.subjectId === 'polish' && isPolishLekturyChapter(chapter.chapterId)) {
-      const finalLessonIds = this.ingestPolishLekturyChapter(chapter, eligibleTasks);
-      if (finalLessonIds.length > 0) {
-        this.chapterLessonIds[chapter.chapterId] = finalLessonIds;
-      }
-      return;
-    }
-
+    if (chapter.chapterId === 'math_ch01') byLesson.set(MATH_LESSON_1_1.id, []);
     const sortedLessonIds = Array.from(byLesson.keys()).sort(compareLessonIds);
     const finalLessonIds: string[] = [];
 
@@ -576,7 +526,7 @@ class ContentRegistryStore {
     const task = (async () => {
       try {
         const chapters = SUBJECT_CHAPTERS[subjectId];
-        const [chapterPacks, sheetsPack] = await Promise.all([
+        const [chapterPacks, sheetsPack, slidePacks] = await Promise.all([
           Promise.all(
             chapters.map(async (ch) => ({
               chapter: ch,
@@ -584,12 +534,23 @@ class ContentRegistryStore {
             }))
           ),
           contentPackService.loadCkeSheetsPack(subjectId),
+          Promise.all(chapters.map((ch) => loadSlidesPack(ch.chapterId))),
         ]);
+
+        // Brak manifestu (offline) daje same puste paczki; to błąd, który wolno ponowić.
+        if (chapterPacks.every(({ pack }) => !pack)) {
+          throw new Error('Nie udało się pobrać zadań z Firebase.');
+        }
 
         for (const { chapter, pack } of chapterPacks) {
           if (pack) {
             this.ingestChapterPack(chapter, pack);
           }
+        }
+
+        for (const { lessonId, title, slides } of slidePacks.flatMap((pack) => pack?.lessons ?? [])) {
+          const lesson = this.getLessonById(lessonId);
+          if (lesson) this.lessonsById[lessonId] = { ...lesson, title, slides };
         }
 
         if (sheetsPack) {

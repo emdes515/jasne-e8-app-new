@@ -5,10 +5,10 @@
  *
  * Generuje:
  * - app/favicon.ico (wielorozmiarowy ICO: 16x16, 32x32, 48x48 z przezroczystością)
- * - app/apple-icon.png (180x180 z pełnym tłem #080C16)
+ * - app/apple-icon.png (180x180 z pełnym tłem #111316)
  * - public/icons/icon-192.png (192x192 z przezroczystością)
  * - public/icons/icon-512.png (512x512 z przezroczystością)
- * - public/icons/icon-maskable-512.png (512x512, pełne tło #080C16 + 20% bezpieczny margines maski)
+ * - public/icons/icon-maskable-512.png (512x512, pełne tło #111316 + 20% bezpieczny margines maski)
  */
 
 import { spawn } from 'node:child_process';
@@ -36,25 +36,10 @@ function findBrowser() {
   throw new Error('Nie znaleziono Chrome ani Edge. Ustaw zmienną CHROME_PATH.');
 }
 
-// Wariant 16x16 zoptymalizowany pod mały rozmiar (grubsze linie, 3 wyraźne promienie)
+// Wariant 16x16: grubsza kreska, bez wewnętrznego łuku i bez marginesu — inaczej znak się zlewa.
 const SVG_16 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <radialGradient id="b16" cx="38%" cy="32%" r="68%">
-      <stop offset="0%" stop-color="#FFFBEB"/>
-      <stop offset="42%" stop-color="#FFCA28"/>
-      <stop offset="100%" stop-color="#D97706"/>
-    </radialGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#080C16" stroke="#FFB800" stroke-width="4"/>
-  <g stroke="#FFC933" stroke-width="4.5" stroke-linecap="round">
-    <line x1="32" y1="8" x2="32" y2="12"/>
-    <line x1="12" y1="18" x2="16" y2="21"/>
-    <line x1="52" y1="18" x2="48" y2="21"/>
-  </g>
-  <path d="M32 14 C22 14 16 21 16 30 C16 36 19 40 22 43 C23.5 44.5 24 46 24 48 H40 C40 46 40.5 44.5 42 43 C45 40 48 36 48 30 C48 21 42 14 32 14 Z" fill="url(#b16)" stroke="#92400E" stroke-width="3"/>
-  <path d="M32 23 L33.5 27.5 L38 29 L33.5 30.5 L32 35 L30.5 30.5 L26 29 L30.5 27.5 Z" fill="#FFFBEB"/>
-  <rect x="23" y="48" width="18" height="6" rx="3" fill="#475569" stroke="#0F172A" stroke-width="2.5"/>
-  <path d="M27 54 H37 C36.5 57.5 34.5 59 32 59 C29.5 59 27.5 57.5 27 54 Z" fill="#1E293B"/>
+  <rect width="64" height="64" rx="10" fill="#111316"/>
+  <g transform="translate(-14.35 -0.83) scale(0.07978)" fill="none" stroke="#FBCD05" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"><path d="M549 581H497C478 581 470 566 466 548C460 512 446 482 421 455C380 412 353 360 353 293A228 228 0 0 1 809 293C809 360 782 412 741 455C716 482 702 512 696 548C692 566 684 581 665 581H613V475L670 333L581 374L492 333L549 475Z"/><path d="M485 649L676 629M487 708L673 688"/><path d="M518 736H643C630 764 610 775 580 775C551 775 531 764 518 736Z" fill="#FBCD05" stroke="none"/></g>
 </svg>`;
 
 function buildOpaqueSquareSvg(innerSvg, safeScale = 0.86) {
@@ -64,7 +49,7 @@ function buildOpaqueSquareSvg(innerSvg, safeScale = 0.86) {
     .replace(/<rect x="2" y="2"[^>]*\/>/, '');
   const offset = ((1 - safeScale) * 64) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-    <rect width="64" height="64" fill="#080C16"/>
+    <rect width="64" height="64" fill="#111316"/>
     <g transform="translate(${offset.toFixed(2)}, ${offset.toFixed(2)}) scale(${safeScale})">
       ${innerClean}
     </g>
@@ -117,7 +102,7 @@ class Cdp {
   }
 }
 
-async function waitForPort(port, timeoutMs = 15000) {
+async function waitForPort(port, timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
@@ -139,7 +124,7 @@ async function renderSvgToPngBuffer(cdp, sessionId, svgContent, size, transparen
   );
   await cdp.send(
     'Emulation.setDefaultBackgroundColorOverride',
-    { color: transparentBg ? { r: 0, g: 0, b: 0, a: 0 } : { r: 8, g: 12, b: 22, a: 1 } },
+    { color: transparentBg ? { r: 0, g: 0, b: 0, a: 0 } : { r: 17, g: 19, b: 22, a: 1 } },
     sessionId,
   );
 
@@ -154,7 +139,7 @@ async function renderSvgToPngBuffer(cdp, sessionId, svgContent, size, transparen
 
   const dataUrl = `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
   await cdp.send('Page.navigate', { url: dataUrl }, sessionId);
-  await new Promise((r) => setTimeout(r, 80));
+  await new Promise((r) => setTimeout(r, 1000));
 
   const shot = await cdp.send(
     'Page.captureScreenshot',
@@ -197,8 +182,8 @@ function encodeMultiSizeIco(entries) {
 async function main() {
   const iconSvgPath = resolve(ROOT, 'app', 'icon.svg');
   const iconSvg = readFileSync(iconSvgPath, 'utf8');
-  const appleSvg = buildOpaqueSquareSvg(iconSvg, 0.90);
-  const maskableSvg = buildOpaqueSquareSvg(iconSvg, 0.72); // bezpieczny 20% margines maski Android Adaptive
+  const appleSvg = buildOpaqueSquareSvg(iconSvg, 1);
+  const maskableSvg = buildOpaqueSquareSvg(iconSvg, 0.9); // bezpieczny 20% margines maski Android Adaptive
 
   const browserPath = findBrowser();
   const port = 9400 + Math.floor(Math.random() * 500);

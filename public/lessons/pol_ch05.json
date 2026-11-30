@@ -1,0 +1,489 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "pol_ch05",
+ "lessons": [
+  {
+   "lessonId": "lesson:p5.1",
+   "title": "Odmienne i nieodmienne części mowy w kontekście zdania",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Podział części mowy na odmienne i nieodmienne",
+     "principle": "W szkolnej gramatyce wyróżnia się pięć odmiennych części mowy (rzeczownik, przymiotnik, czasownik, liczebnik, zaimek odmienny) oraz pięć nieodmiennych (przysłówek, przyimek, spójnik, partykuła, wykrzyknik). Zaimki przysłowne, np. „tam” i „nigdy”, również są nieodmienne.",
+     "formula": "odmienne (5): rzecz., przym., czas., licz., zaimek odm. | nieodmienne (5): przysł., przyim., spójn., part., wykrz. + zaimki przysłowne",
+     "example": {
+      "text": "W zdaniu „Wczoraj pod wysokim murem stary szlachcic głośno rozmawiał z wiernym sługą, ale nagle zamilkł” 6 wyrazów to nieodmienne części mowy: „wczoraj”, „pod”, „głośno”, „z”, „ale”, „nagle”.",
+      "note": "Nie pomijaj krótkich przyimków („pod”, „z”) ani przysłówków czasu i sposobu („wczoraj”, „głośno”, „nagle”)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Rzeczownik, przymiotnik i liczebnik",
+     "principle": "Przypadek rzeczownika ustalaj pytaniem od wyrazu, który wymusza jego formę (np. czasownika, przyimka, rzeczownika). Przymiotnik określa rzeczownik, a wiele przymiotników się stopniuje. Z rzeczownikami nijakimi oznaczającymi istoty młode (np. „dziecko”, „szczenię”) łączą się liczebniki zbiorowe.",
+     "formula": "pytanie od wyrazu nadrzędnego → przypadek | istota młoda („dziecko”, „szczenię”) → liczebnik zbiorowy („troje”)",
+     "example": {
+      "text": "„Przyjrzał się (komu?) Tadeuszowi” (celownik l. poj.); „trojgu małym szczeniętom” (liczebnik zbiorowy w celowniku); „bardziej opanowany dowódca” (przymiotnik w stopniu wyższym, w odróżnieniu od przysłówka „dzielniej”).",
+      "note": "Rzeczownik „technikum” nie odmienia się w liczbie pojedynczej („w technikum”), ale odmienia się w liczbie mnogiej („dwóch techników”). Liczebnik porządkowy „trzeci” odmienia się jak przymiotnik, ale nim nie jest."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2021,
+      "number": "17",
+      "page": 15
+     },
+     "prompt": "Uzupełnij zdania wyrazami z nawiasów. Zapisz wyrazy we właściwej formie gramatycznej. Uwzględnij kategorie przypadka i liczby.\n\n1. Każdy człowiek chce mieć grono (przyjaciel) …, bo z dobrymi (przyjaciel) … łatwiej pokonuje się trudności.\n2. Po ukończeniu szkoły podstawowej Kasia planuje naukę w (technikum) … . Obecnie rozważa wybór jednego z dwóch (technikum) … znajdujących się w jej mieście.",
+     "connection": "Zadanie sprawdza odmianę rzeczowników.",
+     "solution": [
+      "„Grono (kogo? czego?)” wymaga dopełniacza liczby mnogiej: „przyjaciół”.",
+      "„Z dobrymi (kim? czym?)” wymaga narzędnika liczby mnogiej: „przyjaciółmi”.",
+      "„Naukę w (czym?)” wymaga miejscownika liczby pojedynczej; rzeczownik „technikum” nie odmienia się w liczbie pojedynczej, więc wpisz „technikum”.",
+      "„Jednego z dwóch (kogo? czego?)” wymaga dopełniacza liczby mnogiej; w liczbie mnogiej „technikum” odmienia się normalnie, więc wpisz „techników”."
+     ],
+     "answer": "1. przyjaciół, przyjaciółmi; 2. technikum, techników"
+    },
+    {
+     "type": "rule",
+     "title": "Czasownik — formy, tryby, aspekt i strona bierna",
+     "principle": "Bezokolicznik nie wskazuje osoby ani czasu — jest formą nieosobową. Tryb przypuszczający i rozkazujący nie mają czasu. W czasie przeszłym strony biernej czynność dokonaną („co zrobić?”) zwykle oddasz przez „został”, a niedokonaną („co robić?”) przez „był” + imiesłów.",
+     "formula": "bezokolicznik = forma nieosobowa | tryb przypuszczający i rozkazujący = bez czasu | str. bierna: zebrali → zostały zebrane, zbierali → były zbierane",
+     "example": {
+      "text": "„Zabiłaby”: 3. os., l. poj., r. żeński, tryb przypuszczający, aspekt dokonany (bez czasu). Zdanie „Alina zebrała maliny” (aspekt dokonany) w stronie biernej brzmi: „Maliny zostały zebrane przez Alinę”.",
+      "note": "Forma „były zbierane” odpowiada aspektowi niedokonanemu („zbierała”). W stronie biernej dawne dopełnienie staje się podmiotem, a dawny podmiot — dopełnieniem z „przez”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "9",
+      "page": 9
+     },
+     "prompt": "Uzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D.\n\nW zdaniu „Wystarczyłoby przystać do was” podkreślony czasownik wystąpił w formie A / B. W trzeciej osobie liczby pojedynczej czasu przeszłego ten czasownik ma postać C / D.",
+     "options": [
+      "A. osobowej",
+      "B. nieosobowej",
+      "C. przystał",
+      "D. przystanął"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza formy czasownika.",
+     "solution": [
+      "Wyraz „przystać” to bezokolicznik — nie określa osoby, liczby ani czasu, więc jest formą nieosobową czasownika (B).",
+      "Czasownik „przystać” (dołączyć do kogoś, zgodzić się) w 3. os. l. poj. czasu przeszłego rodzaju męskiego ma formę „przystał” (C).",
+      "Forma „przystanął” (D) pochodzi od innego czasownika: „przystanąć” (zatrzymać się)."
+     ],
+     "answer": "BC — nieosobowej; przystał"
+    },
+    {
+     "type": "rule",
+     "title": "Zaimek a przymiotnik i przysłówek",
+     "principle": "Zaimek zastępuje inne części mowy (rzeczownik, przymiotnik, liczebnik lub przysłówek), zamiast wprost nazywać rzecz, cechę czy okoliczność. Nie zaliczaj zaimków przymiotnych („swój”, „ten”, „każdy”) do przymiotników i nie pomijaj nieodmiennych zaimków przysłownych („tam”, „nigdy”).",
+     "formula": "zastępuje (my, mu, swój, ten, tam, nigdy) → zaimek | nazywa cechę (mały, zimny) → przymiotnik",
+     "example": {
+      "text": "W zdaniu „Mały chłopiec z wielką troską podlewał swoją piękną różę zimną wodą ze starego dzbanka” jest 5 przymiotników („mały”, „wielką”, „piękną”, „zimną”, „starego”), bo „swoją” to zaimek dzierżawczy.",
+      "note": "W zdaniu „Podał mu kielich” zaimek „mu” to nieakcentowana forma celownika zaimka „on” (odpowiadająca akcentowanej formie „jemu”)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wyrazy wielofunkcyjne — przyimek, spójnik i partykuła",
+     "principle": "O części mowy decyduje rola wyrazu w konkretnym zdaniu. Przyimek stoi przed rzeczownikiem lub zaimkiem i rządzi jego przypadkiem, przysłówek najczęściej określa czasownik, spójnik łączy wyrazy lub zdania, a partykuła modyfikuje znaczenie wypowiedzi (np. tworzy pytanie lub rozkaz).",
+     "formula": "rządzi przypadkiem = przyimek | określa czasownik = przysłówek | łączy = spójnik | modyfikuje = partykuła",
+     "example": {
+      "text": "„Chata stała blisko lasu” — „blisko” to przyimek (rządzi dopełniaczem „lasu”); „Podszedł blisko” — przysłówek. „Czy to możliwe?” i „Niech przyjdzie” — partykuły; „Dziś czy jutro?” — spójnik rozłączny (= albo).",
+      "note": "Podobnie wyraz „jak” w pytaniu („Jak się czujesz?”) jest zaimkiem przysłownym pytajnym, a w porównaniu („szybki jak wiatr”) — spójnikiem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "8.1",
+      "page": 8
+     },
+     "prompt": "Którym spójnikiem można zastąpić podkreślony wyraz w zdaniu „Jesteście piękne, lecz próżne”, zachowując sens wypowiedzi? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. i",
+      "B. ale",
+      "C. albo",
+      "D. więc"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza znaczenie spójników.",
+     "solution": [
+      "W zdaniu „Jesteście piękne, lecz próżne” wyraz „lecz” przeciwstawia dwie cechy — jest spójnikiem przeciwstawnym.",
+      "Tę samą funkcję pełni spójnik „ale” (B). Spójnik „i” jest łączny, „albo” rozłączny, a „więc” wynikowy."
+     ],
+     "answer": "B — ale"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Zaimki, liczebniki porządkowe i tryb przypuszczający",
+     "work": [
+      "Zdanie: „Gdyby zabrał swoją trzecią mapę, dotarłby do celu.”",
+      "„swoją” i „trzecią” — przymiotniki, bo odpowiadają na pytanie „jaką?”.",
+      "„dotarłby” — czasownik w czasie przeszłym, trybie przypuszczającym."
+     ],
+     "note": "„Swoją” zastępuje właściciela (zaimek przymiotny), a „trzecią” nazywa kolejność (liczebnik porządkowy). Czasownik w trybie przypuszczającym nie ma kategorii czasu."
+    },
+    {
+     "type": "trap_right",
+     "title": "Zaimki, liczebniki porządkowe i tryb przypuszczający",
+     "work": [
+      "Zdanie: „Gdyby zabrał swoją trzecią mapę, dotarłby do celu.”",
+      "„swoją” — zaimek przymiotny (dzierżawczy); „trzecią” — liczebnik porządkowy.",
+      "„dotarłby” — czasownik: 3. os., l. poj., r. męski, tryb przypuszczający, aspekt dokonany (bez czasu)."
+     ],
+     "note": "Nie rozpoznawaj części mowy wyłącznie po pytaniu „jaki?” czy „jaką?”. Przy trybie przypuszczającym i rozkazującym nigdy nie podawaj czasu."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Bartek opisał części mowy w zdaniu: „Gdyby nie jego druga próba, nie wygrałby wyścigu”. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "„próba” i „wyścigu” to rzeczowniki (odpowiednio: mianownik l. poj. i dopełniacz l. poj.).",
+      "„druga” to liczebnik porządkowy, ponieważ wskazuje kolejność.",
+      "„jego” to przymiotnik dzierżawczy, a „wygrałby” to czasownik w czasie przeszłym trybu przypuszczającego.",
+      "„nie” przed „wygrałby” to partykuła przecząca, która jest nieodmienną częścią mowy."
+     ],
+     "wrongLine": 2,
+     "explanation": "Wyraz „jego” jest zaimkiem dzierżawczym (nie przymiotnikiem), a czasownik „wygrałby” w trybie przypuszczającym nie ma kategorii czasu.",
+     "fix": "„jego” to zaimek dzierżawczy, a „wygrałby” to czasownik w 3. os. l. poj. rodzaju męskiego, w trybie przypuszczającym i aspekcie dokonanym (bez kategorii czasu)."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p5.2",
+   "title": "Imiesłowy przymiotnikowe i przysłówkowe — budowa i użycie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Cztery typy imiesłowów i ich zakończenia",
+     "principle": "Imiesłowy to nieosobowe formy czasownika. Dzielą się na odmienne przymiotnikowe: czynny (-ący) i bierny (-ny, -ony, -ty), oraz nieodmienne przysłówkowe: współczesny (-ąc — czynność równoczesna) i uprzedni (-wszy po samogłosce lub -łszy po spółgłosce — czynność wcześniejsza).",
+     "formula": "odmienne: -ący (czynny), -ny/-ony/-ty (bierny) | nieodmienne: -ąc (współczesny), -wszy/-łszy (uprzedni)",
+     "example": {
+      "text": "Od pary „budować / zbudować” utworzysz: „budujący” (czynny), „budowany / zbudowany” (bierny), „budując” (współczesny), „zbudowawszy” (uprzedni).",
+      "note": "W imiesłowie uprzednim przyrostek „-wszy” dodajemy po samogłosce tematu czasu przeszłego („wróci-wszy”), a „-łszy” po spółgłosce („zszed-łszy”, „przyniós-łszy”)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Ograniczenia aspektu i przechodniości",
+     "principle": "Imiesłów przymiotnikowy czynny (-ący) i przysłówkowy współczesny (-ąc) tworzymy wyłącznie od czasowników niedokonanych, a przysłówkowy uprzedni (-wszy/-łszy) — wyłącznie od dokonanych. Imiesłów bierny (-ny/-ony/-ty) powstaje od obu aspektów, ale z zasady tylko od czasowników przechodnich.",
+     "formula": "niedokonany → -ący, -ąc | dokonany → -wszy/-łszy | przechodni (nd. lub dk.) → bierny (-ny/-ony/-ty)",
+     "example": {
+      "text": "Nie istnieją formy „pisawszy” („pisać” jest niedokonane), „zbudujący” („zbudować” jest dokonane) ani „spacerowany” („spacerować” jest nieprzechodnie). Od niedokonanego „biec” także nie utworzysz „biegłszy” — dopiero od dokonanego „pobiec” powstaje „pobiegłszy”.",
+      "note": "Czasownik przechodni ma dopełnienie bliższe, zwykle w bierniku (np. „czytać książkę” → „czytany”, „przeczytany”)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Odróżnianie imiesłowów od bezosobników i przymiotników",
+     "principle": "Formy zakończone na „-no” i „-to” (np. „wydrukowano”, „zbudowano”) są nieosobowymi formami czasownika (bezosobnikami) pełniącymi funkcję orzeczenia, a nie imiesłowami biernymi. Imiesłów przymiotnikowy to forma czasownika (-ący, -ny, -ony, -ty), a zwykły przymiotnik taką formą nie jest.",
+     "formula": "-no/-to = bezosobnik (nieodmienny) | -ny/-ony/-ty = imiesłów bierny (odmienny) | forma czasownika → imiesłów",
+     "example": {
+      "text": "„Wydrukowano” to bezosobnik, „wydrukowany / wydrukowane” to imiesłów przymiotnikowy bierny. W zdaniu „Na czole przerażonej zbrodniarki widniała krwawa plama” wyraz „przerażonej” (od „przerazić”) jest imiesłowem, a „krwawa” (od „krew”) — przymiotnikiem.",
+      "note": "Nie pomijaj imiesłowów biernych na „-ty”, takich jak „ukryty” (od „ukryć”) czy „skuty” (od „skuć”)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zastępowanie zdań składowych imiesłowami",
+     "principle": "Zdanie podrzędne z „który + czasownik” można zwykle zastąpić imiesłowem przymiotnikowym (i odwrotnie: imiesłów bierny rozwinąć w zdanie z „który był/został”). Zdanie z „gdy/kiedy” o tym samym wykonawcy czynności zastępujemy imiesłowem na „-ąc” (równoczesność) lub „-wszy/-łszy” (uprzedniość).",
+     "formula": "który + czas. → imiesłów przymiotnikowy | gdy + nd. → -ąc | gdy + dk. → -wszy/-łszy (ten sam podmiot!)",
+     "example": {
+      "text": "„Zamek oświetlony blaskiem” → „zamek, który był (lub: został) oświetlony blaskiem”. „Gdy Gerwazy wysłuchał spowiedzi, przebaczył wrogowi” → „Wysłuchawszy spowiedzi, Gerwazy przebaczył wrogowi”.",
+      "note": "Rozwijając imiesłów bierny, po „który” dodaj „był” lub „został”. Imiesłowowy równoważnik zdania oddzielaj przecinkiem."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "19",
+      "page": 13
+     },
+     "prompt": "Przekształć podane zdania tak, aby zachować ich sens. W każdą lukę wpisz imiesłów utworzony od podkreślonego czasownika.\n\n1. Bracia Lumière należeli do wynalazców, którzy w kinematografie widzieli bardziej zabawkę niż sztukę.\nBracia Lumière należeli do wynalazców _____ w kinematografie bardziej zabawkę niż sztukę.\n\n2. Dzięki kinematografowi Georges Méliès rozwiązał wszystkie problemy, nad jakimi się głowił, gdy pracował w teatrze.\nDzięki kinematografowi Georges Méliès rozwiązał wszystkie problemy, nad jakimi się głowił, _____ w teatrze.",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza tworzenie imiesłowów.",
+     "solution": [
+      "Zdanie 1.: „którzy widzieli” zastąp imiesłowem przymiotnikowym czynnym od niedokonanego czasownika „widzieć”, dopasowanym w dopełniaczu l. mn. do rzeczownika „wynalazców” → „widzących”.",
+      "Zdanie 2.: „gdy pracował” oznacza czynność równoczesną tego samego wykonawcy (Georges Méliès), więc zastąp je nieodmiennym imiesłowem przysłówkowym współczesnym od „pracować” → „pracując”."
+     ],
+     "answer": "1. widzących; 2. pracując"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Bezosobnik na -no/-to i błędny imiesłów uprzedni",
+     "work": [
+      "W zdaniu „Zaśpiewano nową pieśń” wyraz „zaśpiewano” to imiesłów przymiotnikowy bierny.",
+      "Od czasownika „pisać” tworzymy imiesłów uprzedni „pisawszy”.",
+      "Wyraz „ukryty” to zwykły przymiotnik, bo kończy się na „-ty”, a nie na „-ny”."
+     ],
+     "note": "„Zaśpiewano” to bezosobnik (imiesłów bierny brzmi „zaśpiewane”). „Pisać” jest niedokonane, więc nie tworzy imiesłowu uprzedniego. „Ukryty” (od „ukryć”) to imiesłów przymiotnikowy bierny na „-ty”."
+    },
+    {
+     "type": "trap_right",
+     "title": "Bezosobnik na -no/-to i błędny imiesłów uprzedni",
+     "work": [
+      "„Zaśpiewano” to bezosobowa forma czasownika (bezosobnik na „-no”), a imiesłów bierny to „zaśpiewany / zaśpiewane”.",
+      "Imiesłów uprzedni tworzymy od czasownika dokonanego: „napisać” → „napisawszy”.",
+      "„Ukryty” pochodzi od czasownika „ukryć” i jest imiesłowem przymiotnikowym biernym z przyrostkiem „-ty”."
+     ],
+     "note": "Odróżniaj „-no/-to” (bezosobnik) od „-ny/-ony/-ty” (imiesłów bierny) i przed utworzeniem imiesłowu zawsze sprawdź aspekt czasownika."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Maja sklasyfikowała kilka form czasowników i imiesłowów. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "„czytając” (od niedokonanego „czytać”) to nieodmienny imiesłów przysłówkowy współczesny.",
+      "„skuty” (od czasownika „skuć”) to odmienny imiesłów przymiotnikowy bierny.",
+      "„wydrukowano” to imiesłów przymiotnikowy bierny, a od czasownika „biec” można utworzyć imiesłów uprzedni „biegłszy”.",
+      "„przeczytawszy” (od dokonanego „przeczytać”) to nieodmienny imiesłów przysłówkowy uprzedni."
+     ],
+     "wrongLine": 2,
+     "explanation": "Forma „wydrukowano” na „-no” to bezosobnik, a nie imiesłów bierny. Czasownik „biec” odpowiada na pytanie „co robić?” (jest niedokonany), więc nie tworzy imiesłowu uprzedniego.",
+     "fix": "„wydrukowano” to bezosobnik (imiesłów bierny to „wydrukowany”), a imiesłów uprzedni tworzymy od czasownika dokonanego, np. „pobiec” → „pobiegłszy”."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p5.3",
+   "title": "Słowotwórstwo, rodzina wyrazów, wyrazy złożone i leksyka",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Wyraz podstawowy, pochodny, podstawa i formant",
+     "principle": "Wyraz pochodny składa się z podstawy (tematu) słowotwórczej i formantu (przedrostka, przyrostka, wrostka lub formantu zerowego), który tworzy nowy wyraz i nadaje mu znaczenie. Kierunek pochodności wskazuje parafraza słowotwórcza, nie długość wyrazu. Końcówka fleksyjna tylko odmienia ten sam wyraz.",
+     "formula": "wyraz pochodny = podstawa słowotwórcza + formant (nie myl z końcówką fleksyjną)",
+     "example": {
+      "text": "„Kwiaci-arnia” (od „kwiat”, przyrostek „-arnia”); „dźwig” (maszyna, która dźwiga → od „dźwigać”, formant zerowy); „nauczy-ciel” (od „nauczyć”, przyrostek „-ciel”, nie przedrostek „na-”!).",
+      "note": "Formant nadaje znaczenie, np. nazwę wykonawcy czynności („pis-arz”, „wynalaz-ca”), zdrobnienie („brylanc-ik”) lub zmianę aspektu („przy-jechać”)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "20",
+      "page": 14
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\n\nFormant w wyrazie „wynalazca” wskazuje na nazwę",
+     "options": [
+      "A. cechy.",
+      "B. narzędzia.",
+      "C. czynności.",
+      "D. wykonawcy czynności."
+     ],
+     "connection": "Zadanie sprawdza funkcje formantów.",
+     "solution": [
+      "Sformułuj parafrazę wyrazu „wynalazca”: to ten, kto coś wynalazł (wyraz podstawowy: „wynaleźć”).",
+      "Formant przyrostkowy „-ca” tworzy więc nazwę wykonawcy czynności — odpowiedź D."
+     ],
+     "answer": "D — wykonawcy czynności."
+    },
+    {
+     "type": "rule",
+     "title": "Oboczności w podstawie słowotwórczej",
+     "principle": "Oboczności (wymiany głosek samogłoskowych i spółgłoskowych) sprawdzaj wyłącznie wewnątrz podstawy słowotwórczej — po oddzieleniu końcówki fleksyjnej wyrazu podstawowego i formantu wyrazu pochodnego. Zastąpienie końcówki formantem nie jest obocznością.",
+     "formula": "droga (drog- + -a) → dróżka (dróż- + -ka) | podstawa drog- : dróż- → oboczności o : ó, g : ż",
+     "example": {
+      "text": "W parze „droga → dróżka” w podstawie „drog- : dróż-” zachodzą dwie oboczności: „o : ó” oraz „g : ż”. W parze „szkoła → szkolny” w podstawie „szkoł- : szkol-” zachodzi oboczność „ł : l”.",
+      "note": "Błędem jest zapisywanie „a : ny” albo „a : ka” jako oboczności — „-a” to końcówka fleksyjna, a „-ny” i „-ka” to formanty."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Rodzina wyrazów i wspólny rdzeń",
+     "principle": "Rodzinę wyrazów tworzą wyrazy mające wspólny rdzeń (możliwe są w nim oboczności głosek) oraz pokrewieństwo znaczeniowe. Nie zaliczaj do niej jako osobnych wyrazów form fleksyjnych tego samego słowa ani wyrazów przypadkowo podobnie brzmiących.",
+     "formula": "wspólny rdzeń (także z obocznościami) + związek znaczeniowy = rodzina wyrazów",
+     "example": {
+      "text": "Z zestawu „las, leśny, leśniczówka, lasem, zalesić, laska, lasowi” do rodziny „las” należą 4 odrębne wyrazy: „las”, „leśny”, „leśniczówka”, „zalesić” (rdzeń „las- / leś-”).",
+      "note": "„Lasem” i „lasowi” to tylko formy przypadków wyrazu „las”, a „laska” nie ma z lasem związku znaczeniowego."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2026,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "Oceń prawdziwość podanych stwierdzeń. Wybierz P, jeśli stwierdzenie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Wyrazy „brylant” i „brylancik” należą do tej samej rodziny wyrazów.",
+      "S2. W wyrazie „brylancik” formant pełni tę samą funkcję co formant w wyrazie „ziarenko”."
+     ],
+     "connection": "Zadanie sprawdza słowotwórstwo: rodzinę wyrazów i funkcje formantów.",
+     "solution": [
+      "Stwierdzenie 1.: „brylant” i „brylancik” („mały brylant”) mają wspólny rdzeń (z obocznością t : ć) i pokrewieństwo znaczeniowe — należą do jednej rodziny wyrazów (P).",
+      "Stwierdzenie 2.: formant „-ik” w wyrazie „brylancik” (od „brylant”) oraz formant „-ko” w wyrazie „ziarenko” (od „ziarno”) tworzą zdrobnienia — pełnią tę samą funkcję (P)."
+     ],
+     "answer": "PP — 1. P, 2. P"
+    },
+    {
+     "type": "rule",
+     "title": "Wyrazy złożone — złożenie, zrost, zestawienie",
+     "principle": "Wyrazy złożone dzielą się na trzy typy: złożenie (dwie podstawy połączone najczęściej wrostkiem „-o-”, „-i-” lub „-y-”, pisane łącznie lub z łącznikiem), zrost (bezpośrednie zrośnięcie dwóch wyrazów bez wrostka, pisane łącznie) i zestawienie (dwa odrębne wyrazy tworzące jedną nazwę).",
+     "formula": "z wrostkiem = złożenie | zrośnięte wyrażenie bez wrostka = zrost (zwykle) | osobno jako jedna nazwa = zestawienie",
+     "example": {
+      "text": "Złożenia: „list-o-nosz”, „grzyb-o-branie”, „język-o-znawca”, „kork-o-ciąg”. Zrosty: „dobranoc”, „Wielkanoc”, „Białystok”. Zestawienia: „Szklarska Poręba”, „Boże Narodzenie”.",
+      "note": "Nie każdy wyraz złożony pisany łącznie jest złożeniem. Wrostek wskazuje złożenie, ale jego brak nie zawsze oznacza zrost (np. „trójkąt” to złożenie)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Relacje leksykalne i praca ze słownikiem",
+     "principle": "Rozróżniaj synonimy (bliskoznaczne), antonimy (przeciwstawne), homonimy (jednakowe brzmienie, różne znaczenie), hiperonim (nadrzędny, szerszy zakres) i hiponim (podrzędny, bogatsza treść), a także archaizmy (dawne), neologizmy (nowe) i potocyzmy. Znaczenia pojedynczego wyrazu szukaj w słowniku języka polskiego.",
+     "formula": "hiperonim = szerszy zakres („drzewo”) | hiponim = bogatsza treść („lipa”) | 1 wyraz → słownik języka polskiego",
+     "example": {
+      "text": "Homonimy: „zamek” (budowla, D. „zamku”) i „zamek” (mechanizm, D. „zamka”). Potocyzm „wlepił wzrok” w polszczyźnie wzorcowej zastąpisz np. wyrażeniem „utkwił wzrok”.",
+      "note": "Słownik frazeologiczny objaśnia stałe związki wyrazowe, a słownik języka polskiego — znaczenia pojedynczych wyrazów (często w kilku ponumerowanych punktach)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "8",
+      "page": 8
+     },
+     "prompt": "Uzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D.\n\nZnaczenia wyrazu podkreślonego w zdaniu „Prześcigano się w szyderstwach” należy szukać w słowniku A / B. Aby zachować sens tego zdania, podkreślony wyraz można zastąpić wyrazem C / D.",
+     "options": [
+      "A. frazeologicznym",
+      "B. języka polskiego",
+      "C. drwinach",
+      "D. napominaniach"
+     ],
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza korzystanie ze słowników i znaczenie wyrazów.",
+     "solution": [
+      "„Szyderstwo” to pojedynczy wyraz, a nie związek frazeologiczny, więc jego znaczenia szukamy w słowniku języka polskiego (B).",
+      "Szyderstwo to złośliwa kpina — jego synonimem zachowującym sens zdania jest wyraz „drwinach” (C). „Napominanie” oznacza pouczanie, więc zmienia sens."
+     ],
+     "answer": "BC — języka polskiego; drwinach"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Zrost jako złożenie, kierunek pochodności i oboczność",
+     "work": [
+      "„Wielkanoc” to złożenie, bo składa się z dwóch wyrazów pisanych łącznie.",
+      "Wyraz „dźwigać” pochodzi od krótszego wyrazu „dźwig”.",
+      "W parze „droga → dróżka” zachodzi oboczność „a : ka”."
+     ],
+     "note": "„Wielkanoc” powstała bez wrostka (to zrost). Kierunek pochodności wskazuje parafraza („dźwig” to urządzenie, które dźwiga). Oboczności szukaj wyłącznie w podstawie („drog- : dróż-”), nie między końcówką a formantem."
+    },
+    {
+     "type": "trap_right",
+     "title": "Zrost jako złożenie, kierunek pochodności i oboczność",
+     "work": [
+      "„Wielkanoc” to zrost — dwa wyrazy zrosły się bezpośrednio bez wrostka.",
+      "„Dźwig” pochodzi od „dźwigać” (parafraza: urządzenie, które dźwiga) za pomocą formantu zerowego.",
+      "W parze „droga → dróż-ka” w podstawie „drog- : dróż-” zachodzą oboczności „o : ó” oraz „g : ż”."
+     ],
+     "note": "Zawsze oddziel końcówkę fleksyjną wyrazu podstawowego i formant wyrazu pochodnego, zanim wypiszesz oboczności."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ola zapisała cztery wnioski z analizy słowotwórczej. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Wyraz „listonosz” jest złożeniem, ponieważ dwie podstawy słowotwórcze łączy w nim wrostek „-o-”.",
+      "Wyraz „kwiaciarnia” pochodzi od rzeczownika „kwiat” i powstał za pomocą przyrostka „-arnia”.",
+      "Wyraz „dobranoc” jest złożeniem z wrostkiem, a w parze „szkoła → szkolny” zachodzi oboczność „a : ny”.",
+      "Wyraz „nauczyciel” pochodzi od czasownika „nauczyć”, więc jego formantem jest przyrostek „-ciel”, a nie przedrostek „na-”."
+     ],
+     "wrongLine": 2,
+     "explanation": "„Dobranoc” to zrost powstały bez wrostka (z połączenia „dobra noc”). W parze „szkoła → szkolny” cząstka „-a” to końcówka fleksyjna, a „-ny” to formant — w podstawie „szkoł- : szkol-” zachodzi oboczność „ł : l”.",
+     "fix": "Wyraz „dobranoc” jest zrostem (bez wrostka), a w parze „szkoła → szkolny” w podstawie słowotwórczej zachodzi oboczność spółgłoskowa „ł : l”."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p5.4",
+   "title": "Fonetyka — głoski i litery, upodobnienia i akcent wyrazowy",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Głoski a litery i dwie funkcje litery „i”",
+     "principle": "Dwuznaki (sz, cz, dz, dź, dż, rz, ch) to zwykle dwie litery i jedna głoska. W wyrazach rodzimych „i” po spółgłosce pełni dwie role: przed spółgłoską lub na końcu wyrazu zmiękcza i jest osobną samogłoską, natomiast przed inną samogłoską jest wyłącznie znakiem zmiękczenia.",
+     "formula": "dwuznak = zwykle 1 głoska | „i” przed spółgłoską = zmiękczenie + samogłoska | „i” przed samogłoską = tylko zmiękczenie",
+     "example": {
+      "text": "„Zima” = 4 litery, 4 głoski (ź-i-m-a), ale „ziemia” = 6 liter, 4 głoski (ź-e-m’-a). „Szczenię” = 8 liter, 5 głosek (sz-cz-e-ń-ę); „dziewczyna” = 10 liter, 7 głosek (dź-e-f-cz-y-n-a).",
+      "note": "W wyrazie „dziewczyna” połączenie „dzi” przed samogłoską „e” oznacza jedną głoskę „dź” (trzy litery — jedna głoska)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Cechy głosek — dźwięczność, miękkość, nosowość",
+     "principle": "Głoski klasyfikujemy pod względem dźwięczności (drganie wiązadeł głosowych), miękkości i nosowości. Głoski nosowe to wyłącznie samogłoski „ą, ę” oraz spółgłoski „m, m’, n, ń” — pozostałe są ustne. Samogłoski i spółgłoski półotwarte (m, m’, n, ń, r, l, ł, j) są dźwięczne.",
+     "formula": "nosowe = tylko ą, ę, m, m’, n, ń (reszta = ustne) | półotwarte (m, n, ń, l, ł, r, j) = dźwięczne, bez pary bezdźwięcznej",
+     "example": {
+      "text": "Początkowa głoska „ś” w wyrazie „śnieg” jest bezdźwięczna, miękka i ustna. W ośmioliterowym wyrazie „pszczoła” (6 głosek: p-sz-cz-o-ł-a) spółgłoska „ł” jest dźwięczna, twarda i ustna.",
+      "note": "Nie zakładaj, że cały wyraz „pszczoła” składa się z bezdźwięcznych spółgłosek — spółgłoska półotwarta „ł” nie ma odpowiednika bezdźwięcznego."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Ubezdźwięcznienie w wygłosie i upodobnienia",
+     "principle": "Na końcu wyrazu (w wygłosie, przed pauzą) spółgłoski dźwięczne mające parę bezdźwięczną tracą dźwięczność. Wewnątrz wyrazu o kierunku upodobnienia decyduje strona działania głoski wywołującej zmianę: w lewo to upodobnienie wsteczne, a w prawo — postępowe (głównie „w” i „rz” po spółgłosce bezdźwięcznej).",
+     "formula": "wygłos: „chleb” [chlep], ale „dom” [dom] | ← w lewo = wsteczne („ławka”) | → w prawo = postępowe („twój”, „krzak”)",
+     "example": {
+      "text": "„Ławka” [łafka]: bezdźwięczne „k” działa w lewo na „w” → upodobnienie wsteczne. „Krzak” [kszak] i „twój” [tfój]: bezdźwięczne „k” i „t” działają w prawo na „rz” i „w” → upodobnienie postępowe.",
+      "note": "Spółgłoski półotwarte („dom”, „stół”) nie ubezdźwięczniają się w wygłosie, a wyrazy typu „las” czy „krok” już kończą się głoską bezdźwięczną."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Akcent wyrazowy i najważniejsze odstępstwa",
+     "principle": "W języku polskim akcent pada zazwyczaj na drugą sylabę od końca (paroksytoniczny). W normie wzorcowej na trzecią sylabę od końca akcentujemy m.in. wyrazy obce zakończone na „-yka/-ika”, formy 1. i 2. os. l. mn. czasu przeszłego oraz formy liczby pojedynczej trybu przypuszczającego.",
+     "formula": "norma: 2. od końca („bi-blio-TE-ka”) | 3. od końca: -yka/-ika („ma-te-MA-ty-ka”), -śmy/-ście (cz. przeszły), -bym/-byś/-by",
+     "example": {
+      "text": "Na 3. sylabie od końca: „ma-te-MA-ty-ka”, „FI-zy-ka”, „na-pi-SA-li-śmy”, „na-PI-sał-bym”, „zro-BI-ła-by”. Na 2. sylabie od końca: „bi-blio-TE-ka”, „li-te-ra-TU-ra”, „na-pi-SA-li”.",
+      "note": "Nie przenoś akcentu na 3. sylabę od końca na wszystkie wyrazy obce — „biblioteka” nie kończy się na „-yka/-ika”, więc akcent pada na „-te-”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Litera „i”, kierunek upodobnienia i akcent",
+     "work": [
+      "Wyraz „szczenię” ma 6 głosek: sz-cz-e-ń-i-ę.",
+      "W wyrazie „krzak” [kszak] zachodzi upodobnienie wsteczne.",
+      "Akcentujemy: „na-pi-sa-LI-śmy” oraz „bi-BLIO-te-ka”."
+     ],
+     "note": "Litera „i” przed samogłoską „ę” tylko zmiękcza „n” (nie jest osobną głoską). W wyrazie „krzak” bezdźwięczne „k” działa w prawo na „rz” (postępowe). W „napisaliśmy” akcent pada na 3. sylabę od końca, a w „biblioteka” na 2."
+    },
+    {
+     "type": "trap_right",
+     "title": "Litera „i”, kierunek upodobnienia i akcent",
+     "work": [
+      "Wyraz „szczenię” ma 8 liter i 5 głosek: sz-cz-e-ń-ę.",
+      "W wyrazie „krzak” [kszak] bezdźwięczne „k” działa w prawo na „rz” → upodobnienie postępowe.",
+      "Poprawny akcent wzorcowy: „na-pi-SA-li-śmy” (3. od końca) oraz „bi-blio-TE-ka” (2. od końca)."
+     ],
+     "note": "Sprawdzaj, czy po „i” stoi samogłoska, rysuj kierunek działania głoski wywołującej zmianę i licz sylaby od końca wyrazu."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Kacper zapisał cztery wnioski z analizy fonetycznej. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Wyraz „zima” składa się z 4 liter i 4 głosek (ź-i-m-a), ponieważ „i” stoi przed spółgłoską.",
+      "W wyrazie „chleb” [chlep] zachodzi ubezdźwięcznienie w wygłosie, a w wyrazie „dom” spółgłoska „m” pozostaje dźwięczna.",
+      "Wyraz „ziemia” ma 5 głosek (ź-i-e-m’-a), a w wyrazie „ławka” [łafka] zachodzi upodobnienie postępowe.",
+      "W wyrazie „ma-te-MA-ty-ka” akcent pada na trzecią sylabę od końca (sylabę „ma”)."
+     ],
+     "wrongLine": 2,
+     "explanation": "W wyrazie „ziemia” obie litery „i” stoją przed samogłoskami („e”, „a”), więc tylko zmiękczają i wyraz ma 4 głoski (ź-e-m’-a). W wyrazie „ławka” [łafka] bezdźwięczne „k” wpływa w lewo na „w” — to upodobnienie wsteczne.",
+     "fix": "Wyraz „ziemia” ma 6 liter i 4 głoski (ź-e-m’-a), a w wyrazie „ławka” [łafka] zachodzi upodobnienie wsteczne."
+    }
+   ]
+  }
+ ]
+}

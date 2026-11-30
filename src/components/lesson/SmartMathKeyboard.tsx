@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import { Keyboard, Delete } from 'lucide-react';
 import { TactileButton } from '../ui/TactileButton';
 import { useAppState } from '../../context/AppStateContext';
-import { clampSelection, insertRawText, wrapOrInsertPair } from '../../lib/mathEditor';
+import { clampSelection, insertRawText } from '../../lib/mathEditor';
 
 interface SmartMathKeyboardProps {
   value: string;
@@ -16,30 +16,7 @@ interface SmartMathKeyboardProps {
 
 const MAX_NUMERIC_LENGTH = 28;
 
-const E8_SYMBOL_KEYS = [
-  { id: 'x', label: 'x', ariaLabel: 'Niewiadoma x' },
-  { id: 'y', label: 'y', ariaLabel: 'Niewiadoma y' },
-  { id: 'sqrt', label: '√', ariaLabel: 'Pierwiastek kwadratowy' },
-  { id: 'sq', label: '²', ariaLabel: 'Do kwadratu' },
-  { id: 'cube', label: '³', ariaLabel: 'Do sześcianu' },
-  { id: 'pi', label: 'π', ariaLabel: 'Liczba pi' },
-  { id: 'pct', label: '%', ariaLabel: 'Procent' },
-  { id: 'parens', label: '( )', ariaLabel: 'Nawiasy' },
-] as const;
-
-const MATH_MAIN_KEYS = [
-  '7', '8', '9', '−',
-  '4', '5', '6', ',',
-  '1', '2', '3', '/',
-  'C', '0', '+', '⌫',
-] as const;
-
-const PLAIN_MAIN_KEYS = [
-  '7', '8', '9',
-  '4', '5', '6',
-  '1', '2', '3',
-  'C', '0', '⌫',
-] as const;
+const DIGIT_KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '⌫'];
 
 export function SmartMathKeyboard({
   value,
@@ -83,12 +60,6 @@ export function SmartMathKeyboard({
     if (disabled) return;
     playSound('tap');
 
-    if (key === 'C') {
-      onChange('');
-      restoreCaret(0, 0);
-      return;
-    }
-
     const el = inputRef.current;
     const isFocused = typeof document !== 'undefined' && el !== null && document.activeElement === el;
     const rawStart = isFocused ? el.selectionStart ?? selectionRef.current.start : selectionRef.current.start;
@@ -108,15 +79,7 @@ export function SmartMathKeyboard({
       return;
     }
 
-    if (key === '( )') {
-      const next = wrapOrInsertPair({ text: value, start, end }, '(', ')', MAX_NUMERIC_LENGTH);
-      onChange(next.text);
-      restoreCaret(next.start, next.end);
-      return;
-    }
-
-    const insertVal = key === '−' ? '-' : key;
-    const next = insertRawText({ text: value, start, end }, insertVal, MAX_NUMERIC_LENGTH);
+    const next = insertRawText({ text: value, start, end }, key, MAX_NUMERIC_LENGTH);
     onChange(next.text);
     restoreCaret(next.start, next.end);
   };
@@ -133,24 +96,23 @@ export function SmartMathKeyboard({
           {isMath ? 'Twoja odpowiedź:' : 'Twoja odpowiedź liczbowa:'}
         </label>
 
-        <button
-          type="button"
+        <TactileButton
+          variant="secondary"
+          size="sm"
           onClick={() => {
             playSound('tap');
             setUseSystemKeyboard((prev) => !prev);
             setTimeout(() => inputRef.current?.focus(), 60);
           }}
-          className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-text)] hover:border-[var(--accent-primary)] cursor-pointer self-start sm:self-auto"
+          className="self-start sm:self-auto"
         >
-          <Keyboard className="w-3.5 h-3.5" />
+          <Keyboard className="w-3.5 h-3.5 text-[var(--accent-text)]" />
           <span>
             {useSystemKeyboard
-              ? isMath
-                ? 'Klawiatura E8'
-                : 'Przyciski cyfrowe'
-              : 'Klawiatura telefonu'}
+              ? 'Klawiatura z cyframi'
+              : 'Klawiatura systemowa'}
           </span>
-        </button>
+        </TactileButton>
       </div>
 
       <input
@@ -177,63 +139,31 @@ export function SmartMathKeyboard({
             onSubmit();
           }
         }}
-        placeholder={isMath ? 'Wpisz wynik, np. 10, 3/4 lub 2x' : 'Wpisz liczbę, np. 4'}
-        className="w-full min-h-[54px] px-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-lg font-extrabold font-display tabular-nums text-[var(--text-primary)]"
+        placeholder="Wpisz wynik, np. 10"
+        className="w-full min-h-[54px] px-4 rounded-md bg-[var(--bg-elevated)] border-[1.5px] border-[var(--border-subtle)] focus:border-[var(--ink)] focus:outline-none text-lg font-extrabold font-display tabular-nums text-[var(--text-primary)]"
       />
 
+      {/* Same cyfry; minus i przecinek wpisuje się z klawiatury systemowej */}
       {!useSystemKeyboard && (
         <div
-          aria-label={isMath ? 'Klawiatura matematyczna E8' : 'Klawiatura cyfrowa'}
-          className="p-3 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] space-y-2.5"
+          role="group"
+          aria-label="Klawiatura z cyframi"
+          className="p-3 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] grid grid-cols-3 gap-2"
         >
-          {isMath && (
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 pb-2 border-b border-[var(--border-subtle)]">
-              {E8_SYMBOL_KEYS.map((sym) => (
-                <TactileButton
-                  key={sym.id}
-                  variant="secondary"
-                  size="sm"
-                  disabled={disabled}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => handleKeyPress(sym.label)}
-                  aria-label={sym.ariaLabel}
-                  className="text-sm font-extrabold text-[var(--accent-text)]"
-                >
-                  {sym.label}
-                </TactileButton>
-              ))}
-            </div>
-          )}
-
-          <div className={`grid gap-2 ${isMath ? 'grid-cols-4' : 'grid-cols-3'}`}>
-            {(isMath ? MATH_MAIN_KEYS : PLAIN_MAIN_KEYS).map((k) => {
-              const isDelete = k === '⌫';
-              const isClear = k === 'C';
-              const isOp = k === '−' || k === ',' || k === '/' || k === '+';
-              return (
-                <TactileButton
-                  key={k}
-                  variant={isDelete ? 'danger' : 'secondary'}
-                  size="sm"
-                  disabled={disabled}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => handleKeyPress(k)}
-                  aria-label={
-                    isDelete
-                      ? 'Usuń znak'
-                      : isClear
-                      ? 'Wyczyść odpowiedź'
-                      : `Klawisz ${k}`
-                  }
-                  className={`min-h-[46px] text-base font-extrabold tabular-nums ${
-                    isOp || isClear ? 'text-[var(--accent-text)]' : ''
-                  }`}
-                >
-                  {isDelete ? <Delete className="w-4 h-4" /> : k}
-                </TactileButton>
-              );
-            })}
-          </div>
+          {DIGIT_KEYS.map((k) => (
+            <TactileButton
+              key={k}
+              variant={k === '⌫' ? 'danger' : 'secondary'}
+              size="sm"
+              disabled={disabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => handleKeyPress(k)}
+              aria-label={k === '⌫' ? 'Usuń znak' : `Klawisz ${k}`}
+              className={`text-base font-extrabold tabular-nums ${k === '0' ? 'col-span-2' : ''}`}
+            >
+              {k === '⌫' ? <Delete className="w-4 h-4" /> : k}
+            </TactileButton>
+          ))}
         </div>
       )}
     </div>

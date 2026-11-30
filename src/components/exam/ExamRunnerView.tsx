@@ -1,4 +1,5 @@
 'use client';
+import { topicLabel } from '../../lib/topicLabel';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -28,12 +29,14 @@ import { BottomSheet } from '../ui/BottomSheet';
 import { SmartMathKeyboard } from '../lesson/SmartMathKeyboard';
 import { OpenTaskAiBox } from '../lesson/OpenTaskAiBox';
 import { EMPTY_OPEN_WORK, evaluateVisualWork, getOpenAnswer, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
+import { getTaskMaxPoints, scoreOpenTask } from '../../lib/examScoring';
 import { ExamQuestionGrid } from './ExamQuestionGrid';
 import { ExamTaskEvaluationDetail } from './ExamSummaryView';
 
 const EXAM_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
 interface ExamRunnerViewProps {
+  title: string;
   tasks?: TaskDefinition[];
   durationMinutes?: number;
   onAbortExam: () => void;
@@ -54,6 +57,7 @@ function getDefaultOpenWork(subjectId: TaskDefinition['subjectId']): OpenWorkDra
 }
 
 export function ExamRunnerView({
+  title,
   tasks: propTasks,
   durationMinutes = 15,
   onAbortExam,
@@ -149,7 +153,7 @@ export function ExamRunnerView({
       const rawAns = (answers[task.id] ?? '').trim();
       let outcome: TaskEvalOutcome = 'wrong';
       let pointsEarned = 0;
-      const pointsMax = task.type === 'open' ? 2 : 1;
+      const pointsMax = getTaskMaxPoints(task);
       const aiEvaluation = openEvaluations[index];
 
       if (
@@ -165,21 +169,15 @@ export function ExamRunnerView({
             : v;
         if (rawAns && normalize(rawAns) === normalize(task.correctAnswer)) {
           outcome = 'correct';
-          pointsEarned = 1;
+          pointsEarned = pointsMax;
         }
       } else if (task.type === 'numeric') {
         if (matchesMathResult(rawAns, task.correctAnswer)) {
           outcome = 'correct';
-          pointsEarned = 1;
+          pointsEarned = pointsMax;
         }
       } else if (aiEvaluation) {
-        pointsEarned = aiEvaluation.score;
-        outcome =
-          aiEvaluation.score === 2
-            ? 'correct'
-            : aiEvaluation.score === 1
-            ? 'partial'
-            : 'wrong';
+        ({ points: pointsEarned, outcome } = scoreOpenTask(aiEvaluation.score, pointsMax));
       }
 
       // In exam mode, combo never expires by time (AC-C3), increments on 'correct', stays on 'partial', resets on 'wrong'
@@ -220,9 +218,9 @@ export function ExamRunnerView({
     }
 
     if (!mountedRef.current) return;
-    const record = completeMiniExam({ answers: summaryMap });
+    const record = completeMiniExam({ title, answers: summaryMap });
     onFinishExam(record, details);
-  }, [answers, completeMiniExam, onFinishExam, openDrafts, tasks]);
+  }, [answers, completeMiniExam, onFinishExam, openDrafts, tasks, title]);
 
   // Timer strictly computed from `deadline - Date.now()` + visibilitychange listener (AC-X1, AC-X2)
   useEffect(() => {
@@ -289,17 +287,18 @@ export function ExamRunnerView({
         {/* Top Exam Bar: Exit | Timer (deadline - Date.now()) | Question Grid 1-5 */}
         {/* Note: "Wzory E8" button is STRICTLY OMITTED in Exam Mode per Section 6.6 & AC-X4! */}
         <div className="study-panel flex items-center justify-between gap-2 p-2.5 sm:p-4">
-          <button
-            type="button"
+          <TactileButton
+            variant="secondary"
+            size="sm"
             onClick={() => {
               playSound('tap');
               setAbortModalOpen(true);
             }}
-            className="min-h-[44px] min-w-[44px] justify-center px-2 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer"
+            className="min-w-[44px]"
           >
             <X className="w-4 h-4" />
             <span className="sr-only min-[360px]:not-sr-only">Zakończ</span>
-          </button>
+          </TactileButton>
 
           {/* Timer Pill with < 60s Urgent Pulse (Choreography #14) */}
           <motion.div
@@ -313,9 +312,9 @@ export function ExamRunnerView({
                 ? { duration: 1.0, repeat: Infinity }
                 : { duration: 0.2 }
             }
-            className={`min-h-[44px] px-2.5 sm:px-4 rounded-full border-2 flex items-center gap-2 font-extrabold font-display text-sm tabular-nums ${
+            className={`min-h-[44px] px-2.5 sm:px-4 rounded-md border flex items-center gap-2 font-extrabold font-display text-sm tabular-nums ${
               isUrgent
-                ? 'bg-[var(--danger)]/15 border-[var(--danger)] text-[var(--danger)]'
+                ? 'bg-[var(--danger)]/15 border-[var(--danger)] text-[var(--danger-text)]'
                 : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)]'
             }`}
           >
@@ -324,20 +323,21 @@ export function ExamRunnerView({
           </motion.div>
 
           {/* Question Grid Trigger */}
-          <button
-            type="button"
+          <TactileButton
+            variant="secondary"
+            size="sm"
             onClick={() => {
               playSound('tap');
               setGridOpen(true);
             }}
-            aria-label="Otwórz siatkę pytań 1-5"
-            className="min-h-[44px] min-w-[44px] justify-center px-2 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums cursor-pointer"
+            aria-label={`Otwórz siatkę pytań 1–${tasks.length}`}
+            className="min-w-[44px] tabular-nums"
           >
-            <LayoutGrid className="w-4 h-4 text-[var(--accent-text)]" />
+            <LayoutGrid className="w-4 h-4 subject-icon" />
             <span>
               <span className="hidden min-[360px]:inline">Siatka </span>{currentIndex + 1}/{tasks.length}
             </span>
-          </button>
+          </TactileButton>
         </div>
 
         {/* Quick Question Step Strip */}
@@ -353,11 +353,11 @@ export function ExamRunnerView({
                   playSound('tap');
                   setCurrentIndex(idx);
                 }}
-                className={`min-h-[44px] ${tasks.length > 5 ? 'shrink-0 px-3' : ''} rounded-xl border-2 text-xs font-extrabold font-display tabular-nums cursor-pointer transition-all ${
+                className={`min-h-[44px] ${tasks.length > 5 ? 'shrink-0 px-3' : ''} rounded-md border text-xs font-extrabold font-display tabular-nums cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
+                    ? 'bg-[var(--subject)] text-white border-transparent'
                     : answered
-                    ? 'bg-[var(--success)]/15 border-[var(--success)] text-[var(--success)]'
+                    ? 'nav-current border-[var(--subject-text)] text-[var(--text-primary)]'
                     : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
@@ -374,8 +374,8 @@ export function ExamRunnerView({
               Zadanie {currentIndex + 1} z {tasks.length}
             </span>
             <span aria-hidden="true"> · </span>
-            <span className="text-[var(--accent-text)]">
-              {currentTask.type === 'open' ? '2 pkt CKE' : '1 pkt CKE'}
+            <span className="text-[var(--subject-text)]">
+              {getTaskMaxPoints(currentTask)} pkt CKE
             </span>
           </div>
 
@@ -392,7 +392,7 @@ export function ExamRunnerView({
               setBookmarkAnimTick(Date.now());
               toggleTaskSaved(currentTask.id, currentTask.subjectId);
             }}
-            className={`min-h-[44px] px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-extrabold font-display transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-3 rounded-md border flex items-center gap-1.5 text-xs font-extrabold font-display transition-colors cursor-pointer ${
               isBookmarked
                 ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)]'
                 : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -417,7 +417,7 @@ export function ExamRunnerView({
           >
             <div>
               <div className="text-xs font-bold text-[var(--text-secondary)] mb-1">
-                {currentTask.topicTag}
+                {topicLabel(currentTask.topicTag)}
               </div>
               <div className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-relaxed">
                 <MathText text={currentTask.prompt} />
@@ -447,16 +447,16 @@ export function ExamRunnerView({
                           playSound('tap');
                           setTaskAnswer(opt.id);
                         }}
-                        className={`w-full min-h-[56px] px-4 py-3 rounded-2xl border-2 flex items-center gap-3.5 text-left cursor-pointer transition-all ${
+                        className={`w-full min-h-[56px] px-4 py-3 rounded-md border flex items-center gap-3.5 text-left cursor-pointer transition-colors ${
                           selected
-                            ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
-                            : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] hover:border-[var(--text-secondary)]'
+                            ? 'nav-current border-[var(--subject-text)]'
+                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--text-secondary)]'
                         }`}
                       >
                         <span
-                          className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center font-extrabold font-display text-sm shrink-0 ${
+                          className={`w-9 h-9 rounded-sm border flex items-center justify-center font-extrabold font-display text-sm shrink-0 ${
                             selected
-                              ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
+                              ? 'bg-[var(--subject)] text-white border-transparent'
                               : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                           }`}
                         >
@@ -607,6 +607,7 @@ export function ExamRunnerView({
               variant="success"
               size="md"
               fullWidth
+              data-press="release"
               onClick={() => {
                 setSubmitModalOpen(false);
                 void evaluateAndSubmitExam();
@@ -643,6 +644,7 @@ export function ExamRunnerView({
               variant="danger"
               size="md"
               fullWidth
+              data-press="release"
               onClick={() => {
                 setAbortModalOpen(false);
                 onAbortExam();

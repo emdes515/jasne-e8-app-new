@@ -1,0 +1,732 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "eng_ch03",
+ "lessons": [
+  {
+   "lessonId": "lesson:e3.1",
+   "title": "Człowiek, dom, szkoła i praca: słowa w parach",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Wyrażenia z look",
+     "principle": "Czasownik look zmienia znaczenie w zależności od wyrazu, który z nim stoi. Zapamiętaj każde połączenie jako całość.",
+     "example": {
+      "text": "She is looking for her keys. – Szuka swoich kluczy.\nHe is good-looking. – Jest przystojny.",
+      "note": "look at = patrzeć na, look for = szukać, look after = opiekować się, look like = wyglądać jak, good-looking = ładny, przystojny."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "5.2",
+      "page": 6
+     },
+     "prompt": "Wybierz właściwą reakcję.\n\n5.2. Rozmawiasz z kuzynką o swoim przyjacielu. Jak opiszesz jego wygląd?",
+     "options": [
+      "A. He’s good-looking.",
+      "B. He’s looking at my friend.",
+      "C. He’s looking for his glasses."
+     ],
+     "connection": "Wszystkie trzy opcje mają słowo looking, ale tylko jedna opisuje wygląd.",
+     "solution": [
+      "Zadanie prosi o opis wyglądu przyjaciela.",
+      "A: „He’s good-looking.” znaczy: on jest przystojny (dobrze wygląda).",
+      "B oznacza czynność (patrzy na mojego przyjaciela), a C – szukanie okularów."
+     ],
+     "answer": "A. He’s good-looking."
+    },
+    {
+     "type": "rule",
+     "title": "Cechy charakteru i mylące pary",
+     "principle": "Podobnie brzmiące przymiotniki potrafią znaczyć zupełnie co innego. Sprawdzaj znaczenie, nie samo podobieństwo do polskiego słowa.",
+     "example": {
+      "text": "My brother is very sensible. – Mój brat jest bardzo rozsądny.\nMy sister is sensitive. – Moja siostra jest wrażliwa.",
+      "note": "Zapamiętaj też: honest (uczciwy), hard-working (pracowity), shy (nieśmiały), rude (niegrzeczny). W rodzinie: uncle (wujek), nephew (bratanek / siostrzeniec)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Dom, pokoje i przeprowadzka",
+     "principle": "W zadaniach o domu pojawiają się nazwy pomieszczeń, mebli oraz wyrazy związane z remontem i zmianą miejsca zamieszkania.",
+     "example": {
+      "text": "We live in a block of flats on the third floor. – Mieszkamy w bloku na trzecim piętrze.\nThey are moving away next month. – Wyprowadzają się w przyszłym miesiącu.",
+      "note": "Meble (furniture): sofa, wardrobe (szafa), desk. Części pokoju: floor (podłoga lub piętro), wall (ściana), ceiling (sufit). Remontować: renovate."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "7.2",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nA NEWLY RENOVATED, VERY COMFORTABLE SOFA FOR SALE\nGREAT CONDITION, LOW PRICE\nIt needs to go quickly because we’re moving away.\n\n7.2. The text was written by a person who",
+     "options": [
+      "A. renovates furniture quickly.",
+      "B. wants to sell a piece of furniture.",
+      "C. offers to move furniture cheaply."
+     ],
+     "connection": "Kluczowe są tu słowa sofa, renovated i moving away.",
+     "solution": [
+      "„SOFA FOR SALE” oznacza ogłoszenie o sprzedaży kanapy, czyli mebla (a piece of furniture).",
+      "Odpowiedź A myli odnowioną kanapę („newly renovated”) z ofertą usług renowacji.",
+      "Odpowiedź C myli wyprowadzkę właścicieli („we’re moving away”) z usługą przeprowadzkową."
+     ],
+     "answer": "B. wants to sell a piece of furniture."
+    },
+    {
+     "type": "rule",
+     "title": "Szkoła, egzaminy i postępy",
+     "principle": "O egzaminach i nauce mówisz stałymi połączeniami. Inne słowo oznacza podejście do egzaminu, inne jego zdanie lub oblanie.",
+     "formula": "take / pass / fail an exam; get better at + przedmiot",
+     "example": {
+      "text": "Adam passed the exam and got better at maths. – Adam zdał egzamin i poprawił się z matematyki.",
+      "note": "take = podejść, pass = zdać, fail = nie zdać; improve = poprawić się, make progress = robić postępy; borrow sth from sb = pożyczyć od kogoś, lend sth to sb = pożyczyć komuś. English – wielką literą."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "7.1",
+      "page": 9
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nSchool Report\nName: Tony Brown\nSubjects – Teacher’s comments\n\nGERMAN\nTony remembers new words very well and learns grammar quickly. At the beginning of the school year he could only say a few words. Now he can talk about everyday topics without any problems. I can see his German has improved a lot.\n\nMATHS\nMaths is not easy for Tony. He should concentrate during classes and do his homework carefully. I’m afraid he hasn’t made much progress.\n\nBIOLOGY\nTony understands the material quite well, but he doesn’t work as much as before. If he works harder, I’m sure he will quickly make progress. He could even take part in biology competitions.\n\n7.1. Tony has got much better at",
+     "options": [
+      "A. German.",
+      "B. maths.",
+      "C. biology."
+     ],
+     "connection": "Porównaj, jaki postęp opisano przy każdym przedmiocie.",
+     "solution": [
+      "W opisie języka niemieckiego nauczyciel pisze: „his German has improved a lot” – zrobił duże postępy.",
+      "Przy matematyce jest zaprzeczenie: „hasn’t made much progress” (nie zrobił dużych postępów).",
+      "Przy biologii postęp jest dopiero warunkiem na przyszłość („If he works harder, … will quickly make progress”)."
+     ],
+     "answer": "A. German."
+    },
+    {
+     "type": "rule",
+     "title": "Czasowniki do i make",
+     "principle": "Do łączy się zwykle z zadaniami i obowiązkami, a make z tworzeniem czegoś i wieloma stałymi zwrotami. Wyjątki trzeba zapamiętać jako pary.",
+     "formula": "do homework / the shopping / the washing-up; make a mistake / a cake / the bed",
+     "example": {
+      "text": "I do my homework after dinner. – Odrabiam lekcje po obiedzie.\nDon't make a noise. – Nie hałasuj.",
+      "note": "Uwaga na wyjątek: make the bed (pościelić łóżko) to obowiązek domowy, ale łączy się z make."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Work i job: słownictwo o pracy",
+     "principle": "Job to konkretna posada (rzeczownik policzalny). Work w znaczeniu pracy zawodowej jest niepoliczalne, więc nie stawiasz przed nim a.",
+     "formula": "a job (policzalny) / work (niepoliczalny)",
+     "example": {
+      "text": "She has a new job. – Ma nową pracę.\nI have a lot of work today. – Mam dziś dużo pracy.",
+      "note": "Stałe zwroty: apply for a job (ubiegać się o pracę), a job interview (rozmowa o pracę), become a doctor (zostać lekarzem). Salary = pensja. Zawody: nurse, vet, plumber, firefighter."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Make zamiast do przy zadaniach",
+     "work": [
+      "I have to make my homework before dinner."
+     ],
+     "note": "Polskie „robić lekcje” podpowiada make, ale homework łączy się z do."
+    },
+    {
+     "type": "trap_right",
+     "title": "Do homework",
+     "work": [
+      "I have to do my homework before dinner."
+     ],
+     "note": "Zadania szkolne i większość obowiązków domowych biorą do: do homework, do the shopping."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Opis wczorajszego wieczoru. Wskaż zdanie z błędem.",
+     "lines": [
+      "Yesterday I did my homework right after school.",
+      "Then I helped Mum do the washing-up.",
+      "Later I did a mistake in my biology project.",
+      "After that I made a sandwich and went to bed."
+     ],
+     "wrongLine": 2,
+     "explanation": "Ze słowem mistake łączy się make, a nie do (w czasie przeszłym: made a mistake).",
+     "fix": "Later I made a mistake in my biology project."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e3.2",
+   "title": "Codzienność, jedzenie, zakupy i usługi",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Sklepy, obsługa i napisy",
+     "principle": "Miejsce zakupów rozpoznasz po nazwie sklepu, osobie z obsługi albo typowym napisie o zniżce i promocji.",
+     "example": {
+      "text": "You can buy fresh bread at the baker's. – Świeży chleb kupisz w piekarni.\nAll trekking bikes are 20% off today. – Wszystkie rowery trekkingowe są dziś o 20% tańsze.",
+      "note": "chemist's = apteka lub drogeria, shop / sales assistant = sprzedawca, receipt = paragon (litery p się nie wymawia)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "7.2",
+      "page": 9
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nTrekking bikes ideal for forests and parks\n20% off today\nTo get detailed information about our bikes and to try them out, please wait for a sales assistant.\nWhile waiting, help yourself to some free hot drinks. You’ll find them by the entrance.\n\n7.2. Where can you see this notice?",
+     "options": [
+      "A. in a shop",
+      "B. in a restaurant",
+      "C. in a park"
+     ],
+     "connection": "Zwróć uwagę na napis 20% off i na to, na kogo trzeba poczekać.",
+     "solution": [
+      "„20% off today” (20% zniżki) i „wait for a sales assistant” (poczekaj na sprzedawcę) to typowe informacje w sklepie.",
+      "Odpowiedź B kusi słowami „free hot drinks”, ale napoje są tylko darmowym poczęstunkiem podczas czekania.",
+      "Odpowiedź C kusi słowem „parks”, ale w tekście chodzi tylko o to, że rowery nadają się do jazdy po parkach i lasach."
+     ],
+     "answer": "A. in a shop"
+    },
+    {
+     "type": "rule",
+     "title": "Kupno i sprzedaż: buy a sell",
+     "principle": "W ogłoszeniach sprawdź, czego chce nadawca: kupić (buy) czy sprzedać (sell) daną rzecz.",
+     "formula": "buy (kupować) / sell (sprzedawać) / for sale (na sprzedaż) / second-hand (używany)",
+     "example": {
+      "text": "I want to sell my old bike. – Chcę sprzedać stary rower.\nThey buy second-hand books. – Skupują używane książki.",
+      "note": "„For sale” – ktoś sprzedaje. „We pay for old phones” – autor płaci, czyli skupuje."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "7.2",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nAre you planning to get a new computer?\nMaybe you don’t need your old computer any longer?\nBring it to us!\nWe will check if it works and then tell you how much we can pay for it.\nNo broken equipment accepted, sorry!\n\n7.2. This text was written by someone who",
+     "options": [
+      "A. buys used computers.",
+      "B. repairs computers.",
+      "C. wants to sell his/her computer."
+     ],
+     "connection": "Sprawdź, kto ma stary komputer, a kto za niego płaci.",
+     "solution": [
+      "Autor prosi, aby przynieść stary komputer, i pisze: „tell you how much we can pay for it” – czyli to autor płaci i skupuje używany sprzęt.",
+      "Odpowiedź B odpada, bo tekst wyraźnie mówi: „No broken equipment accepted” (zepsutego sprzętu nie przyjmują).",
+      "Odpowiedź C odwraca role: stary komputer może chcieć sprzedać czytelnik, nie autor ogłoszenia."
+     ],
+     "answer": "A. buys used computers."
+    },
+    {
+     "type": "rule",
+     "title": "Płacenie: pay for, in cash, by card",
+     "principle": "Przed nazwą kupowanej rzeczy po pay stoi przyimek for. Przed osobą, której płacisz, przyimka nie ma. Sposób płatności ma własne przyimki.",
+     "formula": "pay (sb) for sth; pay in cash / by card",
+     "example": {
+      "text": "Ola paid for the tickets by card. – Ola zapłaciła za bilety kartą.\nCan I pay in cash? – Czy mogę zapłacić gotówką?",
+      "note": "Zapamiętaj: change = reszta lub drobne, bill = rachunek, receipt = paragon. Pytanie o cenę: How much is this T-shirt? / How much are these shoes?"
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "7.1",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nJohn,\nI’ve left some money on the kitchen table. It’s for the books Dad ordered, but he will be at work all day. The postman will deliver the parcel early this afternoon. Could you please give him the money?\nMum\n\n7.1. Mum asks John to",
+     "options": [
+      "A. order the books for her.",
+      "B. give Dad money for the books.",
+      "C. pay the postman for the books."
+     ],
+     "connection": "Sprawdź, komu John ma dać pieniądze i za co.",
+     "solution": [
+      "Książki już zamówił tata („Dad ordered”), więc opcja A nie pasuje.",
+      "Tata będzie cały dzień w pracy, a paczkę dostarczy listonosz („The postman will deliver the parcel”).",
+      "„Could you please give him the money?” odnosi się do listonosza: John ma zapłacić listonoszowi za książki („pay the postman for the books”)."
+     ],
+     "answer": "C. pay the postman for the books."
+    },
+    {
+     "type": "rule",
+     "title": "Ubrania i zakupy w sklepie odzieżowym",
+     "principle": "Przymierzanie, zakładanie i zdejmowanie ubrań wyrażają czasowniki złożone. Zmiana krótkiego wyrazu po czasowniku zmienia cały sens.",
+     "formula": "try on (przymierzyć) / put on (założyć) / take off (zdjąć)",
+     "example": {
+      "text": "Can I try these jeans on? – Czy mogę przymierzyć te dżinsy?\nPut on your coat, it's cold. – Załóż płaszcz, jest zimno.",
+      "note": "W sklepie: changing room (przymierzalnia), size (rozmiar), fit (pasować rozmiarem). „Can I help you?” to typowe pytanie sprzedawcy."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "11.1",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. bought  B. comfortable  C. made  D. put  E. ready  F. stopped\n\nSUPERHERO WINDOW CLEANERS\n\nA team of window cleaners arrived at a Canadian hospital last week. They 11.1. _____ on Spider-Man and Batman costumes and prepared their equipment. The superheroes started cleaning windows at the top of the building, and slowly went down the outside of the building on ropes. They 11.2. _____ when the children on the sixth floor started clapping happily. Some of them took photos of the superheroes.\nChris Johns, who was dressed as Batman, says: “It was a very sunny and hot day on Tuesday, so working in a black costume wasn’t 11.3. _____, but when I looked at the kids’ smiling faces, I knew it was a great idea!”\n\nNa podstawie: www.bbc.com\n\nPodaj literę (A–F) pasującą do luki 11.1.",
+     "connection": "Spójrz na wyraz po luce i na to, co stoi dalej.",
+     "solution": [
+      "Zdanie mówi o myjących okna pracownikach, którzy założyli kostiumy Spider-Mana i Batmana: „They _____ on Spider-Man and Batman costumes”.",
+      "Założyć ubranie albo kostium to „put on”.",
+      "Czas przeszły od put ma taką samą formę: put. Pasuje wyraz D."
+     ],
+     "answer": "D. put"
+    },
+    {
+     "type": "rule",
+     "title": "Posiłki, jedzenie i zamawianie",
+     "principle": "Z nazwami posiłków łączy się zwykle czasownik have. W restauracji albo stołówce (canteen) wybierasz danie (meal) z menu i je zamawiasz.",
+     "formula": "have breakfast / lunch / dinner; order sth from the menu",
+     "example": {
+      "text": "I usually have soup for lunch. – Zwykle jem zupę na obiad.\nWe've run out of milk. – Skończyło nam się mleko.",
+      "note": "meal = posiłek, danie; recipe = przepis (nie recepta). W znaczeniu grzanek toast jest niepoliczalny: some toast."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "7.1",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nNEWS! NEWS! NEWS! NEWS!\nTwo years ago the school canteen created the HEALTHY_MENU app. With it you can check what’s on the menu before you come to the canteen to buy your lunch. From next month there will be a new function! It will make our app more interactive.\nWHAT IS GOING TO CHANGE?\nEvery Friday we are going to put suggestions for the following week’s menu into the app. You can give each meal 1, 2 or 3 stars. The five most popular meals will be offered in the canteen. This means you can decide what meals we are going to have on the menu!\nDownload the HEALTHY_MENU app now!\n\n7.1. The new function in the app will let students",
+     "options": [
+      "A. buy school lunch with it.",
+      "B. choose what will be served for lunch.",
+      "C. learn how to make a healthy lunch."
+     ],
+     "connection": "Rozpoznaj w tekście słowa canteen, menu i meal.",
+     "solution": [
+      "Nowa funkcja pozwala oceniać propozycje posiłków gwiazdkami: „This means you can decide what meals we are going to have on the menu!”.",
+      "To oznacza wybór dań podawanych na obiad – odpowiedź B.",
+      "A nie pasuje, bo obiad nadal kupuje się w stołówce; C nie pasuje, bo aplikacja nie uczy gotowania."
+     ],
+     "answer": "B. choose what will be served for lunch."
+    },
+    {
+     "type": "rule",
+     "title": "Warzywa, owoce i opakowania",
+     "principle": "Warzywa to vegetables, a owoce to fruit. Ilość jedzenia i napojów często podajesz przez nazwę opakowania lub porcji i słowo of.",
+     "formula": "a bottle / can / jar / loaf of + produkt",
+     "example": {
+      "text": "We need a loaf of bread and a jar of jam. – Potrzebujemy bochenka chleba i słoika dżemu.",
+      "note": "Warzywa: carrot, onion, cabbage, cucumber, potato. Owoce: apple, pear, plum, grape. can = puszka, bottle = butelka."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pay bez for przy towarze",
+     "work": [
+      "I paid the tickets by card."
+     ],
+     "note": "Gdy podajesz nazwę kupowanej rzeczy, po pay potrzebne jest for. Bez for mówisz np. o osobie albo rachunku (pay the waiter, pay the bill)."
+    },
+    {
+     "type": "trap_right",
+     "title": "Pay for + kupowana rzecz",
+     "work": [
+      "I paid for the tickets by card."
+     ],
+     "note": "Za towar płacisz z for: pay for the tickets, pay for lunch. Sposób płatności: in cash, by card."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Wizyta w pizzerii. Wskaż zdanie z błędem.",
+     "lines": [
+      "We went to a small pizzeria for lunch.",
+      "I ordered a cheese pizza from the menu.",
+      "Dad paid the pizza in cash.",
+      "The waiter gave him the change and the receipt."
+     ],
+     "wrongLine": 2,
+     "explanation": "Przed nazwą kupowanej rzeczy (the pizza) po pay potrzebny jest przyimek for.",
+     "fix": "Dad paid for the pizza in cash."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e3.3",
+   "title": "Podróże, kultura i sport",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Przyimki czasu: at, on, in, from…to",
+     "principle": "At wskazuje godzinę, on dzień tygodnia i konkretną datę, a in miesiąc, rok i porę roku. Zakres czasu podajesz przez from…to.",
+     "formula": "at 5; on Monday / 14th June; in May / 2017; from … to …",
+     "example": {
+      "text": "The museum is open from Tuesday to Sunday. – Muzeum jest otwarte od wtorku do niedzieli.",
+      "note": "Zapamiętaj: in the morning / afternoon / evening, ale at night, at the weekend, at Christmas (okres) oraz on Christmas Day (konkretny dzień)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "12.2",
+      "page": 17
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.2.\n\nA GREAT PLACE FOR LEGO FANS\nThe LEGO House is a huge building filled with 25 million bricks. […] It was opened 12.2. _____ September 2017. Also known as “Home of the Brick”, this wonderful place is located in Billund, Denmark, where Lego was invented.",
+     "options": [
+      "A. in",
+      "B. on",
+      "C. at"
+     ],
+     "connection": "Sprawdź, jakie określenie czasu stoi tuż po luce.",
+     "solution": [
+      "„September 2017” to miesiąc i rok.",
+      "Przed miesiącami i latami stoi przyimek in.",
+      "On wymagałoby konkretnego dnia (np. on 28th September), a at używa się przy godzinach."
+     ],
+     "answer": "A. in"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "12.1",
+      "page": 14
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.1.\n\nWILLIAM SHAKESPEARE’S SCHOOL LIFE\nDo you want to know what William Shakespeare’s school life was like? He started school when he was 7 years old. In those days, children attended school 12.1. _____ Monday to Saturday.",
+     "options": [
+      "A. on",
+      "B. between",
+      "C. from"
+     ],
+     "connection": "Przeczytaj całą frazę z określeniem dni po luce.",
+     "solution": [
+      "Słowo „to” po „Monday” pokazuje zakres: od poniedziałku do soboty.",
+      "Zakres wyraża para from … to …",
+      "Between wymagałoby „and” (between Monday and Saturday), a samo on pasuje do pojedynczego dnia."
+     ],
+     "answer": "C. from"
+    },
+    {
+     "type": "rule",
+     "title": "Przyimki miejsca i transportu",
+     "principle": "Środek transportu podajesz zwykle z by bez przedimka i bez zaimka. Wyjątkiem jest chodzenie pieszo: on foot. Przy konkretnym punkcie (przystanek, dworzec, lotnisko) stoi zwykle at, a przy miastach i krajach in.",
+     "formula": "by train / car / coach; on foot; at the station / bus stop; in London",
+     "example": {
+      "text": "We went there by coach. – Pojechaliśmy tam autokarem.\nWe arrived at the airport early. – Dotarliśmy na lotnisko wcześnie.",
+      "note": "Nie mówisz „by the train”, „by our car” ani „with car”. Z przedimkiem lub zaimkiem użyj in albo on: in our car, on the bus. Po arrive użyj at lub in, nie to."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Czasowniki i rzeczowniki w podróży",
+     "principle": "Podróż ma własne czasowniki i rzeczowniki. Travel to zwykle czasownik („podróżować”), a pojedyncza wycieczka lub wyprawa to trip albo journey (nie „a travel”).",
+     "formula": "take off (wystartować); miss / catch a bus; a trip / a journey; travel abroad",
+     "example": {
+      "text": "The plane took off late. – Samolot wystartował z opóźnieniem.\nTom missed the train. – Tom spóźnił się na pociąg.",
+      "note": "abroad = za granicą, platform = peron, passport = paszport, luggage = bagaż (niepoliczalne), coach = autokar albo trener. Noclegi: hotel, hostel, campsite, guesthouse."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "11.1",
+      "page": 13
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. ago   B. hardly   C. took   D. later   E. rode   F. wrong\n\nTHE MYSTERY OF AMELIA EARHART\n\nAmelia Earhart wanted to become the first woman to fly around the world. On June 1, 1937, her plane 11.1. _____ off from Miami, Florida. Thirty-one days 11.2. _____, Amelia Earhart and her navigator had completed most of their journey. They reached a small island in the Pacific Ocean. Their next stop was planned on another island 2,500 miles away. But something went 11.3. _____ during the flight and they didn’t reach the island. Nobody ever heard from them again. Today, after over 80 years, we are still not sure what happened to them.\n\nNa podstawie: www.scholastic.com\n\nPodaj literę (A–F) pasującą do luki 11.1.",
+     "connection": "Zwróć uwagę na „off” i na podmiot zdania.",
+     "solution": [
+      "Zdanie: „On June 1, 1937, her plane _____ off from Miami, Florida.”",
+      "Startować (o samolocie) to „take off”.",
+      "Data „On June 1, 1937” wymaga czasu Past Simple, więc II forma: took. Pasuje litera C."
+     ],
+     "answer": "C. took"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "7.4",
+      "page": 9
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nWednesday, 14th July\nThis is my third day in the city but so far I’ve only climbed the Eiffel Tower… The weather is awful and I can’t visit all the places I planned to see. All I can do is visit museums and sit in cafés. I was going to do more walks in the city and I’m slowly getting bored. Now I feel sorry I didn’t choose sunny Spain for my holiday. I have enough rain in my hometown in England all year round! I planned to spend the whole week here in Paris, but I guess I’ll go back earlier…\n\n7.4. This note is about",
+     "options": [
+      "A. a journey around Europe.",
+      "B. a holiday trip abroad.",
+      "C. a tourist attraction in Spain."
+     ],
+     "connection": "Sprawdź, w ilu miejscach przebywa autor i w jakim kraju mieszka na co dzień.",
+     "solution": [
+      "Autor mieszka w Anglii („my hometown in England”), a wakacje spędza w Paryżu – to wyjazd wakacyjny za granicę („a holiday trip abroad”).",
+      "Odpowiedź A nie pasuje, bo autor przebywa w jednym mieście, a nie podróżuje po całej Europie.",
+      "Odpowiedź C nie pasuje, bo autor tylko żałuje, że nie wybrał Hiszpanii."
+     ],
+     "answer": "B. a holiday trip abroad."
+    },
+    {
+     "type": "rule",
+     "title": "Sport: play, go czy do",
+     "principle": "Czasownik zależy od rodzaju sportu: play łączy się z grami, go najczęściej ze sportami na -ing, a do z ćwiczeniami i sztukami walki.",
+     "formula": "play + gra; go + V-ing; do + ćwiczenia / sztuki walki",
+     "example": {
+      "text": "I play tennis and chess, go skating in winter and do judo. – Gram w tenisa i szachy, zimą chodzę na łyżwy i trenuję judo.",
+      "note": "Miejsca do gry: football pitch (boisko), tennis court (kort). Nie każdy sport na -ing łączy się z go: mówisz do boxing."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kultura: kino, teatr i wystawy",
+     "principle": "W tekstach o kulturze osobne słowa nazywają seans filmowy, sztukę w teatrze, występ, scenę i wystawę.",
+     "example": {
+      "text": "The actors performed on the stage. – Aktorzy wystąpili na scenie.\nWe missed the five o'clock showing of the film. – Spóźniliśmy się na seans o piątej.",
+      "note": "showing = seans, play = sztuka teatralna, performance = występ, perform = występować, grać (sztukę), exhibition = wystawa. W teatrze jest stage (scena), a w kinie screen (ekran)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "10.1",
+      "page": 13
+     },
+     "prompt": "Przeczytaj teksty 1. i 2. Uzupełnij w e-mailu Ani luki 10.1.–10.3. zgodnie z treścią tekstów, tak aby jak najbardziej precyzyjnie oddać sens podanych informacji. Luki należy uzupełnić w języku polskim.\n\nTekst 1.\nEXCELLENT THEATRE EXPERIENCE!\nKing’s Cross Theatre, London\n★★★★ ‘Unbeatable. A delightful production’ Evening Standard\n\nThis is a wonderful adaptation of Edith Nesbit’s classic novel The Railway Children, performed on a stage built in an unused part of a real railway station.\nAt the beginning of the play we meet Bobbie, Peter and Phyllis in their comfortable London house. When their father suddenly disappears, they have to move to the country to live in a much smaller house near a railway station. Their mother writes stories to earn money for the family. The children spend a lot of their free time at the station, where they discover new and exciting things about trains. However, the mystery remains – where is their father? To find out, come and see the play!\nThere are amazing special effects, and in the last scene a real old steam train comes onto the stage!\nNa podstawie: www.londontheatredirect.com\n\nTekst 2.\nMike (16 March, 2.34 p.m.)\nI decided to go and see The Railway Children with my cousin. The tickets were quite expensive, but it was worth it. The real steam train was an absolute hit! After the play we were able to get inside it! Then we visited a bookshop in the main hall of the train station, which offered books at half price.\n\nWiadomość\nOd: anna@mail.com\nDo: marek@mail.com\nTemat: Przedstawienie\n\nCześć Marku!\nZarezerwowałam właśnie bilety na przedstawienie, na które chciałabym Cię zabrać, kiedy przyjedziesz do Londynu. Jest ono niezwykłe, bo scena teatralna znajduje się w nieużywanej części 10.1. _____.\nSztuka jest adaptacją znanej książki. Główni bohaterowie to trójka dzieci, które muszą opuścić swój dom w mieście i zamieszkać na wsi, po tym jak nagle 10.2. _____. Warto obejrzeć tę sztukę, żeby poznać rozwiązanie tej tajemnicy.\nCzytałam opinie kilku widzów i wszyscy są zachwyceni. Jedna z osób napisała też, że po przedstawieniu można było 10.3. _____ ze zniżką.\nAnia\n\nUzupełnij lukę 10.1. w języku polskim.",
+     "connection": "Znajdź w Tekście 1. informację o miejscu, w którym stoi scena teatralna.",
+     "solution": [
+      "Luka dotyczy miejsca: „scena teatralna znajduje się w nieużywanej części …”.",
+      "W Tekście 1. czytasz: „performed on a stage built in an unused part of a real railway station”. Sztukę grają na scenie (stage) zbudowanej w nieużywanej części prawdziwej stacji kolejowej.",
+      "Samo „stacji” albo „dworca” to za mało – dopisz, że chodzi o stację lub dworzec kolejowy."
+     ],
+     "answer": "stacji kolejowej / dworca kolejowego"
+    },
+    {
+     "type": "rule",
+     "title": "Przymiotniki z -ed i -ing",
+     "principle": "W przymiotnikach o uczuciach -ed mówi, jak ktoś się czuje, a -ing – jaka jest rzecz, sytuacja lub osoba, która to uczucie wywołuje.",
+     "formula": "osoba czuje: -ed (bored); wywołuje uczucie: -ing (boring)",
+     "example": {
+      "text": "The match was exciting, so everyone was excited. – Mecz był ekscytujący, więc wszyscy byli podekscytowani.",
+      "note": "„I'm bored” = nudzę się. „I'm boring” znaczy: jestem nudną osobą."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "In zamiast on przed dniem",
+     "work": [
+      "The football match is in Monday."
+     ],
+     "note": "Przyimek in stoi przed miesiącami i latami, ale nie przed nazwą dnia tygodnia."
+    },
+    {
+     "type": "trap_right",
+     "title": "On przed dniem tygodnia",
+     "work": [
+      "The football match is on Monday."
+     ],
+     "note": "Zapamiętaj podział: at + godzina, on + dzień i data, in + miesiąc i rok."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Informacje z biletu na koncert. Wskaż zdanie z błędem.",
+     "lines": [
+      "The concert is in June.",
+      "It takes place in Saturday.",
+      "The concert starts at 7 p.m.",
+      "We can get to the stadium by bus."
+     ],
+     "wrongLine": 1,
+     "explanation": "Przed nazwą dnia stoi on.",
+     "fix": "It takes place on Saturday."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e3.4",
+   "title": "Zdrowie, technika, przyroda i społeczeństwo",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Zdrowie i dolegliwości",
+     "principle": "Wiele dolegliwości opisujesz czasownikiem have (lub have got) z przedimkiem a. Bez a mówisz m.in. have (the) flu.",
+     "formula": "have (got) a headache / a cold / a temperature / a sore throat; have (the) flu",
+     "example": {
+      "text": "I have a sore throat and a temperature. – Boli mnie gardło i mam gorączkę.",
+      "note": "Leki się „bierze”: take medicine (nie drink ani eat). Zabrać zwierzę do weterynarza: take a pet to the vet."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "7.4",
+      "page": 9
+     },
+     "prompt": "Przeczytaj teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nTekst 1:\nI’m worried about Luna. She’s sleeping all the time and hasn’t eaten anything since yesterday. Take her to the vet after school to find out what we should do.\nMum\n\nTekst 2:\nJohn called. He’s really sorry but he can’t go to the zoo with you tomorrow or to the school disco on Thursday. He’s got a headache and a temperature. The doctor told him to stay in bed.\nDad\n\n7.4. Both texts are about",
+     "options": [
+      "A. school trips.",
+      "B. favourite pets.",
+      "C. medical problems."
+     ],
+     "connection": "Sprawdź, jaki wspólny temat łączy obie wiadomości.",
+     "solution": [
+      "W pierwszym tekście Luna nie je i trzeba ją zabrać do weterynarza („Take her to the vet”).",
+      "W drugim John ma ból głowy i gorączkę („He’s got a headache and a temperature”), a lekarz kazał mu leżeć w łóżku.",
+      "Wspólny temat obu wiadomości to problemy zdrowotne – odpowiedź C. Opcje A i B pasują co najwyżej do fragmentu jednego z tekstów."
+     ],
+     "answer": "C. medical problems."
+    },
+    {
+     "type": "rule",
+     "title": "Technika i internet",
+     "principle": "Czynności na urządzeniach i w sieci mają stałe nazwy. Zwracaj uwagę na czasowniki, które łączą się ze słowem online albo app.",
+     "example": {
+      "text": "Maja downloaded a new app to check the timetable. – Maja pobrała nową aplikację, żeby sprawdzić rozkład.\nI need to charge my phone. – Muszę naładować telefon.",
+      "note": "Przydatne zwroty: download (pobrać), charge (naładować), order online (zamówić przez internet), click on a link (kliknąć link)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "11.2",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst. Spośród wyrazów podanych w ramce wybierz te, które są poprawnym uzupełnieniem luk 11.1.–11.3. Wpisz odpowiednią literę (A–F) obok numeru każdej luki. Uwaga! Trzy wyrazy zostały podane dodatkowo i nie pasują do żadnej luki.\n\nA. bring  B. business  C. order  D. popular  E. product  F. cheaper\n\nA NEW ERA IN SHOPPING\nWill traditional shops disappear? Recent research suggests they will not! Offline shopping is still the most 11.1. _____ if you want to buy everyday groceries like milk and bread. But many companies have started offering “online to offline” options. For example, you can 11.2. _____ something online and pick it up from a shop in your area. It’s as simple as that. Also, if you don’t like a 11.3. _____ you have bought online, you can go to a traditional shop to return it and get your money back. The key to success is to make life easy for customers.\n(Na podstawie: www.forbes.com)\n\nPodaj literę (A–F) pasującą do luki 11.2.",
+     "connection": "Sprawdź, co stoi przed luką i czego dotyczy całe zdanie.",
+     "solution": [
+      "Zdanie: „For example, you can _____ something online and pick it up from a shop in your area.”",
+      "Po can stoi czasownik w formie podstawowej (w ramce: bring lub order).",
+      "Zamówić coś przez internet i odebrać w sklepie to „order something online” – litera C."
+     ],
+     "answer": "C. order"
+    },
+    {
+     "type": "rule",
+     "title": "Przyroda, zwierzęta i ekologia",
+     "principle": "W tekstach o środowisku ważne są słowa o ochronie przyrody, segregacji odpadów oraz różnica między in danger a dangerous.",
+     "example": {
+      "text": "We should recycle plastic bottles. – Powinniśmy oddawać plastikowe butelki do recyklingu.\nMany wild animals are in danger. – Wiele dzikich zwierząt jest zagrożonych.",
+      "note": "in danger = zagrożony, dangerous = groźny. Inne słowa: rubbish / garbage (śmieci), pollution (zanieczyszczenie), protect (chronić), destroy habitats (niszczyć siedliska), insects (owady), mammals (ssaki)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "7.3",
+      "page": 9
+     },
+     "prompt": "Przeczytaj tekst. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nYELLOWSTONE NATIONAL PARK\nREGULATIONS\nFeeding wild bears is not allowed!\nThey are likely to attack you if you get too close.\nDon’t invite them to your campsite by leaving garbage on the ground.\n\n7.3. The author of the text",
+     "options": [
+      "A. advises readers where to leave food for animals.",
+      "B. warns readers of a possible danger.",
+      "C. invites readers to a national park."
+     ],
+     "connection": "Zastanów się, jaki jest główny cel tego regulaminu.",
+     "solution": [
+      "Tekst zakazuje karmienia dzikich niedźwiedzi i ostrzega, że mogą zaatakować („likely to attack you”), oraz przestrzega przed zostawianiem śmieci („garbage”).",
+      "Celem jest ostrzeżenie przed zagrożeniem – odpowiedź B.",
+      "A przeczy tekstowi (karmienie jest zakazane), a C myli „Don’t invite them” (o niedźwiedziach) z zaproszeniem turystów."
+     ],
+     "answer": "B. warns readers of a possible danger."
+    },
+    {
+     "type": "rule",
+     "title": "Pomaganie i akcje charytatywne",
+     "principle": "W tekstach o życiu społecznym powtarzają się zwroty o wolontariacie, zbiórkach pieniędzy i braniu udziału w wydarzeniach.",
+     "example": {
+      "text": "She works as a volunteer at an animal shelter. – Pracuje jako wolontariuszka w schronisku dla zwierząt.\nWe are collecting money for charity. – Zbieramy pieniądze na cel charytatywny.",
+      "note": "Zapamiętaj: take part in (brać udział w), collect money for (zbierać pieniądze na), join sb (dołączyć do kogoś)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "7.4",
+      "page": 9
+     },
+     "prompt": "Przeczytaj teksty. Z podanych odpowiedzi wybierz właściwą, zgodną z treścią tekstu.\n\nTekst 1:\nJim,\nNext week I’m taking part in a bike race. The organizers are collecting money for children in the local hospital. Would you like to join me?\nSee you!\nKelly\n\nTekst 2:\nCalypsos on tour again!\nWhen? 29th August\nWhere? The sports hall in Park Street\nThe concert is worth every single penny!\nHalf of the money you pay for your ticket will help build schools in Africa!\nBook now!\n\n7.4. Both texts are about",
+     "options": [
+      "A. saving money.",
+      "B. helping others.",
+      "C. sports events."
+     ],
+     "connection": "Sprawdź, co łączy oba wydarzenia opisane w tekstach.",
+     "solution": [
+      "W pierwszym tekście organizatorzy wyścigu zbierają pieniądze dla dzieci w szpitalu.",
+      "W drugim połowa kwoty z biletów na koncert pomoże zbudować szkoły w Afryce.",
+      "Oba teksty łączy pomaganie innym – odpowiedź B. Drugi tekst to koncert, nie zawody sportowe (C), a w żadnym nie chodzi o oszczędzanie dla siebie (A)."
+     ],
+     "answer": "B. helping others."
+    },
+    {
+     "type": "rule",
+     "title": "Słowotwórstwo przymiotników: un-, -ful, -less",
+     "principle": "Przedrostek un- często tworzy przeciwieństwo przymiotnika. Przyrostki -ful („z czymś”) i -less („bez czegoś”) tworzą przymiotniki od rzeczowników.",
+     "formula": "un- + przymiotnik; rzeczownik + -ful / -less",
+     "example": {
+      "text": "Eating too much sugar is unhealthy. – Jedzenie zbyt dużej ilości cukru jest niezdrowe.\nHe is a careful driver, not a careless one. – Jest ostrożnym kierowcą, a nie nieostrożnym.",
+      "note": "Inne pary: useful / useless, hopeful / hopeless. Nie każdy przymiotnik dostaje un-: przed p bywa im- (impossible, impolite), przed l bywa il- (illegal)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Słowotwórstwo rzeczowników: czynność i osoba",
+     "principle": "Od wielu czasowników utworzysz rzeczownik, dodając przyrostek: -tion lub -ion tworzy nazwę czynności albo wyniku, a -er lub -or najczęściej osobę.",
+     "formula": "V + -tion / -ion (czynność / wynik); V + -er / -or (osoba)",
+     "example": {
+      "text": "The invention of the telephone changed the world. – Wynalezienie telefonu zmieniło świat.\nAlexander Bell was a famous inventor. – Alexander Bell był słynnym wynalazcą.",
+      "note": "Inne przykłady: pollute → pollution, protect → protection, teach → teacher, visit → visitor. Bywa też -ment: agree → agreement."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Dolegliwość bez przedimka a",
+     "work": [
+      "I can't go to school today because I have headache."
+     ],
+     "note": "Po polsku nie ma przedimka, więc łatwo go pominąć – ale w angielskim przed headache, cold czy temperature przedimek a jest potrzebny."
+    },
+    {
+     "type": "trap_right",
+     "title": "Have a headache",
+     "work": [
+      "I can't go to school today because I have a headache."
+     ],
+     "note": "Mówisz: have a headache, have a cold, have a temperature, have a sore throat. Przy flu nie stawiasz a: have (the) flu."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Rozmowa telefoniczna z lekarzem. Wskaż zdanie z błędem.",
+     "lines": [
+      "Good morning, I'd like to make an appointment for my son.",
+      "He has a sore throat and a bad cough.",
+      "My son has temperature and feels very weak.",
+      "Should he stay in bed and take some medicine?"
+     ],
+     "wrongLine": 2,
+     "explanation": "Zwrot o gorączce wymaga przedimka a: has a temperature.",
+     "fix": "My son has a temperature and feels very weak."
+    }
+   ]
+  }
+ ]
+}

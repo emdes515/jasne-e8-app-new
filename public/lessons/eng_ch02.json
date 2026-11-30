@@ -1,0 +1,777 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "eng_ch02",
+ "lessons": [
+  {
+   "lessonId": "lesson:e2.1",
+   "title": "Czasowniki modalne: obowiązek, zakaz, rada",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Po czasowniku modalnym: forma podstawowa",
+     "principle": "Po can, must i should stoi czasownik w formie podstawowej: bez to i bez -s. Can mówi o umiejętności albo o pozwoleniu.",
+     "formula": "can / must / should + V (forma podstawowa)",
+     "example": {
+      "text": "He can swim. – On umie pływać.\nCan I open the window? – Czy mogę otworzyć okno?",
+      "note": "Can, must i should nie przyjmują końcówek -s, -ed ani -ing. W pytaniu stoją przed podmiotem, bez do i does."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "12.1",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.1.\n\nEvery child has played Hangman, a short and simple word game. You need a pencil, a piece of paper and a friend. And you must 12.1. _____ how to spell the words you use in the game.",
+     "options": [
+      "A. know",
+      "B. knowing",
+      "C. to know"
+     ],
+     "connection": "Spójrz na wyraz tuż przed luką.",
+     "solution": [
+      "Przed luką są wyrazy „you must”.",
+      "Po must stoi sam czasownik: bez to i bez -ing.",
+      "„You must know how to spell the words” znaczy: musisz wiedzieć, jak się te wyrazy pisze."
+     ],
+     "answer": "A. know"
+    },
+    {
+     "type": "rule",
+     "title": "Konieczność: must, have to, need to",
+     "principle": "Konieczność wyrażają must, have to i need to. Przy he, she, it mówisz has to i needs to, a must się nie zmienia.",
+     "formula": "must + V; have/has to + V; need(s) to + V",
+     "example": {
+      "text": "She has to wear a uniform. – Ona musi nosić mundurek.",
+      "note": "W pytaniach i przeczeniach have to i need to łączą się z do/does: Does Tom have to go?"
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "13.3",
+      "page": 18
+     },
+     "prompt": "Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasie. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdanie logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanego fragmentu.\nUwaga! W lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.\n\nA student who wants to get a good mark in a test (have / listen) _____ carefully to the teacher’s instructions.",
+     "connection": "Sprawdź, co trzeba robić i kogo to dotyczy.",
+     "solution": [
+      "Podmiot to „A student” (dalej „who wants…”): jedna osoba, jak he lub she.",
+      "Chodzi o konieczność: have to + forma podstawowa czasownika listen.",
+      "W trzeciej osobie have zmienia się w has.",
+      "Wstawiasz: has to listen (trzy wyrazy, limit to cztery)."
+     ],
+     "answer": "has to listen"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "5.1",
+      "page": 6
+     },
+     "prompt": "Wybierz właściwą reakcję.\n\n5.1. Koleżanka pyta Cię, co powinna wziąć na obóz narciarski. Co jej doradzisz?",
+     "options": [
+      "A. You must try the food there.",
+      "B. You need to have a warm sweater.",
+      "C. In my opinion you should practise skiing."
+     ],
+     "connection": "Odpowiedź ma mówić, co zabrać na obóz.",
+     "solution": [
+      "Koleżanka pyta, co wziąć, więc odpowiedź musi wskazać rzecz do spakowania.",
+      "Odpowiedź A radzi spróbować jedzenia, a C – poćwiczyć jazdę na nartach. Żadna z tych odpowiedzi nie mówi, co zabrać.",
+      "B: „You need to have a warm sweater.” – potrzebny ci ciepły sweter.",
+      "Should w odpowiedzi C kusi, ale o wyborze decyduje sens całego zdania."
+     ],
+     "answer": "B. You need to have a warm sweater."
+    },
+    {
+     "type": "rule",
+     "title": "Mustn't a don't have to",
+     "principle": "Mustn't to zakaz: nie wolno. Don't have to oznacza brak konieczności: nie trzeba, choć można.",
+     "formula": "mustn't + V = nie wolno; don't/doesn't have to + V = nie trzeba",
+     "example": {
+      "text": "You don't have to come early. – Nie musisz przychodzić wcześnie.\nYou mustn't use your phone. – Nie wolno ci używać telefonu.",
+      "note": "Zakaz wyraża też can't: You can't park here. Brak konieczności – także don't need to: You don't need to come."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Rada: should",
+     "principle": "Radę wyraża should – łagodniejsze niż must. Shouldn't znaczy, że lepiej czegoś nie robić.",
+     "formula": "should / shouldn't + V",
+     "example": {
+      "text": "You should drink more water. – Warto pić więcej wody.",
+      "note": "O radę zapytasz tak: What should I do?"
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Przeszłość: had to i could",
+     "principle": "Must nie ma formy czasu przeszłego: o dawnej konieczności mówisz had to. Przeszła forma czasownika can to could.",
+     "formula": "had to + V; could / couldn't + V",
+     "example": {
+      "text": "Yesterday Anna had to stay at home. – Wczoraj Anna musiała zostać w domu.",
+      "note": "Could mówi o dawnej umiejętności: When I was five, I could swim."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "„Nie muszę” to nie mustn't",
+     "work": [
+      "Myśl: jest niedziela, więc nie muszę wcześnie wstawać.",
+      "It's Sunday, so I mustn't get up early."
+     ],
+     "note": "To zdanie znaczy: nie wolno mi wcześnie wstać."
+    },
+    {
+     "type": "trap_right",
+     "title": "„Nie muszę” to don't have to",
+     "work": [
+      "Myśl: jest niedziela, więc nie muszę wcześnie wstawać.",
+      "It's Sunday, so I don't have to get up early."
+     ],
+     "note": "Brak konieczności: don't have to. Zakaz: mustn't."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Zasady wycieczki. Obiad jest darmowy, więc nie trzeba za niego płacić. Wskaż zdanie z błędem.",
+     "lines": [
+      "We have to meet at 8 a.m.",
+      "You mustn't leave the group.",
+      "Lunch is free, so you mustn't pay for it.",
+      "You should take a bottle of water."
+     ],
+     "wrongLine": 2,
+     "explanation": "Mustn't oznacza zakaz, a tu chodzi o to, że płacić nie trzeba.",
+     "fix": "Lunch is free, so you don't have to pay for it."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e2.2",
+   "title": "Stopniowanie, as…as, too i enough",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Krótki przymiotnik: -er i than",
+     "principle": "Krótki przymiotnik w stopniu wyższym dostaje końcówkę -er. To, z czym porównujesz, wprowadza than.",
+     "formula": "przymiotnik + -er + than",
+     "example": {
+      "text": "Kate is taller than me. – Kate jest wyższa ode mnie.",
+      "note": "Pisownia: big → bigger, nice → nicer, happy → happier."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "13.2",
+      "page": 15
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.4. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów. Uwaga! W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.\n\n13.2. Bob, (be / you / old) _____ than your sister?\n\nUzupełnij lukę 13.2.",
+     "connection": "Porównanie w pytaniu.",
+     "solution": [
+      "Na końcu zdania stoi znak zapytania: to pytanie skierowane do Boba.",
+      "W pytaniu z be czasownik stoi przed podmiotem: are you.",
+      "Przed than potrzebny jest stopień wyższy: old → older.",
+      "Wstawiasz: are you older (trzy wyrazy, limit to cztery)."
+     ],
+     "answer": "are you older"
+    },
+    {
+     "type": "rule",
+     "title": "Długi przymiotnik: more i less",
+     "principle": "Długi przymiotnik stopniujesz przez more (bardziej) albo less (mniej). Wtedy nie dodajesz -er.",
+     "formula": "more / less + przymiotnik + than",
+     "example": {
+      "text": "This book is more interesting than that one. – Ta książka jest ciekawsza niż tamta.",
+      "note": "Długie to np. expensive, beautiful, boring. Dwusylabowe na -y mają jednak -er: happy → happier."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "13.1",
+      "page": 16
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.3. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyrazy już podane.\n\n13.1. In my opinion science fiction books are (interesting / than) _____ historical novels.",
+     "connection": "Sprawdź, jaki to przymiotnik i co jest w nawiasie.",
+     "solution": [
+      "Interesting to długi przymiotnik, więc nie dodajesz -er.",
+      "Przed nim potrzebne jest more albo less.",
+      "Than stoi po przymiotniku; kolejności wyrazów z nawiasu nie zmieniasz.",
+      "Wstawiasz: more interesting than (trzy wyrazy, to cały limit). Klucz uznaje też less interesting than."
+     ],
+     "answer": "more interesting than / less interesting than"
+    },
+    {
+     "type": "rule",
+     "title": "Stopień najwyższy: the",
+     "principle": "Stopień najwyższy ma zwykle the oraz końcówkę -est (krótkie przymiotniki) albo most (długie).",
+     "formula": "the + przymiotnik + -est; the most + przymiotnik",
+     "example": {
+      "text": "It's the biggest room. – To największy pokój.",
+      "note": "the most beautiful city – najpiękniejsze miasto; happy → the happiest."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "12.2",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.2.\n\nNow a special ice cream machine can make people even happier. It has a special camera and when you come close to it, your image appears on a screen. Then, you just have to show 12.2. _____ smile you can possibly manage.",
+     "options": [
+      "A. big",
+      "B. bigger",
+      "C. the biggest"
+     ],
+     "connection": "Przeczytaj całe zdanie, także słowa po „smile”.",
+     "solution": [
+      "„_____ smile you can possibly manage” oznacza najszerszy uśmiech, na jaki cię stać.",
+      "Potrzebny jest stopień najwyższy z the.",
+      "big → the biggest (g się podwaja).",
+      "Odpowiedź A nie pasuje, bo przed big smile brakuje przedimka a. Odpowiedź B to porównanie, a tu nie ma z czym porównywać."
+     ],
+     "answer": "C. the biggest"
+    },
+    {
+     "type": "rule",
+     "title": "Stopniowanie nieregularne",
+     "principle": "Good, bad i far mają osobne formy, które trzeba znać na pamięć.",
+     "formula": "good – better – the best; bad – worse – the worst; far – further/farther – the furthest/farthest",
+     "example": {
+      "text": "My mark is better than last time. – Mam lepszą ocenę niż ostatnio.",
+      "note": "Bez more i bez -er: formy „more good” i „gooder” są błędne."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2026,
+      "number": "5.2",
+      "page": 6
+     },
+     "prompt": "Wybierz właściwą reakcję.\n\n5.2. Kolega pyta, jak Ci się podobało na wycieczce szkolnej. Co mu odpowiesz?",
+     "options": [
+      "A. It was better than I expected.",
+      "B. Let's have some fun.",
+      "C. I'll be fine, thanks."
+     ],
+     "connection": "Kolega pyta o wrażenia z czegoś, co już było.",
+     "solution": [
+      "Kolega pyta o wrażenia z wycieczki, więc potrzebna jest ocena czegoś, co już było.",
+      "A: „It was better than I expected.” – wycieczka przerosła oczekiwania.",
+      "Odpowiedź B to zachęta do zabawy, a C mówi o przyszłości: poradzę sobie."
+     ],
+     "answer": "A. It was better than I expected."
+    },
+    {
+     "type": "rule",
+     "title": "Równość: as…as",
+     "principle": "„Tak samo … jak” to as … as, a „nie tak … jak” to not as … as. Przymiotnik w środku zostaje w formie podstawowej.",
+     "formula": "(not) as + przymiotnik + as",
+     "example": {
+      "text": "Tom isn't as tall as his dad. – Tom nie jest tak wysoki jak jego tata.",
+      "note": "Drugi element to zawsze as, nie than. W przeczeniu spotkasz też not so … as."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2022,
+      "number": "13.2",
+      "page": 16
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.3.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\nThe cheetah is the fastest animal on Earth.\nAS\nThere’s no animal on Earth ______________________ the cheetah.",
+     "connection": "Powiedz to samo, zaczynając od „żadne zwierzę”.",
+     "solution": [
+      "Zdanie wyjściowe: gepard to najszybsze zwierzę na Ziemi.",
+      "To samo inaczej: żadne zwierzę na Ziemi nie jest tak szybkie jak gepard.",
+      "Przymiotnik wraca do formy podstawowej: fastest → fast.",
+      "Wstawiasz: as fast as. Klucz uznaje też so fast as."
+     ],
+     "answer": "as fast as"
+    },
+    {
+     "type": "rule",
+     "title": "Too i enough",
+     "principle": "Too (za, zbyt) stoi przed przymiotnikiem, a enough (wystarczająco) po nim. Dalej może iść to z czasownikiem.",
+     "formula": "too + przymiotnik (+ to V); przymiotnik + enough (+ to V)",
+     "example": {
+      "text": "He isn't old enough to drive. – Nie jest wystarczająco dorosły, żeby prowadzić.\nIt's too cold to swim. – Jest za zimno na pływanie.",
+      "note": "Z rzeczownikiem enough stoi przed nim: enough money."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "13.3",
+      "page": 16
+     },
+     "prompt": "Przetłumacz na język angielski fragmenty podane w nawiasach, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów zdań. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy.\n\n13.3. Excuse me, these trousers are not (wystarczająco długie) _____ for me. Can I try on another pair?",
+     "connection": "Tłumaczysz „wystarczająco” razem z przymiotnikiem.",
+     "solution": [
+      "Po polsku „wystarczająco” stoi przed przymiotnikiem, a enough – po nim.",
+      "Przymiotnik o długości spodni to long.",
+      "Wstawiasz: long enough. Za szyk „enough long” nie ma punktu."
+     ],
+     "answer": "long enough"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Podwójne stopniowanie",
+     "work": [
+      "My brother is more taller than me."
+     ],
+     "note": "Końcówka -er już oznacza „bardziej”, więc more jest tu zbędne i błędne."
+    },
+    {
+     "type": "trap_right",
+     "title": "Jedno stopniowanie wystarczy",
+     "work": [
+      "My brother is taller than me."
+     ],
+     "note": "Krótki przymiotnik dostaje tylko -er."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Porównanie dwóch telefonów. Wskaż zdanie z błędem.",
+     "lines": [
+      "My old phone is bigger than the new one.",
+      "The new one is more cheaper.",
+      "It also has a better camera.",
+      "But it isn't as strong as the old one."
+     ],
+     "wrongLine": 1,
+     "explanation": "Cheaper jest już w stopniu wyższym, więc nie dodaje się more.",
+     "fix": "The new one is cheaper."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e2.3",
+   "title": "Zdania z if oraz strona bierna",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Stała zależność: tryb zerowy",
+     "principle": "Gdy po spełnieniu warunku zawsze dzieje się to samo, w obu częściach zdania stoi Present Simple.",
+     "formula": "If + Present Simple, Present Simple",
+     "example": {
+      "text": "If you heat ice, it melts. – Jeśli ogrzewasz lód, topi się.",
+      "note": "Tak mówisz o faktach i zwyczajach: If it rains, I take the bus."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Realny warunek w przyszłości",
+     "principle": "Gdy if lub when wprowadza warunek albo czas w przyszłości, w tej części użyj czasu teraźniejszego. Will stawiasz w drugiej części. (Pytanie „When will you come?” jest poprawne.)",
+     "formula": "If / When + Present Simple, will + V",
+     "example": {
+      "text": "If it rains, we'll stay in. – Jeśli będzie padać, zostaniemy w domu.",
+      "note": "Części można zamienić miejscami: We'll stay in if it rains. Wtedy bez przecinka."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Unless, czyli jeśli nie",
+     "principle": "Unless znaczy „jeśli nie” albo „chyba że”. Samo zawiera przeczenie, więc nie dodajesz po nim not.",
+     "formula": "unless = if … not",
+     "example": {
+      "text": "You'll be late unless you hurry. – Spóźnisz się, jeśli się nie pospieszysz.",
+      "note": "To samo z if: You'll be late if you don't hurry."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "13.1",
+      "page": 16
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.3.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\n13.1. Take an umbrella or you’ll get wet.\nIF\nYou’ll get wet _____ take an umbrella.",
+     "connection": "Zastanów się, w jakim przypadku zmokniesz.",
+     "solution": [
+      "„Take an umbrella or you'll get wet” – weź parasol, bo inaczej zmokniesz.",
+      "Z IF: zmokniesz, jeśli nie weźmiesz parasola.",
+      "Po if stoi Present Simple z przeczeniem: you don't. Czasownik take jest już za luką.",
+      "Wstawiasz: if you don't. Samo unless nie spełnia polecenia, bo trzeba użyć IF."
+     ],
+     "answer": "if you don't / if you do not"
+    },
+    {
+     "type": "rule",
+     "title": "Strona bierna: teraz i zwykle",
+     "principle": "Gdy ważne jest, co się robi, a nie kto to robi, użyj strony biernej. O teraźniejszości i zwyczajach: am, is, are.",
+     "formula": "am / is / are + III forma",
+     "example": {
+      "text": "English is spoken here. – Tu mówi się po angielsku.",
+      "note": "III forma regularna ma -ed: clean → cleaned. Formy nieregularne zapamiętaj: speak → spoken, make → made."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "12.2",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.2.\n\nI found on the internet that there is a Pretend To Be A Time Traveller Day. The day 12.2. _____ on 8th December. So that means it will be next Sunday.",
+     "options": [
+      "A. has celebrated",
+      "B. is celebrating",
+      "C. is celebrated"
+     ],
+     "connection": "Sprawdź, czy podmiot sam wykonuje czynność.",
+     "solution": [
+      "Podmiot „The day” nie wykonuje czynności: ten dzień jest obchodzony.",
+      "Potrzebna jest strona bierna: is + III forma, czyli is celebrated.",
+      "Odpowiedzi A i B to strona czynna: wynikałoby z nich, że dzień sam coś świętuje."
+     ],
+     "answer": "C. is celebrated"
+    },
+    {
+     "type": "rule",
+     "title": "Strona bierna w przeszłości",
+     "principle": "O tym, co zostało zrobione w przeszłości, mówisz w stronie biernej z was albo were.",
+     "formula": "was / were + III forma",
+     "example": {
+      "text": "This house was built in 1900. – Ten dom zbudowano w 1900 roku.",
+      "note": "Wykonawcę dodajesz po by: painted by my sister. They were eating to nie strona bierna (forma -ing)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "12.3",
+      "page": 14
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.3.\n\nAn eco-friendly building made of old plastic bottles has recently appeared in Atlanta, USA. […] When the building 12.3. _____, they returned to see the final result.",
+     "options": [
+      "A. was completed",
+      "B. completed",
+      "C. has completed"
+     ],
+     "connection": "Sprawdź, czy podmiot sam wykonuje czynność i kiedy to było.",
+     "solution": [
+      "„they returned” pokazuje, że mowa o przeszłości.",
+      "Budynek sam niczego nie kończy: to on został ukończony.",
+      "Potrzebne jest was + III forma: was completed.",
+      "Odpowiedzi B i C to strona czynna."
+     ],
+     "answer": "A. was completed"
+    },
+    {
+     "type": "rule",
+     "title": "Strona bierna w przyszłości",
+     "principle": "O tym, co zostanie zrobione, mówisz: will be i III forma. Wyrazu be nie wolno pominąć.",
+     "formula": "will be + III forma",
+     "example": {
+      "text": "The winner will be chosen tomorrow. – Zwycięzca zostanie wybrany jutro.",
+      "note": "Strona czynna: We will choose the winner. Bierna: The winner will be chosen."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "13.3",
+      "page": 15
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.4.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\n13.3. We will finish this project on Monday.\nBE\nThis project _____ on Monday.",
+     "connection": "Zobacz, co stoi na początku nowego zdania.",
+     "solution": [
+      "Zdanie wyjściowe: skończymy ten projekt w poniedziałek.",
+      "Teraz na początku stoi „This project”: projekt zostanie ukończony.",
+      "Budowa: will + be + III forma, a finish → finished.",
+      "Wstawiasz: will be finished (trzy wyrazy, to cały limit)."
+     ],
+     "answer": "will be finished"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Will po if",
+     "work": [
+      "If it will rain, we'll stay in."
+     ],
+     "note": "To dosłowne tłumaczenie z polskiego „jeśli będzie padać”."
+    },
+    {
+     "type": "trap_right",
+     "title": "Po if czas teraźniejszy",
+     "work": [
+      "If it rains, we'll stay in."
+     ],
+     "note": "W części z if stoi Present Simple, a will tylko w drugiej."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Plan na popołudnie. Wskaż zdanie z błędem.",
+     "lines": [
+      "I'm going to the library this afternoon.",
+      "If I finish early, I'll go for a walk.",
+      "When I will get home, I'll call you.",
+      "If you're free, we'll watch a film."
+     ],
+     "wrongLine": 2,
+     "explanation": "W części zdania z when, która mówi o przyszłości, nie stawia się will.",
+     "fix": "When I get home, I'll call you."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e2.4",
+   "title": "Przedimki, ilości, zaimki i pytania",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "A, an i the",
+     "principle": "A lub an wprowadza jedną rzecz po raz pierwszy. The wskazuje rzecz już znaną.",
+     "formula": "a / an + policzalny w l. poj. → the",
+     "example": {
+      "text": "I have a dog. The dog is black. – Mam psa. Ten pies jest czarny.",
+      "note": "An stoi przed samogłoską w wymowie: an egg, an hour, ale a university. Przy zawodzie: My dad is an engineer."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "There is, there are, some i any",
+     "principle": "There is łączy się z liczbą pojedynczą i rzeczownikiem niepoliczalnym, there are z liczbą mnogą. Some stoi zwykle w twierdzeniach, any w pytaniach i przeczeniach.",
+     "formula": "there is + l. poj. / niepoliczalny; there are + l. mn.",
+     "example": {
+      "text": "There aren't any apples. – Nie ma żadnych jabłek.",
+      "note": "There is some milk. Is there any bread?"
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "13.3",
+      "page": 16
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.3. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyrazy już podane.\n\n13.3. There (be / three / egg) _____ in the fridge. To make pancakes we need to buy milk and flour.",
+     "connection": "Zwróć uwagę na liczbę w nawiasie.",
+     "solution": [
+      "Three oznacza liczbę mnogą, więc rzeczownik dostaje -s: eggs.",
+      "Z liczbą mnogą łączy się there are.",
+      "Wstawiasz: are three eggs (trzy wyrazy, to cały limit)."
+     ],
+     "answer": "are three eggs"
+    },
+    {
+     "type": "rule",
+     "title": "Many, much, a few, a little",
+     "principle": "Many i a few łączą się z rzeczownikami policzalnymi w liczbie mnogiej, much i a little z niepoliczalnymi.",
+     "formula": "many / (a) few + l. mn.; much / (a) little + niepoliczalny",
+     "example": {
+      "text": "How much time? – Ile czasu?\na few friends – kilku przyjaciół",
+      "note": "A few, a little: kilka, trochę. Few i little bez a: mało, prawie wcale. A lot of pasuje do obu rodzajów."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "12.2",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.2.\n\nOne player thinks of a word and tells the other player how 12.2. _____ letters it has.",
+     "options": [
+      "A. lots of",
+      "B. much",
+      "C. many"
+     ],
+     "connection": "Sprawdź rzeczownik po luce.",
+     "solution": [
+      "Po how potrzebny jest wyraz, który razem z nim znaczy „ile”.",
+      "Letters to rzeczownik policzalny w liczbie mnogiej: how many.",
+      "Much łączy się z niepoliczalnymi, a połączenie „how lots of” nie istnieje."
+     ],
+     "answer": "C. many"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "12.3",
+      "page": 17
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.3.\n\nYou can visit the LEGO House all year round, except for 12.3. _____ days during the Christmas holidays.",
+     "options": [
+      "A. more",
+      "B. a little",
+      "C. a few"
+     ],
+     "connection": "Zwróć uwagę na rzeczownik po luce i sens zdania.",
+     "solution": [
+      "Sens: można zwiedzać przez cały rok, z wyjątkiem kilku dni w okresie świąt.",
+      "Dni można policzyć, więc a few.",
+      "A little łączy się z niepoliczalnymi, a more nie ma tu sensu, bo wcześniej nie było mowy o żadnych dniach."
+     ],
+     "answer": "C. a few"
+    },
+    {
+     "type": "rule",
+     "title": "Liczenie rzeczy niepoliczalnych",
+     "principle": "Rzeczownik niepoliczalny nie ma a, an ani liczby mnogiej. Ilość określasz przez porcję lub opakowanie.",
+     "formula": "a piece / cup / bottle of + rzeczownik; two pieces of…",
+     "example": {
+      "text": "two cups of tea – dwie filiżanki herbaty",
+      "note": "Niepoliczalne są też: advice, information, money, homework, furniture. Mówisz some advice."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "13.1",
+      "page": 18
+     },
+     "prompt": "Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasie. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdanie logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanego fragmentu.\nUwaga! W lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.\n\nCan I have two (piece / cheesecake) _____, please?",
+     "connection": "Prosisz o dwie porcje ciasta.",
+     "solution": [
+      "Two wymaga liczby mnogiej: piece → pieces.",
+      "Między porcją a nazwą jedzenia stoi of.",
+      "Cheesecake to tutaj ciasto dzielone na kawałki, więc zostaje bez -s.",
+      "Wstawiasz: pieces of cheesecake (trzy wyrazy, limit to cztery)."
+     ],
+     "answer": "pieces of cheesecake"
+    },
+    {
+     "type": "rule",
+     "title": "Zaimki i 's",
+     "principle": "Gdy zaimek jest dopełnieniem (po czasowniku lub przyimku), ma formę me, him, her, them. Właściciela wskazuje 's przy osobie albo przymiotnik dzierżawczy (my, his, their).",
+     "formula": "me / him / her / them; my / his / her / their; osoba + 's",
+     "example": {
+      "text": "Give them Anna's address. – Daj im adres Anny.",
+      "note": "I know them. Come with me. Their house – ich dom. Przy liczbie mnogiej na -s sam apostrof: my parents' car."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "13.4",
+      "page": 15
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.4. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów. Uwaga! W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.\n\n13.4. Oops, I have to go back home. I’ve taken a pair of my (father / shoe) _____ by mistake. He will be angry.\n\nUzupełnij lukę 13.4.",
+     "connection": "Zastanów się, czyje to buty.",
+     "solution": [
+      "Mowa o parze butów należących do taty.",
+      "Do właściciela dodajesz 's: father's.",
+      "Po a pair of rzeczownik stoi w liczbie mnogiej: shoes.",
+      "Wstawiasz: father's shoes."
+     ],
+     "answer": "father's shoes"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2025,
+      "number": "12.2",
+      "page": 15
+     },
+     "prompt": "(Fragment zadania) Przeczytaj tekst. Wybierz poprawne uzupełnienie luki 12.2.\n\nIt's enough to have strips of paper in various colours, scissors, glue and two metal tools for holding the strips of paper and giving 12.2. _____ the shapes you want.",
+     "options": [
+      "A. they",
+      "B. their",
+      "C. them"
+     ],
+     "connection": "Ustal, co zastępuje słowo w luce i jaką pełni rolę po „giving”.",
+     "solution": [
+      "„giving … the shapes you want” to nadawanie czemuś wybranych kształtów.",
+      "Chodzi o paski papieru, czyli liczbę mnogą.",
+      "Po czasowniku stoi zaimek dopełnienia: them.",
+      "They jest podmiotem, a their nie może stać przed the."
+     ],
+     "answer": "C. them"
+    },
+    {
+     "type": "rule",
+     "title": "Budowa pytań",
+     "principle": "Po wyrazie pytającym stoi operator, potem podmiot i czasownik. W pytaniu o podmiot nie używasz do, does ani did.",
+     "formula": "Wh + operator + podmiot + V?; Who + V-s…?",
+     "example": {
+      "text": "Where do you live? – Gdzie mieszkasz?\nWho lives here? – Kto tu mieszka?",
+      "note": "Po did i does forma podstawowa: Where did you go? Po has i have trzecia forma: Has she ever visited Scotland?"
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "13.1",
+      "page": 15
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.4.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\n13.1. How much is petrol in Poland?\nCOST\nHow much _____ in Poland?",
+     "connection": "Przekształć pytanie, używając podanego czasownika.",
+     "solution": [
+      "Zdanie wyjściowe pyta, ile kosztuje benzyna w Polsce.",
+      "Cost to czasownik, więc w Present Simple potrzebny jest operator.",
+      "Petrol to rzeczownik niepoliczalny (można go zastąpić przez it), więc operatorem jest does.",
+      "Szyk: operator, podmiot, czasownik.",
+      "Wstawiasz: does petrol cost (trzy wyrazy, to cały limit)."
+     ],
+     "answer": "does petrol cost"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Informacja bez an",
+     "work": [
+      "I need an information about the trip."
+     ],
+     "note": "Polskie „informacja” da się policzyć, ale angielskie information – nie."
+    },
+    {
+     "type": "trap_right",
+     "title": "Some information",
+     "work": [
+      "I need some information about the trip."
+     ],
+     "note": "Jedna informacja to a piece of information."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Prośba o pomoc. Wskaż zdanie z błędem.",
+     "lines": [
+      "I've got a problem.",
+      "I have a lot of homework today.",
+      "Can you give me some advices?",
+      "I need a little help with maths."
+     ],
+     "wrongLine": 2,
+     "explanation": "Advice jest niepoliczalne, więc nie dostaje -s.",
+     "fix": "Can you give me some advice?"
+    }
+   ]
+  }
+ ]
+}

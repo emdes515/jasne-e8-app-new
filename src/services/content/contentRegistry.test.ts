@@ -234,77 +234,20 @@ test('Rekomendacja wznawia teorię lub sesję i wybiera kolejną lekcję danego 
   assert.equal(registry.getRecommendedLesson(initial, 'polish'), MATH_LESSON_1_1);
 });
 
-test('Polskie działy lekturowe (pol_ch01..03) grupują zadania w Paszporty Lektur bez gubienia zadań', async () => {
-  const kamienie1 = makeTask('pol-kam-1', 'polish', 'pol_ch01', ['lesson:p1.1'], {
-    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.1'], skillTags: ['Kamienie na szaniec'] },
+test('Działy lekturowe zachowują podział na lekcje, a Paszport i przewodnik są dodatkami bez zadań', async () => {
+  const task = makeTask('pol-kam-1', 'polish', 'pol_ch01', ['lesson:p1.2'], {
+    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.2'], skillTags: ['Kamienie na szaniec'] },
   });
-  const kamienie2 = makeTask('pol-kam-2', 'polish', 'pol_ch01', ['lesson:p1.2'], {
-    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.2'], skillTags: ['kamienie_na_szaniec'] },
-  });
-  const malyKsiaze = makeTask('pol-mk-1', 'polish', 'pol_ch01', ['lesson:p1.1'], {
-    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.1'], skillTags: ['maly-ksiaze'] },
-  });
-  const unmapped = makeTask('pol-other-1', 'polish', 'pol_ch01', ['lesson:p1.9'], {
-    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.9'], skillTags: ['motyw_ogolny'] },
-  });
-  const examOnly = makeTask('pol-exam-only', 'polish', 'pol_ch01', ['lesson:p1.1'], {
-    lessonEligible: false,
-    taxonomy: { primaryChapterId: 'pol_ch01', lessonIds: ['lesson:p1.1'], skillTags: ['opowiesc_wigilijna'] },
-  });
+  const registry = await loadRegistry(makePack('pol_ch01', 'polish', [task]));
+  assert.deepEqual(registry.getLessonsForChapter('polish', 'pol_ch01').map((l) => l.id), ['lesson:p1.2']);
 
-  const registry = await loadRegistry(
-    makePack('pol_ch01', 'polish', [kamienie1, kamienie2, malyKsiaze, unmapped, examOnly])
-  );
-
-  const lessons = registry.getLessonsForChapter('polish', 'pol_ch01');
-  assert.deepEqual(
-    lessons.map((l) => l.id),
-    ['pol_lektura_kamienie_na_szaniec', 'pol_lektura_maly_ksiaze', 'pol_ch01_inne']
-  );
-  assert.deepEqual(lessons.map((l) => l.nodeNumber), ['1.1', '1.2', '1.3']);
-  assert.deepEqual(lessons[0].tasks.map((t) => t.id), [kamienie1.id, kamienie2.id]);
-  assert.deepEqual(lessons[1].tasks.map((t) => t.id), [malyKsiaze.id]);
-  assert.deepEqual(lessons[2].tasks.map((t) => t.id), [unmapped.id]);
-
-  // Wszystkie zadania kwalifikujące się do lekcji trafiły do lekcji (0 zgubionych zadań), a examOnly pozostaje w rejestrze
-  const lessonTaskIds = new Set(lessons.flatMap((l) => l.tasks.map((t) => t.id)));
-  assert.equal(lessonTaskIds.size, 4);
-  assert.equal(registry.getChapterTaskCount('pol_ch01'), 5);
-  assert.equal(registry.getTaskById(examOnly.id)?.id, examOnly.id);
-  assert.equal(registry.getLessonById('pol_lektura_opowiesc_wigilijna'), undefined);
-});
-
-test('Zadanie z tagami dwóch lektur nie duplikuje się w pol_ch02 i działa poprawnie w pol_ch03', async () => {
-  const dualTag = makeTask('pol-dual-1', 'polish', 'pol_ch02', ['lesson:p2.1'], {
-    taxonomy: { primaryChapterId: 'pol_ch02', lessonIds: ['lesson:p2.1'], skillTags: ['Pan Tadeusz', 'Dziady cz. II'] },
-  });
-  const balladyna = makeTask('pol-bal-1', 'polish', 'pol_ch02', ['lesson:p2.2'], {
-    taxonomy: { primaryChapterId: 'pol_ch02', lessonIds: ['lesson:p2.2'], skillTags: ['balladyna'] },
-  });
-  const mity = makeTask('pol-mit-1', 'polish', 'pol_ch03', ['lesson:p3.1'], {
-    taxonomy: { primaryChapterId: 'pol_ch03', lessonIds: ['lesson:p3.1'], skillTags: ['mity_greckie'] },
-  });
-  const ch3Other = makeTask('pol-ch3-other', 'polish', 'pol_ch03', ['lesson:p3.2'], {
-    taxonomy: { primaryChapterId: 'pol_ch03', lessonIds: ['lesson:p3.2'], skillTags: ['inne_motywy'] },
-  });
-
-  const registry = await loadRegistry(
-    makePack('pol_ch02', 'polish', [dualTag, balladyna]),
-    makePack('pol_ch03', 'polish', [mity, ch3Other])
-  );
-
-  const ch2Lessons = registry.getLessonsForChapter('polish', 'pol_ch02');
-  const ch2AssignedIds = ch2Lessons.flatMap((l) => l.tasks.map((t) => t.id));
-  assert.equal(ch2AssignedIds.filter((id) => id === dualTag.id).length, 1);
-  assert.equal(ch2AssignedIds.length, 2);
-
-  const ch3Lessons = registry.getLessonsForChapter('polish', 'pol_ch03');
-  assert.deepEqual(
-    ch3Lessons.map((l) => l.id),
-    ['pol_lektura_mity_greckie', 'pol_ch03_inne']
-  );
-  assert.deepEqual(ch3Lessons[0].tasks.map((t) => t.id), [mity.id]);
-  assert.deepEqual(ch3Lessons[1].tasks.map((t) => t.id), [ch3Other.id]);
+  const all = Object.values(SUBJECT_CHAPTERS).flat().flatMap((ch) => registry.getChapterExtras(ch.chapterId));
+  assert.equal(all.length, 20 + POLISH_LEKTURY_PASSPORTS.length);
+  for (const extra of all) {
+    assert.equal(registry.getLessonById(extra.id), extra);
+    assert.ok(extra.theory.length > 0);
+    assert.deepEqual(extra.tasks, []);
+  }
 });
 
 test('Wszystkie Paszporty Lektur E8 mają unikatowe ID, 4 karty Bento i brak matematycznych wrapperów \\text{}', () => {

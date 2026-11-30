@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { topicLabel } from '../../lib/topicLabel';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { type SessionCompletionSummary, useAppState } from '../../context/AppStateContext';
 import { contentRegistry } from '../../services/content/contentRegistry';
@@ -18,7 +19,7 @@ export function LessonSummaryModal({ summary }: { summary: SessionCompletionSumm
   const isRescue = summary.source === 'rescue';
   const hasReview = isLesson && summary.reviewTaskIds.length > 0;
   const assessedCount = summary.totalCount - summary.ungradedCount;
-  const reviewTopics = [...new Set(summary.reviewTaskIds.map((id) => contentRegistry.getTaskById(id)?.topicTag).filter(Boolean))];
+  const reviewTopics = [...new Set(summary.reviewTaskIds.map((id) => topicLabel(contentRegistry.getTaskById(id)?.topicTag)).filter(Boolean))];
 
   function leaveSummary() {
     clearSessionSummary();
@@ -28,12 +29,12 @@ export function LessonSummaryModal({ summary }: { summary: SessionCompletionSumm
   return (
     <section className="study-panel space-y-5 p-4 sm:space-y-6 sm:p-7" aria-labelledby="lesson-summary-title">
       <header className="border-b border-[var(--border-subtle)] pb-4">
-        <p className="text-xs font-extrabold text-[var(--accent-text)]">
-          {isLesson ? 'Lekcja ukończona' : isRescue ? 'Koniec misji ratunkowej' : 'Powtórka ukończona'}
-        </p>
-        <h1 id="lesson-summary-title" className="mt-1 text-balance font-display text-xl font-extrabold sm:text-3xl">
+        <h1 id="lesson-summary-title" className="text-balance font-display text-xl font-extrabold sm:text-3xl">
           {summary.title}
         </h1>
+        <p className="mt-1 text-sm font-bold text-[var(--text-secondary)]">
+          {isLesson ? 'Lekcja ukończona' : isRescue ? 'Koniec misji ratunkowej' : 'Powtórka ukończona'}
+        </p>
       </header>
 
       <section aria-labelledby="lesson-diagnosis" className="space-y-3">
@@ -54,7 +55,7 @@ export function LessonSummaryModal({ summary }: { summary: SessionCompletionSumm
           <p className="text-xs text-[var(--text-secondary)]">Samodzielnie porównane zadania ({summary.ungradedCount}) są poza wynikiem punktowym.</p>
         )}
         {hasReview && (
-          <div className="space-y-3 rounded-xl border border-[var(--accent-primary)]/35 bg-[var(--accent-primary)]/8 p-3.5 sm:p-4">
+          <div className="space-y-3 rounded-md bg-[var(--bg-elevated)] p-3.5 sm:p-4">
             <div>
               <h3 className="font-extrabold">Zadania do poprawy · {summary.reviewTaskIds.length}</h3>
               {reviewTopics.length > 0 && (
@@ -78,7 +79,7 @@ export function LessonSummaryModal({ summary }: { summary: SessionCompletionSumm
                   : 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta ucznia.'}
               </p>
             )}
-            <TactileButton onClick={() => openLessonTheory(nextLesson.id)}>
+            <TactileButton variant={hasReview ? 'secondary' : 'primary'} onClick={() => openLessonTheory(nextLesson.id)}>
               {hasStudentAccount ? 'Otwórz następną lekcję' : 'Odblokuj kolejną lekcję'}
               <ArrowRight size={17} aria-hidden="true" />
             </TactileButton>

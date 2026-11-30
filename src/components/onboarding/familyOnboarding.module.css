@@ -57,12 +57,7 @@
 }
 
 .steps li[data-done='true'] {
-  background: var(--accent-primary);
-}
-
-.steps li[aria-current='step'] {
-  outline: 1px solid var(--accent-text);
-  outline-offset: 2px;
+  background: var(--subject);
 }
 
 .back {
@@ -74,7 +69,7 @@
   color: var(--info-text);
   font-size: 0.875rem;
   font-weight: 700;
-  border-radius: 0.625rem;
+  border-radius: 0.75rem;
   cursor: pointer;
 }
 
@@ -92,7 +87,6 @@
 
 /* Hero stage: comfortable space on mobile and desktop with ZERO mascot clipping */
 .art {
-  --stage-glow: var(--accent-primary);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -100,24 +94,10 @@
   gap: 1rem;
   min-width: 0;
   overflow: visible;
-  border: 1px solid var(--border-subtle);
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   padding: 1rem 1rem 1.125rem;
-  background:
-    radial-gradient(
-      ellipse at 50% 24%,
-      color-mix(in srgb, var(--stage-glow) 18%, transparent),
-      transparent 68%
-    ),
-    var(--bg-elevated);
-}
-
-.art[data-color='blue_wave'] {
-  --stage-glow: var(--info);
-}
-
-.art[data-color='emerald_pulse'] {
-  --stage-glow: var(--success);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .stageHero {
@@ -161,9 +141,9 @@
 
 .speechBubble {
   width: 100%;
-  border: 1px solid var(--border-subtle);
-  border-radius: 0.9rem;
-  background: var(--bg-surface);
+  border-radius: 0.75rem;
+  background: var(--bg-inset);
+  box-shadow: var(--shadow-well);
   padding: 0.75rem 0.9rem;
 }
 
@@ -210,9 +190,9 @@
   flex-direction: column;
   gap: 1.125rem;
   min-width: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   padding: clamp(1rem, 3.2vw, 1.75rem);
 }
 
@@ -232,8 +212,10 @@
   color: var(--text-primary);
 }
 
-.card h1:focus:not(:focus-visible),
-.card h2:focus:not(:focus-visible) {
+.card h1[tabindex='-1']:focus,
+.card h1[tabindex='-1']:focus-visible,
+.card h2[tabindex='-1']:focus,
+.card h2[tabindex='-1']:focus-visible {
   outline: none;
 }
 
@@ -273,8 +255,6 @@
 }
 
 .subjectCard {
-  --subject-color: var(--accent-primary);
-  --subject-text: var(--accent-text);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -282,37 +262,23 @@
   width: 100%;
   min-height: 56px;
   padding: 0.75rem 0.875rem;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 0.95rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
   background: var(--bg-elevated);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
-}
-
-.subjectCard[data-tone='polish'] {
-  --subject-color: var(--danger);
-  --subject-text: var(--danger);
-}
-
-.subjectCard[data-tone='english'] {
-  --subject-color: var(--success);
-  --subject-text: var(--success-text);
-}
-
-.subjectCard[aria-pressed='true'] {
-  border-color: var(--subject-color);
-  background: color-mix(in srgb, var(--subject-color) 11%, var(--bg-elevated));
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 @media (hover: hover) {
   .subjectCard:hover {
-    border-color: var(--subject-color);
+    border-color: var(--text-secondary);
   }
 }
 
-.subjectCard:active {
-  transform: translateY(1px);
+.subjectCard[aria-pressed='true'] {
+  border-color: var(--subject-text);
+  box-shadow: inset 0 0 0 1px var(--subject-text);
 }
 
 .subjectIcon {
@@ -320,9 +286,9 @@
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--subject-color) 35%, var(--border-subtle));
-  background: color-mix(in srgb, var(--subject-color) 14%, var(--bg-surface));
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--subject) 35%, var(--border-subtle));
+  background: color-mix(in srgb, var(--subject) 14%, var(--bg-surface));
   color: var(--subject-text);
   flex-shrink: 0;
 }
@@ -352,16 +318,17 @@
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border-radius: 999px;
+  border-radius: 0.5rem;
   border: 1.5px solid var(--border-subtle);
   background: var(--bg-surface);
-  color: var(--subject-text);
+  color: var(--bg-surface);
   flex-shrink: 0;
 }
 
 .subjectCard[aria-pressed='true'] .subjectCheck {
-  border-color: var(--subject-color);
-  background: color-mix(in srgb, var(--subject-color) 18%, var(--bg-surface));
+  border-color: var(--subject-text);
+  background: var(--subject-text);
+  color: var(--bg-surface);
 }
 
 .ctaStack {
@@ -414,8 +381,8 @@
   gap: 0.2rem;
   min-height: 52px;
   padding: 0.55rem 0.5rem;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
   background: var(--bg-elevated);
   color: var(--text-primary);
   text-align: center;
@@ -435,19 +402,16 @@
   line-height: 1.25;
 }
 
-.choiceButton[aria-pressed='true'] {
-  border-color: var(--accent-primary);
-  background: color-mix(in srgb, var(--accent-primary) 13%, var(--bg-elevated));
-}
-
-.choiceButton[aria-pressed='true'] strong {
-  color: var(--accent-text);
-}
-
 @media (hover: hover) {
   .choiceButton:hover {
-    border-color: var(--accent-text);
+    border-color: var(--text-secondary);
   }
+}
+
+.choiceButton[aria-pressed='true'] {
+  border-color: var(--subject-text);
+  box-shadow: inset 0 0 0 1px var(--subject-text);
+  background: color-mix(in srgb, var(--subject-text) 12%, var(--bg-elevated));
 }
 
 .colorGrid {
@@ -463,8 +427,8 @@
   gap: 0.6rem;
   min-height: 48px;
   padding: 0.55rem 0.75rem;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
   background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 0.84rem;
@@ -482,15 +446,15 @@
   --swatch-color: var(--success);
 }
 
-.colorButton[aria-pressed='true'] {
-  border-color: var(--swatch-color);
-  background: color-mix(in srgb, var(--swatch-color) 13%, var(--bg-elevated));
-}
-
 @media (hover: hover) {
   .colorButton:hover {
-    border-color: var(--swatch-color);
+    border-color: var(--text-secondary);
   }
+}
+
+.colorButton[aria-pressed='true'] {
+  border-color: var(--subject-text);
+  box-shadow: inset 0 0 0 1px var(--subject-text);
 }
 
 .swatch {
@@ -529,7 +493,7 @@
   min-width: 0;
   padding: 0.5rem 0.75rem;
   border: 1.5px solid color-mix(in srgb, var(--text-secondary) 70%, transparent);
-  border-radius: 0.8rem;
+  border-radius: 0.75rem;
   background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 0.9375rem;
@@ -547,8 +511,8 @@
   gap: 0.4rem;
   min-height: 44px;
   padding: 0 0.875rem;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
   background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 0.84rem;
@@ -560,7 +524,7 @@
 
 @media (hover: hover) {
   .randomBtn:hover {
-    border-color: var(--accent-text);
+    border-color: var(--text-secondary);
   }
 }
 
@@ -593,23 +557,24 @@
   width: 100%;
   min-height: 52px;
   padding: 0.7rem 0.875rem;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
   background: var(--bg-elevated);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.ageOption[aria-checked='true'] {
-  border-color: var(--accent-primary);
-  background: color-mix(in srgb, var(--accent-primary) 11%, var(--bg-elevated));
-}
-
 @media (hover: hover) {
   .ageOption:hover {
-    border-color: var(--accent-text);
+    border-color: var(--text-secondary);
   }
+}
+
+.ageOption[aria-checked='true'] {
+  border-color: var(--subject-text);
+  box-shadow: inset 0 0 0 1px var(--subject-text);
+  background: color-mix(in srgb, var(--subject-text) 12%, var(--bg-elevated));
 }
 
 .radioDot {
@@ -632,11 +597,11 @@
 }
 
 .ageOption[aria-checked='true'] .radioDot {
-  border-color: var(--accent-primary);
+  border-color: var(--subject-text);
 }
 
 .ageOption[aria-checked='true'] .radioInner {
-  background: var(--accent-primary);
+  background: var(--subject-text);
 }
 
 .ageOptionText {
@@ -664,7 +629,7 @@
   align-items: flex-start;
   gap: 0.625rem;
   border: 1px dashed var(--border-subtle);
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
   background: var(--bg-elevated);
   padding: 0.875rem;
   color: var(--text-secondary);
@@ -693,7 +658,7 @@
   flex-direction: column;
   gap: 0.45rem;
   border: 1px solid color-mix(in srgb, var(--info) 35%, var(--border-subtle));
-  border-radius: 0.95rem;
+  border-radius: 0.75rem;
   background: color-mix(in srgb, var(--info) 8%, var(--bg-elevated));
   padding: 0.875rem 1rem;
 }
@@ -853,9 +818,5 @@
   .ageOption,
   .radioInner {
     transition: none;
-  }
-
-  .subjectCard:active {
-    transform: none;
   }
 }

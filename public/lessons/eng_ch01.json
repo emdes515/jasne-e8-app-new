@@ -1,0 +1,606 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "eng_ch01",
+ "lessons": [
+  {
+   "lessonId": "lesson:e1.1",
+   "title": "Present Simple i Present Continuous",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Present Simple: zwyczaje i fakty",
+     "principle": "Zwyczaje, stałe fakty i powtarzające się czynności opisuje Present Simple. Przy he, she, it i jednej osobie lub rzeczy (my sister) czasownik dostaje końcówkę -s lub -es.",
+     "formula": "I/you/we/they + V; he/she/it + V-s",
+     "example": {
+      "text": "My sister usually plays tennis on Fridays.",
+      "note": "Usually, often i always stoją przed zwykłym czasownikiem, ale po be: „She is always late”. Te słowa i every day często wskazują na Present Simple."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pytania i przeczenia w Present Simple",
+     "principle": "W pytaniach Present Simple użyj do/does, a w przeczeniach don't/doesn't. Czasownik główny ma wtedy formę podstawową bez -s. Czasownik be tych operatorów nie potrzebuje.",
+     "formula": "Do/Does + podmiot + V?; podmiot + don't/doesn't + V",
+     "example": {
+      "text": "Does Tom walk to school? — No, he doesn't walk there. He takes the bus.",
+      "note": "„What do you do?” to pytanie o zawód lub stałe zajęcie. Można odpowiedzieć: „I'm a nurse”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Present Continuous: teraz i tymczasowo",
+     "principle": "Czynności trwające właśnie teraz albo przejściowe w tym tygodniu czy miesiącu opisuje Present Continuous.",
+     "formula": "am/is/are + V-ing",
+     "example": {
+      "text": "This week I am staying at my grandma's.",
+      "note": "Na ten czas często wskazują m.in. now, right now, at the moment, this week."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pytania w Present Continuous",
+     "principle": "W pytaniu w Present Continuous czasownik am, is lub are przestaw przed podmiot. Wyraz pytający (what, why, where) stoi na samym początku.",
+     "formula": "(wyraz pytający) + am/is/are + podmiot + V-ing?",
+     "example": {
+      "text": "What are you reading at the moment?",
+      "note": "Nie dodawaj operatora do ani does, bo w zdaniu jest już am/is/are."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "6.1",
+      "page": 8
+     },
+     "prompt": "Uzupełnij dialog. Wpisz w lukę brakujący fragment wypowiedzi, tak aby otrzymać spójny i logiczny tekst. Wykorzystaj wyraz podany w nawiasie, ale nie zmieniaj jego formy. Lukę należy uzupełnić w języku angielskim.\nUwaga! W lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyraz już podany.\n\nX: Why (waiting) _____ here? The meeting is in another room.\nY: Oh, I didn’t know. Thanks.",
+     "connection": "Zwróć uwagę, gdzie i kiedy toczy się ta rozmowa.",
+     "solution": [
+      "Sytuacja dzieje się w tej chwili, a podany wyraz to forma z -ing („waiting”) — potrzebny jest czas Present Continuous.",
+      "Po „Why” ustaw szyk pytania: operator „are” + podmiot „you” + „waiting”.",
+      "Wpisz „are you waiting” (3 wyrazy — w limicie 4 wyrazów, bez zmiany podanej formy)."
+     ],
+     "answer": "are you waiting"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2019,
+      "number": "13.3",
+      "page": 15
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.4. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów. Uwaga! W każdą lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.\n\n13.3. What (she / look / for) _____ now? Has she lost her phone again?\n\nUzupełnij lukę 13.3.",
+     "connection": "Sprawdź, o jaki moment pyta to zdanie.",
+     "solution": [
+      "Wyraz „now” wskazuje na czynność trwającą teraz, więc użyj Present Continuous.",
+      "Dla podmiotu „she” wybierz operator „is”, przestaw go przed „she”, a do „look” dodaj -ing.",
+      "Otrzymujesz „is she looking for” (4 wyrazy, zgodnie z limitem i kolejnością z nawiasu)."
+     ],
+     "answer": "is she looking for"
+    },
+    {
+     "type": "rule",
+     "title": "Czasowniki stanu bez formy ciągłej",
+     "principle": "Czasowniki opisujące stan, uczucia, wiedzę lub posiadanie (know, like, want, need, belong, prefer, believe) zwykle występują w Present Simple, nawet ze słowem now.",
+     "formula": "know / like / want / need / belong → Present Simple",
+     "example": {
+      "text": "I need help right now. This soup tastes great.",
+      "note": "Think (mieć opinię) i taste (mieć smak) to stany. Jako czynności mogą mieć -ing: „I'm thinking about our trip”."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Czasownik stanu z końcówką -ing",
+     "work": [
+      "I am knowing the answer now."
+     ],
+     "note": "Słowo „now” nie zmienia reguły: know opisuje stan wiedzy i nie przyjmuje formy ciągłej."
+    },
+    {
+     "type": "trap_right",
+     "title": "Czasownik stanu z końcówką -ing",
+     "work": [
+      "I know the answer now."
+     ],
+     "note": "Mówiąc o teraźniejszości, przy know, want, need i belong użyj Present Simple, także ze słowem now."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ola pisze do kolegi wiadomość z kawiarni. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Hi! I'm sitting in a nice café near the park.",
+      "My friend is drinking tea right now.",
+      "I'm wanting a hot chocolate.",
+      "We usually come here on Saturdays."
+     ],
+     "wrongLine": 2,
+     "explanation": "Czasownik „want” opisuje stan (chęć), dlatego nie występuje w czasie Present Continuous.",
+     "fix": "I want a hot chocolate."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e1.2",
+   "title": "Past Simple i Past Continuous",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Past Simple: zakończone zdarzenia",
+     "principle": "Zakończone zdarzenia z przeszłości opisuje Past Simple. Czasowniki regularne dostają -ed lub -d, a nieregularne mają II formę, której trzeba się nauczyć.",
+     "formula": "V-ed / II forma (+ yesterday, ago, last…)",
+     "example": {
+      "text": "We went to the zoo last Sunday and stayed for three hours.",
+      "note": "Stopped i cried są regularne mimo zmiany pisowni. Nieregularne to np. lose → lost, buy → bought, see → saw."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "13.2",
+      "page": 16
+     },
+     "prompt": "Uzupełnij zdania 13.1.–13.3. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasach. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdania logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanych fragmentów. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyrazy już podane.\n\n13.2. I checked John’s phone number twice before (I / phone) _____ him.",
+     "connection": "Zwróć uwagę na czas pierwszego czasownika w zdaniu.",
+     "solution": [
+      "Pierwsza część zdania („I checked”) jest w Past Simple i opisuje zakończoną sytuację z przeszłości.",
+      "Czasownik „phone” jest regularny i kończy się na -e, więc w Past Simple dopisujesz -d: „phoned”.",
+      "Wpisz „I phoned” (2 wyrazy — w limicie 3 wyrazów, bez zmiany kolejności)."
+     ],
+     "answer": "I phoned"
+    },
+    {
+     "type": "rule",
+     "title": "Pytania i przeczenia w Past Simple",
+     "principle": "W pytaniach i przeczeniach Past Simple zwykłe czasowniki łączą się z did lub didn't, które pokazują przeszłość. Czasownik główny ma wtedy formę podstawową.",
+     "formula": "Did + podmiot + V?; podmiot + didn't + V",
+     "example": {
+      "text": "Did you buy bread? — No, I didn't have time.",
+      "note": "Nie łącz wasn't z formą podstawową czasownika — zamiast „I wasn't have” powiedz „I didn't have”."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "13.2",
+      "page": 18
+     },
+     "prompt": "Uzupełnij zdanie. Wykorzystaj w odpowiedniej formie wyrazy podane w nawiasie. Nie należy zmieniać kolejności podanych wyrazów, trzeba natomiast – jeśli jest to konieczne – dodać inne wyrazy, tak aby otrzymać zdanie logiczne i gramatycznie poprawne. Wymagana jest pełna poprawność ortograficzna wpisywanego fragmentu.\nUwaga! W lukę możesz wpisać maksymalnie cztery wyrazy, wliczając w to wyrazy już podane.\n\nYesterday, I (not / close) _____ the front door and my cat got out.",
+     "connection": "Sprawdź, kiedy to się stało i co oznacza „not” w nawiasie.",
+     "solution": [
+      "Wyraz „Yesterday” wskazuje na zakończoną przeszłość, więc potrzebny jest czas Past Simple.",
+      "Przeczenie tworzysz przez „didn't” (lub „did not”) oraz podstawową formę czasownika „close” bez końcówki -d.",
+      "Wpisz „didn't close” (2 wyrazy, zgodnie z limitem 4 wyrazów)."
+     ],
+     "answer": "didn't close"
+    },
+    {
+     "type": "rule",
+     "title": "Czasownik be w przeszłości: was i were",
+     "principle": "Czasownik be ma w przeszłości dwie formy: was i were. Sam tworzy pytania i przeczenia, więc nigdy nie dodawaj do niego did.",
+     "formula": "I/he/she/it was (wasn't); you/we/they were (weren't)",
+     "example": {
+      "text": "Were you at school yesterday? — No, I wasn't.",
+      "note": "Pytanie „Did you at school?” jest błędne — z czasownikiem be używaj was/were, a nie did."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Past Continuous: czynność w trakcie",
+     "principle": "Past Continuous opisuje czynność, która trwała w konkretnym momencie w przeszłości. Samo yesterday nie wyklucza tego czasu, jeśli czynność była w trakcie.",
+     "formula": "was/were + V-ing",
+     "example": {
+      "text": "At 8 p.m. yesterday I was doing my homework.",
+      "note": "Dla I/he/she/it użyj was, a dla you/we/they — were."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Dłuższe tło i krótkie przerwanie: while i when",
+     "principle": "Gdy jedna czynność trwała (Past Continuous), a druga ją przerwała (Past Simple), dłuższe tło często wprowadza while, a przerwanie — when.",
+     "formula": "While + Past Continuous, Past Simple; Past Continuous + when + Past Simple",
+     "example": {
+      "text": "While Anna was walking home, she saw an old friend.",
+      "note": "Porównaj: „When Dad came home, I cooked dinner” (najpierw przyszedł) i „…I was cooking dinner” (gotowanie już trwało)."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Druga forma czasownika po did",
+     "work": [
+      "Did you saw my new bike?",
+      "No, I didn't saw it yesterday."
+     ],
+     "note": "Przeszłość jest już zaznaczona w did i didn't — druga forma czasownika to podwójne oznaczenie czasu."
+    },
+    {
+     "type": "trap_right",
+     "title": "Druga forma czasownika po did",
+     "work": [
+      "Did you see my new bike?",
+      "No, I didn't see it yesterday."
+     ],
+     "note": "Po did i didn't zawsze wstaw formę podstawową czasownika."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Kamil opowiada o szkolnej wycieczce. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Last Friday our class visited Kraków.",
+      "We walked around the Old Town for two hours.",
+      "We didn't went to the museum because it was closed.",
+      "On the way back, it started to rain."
+     ],
+     "wrongLine": 2,
+     "explanation": "Po „didn't” czasownik musi wrócić do formy podstawowej („go”), a nie stać w II formie („went”).",
+     "fix": "We didn't go to the museum because it was closed."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e1.3",
+   "title": "Present Perfect czy Past Simple",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Present Perfect: przeszłość ważna teraz",
+     "principle": "Present Perfect łączy przeszłość z teraźniejszością. Użyj go, gdy nie podajesz konkretnego czasu w przeszłości, a liczy się skutek widoczny teraz.",
+     "formula": "have/has + III forma (V-ed / past participle)",
+     "example": {
+      "text": "I have lost my keys.",
+      "note": "Skutek trwa teraz: nadal nie mam kluczy. Dla he/she/it użyj has."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Doświadczenia z całego życia: ever i never",
+     "principle": "O życiowych doświadczeniach aż do dziś mów w Present Perfect ze słowami ever (kiedykolwiek, w pytaniach i po stopniu najwyższym) oraz never (nigdy).",
+     "formula": "Have you ever + III forma?; have/has never + III forma",
+     "example": {
+      "text": "Have you ever been to London? — No, I have never been there. It's the best film I've ever seen.",
+      "note": "Po have/has stoi III forma (been, seen), nigdy II forma (went, saw)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "5.4",
+      "page": 6
+     },
+     "prompt": "Wybierz właściwą reakcję. Zakreśl jedną z liter: A, B albo C.\n\n5.4. Twoja koleżanka upiekła ciasto jabłkowe. Jak wyrazisz swoją pozytywną opinię o nim?",
+     "options": [
+      "A. It’s the best apple cake I’ve ever had.",
+      "B. Have another piece of the apple cake.",
+      "C. Let’s use my favourite recipe for apple cake."
+     ],
+     "connection": "Szukasz zdania, które chwali to konkretne ciasto.",
+     "solution": [
+      "Szukasz zdania wyrażającego pozytywną opinię o cieście.",
+      "Opcja A („It’s the best apple cake I’ve ever had.”) używa Present Perfect z „ever” i wyraża bardzo pozytywną opinię — najlepsze ciasto w życiu.",
+      "Opcja B to propozycja dokładki, a C dotyczy wyboru przepisu, więc poprawna jest odpowiedź A."
+     ],
+     "answer": "A"
+    },
+    {
+     "type": "rule",
+     "title": "Just, already i yet w Present Perfect",
+     "principle": "Just (właśnie) i already (już) stoją zwykle przed III formą czasownika, a yet (już w pytaniu, jeszcze w przeczeniu) — na końcu zdania.",
+     "formula": "have/has + just/already + III forma; haven't/hasn't + III forma + … + yet",
+     "example": {
+      "text": "I've just finished my homework. Have you finished your project yet?",
+      "note": "Słowo yet w tym znaczeniu występuje tylko w pytaniach i przeczeniach."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Różnica między has gone to a has been to",
+     "principle": "Has gone to oznacza, że ktoś poszedł lub pojechał i jeszcze nie wrócił (jest tam albo w drodze). Has been to znaczy, że ktoś był w tym miejscu i już wrócił.",
+     "formula": "has gone to (jeszcze nie wrócił) ≠ has been to (już wrócił)",
+     "example": {
+      "text": "Is Anna at home? — No, she has gone to the shop.",
+      "note": "Gdyby Anna już wróciła, pasowałoby zdanie „She has been to the shop”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "For i since: jak długo i od kiedy",
+     "principle": "For podaje długość okresu, a since — moment początkowy. Jeśli coś zaczęło się w przeszłości i trwa do dziś, użyj Present Perfect (nie czasu teraźniejszego jak po polsku).",
+     "formula": "for + długość (ten years); since + początek (2019, Christmas, I last saw you)",
+     "example": {
+      "text": "I have lived in Gdańsk since 2019. I have known him for ten years.",
+      "note": "Uwaga na kalkę z polskiego: mówimy „for three hours” (nie „since three hours”) i „have lived” (nie „live”)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "5.1",
+      "page": 6
+     },
+     "prompt": "Wybierz właściwą reakcję. Zakreśl jedną z liter: A, B albo C.\n\n5.1. Spotykasz dawno niewidzianą koleżankę. Co jej powiesz?",
+     "options": [
+      "A. It’s been a long time since I last saw you.",
+      "B. I’m sure we haven’t met before.",
+      "C. It was nice to see you last weekend."
+     ],
+     "connection": "Pomyśl, co mówi się komuś, kogo dawno się nie widziało.",
+     "solution": [
+      "Spotykasz dawno niewidzianą koleżankę.",
+      "Opcja A („It’s been a long time since I last saw you.”) łączy Present Perfect („It's been”) ze słowem „since” wskazującym moment ostatniego spotkania.",
+      "Opcja B zaprzecza znajomości, a C mówi o minionym weekendzie — poprawna jest odpowiedź A."
+     ],
+     "answer": "A"
+    },
+    {
+     "type": "rule",
+     "title": "Zakończony czas wymaga Past Simple",
+     "principle": "Gdy w zdaniu podajesz zakończony moment w przeszłości (yesterday, last week, in 2020, ago, at the age of…), nie używaj Present Perfect — wybierz Past Simple.",
+     "formula": "yesterday / ago / last… / in 2020 → Past Simple (II forma)",
+     "example": {
+      "text": "I have been to Italy. I went there in 2022.",
+      "note": "W pierwszym zdaniu liczy się doświadczenie, w drugim jest konkretny rok. W zdaniu z since główny czasownik stoi w Present Perfect („I haven't seen him since last week”), a po since może być Past Simple („since I last saw you”)."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "12.4",
+      "page": 14
+     },
+     "prompt": "Przeczytaj tekst. Wybierz poprawne uzupełnienie luk 12.1.–12.4. Zakreśl jedną z liter: A, B albo C.\n\nWILLIAM SHAKESPEARE’S SCHOOL LIFE\nDo you want to know what William Shakespeare’s school life was like? He started school when he was 7 years old. In those days, children attended school 12.1. _____ Monday to Saturday. Lessons started at 6 in the morning and finished at 5 in the afternoon so Shakespeare had very 12.2. _____ free time. He learned Latin, astronomy and logic but had no physical education. There were tests 12.3. _____ week and students were punished if they didn’t do well. At the age of fourteen, Shakespeare 12.4. _____ going to school because his father could not pay for it any more.\n\nUzupełnij lukę 12.4.",
+     "options": [
+      "A. stopped",
+      "B. has stopped",
+      "C. was stopping"
+     ],
+     "connection": "Zwróć uwagę na określenie czasu przed luką.",
+     "solution": [
+      "Wyrażenie „At the age of fourteen” oraz cały tekst o życiu Szekspira odnoszą się do zamkniętej przeszłości.",
+      "Present Perfect („has stopped”) nie łączy się z zakończonym momentem w przeszłości, a „was stopping” nie pasuje do jednorazowego przerwania nauki.",
+      "Poprawna forma w Past Simple to „stopped” — odpowiedź A."
+     ],
+     "answer": "A"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "13.4",
+      "page": 15
+     },
+     "prompt": "Wykorzystując wyrazy podane WIELKIMI literami, uzupełnij każde zdanie z luką, tak aby zachować sens zdania wyjściowego (13.1.–13.4.). Wymagana jest pełna poprawność ortograficzna i gramatyczna wpisywanych fragmentów zdań. Uwaga! Nie zmieniaj formy podanych wyrazów. W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\n13.4. I have been a member of the Animal Club for three months.\nMONTHS\nI joined the Animal Club _____.",
+     "connection": "Porównaj, co mówi czasownik „joined”, a co „have been”.",
+     "solution": [
+      "Skoro ktoś jest członkiem klubu od trzech miesięcy („for three months”), to dołączył do niego trzy miesiące temu.",
+      "Czasownik „joined” stoi w Past Simple, który łączy się z wyrazem „ago” na końcu określenia czasu.",
+      "Z niezmienionym słowem „MONTHS” wpisz „three months ago” (dopuszczalne też „3 months ago” — 3 wyrazy, w limicie)."
+     ],
+     "answer": "three months ago"
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Present Perfect z określeniem czasu",
+     "work": [
+      "I have seen him yesterday.",
+      "We have bought this car in 2020."
+     ],
+     "note": "Yesterday i in 2020 to zakończone momenty w przeszłości — nie wolno ich łączyć z Present Perfect."
+    },
+    {
+     "type": "trap_right",
+     "title": "Present Perfect z określeniem czasu",
+     "work": [
+      "I saw him yesterday.",
+      "We bought this car in 2020."
+     ],
+     "note": "Gdy podajesz zakończony czas (yesterday, last year, in 2020, ago), użyj Past Simple, a nie Present Perfect."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Maja pisze wpis na blogu o swoich wakacjach. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "I have visited three countries so far.",
+      "Last year we have visited Rome with my parents.",
+      "We saw the Colosseum and ate great pizza.",
+      "I have never been to Spain, so I want to go there next summer."
+     ],
+     "wrongLine": 1,
+     "explanation": "Określenie „Last year” wskazuje zakończony czas w przeszłości, dlatego wymaga Past Simple („visited”), a nie Present Perfect („have visited”).",
+     "fix": "Last year we visited Rome with my parents."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:e1.4",
+   "title": "Przyszłość: will, going to, Present Continuous",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Will: obietnica, nadzieja i nagła decyzja",
+     "principle": "Will wyraża przewidywanie oparte na opinii (I think…), nadzieję (I hope…), obietnicę oraz decyzję podjętą w chwili mówienia. Po will i won't stoi forma podstawowa bez to.",
+     "formula": "will ('ll) / won't + V",
+     "example": {
+      "text": "That bag looks heavy. I'll help you carry it.",
+      "note": "Nie dodawaj „to” po will — „I will to help” jest błędne."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2020,
+      "number": "5.2",
+      "page": 6
+     },
+     "prompt": "Wybierz właściwą reakcję. Zakreśl jedną z liter: A, B albo C.\n\n5.2. Chcesz utrzymywać kontakt z kolegą, który przeprowadza się do innego miasta. Co mu powiesz?",
+     "options": [
+      "A. I prefer to stay here.",
+      "B. I forgot to phone you.",
+      "C. I hope we’ll keep in touch."
+     ],
+     "connection": "Szukasz zdania, które wyraża nadzieję na dalszy kontakt.",
+     "solution": [
+      "Chcesz wyrazić nadzieję na utrzymanie kontaktu po przeprowadzce kolegi.",
+      "Opcja C („I hope we’ll keep in touch.”) używa „I hope” ze skróconą formą „'ll” (will) i wyraża nadzieję na pozostanie w kontakcie.",
+      "Opcja A dotyczy zostania na miejscu, a B zapomnianego telefonu — poprawna jest odpowiedź C."
+     ],
+     "answer": "C"
+    },
+    {
+     "type": "rule",
+     "title": "Be going to: wcześniejszy zamiar",
+     "principle": "Gdy plan lub zamiar powstał już przed rozmową, użyj konstrukcji be going to. Pamiętaj o właściwej formie czasownika be (am, is lub are).",
+     "formula": "am/is/are + going to + V",
+     "example": {
+      "text": "We've already decided — we are going to give the old furniture to charity.",
+      "note": "W przeciwieństwie do nagłej decyzji z will, tu plan był przemyślany wcześniej."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Be going to: to, co już widać",
+     "principle": "Konstrukcji be going to użyj także wtedy, gdy przewidujesz przyszłość na podstawie wyraźnego dowodu widocznego teraz.",
+     "formula": "dowód teraz → am/is/are going to + V",
+     "example": {
+      "text": "Look at those dark clouds! It's going to rain.",
+      "note": "Porównaj: chmury na niebie → „It's going to rain”; sama opinia → „I think it will rain tomorrow”."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Present Continuous: umówione plany",
+     "principle": "Konkretne, ustalone spotkania i umówione plany wyraża Present Continuous z określeniem przyszłego czasu.",
+     "formula": "am/is/are + V-ing + przyszły termin",
+     "example": {
+      "text": "I'm meeting Ola at five. I'm seeing the dentist tomorrow.",
+      "note": "Określenie czasu (tomorrow, this afternoon, on Saturday) pokazuje, że chodzi o przyszłość, a nie o chwilę obecną."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2021,
+      "number": "6.1",
+      "page": 7
+     },
+     "prompt": "Uzupełnij dialog. Wpisz w każdą lukę (6.1.–6.2.) brakujący fragment wypowiedzi, tak aby otrzymać spójny i logiczny tekst. Wykorzystaj wyrazy podane w nawiasie, ale nie zmieniaj ich formy. Luki należy uzupełnić w języku angielskim. Uwaga! W każdą lukę możesz wpisać maksymalnie trzy wyrazy, wliczając w to wyraz już podany.\n\nNatalie: I’m going swimming, and what about you, John? 6.1. (doing) _____ anything this afternoon?\nJohn: Yes, I’m going jogging. Have you seen my red hat anywhere?\nNatalie: No, sorry. But the black one is on the shelf.\nJohn: No, the black hat is too warm. 6.2. (help) _____ me look for the red one?\nNatalie: Sure, no problem. Let’s check in the wardrobe.\n\nUzupełnij lukę 6.1.",
+     "connection": "Natalie pyta Johna o plany na dzisiejsze popołudnie.",
+     "solution": [
+      "Pytanie o ustalone plany na „this afternoon” z podanym wyrazem „doing” wymaga czasu Present Continuous.",
+      "Zastosuj szyk pytania dla podmiotu „you”: „Are” przed „you”, a po nim niezmienione „doing”.",
+      "Wpisz „Are you doing” (3 wyrazy — dokładnie w limicie 3 wyrazów)."
+     ],
+     "answer": "Are you doing"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2023,
+      "number": "5.4",
+      "page": 7
+     },
+     "prompt": "Wybierz właściwą reakcję. Zakreśl jedną z liter: A, B albo C.\n\n5.4. Chcesz dowiedzieć się, czy Twój znajomy ma jakieś plany na weekend. Jak o to zapytasz?",
+     "options": [
+      "A. Will you do it for me at the weekend?",
+      "B. Do you often make plans for the weekend?",
+      "C. Are you doing anything during the weekend?"
+     ],
+     "connection": "Pytasz o plany na ten konkretny weekend, nie o zwyczaj ani o przysługę.",
+     "solution": [
+      "Pytasz o konkretne plany na nadchodzący weekend, a nie o ogólny zwyczaj czy prośbę o przysługę.",
+      "Opcja C („Are you doing anything during the weekend?”) używa Present Continuous do pytania o przyszłe plany.",
+      "Opcja A to prośba o pomoc, a B pyta o nawyk („often”) — poprawna jest odpowiedź C."
+     ],
+     "answer": "C"
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "english",
+      "year": 2024,
+      "number": "5.3",
+      "page": 6
+     },
+     "prompt": "Wybierz właściwą reakcję. Zakreśl jedną z liter: A, B albo C.\n\n5.3. Pytasz kolegę, o której godzinie macie się spotkać. Co powiesz?",
+     "options": [
+      "A. What time are we meeting?",
+      "B. How much time do we have for our meeting?",
+      "C. How many meetings were there?"
+     ],
+     "connection": "Ustal, o jaką informację masz zapytać.",
+     "solution": [
+      "Chcesz zapytać o godzinę umówionego spotkania, więc potrzebujesz pytania „What time…” i czasu Present Continuous.",
+      "Opcja A („What time are we meeting?”) oznacza dokładnie „O której się spotykamy?”.",
+      "Opcja B pyta, ile mamy czasu na spotkanie, a C — ile spotkań się odbyło. Poprawna jest odpowiedź A."
+     ],
+     "answer": "A"
+    },
+    {
+     "type": "rule",
+     "title": "Present Simple: rozkłady i programy",
+     "principle": "O stałych rozkładach jazdy, godzinach lotów, seansów i zajęć w przyszłości mów w czasie Present Simple.",
+     "formula": "rozkład / harmonogram → Present Simple (V / V-s)",
+     "example": {
+      "text": "The train leaves at 8.15 tomorrow. The film starts at 8 p.m.",
+      "note": "Pamiętaj o końcówce -s w 3. osobie liczby pojedynczej (the train leaves, the film starts)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Bez will po when i if",
+     "principle": "Gdy if (jeśli) lub when (kiedy) wprowadza warunek albo czas w przyszłości, użyj w tej części Present Simple, a will w części głównej. W pytaniu „When will you come?” will zostaje.",
+     "formula": "When / If + Present Simple, will + V",
+     "example": {
+      "text": "When I earn enough money, I'll buy a new bike.",
+      "note": "Tak samo jest po as soon as. Formy „If it will rain” i „When I will earn” to częsta kalka z języka polskiego."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Brak czasownika be w going to",
+     "work": [
+      "I going to visit my grandma tomorrow.",
+      "She going to buy a new jacket."
+     ],
+     "note": "Sama forma „going to” bez am, is lub are jest niepoprawna gramatycznie."
+    },
+    {
+     "type": "trap_right",
+     "title": "Brak czasownika be w going to",
+     "work": [
+      "I'm going to visit my grandma tomorrow.",
+      "She is going to buy a new jacket."
+     ],
+     "note": "Zawsze dodaj odmienione be (am/is/are) przed going to."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Bartek pisze o planach swojej rodziny na sobotę. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "On Saturday morning I'm meeting my friends at the skatepark.",
+      "My sister is going to bake a cake in the afternoon.",
+      "My parents going to paint the kitchen.",
+      "I think we'll all be very tired in the evening."
+     ],
+     "wrongLine": 2,
+     "explanation": "W konstrukcji „be going to” brakuje czasownika posiłkowego „are” przed „going to”.",
+     "fix": "My parents are going to paint the kitchen."
+    }
+   ]
+  }
+ ]
+}

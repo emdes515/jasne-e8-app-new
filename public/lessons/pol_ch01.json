@@ -1,0 +1,431 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "pol_ch01",
+ "lessons": [
+  {
+   "lessonId": "lesson:p1.1",
+   "title": "Opowieść wigilijna — przemiana i symbolika",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Kontrast przed przemianą",
+     "principle": "Przed przemianą skąpy, samotny Ebenezer Scrooge zostaje skontrastowany z życzliwym siostrzeńcem Fredem oraz ubogą, lecz kochającą się rodziną kancelisty Boba Cratchita.",
+     "formula": "cecha Scrooge’a (chciwość, chłód) kontra przeciwna cecha Freda i Cratchitów (życzliwość, miłość)",
+     "example": {
+      "text": "Scrooge odrzuca zaproszenie Freda na świąteczny obiad i odprawia kwestarzy, a Cratchitowie mimo biedy i choroby Małego Tima cieszą się wspólnym posiłkiem w święta.",
+      "note": "Fred zaprasza wuja ze szczerej życzliwości, a nie dla majątku."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Cztery zjawy jednej wigilijnej nocy",
+     "principle": "Scrooge’a odwiedzają łącznie cztery zjawy: najpierw duch wspólnika Jakuba Marleya (zmarłego siedem lat wcześniej), a potem trzy Duchy Świąt. Cała nauka mieści się w jedną noc.",
+     "formula": "Marley → Przeszłość → Teraźniejszość → Przyszłość = 4 zjawy (1 noc)",
+     "example": {
+      "text": "Wszystko zaczyna się wieczorem w Wigilię od zjawy Marleya, a kończy o poranku Bożego Narodzenia, gdy odmieniony Scrooge budzi się we własnym łóżku.",
+      "note": "Marley zapowiada wizyty w kolejne noce, ale rano okazuje się, że minęła tylko jedna. Nie myl też ról: Jakub Marley był wspólnikiem Scrooge’a w kantorze, a kancelistą był Bob Cratchit."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Geneza zła i konkretne dowody przemiany",
+     "principle": "Scrooge nie był zły od dziecka – w młodości kochał siostrę Fan, pracował u Fezziwiga i był zaręczony z Bellą, która odeszła przez jego chciwość. Wizje, zwłaszcza samotnej śmierci i własnego grobu, skłaniają go do dobrych czynów.",
+     "formula": "młodość → kult pieniądza → wstrząsające wizje → dobre czyny",
+     "example": {
+      "text": "W Boże Narodzenie Scrooge kupuje Cratchitom wielkiego indyka, obiecuje hojny datek na ubogich, idzie na obiad do Freda, a nazajutrz podnosi pensję Bobowi.",
+      "note": "Na egzaminie nie pisz ogólnikowo, że „stał się miły” – podaj konkretne uczynki z fabuły."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Symbolika zjaw i rekwizytów",
+     "principle": "Wygląd zjaw i rekwizyty mają sens moralny: łańcuch Marleya oznacza zniewolenie chciwością, dzieci Ciemnota i Nędza przestrzegają przed skutkami obojętności, a czarna szata i milczenie ostatniego Ducha budzą lęk przed śmiercią.",
+     "formula": "rekwizyt lub postać → rola w fabule → sens moralny",
+     "example": {
+      "text": "Marley cierpi, bo po śmierci nie może już czynić dobra. Duch Tegorocznych Świąt ostrzega szczególnie przed Ciemnotą, a Duch Przyszłych Świąt w milczeniu wskazuje grób Scrooge’a.",
+      "note": "Imiona duchów i dzieci mogą brzmieć trochę inaczej, zależnie od przekładu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2021,
+      "number": "9",
+      "page": 10
+     },
+     "prompt": "Uczniowie jednej ze szkół postanowili zaprojektować kalendarz na rok 2021, inspirowany lekturami szkolnymi. Poniżej znajdują się wybrane karty z kalendarza.\n\nWybierz jedną kartę z kalendarza. Następnie:\n• podaj tytuł lektury obowiązkowej, do której nawiązują elementy graficzne umieszczone na karcie\n• wyjaśnij związek dwóch wybranych elementów graficznych umieszczonych na karcie z treścią wskazanej przez Ciebie lektury.\n\nWybieram kartę nr …\nTytuł lektury obowiązkowej: …\nElement graficzny 1.: …\nWyjaśnienie: …\nElement graficzny 2.: …\nWyjaśnienie: …",
+     "originalOpen": true,
+     "connection": "Zadanie sprawdza związek elementów graficznych z treścią lektury.",
+     "solution": [
+      "Rozpoznaj lekturę na Karcie nr 4: zegar wskazujący dwunastą, złote monety, kołatka, pieczony indyk i duch w łańcuchach z kłódkami nawiązują do „Opowieści wigilijnej”.",
+      "Wybierz dwa elementy graficzne i dokładnie wyjaśnij ich związek z treścią utworu, np. ducha w łańcuchach oraz pieczonego indyka.",
+      "Duch owinięty łańcuchami z kłódkami to Jakub Marley, dawny wspólnik Scrooge’a, który ostrzegł go przed chciwością i zapowiedział trzy Duchy Świąt.",
+      "Pieczony indyk to świąteczny prezent, który odmieniony Scrooge kupił i wysłał ubogiej rodzinie swojego kancelisty Boba Cratchita."
+     ],
+     "answer": "Karta nr 4 – „Opowieść wigilijna”. Duch w łańcuchach – duch wspólnika Jakuba Marleya, który ostrzegł Scrooge’a i zapowiedział wizytę trzech Duchów Świąt. Pieczony indyk – prezent, który odmieniony Scrooge wysłał rodzinie Boba Cratchita."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Liczba zjaw, czas wizyty i ogólniki o przemianie",
+     "work": [
+      "Scrooge’a odwiedziły łącznie trzy duchy przez trzy kolejne noce.",
+      "Po ich wizycie bohater zmienił się i stał się miły dla ludzi."
+     ],
+     "note": "Pominięto ducha Jakuba Marleya i błędnie rozłożono akcję na trzy noce. Ogólnik „stał się miły” nie zastąpi konkretnych czynów z lektury."
+    },
+    {
+     "type": "trap_right",
+     "title": "Liczba zjaw, czas wizyty i ogólniki o przemianie",
+     "work": [
+      "Scrooge’a odwiedziły cztery zjawy (duch Marleya i trzy Duchy Świąt) podczas jednej wigilijnej nocy.",
+      "Przemianę potwierdził czynami: wysłał indyka Cratchitom, obiecał datek na ubogich i poszedł na obiad do Freda."
+     ],
+     "note": "Zapamiętaj: cztery zjawy, jedna wigilijna noc oraz konkretne uczynki dowodzące przemiany."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Kuba zapisał notatkę o wizycie zjaw w „Opowieści wigilijnej”. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Akcja utworu rozpoczyna się w Wigilię, siedem lat po śmierci Jakuba Marleya.",
+      "Na drzwiach domu Scrooge’a kołatka przybrała na chwilę wygląd twarzy zmarłego wspólnika.",
+      "Marley był dawnym kancelistą Scrooge’a i przez trzy noce pokazywał mu jego przyszły grób.",
+      "Wstrząsające wizje skłoniły Scrooge’a do wysłania indyka rodzinie Boba Cratchita."
+     ],
+     "wrongLine": 2,
+     "explanation": "Jakub Marley był wspólnikiem Scrooge’a (kancelistą był Bob Cratchit), wizyty trwały jedną wigilijną noc, a grób pokazał milczący Duch Przyszłych Świąt.",
+     "fix": "Marley był dawnym wspólnikiem Scrooge’a, a podczas jednej wigilijnej nocy przyszły grób pokazał bohaterowi Duch Przyszłych Świąt."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p1.2",
+   "title": "Kamienie na szaniec — bohaterowie, akcje i chronologia",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Trzej przyjaciele z Buków i źródło tytułu",
+     "principle": "Bohaterowie książki Aleksandra Kamińskiego to harcerze z zespołu Buków: Rudy (pomysłowość techniczna, niezłomność), Alek (brawura, odwaga) i Zośka (opanowanie, talent przywódczy). Tytuł pochodzi z wiersza „Testament mój” Juliusza Słowackiego.",
+     "formula": "Rudy = J. Bytnar | Alek = M. A. Dawidowski | Zośka = T. Zawadzki",
+     "example": {
+      "text": "Rudy skonstruował „wieczne pióro” do pisania farbą wielkich liter, Alek zrywał największe niemieckie flagi, a Zośka planował akcje Buków i im przewodził.",
+      "note": "„Kamienie na szaniec” to literatura faktu oparta na autentycznych losach warszawskich harcerzy."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Mały Sabotaż „Wawer”",
+     "principle": "W organizacji Małego Sabotażu „Wawer” harcerze prowadzili walkę psychologiczną z propagandą okupanta: dezorganizowali seanse kinowe, malowali kotwice Polski Walczącej i usuwali niemieckie symbole.",
+     "formula": "cel (osłabić propagandę okupanta) → konkretne działanie → wykonawca",
+     "example": {
+      "text": "Alek zdjął niemiecką tablicę z Pomnika Mikołaja Kopernika. Gdy Niemcy w odwecie usunęli Pomnik Jana Kilińskiego, Alek odpowiedział napisem na murze Muzeum Narodowego.",
+      "note": "W początkach akcji kinowej wyróżnił się Rudy. Zniechęcano Polaków do kin m.in. hasłami na murach i wpuszczaniem gazu."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "16.2",
+      "page": 12
+     },
+     "prompt": "Przeczytaj poniższy fragment.\n\n„Akcja miała przerwać chodzenie polskiej publiczności do kin, gdyż w kinach wyświetlano stale propagandowe dodatki niemieckie i czysty ich dochód szedł do kas propagandy niemieckiej. Jak w represjach fotograficznych wybił się Alek, tak w początkach «pracy kinowej» głośny stał się Rudy.”\n\nPodaj przykład działania, które podjęli bohaterowie tej lektury, by przerwać chodzenie polskiej publiczności do kin. Odwołaj się do całego utworu.",
+     "connection": "Zadanie sprawdza znajomość działań bohaterów lektury.",
+     "solution": [
+      "Rozpoznaj kontekst: fragment dotyczy „pracy kinowej” z „Kamieni na szaniec”, która miała zniechęcić Polaków do chodzenia do kin.",
+      "Przywołaj jedno konkretne działanie z całej lektury, np. pisanie na murach hasła „Tylko świnie siedzą w kinie”, wpuszczanie gazu do kin, wydanie ulotki do młodzieży, rozlepianie fałszywego obwieszczenia szefa niemieckiej propagandy albo wywoływanie wybuchów i pożarów w kinach.",
+      "Zapisz jeden wyraźny przykład – zgodnie z zasadami oceniania wystarczy jedno poprawne działanie."
+     ],
+     "answer": "Pisanie na murach hasła „Tylko świnie siedzą w kinie” (albo np. wpuszczanie gazu do kin, wydanie ulotki do młodzieży)."
+    },
+    {
+     "type": "rule",
+     "title": "Chronologia losów bohaterów",
+     "principle": "Wydarzenia w „Kamieniach na szaniec” układają się od matury i wyprawy w góry (1939), przez wybuch wojny, organizację PLAN i Mały Sabotaż, aż po dywersję w Grupach Szturmowych, Akcję pod Arsenałem i śmierć przyjaciół.",
+     "formula": "matura (1939) → wojna → PLAN → Mały Sabotaż → dywersja i Arsenał",
+     "example": {
+      "text": "Akcja pod Arsenałem (kryptonim „Meksyk II”) odbyła się 26 marca 1943 r. Cztery dni później, 30 marca, zmarli Rudy i Alek, a w sierpniu 1943 r. Zośka zginął w ataku na strażnicę w Sieczychach.",
+      "note": "Zapamiętaj kolejność struktur: najpierw PLAN, potem Mały Sabotaż „Wawer”, na końcu dywersja w Grupach Szturmowych."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2024,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "Na podstawie znajomości całego utworu „Kamienie na szaniec” ułóż poniższe zdarzenia zgodnie z porządkiem chronologicznym. Wpisz litery (A–E) w kratki we właściwej kolejności.\n\nA. Wybuch wojny i opuszczenie Warszawy przez Buki.\nB. Powrót do stolicy i przystąpienie do organizacji PLAN.\nC. Zdanie matury i wyprawa zespołu Buków w polskie góry.\nD. Podjęcie działań dywersyjnych i udział w akcji pod Arsenałem.\nE. Włączenie się w działalność Małego Sabotażu i pierwsza akcja uliczna.",
+     "connection": "Zadanie sprawdza znajomość przebiegu zdarzeń w „Kamieniach na szaniec”.",
+     "solution": [
+      "1. Przed wojną: zdanie matury i wyprawa zespołu Buków w polskie góry (C).",
+      "2. Wrzesień 1939: wybuch wojny i opuszczenie Warszawy przez Buki (A).",
+      "3. Początek konspiracji: powrót do stolicy i przystąpienie do organizacji PLAN (B).",
+      "4. Kolejny etap: włączenie się w działalność Małego Sabotażu i pierwsza akcja uliczna (E).",
+      "5. Walka zbrojna: podjęcie działań dywersyjnych i udział w akcji pod Arsenałem (D)."
+     ],
+     "answer": "C, A, B, E, D"
+    },
+    {
+     "type": "rule",
+     "title": "Braterstwo, niezłomność i praca nad sobą",
+     "principle": "Ideał „kamieni na szaniec” łączył odwagę w walce z codzienną nauką, samokształceniem, pomocą bliskim i wiernością przyjaciołom. Najwyższą próbą braterstwa była postawa Rudego podczas śledztwa i akcja jego odbicia.",
+     "formula": "ideał „kamieni na szaniec” = walka + samodoskonalenie + braterstwo",
+     "example": {
+      "text": "Mimo bestialskich tortur gestapo Rudy nie wydał towarzyszy. Przyjaciele odbili go pod Arsenałem, a Alek został w tej akcji śmiertelnie ranny.",
+      "note": "Harcerze nie byli fanatykami walki – uczyli się i pracowali zarobkowo z myślą o wolnej Polsce."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Mylenie pseudonimów i okoliczności śmierci",
+     "work": [
+      "Tadeusz Zawadzki „Alek” zmarł wskutek tortur po Akcji pod Arsenałem.",
+      "Jan Bytnar „Zośka” zginął rok później w powstaniu warszawskim."
+     ],
+     "note": "Pomylono nazwiska z pseudonimami oraz okoliczności śmierci: Rudy zmarł po torturach, Alek – od rany odniesionej pod Arsenałem, a Zośka w Sieczychach w 1943 r."
+    },
+    {
+     "type": "trap_right",
+     "title": "Mylenie pseudonimów i okoliczności śmierci",
+     "work": [
+      "Jan Bytnar „Rudy” zmarł 30 marca 1943 r. wskutek tortur, a tego samego dnia zmarł ranny pod Arsenałem Maciej Aleksy Dawidowski „Alek”.",
+      "Tadeusz Zawadzki „Zośka” zginął w sierpniu 1943 r. podczas ataku na strażnicę w Sieczychach."
+     ],
+     "note": "Łącz w stałe zestawy nazwisko, pseudonim i okoliczności śmierci, a nie pomylisz bohaterów w arkuszu."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Maja przygotowała cztery zdania o bohaterach „Kamieni na szaniec”. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Tytuł książki Aleksandra Kamińskiego nawiązuje do wiersza „Testament mój” Juliusza Słowackiego.",
+      "W ramach Małego Sabotażu „Wawer” harcerze prowadzili akcję kinową, zniechęcając Polaków do wspierania niemieckiej propagandy.",
+      "Podczas jednej ze słynnych akcji Zośka zdjął niemiecką tablicę z Pomnika Kopernika, a potem zginął pod Arsenałem.",
+      "Mimo brutalnych przesłuchań Jan Bytnar „Rudy” nie zdradził żadnego ze swoich towarzyszy."
+     ],
+     "wrongLine": 2,
+     "explanation": "Niemiecką tablicę z Pomnika Kopernika zdjął Alek (nie Zośka), a Zośka nie zginął pod Arsenałem – poległ w sierpniu 1943 r. w Sieczychach.",
+     "fix": "Podczas jednej ze słynnych akcji Alek zdjął niemiecką tablicę z Pomnika Kopernika, a Zośka zginął w sierpniu 1943 r. w Sieczychach."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p1.3",
+   "title": "Mały Książę — planety dorosłych, Róża i Lis",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Świat dziecka a świat dorosłych",
+     "principle": "W powiastce filozoficznej Antoine’a de Saint-Exupéry’ego świat dorosłych – oparty na liczbach i pozorach – zostaje przeciwstawiony wrażliwości i wyobraźni dziecka. Wędrówka bohatera pokazuje też jego dojrzewanie do przyjaźni i miłości.",
+     "formula": "dorośli (liczby, pozory) kontra dziecko (wyobraźnia, serce)",
+     "example": {
+      "text": "Dorośli biorą rysunek węża boa trawiącego słonia za zwykły kapelusz, a tureckiemu astronomowi wierzą dopiero wtedy, gdy zmienia strój na europejski.",
+      "note": "Dorośli pytają o liczby, np. o wiek kolegi lub cenę domu, a pomijają to, co najważniejsze."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2019,
+      "number": "4",
+      "page": 5
+     },
+     "prompt": "Oceń prawdziwość podanych stwierdzeń w odniesieniu do całego utworu „Mały Książę”. Wybierz P, jeśli stwierdzenie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. W „Małym Księciu” zestawiono na zasadzie przeciwieństwa świat dziecka i świat dorosłych.",
+      "S2. „Mały Książę” przedstawia historię o dojrzewaniu tytułowego bohatera do przyjaźni i miłości."
+     ],
+     "connection": "Zadanie sprawdza znajomość całego „Małego Księcia”.",
+     "solution": [
+      "Stwierdzenie 1 (P): w całym utworze wrażliwość i wyobraźnia dziecka są przeciwstawione materializmowi, pozorom i brakowi wyobraźni dorosłych.",
+      "Stwierdzenie 2 (P): podróż po planetach oraz spotkanie z Lisem sprawiają, że Mały Książę rozumie istotę przyjaźni, miłości i odpowiedzialności za Różę.",
+      "Oba zdania są prawdziwe, więc poprawny klucz to PP."
+     ],
+     "answer": "PP"
+    },
+    {
+     "type": "rule",
+     "title": "Wędrówka po planetach jako satyra na wady",
+     "principle": "Mieszkańcy odwiedzanych planet uosabiają wady dorosłych: Król – żądzę władzy, Próżny – próżność i głód oklasków, Pijak – błędne koło wstydu i nałogu, Bankier – chciwość, Geograf – teorię bez poznawania świata. Wyjątkiem jest Latarnik.",
+     "formula": "mieszkaniec planety → jego zachowanie → krytykowana wada (wyjątek: Latarnik)",
+     "example": {
+      "text": "Bankier obsesyjnie liczy gwiazdy jak kapitał, a Geograf nie bada planet w terenie (od niego chłopiec słyszy, że Róża jest nietrwała). Latarnik budzi szacunek, bo zajmuje się czymś poza sobą.",
+      "note": "Nie oceniaj wszystkich mieszkańców planet jednakowo negatywnie – pamiętaj o obowiązkowości Latarnika."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Planeta B-612, baobaby i relacja z Różą",
+     "principle": "Na planecie B-612 są trzy wulkany (dwa czynne i jeden wygasły), groźne baobaby (symbol narastającego zła) oraz kapryśna, dumna, lecz krucha Róża z czterema kolcami. Wyjątkową czyni ją poświęcony czas i troska, a nie wygląd.",
+     "formula": "wyjątkowość Róży = poświęcony czas + troska (nie wygląd)",
+     "example": {
+      "text": "W ogrodzie pięciu tysięcy róż na Ziemi Mały Książę początkowo się rozczarowuje, ale potem rozumie, że tylko swoją Różę podlewał, osłaniał kloszem i otaczał codzienną troską.",
+      "note": "Zapamiętaj liczby: trzy wulkany (nie dwa!) i cztery kolce Róży; baobaby trzeba wyrywać, dopóki są małe."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Oswajanie, Lis i finał na pustyni",
+     "principle": "Lis uczy, że oswoić znaczy stworzyć więzy: wymaga to czasu, cierpliwości i stałych rytuałów, a skutkiem jest odpowiedzialność za oswojoną istotę. Wspólne szukanie studni z Pilotem odsłania wartość tego, co ukryte.",
+     "formula": "czas + cierpliwość → oswojenie (więź) → odpowiedzialność",
+     "example": {
+      "text": "Po oswojeniu złoty kolor zboża przypomina Lisowi włosy Małego Księcia, a pożegnalny sekret Lisa uczy patrzenia sercem. Ukąszenie Żmii można odczytać jako powrót chłopca do Róży.",
+      "note": "Zakończenie ze Żmiją ma sens poetycki i symboliczny – wyraża wierność i odpowiedzialność za Różę."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2025,
+      "number": "15.2",
+      "page": 14
+     },
+     "prompt": "Przeczytaj poniższy fragment utworu.\n\n– Proszę, oswój mnie – powiedział. [...] – Ludzie nie mają czasu na poznawanie czegokolwiek. Kupują gotowe rzeczy w sklepach. Ponieważ jednak nie istnieją sklepy z przyjaciółmi, ludzie nie mają przyjaciół. Jeśli chcesz mieć przyjaciela, oswój mnie!\n\nNa podstawie znajomości całego utworu, z którego pochodzi powyższy fragment, napisz, co jest niezbędne, aby zyskać przyjaciela. Swoją odpowiedź zilustruj odpowiednim przykładem z tego utworu.",
+     "connection": "Zadanie sprawdza rozumienie tematu przyjaźni w lekturze.",
+     "solution": [
+      "Z wypowiedzi Lisa wynika, że przyjaciela nie da się kupić – niezbędne są czas, cierpliwość i stopniowe poznawanie się (oswajanie).",
+      "Dobierz konkretny przykład z całej lektury: Lis poprosił Małego Księcia, by codziennie przychodził o tej samej porze i stopniowo siadał coraz bliżej, aż zwierzę się oswoiło.",
+      "Upewnij się, że odpowiedź zawiera oba elementy: wskazanie warunku oraz ilustrację sytuacją z tekstu."
+     ],
+     "answer": "Aby zyskać przyjaciela, niezbędne są czas i cierpliwość. Na przykład Mały Książę codziennie przychodził do Lisa o tej samej porze i stopniowo podchodził coraz bliżej, aż stworzyli więź."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Planeta B-612 i ocena mieszkańców planet",
+     "work": [
+      "Na planecie B-612 znajdowały się dwa wulkany oraz Róża wyjątkowa dzięki swojemu wyglądowi.",
+      "Wszyscy mieszkańcy odwiedzonych planet byli egoistyczni i śmieszni."
+     ],
+     "note": "Pominięto wygasły wulkan (były trzy), pomylono powód wyjątkowości Róży i niesłusznie zaliczono Latarnika do egoistów."
+    },
+    {
+     "type": "trap_right",
+     "title": "Planeta B-612 i ocena mieszkańców planet",
+     "work": [
+      "Na planecie B-612 były trzy wulkany (dwa czynne i jeden wygasły), a Różę uczyniła wyjątkową troska i czas Małego Księcia.",
+      "Spośród mieszkańców planet szacunek bohatera wzbudził tylko Latarnik, bo zajmował się czymś innym niż on sam."
+     ],
+     "note": "Pamiętaj o trzecim, wygasłym wulkanie, o sensie słów Lisa i o wyjątkowej postawie Latarnika."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Tomek napisał krótkie podsumowanie podróży Małego Księcia. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "Na pierwszej odwiedzonej planecie Król uważał się za władcę absolutnego i w przybyszu od razu zobaczył poddanego.",
+      "Pijak pił, aby zapomnieć, że wstydzi się swojego nałogu, a Bankier bez przerwy liczył gwiazdy.",
+      "Geograf osobiście wędrował po planetach, by je badać, a baobaby symbolizowały w utworze piękną przyjaźń.",
+      "Dopiero rozmowa z Lisem uświadomiła chłopcu, że jest odpowiedzialny za swoją Różę."
+     ],
+     "wrongLine": 2,
+     "explanation": "Geograf był teoretykiem, który nie badał planet w terenie (polegał na relacjach badaczy), a baobaby symbolizują groźne, narastające zło, nie przyjaźń.",
+     "fix": "Geograf był teoretykiem siedzącym za biurkiem bez wypraw w teren, a baobaby symbolizowały w utworze narastające zło."
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:p1.4",
+   "title": "Latarnik, Artysta oraz fragmenty Quo vadis i Syzyfowych prac",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "„Latarnik” — nowela i podwójny skutek lektury",
+     "principle": "„Latarnik” Henryka Sienkiewicza to krótka, jednowątkowa nowela z wyraźnym punktem kulminacyjnym i puentą. Wzruszenie lekturą „Pana Tadeusza” sprawia, że tułacz Skawiński nie zapala latarni w Aspinwall – traci posadę, lecz odżywa w nim miłość do ojczyzny.",
+     "formula": "lektura → skutek życiowy (utrata posady) + skutek duchowy (odżywa miłość do ojczyzny)",
+     "example": {
+      "text": "Skawiński znalazł w latarni wymarzoną przystań, lecz gdy nie zapalił światła, łódź rozbiła się na mieliźnie (nikt nie zginął). Starzec znów ruszył w świat – z polską książką na piersiach.",
+      "note": "W zadaniach o skutkach lektury podaj oba wymiary: życiowy (utrata pracy) i duchowy (rozbudzoną miłość do ojczyzny)."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "„Artysta” — pycha zamiast samokrytycyzmu",
+     "principle": "W opowiadaniu „Artysta” Sławomira Mrożka Kogut zgłasza się do cyrku jako lew i odrzuca propozycję roli koguta. Utwór ośmiesza wygórowane ambicje oderwane od rzeczywistych możliwości.",
+     "formula": "pycha + brak samokrytycyzmu → utrata szansy i ośmieszenie",
+     "example": {
+      "text": "Dyrektor cyrku zachowuje się rzeczowo i proponuje Kogutowi pracę zgodną z jego możliwościami. Przyczyną porażki jest brak samokrytycyzmu Koguta, a nie złośliwość Dyrektora.",
+      "note": "Pytanie Lisa: „Czy widziałeś kiedy artystę bez ambicji?” można odczytać ironicznie."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2020,
+      "number": "8.1",
+      "page": 8
+     },
+     "prompt": "Przeczytaj poniższy fragment utworu.\n\nKogut przeczytał ogłoszenie: „Potrzebujemy zwierząt – Cyrk”.\n– Zgłoszę się – powiedział, składając gazetę. – Zawsze chciałem być artystą. […]\nDyrektor przyjął go na świeżym powietrzu, gdzie urzędował. Właśnie rozwijano namiot cyrkowy. Ja i Lis zatrzymaliśmy się opodal.\n– Bardzo mi miło, że pan się do nas zgłasza. Można poznać godność?\n– Lew – przedstawił się Kogut krótko.\n– Lew? – zdziwił się dyrektor. – Czy jest pan tego pewny?\n– Ewentualnie tygrys.\n– No dobrze. Wobec tego niech pan zaryczy.\nKogut zaryczał jak umiał.\n– Owszem, nieźle, ale są lepsze lwy od pana. Gdyby się pan zgodził na koguta, to co innego. Wtedy mógłbym pana zaangażować. […]\n– Co ci strzeliło do głowy, dlaczego chciałeś grać lwa?\n– Jak to, dlaczego… – odpowiedział za niego Lis. – Czy widziałeś kiedy artystę bez ambicji?\n\nPodaj tytuł lektury obowiązkowej, z której pochodzi powyższy fragment.",
+     "connection": "Zadanie sprawdza rozpoznawanie lektury na podstawie fragmentu.",
+     "solution": [
+      "Zwróć uwagę na bohaterów i sytuację: Kogut zgłasza się do cyrku, przedstawia się jako lew i ryczy, a Dyrektor proponuje mu rolę koguta. Zachowanie Koguta komentuje Lis.",
+      "To charakterystyczna scena z krótkiego opowiadania Sławomira Mrożka o braku samokrytycyzmu.",
+      "Zapisz sam tytuł lektury obowiązkowej: „Artysta”."
+     ],
+     "answer": "Artysta"
+    },
+    {
+     "type": "rule",
+     "title": "Praca z fragmentem „Quo vadis” i „Syzyfowych prac”",
+     "principle": "Na E8 z „Quo vadis” Henryka Sienkiewicza i „Syzyfowych prac” Stefana Żeromskiego obowiązują wybrane fragmenty, a nie całość powieści. Szukaj w tekście motywacji bohaterów i kontrastu postaw, a każdy wniosek popieraj dowodem z przytoczonej sceny.",
+     "formula": "pytanie do fragmentu → postawa bohatera + dowód ze sceny",
+     "example": {
+      "text": "W scenie pożaru Rzymu Neron nie chce przemówić do tłumu i szuka zastępcy, a spokojny Petroniusz wyjeżdża do ludzi bezbronny. W „Syzyfowych pracach” Zygier recytuje „Redutę Ordona”, a wzruszony Borowicz z trudem tłumi szloch – budzi się w nim polskość.",
+      "note": "Nie dopowiadaj wydarzeń spoza przytoczonego fragmentu, gdy polecenie wymaga odpowiedzi na jego podstawie."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "polish",
+      "year": 2020,
+      "number": "8.2",
+      "page": 8
+     },
+     "prompt": "Przeczytaj tekst i wykonaj zadania.\n\nHenryk Sienkiewicz\nQUO VADIS\n\nSkończywszy wreszcie ułożoną poprzednio pieśń, [Neron] począł improwizować, szukając wielkich porównań w widoku, który się przed nim roztaczał. […]\nPo krótkiej chwili milczenia zawrzała burza oklasków. Lecz z oddali odpowiedziało mu wycie tłumów. Teraz nikt już nie wątpił, że to cezar rozkazał spalić miasto, by sobie wyprawić widowisko i śpiewać przy nim pieśni. […]\nNero zwrócił się do Tygellina:\n– Czy mogę liczyć na wierność żołnierzy?\n– Tak, boski! – odpowiedział prefekt.\nLecz Petroniusz wzruszył ramionami.\n– Na ich wierność, lecz nie na ich liczbę – rzekł. – Zostań tymczasem tu, gdzie jesteś, bo tu najbezpieczniej, a ten lud trzeba uspokoić.\nTegoż zdania był i Seneka, i konsul Licyniusz. Tymczasem w dole wzburzenie rosło. Lud zbroił się w kamienie, w drągi od namiotów, w deski z wozów i taczek i w rozmaite żelaziwo. Po niejakim czasie kilku z przywódców kohort przyszło z oznajmieniem, że pretorianie¹, napierani przez tłumy, zachowują z największym wysileniem linię bojową i nie mając rozkazu uderzenia, nie wiedzą, co czynić.\n– Bogowie! – rzekł Nero. – Co za noc! Z jednej strony pożar, z drugiej rozhukane morze ludu. […]\n– Panie – odpowiedział niepewnym głosem Tygellin – ja zrobiłem wszystko, co mogłem, ale niebezpieczeństwo jest groźne… Przemów, panie, do ludu i poczyń mu obietnice.\n– Cezar miałby przemawiać do tłuszczy²? Niech to uczyni inny w moim imieniu. Kto się tego podejmie?\n– Ja! – odrzekł spokojnie Petroniusz.\n– Idź, przyjacielu! Tyś mi najwierniejszy w każdej potrzebie… Idź i nie szczędź³ obietnic.\n[…]\nPetroniusz, stanąwszy u stóp arkad, kazał sobie podać białego konia i siadłszy na niego, pojechał na czele towarzyszy przez głębokie szeregi pretoriańskie ku czarnej, wyjącej tłuszczy, bezbronny, mając w ręku cienką laskę z kości słoniowej, którą się zwykle podpierał.\nI przyjechawszy tuż, wparł konia w tłumy. […] Rozszalała fala wnet otoczyła jego i orszak, za nią widać było istotnie jakby morze głów, ruchome, kotłujące się, straszne.\nWrzaski wzmogły się jeszcze i zmieniły się w nieludzki ryk; drągi, widły, a nawet i miecze chwiały się nad głową Petroniusza, drapieżne ręce wyciągały się ku cuglom jego konia i ku niemu, lecz on wjeżdżał coraz głębiej, zimny, obojętny, pogardliwy. Chwilami uderzał laską po głowach najzuchwalszych, tak jakby torował sobie drogę w zwykłym ścisku, i ta jego pewność, ten spokój zdumiewały jednakże rozhukaną tłuszczę. Poznano go wreszcie i liczne głosy poczęły wołać:\n– Petroniusz! Arbiter elegantiarum!⁴ Petroniusz!… […]\nWówczas wyprostował się na koniu i począł mówić donośnym, spokojnym głosem:\n– Obywatele! Niech ci, którzy mnie usłyszą, powtórzą słowa moje tym, którzy stoją dalej, wszyscy zaś niechaj się zachowają jak ludzie, nie jak zwierzęta w arenach.\n– Słuchamy! Słuchamy!…\n– Zatem słuchajcie. Miasto zostanie odbudowane. Ogrody Lukulla, Mecenasa, Cezara i Agrypiny będą dla was otwarte! Od jutra rozpocznie się rozdawnictwo zboża, wina i oliwy, tak aby każdy mógł napełnić brzuch aż do gardła! Potem cezar wyprawi wam igrzyska, jakich świat nie widział dotąd, przy których czekają was uczty i dary. Bogatsi będziecie po pożarze niż przed pożarem!\nOdpowiedział mu pomruk, który rozchodził się tak od środka na wszystkie strony, jak rozchodzą się fale na wodzie, w którą wrzucił ktoś kamień: to bliżsi powtarzali dalszym jego słowa. Potem tu i ówdzie ozwały się okrzyki gniewne lub potakujące, które zmieniły się wreszcie w jeden powszechny, olbrzymi wrzask:\n– Panem et circenses!⁵…\n\nHenryk Sienkiewicz, Quo vadis, Wrocław 2002.\n\n¹ Pretorianie – żołnierze gwardii przybocznej cezara.\n² Tłuszcza – tłum; tu: pogardliwie o protestujących mieszkańcach Rzymu.\n³ Nie szczędzić – tu: nie ograniczać.\n⁴ Arbiter elegantiarum (łac.) – autorytet w sprawach mody, elegancji i dobrego smaku.\n⁵ Panem et circenses! (łac.) – „Chleba i igrzysk!” – zawołanie rzymskiego ludu domagającego się darmowego wyżywienia i rozrywek.\n\nPrzeczytaj poniższy fragment utworu.\n\nKogut przeczytał ogłoszenie: „Potrzebujemy zwierząt – Cyrk”.\n– Zgłoszę się – powiedział, składając gazetę. – Zawsze chciałem być artystą. […]\nDyrektor przyjął go na świeżym powietrzu, gdzie urzędował. Właśnie rozwijano namiot cyrkowy. Ja i Lis zatrzymaliśmy się opodal.\n– Bardzo mi miło, że pan się do nas zgłasza. Można poznać godność?\n– Lew – przedstawił się Kogut krótko.\n– Lew? – zdziwił się dyrektor. – Czy jest pan tego pewny?\n– Ewentualnie tygrys.\n– No dobrze. Wobec tego niech pan zaryczy.\nKogut zaryczał jak umiał.\n– Owszem, nieźle, ale są lepsze lwy od pana. Gdyby się pan zgodził na koguta, to co innego. Wtedy mógłbym pana zaangażować. […]\n– Co ci strzeliło do głowy, dlaczego chciałeś grać lwa?\n– Jak to, dlaczego… – odpowiedział za niego Lis. – Czy widziałeś kiedy artystę bez ambicji?\n\nCzy postawa Koguta – bohatera z powyższego fragmentu – przypomina postawę Nerona z powieści „Quo vadis”? Uzasadnij swoją odpowiedź, odwołując się do obu utworów.",
+     "connection": "Zadanie sprawdza porównywanie postaw bohaterów dwóch utworów.",
+     "solution": [
+      "Zajmij jednoznaczne stanowisko (najprościej „tak”, choć CKE dopuszcza też logicznie uzasadnione „nie”).",
+      "Wskaż wspólną cechę: zarówno Kogut, jak i Neron mieli wygórowane mniemanie o własnym talencie artystycznym.",
+      "Poprzyj odpowiedź dowodami z obu utworów: Kogut bez predyspozycji chciał grać w cyrku lwa, a Neron uważał się za wybitnego pieśniarza i improwizował na widok płonącego Rzymu."
+     ],
+     "answer": "Tak – obaj chcieli uchodzić za wielkich artystów i mieli zbyt wysokie mniemanie o sobie: Kogut chciał grać lwa, choć Dyrektor widział go tylko w roli koguta, a Neron uważał się za wybitnego pieśniarza i śpiewał przy pożarze Rzymu."
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Przyczyna porażki w „Latarniku” i „Artyście”",
+     "work": [
+      "Lektura „Pana Tadeusza” przyniosła Skawińskiemu wyłącznie życiową klęskę.",
+      "Kogut z „Artysty” nie dostał pracy przez złośliwość i uprzedzenia Dyrektora cyrku."
+     ],
+     "note": "Pominięto to, że w Skawińskim odżyła miłość do ojczyzny, a w „Artyście” odwrócono winę – Dyrektor był rzeczowy i chciał zatrudnić Koguta zgodnie z jego predyspozycjami."
+    },
+    {
+     "type": "trap_right",
+     "title": "Przyczyna porażki w „Latarniku” i „Artyście”",
+     "work": [
+      "Lektura „Pana Tadeusza” odebrała Skawińskiemu posadę, ale rozbudziła w nim miłość do ojczyzny.",
+      "Kogut stracił szansę w cyrku przez własną pychę i brak samokrytycyzmu, bo odrzucił rolę koguta."
+     ],
+     "note": "W „Latarniku” pamiętaj o podwójnym skutku lektury, a w „Artyście” o prawdziwej przyczynie porażki Koguta."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Zosia napisała cztery zdania o „Latarniku” i „Artyście”. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "„Latarnik” Henryka Sienkiewicza to jednowątkowa nowela o polskim tułaczu, który znalazł pracę w Aspinwall.",
+      "W opowiadaniu „Artysta” Dyrektor cyrku rzeczowo ocenił próbę Koguta i zaproponował mu rolę koguta.",
+      "Skawiński nie zapalił latarni z powodu awarii lampy, a potem ze wstydu porzucił polską książkę.",
+      "Kogut odrzucił propozycję Dyrektora cyrku, ponieważ z powodu pychy nie chciał przyjąć roli zgodnej ze swoimi możliwościami."
+     ],
+     "wrongLine": 2,
+     "explanation": "W latarni nie było awarii lampy – Skawiński zasnął, pogrążony we wspomnieniach po lekturze „Pana Tadeusza”, a po utracie pracy zabrał polską książkę ze sobą.",
+     "fix": "Skawiński nie zapalił latarni, bo zasnął wzruszony lekturą „Pana Tadeusza”, a odchodząc, zabrał polską książkę ze sobą."
+    }
+   ]
+  }
+ ]
+}

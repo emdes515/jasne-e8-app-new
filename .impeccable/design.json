@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T12:00:00Z",
+  "title": "Design System: JASNE E8",
+  "extensions": {
+    "colorMeta": {
+      "highlighter": { "role": "primary", "displayName": "Zakreślacz", "canonical": "#FFD60A", "tonalRamp": ["#3D3300", "#5E4E00", "#836C00", "#A88A00", "#D1AC00", "#F0C800", "#FFD60A", "#FFF1A8"] },
+      "highlighter-hover": { "role": "primary", "displayName": "Zakreślacz (hover)", "canonical": "#F0C800" },
+      "print-ink": { "role": "neutral", "displayName": "Tusz drukarski", "canonical": "#111316", "tonalRamp": ["#050607", "#111316", "#1E2126", "#343841", "#4B515B", "#A5ABB5", "#C8CDD4", "#F3F4F6"] },
+      "desk-dark": { "role": "neutral", "displayName": "Biurko (dark)", "canonical": "#0C0D0F" },
+      "sheet-dark": { "role": "neutral", "displayName": "Kartka (dark)", "canonical": "#16181C" },
+      "sheet-head-dark": { "role": "neutral", "displayName": "Pasek arkusza (dark)", "canonical": "#1E2126" },
+      "line-dark": { "role": "neutral", "displayName": "Linia (dark)", "canonical": "#343841" },
+      "text-dark": { "role": "neutral", "displayName": "Tusz w negatywie", "canonical": "#F3F4F6" },
+      "text-muted-dark": { "role": "neutral", "displayName": "Opis (dark)", "canonical": "#A5ABB5" },
+      "desk-light": { "role": "neutral", "displayName": "Biurko (light)", "canonical": "#E9EBEE" },
+      "sheet-light": { "role": "neutral", "displayName": "Kartka (light)", "canonical": "#FFFFFF" },
+      "sheet-head-light": { "role": "neutral", "displayName": "Pasek arkusza (light)", "canonical": "#F4F5F7" },
+      "line-light": { "role": "neutral", "displayName": "Linia (light)", "canonical": "#C8CDD4" },
+      "empty-box-line-light": { "role": "neutral", "displayName": "Linia pustej kratki (light)", "canonical": "#9AA1AB" },
+      "text-muted-light": { "role": "neutral", "displayName": "Opis (light)", "canonical": "#4B515B" },
+      "accent-text-light": { "role": "primary", "displayName": "Ciemna ochra (tekst akcentowy, light)", "canonical": "#6E5200" },
+      "success": { "role": "semantic", "displayName": "Dobrze", "canonical": "#10B981", "tonalRamp": ["#022C22", "#064E3B", "#065F46", "#047857", "#059669", "#10B981", "#34D399", "#A7F3D0"] },
+      "danger": { "role": "semantic", "displayName": "Błąd", "canonical": "#F43F5E", "tonalRamp": ["#4C0519", "#881337", "#9F1239", "#BE123C", "#E11D48", "#F43F5E", "#FB7185", "#FECDD3"] },
+      "info": { "role": "semantic", "displayName": "Info", "canonical": "#38BDF8", "tonalRamp": ["#082F49", "#0C4A6E", "#075985", "#0369A1", "#0284C7", "#0EA5E9", "#38BDF8", "#BAE6FD"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Nagłówek ekranu (.page-heading), Archivo 800 zwężony do 88%." },
+      "headline": { "displayName": "Headline", "purpose": "Tytuł lekcji w bloku Zadanie." },
+      "title": { "displayName": "Title", "purpose": "Tytuł w pasku arkusza, etykiety nawigacji." },
+      "numeral": { "displayName": "Numeral", "purpose": "Cyfry w kratkach: licznik dni, numer zadania; 80% szerokości, tabular-nums." },
+      "body": { "displayName": "Body", "purpose": "Treść, opisy, komunikaty Lumi (Inter)." },
+      "label": { "displayName": "Label", "purpose": "Podpisy i metadane, bez wersalików." }
+    },
+    "shadows": [
+      { "name": "sheet-on-desk", "value": "0 1px 2px rgb(0 0 0 / 0.06), 0 10px 24px -16px rgb(0 0 0 / 0.35)", "purpose": "Jedyny cień: arkusz (.sheet) leżący na biurku." }
+    ],
+    "motion": [
+      { "name": "ui-color", "value": "120ms ease-out", "purpose": "Przejścia koloru tła, linii i tekstu przycisków." },
+      { "name": "box-write-in", "value": "420ms cubic-bezier(0.16, 1, 0.3, 1), stagger 55ms", "purpose": "Kratki zadań wpisywane kolejno przez clip-path; wyłączone przy prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "wide", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Jedyna główna akcja ekranu: płaski zakreślacz z tuszem.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Ucz się</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid transparent; border-radius: 0.375rem; font: 600 0.875rem/1.2 'Inter', system-ui, sans-serif; cursor: pointer; transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out; } .ds-btn-primary { background: #FFD60A; color: #111316; border-color: var(--accent-primary, #FFD60A); } .ds-btn-primary:hover { background: #F0C800; } .ds-btn:active { filter: brightness(0.88); } .ds-btn:focus-visible { outline: 2px solid var(--ink, #F3F4F6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Akcja poboczna: kartka z linią 1px.",
+      "html": "<button class=\"ds-btn2\">Wzory</button>",
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--border-subtle, #343841); border-radius: 0.375rem; background: var(--bg-surface, #16181C); color: var(--text-primary, #F3F4F6); font: 600 0.875rem/1.2 'Inter', system-ui, sans-serif; cursor: pointer; transition: background-color 120ms ease-out, border-color 120ms ease-out; } .ds-btn2:hover { background: var(--bg-elevated, #1E2126); border-color: var(--text-secondary, #A5ABB5); } .ds-btn2:active { filter: brightness(0.88); } .ds-btn2:focus-visible { outline: 2px solid var(--ink, #F3F4F6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Akcja destrukcyjna, płaskie wypełnienie błędu.",
+      "html": "<button class=\"ds-btn-danger\">Usuń</button>",
+      "css": ".ds-btn-danger { min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid transparent; border-radius: 0.375rem; background: var(--danger, #F43F5E); color: var(--on-danger, #080C16); font: 600 0.875rem/1.2 'Inter', system-ui, sans-serif; cursor: pointer; } .ds-btn-danger:hover { filter: brightness(0.92); } .ds-btn-danger:focus-visible { outline: 2px solid var(--ink, #F3F4F6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Arkusz",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Kartka z paskiem nagłówka i licznikiem dni w kratkach-cyfrach.",
+      "html": "<section class=\"ds-sheet\"><div class=\"ds-sheet-head\"><p><b>Egzamin ósmoklasisty</b><small>Matematyka · 11 maja 2027</small></p><span class=\"ds-digits\"><span>1</span><span>6</span><span>4</span></span></div><div class=\"ds-sheet-body\">Treść arkusza</div></section>",
+      "css": ".ds-sheet { overflow: hidden; border: 1px solid var(--border-subtle, #343841); border-radius: 0.5rem; background: var(--bg-surface, #16181C); color: var(--text-primary, #F3F4F6); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 10px 24px -16px rgb(0 0 0 / 0.35); font-family: 'Inter', system-ui, sans-serif; } .ds-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle, #343841); background: var(--bg-elevated, #1E2126); } .ds-sheet-head p { margin: 0; } .ds-sheet-head b { display: block; font: 800 0.95rem/1.25 'Archivo Variable', sans-serif; font-stretch: 88%; } .ds-sheet-head small { display: block; font-size: 0.75rem; color: var(--text-secondary, #A5ABB5); } .ds-digits { display: flex; gap: 0.25rem; } .ds-digits span { display: grid; place-items: center; width: 1.75rem; height: 2.125rem; border: 1.5px solid var(--ink, #F3F4F6); border-radius: 0.25rem; background: var(--bg-surface, #16181C); font: 800 1.25rem/1 'Archivo Variable', sans-serif; font-stretch: 80%; font-variant-numeric: tabular-nums; } .ds-sheet-body { padding: 1.25rem 1rem 1rem; font-size: 0.875rem; }"
+    },
+    {
+      "name": "Kratki zadań",
+      "kind": "custom",
+      "refersTo": "task-box",
+      "description": "Rząd kratek lekcji: puste, bieżąca (zakreślacz), dobrze (tusz), błąd (obrys błędu).",
+      "html": "<ol class=\"ds-boxes\"><li class=\"ds-box ds-box-done\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></li><li class=\"ds-box ds-box-wrong\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></li><li class=\"ds-box ds-box-current\">3</li><li class=\"ds-box\">4</li><li class=\"ds-box\">5</li></ol>",
+      "css": ".ds-boxes { display: flex; gap: 0.375rem; margin: 0; padding: 0; list-style: none; } .ds-box { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--border-3d-edge, #050607); border-radius: 0.25rem; color: var(--text-secondary, #A5ABB5); font: 800 0.8125rem/1 'Archivo Variable', sans-serif; font-variant-numeric: tabular-nums; } .ds-box-current { border: 1.5px solid var(--ink, #F3F4F6); background: #FFD60A; color: #111316; } .ds-box-done { border: 1.5px solid var(--ink, #F3F4F6); background: var(--ink, #F3F4F6); color: var(--bg-surface, #16181C); } .ds-box-wrong { border: 1.5px solid var(--danger, #F43F5E); color: var(--danger, #F43F5E); }"
+    },
+    {
+      "name": "Opcja odpowiedzi",
+      "kind": "input",
+      "refersTo": "answer-option",
+      "description": "Wybór odpowiedzi: wybrana ma obrys tuszem i odznakę w zakreślaczu.",
+      "html": "<div class=\"ds-opts\"><button class=\"ds-opt\"><span class=\"ds-badge\">A</span>12 cm</button><button class=\"ds-opt\" aria-pressed=\"true\"><span class=\"ds-badge\">B</span>14 cm</button></div>",
+      "css": ".ds-opts { display: grid; gap: 0.5rem; } .ds-opt { display: flex; align-items: center; gap: 0.875rem; width: 100%; min-height: 52px; padding: 0.625rem 0.875rem; border: 1px solid var(--border-subtle, #343841); border-radius: 0.375rem; background: var(--bg-surface, #16181C); color: var(--text-primary, #F3F4F6); font: 700 1rem/1.3 'Inter', system-ui, sans-serif; text-align: left; cursor: pointer; transition: border-color 120ms ease-out, background-color 120ms ease-out; } .ds-opt:hover { border-color: var(--text-secondary, #A5ABB5); } .ds-opt:focus-visible { outline: 2px solid var(--accent-text, #FFD60A); outline-offset: 2px; } .ds-badge { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--border-subtle, #343841); border-radius: 0.375rem; background: var(--bg-elevated, #1E2126); color: var(--text-secondary, #A5ABB5); font: 800 0.875rem/1 'Archivo Variable', sans-serif; } .ds-opt[aria-pressed='true'] { background: var(--bg-elevated, #1E2126); border-color: var(--ink, #F3F4F6); } .ds-opt[aria-pressed='true'] .ds-badge { background: #FFD60A; color: #111316; border-color: var(--ink, #F3F4F6); }"
+    },
+    {
+      "name": "Dolna nawigacja",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Aktywna zakładka to pole obrysowane tuszem, nie kapsuła.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-tab\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Start</button><button class=\"ds-tab\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/></svg>Ranking</button></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.25rem; padding: 0.375rem 0.5rem 0.625rem; border-top: 1px solid var(--border-subtle, #343841); background: var(--bg-surface, #16181C); } .ds-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; border: 1.5px solid transparent; border-radius: 0.375rem; background: none; color: var(--text-secondary, #A5ABB5); font: 800 11px/1.2 'Archivo Variable', sans-serif; font-stretch: 88%; cursor: pointer; } .ds-tab[aria-current='page'] { border-color: var(--ink, #F3F4F6); color: var(--text-primary, #F3F4F6); } .ds-tab:focus-visible { outline: 2px solid var(--accent-text, #FFD60A); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Arkusz E8",
+    "overview": "Aplikacja jest złożona jak dobrze wydrukowany arkusz egzaminacyjny CKE. Kartka leży na biurku, wszystko narysowano tuszem i liniami 1px, a dane wpisuje się w prostokątne, numerowane kratki jak „kod ucznia”. Żółty z logo działa jak zakreślacz: pojawia się tam, gdzie uczeń ma działać, albo tam, gdzie właśnie jest. Dark („negatyw tuszu”) jest domyślny, light to „kartka na biurku”.\n\nGęstość jest umiarkowana, jak na telefonie w ręce 13–14-latka. Nagłówki są zwężone i ciężkie, żeby brzmiały drukiem, a nie jak gra. System zastąpił wcześniejszy świat „Tactile 3D Gaming”. Odrzucony został układ Duolingo: kafelki 3D, wypukłe przyciski, gradientowe kafle.",
+    "keyCharacteristics": [
+      "Kartka (powierzchnia) na biurku (tło), oddzielone linią 1px.",
+      "Tusz jako jedyny kolor zaznaczenia: obrys 1.5px, wypełnienie przy ukończeniu.",
+      "Zakreślacz #FFD60A z tuszem #111316 to jedyne wypełnienie głównej akcji.",
+      "Kratki z cyframi i numerami zadań jako sygnatura świata.",
+      "Płaskie przyciski: bez krawędzi 3D, bez przesunięcia przy wciśnięciu.",
+      "Ikony konturowe lucide, w tym serce."
+    ],
+    "rules": [
+      { "name": "The Highlighter Rule", "body": "Żółty to zakreślacz, nie dekoracja. Wypełnia tylko główną akcję albo zaznacza „tu jesteś”. Jeden żółty przycisk na ekran.", "section": "colors" },
+      { "name": "The Ink-On-Yellow Rule", "body": "Na żółtym zawsze tusz #111316, nigdy biały tekst i nigdy `--text-primary` (w dark byłby jasny).", "section": "colors" },
+      { "name": "The Ink Selection Rule", "body": "Wybór to obrys tuszem (`--ink`, 1.5px), a nie kolorowe tło. Ukończenie to kratka wypełniona tuszem.", "section": "colors" },
+      { "name": "The Narrow Print Rule", "body": "Każdy h1–h4 i `.font-display` dostaje Archivo z `font-stretch: 88%`. Cyfry w kratkach zwężają się do 80%. Nie używaj Archivo w pełnej szerokości.", "section": "typography" },
+      { "name": "The Digits-In-Boxes Rule", "body": "Liczby, które uczeń ma „przeczytać jak z arkusza” (dni do egzaminu, numer węzła), stoją w kratkach i mają `tabular-nums`.", "section": "typography" },
+      { "name": "The Paper-Not-Plastic Rule", "body": "Nic nie wystaje z kartki. Żadnych twardych krawędzi pod spodem, poświaty ani szkła.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** używaj `TactileButton` (płaski `.btn`) dla każdego przycisku akcji; jeden `primary` na ekran.",
+      "**Do** stawiaj tusz #111316 na każdym żółtym polu.",
+      "**Do** zaznaczaj wybór obrysem `--ink` 1.5px; ukończenie wypełnieniem tuszem.",
+      "**Do** trzymaj promienie w 4–8px i linie w 1px.",
+      "**Do** używaj ikon konturowych lucide, także dla serca (`Heart` / `HeartCrack`). Pełne serce to ten sam kontur wypełniony kolorem błędu.",
+      "**Do** zwężaj Archivo (88% w nagłówkach, 80% w cyfrach w kratkach)."
+    ],
+    "donts": [
+      "**Don't** dodawaj przyciskom krawędzi 3D, dolnej grubej linii ani przesunięcia przy wciśnięciu (`translate`). Każdy przycisk jest zwykły i płaski.",
+      "**Don't** używaj żółtego jako tła dekoracyjnego, gradientu ani dużej plamy.",
+      "**Don't** stosuj gradientów, szkła (`backdrop-blur`), poświaty ani twardych cieni z offsetem.",
+      "**Don't** kładź białego tekstu na żółtym.",
+      "**Don't** wprowadzaj kafelków i kapsuł w stylu Duolingo; aktywny stan to obrys, nie kolorowe tło.",
+      "**Don't** używaj emoji ani znaków tekstowych jako ikon."
+    ]
+  }
+}

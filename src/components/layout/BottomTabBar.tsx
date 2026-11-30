@@ -27,7 +27,7 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label="Główna nawigacja dolna"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
+      className="lg:hidden touch-none fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] shadow-[var(--shadow-float)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
     >
       <div className="grid grid-cols-6 gap-1 max-w-md mx-auto">
         {NAV_TABS.map((tab) => {
@@ -40,13 +40,13 @@ export function BottomTabBar() {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 cursor-pointer select-none"
+              className="relative min-h-[48px] min-w-[44px] rounded-md flex flex-col items-center justify-center py-1 cursor-pointer select-none"
             >
               {isActive && (
                 <motion.span
                   layoutId="bottom-nav-capsule"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]/12"
+                  className="absolute inset-x-1 inset-y-0.5 rounded-md nav-current"
                 />
               )}
 
@@ -60,7 +60,7 @@ export function BottomTabBar() {
                 <IconComp
                   className={`w-5 h-5 ${
                     isActive
-                      ? 'text-[var(--accent-text)]'
+                      ? 'subject-icon'
                       : 'text-[var(--text-secondary)]'
                   }`}
                 />

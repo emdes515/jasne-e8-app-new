@@ -118,7 +118,7 @@ function FormulasBottomSheetContent() {
       <div className="space-y-4">
         {/* Context match pill when opened inside a specific lesson/task */}
         {detectedContext.matchedCategoryId && activeCategoryId === detectedContext.matchedCategoryId && !normalizedQuery && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/40 px-3.5 py-2 text-xs">
+          <div className="flex items-center justify-between gap-2 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3.5 py-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-extrabold font-display text-[var(--accent-text)]">
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>Dopasowano do bieżącego działu</span>
@@ -129,7 +129,7 @@ function FormulasBottomSheetContent() {
                 playSound('tabSwitch');
                 setActiveCategoryId('all');
               }}
-              className="font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline cursor-pointer shrink-0"
+              className="min-h-11 font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline cursor-pointer shrink-0"
             >
               Pokaż wszystkie
             </button>
@@ -148,14 +148,14 @@ function FormulasBottomSheetContent() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Szukaj wzoru (np. Pitagoras, pole)…"
-            className="w-full min-h-[44px] pl-10 pr-12 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+            className="w-full min-h-[44px] pl-10 pr-12 rounded-md bg-[var(--bg-elevated)] border-[1.5px] border-[var(--border-subtle)] focus:border-[var(--ink)] focus:outline-none text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
           />
           {query && (
             <button
               type="button"
               aria-label="Wyczyść wyszukiwanie"
               onClick={() => setQuery('')}
-              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -166,7 +166,7 @@ function FormulasBottomSheetContent() {
         <div
           role="tablist"
           aria-label="Kategorie wzorów matematycznych"
-          className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]"
+          className="flex flex-wrap gap-1.5 p-1.5 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)]"
         >
           {tabs.map((cat) => {
             const isSelected = !normalizedQuery && cat.id === activeCategoryId;
@@ -182,19 +182,19 @@ function FormulasBottomSheetContent() {
                   setQuery('');
                   setActiveCategoryId(cat.id);
                 }}
-                className="relative min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold font-display cursor-pointer select-none flex items-center gap-1.5"
+                className="relative min-h-[44px] px-3 py-1.5 rounded-md text-xs font-extrabold font-display cursor-pointer select-none flex items-center gap-1.5"
               >
                 {isSelected && (
                   <motion.span
                     layoutId="formulas-category-capsule"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                    className="absolute inset-0 rounded-sm bg-[var(--bg-raised)] shadow-[var(--shadow-card)]"
                   />
                 )}
                 <span
                   className={`relative z-10 whitespace-nowrap ${
                     isSelected
-                      ? 'text-[var(--on-accent)]'
+                      ? 'text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -202,9 +202,7 @@ function FormulasBottomSheetContent() {
                 </span>
                 {isMatched && (
                   <span
-                    className={`relative z-10 inline-block w-1.5 h-1.5 rounded-full ${
-                      isSelected ? 'bg-[var(--on-accent)]' : 'bg-[var(--accent-primary)]'
-                    }`}
+                    className="relative z-10 inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-text)]"
                     title="Bieżący dział"
                   />
                 )}
@@ -215,7 +213,7 @@ function FormulasBottomSheetContent() {
 
         {/* Formula Cards */}
         {visibleGroups.length === 0 ? (
-          <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-6 text-center text-sm text-[var(--text-secondary)]">
+          <div className="rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-6 text-center text-sm text-[var(--text-secondary)]">
             Brak wzorów pasujących do „{query}”. Spróbuj wpisać np. „potęgi” lub „trójkąt”.
           </div>
         ) : (
@@ -224,7 +222,7 @@ function FormulasBottomSheetContent() {
               <div key={group.id} className="space-y-2.5">
                 {(activeCategoryId === 'all' || normalizedQuery.length > 0) && (
                   <div className="flex items-center gap-2 px-1">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider font-display text-[var(--accent-text)]">
+                    <span className="text-xs font-extrabold font-display text-[var(--text-secondary)]">
                       {group.label}
                     </span>
                     <span className="flex-1 h-px bg-[var(--border-subtle)]" />
@@ -234,7 +232,7 @@ function FormulasBottomSheetContent() {
                 {group.items.map((item, idx) => (
                   <div
                     key={`${group.id}-${idx}`}
-                    className="rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] overflow-hidden"
+                    className="rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] overflow-hidden"
                   >
                     <div className="px-4 pt-3.5 pb-2.5 flex items-center gap-2">
                       <BookOpen className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
@@ -244,7 +242,7 @@ function FormulasBottomSheetContent() {
                     </div>
 
                     {/* High-contrast KaTeX showcase */}
-                    <div className="mx-3.5 mb-3 px-3.5 py-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent-primary)] text-center overflow-x-auto">
+                    <div className="mx-3.5 mb-3 px-3.5 py-3 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center overflow-x-auto">
                       <MathText text={item.latex} block />
                     </div>
 
@@ -253,8 +251,8 @@ function FormulasBottomSheetContent() {
                         <strong className="text-[var(--accent-text)]">Kiedy użyć:</strong>{' '}
                         {item.whenToUse}
                       </p>
-                      <div className="rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] px-3 py-2 flex items-start gap-2">
-                        <Info className="w-3.5 h-3.5 text-[var(--info)] shrink-0 mt-0.5" />
+                      <div className="rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3 py-2 flex items-start gap-2">
+                        <Info className="w-3.5 h-3.5 text-[var(--info-text)] shrink-0 mt-0.5" />
                         <span className="leading-relaxed">
                           <strong className="text-[var(--text-primary)]">Przykład:</strong>{' '}
                           <MathText text={item.example} />

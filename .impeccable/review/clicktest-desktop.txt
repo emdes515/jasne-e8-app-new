@@ -1,0 +1,120 @@
+autotest martwy: ok
+autotest żywy: ok
+[start] 20 elementów
+  no-change  Jasne.
+  no-change  Start
+[learn] 27 elementów
+  unstable   Powtórki
+  no-change  Liczby, potęgi i pierwiastki Dział 1 · 99 zadań Fundament ka
+{
+  "size": "1440x900",
+  "summary": {
+    "no-change": 3,
+    "ok": 35,
+    "unstable": 1,
+    "tab-missing": 12
+  },
+  "problems": [
+    {
+      "tab": "start",
+      "label": "Jasne.",
+      "index": 0,
+      "result": "no-change",
+      "size": "158x47",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "start",
+      "label": "Start",
+      "index": 1,
+      "result": "no-change",
+      "size": "215x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "learn",
+      "label": "Powtórki",
+      "index": 3,
+      "result": "unstable",
+      "size": "216x48",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "learn",
+      "label": "Monety: 120. Kliknij, aby przejść do Sklepu Lumi",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "learn",
+      "label": "Liczby, potęgi i pierwiastki Dział 1 · 99 zadań Fundament ka",
+      "index": 22,
+      "result": "no-change",
+      "size": "384x121",
+      "small": false,
+      "coveredBy": null,
+      "errors": []
+    },
+    {
+      "tab": "learn",
+      "label": "Wyrażenia algebraiczne i równania Dział 2 · 69 zadań Redukcj",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "learn",
+      "label": "Proporcjonalność i zadania tekstowe Dział 3 · 84 zadań Prędk",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "learn",
+      "label": "Geometria płaska — kąty, trójkąty, Pitagoras Dział 4 · 77 za",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "learn",
+      "label": "Pola figur i układ współrzędnych Dział 5 · 75 zadań Czworoką",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "learn",
+      "label": "Bryły — graniastosłupy i ostrosłupy Dział 6 · 68 zadań Objęt",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "learn",
+      "label": "Statystyka, prawdopodobieństwo i wykresy Dział 7 · 57 zadań ",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "learn",
+      "label": "Przymierzalnia Lumi",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "vault",
+      "label": "(zakładka)",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "exam",
+      "label": "(zakładka)",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "ranking",
+      "label": "(zakładka)",
+      "result": "tab-missing"
+    },
+    {
+      "tab": "profile",
+      "label": "(zakładka)",
+      "result": "tab-missing"
+    }
+  ],
+  "smallTargets": []
+}

@@ -34,7 +34,7 @@ export function ShareGuardianInfoButton() {
   };
 
   return (
-    <TactileButton variant="secondary" size="md" onClick={handleShare}>
+    <TactileButton variant="secondary" size="md" data-press="release" onClick={handleShare}>
       {copied ? <Check size={17} aria-hidden="true" /> : <Share2 size={17} aria-hidden="true" />}
       <span>{copied ? 'Skopiowano link dla opiekuna' : 'Udostępnij informacje o JASNE E8'}</span>
     </TactileButton>

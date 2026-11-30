@@ -47,17 +47,17 @@ export function TopHud() {
 
   return (
     <>
-      <header className="h-14 w-full bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-1.5 min-[360px]:px-3 sm:px-5 flex items-center justify-between gap-1 min-[360px]:gap-2">
+      <header className="h-14 w-full bg-[var(--bg-surface)] shadow-[var(--shadow-float)] px-1.5 min-[360px]:px-3 sm:px-5 flex items-center justify-between gap-1 min-[360px]:gap-2">
         {/* Left: Brand Mark on non-start mobile views (>=430px), Subject Switcher + Optional Math Formulas quick trigger on tablet */}
         <div className="flex items-center gap-1 min-[360px]:gap-2 shrink-0">
           {activeTab !== 'start' && (
             <button
               type="button"
               onClick={() => setActiveTab('start')}
-              aria-label="JASNE E8 — przejdź do Startu"
-              className="hidden min-[430px]:inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+              aria-label="Jasne. — przejdź do Startu"
+              className="hidden min-[430px]:inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
             >
-              <JasneBulbMark size={30} framed animated="subtle" />
+              <JasneBulbMark size={34} animated="subtle" />
             </button>
           )}
 
@@ -72,7 +72,7 @@ export function TopHud() {
                 setFormulasOpen(true);
               }}
               aria-label="Otwórz Przydatne Wzory E8"
-              className="hidden sm:inline-flex lg:hidden min-h-[44px] px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex lg:hidden min-h-[44px] px-3 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
               <span>Wzory E8</span>
@@ -125,7 +125,7 @@ export function TopHud() {
               setStreakInfoOpen(true);
             }}
             aria-label={`Seria dni: ${state.streakDays}. Tarcze serii: ${state.streakShields}`}
-            className="relative min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--combo-fire)] transition-colors"
+            className="relative min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--combo-fire)] transition-colors"
           >
             <Flame
               className={`w-4 h-4 shrink-0 ${
@@ -174,9 +174,9 @@ export function TopHud() {
                 ? `, kolejne za ${formatCountdown(secondsToNextHeart)}`
                 : ''
             }`}
-            className={`relative min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--danger)] transition-colors ${
+            className={`relative min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-md bg-[var(--bg-elevated)] border flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--danger)] transition-colors ${
               state.hearts === 0
-                ? 'border-[var(--danger)]/70 text-[var(--danger)]'
+                ? 'border-[var(--danger)]/70 text-[var(--danger-text)]'
                 : 'border-[var(--border-subtle)]'
             }`}
           >
@@ -192,7 +192,7 @@ export function TopHud() {
               <span
                 className={`text-[11px] font-bold tabular-nums ${
                   state.hearts === 0
-                    ? 'inline text-[var(--danger)]'
+                    ? 'inline text-[var(--danger-text)]'
                     : 'hidden sm:inline text-[var(--text-secondary)]'
                 }`}
               >
@@ -213,7 +213,7 @@ export function TopHud() {
                     onAnimationComplete={() =>
                       setDismissedLossTick(heartEventTick.tick)
                     }
-                    className="absolute -top-3 right-1 text-xs font-extrabold text-[var(--danger)] pointer-events-none"
+                    className="absolute -top-3 right-1 text-xs font-extrabold text-[var(--danger-text)] pointer-events-none"
                   >
                     -1
                   </motion.span>
@@ -229,7 +229,7 @@ export function TopHud() {
               setActiveTab('profile', 'shop');
             }}
             aria-label={`Monety: ${state.coins}. Kliknij, aby przejść do Sklepu Lumi`}
-            className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--accent-primary)] transition-colors"
+            className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--accent-primary)] transition-colors"
           >
             <Coins className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
             <span className="inline min-[430px]:hidden">
@@ -251,7 +251,7 @@ export function TopHud() {
       >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)]">
+            <div className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] mb-1">
                 <Flame className="w-4 h-4 text-[var(--combo-fire)]" />
                 <span>Twoja seria</span>
@@ -264,7 +264,7 @@ export function TopHud() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)]">
+            <div className="p-4 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] mb-1">
                 <Shield className="w-4 h-4 text-[var(--info)]" />
                 <span>Tarcze Serii</span>
@@ -278,7 +278,7 @@ export function TopHud() {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[var(--bg-canvas)]/60 border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] space-y-1.5">
+          <div className="p-4 rounded-md bg-[var(--bg-canvas)]/60 border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] space-y-1.5">
             <p>
               <strong className="text-[var(--text-primary)]">
                 Jak zaliczyć dzień?

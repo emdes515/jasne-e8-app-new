@@ -20,8 +20,8 @@ export function SubjectComingSoonView() {
   const isPolish = state.activeSubject === 'polish';
 
   const subjectTitle = isPolish ? 'Język polski' : 'Język angielski';
-  const accentColor = isPolish ? 'var(--danger)' : 'var(--success)';
-  const onAccentTextClass = isPolish ? 'text-[var(--on-danger)]' : 'text-[var(--on-success)]';
+  const accentColor = 'var(--subject)';
+  const onAccentTextClass = 'text-white';
   const contextPreviewTitle = isPolish
     ? 'Lektury i formy wypowiedzi'
     : 'Zwroty i czasy';
@@ -55,7 +55,10 @@ export function SubjectComingSoonView() {
           />
 
           <div className="flex-1 text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold font-display mb-1.5">
+            <h1 className="page-heading mb-1">
+              {subjectTitle}
+            </h1>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold mb-1.5">
               <span
                 className="w-2.5 h-2.5 rounded-full"
                 style={{ backgroundColor: accentColor }}
@@ -65,9 +68,6 @@ export function SubjectComingSoonView() {
               </span>
             </div>
 
-            <h1 className="page-heading mb-2">
-              {subjectTitle}
-            </h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mb-4 leading-relaxed">
               Zobacz plan działów. Dziś możesz rozwiązać zadania z matematyki.
             </p>
@@ -91,18 +91,18 @@ export function SubjectComingSoonView() {
       >
         <div className="flex items-start gap-3.5">
           <div
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${onAccentTextClass}`}
+            className={`w-11 h-11 rounded-md flex items-center justify-center shrink-0 ${onAccentTextClass}`}
             style={{ backgroundColor: accentColor }}
           >
             <FileText className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs font-bold text-[var(--accent-text)]">
-              Materiały w przygotowaniu
-            </div>
-            <h2 className="text-base font-extrabold font-display text-[var(--text-primary)] mt-0.5">
+            <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
               {contextPreviewTitle}
             </h2>
+            <div className="text-xs font-bold text-[var(--text-secondary)] mt-0.5">
+              Materiały w przygotowaniu
+            </div>
             <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
               {contextPreviewDesc}
             </p>
@@ -128,22 +128,22 @@ export function SubjectComingSoonView() {
             className="p-4 study-panel flex items-center justify-between gap-4 opacity-90"
           >
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center font-extrabold font-display text-sm text-[var(--text-secondary)] shrink-0">
+              <div className="task-number tabular-nums">
                 {ch.chapterNumber}
               </div>
               <div>
-                <div className="text-xs font-bold text-[var(--accent-text)]">
-                  {ch.badge}
-                </div>
                 <h3 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                   {ch.title}
                 </h3>
+                <div className="text-xs font-bold text-[var(--text-secondary)] mt-0.5">
+                  {ch.badge}
+                </div>
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   {ch.subtitle}
                 </p>
               </div>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] shrink-0">
+            <div className="w-9 h-9 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] shrink-0">
               <Lock className="w-4 h-4" />
             </div>
           </div>

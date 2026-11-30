@@ -1,0 +1,628 @@
+{
+ "schemaVersion": 1,
+ "chapterId": "math_ch02",
+ "lessons": [
+  {
+   "lessonId": "lesson:2.1",
+   "title": "Prawa działań na potęgach",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Mnożenie i dzielenie potęg o tej samej podstawie",
+     "principle": "Gdy podstawy są takie same, przy mnożeniu dodaj wykładniki, a przy dzieleniu je odejmij. Podstawa pozostaje bez zmian.",
+     "formula": "$a^m \\cdot a^n = a^{m+n},\\quad a^m : a^n = a^{m-n}\\quad (a \\neq 0,\\ m > n)$",
+     "example": {
+      "text": "$7^5 \\cdot 7^2 = 7^{5+2} = 7^7$ oraz $7^5 : 7^2 = 7^{5-2} = 7^3$",
+      "note": "Liczba bez zapisanego wykładnika ma wykładnik 1, np. $3 = 3^1$. Dlatego połowa liczby $2^{20}$ to $2^{20} : 2^1 = 2^{19}$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "4",
+      "page": 6
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wartość wyrażenia $2^5 \\cdot 3 \\cdot 3^4 \\cdot 2^3$ jest równa wartości wyrażenia",
+     "options": [
+      "A. $2^8 \\cdot 3^5$",
+      "B. $4^8 \\cdot 9^5$",
+      "C. $2^{15} \\cdot 3^4$",
+      "D. $4^{15} \\cdot 9^4$"
+     ],
+     "connection": "Zadanie sprawdza działania na potęgach.",
+     "solution": [
+      "Pogrupuj potęgi o tej samej podstawie: $(2^5 \\cdot 2^3) \\cdot (3^1 \\cdot 3^4)$.",
+      "Dodaj wykładniki przy podstawie 2: $2^5 \\cdot 2^3 = 2^{5+3} = 2^8$.",
+      "Dodaj wykładniki przy podstawie 3: $3^1 \\cdot 3^4 = 3^{1+4} = 3^5$.",
+      "Otrzymujesz iloczyn $2^8 \\cdot 3^5$."
+     ],
+     "answer": "A ($2^8 \\cdot 3^5$)"
+    },
+    {
+     "type": "rule",
+     "title": "Potęgowanie potęgi",
+     "principle": "Gdy podnosisz potęgę do kolejnej potęgi, przepisz podstawę i pomnóż wykładniki.",
+     "formula": "$(a^m)^n = a^{m \\cdot n}$",
+     "example": {
+      "text": "$(2^3)^4 = 2^{3 \\cdot 4} = 2^{12}$",
+      "note": "Nie myl tego z mnożeniem potęg: $2^3 \\cdot 2^4 = 2^7$, ale $(2^3)^4 = 2^{12}$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "5",
+      "page": 6
+     },
+     "prompt": "Dane są trzy liczby: $x = \\frac{10^{30} \\cdot 10^{70}}{10}$, $y = (10^3)^{15} \\cdot 10^{60}$, $z = 10^{50} \\cdot \\frac{10^{80}}{10^{20}}$. Która z tych liczb jest mniejsza od liczby $10^{100}$? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. Tylko $x$.",
+      "B. Tylko $y$.",
+      "C. Tylko $z$.",
+      "D. Każda z liczb $x, y, z$."
+     ],
+     "connection": "Zadanie łączy kilka działań na potęgach.",
+     "solution": [
+      "$x = \\frac{10^{30} \\cdot 10^{70}}{10^1} = \\frac{10^{100}}{10^1} = 10^{99} < 10^{100}$",
+      "$y = (10^3)^{15} \\cdot 10^{60} = 10^{45} \\cdot 10^{60} = 10^{105} > 10^{100}$",
+      "$z = 10^{50} \\cdot \\frac{10^{80}}{10^{20}} = 10^{50} \\cdot 10^{60} = 10^{110} > 10^{100}$",
+      "Mniejsza od $10^{100}$ jest tylko liczba $x$."
+     ],
+     "answer": "A (tylko $x$)"
+    },
+    {
+     "type": "rule",
+     "title": "Mnożenie i dzielenie potęg o tym samym wykładniku",
+     "principle": "Gdy wykładniki są takie same, pomnóż lub podziel podstawy, a wspólny wykładnik przepisz bez zmian.",
+     "formula": "$a^n \\cdot b^n = (a \\cdot b)^n,\\quad a^n : b^n = (a : b)^n\\quad (b \\neq 0)$",
+     "example": {
+      "text": "$2^3 \\cdot 5^3 = (2 \\cdot 5)^3 = 10^3$ oraz $12^4 : 4^4 = (12 : 4)^4 = 3^4$",
+      "note": "Wzór działa w obie strony, więc np. $6^5 = (2 \\cdot 3)^5 = 2^5 \\cdot 3^5$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2019,
+      "number": "3",
+      "page": 4
+     },
+     "prompt": "W tabeli zapisano trzy wyrażenia:\n\nI. $5^2 \\cdot 10^8 \\cdot 5^4$\nII. $(5^{10} : 5^2) \\cdot 10^8$\nIII. $2^8 \\cdot 5^8 \\cdot 5^8$\n\nKtóre z tych wyrażeń są równe $50^8$? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. Tylko I i II.",
+      "B. Tylko II i III.",
+      "C. Tylko II.",
+      "D. Tylko III."
+     ],
+     "connection": "Zadanie sprawdza równość wyrażeń z potęgami.",
+     "solution": [
+      "I: $5^2 \\cdot 5^4 \\cdot 10^8 = 5^6 \\cdot 10^8$. Ponieważ $5^6 < 5^8$, to wyrażenie jest mniejsze niż $5^8 \\cdot 10^8 = 50^8$.",
+      "II: $(5^{10} : 5^2) \\cdot 10^8 = 5^8 \\cdot 10^8 = (5 \\cdot 10)^8 = 50^8$.",
+      "III: $2^8 \\cdot 5^8 \\cdot 5^8 = (2 \\cdot 5 \\cdot 5)^8 = 50^8$.",
+      "Równe $50^8$ są wyrażenia II i III."
+     ],
+     "answer": "B (tylko II i III)"
+    },
+    {
+     "type": "rule",
+     "title": "Sprowadzanie do wspólnej podstawy",
+     "principle": "Gdy różne podstawy są potęgami tej samej liczby, zapisz je za pomocą tej liczby. Potem użyj potęgowania potęgi i działań na wykładnikach.",
+     "formula": "$4 = 2^2,\\quad 8 = 2^3,\\quad 9 = 3^2,\\quad 27 = 3^3,\\quad 25 = 5^2,\\quad 125 = 5^3$",
+     "example": {
+      "text": "$9^4 = (3^2)^4 = 3^8$",
+      "note": "Tak samo porównasz potęgi o różnych podstawach, np. $4^6 = (2^2)^6 = 2^{12}$ i $8^5 = (2^3)^5 = 2^{15}$, więc $4^6 < 8^5$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "8",
+      "page": 8
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wartość wyrażenia $8^6 : 4^3$ zapisana w postaci potęgi liczby 2 jest równa",
+     "options": [
+      "A. $2^2$",
+      "B. $2^3$",
+      "C. $2^4$",
+      "D. $2^{12}$"
+     ],
+     "connection": "Zadanie sprawdza potęgi o różnych podstawach.",
+     "solution": [
+      "$8^6 = (2^3)^6 = 2^{3 \\cdot 6} = 2^{18}$",
+      "$4^3 = (2^2)^3 = 2^{2 \\cdot 3} = 2^6$",
+      "$8^6 : 4^3 = 2^{18} : 2^6 = 2^{18 - 6} = 2^{12}$"
+     ],
+     "answer": "D ($2^{12}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Znak minus przy potędze",
+     "principle": "Wykładnik obejmuje minus tylko wtedy, gdy minus stoi w nawiasie. Parzysta potęga liczby ujemnej w nawiasie jest dodatnia, a nieparzysta ujemna.",
+     "formula": "$(-a)^2 = a^2,\\quad -a^2 = -(a^2)$",
+     "example": {
+      "text": "$(-3)^2 = 9$, ale $-3^2 = -(3^2) = -9$. Natomiast $(-1)^7 = -1$.",
+      "note": "W zapisie $-3^2$ najpierw podnosisz 3 do kwadratu, a znak minus dopisujesz przed wynikiem."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Mnożenie wykładników przy mnożeniu potęg",
+     "work": [
+      "$3^4 \\cdot 3^2$",
+      "$= 3^{4 \\cdot 2}$",
+      "$= 3^8$"
+     ],
+     "note": "Pomnożono wykładniki zamiast je dodać."
+    },
+    {
+     "type": "trap_right",
+     "title": "Dodawanie wykładników przy mnożeniu potęg",
+     "work": [
+      "$3^4 \\cdot 3^2$",
+      "$= 3^{4 + 2}$",
+      "$= 3^6$"
+     ],
+     "note": "Przy mnożeniu potęg o tej samej podstawie dodaj wykładniki. Mnożysz je dopiero przy potęgowaniu potęgi, jak $(3^4)^2 = 3^8$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Adam upraszcza wyrażenie $(5^6 \\cdot 5^2) : 5^3$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$(5^6 \\cdot 5^2) : 5^3$",
+      "$= 5^{12} : 5^3$",
+      "$= 5^{12 - 3}$",
+      "$= 5^9$"
+     ],
+     "wrongLine": 1,
+     "explanation": "W nawiasie pomnożono wykładniki $6 \\cdot 2 = 12$ zamiast je dodać: $6 + 2 = 8$.",
+     "fix": "$(5^6 \\cdot 5^2) : 5^3 = 5^8 : 5^3 = 5^{8 - 3} = 5^5$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:2.2",
+   "title": "Notacja wykładnicza w praktyce",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Postać notacji wykładniczej",
+     "principle": "Liczba w notacji wykładniczej to iloczyn liczby od 1 do 10 (bez 10) i potęgi dziesiątki o wykładniku całkowitym.",
+     "formula": "$a \\cdot 10^n,\\quad 1 \\le a < 10,\\quad n \\text{ całkowite}$",
+     "example": {
+      "text": "$45 \\cdot 10^3 = 4{,}5 \\cdot 10^1 \\cdot 10^3 = 4{,}5 \\cdot 10^4$",
+      "note": "Zapisy $45 \\cdot 10^3$ oraz $0{,}45 \\cdot 10^5$ nie są notacją wykładniczą, bo pierwszy czynnik nie spełnia warunku $1 \\le a < 10$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Duże liczby w notacji wykładniczej",
+     "principle": "W liczbie równej 10 lub większej przesuń przecinek w lewo za pierwszą cyfrę różną od zera. Liczba przesuniętych miejsc to dodatni wykładnik dziesiątki.",
+     "formula": "$n = \\text{liczba miejsc przesunięcia w lewo}$",
+     "example": {
+      "text": "$320\\,000 = 3{,}2 \\cdot 10^5$",
+      "note": "Przecinek przesunął się w lewo o 5 miejsc. Nie licz samych zer, bo przesuwasz go także przed cyfrę 2."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2021,
+      "number": "4",
+      "page": 6
+     },
+     "prompt": "Z reguł działań na potęgach wynika, że $(200\\,000)^3 = (2 \\cdot 100\\,000)^3 = (2 \\cdot 10^5)^3 = 2^3 \\cdot 10^{15}$. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Z tych samych reguł wynika, że liczba $(60\\,000\\,000)^3$ jest równa",
+     "options": [
+      "A. $6^3 \\cdot 10^{21}$",
+      "B. $6 \\cdot 10^{21}$",
+      "C. $6^3 \\cdot 10^{10}$",
+      "D. $6 \\cdot 10^{10}$"
+     ],
+     "connection": "Zadanie sprawdza potęgowanie dużych liczb.",
+     "solution": [
+      "W liczbie $60\\,000\\,000$ przesuń przecinek o 7 miejsc w lewo, więc $60\\,000\\,000 = 6 \\cdot 10^7$.",
+      "Podnieś oba czynniki do potęgi trzeciej: $(6 \\cdot 10^7)^3 = 6^3 \\cdot (10^7)^3$.",
+      "Pomnóż wykładniki: $(10^7)^3 = 10^{21}$, więc wynik to $6^3 \\cdot 10^{21}$.",
+      "Uwaga: wynik $6^3 \\cdot 10^{21} = 216 \\cdot 10^{21}$ nie jest notacją wykładniczą, ale dokładnie taką postać podają odpowiedzi."
+     ],
+     "answer": "A ($6^3 \\cdot 10^{21}$)"
+    },
+    {
+     "type": "rule",
+     "title": "Małe liczby w notacji wykładniczej",
+     "principle": "W liczbie dodatniej mniejszej od 1 przesuń przecinek w prawo za pierwszą cyfrę różną od zera. Wykładnik dziesiątki jest ujemny i równy liczbie miejsc ze znakiem minus.",
+     "formula": "$10^{-n},\\quad n = \\text{liczba miejsc przesunięcia w prawo}$",
+     "example": {
+      "text": "$0{,}0007 = 7 \\cdot 10^{-4}$",
+      "note": "Ujemny wykładnik dziesiątki nie oznacza liczby ujemnej, tylko dodatnią i mniejszą od 1. Na przykład $10^{-1} = 0{,}1$, $10^{-2} = 0{,}01$, $10^{-3} = 0{,}001$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Mnożenie, dzielenie i potęgowanie",
+     "principle": "Osobno wykonaj działanie na pierwszych czynnikach i osobno na potęgach dziesiątki. Na końcu popraw zapis, jeśli pierwszy czynnik jest mniejszy od 1 albo nie jest mniejszy od 10.",
+     "formula": "$(a \\cdot 10^m) \\cdot (b \\cdot 10^n) = (a \\cdot b) \\cdot 10^{m+n}$",
+     "example": {
+      "text": "$(4 \\cdot 10^3) \\cdot (5 \\cdot 10^2) = 20 \\cdot 10^5 = 2 \\cdot 10^6$",
+      "note": "W dzieleniu odejmij wykładniki: $\\frac{7{,}2 \\cdot 10^9}{1{,}8 \\cdot 10^6} = 4 \\cdot 10^3$. W potęgowaniu podnieś oba czynniki: $(2 \\cdot 10^4)^3 = 8 \\cdot 10^{12}$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Dodawanie, odejmowanie i porównywanie",
+     "principle": "Przed dodawaniem lub odejmowaniem wyrównaj potęgi dziesiątki. Wtedy dodajesz albo odejmujesz tylko liczby przed nimi. Na końcu w razie potrzeby popraw zapis.",
+     "formula": "$a \\cdot 10^n + b \\cdot 10^n = (a + b) \\cdot 10^n$",
+     "example": {
+      "text": "$3 \\cdot 10^4 + 5 \\cdot 10^3 = 3 \\cdot 10^4 + 0{,}5 \\cdot 10^4 = 3{,}5 \\cdot 10^4$",
+      "note": "Dla liczb w notacji wykładniczej większy wykładnik daje większą liczbę, np. $1{,}5 \\cdot 10^{-3} > 6 \\cdot 10^{-4}$, bo $-3 > -4$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Zamiana jednostek w zadaniach",
+     "principle": "W zadaniu praktycznym najpierw zamień wielkości na tę samą jednostkę, a dopiero potem wykonaj obliczenia.",
+     "formula": "$1\\text{ m} = 10^3\\text{ mm},\\quad 1\\text{ km}^2 = 10^6\\text{ m}^2$",
+     "example": {
+      "text": "$0{,}00002\\text{ m} = 2 \\cdot 10^{-5}\\text{ m} = 2 \\cdot 10^{-5} \\cdot 10^3\\text{ mm} = 2 \\cdot 10^{-2}\\text{ mm}$",
+      "note": "Uważaj na kwadraty jednostek i czas: $1\\text{ km} = 10^3\\text{ m}$, ale $1\\text{ km}^2 = (10^3\\text{ m})^2 = 10^6\\text{ m}^2$; $1\\text{ min} = 60\\text{ s}$."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Za duży pierwszy czynnik",
+     "work": [
+      "$(6 \\cdot 10^3) \\cdot (5 \\cdot 10^4)$",
+      "$= (6 \\cdot 5) \\cdot 10^{3+4}$",
+      "$= 30 \\cdot 10^7$",
+      "W notacji wykładniczej: $30 \\cdot 10^7$."
+     ],
+     "note": "Liczba 30 nie jest mniejsza od 10, więc to jeszcze nie jest notacja wykładnicza."
+    },
+    {
+     "type": "trap_right",
+     "title": "Poprawka pierwszego czynnika",
+     "work": [
+      "$(6 \\cdot 10^3) \\cdot (5 \\cdot 10^4)$",
+      "$= 30 \\cdot 10^7$",
+      "$= 3 \\cdot 10^1 \\cdot 10^7$",
+      "$= 3 \\cdot 10^8$"
+     ],
+     "note": "Gdy dzielisz pierwszy czynnik przez 10, zwiększ wykładnik dziesiątki o 1."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Zosia zapisuje wynik iloczynu $(8 \\cdot 10^5) \\cdot (4 \\cdot 10^2)$ w notacji wykładniczej. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$(8 \\cdot 10^5) \\cdot (4 \\cdot 10^2)$",
+      "$= (8 \\cdot 4) \\cdot (10^5 \\cdot 10^2)$",
+      "$= 32 \\cdot 10^7$",
+      "W notacji wykładniczej wynik to $32 \\cdot 10^7$."
+     ],
+     "wrongLine": 3,
+     "explanation": "Wartość $32 \\cdot 10^7$ jest poprawna, ale to nie jest notacja wykładnicza, bo pierwszy czynnik musi być mniejszy od 10.",
+     "fix": "$32 \\cdot 10^7 = 3{,}2 \\cdot 10^1 \\cdot 10^7 = 3{,}2 \\cdot 10^8$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:2.3",
+   "title": "Pierwiastki i szacowanie",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Pierwiastek kwadratowy i sześcienny",
+     "principle": "Pierwiastek kwadratowy z liczby nieujemnej jest nieujemny. Pierwiastek sześcienny istnieje dla każdej liczby i ma taki sam znak jak liczba pod pierwiastkiem.",
+     "formula": "$\\sqrt{a} = b\\text{, gdy } b \\ge 0 \\text{ i } b^2 = a;\\quad \\sqrt[3]{a} = b\\text{, gdy } b^3 = a$",
+     "example": {
+      "text": "$\\sqrt{49} = 7$, $\\sqrt[3]{-8} = -2$, $\\sqrt{0{,}09} = 0{,}3$",
+      "note": "Kwadrat i pierwiastek kwadratowy znoszą się: $(\\sqrt{a})^2 = a$ dla $a \\ge 0$. $\\sqrt{0{,}04} = 0{,}2$, bo $0{,}2^2 = 0{,}04$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2023,
+      "number": "5",
+      "page": 6
+     },
+     "prompt": "Uzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D.\nWyrażenie $\\sqrt{81} - \\sqrt{49}$ jest równe A / B.\nWyrażenie $\\sqrt{144} + \\sqrt{25}$ jest równe C / D.",
+     "options": [
+      "A. $2$",
+      "B. $\\sqrt{32}$",
+      "C. $13$",
+      "D. $17$"
+     ],
+     "connection": "Zadanie sprawdza obliczanie pierwiastków.",
+     "solution": [
+      "$\\sqrt{81} = 9$ (bo $9^2 = 81$) oraz $\\sqrt{49} = 7$ (bo $7^2 = 49$).",
+      "$\\sqrt{81} - \\sqrt{49} = 9 - 7 = 2$, czyli odpowiedź A.",
+      "$\\sqrt{144} = 12$ oraz $\\sqrt{25} = 5$.",
+      "$\\sqrt{144} + \\sqrt{25} = 12 + 5 = 17$, czyli odpowiedź D."
+     ],
+     "answer": "AD (2 oraz 17)"
+    },
+    {
+     "type": "rule",
+     "title": "Pierwiastek z iloczynu",
+     "principle": "Pierwiastek z iloczynu jest równy iloczynowi pierwiastków. Iloczyn pierwiastków możesz też połączyć pod jednym znakiem.",
+     "formula": "$\\sqrt{a \\cdot b} = \\sqrt{a} \\cdot \\sqrt{b}\\quad (a, b \\ge 0)$",
+     "example": {
+      "text": "$\\sqrt{2} \\cdot \\sqrt{8} = \\sqrt{2 \\cdot 8} = \\sqrt{16} = 4$",
+      "note": "Tak samo działa pierwiastek sześcienny: $\\sqrt[3]{2} \\cdot \\sqrt[3]{4} = \\sqrt[3]{8} = 2$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pierwiastek z ilorazu i ułamków",
+     "principle": "Pierwiastek z ułamka to iloraz pierwiastków licznika i mianownika. Liczbę mieszaną najpierw zamień na ułamek niewłaściwy.",
+     "formula": "$\\sqrt{\\frac{a}{b}} = \\frac{\\sqrt{a}}{\\sqrt{b}}\\quad (a \\ge 0,\\ b > 0)$",
+     "example": {
+      "text": "$\\sqrt{2\\frac{1}{4}} = \\sqrt{\\frac{9}{4}} = \\frac{\\sqrt{9}}{\\sqrt{4}} = \\frac{3}{2}$",
+      "note": "Aby usunąć pierwiastek z mianownika, pomnóż licznik i mianownik przez ten pierwiastek: $\\frac{6}{\\sqrt{3}} = \\frac{6\\sqrt{3}}{3} = 2\\sqrt{3}$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2025,
+      "number": "7",
+      "page": 8
+     },
+     "prompt": "Dane są wyrażenia: $K = \\frac{1}{9} \\cdot \\sqrt{\\frac{1}{16}} - \\frac{1}{16} \\cdot \\sqrt{\\frac{1}{9}}$ oraz $L = 9 \\cdot \\sqrt{16} - 16 \\cdot \\sqrt{9}$. Oceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe.",
+     "options": [
+      "S1. Wyrażenie $K$ ma wartość ujemną.",
+      "S2. Wartość wyrażenia $L$ jest większa od wartości wyrażenia $K$."
+     ],
+     "connection": "Zadanie sprawdza działania na pierwiastkach i ułamkach.",
+     "solution": [
+      "$\\sqrt{\\frac{1}{16}} = \\frac{1}{4}$ oraz $\\sqrt{\\frac{1}{9}} = \\frac{1}{3}$.",
+      "$K = \\frac{1}{9} \\cdot \\frac{1}{4} - \\frac{1}{16} \\cdot \\frac{1}{3} = \\frac{1}{36} - \\frac{1}{48} = \\frac{4}{144} - \\frac{3}{144} = \\frac{1}{144}$",
+      "$K = \\frac{1}{144} > 0$, więc pierwsze zdanie jest fałszywe (F).",
+      "$L = 9 \\cdot 4 - 16 \\cdot 3 = 36 - 48 = -12$. Skoro $-12 < \\frac{1}{144}$, drugie zdanie też jest fałszywe (F)."
+     ],
+     "answer": "FF (oba zdania są fałszywe)"
+    },
+    {
+     "type": "rule",
+     "title": "Wyłączanie czynnika przed pierwiastek",
+     "principle": "Rozłóż liczbę pod pierwiastkiem tak, by jednym z czynników był największy możliwy kwadrat liczby naturalnej, i oblicz z niego pierwiastek. Dodawaj i odejmuj tylko takie same pierwiastki.",
+     "formula": "$\\sqrt{a^2 \\cdot b} = a\\sqrt{b}\\quad (a, b \\ge 0)$",
+     "example": {
+      "text": "$\\sqrt{45} + \\sqrt{20} = \\sqrt{9 \\cdot 5} + \\sqrt{4 \\cdot 5} = 3\\sqrt{5} + 2\\sqrt{5} = 5\\sqrt{5}$",
+      "note": "Nie dodawaj liczb pod pierwiastkami: $\\sqrt{45} + \\sqrt{20}$ to nie jest $\\sqrt{65}$."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2020,
+      "number": "6",
+      "page": 8
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Wartość wyrażenia $\\sqrt{3}\\left(\\sqrt{27} - \\sqrt{12}\\right)$ jest równa",
+     "options": [
+      "A. $\\sqrt{3}$",
+      "B. $3$",
+      "C. $\\sqrt{45}$",
+      "D. $\\sqrt{69}$"
+     ],
+     "connection": "Zadanie sprawdza działania na pierwiastkach.",
+     "solution": [
+      "$\\sqrt{27} = \\sqrt{9 \\cdot 3} = 3\\sqrt{3}$ oraz $\\sqrt{12} = \\sqrt{4 \\cdot 3} = 2\\sqrt{3}$.",
+      "W nawiasie: $3\\sqrt{3} - 2\\sqrt{3} = \\sqrt{3}$.",
+      "Mnożenie: $\\sqrt{3} \\cdot \\sqrt{3} = 3$."
+     ],
+     "answer": "B ($3$)"
+    },
+    {
+     "type": "rule",
+     "title": "Szacowanie pierwiastków",
+     "principle": "Aby oszacować pierwiastek kwadratowy z liczby, która nie jest kwadratem liczby naturalnej, znajdź dwa kolejne kwadraty liczb naturalnych, między którymi leży ta liczba.",
+     "formula": "$n^2 < a < (n+1)^2 \\implies n < \\sqrt{a} < n+1\\quad (n \\text{ naturalne})$",
+     "example": {
+      "text": "$25 < 30 < 36$, czyli $5^2 < 30 < 6^2$, więc $5 < \\sqrt{30} < 6$.",
+      "note": "Aby sprawdzić, której z tych liczb pierwiastek jest bliższy, podnieś do kwadratu liczbę w połowie między nimi: $5{,}5^2 = 30{,}25 > 30$, więc $\\sqrt{30}$ leży bliżej 5."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2022,
+      "number": "8",
+      "page": 8
+     },
+     "prompt": "Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Liczba $\\sqrt{60}$ jest",
+     "options": [
+      "A. większa od 3 i mniejsza od 4.",
+      "B. większa od 4 i mniejsza od 5.",
+      "C. większa od 7 i mniejsza od 8.",
+      "D. większa od 8 i mniejsza od 9."
+     ],
+     "connection": "Zadanie sprawdza szacowanie pierwiastków.",
+     "solution": [
+      "$7^2 = 49$ oraz $8^2 = 64$.",
+      "Skoro $49 < 60 < 64$, to $\\sqrt{49} < \\sqrt{60} < \\sqrt{64}$.",
+      "Zatem $7 < \\sqrt{60} < 8$."
+     ],
+     "answer": "C (większa od 7 i mniejsza od 8)"
+    },
+    {
+     "type": "rule",
+     "title": "Włączanie czynnika pod pierwiastek",
+     "principle": "Aby porównać liczby z pierwiastkami, włącz dodatni czynnik stojący przed pierwiastkiem pod znak pierwiastka, podnosząc go do kwadratu.",
+     "formula": "$a\\sqrt{b} = \\sqrt{a^2 \\cdot b}\\quad (a, b \\ge 0)$",
+     "example": {
+      "text": "$2\\sqrt{3} = \\sqrt{4 \\cdot 3} = \\sqrt{12}$ oraz $3\\sqrt{2} = \\sqrt{9 \\cdot 2} = \\sqrt{18}$, więc $2\\sqrt{3} < 3\\sqrt{2}$.",
+      "note": "Gdy obie liczby są pod pierwiastkami kwadratowymi, większa jest ta, która ma większą liczbę pod pierwiastkiem."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Kwadrat wystawiony bez pierwiastkowania",
+     "work": [
+      "$\\sqrt{18}$",
+      "$= \\sqrt{9 \\cdot 2}$",
+      "$= 9\\sqrt{2}$"
+     ],
+     "note": "Przed pierwiastek wystawiono 9 zamiast $\\sqrt{9}$."
+    },
+    {
+     "type": "trap_right",
+     "title": "Przed znakiem stoi pierwiastek z kwadratu",
+     "work": [
+      "$\\sqrt{18}$",
+      "$= \\sqrt{9 \\cdot 2}$",
+      "$= \\sqrt{9} \\cdot \\sqrt{2}$",
+      "$= 3\\sqrt{2}$"
+     ],
+     "note": "Z wyłączonego kwadratu zawsze oblicz pierwiastek: $\\sqrt{9} = 3$."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Marek wyłącza czynnik przed znak pierwiastka w liczbie $\\sqrt{75}$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$\\sqrt{75}$",
+      "$= \\sqrt{25 \\cdot 3}$",
+      "$= 25\\sqrt{3}$"
+     ],
+     "wrongLine": 2,
+     "explanation": "Przed pierwiastek wystawiono samą liczbę 25 zamiast jej pierwiastka kwadratowego $\\sqrt{25} = 5$.",
+     "fix": "$\\sqrt{75} = \\sqrt{25 \\cdot 3} = \\sqrt{25} \\cdot \\sqrt{3} = 5\\sqrt{3}$"
+    }
+   ]
+  },
+  {
+   "lessonId": "lesson:2.4",
+   "title": "Potęgi i pierwiastki razem",
+   "slides": [
+    {
+     "type": "rule",
+     "title": "Suma i różnica pod pierwiastkiem",
+     "principle": "Dodawanie i odejmowanie pod pierwiastkiem działają jak w nawiasie: najpierw oblicz całe wyrażenie pod pierwiastkiem, dopiero potem pierwiastkuj.",
+     "formula": "$\\sqrt{a + b} \\neq \\sqrt{a} + \\sqrt{b}\\quad (a, b > 0)$",
+     "example": {
+      "text": "$\\sqrt{6^2 + 8^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10$",
+      "note": "Pierwiastka nie wolno rozdzielać na dodawanie ani na odejmowanie."
+     }
+    },
+    {
+     "type": "cke",
+     "source": {
+      "subjectId": "math",
+      "year": 2026,
+      "number": "3",
+      "page": 4
+     },
+     "prompt": "Dane są cztery liczby: $w = \\sqrt{100 - 64} - 2$, $x = 12 - \\sqrt{64 + 36}$, $y = \\sqrt{25 - 16} - 3$, $z = 7 - \\sqrt{9 + 16}$. Która z tych liczb jest równa $0$? Wybierz właściwą odpowiedź spośród podanych.",
+     "options": [
+      "A. $w$",
+      "B. $x$",
+      "C. $y$",
+      "D. $z$"
+     ],
+     "connection": "Zadanie sprawdza obliczanie wartości wyrażeń z pierwiastkami.",
+     "solution": [
+      "$w = \\sqrt{100 - 64} - 2 = \\sqrt{36} - 2 = 6 - 2 = 4$",
+      "$x = 12 - \\sqrt{64 + 36} = 12 - \\sqrt{100} = 12 - 10 = 2$",
+      "$y = \\sqrt{25 - 16} - 3 = \\sqrt{9} - 3 = 3 - 3 = 0$",
+      "$z = 7 - \\sqrt{9 + 16} = 7 - \\sqrt{25} = 7 - 5 = 2$"
+     ],
+     "answer": "C ($y$)"
+    },
+    {
+     "type": "rule",
+     "title": "Kwadrat liczby z pierwiastkiem",
+     "principle": "Gdy podnosisz do kwadratu iloczyn liczby i pierwiastka, podnieś do kwadratu oba czynniki, a potem pomnóż wyniki.",
+     "formula": "$(a\\sqrt{b})^2 = a^2 \\cdot b\\quad (b \\ge 0)$",
+     "example": {
+      "text": "$(2\\sqrt{5})^2 = 2^2 \\cdot (\\sqrt{5})^2 = 4 \\cdot 5 = 20$",
+      "note": "Nie zapomnij podnieść do kwadratu czynnika przed pierwiastkiem: $(2\\sqrt{5})^2$ to 20, a nie $2 \\cdot 5 = 10$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Pierwiastek z potęgi",
+     "principle": "Aby wyciągnąć pierwiastek z potęgi liczby nieujemnej, podziel wykładnik przez stopień pierwiastka: przez 2 dla kwadratowego i przez 3 dla sześciennego. Wykładnik musi dzielić się przez ten stopień.",
+     "formula": "$\\sqrt{a^{2n}} = a^n,\\quad \\sqrt[3]{a^{3n}} = a^n\\quad (a \\ge 0)$",
+     "example": {
+      "text": "$\\sqrt{3^6} = 3^{6:2} = 3^3 = 27$ oraz $\\sqrt[3]{5^{12}} = 5^{12:3} = 5^4$",
+      "note": "Wykładnik dzielisz przez stopień pierwiastka, a nie odejmujesz: $\\sqrt[3]{5^{12}}$ to $5^4$, nie $5^9$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Dodawanie jednakowych potęg",
+     "principle": "Gdy dodajesz jednakowe potęgi, policz, ile jest takich samych składników, i zapisz sumę jako iloczyn.",
+     "formula": "$\\underbrace{a^n + \\ldots + a^n}_{a\\text{ składników}} = a \\cdot a^n = a^{n+1}\\quad (a, n \\text{ naturalne dodatnie})$",
+     "example": {
+      "text": "$3^5 + 3^5 + 3^5 = 3 \\cdot 3^5 = 3^6$",
+      "note": "Uważaj na liczbę składników: $4^5 + 4^5 = 2 \\cdot 4^5 = 2 \\cdot 2^{10} = 2^{11}$, a nie $4^6$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Wyłączanie najmniejszej potęgi",
+     "principle": "Gdy dodajesz lub odejmujesz różne potęgi o tej samej podstawie, wyłącz przed nawias potęgę o najmniejszym wykładniku.",
+     "formula": "$a^n + a^{n+1} = a^n \\cdot (1 + a)$",
+     "example": {
+      "text": "$2^5 + 2^6 = 2^5 \\cdot (1 + 2) = 2^5 \\cdot 3 = 32 \\cdot 3 = 96$",
+      "note": "Po wyrazie równym wyłączonej potędze w nawiasie zostaje 1, bo $2^5 \\cdot 1 = 2^5$."
+     }
+    },
+    {
+     "type": "rule",
+     "title": "Kreska ułamkowa jako nawias",
+     "principle": "Kreska ułamkowa działa jak nawias dla całego licznika i całego mianownika. Najpierw uprość cały licznik i cały mianownik, a dopiero potem podziel.",
+     "example": {
+      "text": "$\\frac{\\sqrt{27} + \\sqrt{3}}{\\sqrt{3}} = \\frac{3\\sqrt{3} + \\sqrt{3}}{\\sqrt{3}} = \\frac{4\\sqrt{3}}{\\sqrt{3}} = 4$",
+      "note": "Możesz też podzielić każdy składnik licznika osobno przez mianownik: $\\frac{\\sqrt{27}}{\\sqrt{3}} + \\frac{\\sqrt{3}}{\\sqrt{3}} = \\sqrt{9} + 1 = 4$."
+     }
+    },
+    {
+     "type": "trap_wrong",
+     "title": "Pierwiastek z sumy",
+     "work": [
+      "$\\sqrt{9 + 16}$",
+      "$= \\sqrt{9} + \\sqrt{16}$",
+      "$= 3 + 4 = 7$"
+     ],
+     "note": "Pierwiastka nie wolno rozdzielać na dodawanie."
+    },
+    {
+     "type": "trap_right",
+     "title": "Pierwiastek z sumy",
+     "work": [
+      "$\\sqrt{9 + 16}$",
+      "$= \\sqrt{25}$",
+      "$= 5$"
+     ],
+     "note": "Najpierw dodaj liczby pod pierwiastkiem, a potem wyciągnij pierwiastek."
+    },
+    {
+     "type": "trap_find",
+     "prompt": "Ola oblicza wartość wyrażenia $\\sqrt{5^2 + 12^2}$. Wskaż linijkę z pierwszym błędem.",
+     "lines": [
+      "$\\sqrt{5^2 + 12^2}$",
+      "$= \\sqrt{5^2} + \\sqrt{12^2}$",
+      "$= 5 + 12$",
+      "$= 17$"
+     ],
+     "wrongLine": 1,
+     "explanation": "Rozdzielono pierwiastek na sumę, zamiast najpierw obliczyć $5^2 + 12^2$ pod jednym pierwiastkiem.",
+     "fix": "$\\sqrt{5^2 + 12^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13$"
+    }
+   ]
+  }
+ ]
+}

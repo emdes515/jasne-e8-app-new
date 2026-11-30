@@ -25,7 +25,7 @@ export function ToastHost() {
               <AlertTriangle className="w-5 h-5 text-[var(--accent-text)] shrink-0" />
             ),
             danger: (
-              <XCircle className="w-5 h-5 text-[var(--danger)] shrink-0" />
+              <XCircle className="w-5 h-5 text-[var(--danger-text)] shrink-0" />
             ),
           };
 
@@ -46,7 +46,7 @@ export function ToastHost() {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Zamknij powiadomienie"
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -1,4 +1,5 @@
 'use client';
+import { topicLabel } from '../../lib/topicLabel';
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
@@ -79,7 +80,7 @@ export function VaultView() {
 
           {state.hearts < MAX_HEARTS && (
             <TactileButton
-              variant="info"
+              variant="secondary"
               size="sm"
               onClick={() => setRescueModalOpen(true)}
             >
@@ -99,7 +100,7 @@ export function VaultView() {
         <div
           role="tablist"
           aria-label="Tryb powtórek"
-          className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-canvas)] border-2 border-[var(--border-subtle)]"
+          className="grid grid-cols-2 gap-1 p-1 rounded-md bg-[var(--bg-inset)] shadow-[var(--shadow-well)]"
         >
           <button
             type="button"
@@ -109,26 +110,26 @@ export function VaultView() {
               playSound('tabSwitch');
               setVaultTab('saved');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] px-4 rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
           >
             {vaultTab === 'saved' && (
               <motion.span
                 layoutId="vault-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                className="absolute inset-0 rounded-sm bg-[var(--bg-raised)] shadow-[var(--shadow-card)]"
               />
             )}
             <Bookmark
               className={`relative z-10 w-4 h-4 ${
                 vaultTab === 'saved'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--accent-text)]'
+                  ? 'text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)]'
               }`}
             />
             <span
               className={`relative z-10 tabular-nums ${
                 vaultTab === 'saved'
-                  ? 'text-[var(--on-accent)]'
+                  ? 'text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -144,26 +145,26 @@ export function VaultView() {
               playSound('tabSwitch');
               setVaultTab('bank');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] px-4 rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
           >
             {vaultTab === 'bank' && (
               <motion.span
                 layoutId="vault-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                className="absolute inset-0 rounded-sm bg-[var(--bg-raised)] shadow-[var(--shadow-card)]"
               />
             )}
             <ShieldAlert
               className={`relative z-10 w-4 h-4 ${
                 vaultTab === 'bank'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--danger)]'
+                  ? 'text-[var(--danger-text)]'
+                  : 'text-[var(--danger-text)]'
               }`}
             />
             <span
               className={`relative z-10 tabular-nums ${
                 vaultTab === 'bank'
-                  ? 'text-[var(--on-accent)]'
+                  ? 'text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -191,10 +192,10 @@ export function VaultView() {
                   playSound('tap');
                   setSubjectFilter(f.id);
                 }}
-                className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-extrabold font-display transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-3.5 rounded-md border text-xs font-extrabold font-display transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] text-[var(--accent-text)]'
-                    : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'nav-current border-[var(--subject-text)] text-[var(--text-primary)]'
+                    : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {f.label}
@@ -251,7 +252,7 @@ export function VaultView() {
                             {subMeta.name}
                           </span>
                           <span aria-hidden="true"> · </span>
-                          <span>{task.topicTag}</span>
+                          <span>{topicLabel(task.topicTag)}</span>
                         </div>
                         <div className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">
                           <MathText text={task.prompt} />
@@ -260,9 +261,10 @@ export function VaultView() {
 
                       <button
                         type="button"
+                        data-press="release"
                         onClick={() => removeSavedTask(entry.key)}
-                        aria-label={`Usuń zakładkę zadania ${task.topicTag}`}
-                        className="min-w-[44px] min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer shrink-0"
+                        aria-label={`Usuń zakładkę zadania ${topicLabel(task.topicTag)}`}
+                        className="min-w-[44px] min-h-[44px] rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--danger-text)] transition-colors cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -346,11 +348,11 @@ export function VaultView() {
                     >
                       <div className="space-y-1.5 min-w-0">
                         <div className="text-xs font-bold text-[var(--text-secondary)]">
-                          <span className="text-[var(--danger)]">
+                          <span className="text-[var(--danger-text)]">
                             {subMeta.name}
                           </span>
                           <span aria-hidden="true"> · </span>
-                          <span>{task.topicTag}</span>
+                          <span>{topicLabel(task.topicTag)}</span>
                         </div>
                         <div className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">
                           <MathText text={task.prompt} />
@@ -358,7 +360,7 @@ export function VaultView() {
                       </div>
 
                       {/* Visual mastery counter: 2 stars/dots correctStreak (0/2 -> 1/2 -> Mastered!) */}
-                      <div className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] self-start sm:self-center">
+                      <div className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] self-start sm:self-center">
                         <div className="flex items-center gap-1">
                           {[1, 2].map((step) => (
                             <Star
