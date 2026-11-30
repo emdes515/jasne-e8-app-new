@@ -104,9 +104,9 @@ export function GuardianConfirmView() {
     e.preventDefault();
     setSubmitError(null);
 
-    if (!rodoConsentAccepted) {
+    if (!rodoConsentAccepted || !promoEmailAccepted) {
       setSubmitError(
-        'Zaznacz wymagane potwierdzenie zgody rodzica lub opiekuna oraz zasad RODO.',
+        'Zaznacz oba oświadczenia, aby potwierdzić zapis i\u00A0zarezerwować kod -50%.',
       );
       return;
     }

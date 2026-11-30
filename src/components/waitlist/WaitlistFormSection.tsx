@@ -41,7 +41,7 @@ export function WaitlistFormSection() {
   const [email, setEmail] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [promoEmailAccepted, setPromoEmailAccepted] = useState(true);
+  const [promoEmailAccepted, setPromoEmailAccepted] = useState(false);
   const [website, setWebsite] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -98,9 +98,11 @@ export function WaitlistFormSection() {
       return;
     }
 
-    if (!termsAccepted) {
+    if (!termsAccepted || (audience === 'adult_or_16_plus' && !promoEmailAccepted)) {
       setErrorMessage(
-        'Zaakceptuj Regulamin listy startowej i\u00A0Politykę prywatności.',
+        audience === 'adult_or_16_plus'
+          ? 'Zaznacz oba oświadczenia, aby zapisać się na\u00A0listę startową i\u00A0odebrać kod -50%.'
+          : 'Zaakceptuj Regulamin listy startowej i\u00A0Politykę prywatności.',
       );
       return;
     }
@@ -471,7 +473,10 @@ export function WaitlistFormSection() {
                   <input
                     type="checkbox"
                     checked={promoEmailAccepted}
-                    onChange={(e) => setPromoEmailAccepted(e.target.checked)}
+                    onChange={(e) => {
+                      setPromoEmailAccepted(e.target.checked);
+                      setErrorMessage(null);
+                    }}
                     className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
                   />
                   <span className="text-[var(--text-primary)]">

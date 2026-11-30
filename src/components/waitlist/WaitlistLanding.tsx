@@ -36,7 +36,7 @@ export function WaitlistLanding() {
               aria-label="JASNE E8 — strona główna listy startowej"
               className="rounded-xl shrink-0"
             >
-              <JasneLogo size="md" animated="subtle" />
+              <JasneLogo size="md" animated="subtle" showSubtitle />
             </Link>
 
             <div className="flex items-center gap-2 sm:gap-4">
@@ -137,7 +137,7 @@ export function WaitlistLanding() {
         <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-8 sm:py-10">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-2 max-w-md">
-              <JasneLogo size="sm" animated="none" />
+              <JasneLogo size="sm" animated="none" showSubtitle />
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Zapis na&nbsp;listę startową nie jest umową ani subskrypcją. Kod rabatowy -50%
                 dotyczy pierwszych 2&nbsp;miesięcy E8Pass po&nbsp;premierze.
