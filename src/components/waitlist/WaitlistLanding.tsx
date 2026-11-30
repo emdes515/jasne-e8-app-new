@@ -11,10 +11,10 @@ import { WaitlistFormSection } from './WaitlistFormSection';
 import { WaitlistBenefitsBento } from './WaitlistBenefitsBento';
 
 const HERO_POINTS = [
-  'Własne obliczenia i\u00A0argumentacja w\u00A0zadaniach otwartych',
-  'Podpowiedzi AI\u00A0Tutora dopasowane do\u00A0Twojego zapisu',
-  'Krótkie sesje po\u00A010\u00A0minut',
-  'Bank błędów do\u00A0powtórek przed egzaminem',
+  'Zadania otwarte i\u00A0zamknięte w\u00A0formacie arkusza CKE',
+  'Podpowiedzi Lumi dokładnie przy kroku, w\u00A0którym utkniesz',
+  'Krótkie sesje po\u00A010\u00A0minut z\u00A0matematyki, polskiego i\u00A0angielskiego',
+  'Bank błędów, który wraca do\u00A0trudniejszych zadań przed egzaminem',
 ] as const;
 
 export function WaitlistLanding() {
@@ -80,9 +80,9 @@ export function WaitlistLanding() {
                   id="hero-heading"
                   className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold font-display tracking-[-0.025em] leading-[1.09] text-[var(--text-primary)] text-balance"
                 >
-                  Zapisz własne rozwiązanie zadania E8.
+                  Przygotuj się do&nbsp;E8 bez stresu.
                   <span className="relative mt-1 block w-fit pb-2 text-[var(--accent-text)]">
-                    Lumi pomoże Ci krok po&nbsp;kroku.
+                    Krok po&nbsp;kroku z&nbsp;Lumi.
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 320 12"
@@ -103,9 +103,9 @@ export function WaitlistLanding() {
                 </h1>
 
                 <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] max-w-[54ch]">
-                  Od&nbsp;premiery poćwiczysz zadania w&nbsp;stylu CKE z&nbsp;matematyki, języka polskiego
-                  i&nbsp;angielskiego, z&nbsp;pomocą AI&nbsp;Tutora Lumi. Zapis na&nbsp;listę jest bezpłatny
-                  i&nbsp;rezerwuje Twój indywidualny kod{' '}
+                  Krótkie lekcje z&nbsp;matematyki, języka polskiego i&nbsp;angielskiego w&nbsp;stylu CKE, z&nbsp;pomocą
+                  AI&nbsp;Tutora Lumi od&nbsp;dnia premiery. Dołącz do&nbsp;listy startowej za&nbsp;darmo i&nbsp;odbierz
+                  kod{' '}
                   <strong className="font-bold text-[var(--text-primary)]">
                     -50% na&nbsp;pierwsze 2&nbsp;miesiące Pass&nbsp;E8&nbsp;Pro
                   </strong>.

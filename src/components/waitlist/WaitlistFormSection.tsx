@@ -253,10 +253,10 @@ export function WaitlistFormSection() {
             id="waitlist-form-title"
             className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-[var(--text-primary)]"
           >
-            Zapis na&nbsp;listę startową
+            Zarezerwuj miejsce i&nbsp;-50% na&nbsp;start
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Zapisz się jednym kliknięciem i&nbsp;zarezerwuj kod -50% na&nbsp;pierwsze 2&nbsp;miesiące Pass E8 Pro.
+            Bezpłatny zapis przed premierą. Twój indywidualny kod zniżkowy na&nbsp;Pass E8 Pro wyślemy od&nbsp;razu po&nbsp;potwierdzeniu.
           </p>
         </div>
       </div>
