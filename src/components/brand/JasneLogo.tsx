@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { SPRING_TACTILE } from '../../lib/motionPresets';
 
@@ -75,7 +75,7 @@ export function JasneBulbMark({
     >
       <defs>
         <linearGradient id={goldStrokeId} x1="18" y1="8" x2="62" y2="72" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="var(--accent-text)" />
+          <stop offset="0%" stopColor="var(--brand-logo-highlight)" />
           <stop offset="55%" stopColor="var(--accent-primary)" />
           <stop offset="100%" stopColor="var(--accent-primary-edge)" />
         </linearGradient>
@@ -105,7 +105,7 @@ export function JasneBulbMark({
           cx="40"
           cy="31"
           r="20"
-          stroke="#FACC15"
+          stroke="var(--accent-primary)"
           strokeWidth="2.2"
           initial={{ scale: 0.82, opacity: 0.72 }}
           animate={{ scale: 1.42, opacity: 0 }}
@@ -118,7 +118,10 @@ export function JasneBulbMark({
         initial={isIgniting ? { opacity: 0, scale: 0.94 } : false}
         animate={{ opacity: 1, scale: 1 }}
         transition={isIgniting ? { duration: 0.24, ease: EASE_OUT_CUBIC } : undefined}
-        style={{ transformOrigin: '40px 40px' }}
+        style={{
+          transformOrigin: '40px 40px',
+          filter: 'drop-shadow(0 1px 0 var(--brand-logo-outline))',
+        }}
       >
         {/* Zewnętrzny kontur żarówki */}
         <motion.path
@@ -182,14 +185,14 @@ export function JasneBulbMark({
           >
             <path
               d={BRAIN_LEFT_PATH}
-              stroke="#FFFBEB"
+              stroke="var(--accent-text)"
               strokeWidth="1.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
               d={BRAIN_RIGHT_PATH}
-              stroke="#FFFBEB"
+              stroke="var(--accent-text)"
               strokeWidth="1.2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -233,7 +236,7 @@ export function JasneBulbMark({
 
   return (
     <span
-      className={`inline-flex items-center justify-center shrink-0 rounded-xl bg-[#0C1426] border-2 border-[var(--accent-primary)]/70 shadow-[0_3px_0_0_var(--accent-primary-edge)] ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary-edge)] shadow-[0_3px_0_0_var(--accent-primary-edge)] ${className}`}
       style={{ width: size, height: size }}
     >
       {svgElement}
@@ -245,8 +248,10 @@ export interface JasneLogoProps {
   size?: 'sm' | 'md' | 'lg';
   animated?: 'none' | 'subtle' | 'ignition';
   showSubtitle?: boolean;
+  hideSubtitleOnMobile?: boolean;
   showE8Badge?: boolean;
   interactive?: boolean;
+  ariaLabel?: string;
   onClick?: () => void;
   className?: string;
 }
@@ -291,12 +296,14 @@ export function JasneLogo({
   size = 'md',
   animated = 'subtle',
   showSubtitle = false,
+  hideSubtitleOnMobile = false,
   showE8Badge = false,
   interactive = false,
+  ariaLabel = 'Jasne. E8',
   onClick,
   className = '',
 }: JasneLogoProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useHydrationSafeReducedMotion();
   const [sparkTrigger, setSparkTrigger] = useState(0);
   const cfg = LOGO_SIZE_MAP[size];
 
@@ -315,7 +322,7 @@ export function JasneLogo({
       <span className="flex flex-col text-left">
         <span className="inline-flex items-center gap-1.5 leading-none">
           <span
-            className={`font-extrabold font-display tracking-tight text-[var(--accent-text)] ${cfg.titleClass}`}
+            className={`brand-wordmark font-extrabold font-display tracking-tight ${cfg.titleClass}`}
           >
             Jasne.
           </span>
@@ -328,7 +335,11 @@ export function JasneLogo({
           )}
         </span>
         {showSubtitle && (
-          <span className={`font-medium text-[var(--text-secondary)] mt-0.5 ${cfg.subtitleClass}`}>
+          <span
+            className={`font-medium text-[var(--text-secondary)] mt-0.5 ${
+              hideSubtitleOnMobile ? 'hidden sm:inline' : ''
+            } ${cfg.subtitleClass}`}
+          >
             Egzamin ósmoklasisty
           </span>
         )}
@@ -350,8 +361,8 @@ export function JasneLogo({
       onHoverStart={prefersReduced ? undefined : triggerSpark}
       whileTap={prefersReduced ? undefined : { scale: 0.97 }}
       transition={SPRING_TACTILE}
-      aria-label="Jasne. E8"
-      className={`inline-flex items-center rounded-2xl cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${className}`}
+      aria-label={ariaLabel}
+      className={`inline-flex items-center rounded-2xl cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${className}`}
     >
       {content}
     </motion.button>

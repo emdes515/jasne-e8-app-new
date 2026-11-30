@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import {
   AlertCircle,
   ChevronDown,
@@ -29,8 +29,14 @@ function formatAudioTime(seconds: number): string {
 /**
  * Mobilny odtwarzacz audio MP3 z paskiem postępu, obsługą błędów i opcjonalną transkrypcją.
  */
-export function AudioPromptPlayer({
-  src,
+export function AudioPromptPlayer({ src, ...props }: AudioPromptPlayerProps) {
+  const rawSrc = src.trim();
+  const trimmedSrc = /^https:\/\//i.test(rawSrc) || rawSrc.startsWith('/') ? rawSrc : '';
+  return <AudioPlayback key={trimmedSrc} src={trimmedSrc} {...props} />;
+}
+
+function AudioPlayback({
+  src: trimmedSrc,
   title,
   transcript,
 }: AudioPromptPlayerProps) {
@@ -40,30 +46,19 @@ export function AudioPromptPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [hasError, setHasError] = useState(false);
+  const [hasError, setHasError] = useState(!trimmedSrc);
   const [showTranscript, setShowTranscript] = useState(false);
 
-  const rawSrc = src.trim();
-  const trimmedSrc =
-    /^https:\/\//i.test(rawSrc) || rawSrc.startsWith('/') ? rawSrc : '';
   const playAttemptRef = useRef(0);
   const trimmedTranscript = transcript?.trim();
   const hasTranscript = Boolean(trimmedTranscript);
-
-  useEffect(() => {
-    playAttemptRef.current += 1;
-    setIsPlaying(false);
-    setCurrentTime(0);
-    setDuration(0);
-    setHasError(trimmedSrc.length === 0);
-    setShowTranscript(false);
-  }, [trimmedSrc]);
 
   const togglePlay = async () => {
     const audio = audioRef.current;
     if (!audio || hasError || !trimmedSrc) return;
 
     if (isPlaying) {
+      playAttemptRef.current += 1;
       audio.pause();
       setIsPlaying(false);
       return;
@@ -72,9 +67,8 @@ export function AudioPromptPlayer({
     const attempt = ++playAttemptRef.current;
     try {
       await audio.play();
-      if (attempt === playAttemptRef.current) setIsPlaying(true);
     } catch {
-      if (attempt === playAttemptRef.current) {
+      if (audioRef.current === audio && attempt === playAttemptRef.current) {
         setIsPlaying(false);
         setHasError(true);
       }
@@ -93,6 +87,7 @@ export function AudioPromptPlayer({
   const handleRetry = () => {
     const audio = audioRef.current;
     if (!audio || !trimmedSrc) return;
+    playAttemptRef.current += 1;
     setHasError(false);
     setIsPlaying(false);
     setCurrentTime(0);

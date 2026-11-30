@@ -1,17 +1,31 @@
 'use client';
 
 import React, { useEffect, useId, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { LumiColorSchemeId, LumiLoadout, LumiMood } from '../../types/domain';
+import { brandGold, brandPhoto } from '../../lib/brandTokens';
 import { SPRING_BOUNCY } from '../../lib/motionPresets';
+import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 
 interface LumiMascotProps {
   mood?: LumiMood;
   loadout?: Partial<LumiLoadout>;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   tutorScholarCap?: boolean;
+  decorative?: boolean;
   className?: string;
 }
+
+const MOOD_LABELS_PL: Record<LumiMood, string> = {
+  idle: 'spokojna',
+  happy: 'radosna',
+  celebrate: 'świętuje',
+  thinking: 'zamyślona',
+  surprised: 'zaskoczona',
+  supportive: 'wspierająca',
+  focused: 'skupiona',
+  cool: 'pewna siebie',
+};
 
 const COLOR_PALETTES: Record<
   LumiColorSchemeId,
@@ -25,12 +39,12 @@ const COLOR_PALETTES: Record<
   }
 > = {
   gold_spark: {
-    primary: '#FFCA28',
-    secondary: '#F59E0B',
-    edge: '#B45309',
+    primary: brandGold.primary,
+    secondary: brandPhoto.gold,
+    edge: brandGold.solarEdge,
     cheek: '#FB7185',
-    coreLight: '#FEF08A',
-    rimLight: '#FDE68A',
+    coreLight: brandGold.coreLight,
+    rimLight: brandGold.highlight,
   },
   blue_wave: {
     primary: '#38BDF8',
@@ -79,10 +93,11 @@ export function LumiMascot({
   loadout,
   size = 'md',
   tutorScholarCap = false,
+  decorative = false,
   className = '',
 }: LumiMascotProps) {
   const uid = useId().replace(/:/g, '');
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useHydrationSafeReducedMotion();
   const [blinking, setBlinking] = useState(false);
 
   const colorScheme: LumiColorSchemeId = loadout?.colorScheme ?? 'gold_spark';
@@ -95,11 +110,23 @@ export function LumiMascot({
   const hideFlameCrest =
     tutorScholarCap || headgear === 'street_cap' || headgear === 'master_crown';
 
-  // Automatic blinking every 3.2 - 5.0s
+  // Automatic blinking every 3.2 - 5.0s, paused when tab is hidden
   useEffect(() => {
     if (prefersReduced) return;
-    let timeoutId: ReturnType<typeof setTimeout>;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    const clearTimer = () => {
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+        timeoutId = undefined;
+      }
+    };
+
     const scheduleBlink = () => {
+      clearTimer();
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
       const delay = 3200 + Math.random() * 1800;
       timeoutId = setTimeout(() => {
         setBlinking(true);
@@ -109,8 +136,22 @@ export function LumiMascot({
         }, 140);
       }, delay);
     };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        clearTimer();
+        setBlinking(false);
+      } else {
+        scheduleBlink();
+      }
+    };
+
     scheduleBlink();
-    return () => clearTimeout(timeoutId);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearTimer();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [prefersReduced]);
 
   const getBodyAnimation = () => {
@@ -213,7 +254,9 @@ export function LumiMascot({
     <div
       className={`relative inline-flex items-center justify-center select-none shrink-0 ${className}`}
       style={{ width: pxSize, height: pxSize }}
-      aria-label={`Maskotka Lumi (${mood})`}
+      aria-hidden={decorative ? true : undefined}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : `Maskotka Lumi — ${MOOD_LABELS_PL[mood]}`}
     >
       {/* Expanded viewBox keeps jump, aura, stars & thinking bulb safely inside bounds */}
       <svg
@@ -261,7 +304,7 @@ export function LumiMascot({
               cx="100"
               cy="104"
               r="76"
-              stroke={aura === 'plasma_ring' ? '#38BDF8' : '#FFB800'}
+              stroke={aura === 'plasma_ring' ? '#38BDF8' : brandGold.primary}
               strokeWidth="4"
               strokeDasharray="12 8"
             />
@@ -269,7 +312,7 @@ export function LumiMascot({
               cx="100"
               cy="104"
               r="64"
-              fill={aura === 'plasma_ring' ? '#38BDF8' : '#FFB800'}
+              fill={aura === 'plasma_ring' ? '#38BDF8' : brandGold.primary}
             />
           </g>
         )}
@@ -511,13 +554,13 @@ export function LumiMascot({
                 cx="14"
                 cy="14"
                 r="11"
-                fill="#FEF08A"
-                stroke="#B45309"
+                fill={brandGold.coreLight}
+                stroke={brandGold.solarEdge}
                 strokeWidth="3"
               />
               <path
                 d="M10 25 L18 25 M12 29 L16 29"
-                stroke="#B45309"
+                stroke={brandGold.solarEdge}
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
@@ -526,7 +569,7 @@ export function LumiMascot({
 
           {/* Happy / Celebrate Floating Stars */}
           {(mood === 'happy' || mood === 'celebrate') && (
-            <g fill="#FFB800">
+            <g fill={brandGold.primary}>
               <path d="M35 52 L38 44 L41 52 L49 55 L41 58 L38 66 L35 58 L27 55 Z" />
               <path d="M162 46 L164 40 L166 46 L172 48 L166 50 L164 56 L162 50 L156 48 Z" />
             </g>
@@ -603,15 +646,15 @@ export function LumiMascot({
                 strokeLinejoin="round"
               />
               {/* Center button + golden tassel */}
-              <circle cx="100" cy="36" r="3.5" fill="#FFB800" />
+              <circle cx="100" cy="36" r="3.5" fill={brandGold.primary} />
               <path
                 d="M100 36 L134 44 L138 64"
-                stroke="#FFB800"
+                stroke={brandGold.primary}
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <circle cx="138" cy="66" r="4" fill="#F59E0B" />
+              <circle cx="138" cy="66" r="4" fill={brandPhoto.gold} />
             </g>
           )}
 
@@ -667,8 +710,8 @@ export function LumiMascot({
             <g>
               <path
                 d="M68 54 L74 28 L90 42 L100 22 L110 42 L126 28 L132 54 Z"
-                fill="#FFB800"
-                stroke="#92400E"
+                fill={brandGold.primary}
+                stroke={brandGold.ink}
                 strokeWidth="4"
                 strokeLinejoin="round"
               />

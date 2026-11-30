@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import type { Timestamp } from 'firebase-admin/firestore';
 import type { SubjectId } from '../types/domain';
 import { CURRENT_PRIVACY_POLICY_VERSION } from './legalAgeGate';
 
@@ -6,9 +7,15 @@ export type WaitlistRole = 'parent_guardian' | 'student_under_16' | 'student_16_
 export type WaitlistGrade = 'grade8' | 'grade7' | 'other';
 export type WaitlistStatus = 'pending_guardian' | 'confirmed';
 export type WaitlistStorageMode = 'firestore' | 'local_preview';
+export type WaitlistPromoCodeStatus = 'pending_guardian' | 'reserved' | 'sent' | 'redeemed' | 'expired';
 
 export const WAITLIST_OFFER_CODE = 'E8PASS_50_2M' as const;
-export const WAITLIST_PROMO_LABEL = 'E8PASS -50% (2 mies.)' as const;
+export const WAITLIST_PROMO_LABEL = 'Pass E8 Pro -50% (2 mies.)' as const;
+export const WAITLIST_CAMPAIGN = {
+  campaignId: 'waitlist_launch_2026',
+  discountPercent: 50,
+  discountMonths: 2,
+} as const;
 export const WAITLIST_POLICY_VERSION = CURRENT_PRIVACY_POLICY_VERSION;
 export const WAITLIST_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const WAITLIST_MAX_BODY_BYTES = 4096;
@@ -24,6 +31,8 @@ const VALID_SUBJECTS: readonly SubjectId[] = ['math', 'polish', 'english'];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
+const PROMO_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const PROMO_CODE_PATTERN = /^J8-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 
 export interface ValidatedWaitlistInput {
   role: WaitlistRole;
@@ -51,14 +60,14 @@ export interface ValidatedGuardianConfirmInput {
   tokenHash: string;
   guardianAuthorityConfirmed: true;
   waitlistNoticeAccepted: true;
-  promoEmailAccepted: boolean;
+  promoEmailAccepted: true;
 }
 
 export type GuardianConfirmValidationResult =
   | { ok: true; data: ValidatedGuardianConfirmInput }
   | { ok: false; status: number; error: string };
 
-export interface WaitlistEntryRecord {
+export interface WaitlistEntryRecord extends Readonly<typeof WAITLIST_CAMPAIGN> {
   emailHash: string;
   email: string;
   maskedEmail: string;
@@ -74,9 +83,19 @@ export interface WaitlistEntryRecord {
   age16PlusConfirmed: boolean;
   promoEmailAccepted: boolean;
   promoReserved: boolean;
+  promoCode?: string;
+  promoCodeHash?: string;
+  promoCodeStatus: WaitlistPromoCodeStatus;
   createdAt: number;
   updatedAt: number;
   confirmedAt?: number;
+  expiresAt?: number;
+  createdAtTimestamp?: Timestamp;
+  updatedAtTimestamp?: Timestamp;
+  confirmedAtTimestamp?: Timestamp;
+  expiresAtTimestamp?: Timestamp;
+  redeemedAt?: number;
+  redeemedByUid?: string;
 }
 
 export interface WaitlistTokenRecord {
@@ -122,6 +141,21 @@ export function hashWaitlistValue(value: string): string {
 /** Computes the canonical SHA-256 email hash used as Firestore document ID. */
 export function hashEmail(email: string): string {
   return hashWaitlistValue(email.trim().toLowerCase());
+}
+
+export function normalizePromoCode(code: string): string | null {
+  const normalized = code.trim().toUpperCase();
+  return PROMO_CODE_PATTERN.test(normalized) ? normalized : null;
+}
+
+export function hashPromoCode(code: string): string {
+  return hashWaitlistValue(code.trim().toUpperCase());
+}
+
+/** Generuje losowego kandydata. Unikalność kodu zapewnia transakcja zapisu. */
+export function generateUniquePromoCode(): string {
+  const chars = Array.from(crypto.randomBytes(8), (byte) => PROMO_CODE_ALPHABET[byte & 31]).join('');
+  return `J8-${chars.slice(0, 4)}-${chars.slice(4)}`;
 }
 
 /** Masks an email address for public/preview responses (e.g. m***a@domena.pl). */
@@ -189,7 +223,10 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
     return { ok: false, status: 400, error: 'Nieprawidłowy format zgłoszenia.' };
   }
 
-  if (typeof obj.website === 'string' && obj.website.trim().length > 0) {
+  if (
+    (typeof obj.companyFax === 'string' && obj.companyFax.trim().length > 0) ||
+    (typeof obj.website === 'string' && obj.website.trim().length > 0)
+  ) {
     return { ok: true, honeypot: true };
   }
 
@@ -272,38 +309,16 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
     };
   }
 
-  if (obj.role === 'parent_guardian') {
-    if (obj.guardianAuthorityConfirmed !== true) {
-      return {
-        ok: false,
-        status: 400,
-        error: 'Potwierdź, że jesteś pełnoletnim rodzicem lub opiekunem prawnym.',
-      };
-    }
-
-    const promoEmailAccepted = obj.promoEmailAccepted === true;
+  const isGuardian = obj.role === 'parent_guardian';
+  if (isGuardian && obj.guardianAuthorityConfirmed !== true) {
     return {
-      ok: true,
-      honeypot: false,
-      data: {
-        role: 'parent_guardian',
-        grade,
-        subjects,
-        ...(studentNickname ? { studentNickname } : {}),
-        email,
-        emailHash: hashEmail(email),
-        maskedEmail: maskEmail(email),
-        status: 'confirmed',
-        waitlistNoticeAccepted: true,
-        guardianAuthorityConfirmed: true,
-        age16PlusConfirmed: false,
-        promoEmailAccepted,
-        promoReserved: promoEmailAccepted,
-      },
+      ok: false,
+      status: 400,
+      error: 'Potwierdź, że jesteś pełnoletnim rodzicem lub opiekunem prawnym.',
     };
   }
 
-  if (obj.age16PlusConfirmed !== true) {
+  if (!isGuardian && obj.age16PlusConfirmed !== true) {
     return {
       ok: false,
       status: 400,
@@ -311,12 +326,18 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
     };
   }
 
-  const promoEmailAccepted = obj.promoEmailAccepted === true;
+  if (obj.promoEmailAccepted !== true) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Zaznacz zgodę na wiadomość o premierze i kod -50%, aby zapisać się na listę startową.',
+    };
+  }
   return {
     ok: true,
     honeypot: false,
     data: {
-      role: 'student_16_plus',
+      role: obj.role,
       grade,
       subjects,
       ...(studentNickname ? { studentNickname } : {}),
@@ -325,10 +346,10 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
       maskedEmail: maskEmail(email),
       status: 'confirmed',
       waitlistNoticeAccepted: true,
-      guardianAuthorityConfirmed: false,
-      age16PlusConfirmed: true,
-      promoEmailAccepted,
-      promoReserved: promoEmailAccepted,
+      guardianAuthorityConfirmed: isGuardian,
+      age16PlusConfirmed: !isGuardian,
+      promoEmailAccepted: true,
+      promoReserved: true,
     },
   };
 }
@@ -379,6 +400,14 @@ export function validateGuardianConfirmInput(body: unknown): GuardianConfirmVali
     };
   }
 
+  if (obj.promoEmailAccepted !== true) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Zaznacz zgodę na wiadomość o premierze i kod -50%, aby potwierdzić zapis.',
+    };
+  }
+
   return {
     ok: true,
     data: {
@@ -386,7 +415,7 @@ export function validateGuardianConfirmInput(body: unknown): GuardianConfirmVali
       tokenHash: hashWaitlistValue(obj.token),
       guardianAuthorityConfirmed: true,
       waitlistNoticeAccepted: true,
-      promoEmailAccepted: obj.promoEmailAccepted === true,
+      promoEmailAccepted: true,
     },
   };
 }

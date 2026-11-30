@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BookOpen, Check, Lock, Flag, Play, RotateCcw, Loader2 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt } from '../../data/mathLessonMock';
@@ -25,6 +25,11 @@ function isStarterLesson(lessonId: string): boolean {
 }
 
 export function LearnPathView() {
+  const app = useAppState();
+  return <SubjectLearnPath key={app.state.activeSubject} app={app} />;
+}
+
+function SubjectLearnPath({ app }: { app: ReturnType<typeof useAppState> }) {
   const {
     state,
     hasStudentAccount,
@@ -32,35 +37,16 @@ export function LearnPathView() {
     startLessonTasks,
     startPracticeSession,
     setFormulasOpen,
-  } = useAppState();
+  } = app;
   const { chapters, loading, error } = useSubjectContent(state.activeSubject);
   const storageKey = `jasne-e8:selected-chapter:${state.activeSubject}`;
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(`jasne-e8:selected-chapter:${state.activeSubject}`);
-        if (saved && chapters.some((ch) => ch.chapterId === saved)) return saved;
-      } catch {
-        // optional
-      }
+  const [selectedChapterId, setSelectedChapterId] = useState(() => {
+    try {
+      return window.localStorage.getItem(storageKey);
+    } catch {
+      return null;
     }
-    return chapters[0]?.chapterId ?? 'math_ch01';
   });
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved && chapters.some((ch) => ch.chapterId === saved)) {
-          setSelectedChapterId(saved);
-          return;
-        }
-      } catch {
-        // optional
-      }
-    }
-    setSelectedChapterId(chapters[0]?.chapterId ?? 'math_ch01');
-  }, [state.activeSubject, chapters, storageKey]);
 
   const handleSelectChapter = (chapterId: string) => {
     setSelectedChapterId(chapterId);

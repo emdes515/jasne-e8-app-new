@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { AppStateProvider } from '../../src/context/AppStateContext';
 import { AppShell } from '../../src/components/layout/AppShell';
+import 'katex/dist/katex.min.css';
 
 export const metadata: Metadata = {
   title: 'Aplikacja ucznia | JASNE E8',

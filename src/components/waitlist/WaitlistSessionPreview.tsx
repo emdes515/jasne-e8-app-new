@@ -1,75 +1,72 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import { AnimatePresence, motion, useInView } from 'motion/react';
-import {
-  BookOpen,
-  Check,
-  CheckCircle2,
-  Lightbulb,
-  ShieldAlert,
-  X,
-} from 'lucide-react';
-import type { LumiMood } from '../../types/domain';
-import { SPRING_SNAPPY, SPRING_TACTILE } from '../../lib/motionPresets';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import 'katex/dist/katex.min.css';
+import { ArrowRight, Check, CornerDownRight, PencilLine } from 'lucide-react';
+import { motion, useInView } from 'motion/react';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 
-type PreviewStageId = 'zasada' | 'zadanie' | 'pulapka';
-type OptionId = 'A' | 'B' | 'C';
+type Phase = 'rule' | 'writing' | 'scanning' | 'reply';
 
-const PREVIEW_EASE = [0.16, 1, 0.3, 1] as const;
+const ATTEMPTS = [
+  { label: 'Podziel wykładniki', draft: '2^10 : 2^4 = 2^(10:4)' },
+  { label: 'Odejmij wykładniki', draft: '2^10 : 2^4 = 2^(10-4) = 2^6' },
+] as const;
 
-const STAGES: ReadonlyArray<{
-  id: PreviewStageId;
-  label: string;
-  shortLabel: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: 'zasada', label: 'Zasada', shortLabel: 'Zasada', icon: Lightbulb },
-  { id: 'zadanie', label: 'Zadanie CKE', shortLabel: 'Zadanie CKE', icon: BookOpen },
-  { id: 'pulapka', label: 'Pułapka CKE', shortLabel: 'Pułapka CKE', icon: ShieldAlert },
-];
+const DEMO_DRAFT = ATTEMPTS[0].draft;
+const SCAN_DURATION = 760;
+const FOCUS_STYLE =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]';
 
-const QUIZ_OPTIONS: ReadonlyArray<{
-  id: OptionId;
-  math: string;
-  isCorrect: boolean;
-}> = [
-  { id: 'A', math: '$2^6$', isCorrect: true },
-  { id: 'B', math: '$2^{14}$', isCorrect: false },
-  { id: 'C', math: '$1^6$', isCorrect: false },
-];
+function getReply(draft: string) {
+  const work = draft
+    .replace(/\s+/g, '')
+    .replace(/[−–]/g, '-')
+    .replace(/[/÷]/g, ':')
+    .replace(/^2\^\{?10\}?:2\^\{?4\}?=/, '');
 
-const PRINCIPLE_STEPS: ReadonlyArray<{
-  label: string;
-  math: string;
-  accent?: boolean;
-}> = [
-  {
-    label: 'Ta sama podstawa zostaje:',
-    math: '$2$',
-  },
-  {
-    label: 'Wykładniki odejmujemy:',
-    math: '$10 - 4 = 6$',
-  },
-  {
-    label: 'Wynik po uproszczeniu:',
-    math: '$2^{10} : 2^4 = 2^{10-4} = 2^6$',
-    accent: true,
-  },
-];
+  if (/^(?:2\^(?:\(10:4\)|\{10:4\})|10:4)(?:=.*)?$/.test(work)) {
+    return {
+      kind: 'correction',
+      title: 'Wróć do\u00A0wykładnika',
+      detail:
+        'W\u00A0kroku $10:4$ dzielisz wykładniki. Zostaw podstawę $2$ i\u00A0oblicz $10-4$. Różnicę wpisz w\u00A0wykładniku.',
+      next: 'W aplikacji wrócisz do\u00A0tej pułapki w\u00A0Banku błędów.',
+    } as const;
+  }
 
-function subscribeVisibility(onChange: () => void): () => void {
-  if (typeof document === 'undefined') return () => {};
+  if (/^(?:2\^(?:\(10-4\)|\{10-4\})(?:=2\^(?:6|\{6\})(?:=64)?)?|10-4(?:=6)?)$/.test(work)) {
+    return {
+      kind: 'success',
+      title: 'Dobry tok rozwiązania',
+      detail: 'Zapis $10-4$ to właściwy krok. Podstawa zostaje $2$, a\u00A0różnica wykładników to $6$. Stąd wynik $2^6$.',
+    } as const;
+  }
+
+  if (/^(?:2\^(?:6|\{6\})(?:=64)?|64)$/.test(work)) {
+    return {
+      kind: 'hint',
+      title: 'Dopisz obliczenie wykładnika',
+      detail: 'Wynik się zgadza. Dopisz odejmowanie wykładników, żeby było widać, skąd wzięła się $6$.',
+    } as const;
+  }
+
+  return {
+    kind: 'hint',
+    title: 'Pokaż krok z\u00A0wykładnikiem',
+    detail:
+      'W\u00A0tym przykładzie wpisz między wykładnikami znak działania. Użyj zapisu $2^{10-4}$ jako wzoru albo wybierz gotową próbę.',
+  } as const;
+}
+
+function subscribeVisibility(onChange: () => void) {
   document.addEventListener('visibilitychange', onChange);
   return () => document.removeEventListener('visibilitychange', onChange);
 }
 
-function getVisibilitySnapshot(): boolean {
-  if (typeof document === 'undefined') return true;
+function isDocumentVisible() {
   return document.visibilityState === 'visible';
 }
 
@@ -77,431 +74,242 @@ export function WaitlistSessionPreview() {
   const uid = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useHydrationSafeReducedMotion();
-  const isInView = useInView(containerRef, { amount: 0.3 });
-  const isPageVisible = useSyncExternalStore(
-    subscribeVisibility,
-    getVisibilitySnapshot,
-    () => true,
-  );
+  const isInView = useInView(containerRef, { amount: 0.5 });
+  const isPageVisible = useSyncExternalStore(subscribeVisibility, isDocumentVisible, () => true);
 
-  const [stage, setStage] = useState<PreviewStageId>('zasada');
-  const [selectedOption, setSelectedOption] = useState<OptionId | null>(null);
-  const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const [phase, setPhase] = useState<Phase>('rule');
+  const [draft, setDraft] = useState('');
+  const [manual, setManual] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
-  const stageIndex = STAGES.findIndex((item) => item.id === stage);
-  const progressFraction = (stageIndex + 1) / STAGES.length;
-
-  const isAutoPlaying =
-    !prefersReduced &&
-    !hasUserInteracted &&
-    !isHovered &&
-    !isFocusedWithin &&
-    isInView &&
-    isPageVisible;
+  const canAutoplay = !manual && !prefersReduced && !isHovered && !isFocused && isInView && isPageVisible;
+  const isScanning = phase === 'scanning';
+  const reply = phase === 'reply' ? getReply(draft) : null;
+  const mood = isScanning ? 'thinking' : reply?.kind === 'success' ? 'celebrate' : 'supportive';
 
   useEffect(() => {
-    if (!isAutoPlaying) return;
-
-    let timer: ReturnType<typeof setTimeout>;
-    if (stage === 'zasada') {
-      timer = setTimeout(() => {
-        setStage('zadanie');
-      }, 3000);
-    } else if (stage === 'zadanie' && selectedOption === null) {
-      timer = setTimeout(() => {
-        setSelectedOption('A');
-      }, 1000);
-    } else if (stage === 'zadanie' && selectedOption !== null) {
-      timer = setTimeout(() => {
-        setStage('pulapka');
-      }, 2200);
-    } else {
-      timer = setTimeout(() => {
-        setSelectedOption(null);
-        setStage('zasada');
-      }, 3200);
+    if (manual && isScanning) {
+      const timer = window.setTimeout(() => setPhase('reply'), prefersReduced ? 0 : SCAN_DURATION);
+      return () => window.clearTimeout(timer);
     }
+    if (!canAutoplay || phase === 'reply') return;
 
-    return () => clearTimeout(timer);
-  }, [isAutoPlaying, stage, selectedOption]);
+    const next = {
+      rule: () => setPhase('writing'),
+      writing: () => {
+        if (draft.length < DEMO_DRAFT.length) {
+          setDraft(DEMO_DRAFT.slice(0, draft.length + 1));
+        } else {
+          setPhase('scanning');
+        }
+      },
+      scanning: () => setPhase('reply'),
+    }[phase];
+    const delay = {
+      rule: 1050,
+      writing: draft.length === DEMO_DRAFT.length ? 390 : draft.length % 7 === 0 ? 110 : 55,
+      scanning: SCAN_DURATION,
+    }[phase];
 
-  const handleSelectStage = (nextStage: PreviewStageId) => {
-    setHasUserInteracted(true);
-    setStage(nextStage);
-  };
+    const timer = window.setTimeout(next, delay);
+    return () => window.clearTimeout(timer);
+  }, [canAutoplay, draft, isScanning, manual, phase, prefersReduced]);
 
-  const handleSelectOption = (optionId: OptionId) => {
-    setHasUserInteracted(true);
-    setSelectedOption(optionId);
-  };
+  function stopAutoplay() {
+    if (manual || phase === 'reply') return;
+    setManual(true);
+    setPhase('writing');
+  }
 
-  const getLumiMood = (): LumiMood => {
-    if (stage === 'zadanie') {
-      if (selectedOption === 'A') return 'celebrate';
-      if (selectedOption !== null) return 'supportive';
-      return 'happy';
-    }
-    if (stage === 'pulapka') return 'thinking';
-    return 'focused';
-  };
+  function updateDraft(value: string) {
+    setManual(true);
+    setDraft(value);
+    setPhase('writing');
+  }
 
-  const lumiMood = getLumiMood();
-  const isCorrectSelected = selectedOption === 'A';
-  const isWrongSelected = selectedOption !== null && selectedOption !== 'A';
+  const scanCanMove = isScanning && !prefersReduced && (manual || canAutoplay);
+  const canSubmit = draft.trim().length > 0 && !(isScanning && manual);
+  const step = phase === 'rule' ? 1 : phase === 'writing' ? 2 : 3;
 
   return (
     <div
       ref={containerRef}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onFocusCapture={() => setIsFocusedWithin(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setIsFocusedWithin(false);
-        }
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsFocused(false);
       }}
-      className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden min-w-0"
+      onPointerDownCapture={stopAutoplay}
+      className="flex min-h-[var(--session-preview-height)] min-w-0 flex-col rounded-2xl border border-[var(--border-control)] bg-[var(--bg-surface)]"
     >
-      {/* Nagłówek podglądu sesji */}
-      <div className="px-4 sm:px-5 pt-4 pb-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <LumiMascot mood={lumiMood} size="xs" />
-          <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-extrabold font-display tracking-tight text-[var(--text-primary)] leading-snug">
-              Zobacz, jak działa 10&nbsp;minut z&nbsp;Jasne.
-            </h3>
-            <p className="text-xs text-[var(--text-secondary)] truncate">
-              Matematyka E8 — potęgi o&nbsp;tej samej podstawie
-            </p>
-          </div>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 py-3 sm:px-5">
+        <h3 className="font-display text-base font-extrabold tracking-tight text-[var(--text-primary)]">
+          Spróbuj zadania z&nbsp;Lumi
+        </h3>
+        <p className="text-xs text-[var(--text-secondary)]">Demo · Matematyka E8</p>
+      </header>
 
-        <span className="shrink-0 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-1 text-[11px] font-mono font-bold tabular-nums text-[var(--text-secondary)]">
-          Etap {stageIndex + 1}/3
-        </span>
-      </div>
-
-      {/* Pasek postępu na GPU (scaleX) */}
-      <div
-        className="h-1 w-full bg-[var(--bg-elevated)] overflow-hidden"
-        aria-hidden="true"
-      >
+      <div aria-hidden="true" className="h-0.5 shrink-0 overflow-hidden bg-[var(--border-subtle)]">
         <motion.div
-          className="h-full w-full bg-[var(--accent-primary)]"
-          style={{ transformOrigin: 'left center' }}
+          className="h-full origin-left bg-[var(--accent-primary)]"
           initial={false}
-          animate={{ scaleX: progressFraction }}
-          transition={
-            prefersReduced
-              ? { duration: 0.14, ease: PREVIEW_EASE }
-              : { duration: 0.28, ease: PREVIEW_EASE }
-          }
+          animate={{ scaleX: step / 3 }}
+          transition={{ duration: prefersReduced ? 0 : 0.23 }}
         />
       </div>
 
-      <div className="p-4 sm:p-5 space-y-4">
-        {/* Zakładki 3 etapów z layoutId */}
-        <div
-          role="tablist"
-          aria-label="Etapy krótkiej sesji w Jasne."
-          className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]/80"
+      <div className="flex flex-1 flex-col gap-3 p-3 sm:px-5 sm:py-4">
+        <section
+          aria-labelledby={uid + '-rule'}
+          className="grid items-center gap-x-4 gap-y-1 rounded-xl bg-[var(--accent-primary)]/10 px-3 py-2.5 min-[380px]:grid-cols-[minmax(0,1fr)_auto]"
         >
-          {STAGES.map((item) => {
-            const active = stage === item.id;
-            const Icon = item.icon;
-            return (
+          <div>
+            <h4 id={uid + '-rule'} className="font-display text-sm font-extrabold text-[var(--accent-text)]">
+              1. Zasada i&nbsp;pułapka CKE
+            </h4>
+            <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Dzielisz potęgi o&nbsp;tej samej podstawie? Odejmij wykładniki i&nbsp;zachowaj podstawę.
+            </p>
+          </div>
+          <MathText text="$2^m : 2^n = 2^{m-n}$" className="text-sm font-semibold text-[var(--text-primary)]" />
+        </section>
+
+        <form
+          aria-labelledby={uid + '-work'}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!canSubmit) return;
+            setManual(true);
+            setPhase(prefersReduced ? 'reply' : 'scanning');
+          }}
+        >
+          <h4 id={uid + '-work'} className="font-display text-sm font-extrabold text-[var(--text-primary)]">
+            <label htmlFor={uid + '-draft'}>2. Twój zapis</label>
+          </h4>
+          <p id={uid + '-problem'} className="mt-0.5 text-sm text-[var(--text-secondary)]">
+            <MathText text="Oblicz $2^{10} : 2^4$. Zapisz obliczenia." />
+          </p>
+
+          <div className="relative mt-2">
+            <PencilLine
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-3 size-4 text-[var(--text-secondary)]"
+            />
+            <textarea
+              id={uid + '-draft'}
+              aria-describedby={uid + '-problem'}
+              maxLength={180}
+              value={draft}
+              onChange={(event) => updateDraft(event.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              autoCapitalize="off"
+              placeholder="Np. 2^10 : 2^4 = …"
+              className={'block h-[4.25rem] min-h-[44px] w-full resize-none rounded-xl border border-[var(--border-control)] bg-[var(--bg-canvas)] bg-[repeating-linear-gradient(transparent_0_23px,var(--border-subtle)_23px_24px)] bg-[position:0_0.5rem] py-2 pr-9 pl-3 font-mono text-base leading-6 text-[var(--text-primary)] caret-[var(--accent-text)] placeholder:text-[var(--text-secondary)] ' + FOCUS_STYLE}
+            />
+            {isScanning && !prefersReduced && (
+              <span
+                aria-hidden="true"
+                className="tutor-scan pointer-events-none"
+                style={{
+                  insetInline: '0.5rem',
+                  top: '0.5rem',
+                  animationDuration: SCAN_DURATION + 'ms',
+                  animationPlayState: scanCanMove ? 'running' : 'paused',
+                }}
+              />
+            )}
+          </div>
+
+          <div role="group" aria-label="Wstaw gotową próbę" className="mt-2 grid grid-cols-2 gap-2">
+            {ATTEMPTS.map((attempt) => (
               <button
-                key={item.id}
-                id={`${uid}-tab-${item.id}`}
+                key={attempt.label}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                aria-controls={`${uid}-panel-${item.id}`}
-                onClick={() => handleSelectStage(item.id)}
-                className={`relative min-h-[40px] px-1.5 sm:px-2.5 py-1.5 rounded-lg inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-display font-bold transition-colors cursor-pointer select-none ${
-                  active
-                    ? 'text-[var(--on-accent)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
+                onClick={() => updateDraft(attempt.draft)}
+                className={'min-h-[44px] cursor-pointer rounded-lg border border-[var(--border-control)] bg-[var(--bg-elevated)] px-1.5 py-1.5 text-xs font-semibold leading-tight text-[var(--text-primary)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)] ' + FOCUS_STYLE}
               >
-                {active && (
-                  <motion.span
-                    layoutId={`${uid}-tab-indicator`}
-                    transition={prefersReduced ? { duration: 0.12 } : SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-lg bg-[var(--accent-primary)]"
-                    aria-hidden="true"
-                  />
-                )}
-                <Icon
-                  className="relative z-10 w-3.5 h-3.5 shrink-0 hidden min-[380px]:inline-block"
-                  aria-hidden="true"
-                />
-                <span className="relative z-10 truncate">{item.shortLabel}</span>
+                {attempt.label}
               </button>
-            );
-          })}
-        </div>
+            ))}
+          </div>
 
-        {/* Treść aktywnego etapu */}
-        <div className="min-h-[238px] sm:min-h-[224px] flex flex-col">
-          <AnimatePresence mode="wait">
-            {stage === 'zasada' && (
-              <motion.div
-                key="stage-zasada"
-                id={`${uid}-panel-zasada`}
-                role="tabpanel"
-                aria-labelledby={`${uid}-tab-zasada`}
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -5 }}
-                transition={{ duration: 0.2, ease: PREVIEW_EASE }}
-                className="space-y-3"
+          <button
+            type="submit"
+            aria-disabled={!canSubmit}
+            className={'mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 font-display text-sm font-extrabold text-[var(--on-accent)] shadow-[0_2px_0_var(--accent-edge)] transition-[filter,transform,box-shadow] hover:brightness-105 aria-disabled:cursor-default aria-disabled:bg-[var(--bg-elevated)] aria-disabled:text-[var(--text-secondary)] aria-disabled:shadow-none aria-disabled:hover:brightness-100 active:translate-y-px motion-reduce:transition-none ' + FOCUS_STYLE}
+          >
+            Sprawdź z&nbsp;AI Tutorem
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </button>
+        </form>
+
+        <section
+          aria-labelledby={uid + '-tutor'}
+          className={'flex min-h-[9.5rem] flex-1 flex-col rounded-xl border px-3 py-2.5 sm:min-h-[8.75rem] ' + (
+            reply?.kind === 'success'
+              ? 'border-[var(--success)]/55 bg-[var(--success)]/10'
+              : 'border-[var(--info)]/45 bg-[var(--info)]/8'
+          )}
+        >
+          <div className="flex items-center gap-2.5">
+            <div className="shrink-0 rounded-lg bg-[var(--bg-surface)]">
+              <LumiMascot mood={mood} size="xs" tutorScholarCap decorative />
+            </div>
+            <div className="min-w-0">
+              <h4 id={uid + '-tutor'} className="font-display text-sm font-extrabold text-[var(--text-primary)]">
+                3. Lumi AI Tutor
+              </h4>
+              <p
+                className={'mt-0.5 flex items-center gap-1 text-xs font-bold ' + (
+                  reply?.kind === 'success'
+                    ? 'text-[var(--success-text)]'
+                    : reply?.kind === 'correction'
+                      ? 'text-[var(--danger-text)]'
+                      : 'text-[var(--info-text)]'
+                )}
               >
-                <div className="rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3.5 space-y-2">
-                  <div className="text-xs font-bold font-display text-[var(--accent-text)]">
-                    Krótka pigułka CKE
-                  </div>
-                  <p className="text-sm text-[var(--text-primary)] leading-relaxed">
-                    Dzielenie potęg o&nbsp;tej samej podstawie:
+                {reply?.kind === 'success' && <Check aria-hidden="true" className="size-3.5 shrink-0" />}
+                {reply?.title ?? (isScanning ? 'Czytam Twój zapis…' : 'Wskazówka do\u00A0Twojego kroku')}
+              </p>
+            </div>
+          </div>
+
+          <div aria-live="polite" aria-atomic="true" className="sr-only">
+            {manual && (
+              reply
+                ? <><span>{reply.title}. </span><MathText text={reply.detail} /></>
+                : isScanning ? 'Lumi czyta Twój zapis.' : null
+            )}
+          </div>
+
+          <div className="mt-2 text-xs leading-relaxed text-[var(--text-primary)]">
+            {reply ? (
+              <motion.div
+                key={reply.kind}
+                initial={prefersReduced ? false : { y: 4 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <MathText text={reply.detail} />
+                {reply.kind === 'correction' && (
+                  <p className="mt-1.5 flex items-start gap-1.5 text-[var(--text-secondary)]">
+                    <CornerDownRight aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[var(--accent-text)]" />
+                    {reply.next}
                   </p>
-                  <div className="inline-flex items-center rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                    <MathText text="$a^m : a^n = a^{m-n}$" />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  {PRINCIPLE_STEPS.map((step, idx) => (
-                    <motion.div
-                      key={step.label}
-                      initial={
-                        prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 6 }
-                      }
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={
-                        prefersReduced
-                          ? { duration: 0.14 }
-                          : {
-                              duration: 0.22,
-                              delay: 0.06 + idx * 0.055,
-                              ease: PREVIEW_EASE,
-                            }
-                      }
-                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs sm:text-sm ${
-                        step.accent
-                          ? 'bg-[var(--accent-primary)]/10 border-[var(--accent-primary)]/40 text-[var(--text-primary)] font-semibold'
-                          : 'bg-[var(--bg-elevated)]/65 border-[var(--border-subtle)] text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      <span>{step.label}</span>
-                      <MathText
-                        text={step.math}
-                        className="font-bold text-[var(--text-primary)]"
-                      />
-                    </motion.div>
-                  ))}
-                </div>
+                )}
               </motion.div>
+            ) : (
+              <p className="text-[var(--text-secondary)]">
+                {isScanning
+                  ? 'Sprawdzam, co robisz z\u00A0wykładnikami.'
+                  : 'Wpisz obliczenia lub wstaw gotową próbę i\u00A0sprawdź ją z\u00A0Lumi.'}
+              </p>
             )}
-
-            {stage === 'zadanie' && (
-              <motion.div
-                key="stage-zadanie"
-                id={`${uid}-panel-zadanie`}
-                role="tabpanel"
-                aria-labelledby={`${uid}-tab-zadanie`}
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -5 }}
-                transition={{ duration: 0.2, ease: PREVIEW_EASE }}
-                className="space-y-3"
-              >
-                <div className="rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3.5">
-                  <div className="text-xs font-bold font-display text-[var(--accent-text)]">
-                    Zadanie zamknięte CKE
-                  </div>
-                  <div className="mt-1 text-base sm:text-lg font-extrabold font-display text-[var(--text-primary)]">
-                    <MathText text="Ile wynosi $2^{10} : 2^4$?" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {QUIZ_OPTIONS.map((option) => {
-                    const isSelected = selectedOption === option.id;
-                    const showCorrect = isSelected && option.isCorrect;
-                    const showWrong = isSelected && !option.isCorrect;
-
-                    return (
-                      <motion.button
-                        key={option.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => handleSelectOption(option.id)}
-                        whileTap={prefersReduced ? undefined : { scale: 0.97 }}
-                        transition={SPRING_TACTILE}
-                        className={`min-h-[48px] px-2.5 py-2 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold transition-colors cursor-pointer select-none ${
-                          showCorrect
-                            ? 'bg-[var(--success)]/15 border-[var(--success)] text-[var(--text-primary)]'
-                            : showWrong
-                              ? 'bg-[var(--danger)]/15 border-[var(--danger)] text-[var(--text-primary)]'
-                              : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--text-secondary)]'
-                        }`}
-                      >
-                        <span
-                          className={`w-6 h-6 rounded-md border flex items-center justify-center text-xs font-extrabold font-display shrink-0 transition-colors ${
-                            showCorrect
-                              ? 'bg-[var(--success)] text-[var(--on-success)] border-[var(--success-edge)]'
-                              : showWrong
-                                ? 'bg-[var(--danger)] text-[var(--on-danger)] border-[var(--danger-edge)]'
-                                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-                          }`}
-                        >
-                          {showCorrect ? (
-                            <svg
-                              viewBox="0 0 24 24"
-                              className="w-3.5 h-3.5 stroke-current"
-                              fill="none"
-                              strokeWidth="3"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                            >
-                              <motion.path
-                                d="M5 13l4 4L19 7"
-                                initial={{ pathLength: prefersReduced ? 1 : 0 }}
-                                animate={{ pathLength: 1 }}
-                                transition={{ duration: 0.22, ease: PREVIEW_EASE }}
-                              />
-                            </svg>
-                          ) : showWrong ? (
-                            <X className="w-3.5 h-3.5" aria-hidden="true" />
-                          ) : (
-                            option.id
-                          )}
-                        </span>
-                        <MathText text={option.math} className="font-bold" />
-                      </motion.button>
-                    );
-                  })}
-                </div>
-
-                <AnimatePresence mode="wait">
-                  {isCorrectSelected ? (
-                    <motion.div
-                      key="feedback-correct"
-                      initial={prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.18, ease: PREVIEW_EASE }}
-                      className="rounded-xl bg-[var(--success)]/12 border border-[var(--success)]/45 px-3 py-2 text-xs font-semibold text-[var(--success-text)] flex items-center gap-2"
-                    >
-                      <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <MathText text="Świetnie! Odejmujesz wykładniki: $10 - 4 = 6$." />
-                    </motion.div>
-                  ) : isWrongSelected ? (
-                    <motion.div
-                      key="feedback-wrong"
-                      initial={prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.18, ease: PREVIEW_EASE }}
-                      className="rounded-xl bg-[var(--danger)]/10 border border-[var(--danger)]/40 px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
-                    >
-                      <MathText text="To częsty błąd — przy dzieleniu podstawa $2$ zostaje, a wykładniki odejmujemy." />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="feedback-idle"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="rounded-xl bg-[var(--bg-elevated)]/60 border border-[var(--border-subtle)] px-3 py-2 text-xs text-[var(--text-secondary)]"
-                    >
-                      Kliknij odpowiedź A, B lub C albo poczekaj na&nbsp;podpowiedź Lumi.
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            )}
-
-            {stage === 'pulapka' && (
-              <motion.div
-                key="stage-pulapka"
-                id={`${uid}-panel-pulapka`}
-                role="tabpanel"
-                aria-labelledby={`${uid}-tab-pulapka`}
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -5 }}
-                transition={{ duration: 0.2, ease: PREVIEW_EASE }}
-                className="space-y-3"
-              >
-                <div className="rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3.5 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold font-display text-[var(--accent-text)]">
-                    <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Pułapka CKE</span>
-                  </div>
-                  <p className="text-sm leading-relaxed text-[var(--text-primary)]">
-                    <MathText text="Uwaga na pułapkę: wykładniki odejmujemy, nie dzielimy ($10 - 4 = 6$, nie $10 : 4$)." />
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <motion.div
-                    initial={prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={
-                      prefersReduced
-                        ? { duration: 0.14 }
-                        : { duration: 0.22, delay: 0.05, ease: PREVIEW_EASE }
-                    }
-                    className="rounded-xl bg-[var(--danger)]/10 border border-[var(--danger)]/35 px-3 py-2.5 text-xs space-y-1"
-                  >
-                    <div className="inline-flex items-center gap-1 font-bold text-[var(--danger)]">
-                      <X className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Zmyłka</span>
-                    </div>
-                    <div className="text-[var(--text-primary)] font-semibold">
-                      <MathText text="$2^{10} : 2^4 \neq 2^{14}$ ani $1^6$" />
-                    </div>
-                  </motion.div>
-
-                  <motion.div
-                    initial={prefersReduced ? { opacity: 0 } : { opacity: 0.01, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={
-                      prefersReduced
-                        ? { duration: 0.14 }
-                        : { duration: 0.22, delay: 0.1, ease: PREVIEW_EASE }
-                    }
-                    className="rounded-xl bg-[var(--success)]/12 border border-[var(--success)]/45 px-3 py-2.5 text-xs space-y-1"
-                  >
-                    <div className="inline-flex items-center gap-1 font-bold text-[var(--success-text)]">
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>AI Tutor · 2/2 pkt</span>
-                    </div>
-                    <div className="text-[var(--text-primary)] font-semibold">
-                      <MathText text="Poprawny zapis krok po kroku: $2^{10} : 2^4 = 2^{10-4} = 2^6$." />
-                    </div>
-                  </motion.div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Stopka podglądu */}
-        <div className="pt-2.5 border-t border-[var(--border-subtle)]/70 flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
-          <span>
-            {hasUserInteracted
-              ? 'Tryb ręczny — sprawdź dowolny etap lub odpowiedź'
-              : prefersReduced
-                ? 'Kliknij zakładkę albo odpowiedź, aby sprawdzić'
-                : 'Kliknij etap lub odpowiedź, aby przejąć sterowanie'}
-          </span>
-        </div>
+          </div>
+        </section>
       </div>
     </div>
   );

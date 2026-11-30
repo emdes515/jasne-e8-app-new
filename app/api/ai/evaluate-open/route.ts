@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import { getFirebaseAdminApp } from '../../../../src/lib/firebaseAdmin';
+import { checkSharedWaitlistRateLimit } from '../../../../src/lib/waitlistRateLimit';
 import {
   isEvaluateOpenResponse,
   type EvaluateOpenRequest,
@@ -27,18 +28,21 @@ function isEvaluateOpenRequest(value: unknown): value is EvaluateOpenRequest {
 
 export async function POST(request: Request) {
   const adminApp = getFirebaseAdminApp();
-  if (adminApp) {
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
-    if (!token) {
-      return Response.json({ error: 'Wymagane uwierzytelnienie.' }, { status: 401 });
-    }
-    try {
-      const { getAuth } = await import('firebase-admin/auth');
-      await getAuth(adminApp).verifyIdToken(token);
-    } catch {
-      return Response.json({ error: 'Nieprawidłowy token.' }, { status: 401 });
-    }
+  if (!adminApp) {
+    return Response.json({ error: 'Usługa oceny AI jest niedostępna.' }, { status: 503 });
+  }
+
+  const token = request.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  if (!token) {
+    return Response.json({ error: 'Wymagane uwierzytelnienie.' }, { status: 401 });
+  }
+
+  let uid: string;
+  try {
+    const { getAuth } = await import('firebase-admin/auth');
+    ({ uid } = await getAuth(adminApp).verifyIdToken(token, true));
+  } catch {
+    return Response.json({ error: 'Nieprawidłowy token.' }, { status: 401 });
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
@@ -51,7 +55,7 @@ export async function POST(request: Request) {
   let input: unknown;
   try {
     const raw = await request.text();
-    if (raw.length > MAX_REQUEST_LENGTH) {
+    if (Buffer.byteLength(raw, 'utf8') > MAX_REQUEST_LENGTH) {
       return Response.json({ fallback: true }, { status: 413 });
     }
     input = JSON.parse(raw);
@@ -69,6 +73,14 @@ export async function POST(request: Request) {
       feedback: 'Odpowiedź jest pusta. Zapisz rozwiązanie zadania.',
       expectedResultFound: false,
     });
+  }
+
+  const allowed = await checkSharedWaitlistRateLimit('ai:evaluate-open', uid, 12);
+  if (allowed === null) {
+    return Response.json({ error: 'Usługa oceny AI jest niedostępna.' }, { status: 503 });
+  }
+  if (!allowed) {
+    return Response.json({ error: 'Limit ocen AI został przekroczony. Spróbuj ponownie za kilka minut.' }, { status: 429 });
   }
 
   try {

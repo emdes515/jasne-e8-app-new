@@ -5,9 +5,11 @@ import {
   WAITLIST_PROMO_LABEL,
   validateWaitlistRegistrationInput,
 } from '../../../src/lib/waitlist';
-import { checkWaitlistRateLimit, getClientIpKey } from '../../../src/lib/waitlistRateLimit';
-import { sendWaitlistEmail } from '../../../src/lib/waitlistMailer';
+import { checkSharedWaitlistRateLimit, getClientIpKey } from '../../../src/lib/waitlistRateLimit';
+import { getWaitlistSiteOrigin, sendWaitlistEmail } from '../../../src/lib/waitlistMailer';
 import {
+  claimWaitlistWelcomeEmail,
+  finishWaitlistWelcomeEmail,
   getWaitlistPublicStats,
   registerWaitlistEntry,
   WaitlistStoreError,
@@ -23,7 +25,20 @@ function json(body: object, status = 200) {
   });
 }
 
-export async function GET() {
+async function checkRateLimit(request: Request, method: 'get' | 'post', maxRequests: number) {
+  const allowed = await checkSharedWaitlistRateLimit(`waitlist:${method}`, getClientIpKey(request), maxRequests);
+  if (allowed === null) {
+    return json({ ok: false, error: 'Lista startowa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.' }, 503);
+  }
+  if (!allowed) {
+    return json({ ok: false, error: 'Zbyt wiele prób w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie.' }, 429);
+  }
+}
+
+export async function GET(request: Request) {
+  const rateLimitResponse = await checkRateLimit(request, 'get', 60);
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
     const stats = await getWaitlistPublicStats();
     return json(stats);
@@ -36,13 +51,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const ipKey = getClientIpKey(request);
-  if (!checkWaitlistRateLimit('waitlist:post', ipKey, 12, 10 * 60 * 1000)) {
-    return json(
-      { ok: false, error: 'Zbyt wiele prób w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie.' },
-      429,
-    );
-  }
+  const rateLimitResponse = await checkRateLimit(request, 'post', 12);
+  if (rateLimitResponse) return rateLimitResponse;
 
   const contentLength = Number(request.headers.get('content-length'));
   if (Number.isFinite(contentLength) && contentLength > WAITLIST_MAX_BODY_BYTES) {
@@ -84,19 +94,32 @@ export async function POST(request: Request) {
   }
 
   try {
+    const origin = getWaitlistSiteOrigin(request.url);
     const result = await registerWaitlistEntry(validated.data);
-    const origin = new URL(request.url).origin;
-    const confirmUrl = result.confirmPath ? `${origin}${result.confirmPath}` : undefined;
-
-    let emailSent = false;
-    if (!result.alreadyRegistered) {
-      const mailResult = await sendWaitlistEmail({
-        to: validated.data.email,
-        kind: result.status === 'pending_guardian' ? 'guardian_confirm' : 'welcome_confirmed',
-        confirmUrl,
-        promoReserved: result.promoReserved,
-      });
-      emailSent = mailResult.sent;
+    const { email, emailHash } = validated.data;
+    const claim = result.status === 'confirmed' && result.welcomeEmailPending
+      ? await claimWaitlistWelcomeEmail(emailHash)
+      : undefined;
+    if (claim?.status === 'busy') {
+      return json({ ok: false, error: 'Wysyłka wiadomości jeszcze trwa. Spróbuj ponownie za chwilę.' }, 503);
+    }
+    const mailResult = result.status === 'pending_guardian'
+      ? await sendWaitlistEmail({
+        to: email, kind: 'guardian_confirm', confirmUrl: new URL(result.confirmPath, origin).href, promoReserved: false,
+      })
+      : claim?.status === 'claimed'
+        ? await sendWaitlistEmail({
+          to: email,
+          kind: 'welcome_confirmed',
+          promoReserved: result.promoReserved,
+          promoCode: claim.promoCode,
+        })
+        : undefined;
+    if (claim?.status === 'claimed') {
+      await finishWaitlistWelcomeEmail(emailHash, claim.id, mailResult?.sent === true);
+    }
+    if (mailResult && !mailResult.sent && (process.env.NODE_ENV === 'production' || mailResult.provider !== 'none')) {
+      return json({ ok: false, error: 'Nie udało się wysłać wiadomości e-mail. Spróbuj ponownie za chwilę.' }, 503);
     }
 
     return json({
@@ -104,9 +127,10 @@ export async function POST(request: Request) {
       status: result.status,
       promoReserved: result.promoReserved,
       promoCodeLabel: result.promoCodeLabel,
+      ...(result.status === 'confirmed' && !result.alreadyRegistered ? { promoCode: result.promoCode } : {}),
       alreadyRegistered: result.alreadyRegistered,
       storageMode: result.storageMode,
-      emailSent,
+      emailSent: mailResult?.sent ?? (claim?.status === 'done'),
     });
   } catch (error) {
     if (error instanceof WaitlistStoreError) {

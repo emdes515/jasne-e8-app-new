@@ -1,11 +1,17 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { FieldValue, getFirestore, Timestamp, type Firestore, type Query, type Transaction } from 'firebase-admin/firestore';
 import type { SubjectId } from '../types/domain';
 import { getFirebaseAdminApp } from './firebaseAdmin';
 import {
   buildGuardianConfirmPath,
   generateGuardianConfirmToken,
+  generateUniquePromoCode,
+  hashPromoCode,
   hashWaitlistValue,
+  normalizePromoCode,
+  WAITLIST_CAMPAIGN,
   WAITLIST_OFFER_CODE,
   WAITLIST_POLICY_VERSION,
   WAITLIST_PROMO_LABEL,
@@ -13,6 +19,8 @@ import {
   type ValidatedWaitlistInput,
   type WaitlistEntryRecord,
   type WaitlistGrade,
+  type WaitlistPromoCodeStatus,
+  type WaitlistRole,
   type WaitlistStatus,
   type WaitlistStorageMode,
   type WaitlistTokenRecord,
@@ -28,15 +36,18 @@ export class WaitlistStoreError extends Error {
   }
 }
 
-export interface WaitlistRegistrationResult {
+export type WaitlistRegistrationResult = {
   ok: true;
-  status: WaitlistStatus;
   promoReserved: boolean;
   promoCodeLabel: typeof WAITLIST_PROMO_LABEL;
-  confirmPath?: string;
-  alreadyRegistered: boolean;
   storageMode: WaitlistStorageMode;
-}
+} & (
+  | { status: 'pending_guardian'; confirmPath: string; alreadyRegistered: boolean }
+  | { status: 'confirmed'; welcomeEmailPending: boolean } & (
+      | { alreadyRegistered: true; promoCode?: never }
+      | { alreadyRegistered: false; promoCode: string }
+    )
+);
 
 export interface WaitlistPublicStats {
   offerCode: typeof WAITLIST_OFFER_CODE;
@@ -44,16 +55,16 @@ export interface WaitlistPublicStats {
   totalConfirmed: number;
 }
 
-export interface GuardianConfirmPreview {
+export type GuardianConfirmPreview = {
   ok: true;
-  state: 'pending_guardian' | 'confirmed' | 'expired';
+  state: 'pending_guardian';
   maskedEmail: string;
   studentNickname?: string;
   subjects: SubjectId[];
   grade: WaitlistGrade;
   promoReserved: boolean;
   storageMode: WaitlistStorageMode;
-}
+} | { ok: false; status: 'expired' | 'used'; error: string };
 
 export interface GuardianConfirmResult {
   ok: true;
@@ -61,6 +72,9 @@ export interface GuardianConfirmResult {
   promoReserved: boolean;
   promoCodeLabel: typeof WAITLIST_PROMO_LABEL;
   maskedEmail: string;
+  email: string;
+  emailHash: string;
+  promoCode: string;
   storageMode: WaitlistStorageMode;
 }
 
@@ -71,10 +85,29 @@ export interface WaitlistStoreOptions {
   nodeEnv?: string;
 }
 
+interface StoredWaitlistEntry extends WaitlistEntryRecord {
+  activeGuardianTokenHash?: string;
+  welcomeEmailPending?: boolean;
+  welcomeEmailLease?: { id: string; expiresAt: number } | null;
+}
+
 interface LocalPreviewStoreData {
-  entries: Record<string, WaitlistEntryRecord>;
+  entries: Record<string, StoredWaitlistEntry>;
   tokens: Record<string, WaitlistTokenRecord>;
+  promoCodes: Record<string, WaitlistPromoCodeRecord>;
   totalConfirmed: number;
+}
+
+interface WaitlistPromoCodeRecord extends Readonly<typeof WAITLIST_CAMPAIGN> {
+  promoCode: string;
+  promoCodeHash: string;
+  emailHash: string;
+  offerCode: typeof WAITLIST_OFFER_CODE;
+  status: Exclude<WaitlistPromoCodeStatus, 'pending_guardian'>;
+  createdAt: number;
+  createdAtTimestamp?: Timestamp;
+  redeemedAt?: number;
+  redeemedByUid?: string;
 }
 
 const DEFAULT_LOCAL_STORE_PATH = path.join(process.cwd(), '.next', 'cache', 'waitlist-dev-store.json');
@@ -94,13 +127,14 @@ async function readLocalStore(filePath: string): Promise<LocalPreviewStoreData> 
     return {
       entries: parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {},
       tokens: parsed.tokens && typeof parsed.tokens === 'object' ? parsed.tokens : {},
+      promoCodes: parsed.promoCodes && typeof parsed.promoCodes === 'object' ? parsed.promoCodes : {},
       totalConfirmed:
         typeof parsed.totalConfirmed === 'number' && Number.isFinite(parsed.totalConfirmed)
           ? parsed.totalConfirmed
           : 0,
     };
   } catch {
-    return { entries: {}, tokens: {}, totalConfirmed: 0 };
+    return { entries: {}, tokens: {}, promoCodes: {}, totalConfirmed: 0 };
   }
 }
 
@@ -109,18 +143,22 @@ async function writeLocalStore(filePath: string, data: LocalPreviewStoreData): P
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
 }
 
-function buildNewEntryRecord(
+function buildRegistrationEntry(
   input: ValidatedWaitlistInput,
   nowMs: number,
-): WaitlistEntryRecord {
+  existing?: StoredWaitlistEntry,
+): StoredWaitlistEntry {
+  const studentNickname = input.studentNickname ?? existing?.studentNickname;
   return {
+    ...existing,
+    ...WAITLIST_CAMPAIGN,
     emailHash: input.emailHash,
     email: input.email,
     maskedEmail: input.maskedEmail,
     role: input.role,
     grade: input.grade,
     subjects: input.subjects,
-    ...(input.studentNickname ? { studentNickname: input.studentNickname } : {}),
+    ...(studentNickname ? { studentNickname } : {}),
     status: input.status,
     offerCode: WAITLIST_OFFER_CODE,
     policyVersion: WAITLIST_POLICY_VERSION,
@@ -129,10 +167,79 @@ function buildNewEntryRecord(
     age16PlusConfirmed: input.age16PlusConfirmed,
     promoEmailAccepted: input.promoEmailAccepted,
     promoReserved: input.promoReserved,
-    createdAt: nowMs,
+    promoCodeStatus: input.status === 'pending_guardian' ? 'pending_guardian' : 'reserved',
+    createdAt: existing?.createdAt ?? nowMs,
     updatedAt: nowMs,
-    ...(input.status === 'confirmed' ? { confirmedAt: nowMs } : {}),
   };
+}
+
+async function reservePromoCode(
+  emailHash: string,
+  nowMs: number,
+  exists: (promoCode: string) => boolean | Promise<boolean>,
+): Promise<WaitlistPromoCodeRecord> {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const promoCode = generateUniquePromoCode();
+    if (await exists(promoCode)) continue;
+    return {
+      ...WAITLIST_CAMPAIGN,
+      promoCode,
+      promoCodeHash: hashPromoCode(promoCode),
+      emailHash,
+      offerCode: WAITLIST_OFFER_CODE,
+      status: 'reserved',
+      createdAt: nowMs,
+    };
+  }
+  throw new WaitlistStoreError(503, 'promo_code_unavailable', 'Nie udało się zarezerwować kodu. Spróbuj ponownie za chwilę.');
+}
+
+async function reserveFirestorePromoCode(db: Firestore, tx: Transaction, emailHash: string, nowMs: number) {
+  const promo = await reservePromoCode(emailHash, nowMs, async (code) => (
+    await tx.get(db.collection('waitlist_promo_codes').doc(code))
+  ).exists);
+  tx.create(db.collection('waitlist_promo_codes').doc(promo.promoCode), {
+    ...promo,
+    createdAtTimestamp: Timestamp.fromMillis(promo.createdAt),
+  });
+  return promo;
+}
+
+function buildConfirmedEntry(entry: StoredWaitlistEntry, promo: WaitlistPromoCodeRecord, nowMs: number) {
+  const confirmed: StoredWaitlistEntry = {
+    ...entry,
+    ...WAITLIST_CAMPAIGN,
+    status: 'confirmed',
+    promoCode: promo.promoCode,
+    promoCodeHash: promo.promoCodeHash,
+    promoCodeStatus: 'reserved',
+    promoReserved: true,
+    welcomeEmailPending: true,
+    confirmedAt: entry.confirmedAt ?? nowMs,
+    updatedAt: nowMs,
+  };
+  delete confirmed.activeGuardianTokenHash;
+  delete confirmed.expiresAt;
+  delete confirmed.expiresAtTimestamp;
+  return confirmed;
+}
+
+function firestoreEntry(entry: StoredWaitlistEntry) {
+  return {
+    ...entry,
+    createdAtTimestamp: Timestamp.fromMillis(entry.createdAt),
+    updatedAtTimestamp: Timestamp.fromMillis(entry.updatedAt),
+    ...(entry.confirmedAt !== undefined ? { confirmedAtTimestamp: Timestamp.fromMillis(entry.confirmedAt) } : {}),
+    ...(entry.expiresAt !== undefined ? { expiresAtTimestamp: Timestamp.fromMillis(entry.expiresAt) } : {}),
+  };
+}
+
+function incrementConfirmed(db: Firestore, tx: Transaction, nowMs: number) {
+  tx.set(db.doc('meta/waitlist_stats'), {
+    totalConfirmed: FieldValue.increment(1),
+    offerCode: WAITLIST_OFFER_CODE,
+    updatedAt: nowMs,
+  }, { merge: true });
 }
 
 function buildTokenRecord(
@@ -187,218 +294,176 @@ export async function registerWaitlistEntry(
 ): Promise<WaitlistRegistrationResult> {
   const nowMs = options?.now?.() ?? Date.now();
   const backend = getActiveBackend(options);
+  const common = { ok: true as const, promoCodeLabel: WAITLIST_PROMO_LABEL, storageMode: backend.mode };
+
+  function duplicate(entry: StoredWaitlistEntry): WaitlistRegistrationResult {
+    return {
+      ...common,
+      status: 'confirmed',
+      promoReserved: Boolean(entry.promoReserved),
+      alreadyRegistered: true,
+      welcomeEmailPending: entry.welcomeEmailPending === true,
+    };
+  }
+
+  function pending(existing?: StoredWaitlistEntry) {
+    const generated = generateGuardianConfirmToken(nowMs);
+    const result: WaitlistRegistrationResult = {
+      ...common,
+      status: 'pending_guardian',
+      promoReserved: false,
+      confirmPath: buildGuardianConfirmPath(generated.token),
+      alreadyRegistered: Boolean(existing),
+    };
+    return {
+      result,
+      entry: {
+        ...buildRegistrationEntry(input, nowMs, existing),
+        activeGuardianTokenHash: generated.tokenHash,
+        expiresAt: generated.expiresAt,
+      },
+      token: buildTokenRecord(generated.tokenHash, input, nowMs, generated.expiresAt),
+    };
+  }
+
+  function confirmed(promoCode: string): WaitlistRegistrationResult {
+    return {
+      ...common,
+      status: 'confirmed',
+      promoReserved: true,
+      alreadyRegistered: false,
+      welcomeEmailPending: true,
+      promoCode,
+    };
+  }
 
   if (backend.mode === 'local_preview') {
     return withLocalStoreLock(async () => {
       const store = await readLocalStore(backend.filePath);
       const existing = store.entries[input.emailHash];
-
-      if (existing?.status === 'confirmed') {
-        const promoReserved = existing.promoReserved || input.promoReserved;
-        const promoEmailAccepted = existing.promoEmailAccepted || input.promoEmailAccepted;
-        store.entries[input.emailHash] = {
-          ...existing,
-          grade: input.grade,
-          subjects: input.subjects,
-          ...(input.studentNickname
-            ? { studentNickname: input.studentNickname }
-            : existing.studentNickname
-              ? { studentNickname: existing.studentNickname }
-              : {}),
-          promoEmailAccepted,
-          promoReserved,
-          updatedAt: nowMs,
-        };
-        await writeLocalStore(backend.filePath, store);
-        return {
-          ok: true,
-          status: 'confirmed',
-          promoReserved,
-          promoCodeLabel: WAITLIST_PROMO_LABEL,
-          alreadyRegistered: true,
-          storageMode: 'local_preview',
-        };
-      }
+      if (existing?.status === 'confirmed') return duplicate(existing);
 
       if (input.status === 'pending_guardian') {
-        const generated = generateGuardianConfirmToken(nowMs);
-        store.entries[input.emailHash] = existing
-          ? {
-              ...existing,
-              role: 'student_under_16',
-              grade: input.grade,
-              subjects: input.subjects,
-              ...(input.studentNickname
-                ? { studentNickname: input.studentNickname }
-                : existing.studentNickname
-                  ? { studentNickname: existing.studentNickname }
-                  : {}),
-              updatedAt: nowMs,
-            }
-          : buildNewEntryRecord(input, nowMs);
-        store.tokens[generated.tokenHash] = buildTokenRecord(
-          generated.tokenHash,
-          input,
-          nowMs,
-          generated.expiresAt,
-        );
+        const { entry, token, result } = pending(existing);
+        store.entries[input.emailHash] = entry;
+        store.tokens[token.tokenHash] = token;
         await writeLocalStore(backend.filePath, store);
-        return {
-          ok: true,
-          status: 'pending_guardian',
-          promoReserved: false,
-          promoCodeLabel: WAITLIST_PROMO_LABEL,
-          confirmPath: buildGuardianConfirmPath(generated.token),
-          alreadyRegistered: Boolean(existing),
-          storageMode: 'local_preview',
-        };
+        return result;
       }
 
-      store.entries[input.emailHash] = existing
-        ? {
-            ...existing,
-            role: input.role,
-            grade: input.grade,
-            subjects: input.subjects,
-            ...(input.studentNickname
-              ? { studentNickname: input.studentNickname }
-              : existing.studentNickname
-                ? { studentNickname: existing.studentNickname }
-                : {}),
-            status: 'confirmed',
-            waitlistNoticeAccepted: true,
-            guardianAuthorityConfirmed: input.guardianAuthorityConfirmed,
-            age16PlusConfirmed: input.age16PlusConfirmed,
-            promoEmailAccepted: input.promoEmailAccepted,
-            promoReserved: input.promoReserved,
-            confirmedAt: existing.confirmedAt ?? nowMs,
-            updatedAt: nowMs,
-          }
-        : buildNewEntryRecord(input, nowMs);
+      const promo = await reservePromoCode(input.emailHash, nowMs, (code) => Object.hasOwn(store.promoCodes, code));
+      const entry = buildRegistrationEntry(input, nowMs, existing);
+      store.entries[input.emailHash] = buildConfirmedEntry(entry, promo, nowMs);
+      store.promoCodes[promo.promoCode] = promo;
       store.totalConfirmed += 1;
       await writeLocalStore(backend.filePath, store);
-
-      return {
-        ok: true,
-        status: 'confirmed',
-        promoReserved: input.promoReserved,
-        promoCodeLabel: WAITLIST_PROMO_LABEL,
-        alreadyRegistered: false,
-        storageMode: 'local_preview',
-      };
+      return confirmed(promo.promoCode);
     });
   }
 
-  const { FieldValue, getFirestore } = await import('firebase-admin/firestore');
-  const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
-  const db = getFirestore(backend.adminApp, databaseId);
+  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
   const entryRef = db.doc(`waitlist_entries/${input.emailHash}`);
-  const statsRef = db.doc('meta/waitlist_stats');
-
   return db.runTransaction(async (tx) => {
-    const entrySnap = await tx.get(entryRef);
-    const existing = entrySnap.exists ? (entrySnap.data() as WaitlistEntryRecord) : undefined;
-
-    if (existing?.status === 'confirmed') {
-      const promoReserved = Boolean(existing.promoReserved) || input.promoReserved;
-      const promoEmailAccepted = Boolean(existing.promoEmailAccepted) || input.promoEmailAccepted;
-      tx.set(
-        entryRef,
-        {
-          grade: input.grade,
-          subjects: input.subjects,
-          ...(input.studentNickname ? { studentNickname: input.studentNickname } : {}),
-          promoEmailAccepted,
-          promoReserved,
-          updatedAt: nowMs,
-        },
-        { merge: true },
-      );
-
-      return {
-        ok: true as const,
-        status: 'confirmed' as const,
-        promoReserved,
-        promoCodeLabel: WAITLIST_PROMO_LABEL,
-        alreadyRegistered: true,
-        storageMode: 'firestore' as const,
-      };
-    }
+    const existing = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
+    if (existing?.status === 'confirmed') return duplicate(existing);
 
     if (input.status === 'pending_guardian') {
-      const generated = generateGuardianConfirmToken(nowMs);
-      const tokenRef = db.doc(`waitlist_tokens/${generated.tokenHash}`);
-      const nextEntry: WaitlistEntryRecord = existing
-        ? {
-            ...existing,
-            role: 'student_under_16',
-            grade: input.grade,
-            subjects: input.subjects,
-            ...(input.studentNickname
-              ? { studentNickname: input.studentNickname }
-              : existing.studentNickname
-                ? { studentNickname: existing.studentNickname }
-                : {}),
-            updatedAt: nowMs,
-          }
-        : buildNewEntryRecord(input, nowMs);
-
-      tx.set(entryRef, nextEntry, { merge: true });
-      tx.set(tokenRef, buildTokenRecord(generated.tokenHash, input, nowMs, generated.expiresAt));
-
-      return {
-        ok: true as const,
-        status: 'pending_guardian' as const,
-        promoReserved: false,
-        promoCodeLabel: WAITLIST_PROMO_LABEL,
-        confirmPath: buildGuardianConfirmPath(generated.token),
-        alreadyRegistered: Boolean(existing),
-        storageMode: 'firestore' as const,
-      };
+      const { entry, token, result } = pending(existing);
+      tx.set(entryRef, firestoreEntry(entry));
+      tx.create(db.collection('waitlist_tokens').doc(token.tokenHash), {
+        ...token,
+        createdAtTimestamp: Timestamp.fromMillis(token.createdAt),
+        expiresAtTimestamp: Timestamp.fromMillis(token.expiresAt),
+      });
+      return result;
     }
 
-    const nextEntry: WaitlistEntryRecord = existing
-      ? {
-          ...existing,
-          role: input.role,
-          grade: input.grade,
-          subjects: input.subjects,
-          ...(input.studentNickname
-            ? { studentNickname: input.studentNickname }
-            : existing.studentNickname
-              ? { studentNickname: existing.studentNickname }
-              : {}),
-          status: 'confirmed',
-          waitlistNoticeAccepted: true,
-          guardianAuthorityConfirmed: input.guardianAuthorityConfirmed,
-          age16PlusConfirmed: input.age16PlusConfirmed,
-          promoEmailAccepted: input.promoEmailAccepted,
-          promoReserved: input.promoReserved,
-          confirmedAt: existing.confirmedAt ?? nowMs,
-          updatedAt: nowMs,
-        }
-      : buildNewEntryRecord(input, nowMs);
-
-    tx.set(entryRef, nextEntry, { merge: true });
-    tx.set(
-      statsRef,
-      {
-        totalConfirmed: FieldValue.increment(1),
-        offerCode: WAITLIST_OFFER_CODE,
-        updatedAt: nowMs,
-      },
-      { merge: true },
-    );
-
-    return {
-      ok: true as const,
-      status: 'confirmed' as const,
-      promoReserved: input.promoReserved,
-      promoCodeLabel: WAITLIST_PROMO_LABEL,
-      alreadyRegistered: false,
-      storageMode: 'firestore' as const,
-    };
+    const promo = await reserveFirestorePromoCode(db, tx, input.emailHash, nowMs);
+    const entry = buildRegistrationEntry(input, nowMs, existing);
+    tx.set(entryRef, firestoreEntry(buildConfirmedEntry(entry, promo, nowMs)));
+    incrementConfirmed(db, tx, nowMs);
+    return confirmed(promo.promoCode);
   });
+}
+
+async function updateWelcomeDelivery<T>(
+  emailHash: string,
+  change: (entry?: StoredWaitlistEntry) => {
+    result: T;
+    patch?: Pick<StoredWaitlistEntry, 'welcomeEmailPending' | 'welcomeEmailLease'> &
+      Partial<Pick<StoredWaitlistEntry, 'promoCodeStatus' | 'updatedAt'>>;
+  },
+  options?: WaitlistStoreOptions,
+): Promise<T> {
+  const backend = getActiveBackend(options);
+  if (backend.mode === 'local_preview') {
+    return withLocalStoreLock(async () => {
+      const store = await readLocalStore(backend.filePath);
+      const entry = store.entries[emailHash];
+      const { result, patch } = change(entry);
+      if (entry && patch) {
+        Object.assign(entry, patch);
+        const promo = entry.promoCode ? store.promoCodes[entry.promoCode] : undefined;
+        if (promo && patch.promoCodeStatus === 'sent') promo.status = 'sent';
+        await writeLocalStore(backend.filePath, store);
+      }
+      return result;
+    });
+  }
+
+  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+  const entryRef = db.doc(`waitlist_entries/${emailHash}`);
+  return db.runTransaction(async (tx) => {
+    const entry = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
+    const { result, patch } = change(entry);
+    if (patch) {
+      tx.update(entryRef, {
+        ...patch,
+        ...(patch.updatedAt !== undefined ? { updatedAtTimestamp: Timestamp.fromMillis(patch.updatedAt) } : {}),
+      });
+      if (entry?.promoCode && patch.promoCodeStatus === 'sent') {
+        tx.update(db.collection('waitlist_promo_codes').doc(entry.promoCode), { status: 'sent' });
+      }
+    }
+    return result;
+  });
+}
+
+type WelcomeEmailClaim = { status: 'done' | 'busy' } | { status: 'claimed'; id: string; promoCode?: string };
+
+export async function claimWaitlistWelcomeEmail(emailHash: string, options?: WaitlistStoreOptions) {
+  return updateWelcomeDelivery<WelcomeEmailClaim>(
+    emailHash,
+    (entry) => {
+      if (!entry?.welcomeEmailPending) return { result: { status: 'done' } };
+      const now = options?.now?.() ?? Date.now();
+      if (entry.welcomeEmailLease && entry.welcomeEmailLease.expiresAt > now) {
+        return { result: { status: 'busy' } };
+      }
+      const id = randomUUID();
+      return {
+        result: { status: 'claimed', id, promoCode: entry.promoCode },
+        patch: { welcomeEmailLease: { id, expiresAt: now + 60_000 } },
+      };
+    },
+    options,
+  );
+}
+
+export async function finishWaitlistWelcomeEmail(emailHash: string, id: string, sent: boolean, options?: WaitlistStoreOptions) {
+  await updateWelcomeDelivery(emailHash, (entry) => {
+    if (entry?.welcomeEmailLease?.id !== id) return { result: undefined };
+    return {
+      result: undefined,
+      patch: {
+        welcomeEmailPending: !sent,
+        welcomeEmailLease: null,
+        ...(sent && entry.promoCodeStatus === 'reserved'
+          ? { promoCodeStatus: 'sent', updatedAt: options?.now?.() ?? Date.now() }
+          : {}),
+      },
+    };
+  }, options);
 }
 
 export async function getWaitlistPublicStats(
@@ -418,7 +483,6 @@ export async function getWaitlistPublicStats(
     };
   }
 
-  const { getFirestore } = await import('firebase-admin/firestore');
   const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
   const db = getFirestore(backend.adminApp, databaseId);
   const snap = await db.doc('meta/waitlist_stats').get();
@@ -430,6 +494,43 @@ export async function getWaitlistPublicStats(
     offerCode: WAITLIST_OFFER_CODE,
     storageMode: 'firestore',
     totalConfirmed,
+  };
+}
+
+const usedTokenMessage = 'Ten link potwierdzający został już wykorzystany lub zastąpiony.';
+const expiredTokenMessage = 'Link potwierdzający wygasł (ważny 7 dni). Poproś ucznia o nowe zgłoszenie.';
+
+function isInactiveGuardianToken(token: WaitlistTokenRecord, entry?: StoredWaitlistEntry): boolean {
+  return token.usedAt !== undefined || entry?.status === 'confirmed' ||
+    Boolean(entry?.activeGuardianTokenHash && entry.activeGuardianTokenHash !== token.tokenHash);
+}
+
+function buildGuardianPreview(
+  token: WaitlistTokenRecord,
+  entry: StoredWaitlistEntry | undefined,
+  nowMs: number,
+  storageMode: WaitlistStorageMode,
+): GuardianConfirmPreview {
+  if (isInactiveGuardianToken(token, entry)) {
+    return { ok: false, status: 'used', error: usedTokenMessage };
+  }
+  if (token.expiresAt <= nowMs) {
+    return { ok: false, status: 'expired', error: expiredTokenMessage };
+  }
+  if (!entry) {
+    throw new WaitlistStoreError(404, 'entry_missing', 'Nie znaleziono zgłoszenia powiązanego z tym linkiem.');
+  }
+
+  const studentNickname = entry.studentNickname ?? token.studentNickname;
+  return {
+    ok: true,
+    state: 'pending_guardian',
+    maskedEmail: entry.maskedEmail ?? token.maskedEmail,
+    ...(studentNickname ? { studentNickname } : {}),
+    subjects: entry.subjects ?? token.subjects,
+    grade: entry.grade ?? token.grade,
+    promoReserved: false,
+    storageMode,
   };
 }
 
@@ -445,112 +546,24 @@ export async function getGuardianConfirmationPreview(
     const store = await readLocalStore(backend.filePath);
     const tokenDoc = store.tokens[tokenHash];
     if (!tokenDoc) {
-      throw new WaitlistStoreError(
-        404,
-        'invalid_token',
-        'Link potwierdzający jest nieprawidłowy lub został usunięty.',
-      );
+      throw new WaitlistStoreError(404, 'invalid_token', 'Link potwierdzający jest nieprawidłowy lub został usunięty.');
     }
-
-    const entry = store.entries[tokenDoc.emailHash];
-    if (tokenDoc.usedAt || entry?.status === 'confirmed') {
-      return {
-        ok: true,
-        state: 'confirmed',
-        maskedEmail: entry?.maskedEmail ?? tokenDoc.maskedEmail,
-        ...(entry?.studentNickname ?? tokenDoc.studentNickname
-          ? { studentNickname: entry?.studentNickname ?? tokenDoc.studentNickname }
-          : {}),
-        subjects: entry?.subjects ?? tokenDoc.subjects,
-        grade: entry?.grade ?? tokenDoc.grade,
-        promoReserved: Boolean(entry?.promoReserved),
-        storageMode: 'local_preview',
-      };
-    }
-
-    if (tokenDoc.expiresAt < nowMs) {
-      return {
-        ok: true,
-        state: 'expired',
-        maskedEmail: tokenDoc.maskedEmail,
-        ...(tokenDoc.studentNickname ? { studentNickname: tokenDoc.studentNickname } : {}),
-        subjects: tokenDoc.subjects,
-        grade: tokenDoc.grade,
-        promoReserved: false,
-        storageMode: 'local_preview',
-      };
-    }
-
-    return {
-      ok: true,
-      state: 'pending_guardian',
-      maskedEmail: entry?.maskedEmail ?? tokenDoc.maskedEmail,
-      ...(entry?.studentNickname ?? tokenDoc.studentNickname
-        ? { studentNickname: entry?.studentNickname ?? tokenDoc.studentNickname }
-        : {}),
-      subjects: entry?.subjects ?? tokenDoc.subjects,
-      grade: entry?.grade ?? tokenDoc.grade,
-      promoReserved: false,
-      storageMode: 'local_preview',
-    };
+    return buildGuardianPreview(tokenDoc, store.entries[tokenDoc.emailHash], nowMs, backend.mode);
   }
 
-  const { getFirestore } = await import('firebase-admin/firestore');
   const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
   const db = getFirestore(backend.adminApp, databaseId);
   const tokenSnap = await db.doc(`waitlist_tokens/${tokenHash}`).get();
-  if (!tokenSnap.exists) {
-    throw new WaitlistStoreError(
-      404,
-      'invalid_token',
-      'Link potwierdzający jest nieprawidłowy lub został usunięty.',
-    );
+  const tokenDoc = tokenSnap.data() as WaitlistTokenRecord | undefined;
+  if (!tokenDoc) {
+    throw new WaitlistStoreError(404, 'invalid_token', 'Link potwierdzający jest nieprawidłowy lub został usunięty.');
+  }
+  if (isInactiveGuardianToken(tokenDoc) || tokenDoc.expiresAt <= nowMs) {
+    return buildGuardianPreview(tokenDoc, undefined, nowMs, backend.mode);
   }
 
-  const tokenDoc = tokenSnap.data() as WaitlistTokenRecord;
   const entrySnap = await db.doc(`waitlist_entries/${tokenDoc.emailHash}`).get();
-  const entry = entrySnap.exists ? (entrySnap.data() as WaitlistEntryRecord) : undefined;
-
-  if (tokenDoc.usedAt || entry?.status === 'confirmed') {
-    return {
-      ok: true,
-      state: 'confirmed',
-      maskedEmail: entry?.maskedEmail ?? tokenDoc.maskedEmail,
-      ...(entry?.studentNickname ?? tokenDoc.studentNickname
-        ? { studentNickname: entry?.studentNickname ?? tokenDoc.studentNickname }
-        : {}),
-      subjects: entry?.subjects ?? tokenDoc.subjects,
-      grade: entry?.grade ?? tokenDoc.grade,
-      promoReserved: Boolean(entry?.promoReserved),
-      storageMode: 'firestore',
-    };
-  }
-
-  if (tokenDoc.expiresAt < nowMs) {
-    return {
-      ok: true,
-      state: 'expired',
-      maskedEmail: tokenDoc.maskedEmail,
-      ...(tokenDoc.studentNickname ? { studentNickname: tokenDoc.studentNickname } : {}),
-      subjects: tokenDoc.subjects,
-      grade: tokenDoc.grade,
-      promoReserved: false,
-      storageMode: 'firestore',
-    };
-  }
-
-  return {
-    ok: true,
-    state: 'pending_guardian',
-    maskedEmail: entry?.maskedEmail ?? tokenDoc.maskedEmail,
-    ...(entry?.studentNickname ?? tokenDoc.studentNickname
-      ? { studentNickname: entry?.studentNickname ?? tokenDoc.studentNickname }
-      : {}),
-    subjects: entry?.subjects ?? tokenDoc.subjects,
-    grade: entry?.grade ?? tokenDoc.grade,
-    promoReserved: false,
-    storageMode: 'firestore',
-  };
+  return buildGuardianPreview(tokenDoc, entrySnap.data() as StoredWaitlistEntry | undefined, nowMs, backend.mode);
 }
 
 export async function confirmGuardianWaitlistEntry(
@@ -560,159 +573,127 @@ export async function confirmGuardianWaitlistEntry(
   const nowMs = options?.now?.() ?? Date.now();
   const backend = getActiveBackend(options);
 
+  function validateToken(token?: WaitlistTokenRecord): asserts token is WaitlistTokenRecord {
+    if (!token) {
+      throw new WaitlistStoreError(404, 'invalid_token', 'Link potwierdzający jest nieprawidłowy lub nie istnieje.');
+    }
+    if (isInactiveGuardianToken(token)) {
+      throw new WaitlistStoreError(409, 'already_used', usedTokenMessage);
+    }
+    if (token.expiresAt <= nowMs) {
+      throw new WaitlistStoreError(410, 'token_expired', expiredTokenMessage);
+    }
+  }
+
+  function validateEntry(token: WaitlistTokenRecord, entry?: StoredWaitlistEntry): asserts entry is StoredWaitlistEntry {
+    if (!entry) {
+      throw new WaitlistStoreError(404, 'entry_missing', 'Nie znaleziono zgłoszenia powiązanego z tym linkiem.');
+    }
+    if (isInactiveGuardianToken(token, entry)) {
+      throw new WaitlistStoreError(409, 'already_used', usedTokenMessage);
+    }
+  }
+
+  function confirmed(entry: StoredWaitlistEntry, promoCode: string): GuardianConfirmResult {
+    return {
+      ok: true,
+      status: 'confirmed',
+      promoReserved: true,
+      promoCodeLabel: WAITLIST_PROMO_LABEL,
+      promoCode,
+      maskedEmail: entry.maskedEmail,
+      email: entry.email,
+      emailHash: entry.emailHash,
+      storageMode: backend.mode,
+    };
+  }
+
+  function applyConsent(entry: StoredWaitlistEntry, promo: WaitlistPromoCodeRecord) {
+    return buildConfirmedEntry({
+      ...entry,
+      policyVersion: WAITLIST_POLICY_VERSION,
+      guardianAuthorityConfirmed: input.guardianAuthorityConfirmed,
+      waitlistNoticeAccepted: input.waitlistNoticeAccepted,
+      promoEmailAccepted: input.promoEmailAccepted,
+    }, promo, nowMs);
+  }
+
   if (backend.mode === 'local_preview') {
     return withLocalStoreLock(async () => {
       const store = await readLocalStore(backend.filePath);
-      const tokenDoc = store.tokens[input.tokenHash];
-      if (!tokenDoc) {
-        throw new WaitlistStoreError(
-          404,
-          'invalid_token',
-          'Link potwierdzający jest nieprawidłowy lub nie istnieje.',
-        );
-      }
-
-      if (tokenDoc.usedAt) {
-        throw new WaitlistStoreError(
-          409,
-          'already_used',
-          'Ten link potwierdzający został już wykorzystany.',
-        );
-      }
-
-      if (tokenDoc.expiresAt < nowMs) {
-        throw new WaitlistStoreError(
-          410,
-          'token_expired',
-          'Link potwierdzający wygasł (ważny 7 dni). Poproś ucznia o nowe zgłoszenie.',
-        );
-      }
-
-      const entry = store.entries[tokenDoc.emailHash];
-      if (!entry) {
-        throw new WaitlistStoreError(
-          404,
-          'entry_missing',
-          'Nie znaleziono zgłoszenia powiązanego z tym linkiem.',
-        );
-      }
-
-      const wasConfirmed = entry.status === 'confirmed';
-      const promoReserved = Boolean(input.promoEmailAccepted);
-
-      store.entries[tokenDoc.emailHash] = {
-        ...entry,
-        status: 'confirmed',
-        guardianAuthorityConfirmed: true,
-        waitlistNoticeAccepted: true,
-        promoEmailAccepted: promoReserved,
-        promoReserved,
-        confirmedAt: entry.confirmedAt ?? nowMs,
-        updatedAt: nowMs,
-      };
-      store.tokens[input.tokenHash] = {
-        ...tokenDoc,
-        usedAt: nowMs,
-      };
-      if (!wasConfirmed) {
-        store.totalConfirmed += 1;
-      }
-
+      const token = store.tokens[input.tokenHash];
+      validateToken(token);
+      const entry = store.entries[token.emailHash];
+      validateEntry(token, entry);
+      const promo = await reservePromoCode(token.emailHash, nowMs, (code) => Object.hasOwn(store.promoCodes, code));
+      store.entries[token.emailHash] = applyConsent(entry, promo);
+      store.promoCodes[promo.promoCode] = promo;
+      store.tokens[input.tokenHash] = { ...token, usedAt: nowMs };
+      store.totalConfirmed += 1;
       await writeLocalStore(backend.filePath, store);
-
-      return {
-        ok: true,
-        status: 'confirmed',
-        promoReserved,
-        promoCodeLabel: WAITLIST_PROMO_LABEL,
-        maskedEmail: entry.maskedEmail,
-        storageMode: 'local_preview',
-      };
+      return confirmed(entry, promo.promoCode);
     });
   }
 
-  const { FieldValue, getFirestore } = await import('firebase-admin/firestore');
-  const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
-  const db = getFirestore(backend.adminApp, databaseId);
+  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
   const tokenRef = db.doc(`waitlist_tokens/${input.tokenHash}`);
-  const statsRef = db.doc('meta/waitlist_stats');
-
   return db.runTransaction(async (tx) => {
-    const tokenSnap = await tx.get(tokenRef);
-    if (!tokenSnap.exists) {
-      throw new WaitlistStoreError(
-        404,
-        'invalid_token',
-        'Link potwierdzający jest nieprawidłowy lub nie istnieje.',
-      );
-    }
-
-    const tokenDoc = tokenSnap.data() as WaitlistTokenRecord;
-    if (tokenDoc.usedAt) {
-      throw new WaitlistStoreError(
-        409,
-        'already_used',
-        'Ten link potwierdzający został już wykorzystany.',
-      );
-    }
-
-    if (tokenDoc.expiresAt < nowMs) {
-      throw new WaitlistStoreError(
-        410,
-        'token_expired',
-        'Link potwierdzający wygasł (ważny 7 dni). Poproś ucznia o nowe zgłoszenie.',
-      );
-    }
-
-    const entryRef = db.doc(`waitlist_entries/${tokenDoc.emailHash}`);
-    const entrySnap = await tx.get(entryRef);
-    if (!entrySnap.exists) {
-      throw new WaitlistStoreError(
-        404,
-        'entry_missing',
-        'Nie znaleziono zgłoszenia powiązanego z tym linkiem.',
-      );
-    }
-
-    const entry = entrySnap.data() as WaitlistEntryRecord;
-    const wasConfirmed = entry.status === 'confirmed';
-    const promoReserved = Boolean(input.promoEmailAccepted);
-
-    tx.set(
-      entryRef,
-      {
-        status: 'confirmed',
-        guardianAuthorityConfirmed: true,
-        waitlistNoticeAccepted: true,
-        promoEmailAccepted: promoReserved,
-        promoReserved,
-        confirmedAt: entry.confirmedAt ?? nowMs,
-        updatedAt: nowMs,
-      },
-      { merge: true },
-    );
-
-    tx.set(tokenRef, { usedAt: nowMs }, { merge: true });
-
-    if (!wasConfirmed) {
-      tx.set(
-        statsRef,
-        {
-          totalConfirmed: FieldValue.increment(1),
-          offerCode: WAITLIST_OFFER_CODE,
-          updatedAt: nowMs,
-        },
-        { merge: true },
-      );
-    }
-
-    return {
-      ok: true as const,
-      status: 'confirmed' as const,
-      promoReserved,
-      promoCodeLabel: WAITLIST_PROMO_LABEL,
-      maskedEmail: entry.maskedEmail,
-      storageMode: 'firestore' as const,
-    };
+    const token = (await tx.get(tokenRef)).data() as WaitlistTokenRecord | undefined;
+    validateToken(token);
+    const entryRef = db.doc(`waitlist_entries/${token.emailHash}`);
+    const entry = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
+    validateEntry(token, entry);
+    const promo = await reserveFirestorePromoCode(db, tx, token.emailHash, nowMs);
+    tx.set(entryRef, firestoreEntry(applyConsent(entry, promo)));
+    tx.update(tokenRef, { usedAt: nowMs });
+    incrementConfirmed(db, tx, nowMs);
+    return confirmed(entry, promo.promoCode);
   });
+}
+
+export interface WaitlistQueryFilters {
+  status?: WaitlistStatus;
+  role?: WaitlistRole;
+  grade?: WaitlistGrade;
+  promoCodeStatus?: WaitlistPromoCodeStatus;
+  limit?: number;
+}
+
+function getAdminWaitlistFirestore(): Firestore {
+  const adminApp = getFirebaseAdminApp();
+  if (!adminApp) {
+    throw new WaitlistStoreError(503, 'store_unavailable', 'Zapytania listy startowej wymagają Firebase Admin.');
+  }
+  return getFirestore(adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+}
+
+export async function queryWaitlistEntries({
+  status, role, grade, promoCodeStatus, limit = 100,
+}: WaitlistQueryFilters = {}): Promise<WaitlistEntryRecord[]> {
+  const db = getAdminWaitlistFirestore();
+  let query: Query = db.collection('waitlist_entries');
+  if (status !== undefined) query = query.where('status', '==', status);
+  if (role !== undefined) query = query.where('role', '==', role);
+  if (grade !== undefined) query = query.where('grade', '==', grade);
+  if (promoCodeStatus !== undefined) query = query.where('promoCodeStatus', '==', promoCodeStatus);
+
+  const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(500, Math.trunc(limit))) : 100;
+  const snapshot = await query.orderBy('createdAtTimestamp', 'desc').limit(boundedLimit).get();
+  return snapshot.docs.map((doc) => doc.data() as WaitlistEntryRecord);
+}
+
+export async function findWaitlistEntryByPromoCode(promoCode: string): Promise<WaitlistEntryRecord | null> {
+  const code = normalizePromoCode(promoCode);
+  if (!code) return null;
+
+  const db = getAdminWaitlistFirestore();
+  const entries = db.collection('waitlist_entries');
+  const promo = (await db.collection('waitlist_promo_codes').doc(code).get()).data() as WaitlistPromoCodeRecord | undefined;
+  if (promo) {
+    const entry = (await entries.doc(promo.emailHash).get()).data() as WaitlistEntryRecord | undefined;
+    if (entry?.promoCode === code) return entry;
+  }
+
+  const fallback = await entries.where('promoCode', '==', code).limit(1).get();
+  return (fallback.docs[0]?.data() as WaitlistEntryRecord | undefined) ?? null;
 }

@@ -1,22 +1,54 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import type { ThemeMode } from '../../types/domain';
 
-function subscribeSystemTheme(listener: () => void): () => void {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return () => {};
-  }
-  const mql = window.matchMedia('(prefers-color-scheme: light)');
-  mql.addEventListener('change', listener);
-  return () => mql.removeEventListener('change', listener);
+const THEME_KEY = 'jasne-waitlist-theme';
+const SYSTEM_THEME_QUERY = '(prefers-color-scheme: light)';
+
+function isThemeMode(value: unknown): value is ThemeMode {
+  return value === 'light' || value === 'dark';
 }
 
-function getSystemThemeSnapshot(): ThemeMode {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return 'dark';
+function readStoredTheme(storage: 'sessionStorage' | 'localStorage'): ThemeMode | undefined {
+  try {
+    const value = window[storage].getItem(THEME_KEY);
+    return isThemeMode(value) ? value : undefined;
+  } catch {
+    return undefined;
   }
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function getPreferredTheme(media = window.matchMedia?.(SYSTEM_THEME_QUERY)): ThemeMode {
+  return (
+    readStoredTheme('sessionStorage') ??
+    readStoredTheme('localStorage') ??
+    (media?.matches ? 'light' : 'dark')
+  );
+}
+
+function subscribeSystemTheme(listener: () => void): () => void {
+  const media = window.matchMedia?.(SYSTEM_THEME_QUERY);
+  const syncTheme = () => {
+    applyThemeToDocument(getPreferredTheme(media));
+    listener();
+  };
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === THEME_KEY || event.key === null) syncTheme();
+  };
+  media?.addEventListener('change', syncTheme);
+  window.addEventListener('storage', handleStorage);
+  // Nawigacja klienta może pozostawić na dokumencie motyw poprzedniej trasy.
+  syncTheme();
+  return () => {
+    media?.removeEventListener('change', syncTheme);
+    window.removeEventListener('storage', handleStorage);
+  };
+}
+
+function getClientThemeSnapshot(): ThemeMode {
+  const theme = document.documentElement.dataset.theme;
+  return isThemeMode(theme) ? theme : getPreferredTheme();
 }
 
 function getServerThemeSnapshot(): ThemeMode {
@@ -24,28 +56,16 @@ function getServerThemeSnapshot(): ThemeMode {
 }
 
 function applyThemeToDocument(theme: ThemeMode) {
-  if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  if (theme === 'light') {
-    root.classList.remove('dark');
-    root.setAttribute('data-theme', 'light');
-  } else {
-    root.classList.add('dark');
-    root.setAttribute('data-theme', 'dark');
-  }
+  root.classList.toggle('dark', theme === 'dark');
+  if (root.dataset.theme !== theme) root.dataset.theme = theme;
 }
 
-/** Automatycznie synchronizuje motyw strony z preferencją systemową urządzenia. */
+/** Zachowuje motyw ustawiony przed pierwszą klatką i śledzi bieżące preferencje. */
 export function useWaitlistTheme(): ThemeMode {
-  const theme = useSyncExternalStore(
+  return useSyncExternalStore(
     subscribeSystemTheme,
-    getSystemThemeSnapshot,
+    getClientThemeSnapshot,
     getServerThemeSnapshot,
   );
-
-  useEffect(() => {
-    applyThemeToDocument(theme);
-  }, [theme]);
-
-  return theme;
 }

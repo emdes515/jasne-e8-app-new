@@ -1,19 +1,20 @@
 import type { MetadataRoute } from 'next';
+import { brandThemes } from '../src/lib/brandTokens';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'JASNE E8 — Egzamin Ósmoklasisty',
     short_name: 'JASNE E8',
     description:
-      'Krótkie lekcje Bento, zadania CKE, powtórki i próbny miniarkusz z matematyki do egzaminu ósmoklasisty.',
+      'Dołącz do listy startowej JASNE E8 i zarezerwuj 50% zniżki na pierwsze dwa miesiące Pass E8 Pro.',
     lang: 'pl',
     id: '/',
     start_url: '/',
     scope: '/',
     orientation: 'portrait',
     display: 'standalone',
-    background_color: '#080C16',
-    theme_color: '#080C16',
+    background_color: brandThemes.nocturne.canvas,
+    theme_color: brandThemes.nocturne.canvas,
     icons: [
       {
         src: '/icons/icon-192.png',

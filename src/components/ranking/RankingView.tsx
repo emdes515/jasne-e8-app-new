@@ -55,6 +55,7 @@ function normalizeLoadout(raw: Partial<LumiLoadout> | null | undefined): LumiLoa
 export function RankingView() {
   const { state } = useAppState();
   const { user: accountUser } = useCloudAuthUser();
+  const accountUid = accountUser?.uid;
   const [cloudPlayers, setCloudPlayers] = useState<CloudRankingPlayer[] | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<LeaderboardEntry | null>(null);
 
@@ -92,7 +93,7 @@ export function RankingView() {
       : 0;
 
     const currentUserEntry: Omit<LeaderboardEntry, 'rank'> = {
-      uid: accountUser?.uid ?? 'current-user',
+      uid: accountUid ?? 'current-user',
       nickname: state.nickname || 'Ty',
       xp: state.xp,
       streakDays: state.streakDays,
@@ -111,7 +112,7 @@ export function RankingView() {
 
     let mergedCurrentUser = false;
     const mappedCloud: Array<Omit<LeaderboardEntry, 'rank'>> = cloudPlayers.map((p) => {
-      const isMe = Boolean(accountUser?.uid && p.id === accountUser.uid);
+      const isMe = Boolean(accountUid) && p.id === accountUid;
       if (isMe) {
         mergedCurrentUser = true;
         return currentUserEntry;
@@ -138,7 +139,7 @@ export function RankingView() {
     combined.sort((a, b) => b.rating - a.rating || b.xp - a.xp || b.streakDays - a.streakDays);
 
     return combined.map((p, idx) => ({ ...p, rank: idx + 1 }));
-  }, [cloudPlayers, state, accountUser?.uid]);
+  }, [cloudPlayers, state, accountUid]);
 
   const myEntry = leaderboard.find((p) => p.isCurrentUser);
 

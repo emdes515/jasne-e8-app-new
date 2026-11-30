@@ -40,6 +40,8 @@ export function TaskVisualBox({ visual }: TaskVisualBoxProps) {
   if (visual.kind === 'storage_image' && visual.ref) {
     return (
       <figure className="my-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1220] p-2">
+        {/* Adresy z paczek treści mają zmienne hosty i nie zawierają wymiarów obrazu. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={visual.ref}
           alt={visual.alt}

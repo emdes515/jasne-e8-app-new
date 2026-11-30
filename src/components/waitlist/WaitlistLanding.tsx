@@ -2,21 +2,19 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { MotionConfig, motion } from 'motion/react';
-import { Check } from 'lucide-react';
+import { MotionConfig } from 'motion/react';
+import { ArrowDown, Check } from 'lucide-react';
 import { JasneLogo } from '../brand/JasneLogo';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { useWaitlistTheme } from './useWaitlistTheme';
 import { WaitlistFormSection } from './WaitlistFormSection';
 import { WaitlistBenefitsBento } from './WaitlistBenefitsBento';
 
-const HERO_EASE = [0.16, 1, 0.3, 1] as const;
-
 const HERO_POINTS = [
-  'Prawdziwe zadania z\u00A0arkuszy CKE',
-  'AI\u00A0Tutor, który pomaga krok po\u00A0kroku i\u00A0ocenia zadania',
-  'Krótkie sesje po\u00A010\u00A0minut dziennie',
-  '0\u00A0zł teraz — bez podawania karty',
+  'Własne obliczenia i\u00A0argumentacja w\u00A0zadaniach otwartych',
+  'Podpowiedzi AI\u00A0Tutora dopasowane do\u00A0Twojego zapisu',
+  'Krótkie sesje po\u00A010\u00A0minut',
+  'Bank błędów do\u00A0powtórek przed egzaminem',
 ] as const;
 
 export function WaitlistLanding() {
@@ -35,12 +33,14 @@ export function WaitlistLanding() {
 
         {/* Nawigacja */}
         <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
             <JasneLogo
-              size="md"
+              size="sm"
               animated="ignition"
               showSubtitle
+              hideSubtitleOnMobile
               interactive
+              ariaLabel="Jasne. E8 — wróć na górę strony"
               onClick={() => {
                 window.scrollTo({
                   top: 0,
@@ -50,16 +50,16 @@ export function WaitlistLanding() {
               className="shrink-0"
             />
 
-            <nav aria-label="Nawigacja główna" className="flex items-center gap-1">
+            <nav aria-label="Nawigacja główna" className="flex items-center gap-0.5 sm:gap-1 shrink-0">
               <a
-                href="#co-daje-e8pass"
-                className="min-h-[44px] px-3 inline-flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                href="#co-daje-pass-e8-pro"
+                className="min-h-[44px] px-2 sm:px-3 inline-flex items-center whitespace-nowrap text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
-                Co daje E8Pass
+                Pass E8 Pro
               </a>
               <a
                 href="#faq"
-                className="min-h-[44px] px-3 inline-flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                className="min-h-[44px] px-2 sm:px-3 inline-flex items-center whitespace-nowrap text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
                 FAQ
               </a>
@@ -72,113 +72,73 @@ export function WaitlistLanding() {
           <section
             id="rezerwacja"
             aria-labelledby="hero-heading"
-            className="pt-8 pb-12 sm:pt-12 sm:pb-16 lg:py-16 border-b border-[var(--border-subtle)]"
+            className="scroll-mt-20 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:py-16 border-b border-[var(--border-subtle)]"
           >
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-6 space-y-5">
-                <motion.h1
+                <h1
                   id="hero-heading"
-                  initial={prefersReduced ? { opacity: 0.01 } : { opacity: 0.01, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={
-                    prefersReduced
-                      ? { duration: 0.2, ease: HERO_EASE }
-                      : { duration: 0.42, delay: 0.04, ease: HERO_EASE }
-                  }
                   className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold font-display tracking-[-0.025em] leading-[1.09] text-[var(--text-primary)] text-balance"
                 >
-                  Egzamin ósmoklasisty bez&nbsp;chaosu.{' '}
-                  <span className="relative inline-block pb-1.5 text-[var(--accent-text)]">
-                    Krótkie lekcje i&nbsp;zadania CKE.
+                  Zapisz własne rozwiązanie zadania E8.
+                  <span className="relative mt-1 block w-fit pb-2 text-[var(--accent-text)]">
+                    Lumi pomoże Ci krok po&nbsp;kroku.
                     <svg
+                      aria-hidden="true"
                       viewBox="0 0 320 12"
                       preserveAspectRatio="none"
                       fill="none"
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-0 right-0 -bottom-0.5 h-2.5 w-full overflow-visible"
+                      className="pointer-events-none absolute -bottom-0.5 left-0 h-2.5 w-full"
                     >
-                      <motion.path
+                      <path
+                        className="waitlist-hero-underline"
                         d="M 2 9.5 Q 160 2 318 8.5"
+                        pathLength={1}
                         stroke="var(--accent-primary)"
                         strokeWidth="3.2"
                         strokeLinecap="round"
-                        initial={
-                          prefersReduced
-                            ? { opacity: 0.01, pathLength: 1 }
-                            : { pathLength: 0, opacity: 0.01 }
-                        }
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={
-                          prefersReduced
-                            ? { duration: 0.2, ease: HERO_EASE }
-                            : {
-                                pathLength: { duration: 0.48, delay: 0.25, ease: HERO_EASE },
-                                opacity: { duration: 0.14, delay: 0.25, ease: HERO_EASE },
-                              }
-                        }
                       />
                     </svg>
                   </span>
-                </motion.h1>
+                </h1>
 
-                <motion.p
-                  initial={prefersReduced ? { opacity: 0.01 } : { opacity: 0.01, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={
-                    prefersReduced
-                      ? { duration: 0.2, ease: HERO_EASE }
-                      : { duration: 0.42, delay: 0.1, ease: HERO_EASE }
-                  }
-                  className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] max-w-[54ch]"
-                >
-                  Uczysz się na&nbsp;prawdziwych zadaniach CKE z&nbsp;matematyki, polskiego
-                  i&nbsp;angielskiego — bez zakuwania z&nbsp;grubych repetytoriów. Zapisz się
-                  na&nbsp;listę startową i&nbsp;odbierz{' '}
+                <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] max-w-[54ch]">
+                  Od&nbsp;premiery poćwiczysz zadania w&nbsp;stylu CKE z&nbsp;matematyki, polskiego
+                  i&nbsp;angielskiego. Lumi podpowie, co&nbsp;poprawić w&nbsp;Twoim rozwiązaniu.
+                  Zapis na&nbsp;listę jest bezpłatny. Możesz też zarezerwować kod{' '}
                   <strong className="font-bold text-[var(--text-primary)]">
-                    -50% na&nbsp;pierwsze 2&nbsp;miesiące E8Pass
-                  </strong>{' '}
-                  w&nbsp;dniu premiery.
-                </motion.p>
+                    -50% na&nbsp;pierwsze 2&nbsp;miesiące Pass&nbsp;E8&nbsp;Pro
+                  </strong>.
+                </p>
 
                 <ul className="space-y-2.5 pt-1 text-sm font-medium text-[var(--text-primary)]">
-                  {HERO_POINTS.map((point, idx) => (
-                    <motion.li
-                      key={point}
-                      initial={prefersReduced ? { opacity: 0.01 } : { opacity: 0.01, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={
-                        prefersReduced
-                          ? { duration: 0.2, ease: HERO_EASE }
-                          : { duration: 0.36, delay: 0.16 + idx * 0.045, ease: HERO_EASE }
-                      }
-                      className="flex items-center gap-2.5"
-                    >
+                  {HERO_POINTS.map((point) => (
+                    <li key={point} className="flex items-center gap-2.5">
                       <Check
                         className="w-4 h-4 shrink-0 text-[var(--success-text)]"
                         aria-hidden="true"
                       />
                       <span>{point}</span>
-                    </motion.li>
+                    </li>
                   ))}
                 </ul>
+
+                <a
+                  href="#podglad-sesji"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-sm font-display text-sm font-bold text-[var(--accent-text)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-text)]"
+                >
+                  Wypróbuj zadanie z&nbsp;Lumi
+                  <ArrowDown aria-hidden="true" className="size-4 shrink-0" />
+                </a>
               </div>
 
-              <motion.div
-                initial={prefersReduced ? { opacity: 0.01 } : { opacity: 0.01, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={
-                  prefersReduced
-                    ? { duration: 0.2, ease: HERO_EASE }
-                    : { duration: 0.45, ease: HERO_EASE }
-                }
-                className="lg:col-span-6"
-              >
+              <div className="lg:col-span-6">
                 <WaitlistFormSection />
-              </motion.div>
+              </div>
             </div>
           </section>
 
-          {/* Sekcja Co daje E8Pass + krótkie FAQ */}
+          {/* Sekcja Co daje Pass E8 Pro + krótkie FAQ */}
           <WaitlistBenefitsBento />
         </main>
 
@@ -189,7 +149,7 @@ export function WaitlistLanding() {
               <JasneLogo size="sm" animated="none" showSubtitle />
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Zapis na&nbsp;listę startową nie jest umową ani subskrypcją. Kod rabatowy -50%
-                dotyczy pierwszych 2&nbsp;miesięcy E8Pass po&nbsp;premierze.
+                dotyczy pierwszych 2&nbsp;miesięcy Pass&nbsp;E8&nbsp;Pro po&nbsp;premierze.
               </p>
             </div>
 

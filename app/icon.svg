@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="iconBg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#131E36" />
+      <stop offset="0%" stop-color="#19243D" />
       <stop offset="100%" stop-color="#080C16" />
     </linearGradient>
     <linearGradient id="jasneGold" x1="18" y1="8" x2="46" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFE042" />
-      <stop offset="55%" stop-color="#FACC15" />
-      <stop offset="100%" stop-color="#F59E0B" />
+      <stop offset="0%" stop-color="#F7D74C" />
+      <stop offset="55%" stop-color="#F2CA24" />
+      <stop offset="100%" stop-color="#B5920A" />
     </linearGradient>
     <radialGradient id="iconHalo" cx="50%" cy="42%" r="45%">
-      <stop offset="0%" stop-color="#FACC15" stop-opacity="0.18" />
-      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+      <stop offset="0%" stop-color="#F2CA24" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#F2CA24" stop-opacity="0" />
     </radialGradient>
   </defs>
 
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#iconBg)" stroke="#FFB800" stroke-opacity="0.6" stroke-width="2.4" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#iconBg)" stroke="#F2CA24" stroke-opacity="0.6" stroke-width="2.4" />
   <circle cx="32" cy="27" r="21" fill="url(#iconHalo)" />
 
   <!-- Zewnętrzny kontur żarówki -->

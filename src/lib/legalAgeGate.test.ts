@@ -109,6 +109,7 @@ test('validateRegistrationConsent akceptuje wyłącznie oba checkboxy na true', 
 });
 
 test('createLegalConsentRecord tworzy pełny rekord zgodnej wersji polityki', () => {
+  assert.equal(CURRENT_PRIVACY_POLICY_VERSION, '2026-11-30');
   const nowMs = 1_700_000_000_000;
   const record = createLegalConsentRecord({
     consentPath: 'guardian_for_minor',

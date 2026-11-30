@@ -30,7 +30,7 @@ import {
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
 import { purchaseItemInCloud } from '../services/storage/economyClient';
 import { clearLessonDraftPhotos, saveLessonDraftPhoto } from '../services/storage/lessonDraftPhoto';
-import { createInitialAppState } from '../services/storage/localStateRepo';
+import { createInitialAppState, STORAGE_KEY } from '../services/storage/localStateRepo';
 import { soundEngine, SoundEvent } from '../services/audio/soundEngine';
 import { getWarsawPlayerDay } from '../lib/playerDay';
 import {
@@ -368,66 +368,65 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   // Initial load from localStateRepo + ?autostart=1 support + day & heart reconciliation
   useEffect(() => {
-    const loaded = appStateRepository.load();
-    let current = loaded.state;
-    const nowMs = Date.now();
-    const today = getWarsawPlayerDay(new Date(nowMs));
+    let active = true;
+    const timers: number[] = [];
+    queueMicrotask(() => {
+      if (!active) return;
+      const loaded = appStateRepository.load();
+      let current = loaded.state;
+      const nowMs = Date.now();
+      const today = getWarsawPlayerDay(new Date(nowMs));
 
-    // Support ?autostart=1 for automated testing or skipping onboarding
-    if (typeof window !== 'undefined') {
+      try {
+        if (window.localStorage.getItem(STORAGE_KEY) === null) {
+          const legacyTheme = JSON.parse(window.localStorage.getItem('jasne_e8_state') ?? 'null')?.theme;
+          if (legacyTheme === 'light' || legacyTheme === 'dark') {
+            current = { ...current, theme: legacyTheme };
+          }
+        }
+      } catch {
+        // Niedostępna pamięć lub uszkodzony zapis pozostawia domyślny motyw.
+      }
+
       const params = new URLSearchParams(window.location.search);
       if (params.get('autostart') === '1' && !current.onboardingCompleted) {
-        current = {
-          ...current,
-          onboardingCompleted: true,
-        };
+        current = { ...current, onboardingCompleted: true };
       }
-    }
 
-    // Reconcile offline hearts
-    const heartRec = reconcileHearts(
-      current.hearts,
-      current.heartRefillAnchorAt,
-      nowMs
-    );
-    current = {
-      ...current,
-      hearts: heartRec.hearts,
-      heartRefillAnchorAt: heartRec.heartRefillAnchorAt,
+      const heartRec = reconcileHearts(current.hearts, current.heartRefillAnchorAt, nowMs);
+      const day = updateStudyDay({
+        ...current,
+        hearts: heartRec.hearts,
+        heartRefillAnchorAt: heartRec.heartRefillAnchorAt,
+      }, today);
+      current = day.state;
+
+      setState(current);
+      setHydrated(true);
+
+      const warning = loaded.wasCorruptedOrReset && loaded.warningMessage;
+      if (warning) {
+        timers.push(window.setTimeout(() => pushToast(warning, 'warning'), 200));
+      }
+      if (day.shieldsConsumed > 0) {
+        timers.push(window.setTimeout(() => pushToast('Tarcza Serii uratowała Twoją serię!', 'info'), 350));
+      }
+
+      const restoredTheory =
+        current.openTheory && contentRegistry.getLessonById(current.openTheory.lessonId);
+      if (current.onboardingCompleted && restoredTheory) {
+        setSelectedLessonId(restoredTheory.id);
+        setLessonViewStage('theory');
+      } else if (current.activeSession && current.onboardingCompleted && !current.taskSessionPaused) {
+        setLessonViewStage('tasks');
+        timers.push(window.setTimeout(() => pushToast('Wróciliśmy do Twojej przerwanej sesji!', 'info'), 400));
+      }
+    });
+
+    return () => {
+      active = false;
+      timers.forEach((timer) => window.clearTimeout(timer));
     };
-
-    const day = updateStudyDay(current, today);
-    current = day.state;
-
-    soundEngine.setEnabled(current.sfxEnabled);
-
-    setState(current);
-    setHydrated(true);
-
-    if (loaded.wasCorruptedOrReset && loaded.warningMessage) {
-      setTimeout(() => {
-        pushToast(loaded.warningMessage!, 'warning');
-      }, 200);
-    }
-
-    if (day.shieldsConsumed > 0) {
-      setTimeout(() => {
-        pushToast('Tarcza Serii uratowała Twoją serię!', 'info');
-      }, 350);
-    }
-
-    // If there was an active lesson/practice session before F5, restore view
-    const restoredTheory =
-      current.openTheory && contentRegistry.getLessonById(current.openTheory.lessonId);
-    if (current.onboardingCompleted && restoredTheory) {
-      setSelectedLessonId(restoredTheory.id);
-      setLessonViewStage('theory');
-    } else if (current.activeSession && current.onboardingCompleted && !current.taskSessionPaused) {
-      setLessonViewStage('tasks');
-      setTimeout(() => {
-        pushToast('Wróciliśmy do Twojej przerwanej sesji!', 'info');
-      }, 400);
-    }
   }, [pushToast]);
 
   // Prefetch active subject packs from Firebase Storage / IndexedDB cache
@@ -440,17 +439,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const cloudMergedUidRef = useRef<string | null>(null);
   const lastSyncedSigRef = useRef<string>('');
   useEffect(() => {
-    if (!hydrated || !accountUser || accountUser.isAnonymous) {
-      cloudMergedUidRef.current = null;
-      setCloudSyncStatus('idle');
-      setLastCloudSyncAt(null);
-      return;
-    }
-    if (cloudMergedUidRef.current === accountUser.uid) return;
     let active = true;
-    setCloudSyncStatus('syncing');
-    void fetchAndMergeCloudUserState(accountUser, stateRef.current)
-      .then((merged) => {
+    queueMicrotask(async () => {
+      if (!active) return;
+      if (!hydrated || !accountUser || accountUser.isAnonymous) {
+        cloudMergedUidRef.current = null;
+        setCloudSyncStatus('idle');
+        setLastCloudSyncAt(null);
+        return;
+      }
+      if (cloudMergedUidRef.current === accountUser.uid) return;
+      setCloudSyncStatus('syncing');
+
+      try {
+        const merged = await fetchAndMergeCloudUserState(accountUser, stateRef.current);
         if (!active) return;
         cloudMergedUidRef.current = accountUser.uid;
         if (merged) {
@@ -461,11 +463,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }
         setCloudSyncStatus('synced');
         setLastCloudSyncAt(Date.now());
-      })
-      .catch(() => {
-        if (!active) return;
-        setCloudSyncStatus('error');
-      });
+      } catch {
+        if (active) setCloudSyncStatus('error');
+      }
+    });
     return () => {
       active = false;
     };
@@ -513,7 +514,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   // Sync theme to documentElement immediately
   useEffect(() => {
-    if (typeof document === 'undefined') return;
+    if (!hydrated) return;
     const root = document.documentElement;
     if (state.theme === 'light') {
       root.classList.remove('dark');
@@ -522,12 +523,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       root.classList.add('dark');
       root.setAttribute('data-theme', 'dark');
     }
-  }, [state.theme]);
+  }, [hydrated, state.theme]);
 
   // Sync sound engine enabled flag
   useEffect(() => {
-    soundEngine.setEnabled(state.sfxEnabled);
-  }, [state.sfxEnabled]);
+    if (hydrated) soundEngine.setEnabled(state.sfxEnabled);
+  }, [hydrated, state.sfxEnabled]);
 
   // Save debounced on state change + flush on visibilitychange
   useEffect(() => {

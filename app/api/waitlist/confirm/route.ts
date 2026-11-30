@@ -4,9 +4,12 @@ import {
   validateGuardianConfirmInput,
   WAITLIST_MAX_BODY_BYTES,
 } from '../../../../src/lib/waitlist';
-import { checkWaitlistRateLimit, getClientIpKey } from '../../../../src/lib/waitlistRateLimit';
+import { checkSharedWaitlistRateLimit, getClientIpKey } from '../../../../src/lib/waitlistRateLimit';
+import { sendWaitlistEmail } from '../../../../src/lib/waitlistMailer';
 import {
+  claimWaitlistWelcomeEmail,
   confirmGuardianWaitlistEntry,
+  finishWaitlistWelcomeEmail,
   getGuardianConfirmationPreview,
   WaitlistStoreError,
 } from '../../../../src/lib/waitlistStore';
@@ -21,7 +24,20 @@ function json(body: object, status = 200) {
   });
 }
 
+async function checkRateLimit(request: Request, method: 'get' | 'post', maxRequests: number) {
+  const allowed = await checkSharedWaitlistRateLimit(`waitlist:confirm:${method}`, getClientIpKey(request), maxRequests);
+  if (allowed === null) {
+    return json({ ok: false, error: 'Potwierdzenie zgłoszenia jest chwilowo niedostępne.' }, 503);
+  }
+  if (!allowed) {
+    return json({ ok: false, error: 'Zbyt wiele prób potwierdzenia. Odczekaj kilka minut i spróbuj ponownie.' }, 429);
+  }
+}
+
 export async function GET(request: Request) {
+  const rateLimitResponse = await checkRateLimit(request, 'get', 40);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const { searchParams } = new URL(request.url);
   const token = searchParams.get('token');
 
@@ -31,7 +47,7 @@ export async function GET(request: Request) {
 
   try {
     const preview = await getGuardianConfirmationPreview(token);
-    return json(preview);
+    return json(preview, preview.ok ? 200 : preview.status === 'expired' ? 410 : 409);
   } catch (error) {
     if (error instanceof WaitlistStoreError) {
       return json({ ok: false, error: error.message, code: error.code }, error.status);
@@ -41,13 +57,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const ipKey = getClientIpKey(request);
-  if (!checkWaitlistRateLimit('waitlist:confirm', ipKey, 20, 10 * 60 * 1000)) {
-    return json(
-      { ok: false, error: 'Zbyt wiele prób potwierdzenia. Odczekaj kilka minut i spróbuj ponownie.' },
-      429,
-    );
-  }
+  const rateLimitResponse = await checkRateLimit(request, 'post', 20);
+  if (rateLimitResponse) return rateLimitResponse;
 
   const contentLength = Number(request.headers.get('content-length'));
   if (Number.isFinite(contentLength) && contentLength > WAITLIST_MAX_BODY_BYTES) {
@@ -78,8 +89,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await confirmGuardianWaitlistEntry(validated.data);
-    return json(result);
+    const { email, emailHash, ...result } = await confirmGuardianWaitlistEntry(validated.data);
+    const claim = await claimWaitlistWelcomeEmail(emailHash);
+    const mailResult = claim.status === 'claimed' ? await sendWaitlistEmail({
+      to: email,
+      kind: 'welcome_confirmed',
+      promoReserved: result.promoReserved,
+      promoCode: result.promoCode,
+    }) : undefined;
+    if (claim.status === 'claimed') {
+      await finishWaitlistWelcomeEmail(emailHash, claim.id, mailResult?.sent === true);
+    }
+    return json({ ...result, emailSent: mailResult?.sent ?? (claim.status === 'done') });
   } catch (error) {
     if (error instanceof WaitlistStoreError) {
       return json({ ok: false, error: error.message, code: error.code }, error.status);

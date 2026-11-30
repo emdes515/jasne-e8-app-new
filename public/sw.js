@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'jasne-e8-static-';
-const STATIC_CACHE = `${CACHE_PREFIX}v2`;
+const STATIC_CACHE = `${CACHE_PREFIX}v3`;
 const STATIC_DESTINATIONS = new Set(['font', 'image', 'script', 'style']);
 
 self.addEventListener('install', () => {
@@ -31,18 +31,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (!url.search && STATIC_DESTINATIONS.has(request.destination) &&
-      (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/'))) {
-    event.respondWith(serveStaticAsset(request));
+  if (/^\/(?:app|waitlist\/potwierdz)(?:\/|$)/i.test(url.pathname)) return;
+
+  if (url.pathname.startsWith('/icons/')) {
+    const cache = openStaticCache();
+    const refreshed = cache.then((storage) => fetchAndCache(request, storage, { cache: 'no-cache' }));
+    event.waitUntil(refreshed.catch(() => {}));
+    event.respondWith(cache.then(async (storage) => (await matchStaticAsset(storage, request)) ?? refreshed));
+  } else if (!url.search && STATIC_DESTINATIONS.has(request.destination) &&
+      url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(serveHashedAsset(request));
   }
 });
 
-async function serveStaticAsset(request) {
-  const cache = await caches.open(STATIC_CACHE).catch(() => undefined);
-  const cached = await cache?.match(request).catch(() => undefined);
-  if (cached) return cached;
+function openStaticCache() {
+  return caches.open(STATIC_CACHE).catch(() => undefined);
+}
 
-  const response = await fetch(request);
+function matchStaticAsset(cache, request) {
+  return cache?.match(request).catch(() => undefined);
+}
+
+async function serveHashedAsset(request) {
+  const cache = await openStaticCache();
+  return (await matchStaticAsset(cache, request)) ?? fetchAndCache(request, cache);
+}
+
+async function fetchAndCache(request, cache, options) {
+  const response = await fetch(request, options);
   const cacheControl = response.headers.get('Cache-Control') ?? '';
   if (cache && response.status === 200 && response.type === 'basic' &&
       !response.redirected && !/\b(?:no-store|private)\b/i.test(cacheControl)) {

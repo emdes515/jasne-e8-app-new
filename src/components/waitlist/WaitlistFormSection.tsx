@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -11,44 +11,102 @@ import {
   Mail,
 } from 'lucide-react';
 import type { LumiMood } from '../../types/domain';
-import type { WaitlistStatus } from '../../lib/waitlist';
+import type { WaitlistRole, WaitlistStatus, WaitlistStorageMode } from '../../lib/waitlist';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 
-type FormAudience = 'adult_or_16_plus' | 'under_16';
-
 interface SubmitSuccessState {
   status: WaitlistStatus;
   promoReserved: boolean;
+  promoCode?: string;
   alreadyRegistered: boolean;
   emailSent: boolean;
 }
 
+const ROLE_OPTIONS: ReadonlyArray<{ id: WaitlistRole; label: string }> = [
+  { id: 'parent_guardian', label: 'Jestem rodzicem' },
+  { id: 'student_16_plus', label: 'Mam 16+ lat' },
+  { id: 'student_under_16', label: 'Mniej niż 16\u00A0lat' },
+];
+
 const SIMPLE_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const DEFAULT_SUBMIT_LABEL = 'Zapisz się i\u00A0odbierz -50%';
+const TERMS_PREFIX: Record<WaitlistRole, string> = {
+  parent_guardian:
+    'Potwierdzam, że jestem pełnoletnim rodzicem lub opiekunem prawnym, akceptuję ',
+  student_16_plus: 'Potwierdzam ukończenie 16\u00A0lat, akceptuję ',
+  student_under_16: 'Akceptuję ',
+};
+const TERMS_SUFFIX: Record<WaitlistRole, string> = {
+  parent_guardian:
+    ' oraz wyrażam zgodę na\u00A0wiadomość o\u00A0premierze i\u00A0kod -50% na\u00A0Pass E8 Pro (art.\u00A0398 PKE; wycofasz w\u00A0każdej chwili).',
+  student_16_plus:
+    ' oraz wyrażam zgodę na\u00A0wiadomość o\u00A0premierze i\u00A0kod -50% na\u00A0Pass E8 Pro (art.\u00A0398 PKE; wycofasz w\u00A0każdej chwili).',
+  student_under_16:
+    ' — rodzic lub opiekun potwierdzi udział oraz zgodę na\u00A0kod -50% linkiem z\u00A0e-maila.',
+};
 
 export function WaitlistFormSection() {
   const formId = useId();
   const prefersReduced = useHydrationSafeReducedMotion();
 
-  const [audience, setAudience] = useState<FormAudience>('adult_or_16_plus');
+  const [role, setRole] = useState<WaitlistRole>('parent_guardian');
   const [email, setEmail] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [promoEmailAccepted, setPromoEmailAccepted] = useState(false);
-  const [website, setWebsite] = useState('');
+  const [companyFax, setCompanyFax] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<'email' | 'terms' | null>(null);
   const [successData, setSuccessData] = useState<SubmitSuccessState | null>(null);
 
-  const activeEmail = audience === 'under_16' ? guardianEmail : email;
-  const hasValidEmailInput = SIMPLE_EMAIL_PATTERN.test(activeEmail.trim());
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const termsCheckboxRef = useRef<HTMLInputElement>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const radioRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const handleAudienceChange = (nextAudience: FormAudience) => {
-    setAudience(nextAudience);
+  const isUnder16 = role === 'student_under_16';
+  const activeEmail = isUnder16 ? guardianEmail : email;
+  const hasValidEmailInput = SIMPLE_EMAIL_PATTERN.test(activeEmail.trim());
+  const errorAlertId = `${formId}-error-alert`;
+  const guardianEmailNoteId = `${formId}-guardian-email-note`;
+  const emailDescription = [
+    isUnder16 ? guardianEmailNoteId : null,
+    errorMessage ? errorAlertId : null,
+  ].filter(Boolean).join(' ') || undefined;
+  const submitLabel = submitting
+    ? 'Zapisuję…'
+    : isUnder16
+      ? 'Wyślij prośbę do\u00A0rodzica'
+      : DEFAULT_SUBMIT_LABEL;
+
+  useEffect(() => {
+    if (successData) {
+      successHeadingRef.current?.focus();
+    }
+  }, [successData]);
+
+  const handleRoleChange = (nextRole: WaitlistRole) => {
+    setRole(nextRole);
     setErrorMessage(null);
+    setInvalidField(null);
+  };
+
+  const handleRadioKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nextIndex = (index + 1) % ROLE_OPTIONS.length;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nextIndex = (index - 1 + ROLE_OPTIONS.length) % ROLE_OPTIONS.length;
+    }
+    if (nextIndex !== null) {
+      e.preventDefault();
+      handleRoleChange(ROLE_OPTIONS[nextIndex].id);
+      radioRefs.current[nextIndex]?.focus();
+    }
   };
 
   const triggerConfetti = async () => {
@@ -60,7 +118,7 @@ export function WaitlistFormSection() {
         particleCount: 50,
         spread: 64,
         origin: { y: 0.65 },
-        colors: ['#FFB800', '#10B981', '#38BDF8'],
+        colors: ['#F2CA24', '#10B981', '#38BDF8'],
         disableForReducedMotion: true,
       });
     } catch {
@@ -71,42 +129,58 @@ export function WaitlistFormSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setInvalidField(null);
 
     if (!hasValidEmailInput) {
+      setInvalidField('email');
       setErrorMessage(
-        audience === 'under_16'
+        isUnder16
           ? 'Podaj poprawny adres e-mail rodzica lub opiekuna.'
           : 'Podaj poprawny adres e-mail.',
       );
+      emailInputRef.current?.focus();
       return;
     }
 
-    if (!termsAccepted || (audience === 'adult_or_16_plus' && !promoEmailAccepted)) {
+    if (!termsAccepted) {
+      setInvalidField('terms');
       setErrorMessage(
-        audience === 'adult_or_16_plus'
-          ? 'Zaznacz oba oświadczenia, aby zapisać się na\u00A0listę startową i\u00A0odebrać kod -50%.'
-          : 'Zaakceptuj Regulamin listy startowej i\u00A0Politykę prywatności.',
+        role === 'parent_guardian'
+          ? 'Zaznacz zgodę opiekuna, Regulamin i\u00A0wysyłkę kodu -50%, aby zapisać się na\u00A0listę.'
+          : role === 'student_16_plus'
+            ? 'Zaznacz potwierdzenie 16\u00A0lat, Regulamin i\u00A0zgodę na\u00A0kod -50%, aby zapisać się na\u00A0listę.'
+            : 'Zaakceptuj Regulamin listy startowej i\u00A0Politykę prywatności.',
       );
+      termsCheckboxRef.current?.focus();
       return;
     }
 
     setSubmitting(true);
     try {
       const payload =
-        audience === 'under_16'
+        role === 'student_under_16'
           ? {
               role: 'student_under_16' as const,
               guardianEmail: guardianEmail.trim(),
-              website,
+              companyFax,
             }
-          : {
-              role: 'student_16_plus' as const,
-              email: email.trim(),
-              waitlistNoticeAccepted: true,
-              age16PlusConfirmed: true,
-              promoEmailAccepted,
-              website,
-            };
+          : role === 'parent_guardian'
+            ? {
+                role: 'parent_guardian' as const,
+                email: email.trim(),
+                waitlistNoticeAccepted: true,
+                guardianAuthorityConfirmed: true,
+                promoEmailAccepted: true,
+                companyFax,
+              }
+            : {
+                role: 'student_16_plus' as const,
+                email: email.trim(),
+                waitlistNoticeAccepted: true,
+                age16PlusConfirmed: true,
+                promoEmailAccepted: true,
+                companyFax,
+              };
 
       const res = await fetch('/api/waitlist', {
         method: 'POST',
@@ -120,8 +194,10 @@ export function WaitlistFormSection() {
             error?: string;
             status?: WaitlistStatus;
             promoReserved?: boolean;
+            promoCode?: string;
             alreadyRegistered?: boolean;
             emailSent?: boolean;
+            storageMode?: WaitlistStorageMode;
           }
         | null;
 
@@ -132,9 +208,17 @@ export function WaitlistFormSection() {
         return;
       }
 
+      if (json.emailSent === false && json.storageMode === 'firestore' && !json.alreadyRegistered) {
+        setErrorMessage(
+          'Zapisano zgłoszenie, ale nie udało się wysłać wiadomości e-mail. Spróbuj ponownie za\u00A0chwilę lub napisz na\u00A0kontakt@e8jasne.pl.',
+        );
+        return;
+      }
+
       setSuccessData({
         status: json.status,
         promoReserved: Boolean(json.promoReserved),
+        promoCode: json.promoCode,
         alreadyRegistered: Boolean(json.alreadyRegistered),
         emailSent: Boolean(json.emailSent),
       });
@@ -172,7 +256,7 @@ export function WaitlistFormSection() {
             Zapis na&nbsp;listę startową
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Odbierz kod -50% na&nbsp;pierwsze 2&nbsp;miesiące E8Pass.
+            Zapisz się jednym kliknięciem i&nbsp;zarezerwuj kod -50% na&nbsp;pierwsze 2&nbsp;miesiące Pass E8 Pro.
           </p>
         </div>
       </div>
@@ -185,6 +269,7 @@ export function WaitlistFormSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            aria-live="polite"
             className="pt-5 space-y-5"
           >
             <div className="flex items-start gap-3">
@@ -202,7 +287,11 @@ export function WaitlistFormSection() {
                 )}
               </div>
               <div className="min-w-0">
-                <h3 className="text-lg font-extrabold font-display text-[var(--text-primary)]">
+                <h3
+                  ref={successHeadingRef}
+                  tabIndex={-1}
+                  className="text-lg font-extrabold font-display text-[var(--text-primary)] outline-none"
+                >
                   {successData.status === 'confirmed'
                     ? successData.alreadyRegistered
                       ? 'Twój zapis jest już aktywny'
@@ -212,10 +301,18 @@ export function WaitlistFormSection() {
                 <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
                   {successData.status === 'confirmed'
                     ? successData.promoReserved
-                      ? 'Wysłaliśmy potwierdzenie na\u00A0Twój adres e-mail. W\u00A0dniu premiery otrzymasz tam kod -50% na\u00A0pierwsze 2\u00A0miesiące E8Pass.'
-                      : 'Wysłaliśmy potwierdzenie zapisu na\u00A0Twój adres e-mail. Odezwiemy się w\u00A0dniu premiery.'
-                    : 'Wysłaliśmy na\u00A0e-mail rodzica lub opiekuna prośbę o\u00A0potwierdzenie zapisu. Po\u00A0zatwierdzeniu w\u00A0wiadomości otrzymacie kod -50% na\u00A0E8Pass.'}
+                      ? 'Wysłaliśmy potwierdzenie na\u00A0Twój adres e-mail. Zarezerwowany kod -50% na\u00A0pierwsze 2\u00A0miesiące Pass E8 Pro aktywujesz w\u00A0dniu premiery.'
+                      : 'Zapisaliśmy Twój adres na\u00A0liście startowej. Odezwiemy się w\u00A0dniu premiery.'
+                    : 'Wysłaliśmy na\u00A0e-mail rodzica lub opiekuna link do\u00A0potwierdzenia zapisu i\u00A0rezerwacji kodu -50% na\u00A0Pass E8 Pro.'}
                 </p>
+                {successData.status === 'confirmed' && successData.promoCode && (
+                  <div className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-control)] px-3 py-1.5 text-xs">
+                    <span className="text-[var(--text-secondary)] font-semibold">Twój kod:</span>
+                    <strong className="font-mono font-extrabold tracking-wider text-[var(--accent-text)]">
+                      {successData.promoCode}
+                    </strong>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -224,7 +321,11 @@ export function WaitlistFormSection() {
                 type="button"
                 onClick={() => {
                   setSuccessData(null);
+                  setEmail('');
+                  setGuardianEmail('');
+                  setTermsAccepted(false);
                   setErrorMessage(null);
+                  setInvalidField(null);
                 }}
                 className="min-h-[44px] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
               >
@@ -245,39 +346,41 @@ export function WaitlistFormSection() {
           >
             {/* Ukryty honeypot */}
             <div className="sr-only" aria-hidden="true">
-              <label htmlFor={`${formId}-website`}>Strona internetowa</label>
+              <label htmlFor={`${formId}-companyFax`}>Numer faksu</label>
               <input
-                id={`${formId}-website`}
-                name="website"
+                id={`${formId}-companyFax`}
+                name="companyFax"
                 type="text"
                 tabIndex={-1}
-                autoComplete="off"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
+                autoComplete="new-password"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                value={companyFax}
+                onChange={(e) => setCompanyFax(e.target.value)}
               />
             </div>
 
-            {/* Segment control (2 opcje) */}
+            {/* Wybór roli i przedziału wieku */}
             <div
               role="radiogroup"
               aria-label="Kogo dotyczy zapis"
-              className="grid grid-cols-1 sm:grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--bg-elevated)]"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-control)]"
             >
-              {(
-                [
-                  { id: 'adult_or_16_plus', label: 'Mam 16+ lat / jestem rodzicem' },
-                  { id: 'under_16', label: 'Mam mniej niż 16\u00A0lat' },
-                ] as const
-              ).map((opt) => {
-                const active = audience === opt.id;
+              {ROLE_OPTIONS.map((opt, index) => {
+                const active = role === opt.id;
                 return (
                   <button
                     key={opt.id}
+                    ref={(el) => {
+                      radioRefs.current[index] = el;
+                    }}
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => handleAudienceChange(opt.id)}
-                    className={`relative min-h-[44px] px-3 py-2 rounded-lg text-xs font-display font-bold transition-colors cursor-pointer ${
+                    tabIndex={active ? 0 : -1}
+                    onClick={() => handleRoleChange(opt.id)}
+                    onKeyDown={(e) => handleRadioKeyDown(e, index)}
+                    className={`relative min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-display font-bold transition-colors cursor-pointer ${
                       active
                         ? 'text-[var(--on-accent)]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -285,9 +388,9 @@ export function WaitlistFormSection() {
                   >
                     {active && (
                       <motion.span
-                        layoutId="waitlist-audience-pill"
+                        layoutId={`${formId}-audience-pill`}
                         transition={prefersReduced ? { duration: 0.12 } : SPRING_SNAPPY}
-                        className="absolute inset-0 rounded-lg bg-[var(--accent-primary)]"
+                        className="absolute inset-0 rounded-lg bg-[var(--accent-primary)] border border-[var(--accent-primary-edge)]/60"
                         aria-hidden="true"
                       />
                     )}
@@ -297,15 +400,13 @@ export function WaitlistFormSection() {
               })}
             </div>
 
-            {/* Jedno pole e-mail */}
+            {/* Pole e-mail */}
             <div>
               <label
                 htmlFor={`${formId}-email`}
                 className="block text-xs font-bold font-display text-[var(--text-primary)]"
               >
-                {audience === 'under_16'
-                  ? 'Adres e-mail rodzica lub opiekuna'
-                  : 'Adres e-mail'}
+                {isUnder16 ? 'Adres e-mail rodzica lub opiekuna' : 'Adres e-mail'}
               </label>
               <div className="mt-1.5 relative">
                 <Mail
@@ -313,101 +414,108 @@ export function WaitlistFormSection() {
                   aria-hidden="true"
                 />
                 <input
+                  ref={emailInputRef}
                   id={`${formId}-email`}
+                  name="email"
                   type="email"
                   required
+                  spellCheck={false}
                   autoComplete="email"
+                  aria-invalid={invalidField === 'email' ? true : undefined}
+                  aria-describedby={emailDescription}
                   value={activeEmail}
                   onChange={(e) => {
-                    if (audience === 'under_16') {
+                    if (isUnder16) {
                       setGuardianEmail(e.target.value);
                     } else {
                       setEmail(e.target.value);
                     }
                     setErrorMessage(null);
+                    setInvalidField(null);
                   }}
                   placeholder={
-                    audience === 'under_16' ? 'np. mama@domena.pl' : 'np. imie@domena.pl'
+                    isUnder16 ? 'np. mama@domena.pl…' : 'np. imie@domena.pl…'
                   }
-                  className="w-full min-h-[48px] rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:border-[var(--accent-primary)] caret-[var(--accent-primary)] pl-10 pr-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors"
+                  className="w-full min-h-[48px] rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-control)] focus:border-[var(--accent-text)] caret-[var(--accent-primary)] pl-10 pr-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors"
                 />
               </div>
-              {audience === 'under_16' && (
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Na&nbsp;ten e-mail wyślemy prośbę o&nbsp;potwierdzenie zapisu. Po&nbsp;zatwierdzeniu
-                  przez rodzica lub opiekuna otrzymacie kod{' '}
-                  <strong className="font-semibold text-[var(--text-primary)]">-50% na&nbsp;E8Pass</strong>.
-                </p>
-              )}
             </div>
 
-            {/* Zwięzłe zgody */}
-            <div className="space-y-3 text-xs leading-relaxed">
-              <label className="flex items-start gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={termsAccepted}
-                  onChange={(e) => {
-                    setTermsAccepted(e.target.checked);
-                    setErrorMessage(null);
-                  }}
-                  className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
-                />
-                <span className="text-[var(--text-secondary)]">
-                  Akceptuję{' '}
-                  <Link
-                    href="/prywatnosc#regulamin"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[var(--accent-text)] underline underline-offset-4"
-                  >
-                    Regulamin listy startowej
-                  </Link>{' '}
-                  i&nbsp;
-                  <Link
-                    href="/prywatnosc"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[var(--accent-text)] underline underline-offset-4"
-                  >
-                    Politykę prywatności
-                  </Link>
-                  .
-                </span>
-              </label>
-
-              {audience === 'adult_or_16_plus' && (
-                <label className="flex items-start gap-3 cursor-pointer">
+            {/* Jedno kliknięcie: Regulamin, RODO i wymagana zgoda e-mail (stabilna wysokość dla 3 ról) */}
+            <div className="space-y-2 text-xs leading-relaxed">
+              <div className="flex items-start gap-2">
+                <label
+                  htmlFor={`${formId}-terms`}
+                  className="min-h-[44px] min-w-[44px] -ml-2.5 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                >
                   <input
+                    ref={termsCheckboxRef}
+                    id={`${formId}-terms`}
                     type="checkbox"
-                    checked={promoEmailAccepted}
+                    checked={termsAccepted}
+                    aria-invalid={invalidField === 'terms' ? true : undefined}
+                    aria-describedby={errorMessage ? errorAlertId : undefined}
                     onChange={(e) => {
-                      setPromoEmailAccepted(e.target.checked);
+                      setTermsAccepted(e.target.checked);
                       setErrorMessage(null);
+                      setInvalidField(null);
                     }}
-                    className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
+                    className="w-4 h-4 rounded accent-[var(--accent-primary)] cursor-pointer"
                   />
-                  <span className="text-[var(--text-primary)]">
-                    Wyrażam zgodę marketingową na&nbsp;otrzymywanie na&nbsp;ten adres e-mail
-                    informacji o&nbsp;aplikacji Jasne., nowościach, promocjach oraz kodu -50%
-                    na&nbsp;pierwsze 2&nbsp;miesiące E8Pass (możesz wycofać w&nbsp;każdej chwili).
-                  </span>
                 </label>
-              )}
-            </div>
-
-            {errorMessage && (
-              <div
-                role="alert"
-                className="rounded-xl bg-[var(--danger)]/12 border border-[var(--danger)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2"
-              >
-                <AlertCircle
-                  className="w-4 h-4 text-[var(--danger)] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{errorMessage}</span>
+                <div className="grid min-w-0 pt-2.5 text-[var(--text-secondary)]">
+                  {/* Najdłuższa deklaracja wyznacza wysokość wiersza przy danej szerokości. */}
+                  <div className="invisible col-start-1 row-start-1" aria-hidden="true">
+                    {TERMS_PREFIX.parent_guardian}
+                    <span className="font-semibold">Regulamin listy startowej</span>{' '}
+                    i&nbsp;<span className="font-semibold">Politykę prywatności</span>
+                    {TERMS_SUFFIX.parent_guardian}
+                  </div>
+                  <div className="col-start-1 row-start-1">
+                    <label htmlFor={`${formId}-terms`} className="cursor-pointer">
+                      {TERMS_PREFIX[role]}
+                    </label>
+                    <Link
+                      href="/prywatnosc#regulamin"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[var(--accent-text)] underline underline-offset-4"
+                    >
+                      Regulamin listy startowej
+                    </Link>{' '}
+                    i&nbsp;
+                    <Link
+                      href="/prywatnosc"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[var(--accent-text)] underline underline-offset-4"
+                    >
+                      Politykę prywatności
+                    </Link>
+                    <label htmlFor={`${formId}-terms`} className="cursor-pointer">
+                      {TERMS_SUFFIX[role]}
+                    </label>
+                  </div>
+                </div>
               </div>
-            )}
+
+              <div className="grid min-h-[2.75rem]">
+                <p
+                  id={guardianEmailNoteId}
+                  className={`col-start-1 row-start-1 pl-[2.625rem] text-[var(--text-secondary)] ${isUnder16 ? '' : 'invisible'}`}
+                >
+                  Na&nbsp;ten e-mail wyślemy link do&nbsp;potwierdzenia zapisu i&nbsp;zgody na&nbsp;kod{' '}
+                  <strong className="font-semibold text-[var(--text-primary)]">-50% na&nbsp;Pass E8 Pro</strong>.
+                </p>
+                <p
+                  aria-hidden={isUnder16 || undefined}
+                  className={`col-start-1 row-start-1 pl-[2.625rem] text-[var(--text-secondary)] ${isUnder16 ? 'invisible' : ''}`}
+                >
+                  Po&nbsp;zapisie otrzymasz indywidualny kod rezerwacyjny{' '}
+                  <strong className="font-semibold text-[var(--text-primary)]">-50% na&nbsp;Pass E8 Pro</strong>.
+                </p>
+              </div>
+            </div>
 
             <TactileButton
               type="submit"
@@ -416,25 +524,27 @@ export function WaitlistFormSection() {
               fullWidth
               disabled={submitting}
             >
-              {submitting ? (
-                <span>Zapisuję…</span>
-              ) : audience === 'under_16' ? (
-                <>
-                  <span>Wyślij prośbę do&nbsp;rodzica</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </>
-              ) : promoEmailAccepted ? (
-                <>
-                  <span>Zapisz się i&nbsp;odbierz -50%</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </>
-              ) : (
-                <>
-                  <span>Zapisz się na&nbsp;listę startową</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </>
-              )}
+              <span className="grid">
+                <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+                  {DEFAULT_SUBMIT_LABEL}
+                </span>
+                <span className="col-start-1 row-start-1 self-center">{submitLabel}</span>
+              </span>
+              <ArrowRight className={`size-4 shrink-0 ${submitting ? 'invisible' : ''}`} aria-hidden="true" />
             </TactileButton>
+
+            <div className="min-h-[calc(5lh+1.375rem)] text-xs leading-relaxed sm:min-h-[calc(4lh+1.375rem)]">
+              {errorMessage && (
+                <div
+                  id={errorAlertId}
+                  role="alert"
+                  className="flex items-center gap-2 rounded-xl border border-[var(--danger)] bg-[var(--danger)]/12 px-3.5 py-2.5 font-semibold text-[var(--text-primary)]"
+                >
+                  <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 wrap-anywhere">{errorMessage}</span>
+                </div>
+              )}
+            </div>
           </motion.form>
         )}
       </AnimatePresence>

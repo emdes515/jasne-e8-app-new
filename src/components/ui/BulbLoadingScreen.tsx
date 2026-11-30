@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { JasneBulbMark } from '../brand/JasneLogo';
+import { motion } from 'motion/react';
+import { JasneBulbMark, JasneLogo } from '../brand/JasneLogo';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 
 export type SplashVariant = 'boot' | 'lesson' | 'exam' | 'sync';
@@ -29,8 +29,7 @@ const STATUS_MESSAGES: Record<SplashVariant, string> = {
 };
 
 /**
- * Minimalistyczny ekran ładowania „Tungsten Filament Ignition”.
- * Czyste płótno, bezpośrednia sylwetka żarówki bez orbit/iskier/pudełek oraz włosowaty pasek wolframowy (GPU-only).
+ * Znak Jasne. jest widoczny od pierwszej klatki. Animacja poświaty nie opóźnia treści.
  */
 export function AppSplashLoader({
   variant = 'boot',
@@ -43,8 +42,6 @@ export function AppSplashLoader({
   fullscreen = true,
   className = '',
 }: AppSplashLoaderProps) {
-  const prefersReduced = useHydrationSafeReducedMotion();
-
   useEffect(() => {
     if (!allowSkip || !onSkip) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -62,13 +59,9 @@ export function AppSplashLoader({
     typeof progress === 'number'
       ? Math.max(0.04, Math.min(1, progress / 100))
       : null;
-  const isExam = variant === 'exam';
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      aria-label={title ?? 'Ładowanie aplikacji JASNE E8'}
       onClick={allowSkip && onSkip ? onSkip : undefined}
       className={`relative overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center px-6 py-8 select-none ${
         fullscreen
@@ -76,58 +69,34 @@ export function AppSplashLoader({
           : 'min-h-[380px] w-full rounded-3xl border border-[var(--border-subtle)]'
       } ${allowSkip && onSkip ? 'cursor-pointer' : ''} ${className}`}
     >
-      {/* Bardzo dyskretna, statyczna poświata za żarówką (max ~5% nasycenia) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: isExam
-            ? 'radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--info) 5%, transparent) 0%, transparent 56%)'
-            : 'radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent-primary) 5%, transparent) 0%, transparent 56%)',
-        }}
-      />
-
-      <div className="relative z-10 flex flex-col items-center text-center max-w-sm w-full">
+      <div className="relative flex w-full max-w-sm flex-col items-center text-center">
         {previewBadge && (
           <span className="mb-3 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
             {previewBadge}
           </span>
         )}
-        {/* Samodzielna żarówka bez kart, orbit ani iskier */}
-        <div className="mb-4 flex items-center justify-center">
-          <JasneBulbMark size={84} animated="loading" />
+        <div className="relative isolate mb-5 inline-flex">
+          <motion.span
+            aria-hidden="true"
+            initial={{ opacity: 0.4, scale: 0.88 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.38, ease: EASE_OUT_CUBIC }}
+            className="pointer-events-none absolute left-8 top-7 -z-10 size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent-primary)_16%,transparent),transparent_70%)] motion-reduce:hidden"
+          />
+          <JasneLogo size="lg" animated="none" showSubtitle />
         </div>
 
-        {/* Typografia wchodząca raz z lekkim wyhamowaniem */}
-        <motion.div
-          initial={
-            prefersReduced
-              ? { opacity: 1 }
-              : { opacity: 0, transform: 'translateY(6px)' }
-          }
-          animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          transition={{ duration: 0.24, delay: 0.08, ease: EASE_OUT_CUBIC }}
-          className="space-y-1.5"
-        >
-          {title ? (
+        <div role="status" className="space-y-1.5">
+          {title && (
             <h2 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-[var(--text-primary)] text-balance">
               {title}
             </h2>
-          ) : (
-            <div className="inline-flex items-center gap-2">
-              <span className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--text-primary)]">
-                JASNE
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-[var(--accent-primary)] text-[var(--on-accent)] border border-[var(--accent-primary-edge)] text-sm font-black font-display leading-none">
-                E8
-              </span>
-            </div>
           )}
 
           <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
             {activeMessage}
           </p>
-        </motion.div>
+        </div>
 
         {/* Włosowaty pasek wolframowy (wyłącznie transform: scaleX / translateX na GPU) */}
         <div
@@ -136,20 +105,14 @@ export function AppSplashLoader({
         >
           {progressRatio !== null ? (
             <div
-              className={`h-full w-full rounded-full transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isExam ? 'bg-[var(--info)]' : 'bg-[var(--accent-primary)]'
-              }`}
+              className="h-full w-full rounded-full bg-[var(--accent-primary)] transition-transform duration-150 ease-out motion-reduce:transition-none"
               style={{
                 transform: `scaleX(${progressRatio})`,
                 transformOrigin: 'left center',
               }}
             />
           ) : (
-            <div
-              className={`bulb-filament-sweep absolute inset-y-0 left-0 w-1/2 rounded-full ${
-                isExam ? 'bg-[var(--info)]' : 'bg-[var(--accent-primary)]'
-              }`}
-            />
+            <div className="bulb-filament-sweep absolute inset-y-0 left-0 w-1/2 rounded-full bg-[var(--accent-primary)]" />
           )}
         </div>
 
@@ -161,9 +124,9 @@ export function AppSplashLoader({
               e.stopPropagation();
               onSkip();
             }}
-            className="mt-5 min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="mt-4 min-h-[44px] cursor-pointer rounded-xl px-4 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
           >
-            Dotknij, aby pominąć
+            Pomiń animację
           </button>
         )}
       </div>
@@ -189,7 +152,7 @@ export function SessionTransitionLoader({
   durationMs = 480,
   onDone,
 }: SessionTransitionLoaderProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useHydrationSafeReducedMotion();
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
 
@@ -230,14 +193,9 @@ export function SessionTransitionLoader({
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1, transform: 'scale(1)' }}
-      exit={
-        prefersReduced
-          ? { opacity: 0 }
-          : { opacity: 0, transform: 'scale(0.985)' }
-      }
-      transition={{ duration: 0.16, ease: EASE_OUT_CUBIC }}
+      initial={prefersReduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: prefersReduced ? 0 : 0.16, ease: EASE_OUT_CUBIC }}
       className="fixed inset-0 z-50"
     >
       <AppSplashLoader
@@ -285,7 +243,7 @@ export function BulbContentSkeleton({
       {/* Nagłówek statusu zintegrowany bezpośrednio z kartą */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <JasneBulbMark size={24} animated="loading" />
+          <JasneBulbMark size={24} animated="none" />
           <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate">
             {label}
           </p>
@@ -297,7 +255,7 @@ export function BulbContentSkeleton({
               className="w-16 h-[3px] rounded-full bg-[var(--border-subtle)] overflow-hidden"
             >
               <div
-                className="h-full w-full rounded-full bg-[var(--accent-primary)] transition-transform duration-150 ease-out"
+                className="h-full w-full rounded-full bg-[var(--accent-primary)] transition-transform duration-150 ease-out motion-reduce:transition-none"
                 style={{
                   transform: `scaleX(${ratio})`,
                   transformOrigin: 'left center',
@@ -345,7 +303,7 @@ export function BulbInlineLoader({
       aria-live="polite"
       className={`inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] ${className}`}
     >
-      <JasneBulbMark size={size} animated="loading" />
+      <JasneBulbMark size={size} animated="none" className="motion-safe:animate-pulse" />
       <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">
         {message}
       </span>

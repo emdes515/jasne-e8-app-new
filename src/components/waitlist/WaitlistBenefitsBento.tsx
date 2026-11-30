@@ -1,44 +1,62 @@
 'use client';
 
 import React, { useId, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
-  BookOpen,
   Check,
   ChevronDown,
-  Clock,
-  Flame,
+  History,
   Lightbulb,
+  MessageSquareText,
+  PencilLine,
 } from 'lucide-react';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { TactileButton } from '../ui/TactileButton';
-import { WaitlistSessionPreview } from './WaitlistSessionPreview';
+
+const WaitlistSessionPreview = dynamic(
+  () => import('./WaitlistSessionPreview').then((mod) => mod.WaitlistSessionPreview),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="min-h-[var(--session-preview-height)] rounded-2xl border border-[var(--border-control)] bg-[var(--bg-surface)] p-3 sm:p-5"
+        aria-hidden="true"
+      >
+        <div className="mb-4 h-5 w-40 rounded bg-[var(--bg-elevated)]" />
+        <div className="h-20 rounded-xl bg-[var(--accent-primary)]/10 sm:h-16" />
+        <div className="my-3 h-56 rounded-xl bg-[var(--bg-elevated)]" />
+        <div className="h-36 rounded-xl bg-[var(--info)]/8" />
+      </div>
+    ),
+  },
+);
 
 const BENEFITS = [
   {
-    icon: BookOpen,
-    title: 'Uczysz się na\u00A0prawdziwych zadaniach CKE',
-    detail:
-      'Rozwiązujesz zadania w\u00A0stylu oficjalnych arkuszy ósmoklasisty z\u00A0matematyki, polskiego i\u00A0angielskiego — od\u00A0zamkniętych po\u00A0zadania otwarte.',
-  },
-  {
-    icon: Clock,
-    title: '10\u00A0minut dziennie zamiast długiego ślęczenia',
-    detail:
-      'Każdy temat to\u00A0prosta zasada, przykład krok po\u00A0kroku, najczęstsza pułapka egzaminacyjna i\u00A0krótki sprawdzian.',
-  },
-  {
     icon: Lightbulb,
-    title: 'Wskazówki do\u00A0zadań otwartych, nie tylko klucz',
+    title: 'Zasada i\u00A0pułapka CKE',
     detail:
-      'Wpisujesz swoje obliczenia albo argumentację, a\u00A0podpowiedź pokazuje dokładnie, co poprawić, żeby zdobyć komplet punktów.',
+      'Przed zadaniem poznajesz regułę i\u00A0widzisz, w\u00A0którym miejscu najłatwiej się pomylić.',
   },
   {
-    icon: Flame,
-    title: 'Twoje błędy wracają same do\u00A0powtórki',
+    icon: PencilLine,
+    title: 'Twój zapis rozwiązania',
     detail:
-      'Trudniejsze zadania trafiają automatycznie do\u00A0Banku błędów, więc przed egzaminem nie tracisz czasu na\u00A0to, co już umiesz.',
+      'W\u00A0zadaniu otwartym wpisujesz własne obliczenia albo argumentację, tak jak w\u00A0arkuszu egzaminacyjnym.',
+  },
+  {
+    icon: MessageSquareText,
+    title: 'Wskazówka od\u00A0Lumi',
+    detail:
+      'AI\u00A0Tutor odnosi się do\u00A0konkretnego kroku w\u00A0Twoim zapisie i\u00A0podpowiada, jak pójść dalej.',
+  },
+  {
+    icon: History,
+    title: 'Bank błędów i\u00A010\u00A0minut dziennie',
+    detail:
+      'Zadania, w\u00A0których pojawił się błąd, wracają w\u00A0kolejnych krótkich sesjach.',
   },
 ] as const;
 
@@ -48,29 +66,29 @@ const FREE_PLAN_ITEMS = [
   'Dostęp bez reklam i\u00A0bez podawania karty',
 ] as const;
 
-const E8PASS_PLAN_ITEMS = [
+const PASS_E8_PRO_ITEMS = [
   'Wszystko z\u00A0darmowego konta ucznia',
-  'Nauka bez limitu serc z\u00A0matematyki, polskiego i\u00A0angielskiego',
-  'Wskazówki i\u00A0analiza zadań otwartych CKE (w\u00A0tym wypracowań)',
-  'Pełne arkusze próbne E8 z\u00A0zegarem oraz nagrania audio',
+  'Nauka bez limitu serc z\u00A0matematyki, polskiego i\u00A0angielskiego od\u00A0premiery',
+  'AI\u00A0Tutor od\u00A0premiery z\u00A0podpowiedziami krok po\u00A0kroku do\u00A0własnych rozwiązań',
+  'Pełne arkusze próbne E8 z\u00A0zegarem oraz nagrania audio od\u00A0premiery',
 ] as const;
 
 const FAQ_ITEMS = [
   {
-    q: 'Czy zapis na\u00A0listę startową coś kosztuje albo wymaga karty?',
-    a: 'Nie. Zapis jest bezpłatny (0\u00A0zł teraz) i\u00A0nie wymaga podawania karty. W\u00A0dniu premiery wyślemy kod\u00A0-50% na\u00A0pierwsze 2\u00A0miesiące E8Pass i\u00A0sam zdecydujesz, czy go użyć.',
+    q: 'Czy zapis na\u00A0listę startową coś kosztuje albo wiąże się z\u00A0subskrypcją?',
+    a: 'Zapis jest bezpłatny i\u00A0nie wymaga karty. Jeśli zarezerwujesz rabat, w\u00A0dniu premiery dostaniesz kod\u00A0-50% na\u00A0pierwsze 2\u00A0miesiące Pass\u00A0E8\u00A0Pro. Sam zapis nie uruchamia subskrypcji.',
+  },
+  {
+    q: 'Jakie przedmioty i\u00A0funkcje będą dostępne od\u00A0premiery?',
+    a: 'Od\u00A0premiery w\u00A0Pass\u00A0E8\u00A0Pro będą dostępne matematyka, język polski i\u00A0język angielski. Skorzystasz też z\u00A0AI\u00A0Tutora, pełnych arkuszy próbnych z\u00A0zegarem i\u00A0nagrań audio.',
   },
   {
     q: 'Dlaczego uczeń poniżej 16\u00A0lat potrzebuje potwierdzenia rodzica?',
     a: 'Zgodnie z\u00A0prawem w\u00A0Polsce (art.\u00A08 RODO) samodzielną zgodę na\u00A0zapis można wyrazić od\u00A016.\u00A0roku życia. Młodsi uczniowie podają e-mail rodzica lub opiekuna, który zatwierdza udział jednym kliknięciem.',
   },
   {
-    q: 'Czy po\u00A0starcie nadal będzie działało darmowe konto?',
-    a: 'Tak. Darmowe konto zostaje z\u00A0lekcjami startowymi, Bankiem błędów i\u00A0Misją ratunkową. E8Pass to opcjonalne rozszerzenie bez limitu serc i\u00A0z\u00A0pełną bazą zadań.',
-  },
-  {
-    q: 'Jak działa rabat -50% na\u00A0pierwsze 2\u00A0miesiące E8Pass?',
-    a: 'Jeśli zaznaczysz zgodę na\u00A0otrzymanie kodu rabatowego (albo potwierdzi ją opiekun), w\u00A0dniu premiery wyślemy unikalny kod obniżający cenę pierwszych dwóch miesięcy o\u00A0połowę.',
+    q: 'Czy po\u00A0premierze będzie darmowe konto?',
+    a: 'Tak. Od\u00A0premiery darmowe konto obejmie lekcje startowe, Bank błędów i\u00A0Misję ratunkową. Pass\u00A0E8\u00A0Pro odblokuje naukę bez limitu serc i\u00A0pełną bazę zadań.',
   },
 ] as const;
 
@@ -81,34 +99,36 @@ export function WaitlistBenefitsBento() {
 
   const scrollToForm = () => {
     const target = document.getElementById('rezerwacja');
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target?.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
   };
 
   return (
     <div className="py-12 sm:py-16 space-y-16 sm:space-y-20">
-      {/* Sekcja 1: Co daje E8Pass + porównanie konta darmowego z E8Pass */}
+      {/* Sekcja 1: Co daje Pass E8 Pro + porównanie konta darmowego z Pass E8 Pro */}
       <section
-        id="co-daje-e8pass"
-        aria-labelledby="e8pass-benefits-title"
+        id="co-daje-pass-e8-pro"
+        aria-labelledby="pass-e8-pro-benefits-title"
         className="scroll-mt-20"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2
-              id="e8pass-benefits-title"
+              id="pass-e8-pro-benefits-title"
               className="text-2xl sm:text-3xl font-extrabold font-display tracking-[-0.025em] text-[var(--text-primary)]"
             >
               Jak wygląda nauka w&nbsp;Jasne.
             </h2>
             <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-              Darmowe konto zostaje z&nbsp;podstawowymi lekcjami, a&nbsp;E8Pass odblokowuje pełne
-              przygotowanie do&nbsp;egzaminu ósmoklasisty.
+              Spróbuj zadania otwartego i&nbsp;sprawdź, jak Lumi odpowiada na&nbsp;różne zapisy rozwiązania.
             </p>
           </div>
 
           {/* 4 konkretne korzyści + interaktywny podgląd 10-minutowej sesji */}
           <div className="mt-8 pt-8 border-t border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <dl className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-x-8 gap-y-6">
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
               {BENEFITS.map(({ icon: Icon, title, detail }) => (
                 <div key={title} className="flex items-start gap-3.5">
                   <Icon
@@ -127,14 +147,17 @@ export function WaitlistBenefitsBento() {
               ))}
             </dl>
 
-            <div className="lg:col-span-6 order-first lg:order-none min-w-0">
+            <div
+              id="podglad-sesji"
+              className="order-first min-w-0 scroll-mt-20 [--session-preview-height:42.75rem] min-[360px]:[--session-preview-height:40rem] min-[380px]:[--session-preview-height:38.5rem] sm:[--session-preview-height:36rem] lg:order-none lg:col-span-7"
+            >
               <WaitlistSessionPreview />
             </div>
           </div>
 
-          {/* Porównanie planów: Darmowe konto vs E8Pass */}
+          {/* Porównanie planów: Darmowe konto vs Pass E8 Pro */}
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            <article className="flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 sm:p-7">
+            <article className="flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-control)] p-6 sm:p-7">
               <div>
                 <div className="flex items-start justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
                   <div>
@@ -169,22 +192,22 @@ export function WaitlistBenefitsBento() {
               </div>
 
               <p className="mt-6 pt-4 border-t border-[var(--border-subtle)]/70 text-xs text-[var(--text-secondary)]">
-                Możesz zacząć za&nbsp;darmo i&nbsp;zostać na&nbsp;nim tak długo, jak chcesz.
+                Możesz zacząć za&nbsp;darmo i&nbsp;korzystać z&nbsp;niego tak długo, jak chcesz.
               </p>
             </article>
 
-            <article className="relative flex flex-col justify-between rounded-2xl bg-gradient-to-b from-[var(--accent-primary)]/[0.09] to-[var(--bg-surface)] border-2 border-[var(--accent-primary)]/80 p-6 sm:p-7">
+            <article className="relative flex flex-col justify-between rounded-2xl bg-gradient-to-b from-[var(--accent-primary)]/[0.09] to-[var(--bg-surface)] border-2 border-[var(--accent-text)]/80 p-6 sm:p-7">
               <div>
-                <div className="flex items-start justify-between gap-4 pb-5 border-b border-[var(--accent-primary)]/25">
+                <div className="flex items-start justify-between gap-4 pb-5 border-b border-[var(--accent-text)]/25">
                   <div>
-                    <div className="inline-flex items-center rounded-full bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/40 px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-text)]">
+                    <div className="inline-flex items-center rounded-full bg-[var(--accent-primary)]/15 border border-[var(--accent-text)]/45 px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-text)]">
                       Dla listy startowej
                     </div>
                     <h3 className="mt-2 text-xl font-extrabold font-display text-[var(--text-primary)]">
-                      E8Pass
+                      Pass E8 Pro
                     </h3>
                     <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      Pełny dostęp do&nbsp;matematyki, polskiego i&nbsp;angielskiego
+                      Pełny dostęp od&nbsp;premiery
                     </p>
                   </div>
                   <div className="text-right shrink-0">
@@ -198,7 +221,7 @@ export function WaitlistBenefitsBento() {
                 </div>
 
                 <ul className="mt-5 space-y-3 text-sm text-[var(--text-primary)]">
-                  {E8PASS_PLAN_ITEMS.map((item) => (
+                  {PASS_E8_PRO_ITEMS.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <Check
                         className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent-text)]"
@@ -210,7 +233,7 @@ export function WaitlistBenefitsBento() {
                 </ul>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[var(--accent-primary)]/20 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-6 pt-4 border-t border-[var(--accent-text)]/20 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-[var(--text-secondary)]">
                   Bez karty dzisiaj · kod wyślemy w&nbsp;dniu premiery
                 </span>
