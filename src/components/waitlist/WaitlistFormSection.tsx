@@ -261,7 +261,7 @@ export function WaitlistFormSection() {
                     ? successData.promoReserved
                       ? 'Zarezerwowaliśmy kod -50% na\u00A0pierwsze 2\u00A0miesiące E8Pass. Wyślemy go w\u00A0dniu premiery.'
                       : 'Zapisaliśmy Twój adres na\u00A0listę startową JASNE E8. Odezwiemy się w\u00A0dniu premiery.'
-                    : 'Zapis potwierdzi rodzic lub opiekun na\u00A0tej stronie (link ważny 7\u00A0dni).'}
+                    : 'Zapis potwierdzi rodzic lub opiekun — po\u00A0zatwierdzeniu otrzymacie kod -50% na\u00A0E8Pass. Możesz też od\u00A0razu przekazać poniższy link (ważny 7\u00A0dni):'}
                 </p>
               </div>
             </div>
@@ -427,8 +427,10 @@ export function WaitlistFormSection() {
                 />
               </div>
               {audience === 'under_16' && (
-                <p className="mt-2 text-xs text-[var(--text-secondary)]">
-                  Wyślemy link do&nbsp;potwierdzenia zapisu przez rodzica.
+                <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Na&nbsp;ten e-mail wyślemy prośbę o&nbsp;potwierdzenie zapisu. Po&nbsp;zatwierdzeniu
+                  przez rodzica lub opiekuna otrzymacie kod{' '}
+                  <strong className="font-semibold text-[var(--text-primary)]">-50% na&nbsp;E8Pass</strong>.
                 </p>
               )}
             </div>
