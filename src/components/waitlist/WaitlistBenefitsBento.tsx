@@ -92,8 +92,8 @@ export function WaitlistBenefitsBento() {
               Co daje E8Pass
             </h2>
             <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-              Darmowe konto zostaje z\u00A0podstawowymi lekcjami, a\u00A0E8Pass odblokowuje pełne
-              przygotowanie do\u00A0egzaminu.
+              Darmowe konto zostaje z&nbsp;podstawowymi lekcjami, a&nbsp;E8Pass odblokowuje pełne
+              przygotowanie do&nbsp;egzaminu.
             </p>
           </div>
 
