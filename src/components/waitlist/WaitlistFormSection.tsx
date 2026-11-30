@@ -480,8 +480,9 @@ export function WaitlistFormSection() {
                     className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
                   />
                   <span className="text-[var(--text-primary)]">
-                    Chcę otrzymywać na&nbsp;ten e-mail informację o&nbsp;starcie JASNE E8 oraz
-                    kod -50% na&nbsp;pierwsze 2&nbsp;miesiące E8Pass.
+                    Wyrażam zgodę marketingową na&nbsp;otrzymywanie na&nbsp;ten adres e-mail
+                    informacji o&nbsp;aplikacji Jasne., nowościach, promocjach oraz kodu -50%
+                    na&nbsp;pierwsze 2&nbsp;miesiące E8Pass (możesz wycofać w&nbsp;każdej chwili).
                   </span>
                 </label>
               )}

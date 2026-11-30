@@ -358,12 +358,12 @@ export function GuardianConfirmView() {
                       className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
                     />
                     <span className="text-[var(--text-secondary)]">
-                      Chcę otrzymać na&nbsp;mój adres e-mail informację o&nbsp;starcie JASNE E8
-                      oraz kod{' '}
+                      Wyrażam zgodę marketingową (art.&nbsp;398 PKE) na&nbsp;otrzymywanie na&nbsp;mój
+                      adres e-mail informacji o&nbsp;aplikacji Jasne., nowościach, promocjach oraz kodu{' '}
                       <strong className="text-[var(--accent-text)]">
                         -50% na&nbsp;pierwsze 2&nbsp;miesiące E8Pass
                       </strong>{' '}
-                      (zgoda dobrowolna z&nbsp;art.&nbsp;398 PKE).
+                      (zgodę można wycofać w&nbsp;każdej chwili).
                     </span>
                   </label>
                 </div>
