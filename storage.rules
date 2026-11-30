@@ -8,13 +8,20 @@ service firebase.storage {
       allow write: if false;
     }
 
-    // Zdjęcia rozwiązań ucznia (wyłącznie właściciel konta, maks. 5 MB, tylko obrazy)
+    // Zdjęcia rozwiązań ucznia (wyłącznie zweryfikowany właściciel, maks. 5 MB, bezpieczne rastry bez SVG)
     match /users/{uid}/solutions/{fileName} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if request.auth != null
+      allow read: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.auth.uid == uid
+        && request.resource != null
         && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp|heic|heif)');
+      allow delete: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.uid == uid;
     }
 
     // Pliki administracyjne (np. PDF CKE) — wyłącznie przez Admin SDK

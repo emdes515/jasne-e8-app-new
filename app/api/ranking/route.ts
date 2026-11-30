@@ -76,24 +76,30 @@ export async function GET() {
     const snapshot = await db
       .collection('users')
       .orderBy('gamificationPublic.xp', 'desc')
-      .limit(20)
+      .limit(40)
       .get();
 
-    const players: PublicRankingPlayerDto[] = snapshot.docs.map((doc, index) => {
-      const data = doc.data() ?? {};
-      const profile = asRecord(data.profile);
-      const gamification = asRecord(data.gamificationPublic);
+    const players: PublicRankingPlayerDto[] = snapshot.docs
+      .filter((doc) => {
+        const account = asRecord(doc.data()?.account);
+        return account?.isAnonymous !== true;
+      })
+      .slice(0, 20)
+      .map((doc, index) => {
+        const data = doc.data() ?? {};
+        const profile = asRecord(data.profile);
+        const gamification = asRecord(data.gamificationPublic);
 
-      return {
-        id: `rank-${index + 1}`,
-        nickname: asNonEmptyString(profile?.nickname) ?? 'Uczeń E8',
-        xp: asFiniteNumber(gamification?.xp, 0),
-        streakDays: asFiniteNumber(gamification?.streakDays, 0),
-        bestCombo: asFiniteNumber(gamification?.bestCombo, 0),
-        rankId: asNonEmptyString(gamification?.rankId),
-        avatarLoadout: sanitizeAvatarLoadout(profile?.avatarLoadout),
-      };
-    });
+        return {
+          id: `rank-${index + 1}`,
+          nickname: asNonEmptyString(profile?.nickname) ?? 'Uczeń E8',
+          xp: asFiniteNumber(gamification?.xp, 0),
+          streakDays: asFiniteNumber(gamification?.streakDays, 0),
+          bestCombo: asFiniteNumber(gamification?.bestCombo, 0),
+          rankId: asNonEmptyString(gamification?.rankId),
+          avatarLoadout: sanitizeAvatarLoadout(profile?.avatarLoadout),
+        };
+      });
 
     return NextResponse.json(
       { players, source: 'firestore' as const },
