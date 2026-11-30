@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { TactileButton } from '../ui/TactileButton';
+import { WaitlistSessionPreview } from './WaitlistSessionPreview';
 
 const BENEFITS = [
   {
@@ -105,25 +106,31 @@ export function WaitlistBenefitsBento() {
             </p>
           </div>
 
-          {/* 4 konkretne korzyści w czystym układzie typograficznym */}
-          <dl className="mt-8 pt-8 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">
-            {BENEFITS.map(({ icon: Icon, title, detail }) => (
-              <div key={title} className="flex items-start gap-3.5">
-                <Icon
-                  className="w-5 h-5 mt-0.5 shrink-0 text-[var(--accent-text)]"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <dt className="text-base font-extrabold font-display text-[var(--text-primary)]">
-                    {title}
-                  </dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {detail}
-                  </dd>
+          {/* 4 konkretne korzyści + interaktywny podgląd 10-minutowej sesji */}
+          <div className="mt-8 pt-8 border-t border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <dl className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-x-8 gap-y-6">
+              {BENEFITS.map(({ icon: Icon, title, detail }) => (
+                <div key={title} className="flex items-start gap-3.5">
+                  <Icon
+                    className="w-5 h-5 mt-0.5 shrink-0 text-[var(--accent-text)]"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <dt className="text-base font-extrabold font-display text-[var(--text-primary)]">
+                      {title}
+                    </dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {detail}
+                    </dd>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </dl>
+              ))}
+            </dl>
+
+            <div className="lg:col-span-6 order-first lg:order-none min-w-0">
+              <WaitlistSessionPreview />
+            </div>
+          </div>
 
           {/* Porównanie planów: Darmowe konto vs E8Pass */}
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
