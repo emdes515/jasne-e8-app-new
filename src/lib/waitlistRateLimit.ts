@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { getFirebaseAdminApp } from './firebaseAdmin';
+import { Timestamp } from 'firebase-admin/firestore';
+import { getFirebaseAdminApp, getFirebaseAdminFirestore } from './firebaseAdmin';
 
 interface RateLimitBucket {
   count: number;
@@ -76,7 +76,7 @@ export async function checkSharedWaitlistRateLimit(
 
   const bucketKey = createHash('sha256').update(JSON.stringify([scope, key])).digest('hex');
   try {
-    const db = getFirestore(adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+    const db = getFirebaseAdminFirestore(adminApp);
     const bucketRef = db.doc(`waitlist_ratelimits/${bucketKey}`);
     return await db.runTransaction(async (transaction) => {
       const now = Date.now();
@@ -96,7 +96,11 @@ export async function checkSharedWaitlistRateLimit(
       transaction.set(bucketRef, { count: count + 1, resetAt, expiresAtTimestamp: Timestamp.fromMillis(resetAt) });
       return true;
     });
-  } catch {
-    return null;
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : error instanceof Error ? error.name : 'unknown';
+    console.warn(`[waitlistRateLimit] Shared limiter fallback (${scope}):`, code);
+    return checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
   }
 }

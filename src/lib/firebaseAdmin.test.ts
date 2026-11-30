@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFirebaseAdminServiceAccount } from './firebaseAdmin';
+import { getFirebaseAdminDatabaseId, parseFirebaseAdminServiceAccount } from './firebaseAdmin';
 
 test('Parsuje poprawny FIREBASE_SERVICE_ACCOUNT_JSON i normalizuje znaki nowej linii klucza', () => {
   const env = {
@@ -81,4 +81,25 @@ test('Uszkodzony FIREBASE_SERVICE_ACCOUNT_JSON nie spada na rozbite zmienne i zw
   } as unknown as NodeJS.ProcessEnv;
 
   assert.equal(parseFirebaseAdminServiceAccount(env), null);
+});
+
+test('Usuwa przypadkowe zewnętrzne cudzysłowy z FIREBASE_SERVICE_ACCOUNT_JSON i databaseId', () => {
+  const quotedJson = `'${JSON.stringify({
+    project_id: 'jasne-e8-app',
+    client_email: 'firebase-adminsdk@jasne-e8-app.iam.gserviceaccount.com',
+    private_key: '-----BEGIN PRIVATE KEY-----\\r\\nABC\\r\\n-----END PRIVATE KEY-----',
+  })}'`;
+
+  const env = {
+    FIREBASE_SERVICE_ACCOUNT_JSON: quotedJson,
+    NEXT_PUBLIC_FIRESTORE_DATABASE_ID: ' "(default)" ',
+  } as unknown as NodeJS.ProcessEnv;
+
+  assert.deepEqual(parseFirebaseAdminServiceAccount(env), {
+    projectId: 'jasne-e8-app',
+    clientEmail: 'firebase-adminsdk@jasne-e8-app.iam.gserviceaccount.com',
+    privateKey: '-----BEGIN PRIVATE KEY-----\nABC\n-----END PRIVATE KEY-----',
+  });
+  assert.equal(getFirebaseAdminDatabaseId(env), '(default)');
+  assert.equal(getFirebaseAdminDatabaseId({} as NodeJS.ProcessEnv), '(default)');
 });

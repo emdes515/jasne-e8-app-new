@@ -1,9 +1,25 @@
-import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
+import { cert, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
+import { getFirestore, initializeFirestore, type Firestore } from 'firebase-admin/firestore';
 
 function asNonEmptyString(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function stripMatchingOuterQuotes(value: string): string {
+  if (
+    value.length >= 2 &&
+    ((value.startsWith("'") && value.endsWith("'")) ||
+      (value.startsWith('"') && value.endsWith('"')))
+  ) {
+    return value.slice(1, -1).trim();
+  }
+  return value;
+}
+
+function normalizePrivateKey(raw: string): string {
+  return raw.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r\n/g, '\n');
 }
 
 /** Parses and validates Firebase Admin credentials from JSON or split env vars. */
@@ -12,9 +28,10 @@ export function parseFirebaseAdminServiceAccount(
 ): ServiceAccount | null {
   const rawJson = asNonEmptyString(env.FIREBASE_SERVICE_ACCOUNT_JSON);
   if (rawJson) {
+    const cleanedJson = stripMatchingOuterQuotes(rawJson);
     let parsed: unknown;
     try {
-      parsed = JSON.parse(rawJson);
+      parsed = JSON.parse(cleanedJson);
     } catch {
       return null;
     }
@@ -34,7 +51,7 @@ export function parseFirebaseAdminServiceAccount(
     return {
       projectId,
       clientEmail,
-      privateKey: rawPrivateKey.replace(/\\n/g, '\n'),
+      privateKey: normalizePrivateKey(rawPrivateKey),
     };
   }
 
@@ -46,10 +63,17 @@ export function parseFirebaseAdminServiceAccount(
   }
 
   return {
-    projectId,
-    clientEmail,
-    privateKey: rawPrivateKey.replace(/\\n/g, '\n'),
+    projectId: stripMatchingOuterQuotes(projectId),
+    clientEmail: stripMatchingOuterQuotes(clientEmail),
+    privateKey: normalizePrivateKey(stripMatchingOuterQuotes(rawPrivateKey)),
   };
+}
+
+/** Zwraca znormalizowany identyfikator bazy Firestore. */
+export function getFirebaseAdminDatabaseId(env: NodeJS.ProcessEnv = process.env): string {
+  const raw = asNonEmptyString(env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID);
+  if (!raw) return '(default)';
+  return stripMatchingOuterQuotes(raw) || '(default)';
 }
 
 /** Returns the initialized default Firebase Admin app or null when unconfigured. */
@@ -64,5 +88,17 @@ export function getFirebaseAdminApp() {
     return initializeApp({ credential: cert(serviceAccount) });
   } catch {
     return null;
+  }
+}
+
+/**
+ * Zwraca instancję Firestore w trybie REST (`preferRest: true`), odpornym na zimne starty i gRPC na Vercel.
+ */
+export function getFirebaseAdminFirestore(app: App): Firestore {
+  const databaseId = getFirebaseAdminDatabaseId();
+  try {
+    return initializeFirestore(app, { preferRest: true }, databaseId);
+  } catch {
+    return getFirestore(app, databaseId);
   }
 }

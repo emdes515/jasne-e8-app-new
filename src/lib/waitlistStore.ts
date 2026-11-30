@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { FieldValue, getFirestore, Timestamp, type Firestore, type Query, type Transaction } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp, type Firestore, type Query, type Transaction } from 'firebase-admin/firestore';
 import type { SubjectId } from '../types/domain';
-import { getFirebaseAdminApp } from './firebaseAdmin';
+import { getFirebaseAdminApp, getFirebaseAdminFirestore } from './firebaseAdmin';
 import {
   buildGuardianConfirmPath,
   generateGuardianConfirmToken,
@@ -379,7 +379,7 @@ export async function registerWaitlistEntry(
     });
   }
 
-  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+  const db = getFirebaseAdminFirestore(backend.adminApp);
   const entryRef = db.doc(`waitlist_entries/${input.emailHash}`);
   return db.runTransaction(async (tx) => {
     const existing = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
@@ -477,7 +477,7 @@ export async function claimWaitlistWelcomeEmail(
     });
   }
 
-  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+  const db = getFirebaseAdminFirestore(backend.adminApp);
   const entryRef = db.doc(`waitlist_entries/${emailHash}`);
   return db.runTransaction(async (tx) => {
     const entry = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
@@ -546,7 +546,7 @@ export async function finishWaitlistWelcomeEmail(
     return;
   }
 
-  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+  const db = getFirebaseAdminFirestore(backend.adminApp);
   const entryRef = db.doc(`waitlist_entries/${emailHash}`);
   await db.runTransaction(async (tx) => {
     const entry = (await tx.get(entryRef)).data() as StoredWaitlistEntry | undefined;
@@ -594,8 +594,7 @@ export async function getWaitlistPublicStats(
     };
   }
 
-  const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
-  const db = getFirestore(backend.adminApp, databaseId);
+  const db = getFirebaseAdminFirestore(backend.adminApp);
   const snap = await db.doc('meta/waitlist_stats').get();
   const rawTotal = snap.data()?.totalConfirmed;
   const totalConfirmed =
@@ -662,8 +661,7 @@ export async function getGuardianConfirmationPreview(
     return buildGuardianPreview(tokenDoc, store.entries[tokenDoc.emailHash], nowMs, backend.mode);
   }
 
-  const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
-  const db = getFirestore(backend.adminApp, databaseId);
+  const db = getFirebaseAdminFirestore(backend.adminApp);
   const tokenSnap = await db.doc(`waitlist_tokens/${tokenHash}`).get();
   const tokenDoc = tokenSnap.data() as WaitlistTokenRecord | undefined;
   if (!tokenDoc) {
@@ -746,7 +744,7 @@ export async function confirmGuardianWaitlistEntry(
     });
   }
 
-  const db = getFirestore(backend.adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+  const db = getFirebaseAdminFirestore(backend.adminApp);
   const tokenRef = db.doc(`waitlist_tokens/${input.tokenHash}`);
   return db.runTransaction(async (tx) => {
     const token = (await tx.get(tokenRef)).data() as WaitlistTokenRecord | undefined;
@@ -775,7 +773,7 @@ function getAdminWaitlistFirestore(): Firestore {
   if (!adminApp) {
     throw new WaitlistStoreError(503, 'store_unavailable', 'Zapytania listy startowej wymagają Firebase Admin.');
   }
-  return getFirestore(adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+  return getFirebaseAdminFirestore(adminApp);
 }
 
 export async function queryWaitlistEntries(

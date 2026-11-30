@@ -1,5 +1,4 @@
-import { getFirestore } from 'firebase-admin/firestore';
-import { getFirebaseAdminApp } from '../../../src/lib/firebaseAdmin';
+import { getFirebaseAdminApp, getFirebaseAdminFirestore } from '../../../src/lib/firebaseAdmin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,7 +8,7 @@ export async function GET() {
   try {
     const adminApp = getFirebaseAdminApp();
     if (adminApp) {
-      const db = getFirestore(adminApp, process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)');
+      const db = getFirebaseAdminFirestore(adminApp);
       healthy = (await db.doc('meta/content_manifest').get()).exists;
     }
   } catch {

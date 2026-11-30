@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  serverExternalPackages: ['firebase-admin', '@google-cloud/firestore', 'nodemailer'],
   // Middleware stosuje blokadę również wtedy, gdy żądanie ma końcowy ukośnik.
   skipTrailingSlashRedirect: true,
   async headers() {

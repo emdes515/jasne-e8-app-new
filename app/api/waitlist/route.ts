@@ -140,6 +140,10 @@ export async function POST(request: Request) {
     if (error instanceof WaitlistStoreError) {
       return json({ ok: false, error: error.message }, error.status);
     }
+    const code = error && typeof error === 'object' && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : error instanceof Error ? error.name : 'unknown';
+    console.error('[waitlist] POST unhandled error:', code);
     return json(
       { ok: false, error: 'Nie udało się zapisać zgłoszenia. Spróbuj ponownie za chwilę.' },
       503,
