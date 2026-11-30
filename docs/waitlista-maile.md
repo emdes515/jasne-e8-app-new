@@ -1,6 +1,6 @@
 # Maile waitlisty
 
-Szkice do wklejenia w MailerLite. Adresaci: tylko dorośli, którzy potwierdzili zapis.
+Szkice do wklejenia w MailerLite. Adresaci: rodzice, nauczyciele i uczniowie 16+, którzy potwierdzili zapis.
 `{$unsubscribe}` to link wypisania. Nazwę zmiennej sprawdź w edytorze MailerLite i kliknij link w mailu testowym.
 
 Mail z prośbą o potwierdzenie zapisu ustawia się osobno, patrz `waitlista-uruchomienie.md`, krok 3.
@@ -40,11 +40,11 @@ Zespół Jasne
 
 Cześć!
 
-Jasne pomaga przygotować się do egzaminu ósmoklasisty z polskiego:
+Jasne pomaga przygotować się do egzaminu ósmoklasisty z matematyki, polskiego i angielskiego:
 
-1. **Lekcja.** 27 krótkich lekcji polskiego, każda podzielona na slajdy.
+1. **Lekcja.** 79 krótkich lekcji: 28 z matematyki, 27 z polskiego i 24 z angielskiego. Każda podzielona na slajdy.
 2. **Zadania.** Po lekcji uczeń rozwiązuje najwyżej 8 zadań na raz.
-3. **Powtórka.** Powtórki działów i Paszporty lektur zbierają to, co najważniejsze.
+3. **Powtórka.** Powtórki działów, a do polskiego Paszporty lektur, zbierają to, co najważniejsze.
 
 Zajrzyj na nasz Instagram: https://www.instagram.com/jasne.egzamin/
 
@@ -82,7 +82,7 @@ Zespół Jasne
 
 **Kiedy:** [TODO: data i godzina premiery]
 **Temat:** Jasne już działa
-**Podgląd:** Polski na egzamin ósmoklasisty, wytłumaczony jasno.
+**Podgląd:** Egzamin ósmoklasisty, wytłumaczony jasno.
 
 Cześć!
 

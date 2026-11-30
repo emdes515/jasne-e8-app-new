@@ -65,6 +65,7 @@ async function subscribe(entry: WaitlistEntry, timeoutMs: number): Promise<void>
 
   const fields = {
     waitlist_role: entry.role,
+    waitlist_age_group: entry.ageGroup,
     waitlist_consent_version: WAITLIST_CONSENT_VERSION,
     waitlist_consent_at: new Date().toISOString(),
     waitlist_utm_source: entry.utmSource,

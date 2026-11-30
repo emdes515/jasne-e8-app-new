@@ -1,10 +1,10 @@
 // Wspólne dla przeglądarki i serwera. Bez sekretów.
-export const WAITLIST_ROLES = ['rodzic', 'nauczyciel'] as const;
+export const WAITLIST_ROLES = ['rodzic', 'nauczyciel', 'uczen'] as const;
 export type WaitlistRole = (typeof WAITLIST_ROLES)[number];
 
 export const WAITLIST_PDF_TITLE = 'Ściąga z lektur: teza, argument, przykład';
 /** Zmień wersję przy każdej zmianie treści zgody: trafia do dostawcy razem z zapisem. */
-export const WAITLIST_CONSENT_VERSION = '2026-11-30-szkic';
+export const WAITLIST_CONSENT_VERSION = '2026-11-30-szkic-2';
 export const WAITLIST_CONSENT_TEXT =
   `Chcę dostawać od Jasne maile o wcześniejszym dostępie i premierze aplikacji oraz PDF „${WAITLIST_PDF_TITLE}”. Zgodę mogę wycofać w każdej chwili, klikając link w mailu.`;
 
@@ -13,10 +13,11 @@ export const WAITLIST_INSTAGRAM = 'https://www.instagram.com/jasne.egzamin/';
 /** Pusty, dopóki nie ma domeny. Strona pokazuje wtedy TODO. */
 export const WAITLIST_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '');
 
-export type WaitlistField = 'email' | 'role' | 'consent';
+export type WaitlistField = 'email' | 'role' | 'age' | 'consent';
 export const WAITLIST_FIELD_ERRORS: Record<WaitlistField, string> = {
   email: 'Wpisz poprawny adres e-mail, np. anna@example.com.',
-  role: 'Zaznacz, czy jesteś rodzicem, czy nauczycielem.',
+  role: 'Zaznacz, kim jesteś.',
+  age: 'Zaznacz, ile masz lat. Samodzielnie zapiszesz się od 16 lat.',
   consent: 'Zaznacz zgodę na maile. Bez niej nie możemy Cię zapisać.',
 };
 
@@ -30,6 +31,8 @@ export const WAITLIST_MESSAGES = {
 export interface WaitlistEntry {
   email: string;
   role: WaitlistRole;
+  /** Tylko dla ucznia: deklaracja ukończonych 16 lat. Młodszych zapisuje rodzic. */
+  ageGroup: '16plus' | '';
   utmSource: string;
   utmCampaign: string;
 }
@@ -54,9 +57,11 @@ export function parseWaitlist(body: Record<string, unknown>):
   | { errors: WaitlistField[] } {
   const email = normalizeWaitlistEmail(body.email);
   const errors: WaitlistField[] = [];
-  if (!email) errors.push('email');
   if (!isWaitlistRole(body.role)) errors.push('role');
+  // Ten sam próg co w legalAgeGate.ts (art. 8 RODO).
+  if (body.role === 'uczen' && body.ageGroup !== '16plus') errors.push('age');
+  if (!email) errors.push('email');
   if (body.consent !== true) errors.push('consent');
   if (!email || !isWaitlistRole(body.role) || errors.length) return { errors };
-  return { entry: { email, role: body.role, utmSource: utm(body.utmSource), utmCampaign: utm(body.utmCampaign) } };
+  return { entry: { email, role: body.role, ageGroup: body.role === 'uczen' ? '16plus' : '', utmSource: utm(body.utmSource), utmCampaign: utm(body.utmCampaign) } };
 }

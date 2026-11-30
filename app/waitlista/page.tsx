@@ -6,8 +6,8 @@ import { WAITLIST_CONTACT_EMAIL, WAITLIST_INSTAGRAM, WAITLIST_SITE_URL } from '.
 import { SendToParentButton } from './SendToParentButton';
 import { WaitlistForm } from './WaitlistForm';
 
-const title = 'Polski na egzamin ósmoklasisty, wytłumaczony jasno';
-const description = 'Zapisz się: wcześniejszy dostęp do aplikacji Jasne 48 h przed premierą i PDF po potwierdzeniu zapisu.';
+const title = 'Egzamin ósmoklasisty, wytłumaczony jasno';
+const description = 'Matematyka, polski i angielski do egzaminu ósmoklasisty. Zapisz się: wcześniejszy dostęp do aplikacji Jasne 48 h przed premierą i PDF po potwierdzeniu zapisu.';
 
 export const metadata: Metadata = {
   metadataBase: WAITLIST_SITE_URL ? new URL(WAITLIST_SITE_URL) : undefined,
@@ -19,16 +19,16 @@ export const metadata: Metadata = {
 };
 
 const BENEFITS = [
-  ['27 krótkich lekcji polskiego', 'Temat rozpisany na slajdy, krok po kroku.'],
+  ['79 krótkich lekcji z trzech przedmiotów', 'Matematyka 28, język polski 27, język angielski 24. Każda na slajdach, krok po kroku.'],
   ['Zadania po maksymalnie 8 na raz', 'Po lekcji od razu sprawdzasz, co już umiesz.'],
-  ['Powtórki działów i Paszporty lektur', 'Najważniejsze rzeczy z działu i z lektury zebrane przed egzaminem.'],
+  ['Powtórki działów i Paszporty lektur', 'Powtórki z każdego przedmiotu, a do polskiego dodatkowo lektury w pigułce.'],
 ] as const;
 
 const link = 'inline-flex min-h-11 items-center font-semibold text-[var(--subject-text)] underline underline-offset-4';
 
 export default function WaitlistPage() {
   return (
-    <div data-subject="polish" className="mx-auto w-full max-w-[64rem] px-4 pb-10 pt-4 sm:px-6">
+    <div className="mx-auto w-full max-w-[64rem] px-4 pb-10 pt-4 sm:px-6">
       <header><JasneLogo size="sm" /></header>
 
       <main className="mt-5 grid gap-x-10 gap-y-8 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
@@ -37,7 +37,8 @@ export default function WaitlistPage() {
             {title}
           </h1>
           <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-            Zapisz się i wejdź do aplikacji 48 h przed premierą. Po potwierdzeniu zapisu wyślemy Ci też PDF
+            Matematyka, polski i angielski w jednej aplikacji. Zapisz się i wejdź do niej 48 h przed premierą.
+            Po potwierdzeniu zapisu wyślemy Ci też PDF
             „Ściąga z lektur: teza, argument, przykład”.
           </p>
         </div>
@@ -71,7 +72,8 @@ export default function WaitlistPage() {
         <section aria-labelledby="wl-student" className="study-panel min-w-0 p-5 sm:p-6 lg:col-span-2">
           <h2 id="wl-student" className="text-xl font-extrabold">Jesteś uczniem?</h2>
           <p className="mt-1.5 text-base leading-relaxed text-[var(--text-secondary)]">
-            Nie wpisuj tu swojego maila. Nie zbieramy żadnych danych uczniów. Wyślij wiadomość rodzicowi, a on zapisze się po wcześniejszy dostęp.
+            Masz skończone 16 lat? Możesz zapisać się w formularzu. Jeśli jesteś młodszy lub młodsza, nie wpisuj swojego
+            maila: wyślij wiadomość rodzicowi lub opiekunowi.
           </p>
           <SendToParentButton />
         </section>

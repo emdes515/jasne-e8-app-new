@@ -5,7 +5,7 @@ Kroki ręczne. Nie wpuszczaj ruchu, dopóki próba z kroku 8 nie przejdzie w ca�
 ## 1. Domena i dane
 - [ ] Kup domenę. Adres `@gmail.com` zostaje kontaktem, ale nie nadawcą: nie ustawisz dla niego SPF, DKIM ani DMARC.
 - [ ] Uzupełnij administratora danych w `app/waitlista/page.tsx` i w sekcji „Waitlista” w `app/prywatnosc/page.tsx`.
-- [ ] Prawnik sprawdza politykę prywatności i treść zgody. Po zmianie treści zgody podnieś `WAITLIST_CONSENT_VERSION` w `src/lib/waitlist.ts`.
+- [ ] Prawnik sprawdza politykę prywatności, treść zgody oraz zapis uczniów 16+: czy wystarczy zaznaczenie wieku i czy osoba 16–17 lat może sama zgodzić się na maile marketingowe (art. 398 PKE). Po zmianie treści zgody podnieś `WAITLIST_CONSENT_VERSION` w `src/lib/waitlist.ts`.
 - [ ] Zamknij publiczny dostęp do aplikacji do premiery, inaczej „dostęp 48 h wcześniej” nie jest prawdą. Zostaw otwarte: `/waitlista`, `/prywatnosc`, `/api/waitlista`.
 
 ## 2. MailerLite: konto
@@ -14,6 +14,7 @@ Kroki ręczne. Nie wpuszczaj ruchu, dopóki próba z kroku 8 nie przejdzie w ca�
 - [ ] Utwórz grupę `Waitlista` i zapisz jej ID.
 - [ ] Utwórz pola typu **text** o dokładnie takich kluczach:
   - `waitlist_role`
+  - `waitlist_age_group`
   - `waitlist_consent_version`
   - `waitlist_consent_at`
   - `waitlist_utm_source`

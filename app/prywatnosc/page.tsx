@@ -305,11 +305,11 @@ export default function PrivacyPage() {
               Waitlista Jasne
             </h2>
             <p>
-              Zapis jest dobrowolny i tylko dla dorosłych: rodziców i nauczycieli. Nie zbieramy przez niego maili ani
-              innych danych uczniów.
+              Zapis jest dobrowolny. Mogą się zapisać rodzice, nauczyciele i uczniowie, którzy zadeklarują ukończone
+              16 lat. Młodszego ucznia zapisuje rodzic lub opiekun swoim adresem, a formularz nie przyjmuje danych dziecka.
             </p>
             <p>
-              Dostawcy maili przekazujemy: adres e-mail, rolę, wersję treści zgody, czas zgody oraz źródło wejścia
+              Dostawcy maili przekazujemy: adres e-mail, rolę, u ucznia deklarację ukończonych 16 lat (bez daty urodzenia), wersję treści zgody, czas zgody oraz źródło wejścia
               (utm_source, utm_campaign), jeśli jest w adresie strony. Adres IP służy na serwerze do ograniczenia liczby
               prób i nie przekazujemy go dostawcy maili. Waitlista nie używa analityki ani ciasteczek.
             </p>
@@ -325,6 +325,7 @@ export default function PrivacyPage() {
             <ul className="grid gap-1 font-semibold text-[var(--text-primary)]">
               <li>TODO: pełne dane i adres administratora</li>
               <li>TODO: podstawa prawna</li>
+              <li>TODO: zgoda na maile od osób w wieku 16–17 lat i sposób weryfikacji wieku</li>
               <li>TODO: okres przechowywania</li>
               <li>TODO: przekazywanie danych poza EOG i umowa powierzenia z MailerLite</li>
               <li>TODO: dostawca hostingu</li>

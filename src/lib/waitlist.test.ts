@@ -52,9 +52,9 @@ afterEach(() => {
 });
 
 test('poprawny zapis: double opt-in, rola, zgoda i źródło trafiają do dostawcy', async () => {
-  for (const role of ['rodzic', 'nauczyciel']) {
+  for (const role of ['rodzic', 'nauczyciel', 'uczen']) {
     calls = [];
-    const response = await send({ ...valid, role, email: ' Anna@Example.com ' });
+    const response = await send({ ...valid, role, ageGroup: '16plus', email: ' Anna@Example.com ' });
     assert.equal(response.status, 200);
     const { body, init } = calls[1];
     assert.equal(body.email, EMAIL);
@@ -62,6 +62,7 @@ test('poprawny zapis: double opt-in, rola, zgoda i źródło trafiają do dostaw
     assert.deepEqual(body.groups, ['123']);
     assert.equal('resubscribe' in body, false);
     assert.equal(body.fields.waitlist_role, role);
+    assert.equal(body.fields.waitlist_age_group, role === 'uczen' ? '16plus' : '');
     assert.equal(body.fields.waitlist_consent_version, WAITLIST_CONSENT_VERSION);
     assert.ok(Math.abs(Date.parse(body.fields.waitlist_consent_at) - Date.now()) < 5000);
     assert.equal(body.fields.waitlist_utm_source, 'instagram');
@@ -89,10 +90,19 @@ test('brak zgody jest odrzucany', async () => {
 });
 
 test('zła rola jest odrzucana', async () => {
-  for (const role of ['uczen', 'uczeń', '', undefined, ['rodzic'], 'toString']) {
+  for (const role of ['uczeń', 'dziecko', '', undefined, ['rodzic'], 'toString']) {
     const response = await send({ ...valid, role });
     assert.equal(response.status, 400);
     assert.deepEqual((await response.json()).fields, ['role']);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('uczeń poniżej 16 lat lub bez podanego wieku: nic nie trafia do dostawcy', async () => {
+  for (const ageGroup of ['under16', '', undefined, null, 16, true, ['16plus']]) {
+    const response = await send({ ...valid, role: 'uczen', ageGroup });
+    assert.equal(response.status, 400);
+    assert.deepEqual((await response.json()).fields, ['age']);
   }
   assert.equal(calls.length, 0);
 });

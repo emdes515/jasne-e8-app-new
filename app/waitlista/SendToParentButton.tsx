@@ -5,7 +5,7 @@ import { Share2 } from 'lucide-react';
 import { TactileButton } from '../../src/components/ui/TactileButton';
 import { WAITLIST_SITE_URL } from '../../src/lib/waitlist';
 
-const MESSAGE = `Cześć! Znalazłem(-am) aplikację do polskiego na egzamin ósmoklasisty. Możesz zapisać się po wcześniejszy dostęp: ${WAITLIST_SITE_URL || '[TODO: DOMENA]'}/waitlista`;
+const MESSAGE = `Cześć! Znalazłem(-am) aplikację do nauki na egzamin ósmoklasisty. Możesz zapisać się po wcześniejszy dostęp: ${WAITLIST_SITE_URL || '[TODO: DOMENA]'}/waitlista`;
 
 export function SendToParentButton() {
   const [status, setStatus] = useState('');

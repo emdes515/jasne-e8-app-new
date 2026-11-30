@@ -5,7 +5,7 @@ import {
   JASNE_YELLOW, MARK_ARC, MARK_BODY, MARK_STROKE, MARK_THREADS, MARK_TIP, MARK_VIEWBOX as M, WORD_PATH, WORD_VIEWBOX as W,
 } from '../../src/components/brand/jasneLogoPaths';
 
-export const alt = 'Jasne. Polski na egzamin ósmoklasisty, wytłumaczony jasno';
+export const alt = 'Jasne. Egzamin ósmoklasisty, wytłumaczony jasno';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 // Generowany raz przy buildzie, więc pliki z node_modules nie są potrzebne na serwerze.
@@ -35,8 +35,8 @@ export default async function OpenGraphImage() {
           </svg>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-          <div style={{ fontSize: 62, lineHeight: 1.14, letterSpacing: -1.5 }}>Polski na egzamin ósmoklasisty, wytłumaczony jasno</div>
-          <div style={{ marginTop: 32, fontSize: 32, color: '#A5ABB5' }}>Wcześniejszy dostęp 48 h przed premierą</div>
+          <div style={{ fontSize: 62, lineHeight: 1.14, letterSpacing: -1.5 }}>Egzamin ósmoklasisty, wytłumaczony jasno</div>
+          <div style={{ marginTop: 32, fontSize: 32, color: '#A5ABB5' }}>Matematyka, polski, angielski</div>
         </div>
       </div>
     ),
