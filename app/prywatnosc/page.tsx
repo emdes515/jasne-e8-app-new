@@ -268,7 +268,7 @@ export default function PrivacyPage() {
               <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)]">Administrator i kontakt</h3>
               <p className="mt-1">
                 Administratorem danych serwisu Jasne. jest zespół JASNE E8. W sprawach ochrony danych osobowych oraz
-                wycofania zgody możesz skontaktować się pod adresem: <strong className="text-[var(--text-primary)]">kontakt@jasne-e8.pl</strong>.
+                wycofania zgody możesz skontaktować się pod adresem: <strong className="text-[var(--text-primary)]">kontakt@e8jasne.pl</strong>.
                 Przed uruchomieniem płatnej sprzedaży E8Pass opublikujemy w tym miejscu pełne dane rejestrowe podmiotu.
               </p>
             </div>

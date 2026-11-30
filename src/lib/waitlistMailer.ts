@@ -34,30 +34,54 @@ function buildGuardianEmail(confirmUrl: string): {
     text: [
       'Cześć!',
       '',
-      'Ten adres został podany jako e-mail rodzica lub opiekuna przy zapisie na listę startową aplikacji Jasne. (przygotowanie do Egzaminu Ósmoklasisty).',
+      'Ten adres został podany jako e-mail rodzica lub opiekuna przy zapisie na listę startową aplikacji Jasne. (Egzamin ósmoklasisty).',
       '',
-      'Aby potwierdzić zapis i zarezerwować zniżkę -50% na pierwsze 2 miesiące E8Pass, otwórz poniższy link (ważny 7 dni):',
+      'Aby potwierdzić zapis i zarezerwować kod -50% na pierwsze 2 miesiące E8Pass, otwórz poniższy link (ważny 7 dni):',
       confirmUrl,
+      '',
+      'Co daje Jasne.?',
+      '- Prawdziwe zadania z arkuszy CKE (matematyka, polski, angielski)',
+      '- AI Tutor, który podpowiada krok po kroku i ocenia rozwiązania',
+      '- Krótkie sesje po 10 minut dziennie i Bank błędów',
       '',
       'Jeśli to nie Ty lub Twoje dziecko zgłaszało zapis, po prostu zignoruj tę wiadomość.',
       '',
-      'Zespół Jasne.',
+      'Zespół Jasne. · e8jasne.pl',
     ].join('\n'),
     html: `
-      <div style="font-family:Inter,Arial,sans-serif;background:#080C16;color:#F8FAFC;padding:32px 20px;">
-        <div style="max-width:520px;margin:0 auto;background:#11192B;border:1px solid #24324E;border-radius:16px;padding:28px;">
-          <p style="margin:0 0 12px;font-size:18px;font-weight:800;color:#FFC933;">Jasne.</p>
-          <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;color:#F8FAFC;">Potwierdź zapis na listę startową</h1>
-          <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#94A3B8;">
-            Ten adres został podany jako e-mail rodzica lub opiekuna przy zapisie do aplikacji <strong style="color:#F8FAFC;">Jasne.</strong> (Egzamin ósmoklasisty).
-            Po potwierdzeniu zapiszemy miejsce na liście i zarezerwujemy kod <strong style="color:#FFC933;">-50% na pierwsze 2 miesiące E8Pass</strong>.
-          </p>
-          <a href="${safeUrl}" style="display:inline-block;background:#FFB800;color:#080C16;text-decoration:none;font-weight:800;font-size:14px;padding:12px 22px;border-radius:12px;">
-            Potwierdzam i rezerwuję -50%
-          </a>
-          <p style="margin:18px 0 0;font-size:12px;line-height:1.5;color:#94A3B8;">
-            Link jest ważny przez 7 dni. Jeśli nie zgłaszałeś(-aś) zapisu, po prostu zignoruj tę wiadomość.
-          </p>
+      <div style="font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif;background:#080C16;color:#F8FAFC;padding:36px 16px;">
+        <div style="max-width:540px;margin:0 auto;background:#11192B;border:1px solid #24324E;border-radius:20px;overflow:hidden;">
+          <div style="height:4px;background:#FFB800;"></div>
+          <div style="padding:32px 28px;">
+            <div style="margin:0 0 18px;">
+              <span style="font-size:22px;font-weight:800;color:#FFC933;letter-spacing:-0.02em;">Jasne.</span>
+              <span style="display:block;font-size:12px;color:#94A3B8;margin-top:2px;">Egzamin ósmoklasisty</span>
+            </div>
+            <h1 style="margin:0 0 12px;font-size:21px;line-height:1.3;color:#F8FAFC;">Potwierdź zapis na listę startową</h1>
+            <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#CBD5E1;">
+              Ten adres został podany jako e-mail rodzica lub opiekuna przy zapisie do aplikacji <strong style="color:#F8FAFC;">Jasne.</strong>
+              Po potwierdzeniu zapiszemy miejsce na liście i zarezerwujemy kod <strong style="color:#FFC933;">-50% na pierwsze 2 miesiące E8Pass</strong>.
+            </p>
+            <div style="margin:24px 0;">
+              <a href="${safeUrl}" style="display:inline-block;background:#FFB800;color:#080C16;text-decoration:none;font-weight:800;font-size:14px;padding:14px 24px;border-radius:14px;border-bottom:3px solid #B45309;">
+                Potwierdzam i rezerwuję -50%
+              </a>
+            </div>
+            <div style="background:#080C16;border:1px solid #24324E;border-radius:14px;padding:16px;margin:20px 0 0;">
+              <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#FFC933;">Co zyskuje uczeń w Jasne.?</p>
+              <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.65;color:#94A3B8;">
+                <li>Prawdziwe zadania CKE z matematyki, polskiego i angielskiego</li>
+                <li>AI Tutor, który prowadzi krok po kroku i ocenia rozwiązania</li>
+                <li>Krótkie sesje po 10 minut dziennie oraz automatyczny Bank błędów</li>
+              </ul>
+            </div>
+            <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#94A3B8;">
+              Link jest ważny przez 7 dni. Jeśli nie zgłaszałeś(-aś) zapisu, po prostu zignoruj tę wiadomość.
+            </p>
+          </div>
+          <div style="padding:14px 28px;border-top:1px solid #24324E;font-size:11px;color:#64748B;">
+            Jasne. · <a href="https://e8jasne.pl" style="color:#94A3B8;text-decoration:none;">e8jasne.pl</a>
+          </div>
         </div>
       </div>
     `.trim(),
@@ -70,7 +94,7 @@ function buildWelcomeEmail(promoReserved: boolean): {
   html: string;
 } {
   const promoLine = promoReserved
-    ? `Zarezerwowaliśmy dla Ciebie zniżkę ${WAITLIST_PROMO_LABEL} — kod wyślemy w dniu premiery.`
+    ? `Zarezerwowaliśmy dla Ciebie zniżkę ${WAITLIST_PROMO_LABEL} — unikalny kod wyślemy w dniu premiery.`
     : 'Powiadomimy Cię w dniu premiery aplikacji.';
 
   return {
@@ -81,21 +105,43 @@ function buildWelcomeEmail(promoReserved: boolean): {
       'Potwierdzamy Twój zapis na listę startową Jasne. (Egzamin ósmoklasisty).',
       promoLine,
       '',
-      'Bez zobowiązań i bez podawania karty — odezwiemy się wyłącznie na start.',
+      'W aplikacji czekają na Ciebie:',
+      '- Prawdziwe zadania CKE z matematyki, polskiego i angielskiego',
+      '- AI Tutor, który pomaga krok po kroku i ocenia zadania',
+      '- Krótkie sesje po 10 minut dziennie',
       '',
-      'Zespół Jasne.',
+      'Bez zobowiązań i bez podawania karty — odezwiemy się na start.',
+      '',
+      'Zespół Jasne. · e8jasne.pl',
     ].join('\n'),
     html: `
-      <div style="font-family:Inter,Arial,sans-serif;background:#080C16;color:#F8FAFC;padding:32px 20px;">
-        <div style="max-width:520px;margin:0 auto;background:#11192B;border:1px solid #24324E;border-radius:16px;padding:28px;">
-          <p style="margin:0 0 12px;font-size:18px;font-weight:800;color:#FFC933;">Jasne.</p>
-          <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;color:#F8FAFC;">Miejsce na liście startowej potwierdzone</h1>
-          <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#94A3B8;">
-            Dziękujemy za zapis! ${escapeHtml(promoLine)}
-          </p>
-          <p style="margin:0;font-size:12px;line-height:1.5;color:#94A3B8;">
-            Bez zobowiązań i bez podawania karty. Możesz w każdej chwili zrezygnować, odpisując na tę wiadomość.
-          </p>
+      <div style="font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif;background:#080C16;color:#F8FAFC;padding:36px 16px;">
+        <div style="max-width:540px;margin:0 auto;background:#11192B;border:1px solid #24324E;border-radius:20px;overflow:hidden;">
+          <div style="height:4px;background:#FFB800;"></div>
+          <div style="padding:32px 28px;">
+            <div style="margin:0 0 18px;">
+              <span style="font-size:22px;font-weight:800;color:#FFC933;letter-spacing:-0.02em;">Jasne.</span>
+              <span style="display:block;font-size:12px;color:#94A3B8;margin-top:2px;">Egzamin ósmoklasisty</span>
+            </div>
+            <h1 style="margin:0 0 12px;font-size:21px;line-height:1.3;color:#F8FAFC;">Miejsce na liście startowej potwierdzone</h1>
+            <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#CBD5E1;">
+              Dziękujemy za zapis! ${escapeHtml(promoLine)}
+            </p>
+            <div style="background:#080C16;border:1px solid #24324E;border-radius:14px;padding:16px;margin:0 0 18px;">
+              <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#FFC933;">Co czeka na Ciebie po starcie?</p>
+              <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.65;color:#94A3B8;">
+                <li>Prawdziwe zadania CKE z matematyki, polskiego i angielskiego</li>
+                <li>AI Tutor, który podpowiada krok po kroku i ocenia rozwiązania</li>
+                <li>Krótkie sesje po 10 minut dziennie i Bank błędów</li>
+              </ul>
+            </div>
+            <p style="margin:0;font-size:12px;line-height:1.5;color:#94A3B8;">
+              Bez zobowiązań i bez podawania karty. Możesz w każdej chwili wycofać zgodę, odpisując na tę wiadomość.
+            </p>
+          </div>
+          <div style="padding:14px 28px;border-top:1px solid #24324E;font-size:11px;color:#64748B;">
+            Jasne. · <a href="https://e8jasne.pl" style="color:#94A3B8;text-decoration:none;">e8jasne.pl</a>
+          </div>
         </div>
       </div>
     `.trim(),
@@ -167,7 +213,7 @@ export async function sendWaitlistEmail(
 
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
-  const fromRaw = process.env.WAITLIST_MAIL_FROM?.trim() || 'Jasne. <kontakt@jasne-e8.pl>';
+  const fromRaw = process.env.WAITLIST_MAIL_FROM?.trim() || 'Jasne. <kontakt@e8jasne.pl>';
 
   try {
     if (resendKey) {

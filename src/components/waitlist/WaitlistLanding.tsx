@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { MotionConfig, motion } from 'motion/react';
-import { Check, Moon, Sun } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { JasneLogo } from '../brand/JasneLogo';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { useWaitlistTheme } from './useWaitlistTheme';
@@ -20,7 +20,7 @@ const HERO_POINTS = [
 ] as const;
 
 export function WaitlistLanding() {
-  const { theme, toggleTheme } = useWaitlistTheme();
+  useWaitlistTheme();
   const prefersReduced = useHydrationSafeReducedMotion();
 
   return (
@@ -50,45 +50,20 @@ export function WaitlistLanding() {
               className="shrink-0"
             />
 
-            <div className="flex items-center gap-2 sm:gap-4">
-              <nav aria-label="Nawigacja główna" className="hidden sm:flex items-center gap-1">
-                <a
-                  href="#co-daje-e8pass"
-                  className="min-h-[44px] px-3 inline-flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                >
-                  Co daje E8Pass
-                </a>
-                <a
-                  href="#faq"
-                  className="min-h-[44px] px-3 inline-flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                >
-                  FAQ
-                </a>
-              </nav>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={
-                  theme === 'dark'
-                    ? 'Przełącz na jasny motyw Solar Light'
-                    : 'Przełącz na ciemny motyw Nocturne Dark'
-                }
-                className="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] inline-flex items-center justify-center gap-1.5 text-xs font-bold font-display text-[var(--text-primary)] cursor-pointer transition-colors"
+            <nav aria-label="Nawigacja główna" className="flex items-center gap-1">
+              <a
+                href="#co-daje-e8pass"
+                className="min-h-[44px] px-3 inline-flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
-                {theme === 'dark' ? (
-                  <>
-                    <Sun className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-                    <span className="hidden sm:inline">Solar Light</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-                    <span className="hidden sm:inline">Nocturne Dark</span>
-                  </>
-                )}
-              </button>
-            </div>
+                Co daje E8Pass
+              </a>
+              <a
+                href="#faq"
+                className="min-h-[44px] px-3 inline-flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              >
+                FAQ
+              </a>
+            </nav>
           </div>
         </header>
 

@@ -1,35 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import type { ThemeMode } from '../../types/domain';
 
-const THEME_STORAGE_KEY = 'jasne-e8:waitlist-theme';
-const themeListeners = new Set<() => void>();
-
-function subscribeTheme(listener: () => void): () => void {
-  themeListeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === THEME_STORAGE_KEY) {
-      listener();
-    }
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    themeListeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-  };
+function subscribeSystemTheme(listener: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const mql = window.matchMedia('(prefers-color-scheme: light)');
+  mql.addEventListener('change', listener);
+  return () => mql.removeEventListener('change', listener);
 }
 
-function getThemeSnapshot(): ThemeMode {
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') {
-      return saved;
-    }
-  } catch {
-    // Ignore storage access errors in restricted browsers
+function getSystemThemeSnapshot(): ThemeMode {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return 'dark';
   }
-  return 'dark';
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
 function getServerThemeSnapshot(): ThemeMode {
@@ -48,10 +35,11 @@ function applyThemeToDocument(theme: ThemeMode) {
   }
 }
 
-export function useWaitlistTheme() {
+/** Automatycznie synchronizuje motyw strony z preferencją systemową urządzenia. */
+export function useWaitlistTheme(): ThemeMode {
   const theme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
+    subscribeSystemTheme,
+    getSystemThemeSnapshot,
     getServerThemeSnapshot,
   );
 
@@ -59,18 +47,5 @@ export function useWaitlistTheme() {
     applyThemeToDocument(theme);
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    const next: ThemeMode = getThemeSnapshot() === 'dark' ? 'light' : 'dark';
-    applyThemeToDocument(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage write errors
-    }
-    for (const listener of themeListeners) {
-      listener();
-    }
-  }, []);
-
-  return { theme, toggleTheme };
+  return theme;
 }

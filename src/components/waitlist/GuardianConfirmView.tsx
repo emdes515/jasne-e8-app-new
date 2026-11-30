@@ -10,8 +10,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  Moon,
-  Sun,
 } from 'lucide-react';
 import { JasneBulbMark, JasneLogo } from '../brand/JasneLogo';
 import { LumiMascot } from '../mascot/LumiMascot';
@@ -29,7 +27,7 @@ export function GuardianConfirmView() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token')?.trim() ?? '';
   const prefersReduced = useHydrationSafeReducedMotion();
-  const { theme, toggleTheme } = useWaitlistTheme();
+  useWaitlistTheme();
 
   const [fetchResult, setFetchResult] = useState<{
     token: string;
@@ -170,28 +168,8 @@ export function GuardianConfirmView() {
               <span className="text-[var(--border-subtle)]" aria-hidden="true">
                 /
               </span>
-              <JasneLogo size="sm" animated="none" />
+              <JasneLogo size="sm" animated="none" showSubtitle />
             </div>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                theme === 'dark'
-                  ? 'Przełącz na jasny motyw Solar Light'
-                  : 'Przełącz na ciemny motyw Nocturne Dark'
-              }
-              className="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] inline-flex items-center justify-center gap-1.5 text-xs font-bold font-display cursor-pointer transition-colors"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-              ) : (
-                <Moon className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">
-                {theme === 'dark' ? 'Solar Light' : 'Nocturne Dark'}
-              </span>
-            </button>
           </header>
 
           {/* Karta główna */}
