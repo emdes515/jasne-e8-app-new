@@ -350,3 +350,50 @@ test('Ponowna rejestracja potwierdzonego e-maila nie dubluje licznika i zachowuj
   }
 });
 
+test('Prosty payload bez grade i subjects przyjmuje domyślne wartości i przechodzi walidację', () => {
+  const adultOr16Plus = validateWaitlistRegistrationInput({
+    role: 'student_16_plus',
+    email: 'uczen16@domena.pl',
+    waitlistNoticeAccepted: true,
+    age16PlusConfirmed: true,
+    promoEmailAccepted: true,
+  });
+  assert.equal(adultOr16Plus.ok, true);
+  if (adultOr16Plus.ok && !adultOr16Plus.honeypot) {
+    assert.equal(adultOr16Plus.data.grade, 'grade8');
+    assert.deepEqual(adultOr16Plus.data.subjects, ['math', 'polish', 'english']);
+    assert.equal(adultOr16Plus.data.status, 'confirmed');
+    assert.equal(adultOr16Plus.data.promoReserved, true);
+  }
+
+  const under16 = validateWaitlistRegistrationInput({
+    role: 'student_under_16',
+    guardianEmail: 'opiekun@domena.pl',
+  });
+  assert.equal(under16.ok, true);
+  if (under16.ok && !under16.honeypot) {
+    assert.equal(under16.data.grade, 'grade8');
+    assert.deepEqual(under16.data.subjects, ['math', 'polish', 'english']);
+    assert.equal(under16.data.status, 'pending_guardian');
+    assert.equal(under16.data.promoReserved, false);
+  }
+
+  const invalidGrade = validateWaitlistRegistrationInput({
+    role: 'student_16_plus',
+    grade: 'invalid_grade',
+    email: 'uczen16@domena.pl',
+    waitlistNoticeAccepted: true,
+    age16PlusConfirmed: true,
+  });
+  assert.equal(invalidGrade.ok, false);
+
+  const emptySubjects = validateWaitlistRegistrationInput({
+    role: 'student_16_plus',
+    subjects: [],
+    email: 'uczen16@domena.pl',
+    waitlistNoticeAccepted: true,
+    age16PlusConfirmed: true,
+  });
+  assert.equal(emptySubjects.ok, false);
+});
+

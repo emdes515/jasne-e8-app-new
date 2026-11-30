@@ -197,13 +197,21 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
     return { ok: false, status: 400, error: 'Wybierz swoją rolę w zgłoszeniu.' };
   }
 
-  if (!isValidWaitlistGrade(obj.grade)) {
-    return { ok: false, status: 400, error: 'Wybierz klasę lub etap nauki.' };
+  let grade: WaitlistGrade = 'grade8';
+  if (obj.grade !== undefined && obj.grade !== null) {
+    if (!isValidWaitlistGrade(obj.grade)) {
+      return { ok: false, status: 400, error: 'Wybierz klasę lub etap nauki.' };
+    }
+    grade = obj.grade;
   }
 
-  const subjects = validateSubjects(obj.subjects);
-  if (!subjects) {
-    return { ok: false, status: 400, error: 'Wybierz co najmniej jeden przedmiot E8.' };
+  let subjects: SubjectId[] = ['math', 'polish', 'english'];
+  if (obj.subjects !== undefined && obj.subjects !== null) {
+    const validatedSubjects = validateSubjects(obj.subjects);
+    if (!validatedSubjects) {
+      return { ok: false, status: 400, error: 'Wybierz co najmniej jeden przedmiot E8.' };
+    }
+    subjects = validatedSubjects;
   }
 
   if (
@@ -230,7 +238,7 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
       honeypot: false,
       data: {
         role: 'student_under_16',
-        grade: obj.grade,
+        grade,
         subjects,
         ...(studentNickname ? { studentNickname } : {}),
         email: guardianEmail,
@@ -279,7 +287,7 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
       honeypot: false,
       data: {
         role: 'parent_guardian',
-        grade: obj.grade,
+        grade,
         subjects,
         ...(studentNickname ? { studentNickname } : {}),
         email,
@@ -309,7 +317,7 @@ export function validateWaitlistRegistrationInput(body: unknown): WaitlistValida
     honeypot: false,
     data: {
       role: 'student_16_plus',
-      grade: obj.grade,
+      grade,
       subjects,
       ...(studentNickname ? { studentNickname } : {}),
       email,

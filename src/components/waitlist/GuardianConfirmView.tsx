@@ -11,24 +11,17 @@ import {
   CheckCircle2,
   Clock,
   Moon,
-  ShieldCheck,
   Sun,
 } from 'lucide-react';
-import type { SubjectId } from '../../types/domain';
-import type { WaitlistGrade } from '../../lib/waitlist';
 import { JasneBulbMark, JasneLogo } from '../brand/JasneLogo';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { useWaitlistTheme } from './useWaitlistTheme';
-import { formatGradeLabel, formatSubjectList } from './waitlistConstants';
 
 interface PreviewState {
   state: 'pending_guardian' | 'confirmed' | 'expired';
   maskedEmail: string;
-  studentNickname?: string;
-  subjects: SubjectId[];
-  grade: WaitlistGrade;
   promoReserved: boolean;
 }
 
@@ -78,9 +71,6 @@ export function GuardianConfirmView() {
           preview: {
             state: json.state,
             maskedEmail: json.maskedEmail,
-            studentNickname: json.studentNickname,
-            subjects: json.subjects,
-            grade: json.grade,
             promoReserved: Boolean(json.promoReserved),
           },
           error: null,
@@ -90,7 +80,7 @@ export function GuardianConfirmView() {
           setFetchResult({
             token,
             preview: null,
-            error: 'Nie udało się połączyć z\u00A0serwerem. Odśwież stronę za chwilę.',
+            error: 'Nie udało się połączyć z\u00A0serwerem. Odśwież stronę za\u00A0chwilę.',
           });
         }
       }
@@ -104,7 +94,7 @@ export function GuardianConfirmView() {
 
   const loading = Boolean(token) && fetchResult?.token !== token;
   const loadError = !token
-    ? 'Brak tokenu potwierdzenia w\u00A0adresie strony. Poproś ucznia o\u00A0ponowne wysłanie linku.'
+    ? 'Brak tokenu potwierdzenia w\u00A0adresie strony. Poproś ucznia o\u00A0ponowne wygenerowanie linku.'
     : fetchResult?.token === token
       ? fetchResult.error
       : null;
@@ -116,7 +106,7 @@ export function GuardianConfirmView() {
 
     if (!rodoConsentAccepted) {
       setSubmitError(
-        'Zaznacz wymagane potwierdzenie zgody rodzica / opiekuna prawnego i\u00A0informacji RODO.',
+        'Zaznacz wymagane potwierdzenie zgody rodzica lub opiekuna oraz zasad RODO.',
       );
       return;
     }
@@ -157,7 +147,7 @@ export function GuardianConfirmView() {
           : prev,
       );
     } catch {
-      setSubmitError('Brak połączenia z\u00A0serwerem. Spróbuj ponownie za chwilę.');
+      setSubmitError('Brak połączenia z\u00A0serwerem. Spróbuj ponownie za\u00A0chwilę.');
     } finally {
       setSubmitting(false);
     }
@@ -165,8 +155,8 @@ export function GuardianConfirmView() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-svh bg-[var(--bg-canvas)] text-[var(--text-primary)] px-4 py-6 sm:px-6 sm:py-10">
-        <div className="mx-auto max-w-2xl space-y-6">
+      <div className="min-h-svh bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--accent-primary)]/25 selection:text-[var(--text-primary)] px-4 py-6 sm:px-6 sm:py-10">
+        <div className="mx-auto max-w-xl space-y-6">
           {/* Nagłówek */}
           <header className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -205,19 +195,19 @@ export function GuardianConfirmView() {
           </header>
 
           {/* Karta główna */}
-          <main className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-6 sm:p-8 shadow-[0_8px_0_0_var(--border-3d-edge)]">
+          <main className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 sm:p-8">
             {loading ? (
               <div className="py-10 flex flex-col items-center text-center gap-4">
                 <JasneBulbMark size={56} animated="loading" framed />
                 <p className="text-sm font-bold text-[var(--text-secondary)]">
-                  Sprawdzam link potwierdzający opiekuna…
+                  Sprawdzam link potwierdzający…
                 </p>
               </div>
             ) : loadError || !preview ? (
-              <div className="py-4 space-y-5">
+              <div className="space-y-5">
                 <div className="flex items-start gap-3.5">
-                  <span className="w-11 h-11 rounded-2xl bg-[var(--danger)]/15 border border-[var(--danger)] grid place-items-center shrink-0 text-[var(--danger)]">
-                    <AlertCircle className="w-6 h-6" aria-hidden="true" />
+                  <span className="w-10 h-10 rounded-xl bg-[var(--danger)]/15 grid place-items-center shrink-0 text-[var(--danger)]">
+                    <AlertCircle className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div>
                     <h1 className="text-xl font-extrabold font-display">
@@ -233,26 +223,27 @@ export function GuardianConfirmView() {
                   href="/#rezerwacja"
                   className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
                 >
-                  <span>Wróć do&nbsp;formularza listy startowej</span>
+                  <span>Wróć do&nbsp;listy startowej</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
             ) : preview.state === 'expired' ? (
-              <div className="py-4 space-y-5">
+              <div className="space-y-5">
                 <div className="flex items-start gap-3.5">
-                  <span className="w-11 h-11 rounded-2xl bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)] grid place-items-center shrink-0 text-[var(--accent-text)]">
-                    <Clock className="w-6 h-6" aria-hidden="true" />
+                  <span className="w-10 h-10 rounded-xl bg-[var(--accent-primary)]/15 grid place-items-center shrink-0 text-[var(--accent-text)]">
+                    <Clock className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div>
                     <h1 className="text-xl font-extrabold font-display">
                       Link potwierdzający wygasł
                     </h1>
                     <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      Linki dla opiekuna są ważne przez 7&nbsp;dni. Zgłoszenie dla adresu{' '}
+                      Link dla adresu{' '}
                       <strong className="font-mono text-[var(--text-primary)]">
                         {preview.maskedEmail}
                       </strong>{' '}
-                      możesz łatwo ponowić w&nbsp;formularzu głównym.
+                      wygasł po&nbsp;7&nbsp;dniach. Zgłoszenie można ponowić w&nbsp;formularzu
+                      głównym.
                     </p>
                   </div>
                 </div>
@@ -267,21 +258,21 @@ export function GuardianConfirmView() {
               </div>
             ) : preview.state === 'confirmed' ? (
               <motion.div
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                 className="space-y-6"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <LumiMascot mood="celebrate" size="md" />
+                  <LumiMascot mood="celebrate" size="sm" />
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success)]/15 border border-[var(--success)]/45 px-3 py-1 text-xs font-extrabold text-[var(--success-text)]">
-                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      Potwierdzone przez opiekuna
-                    </span>
-                    <h1 className="mt-2.5 text-2xl font-extrabold font-display tracking-tight">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--success-text)]">
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Potwierdzone przez opiekuna</span>
+                    </div>
+                    <h1 className="mt-1.5 text-2xl font-extrabold font-display tracking-tight">
                       {preview.promoReserved
-                        ? 'Zapis i\u00A0rabat -50% E8Pass są już aktywne'
+                        ? 'Zapis i\u00A0rabat -50% E8Pass są aktywne'
                         : 'Zapis na\u00A0listę startową jest aktywny'}
                     </h1>
                     <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -291,109 +282,39 @@ export function GuardianConfirmView() {
                       </strong>{' '}
                       zapisaliśmy udział w&nbsp;liście startowej JASNE E8
                       {preview.promoReserved
-                        ? ' oraz rezerwację zniżki -50% na pierwsze 2\u00A0miesiące E8Pass.'
-                        : ' (bez wysyłki kodu promocyjnego).'}
+                        ? ' oraz kod -50% na\u00A0pierwsze 2\u00A0miesiące E8Pass.'
+                        : '.'}
                     </p>
                   </div>
                 </div>
 
-                <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 text-xs">
-                  <div>
-                    <dt className="text-[var(--text-secondary)]">Uczeń</dt>
-                    <dd className="mt-0.5 font-bold text-[var(--text-primary)]">
-                      {preview.studentNickname ?? 'Bez ksywki'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--text-secondary)]">Etap</dt>
-                    <dd className="mt-0.5 font-bold text-[var(--text-primary)]">
-                      {formatGradeLabel(preview.grade)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--text-secondary)]">Przedmioty</dt>
-                    <dd className="mt-0.5 font-bold text-[var(--text-primary)]">
-                      {formatSubjectList(preview.subjects)}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    href="/"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
-                  >
-                    <span>Wróć na&nbsp;stronę główną</span>
-                  </Link>
-                </div>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent-primary)] text-[var(--on-accent)] border-2 border-[var(--accent-primary-edge)] shadow-[0_4px_0_0_var(--accent-primary-edge)] px-5 py-2.5 font-display text-sm font-extrabold"
+                >
+                  <span>Wróć na&nbsp;stronę główną</span>
+                </Link>
               </motion.div>
             ) : (
               <form onSubmit={handleConfirmSubmit} noValidate className="space-y-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--info)]/15 border border-[var(--info)]/40 px-3 py-1 text-xs font-bold text-[var(--info-text)]">
-                      <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                      Zgoda rodzica lub opiekuna (art.&nbsp;8 RODO)
-                    </span>
-                    <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold font-display tracking-tight">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-[-0.025em]">
                       Potwierdź zapis ucznia na&nbsp;listę startową
                     </h1>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      Uczeń poniżej 16&nbsp;lat wskazał Twój adres e-mail do&nbsp;potwierdzenia udziału w&nbsp;liście startowej JASNE E8 i&nbsp;rezerwacji zniżki E8Pass.
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      Uczeń poniżej 16&nbsp;lat wskazał adres{' '}
+                      <strong className="font-mono text-[var(--text-primary)]">
+                        {preview.maskedEmail}
+                      </strong>{' '}
+                      do&nbsp;potwierdzenia zapisu na&nbsp;listę startową JASNE E8 (art.&nbsp;8 RODO).
                     </p>
                   </div>
-                  <LumiMascot mood="supportive" size="sm" className="hidden sm:inline-flex" />
+                  <LumiMascot mood="supportive" size="xs" className="hidden sm:inline-flex" />
                 </div>
 
-                {/* Podsumowanie zgłoszenia */}
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 text-xs">
-                  <div>
-                    <dt className="text-[var(--text-secondary)]">Adres opiekuna</dt>
-                    <dd className="mt-0.5 font-mono font-bold text-[var(--text-primary)]">
-                      {preview.maskedEmail}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--text-secondary)]">Ksywka ucznia</dt>
-                    <dd className="mt-0.5 font-bold text-[var(--text-primary)]">
-                      {preview.studentNickname ?? 'Nie podano (opcjonalna)'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--text-secondary)]">Klasa / etap</dt>
-                    <dd className="mt-0.5 font-bold text-[var(--text-primary)]">
-                      {formatGradeLabel(preview.grade)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--text-secondary)]">Wybrane przedmioty E8</dt>
-                    <dd className="mt-0.5 font-bold text-[var(--text-primary)]">
-                      {formatSubjectList(preview.subjects)}
-                    </dd>
-                  </div>
-                </dl>
-
-                {/* Krótka informacja RODO art. 8 + art. 13 */}
-                <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 text-xs leading-relaxed text-[var(--text-secondary)] space-y-1.5">
-                  <p className="font-bold text-[var(--text-primary)]">
-                    Informacja RODO (art.&nbsp;8 oraz art.&nbsp;13)
-                  </p>
-                  <p>
-                    Przetwarzamy wyłącznie adres e-mail opiekuna, wybrane przedmioty, klasę i&nbsp;ewentualną ksywkę, żeby wysłać informację o&nbsp;uruchomieniu aplikacji oraz opcjonalny kod&nbsp;-50%. Nie prosimy o&nbsp;PESEL ani kartę płatniczą. Zgodę możesz wycofać w&nbsp;każdej chwili.{' '}
-                    <Link
-                      href="/prywatnosc"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold text-[var(--info-text)] underline"
-                    >
-                      Pełna Polityka prywatności
-                    </Link>
-                    .
-                  </p>
-                </div>
-
-                {/* 2 osobne checkboxy */}
-                <div className="space-y-3 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 text-xs leading-relaxed">
+                {/* 2 zgody: Regulamin/RODO + zgoda marketingowa -50% E8Pass */}
+                <div className="space-y-3.5 pt-4 border-t border-[var(--border-subtle)] text-xs leading-relaxed">
                   <label className="flex items-start gap-3 cursor-pointer">
                     <input
                       type="checkbox"
@@ -405,35 +326,57 @@ export function GuardianConfirmView() {
                       className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
                     />
                     <span className="text-[var(--text-primary)]">
-                      Potwierdzam, że jestem rodzicem lub opiekunem prawnym ucznia poniżej 16&nbsp;lat, wyrażam zgodę na&nbsp;zapis na&nbsp;listę startową JASNE E8 i&nbsp;zapoznałem(-am) się z&nbsp;zasadami RODO (art.&nbsp;8 oraz art.&nbsp;13).
+                      Potwierdzam, że jestem rodzicem lub opiekunem prawnym ucznia poniżej
+                      16&nbsp;lat, wyrażam zgodę na&nbsp;zapis na&nbsp;listę startową oraz
+                      akceptuję{' '}
+                      <Link
+                        href="/prywatnosc#regulamin"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[var(--accent-text)] underline underline-offset-4"
+                      >
+                        Regulamin
+                      </Link>{' '}
+                      i&nbsp;
+                      <Link
+                        href="/prywatnosc"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[var(--accent-text)] underline underline-offset-4"
+                      >
+                        Politykę prywatności
+                      </Link>{' '}
+                      (art.&nbsp;8 RODO).
                     </span>
                   </label>
 
-                  <div className="pt-2.5 border-t border-[var(--border-subtle)]">
-                    <label className="flex items-start gap-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={promoEmailAccepted}
-                        onChange={(e) => setPromoEmailAccepted(e.target.checked)}
-                        className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
-                      />
-                      <span className="text-[var(--text-secondary)]">
-                        Chcę otrzymać na&nbsp;mój adres e-mail kod rabatowy{' '}
-                        <strong className="text-[var(--accent-text)]">
-                          -50% na&nbsp;pierwsze 2&nbsp;miesiące E8Pass
-                        </strong>{' '}
-                        w&nbsp;dniu premiery (zgoda dobrowolna na&nbsp;podstawie art.&nbsp;398 PKE).
-                      </span>
-                    </label>
-                  </div>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={promoEmailAccepted}
+                      onChange={(e) => setPromoEmailAccepted(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 rounded accent-[var(--accent-primary)] shrink-0 cursor-pointer"
+                    />
+                    <span className="text-[var(--text-secondary)]">
+                      Chcę otrzymać na&nbsp;mój adres e-mail informację o&nbsp;starcie JASNE E8
+                      oraz kod{' '}
+                      <strong className="text-[var(--accent-text)]">
+                        -50% na&nbsp;pierwsze 2&nbsp;miesiące E8Pass
+                      </strong>{' '}
+                      (zgoda dobrowolna z&nbsp;art.&nbsp;398 PKE).
+                    </span>
+                  </label>
                 </div>
 
                 {submitError && (
                   <div
                     role="alert"
-                    className="rounded-xl bg-[var(--danger)]/15 border border-[var(--danger)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2"
+                    className="rounded-xl bg-[var(--danger)]/12 border border-[var(--danger)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2"
                   >
-                    <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" aria-hidden="true" />
+                    <AlertCircle
+                      className="w-4 h-4 text-[var(--danger)] shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>{submitError}</span>
                   </div>
                 )}
