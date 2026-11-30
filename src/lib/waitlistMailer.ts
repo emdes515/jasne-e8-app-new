@@ -1,6 +1,6 @@
 import { WAITLIST_PROMO_LABEL } from './waitlist';
 
-export type MailProvider = 'resend' | 'brevo' | 'none';
+export type MailProvider = 'smtp' | 'resend' | 'brevo' | 'none';
 
 export interface SendWaitlistEmailInput {
   to: string;
@@ -199,9 +199,42 @@ async function sendViaBrevo(params: {
   return res.ok;
 }
 
+async function sendViaSmtp(params: {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<boolean> {
+  const nodemailer = (await import('nodemailer')).default;
+  const transporter = nodemailer.createTransport({
+    host: params.host,
+    port: params.port,
+    secure: params.secure,
+    auth: {
+      user: params.user,
+      pass: params.pass,
+    },
+  });
+
+  await transporter.sendMail({
+    from: params.from,
+    to: params.to,
+    subject: params.subject,
+    text: params.text,
+    html: params.html,
+  });
+  return true;
+}
+
 /**
- * Wysyła wiadomość e-mail listy startowej przez skonfigurowanego providera (Resend / Brevo).
- * Gdy brak klucza API w środowisku lokalnym, nie blokuje zapisu i zwraca sent=false.
+ * Wysyła wiadomość e-mail listy startowej przez skonfigurowanego providera (SMTP / Resend / Brevo).
+ * Gdy brak konfiguracji w środowisku lokalnym, nie blokuje zapisu i zwraca sent=false.
  */
 export async function sendWaitlistEmail(
   input: SendWaitlistEmailInput,
@@ -211,11 +244,34 @@ export async function sendWaitlistEmail(
       ? buildGuardianEmail(input.confirmUrl)
       : buildWelcomeEmail(input.promoReserved);
 
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpPortRaw = Number(process.env.SMTP_PORT || '465');
+  const smtpPort = Number.isFinite(smtpPortRaw) && smtpPortRaw > 0 ? smtpPortRaw : 465;
+  const smtpSecure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : smtpPort === 465;
+
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
-  const fromRaw = process.env.WAITLIST_MAIL_FROM?.trim() || 'Jasne. <kontakt@e8jasne.pl>';
+  const fromRaw =
+    process.env.WAITLIST_MAIL_FROM?.trim() ||
+    (smtpUser ? `Jasne. <${smtpUser}>` : 'Jasne. <kontakt@e8jasne.pl>');
 
   try {
+    if (smtpHost && smtpUser && smtpPass) {
+      const sent = await sendViaSmtp({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpSecure,
+        user: smtpUser,
+        pass: smtpPass,
+        from: fromRaw,
+        to: input.to,
+        ...content,
+      });
+      return { sent, provider: 'smtp' };
+    }
+
     if (resendKey) {
       const sent = await sendViaResend({
         apiKey: resendKey,
@@ -240,12 +296,15 @@ export async function sendWaitlistEmail(
       return { sent, provider: 'brevo' };
     }
   } catch {
-    return { sent: false, provider: resendKey ? 'resend' : brevoKey ? 'brevo' : 'none' };
+    return {
+      sent: false,
+      provider: smtpHost ? 'smtp' : resendKey ? 'resend' : brevoKey ? 'brevo' : 'none',
+    };
   }
 
   if (process.env.NODE_ENV !== 'production') {
     console.info(
-      `[waitlist-mailer] Tryb lokalny bez RESEND_API_KEY/BREVO_API_KEY. E-mail (${input.kind}) do ${input.to}${
+      `[waitlist-mailer] Tryb lokalny bez konfiguracji SMTP/Resend/Brevo. E-mail (${input.kind}) do ${input.to}${
         input.confirmUrl ? ` -> ${input.confirmUrl}` : ''
       }`,
     );
