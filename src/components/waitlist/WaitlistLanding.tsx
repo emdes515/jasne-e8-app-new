@@ -36,7 +36,7 @@ export function WaitlistLanding() {
               aria-label="JASNE E8 — strona główna listy startowej"
               className="rounded-xl shrink-0"
             >
-              <JasneLogo size="sm" animated="subtle" showSubtitle />
+              <JasneLogo size="md" animated="subtle" />
             </Link>
 
             <div className="flex items-center gap-2 sm:gap-4">

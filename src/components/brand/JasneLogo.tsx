@@ -75,15 +75,15 @@ export function JasneBulbMark({
     >
       <defs>
         <linearGradient id={goldStrokeId} x1="18" y1="8" x2="62" y2="72" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFE042" />
-          <stop offset="52%" stopColor="#FACC15" />
-          <stop offset="100%" stopColor="#F59E0B" />
+          <stop offset="0%" stopColor="var(--accent-text)" />
+          <stop offset="55%" stopColor="var(--accent-primary)" />
+          <stop offset="100%" stopColor="var(--accent-primary-edge)" />
         </linearGradient>
 
         <radialGradient id={haloId} cx="50%" cy="40%" r="50%">
-          <stop offset="0%" stopColor="#FACC15" stopOpacity="0.18" />
-          <stop offset="65%" stopColor="#F59E0B" stopOpacity="0.05" />
-          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.16" />
+          <stop offset="65%" stopColor="var(--accent-primary)" stopOpacity="0.04" />
+          <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -262,22 +262,22 @@ const LOGO_SIZE_MAP: Record<
   }
 > = {
   sm: {
-    markSize: 34,
-    titleClass: 'text-base sm:text-lg',
+    markSize: 44,
+    titleClass: 'text-xl sm:text-[1.35rem]',
     badgeClass: 'px-1.5 py-0.5 text-[10px]',
-    subtitleClass: 'text-[10px]',
+    subtitleClass: 'text-[11px]',
     gapClass: 'gap-2',
   },
   md: {
-    markSize: 42,
-    titleClass: 'text-xl',
+    markSize: 52,
+    titleClass: 'text-2xl',
     badgeClass: 'px-1.5 py-0.5 text-[11px]',
-    subtitleClass: 'text-[11px]',
+    subtitleClass: 'text-xs',
     gapClass: 'gap-2.5',
   },
   lg: {
-    markSize: 50,
-    titleClass: 'text-2xl sm:text-[1.65rem]',
+    markSize: 64,
+    titleClass: 'text-3xl sm:text-[2rem]',
     badgeClass: 'px-2 py-0.5 text-xs',
     subtitleClass: 'text-xs',
     gapClass: 'gap-3',
@@ -285,13 +285,13 @@ const LOGO_SIZE_MAP: Record<
 };
 
 /**
- * Poziomy znak marki Jasne. z wektorową żarówką-mózgiem.
+ * Poziomy znak marki Jasne. z wektorową żarówką-mózgiem (bez ramki).
  */
 export function JasneLogo({
   size = 'md',
   animated = 'subtle',
   showSubtitle = false,
-  showE8Badge = true,
+  showE8Badge = false,
   interactive = false,
   onClick,
   className = '',
@@ -309,15 +309,15 @@ export function JasneLogo({
       <JasneBulbMark
         size={cfg.markSize}
         animated={animated}
-        framed
+        framed={false}
         sparkTrigger={sparkTrigger}
       />
       <span className="flex flex-col text-left">
         <span className="inline-flex items-center gap-1.5 leading-none">
           <span
-            className={`font-extrabold font-display tracking-tight text-[var(--text-primary)] ${cfg.titleClass}`}
+            className={`font-extrabold font-display tracking-tight text-[var(--accent-text)] ${cfg.titleClass}`}
           >
-            Jasne<span className="text-[var(--accent-text)]">.</span>
+            Jasne.
           </span>
           {showE8Badge && (
             <span
