@@ -165,7 +165,7 @@ service cloud.firestore {
     // ========================================================================
 
     match /meta/{docId} {
-      allow get: if docId in ['content_manifest', 'waitlist_stats'];
+      allow get: if docId == 'content_manifest';
     }
 
     match /config/{docId} {
@@ -186,6 +186,22 @@ service cloud.firestore {
     }
 
     match /server_config/{docId} {
+      allow read, write: if false;
+    }
+
+    match /meta/waitlist_stats {
+      allow read, write: if false;
+    }
+
+    match /waitlist_stats/{docId} {
+      allow read, write: if false;
+    }
+
+    match /waitlist_meta/{docId} {
+      allow read, write: if false;
+    }
+
+    match /waitlist_rate_limits/{docId} {
       allow read, write: if false;
     }
 
