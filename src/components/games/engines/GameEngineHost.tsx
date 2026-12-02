@@ -21,7 +21,10 @@ import type {
   GameTileContent,
   MemoryMatchConfig,
   PairConnectConfig,
+  QuickCalculationGridConfig,
+  ScaleAndAxisConfig,
   SpeedSwipeConfig,
+  StepBuilderConfig,
 } from '../../../types/games';
 import { getComboMultiplier } from '../../../lib/gamification';
 import { soundEngine } from '../../../services/audio/soundEngine';
@@ -31,6 +34,9 @@ import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeRedu
 import { MemoryMatchEngine } from './MemoryMatchEngine';
 import { SpeedSwipeEngine } from './SpeedSwipeEngine';
 import { PairConnectEngine } from './PairConnectEngine';
+import { StepBuilderEngine } from './StepBuilderEngine';
+import { InteractiveScaleAndAxisEngine } from './InteractiveScaleAndAxisEngine';
+import { QuickCalculationGridEngine } from './QuickCalculationGridEngine';
 
 // ---------------------------------------------------------------------------
 // Współdzielone czyste funkcje pomocnicze (używane też przez silniki i testy)
@@ -355,21 +361,23 @@ export interface GameEngineHostBaseProps {
 }
 
 /**
- * Dyskryminowany związek silnika z jego konfiguracją — PR-03 dokłada tu
- * kolejne warianty (step_builder, scale_and_axis, quick_calculation_grid).
+ * Dyskryminowany związek silnika z jego konfiguracją — pełny katalog 20 gier
+ * (PR-04) korzysta ze wszystkich 6 silników.
  */
 export type GameEngineHostProps = GameEngineHostBaseProps &
   (
     | { engineType: 'memory_match'; config: MemoryMatchConfig }
     | { engineType: 'speed_swipe'; config: SpeedSwipeConfig }
     | { engineType: 'pair_connect'; config: PairConnectConfig }
+    | { engineType: 'step_builder'; config: StepBuilderConfig }
+    | { engineType: 'scale_and_axis'; config: ScaleAndAxisConfig }
+    | { engineType: 'quick_calculation_grid'; config: QuickCalculationGridConfig }
   );
 
 const ENGINE_LABELS: Record<GameEngineType, string> = {
   memory_match: 'Dopasuj pary',
   speed_swipe: 'Szybkie decyzje',
   pair_connect: 'Połącz pary',
-  // PR-03: StepBuilderEngine, InteractiveScaleAndAxisEngine, QuickCalculationGridEngine
   step_builder: 'Ułóż kroki',
   scale_and_axis: 'Waga i oś',
   quick_calculation_grid: 'Siatka obliczeń',
@@ -564,15 +572,32 @@ export function GameEngineHost(props: GameEngineHostProps) {
             roundKey={roundKey}
           />
         );
-      // PR-03: tu wejdą StepBuilderEngine, InteractiveScaleAndAxisEngine
-      // oraz QuickCalculationGridEngine — spodziewany ten sam kontrakt
-      // (`config` + `controller` + `roundKey`).
-      default:
+      case 'step_builder':
         return (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
-            Ten silnik będzie dostępny w kolejnej aktualizacji.
-          </div>
+          <StepBuilderEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
         );
+      case 'scale_and_axis':
+        return (
+          <InteractiveScaleAndAxisEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      case 'quick_calculation_grid':
+        return (
+          <QuickCalculationGridEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      default:
+        return null;
     }
   };
 

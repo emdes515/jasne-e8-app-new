@@ -59,4 +59,12 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
     target: 3,
     rewardCoins: 15,
   },
+  {
+    id: 'ch_complete_game_round',
+    kind: 'complete_game_round',
+    title: 'Zagraj w 1 rundę gry matematycznej',
+    description: 'Ukończ dowolną rundę w sekcji Gry — bez utraty serc.',
+    target: 1,
+    rewardCoins: 15,
+  },
 ];
