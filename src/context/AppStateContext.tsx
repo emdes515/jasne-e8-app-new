@@ -16,6 +16,7 @@ import {
   DailyGoalMinutes,
   ExamAttemptRecord,
   LegalConsentRecord,
+  LessonViewStage,
   LumiLoadout,
   NavTabId,
   RankDefinition,
@@ -27,6 +28,7 @@ import {
   BentoTheoryCard,
   ThemeMode,
 } from '../types/domain';
+import type { GameRoundResult } from '../types/games';
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
 import { purchaseItemInCloud } from '../services/storage/economyClient';
 import { clearLessonDraftPhotos, saveLessonDraftPhoto } from '../services/storage/lessonDraftPhoto';
@@ -185,13 +187,13 @@ interface AppStateContextValue {
   shieldBurstTick: number;
   heartEventTick: { type: 'loss' | 'restore'; tick: number } | null;
 
-  // Active Lesson View mode ('none' | 'theory' | 'tasks' | 'summary')
-  lessonViewStage: 'none' | 'theory' | 'tasks' | 'summary';
+  // Active Lesson View mode ('none' | 'theory' | 'minigame' | 'tasks' | 'summary')
+  lessonViewStage: LessonViewStage;
   hasStudentAccount: boolean;
   lessonAccountRequired: boolean;
   dismissLessonAccount: () => void;
   continueAfterSignIn: () => void;
-  setLessonViewStage: (stage: 'none' | 'theory' | 'tasks' | 'summary') => void;
+  setLessonViewStage: (stage: LessonViewStage) => void;
   lastSessionSummary: SessionCompletionSummary | null;
   clearSessionSummary: () => void;
 
@@ -296,6 +298,9 @@ interface AppStateContextValue {
     >;
   }) => ExamAttemptRecord;
 
+  // Mini-Games (no heart loss)
+  recordGameResult: (result: GameRoundResult) => { xpAwarded: number };
+
   // Cloud Sync
   cloudSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
   lastCloudSyncAt: number | null;
@@ -329,9 +334,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
   const [lastCloudSyncAt, setLastCloudSyncAt] = useState<number | null>(null);
   const [lessonAccountRequest, setLessonAccountRequest] = useState<{ lessonId: string; action: "theory" | "tasks"; review?: boolean } | null>(null);
-  const [requestedLessonStage, setLessonViewStage] = useState<
-    'none' | 'theory' | 'tasks' | 'summary'
-  >('none');
+  const [requestedLessonStage, setLessonViewStage] = useState<LessonViewStage>('none');
   const [lastSessionSummary, setLastSessionSummary] =
     useState<SessionCompletionSummary | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -1912,6 +1915,47 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [playSound]
   );
 
+  const recordGameResult = useCallback(
+    (result: GameRoundResult): { xpAwarded: number } => {
+      const cur = stateRef.current;
+      const today = getWarsawPlayerDay();
+      const clampedRawXp = Math.max(0, Math.min(40, Math.round(result.xpEarned)));
+      const rewardRes = computeCompletionRewards({
+        playerDay: today,
+        contentId: `game:${result.gameId}`,
+        baseCoins: 0,
+        rawSessionXp: clampedRawXp,
+        rewardLedger: cur.rewardLedger,
+      });
+
+      const totalNewXp = cur.xp + rewardRes.xpAwarded;
+      const rankCheck = detectNewRankUp(totalNewXp, cur.achievedRankIds);
+      if (rankCheck.newlyUnlockedRank) {
+        setTimeout(() => {
+          setRankUpModalRank(rankCheck.newlyUnlockedRank);
+          playSound('rankUp');
+        }, 450);
+      } else if (rewardRes.xpAwarded > 0) {
+        playSound('coin');
+      }
+
+      setState((prev) => ({
+        ...prev,
+        xp: prev.xp + rewardRes.xpAwarded,
+        achievedRankIds: rankCheck.updatedAchievedRankIds,
+        rewardLedger: rewardRes.updatedLedger,
+        dailyChallenges: prev.dailyChallenges.map((ch) =>
+          ch.kind === 'complete_game_round'
+            ? { ...ch, current: Math.min(ch.target, ch.current + 1) }
+            : ch
+        ),
+      }));
+
+      return { xpAwarded: rewardRes.xpAwarded };
+    },
+    [playSound]
+  );
+
   const resetAllLocalProgress = useCallback(() => {
     appStateRepository.clearAll();
     void clearLessonDraftPhotos().catch(() => {});
@@ -1995,6 +2039,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      recordGameResult,
       cloudSyncStatus,
       lastCloudSyncAt,
       syncNow,
@@ -2051,6 +2096,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      recordGameResult,
       cloudSyncStatus,
       lastCloudSyncAt,
       syncNow,

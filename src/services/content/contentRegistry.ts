@@ -9,6 +9,7 @@ import {
 } from '../../data/polishLekturyPassports';
 import {
   mapRemoteTaskToTaskDefinition,
+  resolveCkeOriginMeta,
   type RemoteChapterPack,
   type RemoteCkeSheet,
   type RemoteTaskRecord,
@@ -19,6 +20,7 @@ import type {
   LessonDefinition,
   SubjectId,
   TaskDefinition,
+  TaskFilter,
 } from '../../types/domain';
 import { contentPackService } from './contentPackService';
 
@@ -191,6 +193,31 @@ function formatNodeNumber(lessonId: string): string {
 
 function compareLessonIds(a: string, b: string): number {
   return a.localeCompare(b, 'pl', { numeric: true });
+}
+
+/**
+ * Czysty filtr Bazy Zadań i Mini-Arkusza (cke-audit-and-data-plan.md §5.2).
+ * Filtry są łączone operatorem AND; zadanie bez `origin` (trening lokalny)
+ * nigdy nie przechodzi filtru pochodzenia ani rocznika CKE.
+ */
+export function applyTaskFilter(
+  tasks: readonly TaskDefinition[],
+  filter?: TaskFilter
+): TaskDefinition[] {
+  const active = filter ?? {};
+  return tasks.filter((task) => {
+    if (active.origin && task.origin?.kind !== active.origin) return false;
+    if (active.chapterId && task.chapterId !== active.chapterId) return false;
+    if (active.year !== undefined) {
+      const targetYear = active.year;
+      const matchesFlatYear = task.year === targetYear;
+      const matchesOccurrenceYear =
+        task.origin?.kind === 'cke_official' &&
+        resolveCkeOriginMeta(task.origin).occurrenceYears.includes(targetYear);
+      if (!matchesFlatYear && !matchesOccurrenceYear) return false;
+    }
+    return true;
+  });
 }
 
 function buildGeneratedTheory(
@@ -372,9 +399,21 @@ class ContentRegistryStore {
     return this.ckeSheetsBySubject[subjectId] ?? [];
   }
 
-  getMiniExamTasksForSubject(subjectId: SubjectId): TaskDefinition[] {
+  private getSubjectTaskPool(subjectId: SubjectId): TaskDefinition[] {
     const chapters = SUBJECT_CHAPTERS[subjectId];
-    const pool = chapters.flatMap((ch) => this.chapterTasks[ch.chapterId] ?? []);
+    return chapters.flatMap((ch) => this.chapterTasks[ch.chapterId] ?? []);
+  }
+
+  /**
+   * Pula zadań danego przedmiotu po filtrach (origin / chapterId / year).
+   * Działa w 100% lokalnie na załadowanych paczkach — zero odczytów Firestore.
+   */
+  getFilteredTasks(subjectId: SubjectId, filter: TaskFilter): TaskDefinition[] {
+    return applyTaskFilter(this.getSubjectTaskPool(subjectId), filter);
+  }
+
+  getMiniExamTasksForSubject(subjectId: SubjectId): TaskDefinition[] {
+    const pool = this.getSubjectTaskPool(subjectId);
     if (pool.length < 5) {
       return subjectId === 'math' ? MATH_MINI_EXAM_TASKS : pool;
     }
