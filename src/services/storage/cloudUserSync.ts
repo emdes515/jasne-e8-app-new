@@ -317,13 +317,22 @@ export async function recordExamAttemptInCloud(
 
   try {
     const ref = doc(db, 'users', user.uid, 'exam_attempts', attempt.id);
+    const sheetId = attempt.sheetId?.trim() || `mini_exam_${attempt.subjectId}`;
+    const mode = attempt.mode ?? 'mini_exam';
+    const rawDuration =
+      typeof attempt.durationSeconds === 'number' &&
+      Number.isFinite(attempt.durationSeconds)
+        ? Math.round(attempt.durationSeconds)
+        : 900;
+    const durationSec = Math.max(0, Math.min(86400, rawDuration));
+
     await setDoc(ref, {
-      sheetId: `mini_exam_${attempt.subjectId}`,
-      mode: 'mini_exam',
+      sheetId,
+      mode,
       scorePercent: Math.max(0, Math.min(100, attempt.scorePercent)),
       pointsEarned: Math.max(0, attempt.pointsEarned),
       pointsMax: Math.max(1, attempt.pointsMax),
-      durationSec: 900,
+      durationSec,
       completedAt: serverTimestamp(),
     });
     return true;

@@ -14,6 +14,7 @@ import {
   AppState,
   AgeBracket,
   DailyGoalMinutes,
+  ExamAttemptMode,
   ExamAttemptRecord,
   LegalConsentRecord,
   LessonViewStage,
@@ -296,6 +297,9 @@ interface AppStateContextValue {
         xpEarned: number;
       }
     >;
+    sheetId?: string;
+    mode?: ExamAttemptMode;
+    durationSeconds?: number;
   }) => ExamAttemptRecord;
 
   // Mini-Games (no heart loss)
@@ -1768,6 +1772,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           xpEarned: number;
         }
       >;
+      sheetId?: string;
+      mode?: ExamAttemptMode;
+      durationSeconds?: number;
     }): ExamAttemptRecord => {
       const cur = stateRef.current;
       const nowMs = Date.now();
@@ -1884,6 +1891,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         pointsMax,
         xpEarned: rewardRes.xpAwarded,
         coinsEarned: rewardRes.coinsAwarded,
+        ...(params.sheetId ? { sheetId: params.sheetId } : {}),
+        ...(params.mode ? { mode: params.mode } : {}),
+        ...(typeof params.durationSeconds === 'number'
+          ? { durationSeconds: params.durationSeconds }
+          : {}),
       };
 
       setState((prev) => ({
