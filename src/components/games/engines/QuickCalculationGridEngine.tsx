@@ -1,0 +1,325 @@
+'use client';
+
+// src/components/games/engines/QuickCalculationGridEngine.tsx
+// Silnik 6 (plan §3.2, gry #18–#20): plansza 3×3 (9 kafli) lub 3×4 (12 kafli)
+// z celem u góry (np. „Zaznacz wszystkie liczby podzielne przez 3”).
+// Wielokrotny wybór z licznikiem „Znaleziono X z Y”. Tryb `instantFeedback`
+// ocenia każde dotknięcie od razu; tryb zbiorczy czeka na `Sprawdź`.
+// Stan zaznaczenia rozpoznawalny bez koloru: obramowanie + ikona ✓/✕.
+// Podpowiedź (note) pochkazuje się po rundzie dla pomyłek i pominiętych celów.
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type {
+  GameRoundResult,
+  QuickCalculationGridConfig,
+} from '../../../types/games';
+import { MathText } from '../../ui/MathText';
+
+// ---------------------------------------------------------------------------
+// Czyste funkcje pomocnicze (testowalne bez Reacta)
+// ---------------------------------------------------------------------------
+
+export interface GridTile {
+  id: string;
+  content: QuickCalculationGridConfig['tiles'][number]['content'];
+  isTarget: boolean;
+  note?: string;
+}
+
+/** Układ planszy: 9 kafli = 3×3, 12 kafli = 3×4, inne długości = 3 kolumny. */
+export function gridLayoutFor(count: number): {
+  cols: 3;
+  rows: number;
+  preset: '3x3' | '3x4' | 'custom';
+} {
+  if (count === 9) return { cols: 3, rows: 3, preset: '3x3' };
+  if (count === 12) return { cols: 3, rows: 4, preset: '3x4' };
+  return { cols: 3, rows: Math.max(1, Math.ceil(count / 3)), preset: 'custom' };
+}
+
+export interface GridSelectionEvaluation {
+  /** Zaznaczone kafle, które są celami. */
+  correctIds: string[];
+  /** Zaznaczone kafle, które celami nie są. */
+  wrongIds: string[];
+  /** Cele niezaznaczone. */
+  missedIds: string[];
+  /** Wszystkie cele znalezione i zero pomyłek. */
+  isComplete: boolean;
+}
+
+/** Ocena zaznaczenia względem kafli-celów. */
+export function evaluateGridSelection(
+  tiles: ReadonlyArray<Pick<GridTile, 'id' | 'isTarget'>>,
+  selectedIds: ReadonlySet<string>
+): GridSelectionEvaluation {
+  const correctIds: string[] = [];
+  const wrongIds: string[] = [];
+  const missedIds: string[] = [];
+  for (const tile of tiles) {
+    const selected = selectedIds.has(tile.id);
+    if (selected && tile.isTarget) correctIds.push(tile.id);
+    else if (selected && !tile.isTarget) wrongIds.push(tile.id);
+    else if (!selected && tile.isTarget) missedIds.push(tile.id);
+  }
+  return {
+    correctIds,
+    wrongIds,
+    missedIds,
+    isComplete: wrongIds.length === 0 && missedIds.length === 0 && correctIds.length > 0,
+  };
+}
+
+/** Wynik rundy przekazywany do hosta (host ubogaca go o gameId/XP). */
+export type QuickCalculationGridRoundResult = Pick<
+  GameRoundResult,
+  'scorePercent' | 'correctMoves' | 'wrongMoves' | 'bestCombo' | 'durationMs' | 'completedAt'
+>;
+
+// ---------------------------------------------------------------------------
+// Komponent silnika
+// ---------------------------------------------------------------------------
+
+export interface QuickCalculationGridEngineProps {
+  config: QuickCalculationGridConfig;
+  /** Wywoływane raz, gdy wszystkie cele zostały znalezione bez pomyłek aktywnych. */
+  onComplete?: (result: QuickCalculationGridRoundResult) => void;
+  /** Zmiana klucza remontuje silnik („Zagraj ponownie”). */
+  roundKey?: number;
+}
+
+type TileVisualState = 'idle' | 'selected' | 'correct' | 'wrong';
+
+export function QuickCalculationGridEngine(props: QuickCalculationGridEngineProps) {
+  // Remont silnika przy nowej rundzie — czysty reset całego stanu.
+  const { roundKey, ...innerProps } = props;
+  return <QuickGridInner key={roundKey ?? 0} {...innerProps} />;
+}
+
+function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps) {
+  const layout = useMemo(() => gridLayoutFor(config.tiles.length), [config.tiles.length]);
+  const targetCount = Math.min(
+    config.targetCount,
+    config.tiles.filter((tile) => tile.isTarget).length
+  );
+
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [wrongMoves, setWrongMoves] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const [checked, setChecked] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const startedAtRef = useRef(0);
+  const completedRef = useRef(false);
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
+
+  const foundCount = useMemo(
+    () => config.tiles.filter((tile) => tile.isTarget && selectedIds.has(tile.id)).length,
+    [config.tiles, selectedIds]
+  );
+
+  const finish = useCallback(
+    (finalCorrect: number, finalWrong: number) => {
+      if (completedRef.current) return;
+      completedRef.current = true;
+      setFinished(true);
+      setFeedback(`Wszystkie cele znalezione — ${finalCorrect} z ${targetCount}.`);
+      const total = finalCorrect + finalWrong;
+      onComplete?.({
+        scorePercent: total === 0 ? 100 : Math.round((finalCorrect / total) * 100),
+        correctMoves: finalCorrect,
+        wrongMoves: finalWrong,
+        bestCombo: finalWrong === 0 ? finalCorrect : 0,
+        durationMs: Date.now() - startedAtRef.current,
+        completedAt: Date.now(),
+      });
+    },
+    [onComplete, targetCount]
+  );
+
+  const handleToggle = useCallback(
+    (tile: GridTile) => {
+      if (finished) return;
+      const isLocked = config.instantFeedback && tile.isTarget && selectedIds.has(tile.id);
+      if (isLocked) return;
+
+      setChecked(false);
+      setFeedback('');
+
+      if (config.instantFeedback) {
+        const next = new Set(selectedIds);
+        if (next.has(tile.id)) {
+          next.delete(tile.id);
+          setSelectedIds(next);
+          return;
+        }
+        next.add(tile.id);
+        setSelectedIds(next);
+        if (tile.isTarget) {
+          const found = config.tiles.filter((t) => t.isTarget && next.has(t.id)).length;
+          if (found >= targetCount) {
+            finish(found, wrongMoves);
+          } else {
+            setFeedback(`Dobrze! Znaleziono ${found} z ${targetCount}.`);
+          }
+        } else {
+          setWrongMoves((n) => n + 1);
+          setFeedback(tile.note ?? 'To nie jest ten rodzaj — poszukaj dalej.');
+        }
+        return;
+      }
+
+      // Tryb zbiorczy: zwykłe przełączanie.
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(tile.id)) next.delete(tile.id);
+        else next.add(tile.id);
+        return next;
+      });
+    },
+    [finished, config.instantFeedback, config.tiles, targetCount, selectedIds, wrongMoves, finish]
+  );
+
+  const handleCheck = useCallback(() => {
+    const evaluation = evaluateGridSelection(config.tiles, selectedIds);
+    setChecked(true);
+    if (evaluation.isComplete) {
+      finish(evaluation.correctIds.length, wrongMoves);
+      return;
+    }
+    const newWrong = wrongMoves + evaluation.wrongIds.length;
+    setWrongMoves(newWrong);
+    // W trybie zbiorczym pomyłki zostają odznaczone, trafienia zablokowane.
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      evaluation.wrongIds.forEach((id) => next.delete(id));
+      return next;
+    });
+    setFeedback(
+      evaluation.wrongIds.length > 0
+        ? `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'} — poprawione. Znaleziono ${evaluation.correctIds.length} z ${targetCount}.`
+        : `Brakuje jeszcze ${evaluation.missedIds.length} ${evaluation.missedIds.length === 1 ? 'celu' : 'celów'}.`
+    );
+  }, [config.tiles, selectedIds, wrongMoves, targetCount, finish]);
+
+  const visualState = (tile: GridTile): TileVisualState => {
+    if (config.instantFeedback || checked || finished) {
+      if (tile.isTarget && selectedIds.has(tile.id)) return 'correct';
+      if (checked && !tile.isTarget && selectedIds.has(tile.id)) return 'wrong';
+    }
+    return selectedIds.has(tile.id) ? 'selected' : 'idle';
+  };
+
+  const showNotes = checked || finished;
+
+  return (
+    <section
+      aria-label="Siatka szybkiego liczenia"
+      className="flex w-full min-w-0 flex-col gap-4"
+    >
+      <MathText
+        text={config.instruction}
+        className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
+      />
+      <p className="text-xs font-bold text-[var(--text-secondary)]">
+        Znaleziono {Math.min(foundCount, targetCount)} z {targetCount}
+      </p>
+
+      <div
+        className="grid w-full min-w-0 gap-2"
+        style={{ gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))` }}
+        role="group"
+        aria-label={`Kafle, ${layout.cols} kolumny`}
+      >
+        {config.tiles.map((tile) => {
+          const state = visualState(tile);
+          const isLocked =
+            finished || (config.instantFeedback && tile.isTarget && selectedIds.has(tile.id));
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              role="checkbox"
+              aria-checked={selectedIds.has(tile.id)}
+              onClick={() => handleToggle(tile)}
+              disabled={isLocked}
+              aria-label={
+                `${tile.content.ariaLabel ?? tile.content.value}` +
+                (state === 'correct' ? ' — trafienie' : '') +
+                (state === 'wrong' ? ' — pomyłka' : '')
+              }
+              className={`flex min-h-20 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 text-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed ${
+                state === 'correct'
+                  ? 'border-[var(--success)] bg-[var(--success)]/10'
+                  : state === 'wrong'
+                    ? 'border-[var(--danger)] bg-[var(--danger)]/10'
+                    : state === 'selected'
+                      ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]'
+              }`}
+            >
+              <span className="flex items-center gap-1 text-sm text-[var(--text-primary)] sm:text-base">
+                <SelectionMark state={state} />
+                <MathText text={tile.content.value} />
+              </span>
+              {state === 'wrong' && tile.note ? (
+                <span className="text-[11px] font-semibold text-[var(--danger)]">{tile.note}</span>
+              ) : null}
+              {showNotes && state === 'correct' && tile.note ? (
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">{tile.note}</span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        {!config.instantFeedback ? (
+          <button
+            type="button"
+            onClick={handleCheck}
+            disabled={finished || selectedIds.size === 0}
+            className="min-h-11 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
+          >
+            Sprawdź zaznaczenie
+          </button>
+        ) : null}
+        <p aria-live="polite" role="status" className="min-w-0 flex-1 text-sm font-semibold text-[var(--text-primary)]">
+          {feedback || `Pomyłki: ${wrongMoves}`}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Ikona stanu — stan rozpoznawalny bez koloru (kształt + kontrast). */
+function SelectionMark({ state }: { state: TileVisualState }) {
+  if (state === 'correct') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
+        <path d="M3 8.5 6.5 12 13 4.5" stroke="var(--success)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (state === 'wrong') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
+        <path d="M4 4l8 8M12 4l-8 8" stroke="var(--danger)" strokeWidth={2.5} strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (state === 'selected') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
+        <circle cx={8} cy={8} r={5.5} stroke="var(--accent-primary)" strokeWidth={2.5} />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
+      <circle cx={8} cy={8} r={5.5} stroke="var(--border-subtle)" strokeWidth={2} />
+    </svg>
+  );
+}
