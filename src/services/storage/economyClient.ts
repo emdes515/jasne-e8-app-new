@@ -1,5 +1,5 @@
-import { getToken, initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 import { getFirebaseAuthClient } from '../../lib/firebase';
+import { getAppCheckToken } from '../../lib/appCheckClient';
 
 interface PurchaseRequest {
   type: 'streak_shield' | 'shop_item';
@@ -11,8 +11,6 @@ type PurchaseResult =
   | { status: 'confirmed'; price?: number }
   | { status: 'unavailable' }
   | { status: 'rejected'; message: string };
-
-let appCheck: AppCheck | undefined;
 
 function verificationFailed(): PurchaseResult {
   return { status: 'rejected', message: 'Nie udało się zweryfikować sesji zakupu.' };
@@ -38,16 +36,11 @@ export async function purchaseItemInCloud(request: PurchaseRequest): Promise<Pur
     'Content-Type': 'application/json',
   };
   const siteKey = process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY;
-  if (siteKey) {
-    try {
-      appCheck ??= initializeAppCheck(auth.app, {
-        provider: new ReCaptchaEnterpriseProvider(siteKey),
-      });
-      headers['X-Firebase-AppCheck'] = (await getToken(appCheck)).token;
-    } catch {
-      if (navigator.onLine === false) return { status: 'unavailable' };
-      // Bramka serwera rozróżnia brak Admin SDK od nieudanej weryfikacji aplikacji.
-    }
+  const appCheckToken = await getAppCheckToken(auth.app);
+  if (appCheckToken) {
+    headers['X-Firebase-AppCheck'] = appCheckToken;
+  } else if (siteKey && navigator.onLine === false) {
+    return { status: 'unavailable' };
   }
 
   if (auth.currentUser !== user) return verificationFailed();
