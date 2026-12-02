@@ -16,6 +16,7 @@ import {
   DailyGoalMinutes,
   ExamAttemptRecord,
   LegalConsentRecord,
+  LessonViewStage,
   LumiLoadout,
   NavTabId,
   RankDefinition,
@@ -185,13 +186,13 @@ interface AppStateContextValue {
   shieldBurstTick: number;
   heartEventTick: { type: 'loss' | 'restore'; tick: number } | null;
 
-  // Active Lesson View mode ('none' | 'theory' | 'tasks' | 'summary')
-  lessonViewStage: 'none' | 'theory' | 'tasks' | 'summary';
+  // Active Lesson View mode ('none' | 'theory' | 'minigame' | 'tasks' | 'summary')
+  lessonViewStage: LessonViewStage;
   hasStudentAccount: boolean;
   lessonAccountRequired: boolean;
   dismissLessonAccount: () => void;
   continueAfterSignIn: () => void;
-  setLessonViewStage: (stage: 'none' | 'theory' | 'tasks' | 'summary') => void;
+  setLessonViewStage: (stage: LessonViewStage) => void;
   lastSessionSummary: SessionCompletionSummary | null;
   clearSessionSummary: () => void;
 
@@ -329,9 +330,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
   const [lastCloudSyncAt, setLastCloudSyncAt] = useState<number | null>(null);
   const [lessonAccountRequest, setLessonAccountRequest] = useState<{ lessonId: string; action: "theory" | "tasks"; review?: boolean } | null>(null);
-  const [requestedLessonStage, setLessonViewStage] = useState<
-    'none' | 'theory' | 'tasks' | 'summary'
-  >('none');
+  const [requestedLessonStage, setLessonViewStage] = useState<LessonViewStage>('none');
   const [lastSessionSummary, setLastSessionSummary] =
     useState<SessionCompletionSummary | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);

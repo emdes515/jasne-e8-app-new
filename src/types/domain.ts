@@ -2,7 +2,14 @@
 
 export type SubjectId = 'math' | 'polish' | 'english';
 
-export type NavTabId = 'start' | 'learn' | 'vault' | 'exam' | 'ranking' | 'profile';
+export type NavTabId =
+  | 'start'
+  | 'learn'
+  | 'games'
+  | 'vault'
+  | 'exam'
+  | 'ranking'
+  | 'profile';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -96,6 +103,66 @@ export type TaskType =
 
 export type TaskEvalOutcome = 'correct' | 'partial' | 'wrong' | 'ungraded';
 
+/**
+ * Sesja egzaminacyjna arkusza CKE:
+ * - `main` — termin główny (maj),
+ * - `additional` — termin dodatkowy (czerwiec),
+ * - `mock` — materiał próbny, diagnostyczny lub pokazowy.
+ */
+export type ExamSession = 'main' | 'additional' | 'mock';
+
+/**
+ * Jedno potwierdzone wystąpienie zadania w arkuszu CKE.
+ * Para `sheetId + taskNumber` jest unikalna dla wystąpienia.
+ */
+export interface CkeOccurrence {
+  sheetId: string;
+  taskNumber: number;
+  pdfPages?: number[];
+  scoringPdfPages?: number[];
+}
+
+/**
+ * Pochodzenie zadania (SSOT: cke-audit-and-data-plan.md §3.1).
+ * Kształt pozostaje kompatybilny z płaskimi rekordami ze Studio:
+ * `occurrences` jest opcjonalne do czasu pełnego importu metryk arkuszy.
+ */
+export type TaskOrigin =
+  | {
+      kind: 'cke_official';
+      sheetId?: string;
+      year?: number;
+      session?: string;
+      taskNumber?: number | string;
+      occurrences?: CkeOccurrence[];
+    }
+  | {
+      kind: 'jasne_cke_variant';
+      inspiredByTaskId?: string;
+      authorVersion?: number;
+    }
+  | { kind: 'jasne_original' };
+
+/**
+ * Odznaka źródła CKE — projekcja arkusza i wystąpienia zadania,
+ * np. `{ label: 'CKE 2024', year: 2024, session: 'main' }`.
+ */
+export interface ExamBadge {
+  label: string;
+  year: number;
+  session: ExamSession;
+}
+
+/** Filtry Bazy Zadań i Mini-Arkusza (łączone operatorem AND). */
+export interface TaskFilter {
+  /** `cke_official` = „Tylko prawdziwe CKE”. */
+  origin?: TaskOrigin['kind'];
+  /** Dział główny zadania, np. `math_ch04`. */
+  chapterId?: string;
+  /** Rocznik potwierdzonego wystąpienia CKE. */
+  year?: number;
+}
+
 export interface TaskOption {
   id: string; // 'A' | 'B' | 'C' | 'D' | 'TRUE' | 'FALSE'
   label: string;
@@ -132,6 +199,17 @@ export interface TaskDefinition {
   ckeTrapNote?: string;
   goldenHabit?: string;
   hints: [string, string, string]; // 3 levels, never containing the final answer
+
+  // Pochodzenie CKE (opcjonalne — zadania treningowe bez źródła pozostają ważne)
+  origin?: TaskOrigin;
+  /** Dział główny (`taxonomy.primaryChapterId`) z paczki zdalnej. */
+  chapterId?: string;
+  /** Rocznik potwierdzonego wystąpienia CKE (z `origin`). */
+  year?: number;
+  /** Surowa sesja z rekordu zdalnego (znormalizowana w `examBadge`). */
+  session?: string;
+  /** Odznaka źródła — wyłącznie dla potwierdzonych zadań `cke_official` z rocznikiem. */
+  examBadge?: ExamBadge;
 }
 
 export interface BentoTheoryCard {
@@ -157,6 +235,15 @@ export interface BentoTheoryCard {
     rightTitle: string;
     rightMath: string;
     rightNote: string;
+  };
+  /** Opcjonalny wizualny mikro-diagram karty (np. potęgi, kąty, procenty). */
+  visual?: TaskVisualAsset;
+  /** Opcjonalne szybkie pytanie A/B między krokami przykładu (checkpoint aktywnego czytania). */
+  checkpoint?: {
+    question: string;
+    options: Array<{ id: string; label: string }>;
+    correctOptionId: string;
+    feedbackByOptionId?: Record<string, string>;
   };
 }
 
@@ -233,6 +320,10 @@ export interface ExamAttemptRecord {
   pointsMax: number;
   xpEarned: number;
   coinsEarned: number;
+  /** ID pełnego arkusza CKE, gdy podejście dotyczyło oficjalnego arkusza. */
+  sheetId?: string;
+  /** Tryb podejścia — pozwala odróżnić pełny arkusz CKE od mini-arkusza i pojedynczego zadania. */
+  mode?: 'mini' | 'cke_sheet' | 'custom_topic' | 'single_task';
 }
 
 export type DailyChallengeKind =
@@ -242,7 +333,11 @@ export type DailyChallengeKind =
   | 'open_task_ai'
   | 'complete_mini_exam'
   | 'exam_80_percent'
-  | 'practice_3_tasks';
+  | 'practice_3_tasks'
+  | 'complete_game_round';
+
+/** Etap widoku lekcji — `minigame` obsługuje wplecione mini-gierki (PR-06A). */
+export type LessonViewStage = 'none' | 'theory' | 'minigame' | 'tasks' | 'summary';
 
 export interface DailyChallengeDefinition {
   id: string;

@@ -19,6 +19,7 @@ import type {
   LessonDefinition,
   SubjectId,
   TaskDefinition,
+  TaskFilter,
 } from '../../types/domain';
 import { contentPackService } from './contentPackService';
 
@@ -191,6 +192,23 @@ function formatNodeNumber(lessonId: string): string {
 
 function compareLessonIds(a: string, b: string): number {
   return a.localeCompare(b, 'pl', { numeric: true });
+}
+
+/**
+ * Czysty filtr Bazy Zadań i Mini-Arkusza (cke-audit-and-data-plan.md §5.2).
+ * Filtry są łączone operatorem AND; zadanie bez `origin` (trening lokalny)
+ * nigdy nie przechodzi filtru pochodzenia ani rocznika CKE.
+ */
+export function applyTaskFilter(
+  tasks: readonly TaskDefinition[],
+  filter: TaskFilter
+): TaskDefinition[] {
+  return tasks.filter((task) => {
+    if (filter.origin && task.origin?.kind !== filter.origin) return false;
+    if (filter.chapterId && task.chapterId !== filter.chapterId) return false;
+    if (filter.year !== undefined && task.year !== filter.year) return false;
+    return true;
+  });
 }
 
 function buildGeneratedTheory(
@@ -370,6 +388,16 @@ class ContentRegistryStore {
 
   getCkeSheetsForSubject(subjectId: SubjectId): RemoteCkeSheet[] {
     return this.ckeSheetsBySubject[subjectId] ?? [];
+  }
+
+  /**
+   * Pula zadań danego przedmiotu po filtrach (origin / chapterId / year).
+   * Działa w 100% lokalnie na załadowanych paczkach — zero odczytów Firestore.
+   */
+  getFilteredTasks(subjectId: SubjectId, filter: TaskFilter): TaskDefinition[] {
+    const chapters = SUBJECT_CHAPTERS[subjectId];
+    const pool = chapters.flatMap((ch) => this.chapterTasks[ch.chapterId] ?? []);
+    return applyTaskFilter(pool, filter);
   }
 
   getMiniExamTasksForSubject(subjectId: SubjectId): TaskDefinition[] {

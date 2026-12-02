@@ -1,6 +1,52 @@
-import type { SubjectId, TaskDefinition, TaskOption, TaskType } from './domain';
+import type {
+  CkeOccurrence,
+  ExamBadge,
+  ExamSession,
+  SubjectId,
+  TaskDefinition,
+  TaskOption,
+  TaskOrigin,
+  TaskType,
+} from './domain';
 
 export type TaskOriginKind = 'cke_official' | 'jasne_cke_variant' | 'jasne_original';
+
+/** Etykiety odznaki CKE wg sesji (wystąpienia oryginalne; wariant JASNE ich nie dostaje). */
+const EXAM_BADGE_SESSION_LABELS: Record<ExamSession, string> = {
+  main: 'CKE',
+  additional: 'CKE · sesja dodatkowa',
+  mock: 'CKE · materiał próbny',
+};
+
+/**
+ * Normalizuje surową sesję z rekordu zdalnego. Niepotwierdzone wartości
+ * (np. „próbny”, „diagnostyczny”) traktujemy jak materiał próbny — rekord
+ * z niespójną sesją nigdy nie dostaje odznaki terminu głównego.
+ */
+export function normalizeExamSession(rawSession?: string): ExamSession | undefined {
+  if (!rawSession) return undefined;
+  if (rawSession === 'main' || rawSession === 'additional' || rawSession === 'mock') {
+    return rawSession;
+  }
+  return 'mock';
+}
+
+/**
+ * Buduje odznakę źródła wyłącznie dla potwierdzonych zadań `cke_official`
+ * z rocznikiem (cke-audit-and-data-plan.md §3.1).
+ */
+export function buildExamBadge(origin: TaskOrigin): ExamBadge | undefined {
+  if (origin.kind !== 'cke_official' || typeof origin.year !== 'number') {
+    return undefined;
+  }
+  const session = normalizeExamSession(origin.session);
+  if (!session) return undefined;
+  return {
+    label: `${EXAM_BADGE_SESSION_LABELS[session]} ${origin.year}`,
+    year: origin.year,
+    session,
+  };
+}
 
 export type MathTaskKind =
   | 'single_choice'
@@ -36,6 +82,8 @@ export interface RemoteTaskRecord {
     session?: string;
     taskNumber?: string | number;
     inspiredByTaskId?: string;
+    /** Potwierdzone wystąpienia w arkuszach (para `sheetId + taskNumber` jest unikalna). */
+    occurrences?: CkeOccurrence[];
   };
   taxonomy: {
     primaryChapterId: string;
@@ -186,6 +234,10 @@ export function mapRemoteTaskToTaskDefinition(remote: RemoteTaskRecord): TaskDef
     !embeddedOptions &&
     (remote.kind === 'open_calculation' || remote.kind === 'open_proof');
 
+  // Pochodzenie CKE: zachowujemy pełny obiekt origin i metadane projekcji
+  const remoteOrigin: TaskOrigin = { ...remote.origin };
+  const examBadge = buildExamBadge(remoteOrigin);
+
   return {
     id: remote.id,
     subjectId: remote.subjectId,
@@ -211,5 +263,10 @@ export function mapRemoteTaskToTaskDefinition(remote: RemoteTaskRecord): TaskDef
     explanationSteps: remote.explanation?.steps,
     ckeTrapNote: remote.explanation?.ckeTrapNote,
     hints,
+    origin: remoteOrigin,
+    chapterId: remote.taxonomy.primaryChapterId,
+    year: remoteOrigin.kind === 'cke_official' ? remoteOrigin.year : undefined,
+    session: remoteOrigin.kind === 'cke_official' ? remoteOrigin.session : undefined,
+    examBadge,
   };
 }
