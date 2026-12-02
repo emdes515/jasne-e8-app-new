@@ -1,0 +1,695 @@
+'use client';
+
+// src/components/games/engines/GameEngineHost.tsx
+// Wspólna powłoka sesji gry (plan §3.1): etapy rundy, HUD (pasek postępu,
+// wynik, combo), dźwięki, brak utraty serc oraz ekran podsumowania rundy.
+// Zasady wspólne: 0 utraty serc (błąd resetuje wyłącznie combo), punktacja
+// przez `getComboMultiplier`, treść kafelków przez `GameTile` (MathText/mini-SVG).
+
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { motion } from 'motion/react';
+import type {
+  GameEngineType,
+  GameRoundResult,
+  GameSessionStage,
+  GameTileContent,
+  MemoryMatchConfig,
+  PairConnectConfig,
+  SpeedSwipeConfig,
+} from '../../../types/games';
+import { getComboMultiplier } from '../../../lib/gamification';
+import { soundEngine } from '../../../services/audio/soundEngine';
+import { MathText } from '../../ui/MathText';
+import { TactileButton } from '../../ui/TactileButton';
+import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
+import { MemoryMatchEngine } from './MemoryMatchEngine';
+import { SpeedSwipeEngine } from './SpeedSwipeEngine';
+import { PairConnectEngine } from './PairConnectEngine';
+
+// ---------------------------------------------------------------------------
+// Współdzielone czyste funkcje pomocnicze (używane też przez silniki i testy)
+// ---------------------------------------------------------------------------
+
+/** Deterministyczny generator liczb pseudolosowych (mulberry32). */
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Tasowanie Fishera–Yatesa bez mutacji wejścia. */
+export function shuffled<T>(items: readonly T[], rng: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = out[i];
+    out[i] = out[j];
+    out[j] = tmp;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Bezpieczny parser mini-SVG (biała lista tagów i atrybutów — zero dangerouslySetInnerHTML)
+// ---------------------------------------------------------------------------
+
+const ALLOWED_SVG_TAGS = new Set([
+  'svg',
+  'path',
+  'circle',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'g',
+  'text',
+]);
+
+const SVG_ATTR_MAP: Record<string, string> = {
+  viewbox: 'viewBox',
+  width: 'width',
+  height: 'height',
+  x: 'x',
+  y: 'y',
+  x1: 'x1',
+  y1: 'y1',
+  x2: 'x2',
+  y2: 'y2',
+  cx: 'cx',
+  cy: 'cy',
+  r: 'r',
+  rx: 'rx',
+  ry: 'ry',
+  d: 'd',
+  points: 'points',
+  fill: 'fill',
+  stroke: 'stroke',
+  'stroke-width': 'strokeWidth',
+  'stroke-linecap': 'strokeLinecap',
+  'stroke-linejoin': 'strokeLinejoin',
+  'stroke-dasharray': 'strokeDasharray',
+  opacity: 'opacity',
+  'fill-opacity': 'fillOpacity',
+  'stroke-opacity': 'strokeOpacity',
+  transform: 'transform',
+  'text-anchor': 'textAnchor',
+  'dominant-baseline': 'dominantBaseline',
+  'font-size': 'fontSize',
+  'font-weight': 'fontWeight',
+  'font-family': 'fontFamily',
+  xmlns: 'xmlns',
+  class: 'className',
+  'aria-hidden': 'aria-hidden',
+};
+
+export interface SafeSvgNode {
+  tag: string;
+  attrs: Record<string, string>;
+  children: Array<SafeSvgNode | string>;
+}
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+function isSafeSvgAttrValue(value: string): boolean {
+  const normalized = value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+  if (
+    normalized.includes('javascript:') ||
+    normalized.includes('vbscript:') ||
+    normalized.includes('data:') ||
+    normalized.includes('expression(') ||
+    normalized.includes('url(')
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function parseSvgAttributes(rawAttrs: string): Record<string, string> | null {
+  const attrs: Record<string, string> = {};
+  const attrRegex = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = attrRegex.exec(rawAttrs)) !== null) {
+    const between = rawAttrs.slice(lastIndex, match.index).trim();
+    if (between.length > 0) return null;
+    lastIndex = attrRegex.lastIndex;
+
+    const rawName = match[1].toLowerCase();
+    if (rawName.startsWith('on') || rawName === 'style' || rawName === 'href' || rawName.endsWith(':href')) {
+      return null;
+    }
+    const mappedName = SVG_ATTR_MAP[rawName];
+    if (!mappedName) return null;
+
+    const rawValue = decodeXmlEntities(match[2] ?? match[3] ?? '');
+    if (!isSafeSvgAttrValue(rawValue)) return null;
+
+    attrs[mappedName] = rawValue;
+  }
+
+  if (rawAttrs.slice(lastIndex).trim().length > 0) return null;
+  return attrs;
+}
+
+/**
+ * Parsuje ciąg SVG wyłącznie w oparciu o białą listę tagów i atrybutów.
+ * Zwraca `null`, jeśli wykryto jakikolwiek element/atrybut spoza białej listy.
+ */
+export function parseSafeGameSvg(svg: string): SafeSvgNode | null {
+  const trimmed = svg.trim();
+  if (!trimmed || trimmed.includes('<!') || trimmed.includes('<?')) {
+    return null;
+  }
+
+  const tokenRegex = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)([^>]*?)(\/?)>/g;
+  const stack: SafeSvgNode[] = [];
+  let root: SafeSvgNode | null = null;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenRegex.exec(trimmed)) !== null) {
+    const textBetween = trimmed.slice(cursor, match.index);
+    cursor = tokenRegex.lastIndex;
+
+    if (textBetween.length > 0) {
+      if (stack.length === 0) {
+        if (textBetween.trim().length > 0) return null;
+      } else {
+        const current = stack[stack.length - 1];
+        if (current.tag === 'text') {
+          current.children.push(decodeXmlEntities(textBetween));
+        } else if (textBetween.trim().length > 0) {
+          return null;
+        }
+      }
+    }
+
+    const isClosing = match[1] === '/';
+    const tag = match[2].toLowerCase();
+    const rawAttrs = match[3] ?? '';
+    const isSelfClosing = match[4] === '/';
+
+    if (!ALLOWED_SVG_TAGS.has(tag)) return null;
+
+    if (isClosing) {
+      if (isSelfClosing || rawAttrs.trim().length > 0) return null;
+      const top = stack.pop();
+      if (!top || top.tag !== tag) return null;
+      continue;
+    }
+
+    const attrs = parseSvgAttributes(rawAttrs);
+    if (!attrs) return null;
+
+    const node: SafeSvgNode = { tag, attrs, children: [] };
+    if (stack.length === 0) {
+      if (root !== null || tag !== 'svg') return null;
+      root = node;
+    } else {
+      stack[stack.length - 1].children.push(node);
+    }
+
+    if (!isSelfClosing) {
+      stack.push(node);
+    }
+  }
+
+  if (trimmed.slice(cursor).trim().length > 0) return null;
+  if (stack.length !== 0) return null;
+  return root;
+}
+
+function renderSafeSvgNode(node: SafeSvgNode, key: number): React.ReactElement {
+  const children = node.children.map((child, idx) =>
+    typeof child === 'string' ? child : renderSafeSvgNode(child, idx)
+  );
+  return React.createElement(node.tag, { ...node.attrs, key }, ...children);
+}
+
+/** Zwraca czytelny opis treści kafelka dla czytników ekranu. */
+export function getTileAriaText(content: GameTileContent): string {
+  if (content.ariaLabel) return content.ariaLabel;
+  if (content.kind === 'svg') return 'Ilustracja matematyczna';
+  return content.value.replace(/\$/g, '').trim();
+}
+
+/** Renderuje ustrukturyzowaną treść kafelka: `math` (KaTeX), `text` lub `svg`. */
+export function GameTile({
+  content,
+  className = '',
+}: {
+  content: GameTileContent;
+  className?: string;
+}) {
+  if (content.kind === 'math') {
+    return <MathText text={content.value} className={className} />;
+  }
+  if (content.kind === 'svg') {
+    const parsed = parseSafeGameSvg(content.value);
+    if (!parsed) return null;
+    return (
+      <span
+        role="img"
+        aria-label={content.ariaLabel ?? 'Ilustracja matematyczna'}
+        className={`inline-flex max-w-full items-center justify-center overflow-hidden ${className}`}
+      >
+        {renderSafeSvgNode(parsed, 0)}
+      </span>
+    );
+  }
+  return (
+    <span aria-label={content.ariaLabel} className={`inline-block ${className}`}>
+      {content.value}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Punktacja rundy (czysta funkcja — testowalna bez Reacta)
+// ---------------------------------------------------------------------------
+
+export const GAME_XP_PER_CORRECT_MOVE = 4;
+export const GAME_COINS_PER_CORRECT_MOVE = 1;
+
+export function computeRoundResult(params: {
+  gameId: string;
+  engineType: GameEngineType;
+  chapterId?: string;
+  correctMoves: number;
+  wrongMoves: number;
+  bestCombo: number;
+  startedAt: number;
+  completedAt: number;
+}): GameRoundResult {
+  const totalMoves = params.correctMoves + params.wrongMoves;
+  const scorePercent =
+    totalMoves === 0
+      ? 100
+      : Math.round((params.correctMoves / totalMoves) * 100);
+  const xpEarned = Math.round(
+    params.correctMoves *
+      GAME_XP_PER_CORRECT_MOVE *
+      getComboMultiplier(params.bestCombo)
+  );
+  return {
+    gameId: params.gameId,
+    engineType: params.engineType,
+    chapterId: params.chapterId,
+    scorePercent,
+    correctMoves: params.correctMoves,
+    wrongMoves: params.wrongMoves,
+    bestCombo: params.bestCombo,
+    durationMs: Math.max(0, params.completedAt - params.startedAt),
+    completedAt: params.completedAt,
+    xpEarned,
+    coinsEarned: params.correctMoves * GAME_COINS_PER_CORRECT_MOVE,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Kontrakt powłoki ⇄ silnik
+// ---------------------------------------------------------------------------
+
+/** Zdarzenia, które silnik raportuje do hosta podczas rundy. */
+export interface GameEngineRoundController {
+  /** Poprawny ruch (dopasowana para / poprawna decyzja). */
+  onMoveCorrect(): void;
+  /** Błąd — resetuje combo, nie zabiera serc. `whyNote` to 1-zdaniowe wyjaśnienie. */
+  onMoveWrong(whyNote?: string): void;
+  /** Aktualizacja paska postępu (ukończone / docelowe ruchy). */
+  onProgress(completed: number, total: number): void;
+  /** Koniec rundy — host przechodzi do podsumowania i liczy wynik. */
+  onFinish(): void;
+}
+
+export interface GameEngineHostBaseProps {
+  gameId: string;
+  chapterId?: string;
+  /** Nazwa gry wyświetlana na intro i podsumowaniu (np. „Memory: Ułamki”). */
+  name?: string;
+  /** Wywoływane raz, gdy runda się kończy (przed wejściem w podsumowanie). */
+  onComplete: (result: GameRoundResult) => void;
+  /** Opcjonalny zapis wyniku (typowo `recordGameResult` z AppStateContext). */
+  recordGameResult?: (result: GameRoundResult) => { xpAwarded: number };
+  /** Opcjonalny powrót do katalogu gier z podsumowania. */
+  onExit?: () => void;
+}
+
+/**
+ * Dyskryminowany związek silnika z jego konfiguracją — PR-03 dokłada tu
+ * kolejne warianty (step_builder, scale_and_axis, quick_calculation_grid).
+ */
+export type GameEngineHostProps = GameEngineHostBaseProps &
+  (
+    | { engineType: 'memory_match'; config: MemoryMatchConfig }
+    | { engineType: 'speed_swipe'; config: SpeedSwipeConfig }
+    | { engineType: 'pair_connect'; config: PairConnectConfig }
+  );
+
+const ENGINE_LABELS: Record<GameEngineType, string> = {
+  memory_match: 'Dopasuj pary',
+  speed_swipe: 'Szybkie decyzje',
+  pair_connect: 'Połącz pary',
+  // PR-03: StepBuilderEngine, InteractiveScaleAndAxisEngine, QuickCalculationGridEngine
+  step_builder: 'Ułóż kroki',
+  scale_and_axis: 'Waga i oś',
+  quick_calculation_grid: 'Siatka obliczeń',
+};
+
+function moveDoneSound(comboAfter: number): void {
+  if (comboAfter === 3 || comboAfter === 5 || comboAfter === 8) {
+    soundEngine.play('comboUp', { comboCount: comboAfter });
+  } else {
+    soundEngine.play('correct');
+  }
+}
+
+export interface RoundStatsSnapshot {
+  correctMoves: number;
+  wrongMoves: number;
+  combo: number;
+  bestCombo: number;
+}
+
+/**
+ * Synchroniczny rejestr statystyk rundy — gwarantuje, że `onFinish()` wywołane
+ * w tym samym zdarzeniu co ostatni ruch zawsze widzi zaktualizowane liczniki.
+ */
+export function createRoundStatsTracker() {
+  const stats: RoundStatsSnapshot = {
+    correctMoves: 0,
+    wrongMoves: 0,
+    combo: 0,
+    bestCombo: 0,
+  };
+  return {
+    recordCorrect(): RoundStatsSnapshot {
+      stats.correctMoves += 1;
+      stats.combo += 1;
+      stats.bestCombo = Math.max(stats.bestCombo, stats.combo);
+      return { ...stats };
+    },
+    recordWrong(): RoundStatsSnapshot {
+      stats.wrongMoves += 1;
+      stats.combo = 0;
+      return { ...stats };
+    },
+    reset(): RoundStatsSnapshot {
+      stats.correctMoves = 0;
+      stats.wrongMoves = 0;
+      stats.combo = 0;
+      stats.bestCombo = 0;
+      return { ...stats };
+    },
+    snapshot(): RoundStatsSnapshot {
+      return { ...stats };
+    },
+  };
+}
+
+export function GameEngineHost(props: GameEngineHostProps) {
+  const {
+    gameId,
+    engineType,
+    chapterId,
+    name,
+    onComplete,
+    recordGameResult,
+    onExit,
+  } = props;
+  const reducedMotion = useHydrationSafeReducedMotion();
+  const [stage, setStage] = useState<GameSessionStage>('intro');
+  const [roundKey, setRoundKey] = useState(0);
+  const [stats, setStats] = useState<RoundStatsSnapshot>({
+    correctMoves: 0,
+    wrongMoves: 0,
+    combo: 0,
+    bestCombo: 0,
+  });
+  const [whyNote, setWhyNote] = useState<string | null>(null);
+  const [progress, setProgress] = useState({ completed: 0, total: 0 });
+  const [lastResult, setLastResult] = useState<GameRoundResult | null>(null);
+  const statsTrackerRef = useRef(createRoundStatsTracker());
+  const startedAtRef = useRef(0);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
+
+  const handleMoveCorrect = useCallback(() => {
+    const next = statsTrackerRef.current.recordCorrect();
+    setStats(next);
+    setWhyNote(null);
+    moveDoneSound(next.combo);
+  }, []);
+
+  const handleMoveWrong = useCallback((note?: string) => {
+    const next = statsTrackerRef.current.recordWrong();
+    setStats(next);
+    setWhyNote(note ?? 'Pudło — combo startuje od nowa, serca zostają.');
+    soundEngine.play('wrong');
+  }, []);
+
+  const handleProgress = useCallback((completed: number, total: number) => {
+    setProgress({ completed, total });
+  }, []);
+
+  const handleFinish = useCallback(() => {
+    const completedAt = Date.now();
+    const current = statsTrackerRef.current.snapshot();
+    const result = computeRoundResult({
+      gameId,
+      engineType,
+      chapterId,
+      correctMoves: current.correctMoves,
+      wrongMoves: current.wrongMoves,
+      bestCombo: current.bestCombo,
+      startedAt: startedAtRef.current,
+      completedAt,
+    });
+    setLastResult(result);
+    soundEngine.play('coin');
+    onComplete(result);
+    recordGameResult?.(result);
+    setStage('round_feedback');
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(
+      () => setStage('summary'),
+      reducedMotion ? 0 : 550
+    );
+  }, [
+    chapterId,
+    engineType,
+    gameId,
+    onComplete,
+    recordGameResult,
+    reducedMotion,
+  ]);
+
+  const startRound = useCallback(() => {
+    startedAtRef.current = Date.now();
+    setStats(statsTrackerRef.current.reset());
+    setWhyNote(null);
+    setProgress({ completed: 0, total: 0 });
+    setLastResult(null);
+    setRoundKey((k) => k + 1);
+    setStage('playing');
+    soundEngine.play('tap');
+  }, []);
+
+  const controller = useMemo<GameEngineRoundController>(
+    () => ({
+      onMoveCorrect: handleMoveCorrect,
+      onMoveWrong: handleMoveWrong,
+      onProgress: handleProgress,
+      onFinish: handleFinish,
+    }),
+    [handleFinish, handleMoveCorrect, handleMoveWrong, handleProgress]
+  );
+
+  const { correctMoves, wrongMoves, combo } = stats;
+  const comboMultiplier = getComboMultiplier(combo);
+  const progressFraction =
+    progress.total > 0 ? progress.completed / progress.total : 0;
+  const liveScorePercent =
+    correctMoves + wrongMoves === 0
+      ? 100
+      : Math.round((correctMoves / (correctMoves + wrongMoves)) * 100);
+
+  const renderEngine = () => {
+    switch (props.engineType) {
+      case 'memory_match':
+        return (
+          <MemoryMatchEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      case 'speed_swipe':
+        return (
+          <SpeedSwipeEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      case 'pair_connect':
+        return (
+          <PairConnectEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      // PR-03: tu wejdą StepBuilderEngine, InteractiveScaleAndAxisEngine
+      // oraz QuickCalculationGridEngine — spodziewany ten sam kontrakt
+      // (`config` + `controller` + `roundKey`).
+      default:
+        return (
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
+            Ten silnik będzie dostępny w kolejnej aktualizacji.
+          </div>
+        );
+    }
+  };
+
+  return (
+    <section
+      aria-label={name ? `Gra: ${name}` : 'Gra matematyczna'}
+      className="mx-auto w-full max-w-md px-3 py-4 sm:px-4"
+    >
+      {stage === 'intro' && (
+        <div className="rounded-3xl border border-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-6 text-center shadow-[0_2px_0_var(--border-3d-edge)]">
+          <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
+            {name ?? 'Gra matematyczna'}
+          </h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {ENGINE_LABELS[engineType]} · bez utraty serc — błąd resetuje
+            wyłącznie combo.
+          </p>
+          <div className="mt-5">
+            <TactileButton size="lg" fullWidth onClick={startRound}>
+              Start
+            </TactileButton>
+          </div>
+        </div>
+      )}
+
+      {stage !== 'intro' && (
+        <>
+          {/* HUD rundy */}
+          <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span
+                className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]"
+                aria-label={`Wynik rundy: ${liveScorePercent} procent`}
+              >
+                {liveScorePercent}%
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                  combo >= 2
+                    ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                }`}
+              >
+                Combo ×{comboMultiplier.toFixed(1)} ({combo})
+              </span>
+            </div>
+            <div
+              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progressFraction * 100)}
+              aria-label="Postęp rundy"
+            >
+              <div
+                className={`h-full rounded-full bg-[var(--success)] ${
+                  reducedMotion ? 'transition-none' : 'transition-[width] duration-300'
+                }`}
+                style={{ width: `${Math.round(progressFraction * 100)}%` }}
+              />
+            </div>
+            <p
+              role="status"
+              aria-live="polite"
+              className="mt-2 min-h-[1.25rem] text-xs text-[var(--text-secondary)]"
+            >
+              {whyNote}
+            </p>
+          </div>
+
+          {stage === 'playing' && renderEngine()}
+
+          {stage === 'round_feedback' && (
+            <p className="py-8 text-center font-display text-lg font-extrabold text-[var(--text-primary)]">
+              Runda zakończona!
+            </p>
+          )}
+
+          {stage === 'summary' && lastResult && (
+            <div className="rounded-3xl border border-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-6 text-center shadow-[0_2px_0_var(--border-3d-edge)]">
+              <motion.p
+                initial={reducedMotion ? false : { scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]"
+              >
+                {lastResult.scorePercent}%
+              </motion.p>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                {lastResult.correctMoves} poprawnych ·{' '}
+                {lastResult.wrongMoves} błędów · najlepsze combo{' '}
+                {lastResult.bestCombo}
+              </p>
+              <p className="mt-3 text-sm font-bold text-[var(--accent-primary)]">
+                +{lastResult.xpEarned} XP · +{lastResult.coinsEarned} monet
+              </p>
+              <div className="mt-5 flex flex-col gap-2">
+                <TactileButton size="lg" fullWidth onClick={startRound}>
+                  Zagraj ponownie
+                </TactileButton>
+                {onExit && (
+                  <TactileButton
+                    variant="secondary"
+                    size="lg"
+                    fullWidth
+                    onClick={() => {
+                      soundEngine.play('tap');
+                      onExit();
+                    }}
+                  >
+                    Wróć do gier
+                  </TactileButton>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
