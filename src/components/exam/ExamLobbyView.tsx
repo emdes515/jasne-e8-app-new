@@ -13,7 +13,12 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
-import type { ExamAttemptRecord, SubjectId, TaskDefinition } from '../../types/domain';
+import type {
+  ExamAttemptMode,
+  ExamAttemptRecord,
+  SubjectId,
+  TaskDefinition,
+} from '../../types/domain';
 import type { RemoteCkeSheet } from '../../types/contentPacks';
 import {
   STAGGER_CONTAINER_VARIANTS,
@@ -33,7 +38,7 @@ import {
   type MiniExamStartConfig,
 } from './TopicMiniExamBuilder';
 import { TaskBankBrowserView } from './TaskBankBrowserView';
-import { buildSubjectTaskPool } from './examFilters';
+import { buildSubjectTaskPool, mergeCkeSheets } from './examFilters';
 
 type ExamTab = 'cke' | 'mini' | 'bank';
 
@@ -42,7 +47,11 @@ interface ExamConfig {
   subtitle: string;
   tasks: TaskDefinition[];
   durationMinutes: number;
-  mode: 'mini' | 'cke_sheet' | 'custom_topic' | 'single_task';
+  mode: Extract<
+    ExamAttemptMode,
+    'cke_sheet' | 'topic_mini_exam' | 'task_bank_single' | 'mini_exam'
+  >;
+  sheetId?: string;
 }
 
 const EXAM_TABS: Array<{
@@ -63,8 +72,12 @@ function subjectLabel(subjectId: SubjectId): string {
 
 function attemptLabel(record: ExamAttemptRecord): string {
   if (record.mode === 'cke_sheet') return 'Arkusz CKE';
-  if (record.mode === 'single_task') return 'Pojedyncze zadanie';
-  if (record.mode === 'custom_topic') return 'Mini-arkusz tematyczny';
+  if (record.mode === 'task_bank_single' || record.mode === 'single_task') {
+    return 'Pojedyncze zadanie';
+  }
+  if (record.mode === 'topic_mini_exam' || record.mode === 'custom_topic') {
+    return 'Mini-arkusz tematyczny';
+  }
   return 'Mini-arkusz';
 }
 
@@ -83,9 +96,10 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   const [lastDetails, setLastDetails] = useState<ExamTaskEvaluationDetail[]>([]);
 
   const subjectName = subjectLabel(state.activeSubject);
-  const localSheets = state.activeSubject === 'math' ? CKE_MATH_SHEETS : [];
-  const cloudSheets = remoteSheets.filter(
-    (sheet) => !localSheets.some((local) => local.id === sheet.id)
+  const rawLocalSheets = state.activeSubject === 'math' ? CKE_MATH_SHEETS : [];
+  const { localSheets, remoteSheets: cloudSheets } = mergeCkeSheets(
+    rawLocalSheets,
+    remoteSheets
   );
   const subjectTasks = buildSubjectTaskPool(state.activeSubject);
 
@@ -103,6 +117,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
       tasks: sheet.tasks,
       durationMinutes: sheet.durationMinutes,
       mode: 'cke_sheet',
+      sheetId: sheet.id,
     });
   }
 
@@ -120,6 +135,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
       tasks: resolved,
       durationMinutes: sheet.durationMinutes || 100,
       mode: 'cke_sheet',
+      sheetId: sheet.id,
     });
   }
 
@@ -139,7 +155,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
       subtitle: `${tasks.length} zadań · ${tasks.length > 1 ? 20 : 10} min · bez utraty serc`,
       tasks,
       durationMinutes: tasks.length > 1 ? 20 : 10,
-      mode: tasks.length > 1 ? 'mini' : 'single_task',
+      mode: tasks.length > 1 ? 'mini_exam' : 'task_bank_single',
     });
   }
 
@@ -149,7 +165,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
       subtitle: '1 zadanie · 10 min · bez utraty serc',
       tasks: [task],
       durationMinutes: 10,
-      mode: 'single_task',
+      mode: 'task_bank_single',
     });
   }
 
@@ -163,6 +179,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
       <ExamRunnerView
         tasks={activeExamConfig?.tasks}
         durationMinutes={activeExamConfig?.durationMinutes}
+        mode={activeExamConfig?.mode}
+        sheetId={activeExamConfig?.sheetId}
         onAbortExam={() => setExamMode('lobby')}
         onFinishExam={(record, details) => {
           setLastRecord(record);

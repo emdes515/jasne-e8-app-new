@@ -19,7 +19,7 @@ export interface MiniExamStartConfig {
   subtitle: string;
   tasks: TaskDefinition[];
   durationMinutes: number;
-  mode: 'custom_topic';
+  mode: 'topic_mini_exam';
 }
 
 export interface TopicMiniExamBuilderProps {
@@ -94,7 +94,7 @@ export function TopicMiniExamBuilder({
       }`,
       tasks: selection.tasks,
       durationMinutes,
-      mode: 'custom_topic',
+      mode: 'topic_mini_exam',
     });
   }
 

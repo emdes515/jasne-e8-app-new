@@ -13,7 +13,13 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry } from '../../services/content/contentRegistry';
-import { ExamAttemptRecord, TaskDefinition, TaskEvalOutcome } from '../../types/domain';
+import {
+  ExamAttemptMode,
+  ExamAttemptRecord,
+  TaskDefinition,
+  TaskEvalOutcome,
+} from '../../types/domain';
+import { getTaskPoints, scoreOpenTaskEvaluation } from './examFilters';
 import { CompositeTaskInput } from '../lesson/CompositeTaskInput';
 import { evaluateOpenTaskWithClient } from '../../services/ai/aiTutorClient';
 import { aiTutorService } from '../../services/ai/aiTutorMock';
@@ -36,6 +42,8 @@ const EXAM_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 interface ExamRunnerViewProps {
   tasks?: TaskDefinition[];
   durationMinutes?: number;
+  mode?: ExamAttemptMode;
+  sheetId?: string;
   onAbortExam: () => void;
   onFinishExam: (
     record: ExamAttemptRecord,
@@ -56,6 +64,8 @@ function getDefaultOpenWork(subjectId: TaskDefinition['subjectId']): OpenWorkDra
 export function ExamRunnerView({
   tasks: propTasks,
   durationMinutes = 15,
+  mode = 'mini_exam',
+  sheetId,
   onAbortExam,
   onFinishExam,
 }: ExamRunnerViewProps) {
@@ -149,7 +159,7 @@ export function ExamRunnerView({
       const rawAns = (answers[task.id] ?? '').trim();
       let outcome: TaskEvalOutcome = 'wrong';
       let pointsEarned = 0;
-      const pointsMax = task.type === 'open' ? 2 : 1;
+      const pointsMax = getTaskPoints(task);
       const aiEvaluation = openEvaluations[index];
 
       if (
@@ -165,21 +175,17 @@ export function ExamRunnerView({
             : v;
         if (rawAns && normalize(rawAns) === normalize(task.correctAnswer)) {
           outcome = 'correct';
-          pointsEarned = 1;
+          pointsEarned = pointsMax;
         }
       } else if (task.type === 'numeric') {
         if (matchesMathResult(rawAns, task.correctAnswer)) {
           outcome = 'correct';
-          pointsEarned = 1;
+          pointsEarned = pointsMax;
         }
       } else if (aiEvaluation) {
-        pointsEarned = aiEvaluation.score;
-        outcome =
-          aiEvaluation.score === 2
-            ? 'correct'
-            : aiEvaluation.score === 1
-            ? 'partial'
-            : 'wrong';
+        const scored = scoreOpenTaskEvaluation(aiEvaluation.score, pointsMax);
+        pointsEarned = scored.pointsEarned;
+        outcome = scored.outcome;
       }
 
       // In exam mode, combo never expires by time (AC-C3), increments on 'correct', stays on 'partial', resets on 'wrong'
@@ -220,9 +226,29 @@ export function ExamRunnerView({
     }
 
     if (!mountedRef.current) return;
-    const record = completeMiniExam({ answers: summaryMap });
+    const remainingMs = Math.max(0, deadline - Date.now());
+    const durationSeconds = Math.max(
+      0,
+      Math.min(86400, Math.round((totalDurationMs - remainingMs) / 1000))
+    );
+    const record = completeMiniExam({
+      answers: summaryMap,
+      sheetId,
+      mode,
+      durationSeconds,
+    });
     onFinishExam(record, details);
-  }, [answers, completeMiniExam, onFinishExam, openDrafts, tasks]);
+  }, [
+    answers,
+    completeMiniExam,
+    deadline,
+    mode,
+    onFinishExam,
+    openDrafts,
+    sheetId,
+    tasks,
+    totalDurationMs,
+  ]);
 
   // Timer strictly computed from `deadline - Date.now()` + visibilitychange listener (AC-X1, AC-X2)
   useEffect(() => {

@@ -8,6 +8,7 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   {
     id: 'math_exam_t1',
     subjectId: 'math',
+    chapterId: 'math_ch01',
     type: 'abcd',
     topicTag: 'Procenty i obniżki cen',
     prompt:
@@ -29,6 +30,7 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   {
     id: 'math_exam_t2',
     subjectId: 'math',
+    chapterId: 'math_ch05',
     type: 'true_false',
     topicTag: 'Geometria płaska — pole trójkąta',
     prompt:
@@ -48,6 +50,7 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   {
     id: 'math_exam_t3',
     subjectId: 'math',
+    chapterId: 'math_ch03',
     type: 'abcd',
     topicTag: 'Równania liniowe',
     prompt: 'Rozwiązaniem równania $3(x - 2) = 15$ jest liczba:',
@@ -68,6 +71,7 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   {
     id: 'math_exam_t4',
     subjectId: 'math',
+    chapterId: 'math_ch04',
     type: 'numeric',
     topicTag: 'Twierdzenie Pitagorasa',
     prompt:
@@ -84,6 +88,7 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   {
     id: 'math_exam_t5',
     subjectId: 'math',
+    chapterId: 'math_ch01',
     type: 'open',
     topicTag: 'Zadanie otwarte CKE (2 pkt)',
     prompt:

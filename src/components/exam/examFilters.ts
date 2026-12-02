@@ -7,6 +7,7 @@ import { resolveCkeOriginMeta } from '../../types/contentPacks';
 import type {
   SubjectId,
   TaskDefinition,
+  TaskEvalOutcome,
   TaskFilter,
   TaskType,
 } from '../../types/domain';
@@ -155,5 +156,67 @@ export function getTaskTypeLabel(type: TaskType): string {
 }
 
 export function getTaskPoints(task: TaskDefinition): number {
-  return task.maxPoints ?? 1;
+  return task.maxPoints ?? (task.type === 'open' ? 2 : 1);
+}
+
+/**
+ * Przelicza wynik oceny AI (skala 0–2) na skalę punktową zadania otwartego (np. 2 lub 3 pkt).
+ */
+export function scoreOpenTaskEvaluation(
+  aiScore: 0 | 1 | 2,
+  pointsMax: number
+): { pointsEarned: number; outcome: TaskEvalOutcome } {
+  if (aiScore === 2) {
+    return { pointsEarned: pointsMax, outcome: 'correct' };
+  }
+  if (aiScore === 1) {
+    return {
+      pointsEarned: Math.min(pointsMax, Math.max(1, Math.floor(pointsMax / 2))),
+      outcome: 'partial',
+    };
+  }
+  return { pointsEarned: 0, outcome: 'wrong' };
+}
+
+/**
+ * Łączy lokalne zestawy CKE ze zdalnymi arkuszami z chmury.
+ * Gdy istnieje zdalny arkusz o tym samym `id` z większą liczbą zadań,
+ * ma on pierwszeństwo nad krótszym zestawem lokalnym.
+ */
+export function mergeCkeSheets<
+  TLocal extends { id: string; taskCount: number },
+  TRemote extends { id: string; taskCount: number; taskIds: readonly string[] },
+>(
+  localSheets: readonly TLocal[],
+  remoteSheets: readonly TRemote[]
+): { localSheets: TLocal[]; remoteSheets: TRemote[] } {
+  const remoteById = new Map<string, TRemote>();
+  for (const remote of remoteSheets) {
+    const existing = remoteById.get(remote.id);
+    const remoteSize = Math.max(remote.taskCount, remote.taskIds.length);
+    const existingSize = existing
+      ? Math.max(existing.taskCount, existing.taskIds.length)
+      : -1;
+    if (!existing || remoteSize > existingSize) {
+      remoteById.set(remote.id, remote);
+    }
+  }
+
+  const localById = new Map(localSheets.map((sheet) => [sheet.id, sheet]));
+
+  const visibleLocal = localSheets.filter((local) => {
+    const remote = remoteById.get(local.id);
+    if (!remote) return true;
+    const remoteSize = Math.max(remote.taskCount, remote.taskIds.length);
+    return remoteSize <= local.taskCount;
+  });
+
+  const visibleRemote = Array.from(remoteById.values()).filter((remote) => {
+    const local = localById.get(remote.id);
+    if (!local) return true;
+    const remoteSize = Math.max(remote.taskCount, remote.taskIds.length);
+    return remoteSize > local.taskCount;
+  });
+
+  return { localSheets: visibleLocal, remoteSheets: visibleRemote };
 }
