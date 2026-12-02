@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { Home, Map, BookmarkCheck, Timer, Trophy, User } from 'lucide-react';
+import { Home, Map, Gamepad2, BookmarkCheck, Timer, Trophy, User } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { NavTabId } from '../../types/domain';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
@@ -14,11 +14,19 @@ export const NAV_TABS: Array<{
 }> = [
   { id: 'start', label: 'Start', icon: Home },
   { id: 'learn', label: 'Nauka', icon: Map },
+  { id: 'games', label: 'Gry', icon: Gamepad2 },
   { id: 'vault', label: 'Powtórki', icon: BookmarkCheck },
   { id: 'exam', label: 'Egzamin', icon: Timer },
   { id: 'ranking', label: 'Ranking', icon: Trophy },
   { id: 'profile', label: 'Profil', icon: User },
 ];
+
+/**
+ * Mobile utrzymuje dokładnie 6 przycisków (grid-cols-6), aby etykiety
+ * pozostawały czytelne i bez overflowu przy szerokości 320px. Dostęp do
+ * Rankingu na mobile prowadzi przez kafelek „Liga E8 · Ranking” w StartView.
+ */
+export const MOBILE_NAV_TABS = NAV_TABS.filter((tab) => tab.id !== 'ranking');
 
 export function BottomTabBar() {
   const { state, activeTab, setActiveTab } = useAppState();
@@ -30,7 +38,7 @@ export function BottomTabBar() {
       className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
     >
       <div className="grid grid-cols-6 gap-1 max-w-md mx-auto">
-        {NAV_TABS.map((tab) => {
+        {MOBILE_NAV_TABS.map((tab) => {
           const IconComp = tab.icon;
           const isActive = activeTab === tab.id;
 

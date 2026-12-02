@@ -14,6 +14,7 @@ import { DesktopSidebar } from './DesktopSidebar';
 import { DesktopCompanionPanel } from './DesktopCompanionPanel';
 import { StartView } from '../start/StartView';
 import { LearnPathView } from '../learn/LearnPathView';
+import { GamesHubPlaceholder } from '../games/GamesHubPlaceholder';
 import { LessonView } from '../lesson/LessonView';
 import { VaultView } from '../vault/VaultView';
 import { ExamLobbyView } from '../exam/ExamLobbyView';
@@ -245,6 +246,7 @@ export function AppShell() {
                   <>
                     {activeTab === 'start' && <StartView />}
                     {activeTab === 'learn' && <LearnPathView />}
+                    {activeTab === 'games' && <GamesHubPlaceholder />}
                     {activeTab === 'vault' && <VaultView />}
                     {activeTab === 'exam' && <ExamLobbyView onRunningChange={setExamInProgress} />}
                     {activeTab === 'ranking' && <RankingView />}
