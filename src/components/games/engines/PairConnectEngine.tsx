@@ -1,0 +1,394 @@
+'use client';
+
+// src/components/games/engines/PairConnectEngine.tsx
+// Silnik 3 (plan §3.2): dwie kolumny tap-to-link (zero drag&drop), warstwa SVG
+// z linią łączącą dopasowane pary, obsługa MathText i pełna dostępność
+// klawiaturowa. Bez poziomego overflowu na 320px (grid-cols-2, gap-2, px-3).
+
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { PairConnectConfig } from '../../../types/games';
+import type { GameEngineRoundController } from './GameEngineHost';
+import { GameTile, mulberry32, shuffled } from './GameEngineHost';
+import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
+
+// ---------------------------------------------------------------------------
+// Czyste funkcje pomocnicze (testowalne bez Reacta)
+// ---------------------------------------------------------------------------
+
+export interface PairConnection {
+  leftId: string;
+  rightId: string;
+}
+
+/** Czy połączenie lewy→prawy jest poprawną parą. */
+export function evaluatePairSelection(
+  pairs: PairConnectConfig['pairs'],
+  leftId: string,
+  rightId: string
+): boolean {
+  return pairs.some((pair) => pair.id === leftId && pair.id === rightId);
+}
+
+/** Walidacja partii połączeń (tryb `batch`): rozdziela na poprawne i błędne. */
+export function checkPairConnections(
+  pairs: PairConnectConfig['pairs'],
+  connections: PairConnection[]
+): { correct: PairConnection[]; wrong: PairConnection[] } {
+  const correct: PairConnection[] = [];
+  const wrong: PairConnection[] = [];
+  for (const connection of connections) {
+    if (evaluatePairSelection(pairs, connection.leftId, connection.rightId)) {
+      correct.push(connection);
+    } else {
+      wrong.push(connection);
+    }
+  }
+  return { correct, wrong };
+}
+
+/** Identyfikatory już użytych kafelków (lewy/prawy) w zatwierdzonych parach. */
+export function usedTileIds(connections: PairConnection[]): {
+  leftIds: Set<string>;
+  rightIds: Set<string>;
+} {
+  return {
+    leftIds: new Set(connections.map((c) => c.leftId)),
+    rightIds: new Set(connections.map((c) => c.rightId)),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Komponent silnika
+// ---------------------------------------------------------------------------
+
+export interface PairConnectEngineProps {
+  config: PairConnectConfig;
+  controller: GameEngineRoundController;
+  roundKey?: number;
+}
+
+interface LineCoords {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+const WRONG_FLASH_MS = 900;
+
+export function PairConnectEngine({
+  config,
+  controller,
+  roundKey = 0,
+}: PairConnectEngineProps) {
+  const reducedMotion = useHydrationSafeReducedMotion();
+  const rightOrder = useMemo(
+    () => shuffled(config.pairs, mulberry32(roundKey * 689287499 + 7)),
+    [config.pairs, roundKey]
+  );
+
+  const [connections, setConnections] = useState<PairConnection[]>([]);
+  const [selectedLeftId, setSelectedLeftId] = useState<string | null>(null);
+  const [selectedRightId, setSelectedRightId] = useState<string | null>(null);
+  const [wrongFlashIds, setWrongFlashIds] = useState<string[]>([]);
+  const [lines, setLines] = useState<LineCoords[]>([]);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const leftTileRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const rightTileRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishedRef = useRef(false);
+
+  const used = useMemo(() => usedTileIds(connections), [connections]);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  // Przeliczenie końców linii SVG względem kontenera.
+  const recomputeLines = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const box = container.getBoundingClientRect();
+    const next: LineCoords[] = [];
+    for (const connection of connections) {
+      const leftEl = leftTileRefs.current.get(connection.leftId);
+      const rightEl = rightTileRefs.current.get(connection.rightId);
+      if (!leftEl || !rightEl) continue;
+      const l = leftEl.getBoundingClientRect();
+      const r = rightEl.getBoundingClientRect();
+      next.push({
+        x1: l.right - box.left,
+        y1: l.top + l.height / 2 - box.top,
+        x2: r.left - box.left,
+        y2: r.top + r.height / 2 - box.top,
+      });
+    }
+    setLines(next);
+  }, [connections]);
+
+  useLayoutEffect(() => {
+    recomputeLines();
+  }, [recomputeLines]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => recomputeLines());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [recomputeLines]);
+
+  const finishIfComplete = useCallback(
+    (lockedConnections: PairConnection[]) => {
+      if (
+        !finishedRef.current &&
+        lockedConnections.length >= config.pairs.length
+      ) {
+        finishedRef.current = true;
+        controller.onProgress(config.pairs.length, config.pairs.length);
+        controller.onFinish();
+      }
+    },
+    [config.pairs.length, controller]
+  );
+
+  const lockConnection = useCallback(
+    (connection: PairConnection, nextConnections: PairConnection[]) => {
+      controller.onMoveCorrect();
+      controller.onProgress(nextConnections.length, config.pairs.length);
+      finishIfComplete(nextConnections);
+    },
+    [config.pairs.length, controller, finishIfComplete]
+  );
+
+  const flashWrong = useCallback(
+    (tileIds: string[], whyNote: string, onExpire: () => void) => {
+      setWrongFlashIds(tileIds);
+      controller.onMoveWrong(whyNote);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+      flashTimerRef.current = setTimeout(() => {
+        setWrongFlashIds([]);
+        onExpire();
+      }, reducedMotion ? 0 : WRONG_FLASH_MS);
+    },
+    [controller, reducedMotion]
+  );
+
+  const attemptConnection = useCallback(
+    (leftId: string, rightId: string) => {
+      const isMatch = evaluatePairSelection(config.pairs, leftId, rightId);
+      if (config.checkMode === 'instant') {
+        if (isMatch) {
+          const next = [...connections, { leftId, rightId }];
+          setConnections(next);
+          lockConnection({ leftId, rightId }, next);
+        } else {
+          const leftPair = config.pairs.find((p) => p.id === leftId);
+          flashWrong(
+            [leftId, rightId],
+            leftPair?.explanation ?? 'To nie jest pasująca para.',
+            () => undefined
+          );
+        }
+        setSelectedLeftId(null);
+        setSelectedRightId(null);
+        return;
+      }
+      // Tryb `batch`: połączenie czeka na „Sprawdź odpowiedzi”.
+      setConnections((prev) => [...prev, { leftId, rightId }]);
+      setSelectedLeftId(null);
+      setSelectedRightId(null);
+    },
+    [config.checkMode, config.pairs, connections, flashWrong, lockConnection]
+  );
+
+  const handleTileClick = useCallback(
+    (tileId: string, column: 'left' | 'right') => {
+      if (
+        used.leftIds.has(tileId) ||
+        used.rightIds.has(tileId) ||
+        wrongFlashIds.length > 0
+      ) {
+        return;
+      }
+      if (column === 'left') {
+        if (selectedLeftId === tileId) {
+          setSelectedLeftId(null);
+          return;
+        }
+        if (selectedRightId) {
+          attemptConnection(tileId, selectedRightId);
+        } else {
+          setSelectedLeftId(tileId);
+        }
+        return;
+      }
+      if (selectedRightId === tileId) {
+        setSelectedRightId(null);
+        return;
+      }
+      if (selectedLeftId) {
+        attemptConnection(selectedLeftId, tileId);
+      } else {
+        setSelectedRightId(tileId);
+      }
+    },
+    [
+      attemptConnection,
+      selectedLeftId,
+      selectedRightId,
+      used.leftIds,
+      used.rightIds,
+      wrongFlashIds.length,
+    ]
+  );
+
+  const handleBatchCheck = useCallback(() => {
+    const { correct, wrong } = checkPairConnections(config.pairs, connections);
+    if (wrong.length === 0) {
+      if (correct.length > 0) {
+        controller.onMoveCorrect();
+      }
+      return;
+    }
+    const wrongTileIds = wrong.flatMap((c) => [c.leftId, c.rightId]);
+    const remaining = correct;
+    flashWrong(
+      wrongTileIds,
+      `${wrong.length} ${wrong.length === 1 ? 'połączenie' : 'połączeń'} nie pasuje — popraw je.`,
+      () => setConnections(remaining)
+    );
+    // Punkty za poprawne z partii zapisujemy od razu.
+    for (let i = 0; i < correct.length; i += 1) {
+      controller.onMoveCorrect();
+    }
+    controller.onProgress(remaining.length, config.pairs.length);
+    finishIfComplete(remaining);
+  }, [config.pairs, connections, controller, finishIfComplete, flashWrong]);
+
+  const renderTile = (
+    pair: PairConnectConfig['pairs'][number],
+    column: 'left' | 'right',
+    connectionIndex: number | null
+  ) => {
+    const isUsed = column === 'left' ? used.leftIds.has(pair.id) : used.rightIds.has(pair.id);
+    const isSelected =
+      column === 'left' ? selectedLeftId === pair.id : selectedRightId === pair.id;
+    const isWrong = wrongFlashIds.includes(pair.id);
+    const refs =
+      column === 'left'
+        ? leftTileRefs.current
+        : rightTileRefs.current;
+
+    return (
+      <li key={`${column}:${pair.id}`}>
+        <button
+          type="button"
+          ref={(el) => {
+            if (el) refs.set(pair.id, el);
+            else refs.delete(pair.id);
+          }}
+          onClick={() => handleTileClick(pair.id, column)}
+          disabled={isUsed || isWrong}
+          aria-pressed={isSelected || isUsed}
+          aria-label={`${
+            column === 'left' ? 'Lewy kafelek' : 'Prawy kafelek'
+          }: ${pair.id}${isUsed ? ' (połączony)' : isSelected ? ' (zaznaczony)' : ''}`}
+          className={`flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+            isUsed
+              ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)]'
+              : isWrong
+                ? 'border-[var(--danger)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                : isSelected
+                  ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)] ring-2 ring-[var(--accent-primary)] ring-offset-1 ring-offset-[var(--bg-canvas)]'
+                  : 'border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-px'
+          }`}
+        >
+          {connectionIndex !== null && (
+            <span
+              aria-hidden="true"
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--success)] text-[0.7rem] font-extrabold text-[var(--on-accent)] tabular-nums"
+            >
+              {connectionIndex + 1}
+            </span>
+          )}
+          <GameTile
+            content={column === 'left' ? pair.left : pair.right}
+            className="text-xs leading-tight [&_.katex]:text-[0.9em]"
+          />
+        </button>
+      </li>
+    );
+  };
+
+  const connectionIndexFor = (pairId: string, column: 'left' | 'right') => {
+    const idx = connections.findIndex((c) =>
+      column === 'left' ? c.leftId === pairId : c.rightId === pairId
+    );
+    return idx === -1 ? null : idx;
+  };
+
+  const hasPendingCheck = config.checkMode === 'batch' && connections.length > 0;
+
+  return (
+    <div className="px-0.5">
+      <div ref={containerRef} className="relative">
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          {lines.map((line, i) => (
+            <line
+              key={i}
+              x1={line.x1}
+              y1={line.y1}
+              x2={line.x2}
+              y2={line.y2}
+              stroke="var(--success)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              opacity={reducedMotion ? 1 : 0.85}
+            />
+          ))}
+        </svg>
+        <div className="grid grid-cols-2 gap-2">
+          <ul className="flex flex-col gap-2" aria-label="Kolumna lewa">
+            {config.pairs.map((pair) =>
+              renderTile(pair, 'left', connectionIndexFor(pair.id, 'left'))
+            )}
+          </ul>
+          <ul className="flex flex-col gap-2" aria-label="Kolumna prawa">
+            {rightOrder.map((pair) =>
+              renderTile(pair, 'right', connectionIndexFor(pair.id, 'right'))
+            )}
+          </ul>
+        </div>
+      </div>
+
+      {config.checkMode === 'instant' ? (
+        <p className="mt-3 text-center text-xs text-[var(--text-secondary)]">
+          Dotknij kafelek z lewej, a następnie pasujący z prawej (lub odwrotnie).
+        </p>
+      ) : (
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            onClick={handleBatchCheck}
+            disabled={!hasPendingCheck || wrongFlashIds.length > 0}
+            className="min-h-[54px] rounded-xl border-2 border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-6 font-display text-base font-extrabold text-[var(--text-primary)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:opacity-50"
+          >
+            Sprawdź odpowiedzi
+          </button>
+        </div>
+      )}
+      {wrongFlashIds.length > 0 && (
+        <p role="status" className="sr-only">
+          Niepoprawne połączenie.
+        </p>
+      )}
+    </div>
+  );
+}

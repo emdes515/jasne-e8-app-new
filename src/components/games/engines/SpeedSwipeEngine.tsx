@@ -1,0 +1,263 @@
+'use client';
+
+// src/components/games/engines/SpeedSwipeEngine.tsx
+// Silnik 2 (plan §3.2): jedna wyrazista karta pytania + 2 lub 3 duże przyciski
+// decyzji (min-h 54px). Opcjonalny gest swipe lewo/prawo (próg 72px; swipe w
+// górę dla opcji środkowej), klawisze strzałek, combo i natychmiastowe
+// wyjaśnienie pułapki CKE po błędzie (1.4s). Bez presji czasu gdy brak limitu.
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import type { SpeedSwipeConfig } from '../../../types/games';
+import type { GameEngineRoundController } from './GameEngineHost';
+import { GameTile } from './GameEngineHost';
+import { MathText } from '../../ui/MathText';
+import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
+
+// ---------------------------------------------------------------------------
+// Czyste funkcje pomocnicze (testowalne bez Reacta)
+// ---------------------------------------------------------------------------
+
+export type SwipeSide = 'left' | 'right' | 'middle';
+
+/** Czy wybrana strona jest poprawną odpowiedzią dla karty. */
+export function evaluateSwipeChoice(
+  card: SpeedSwipeConfig['cards'][number],
+  side: SwipeSide
+): boolean {
+  return card.correctSide === side;
+}
+
+/** Etykietowane przyciski decyzji w kolejności: lewa, [środkowa], prawa. */
+export function getSwipeChoices(
+  card: SpeedSwipeConfig['cards'][number]
+): Array<{ side: SwipeSide; label: string }> {
+  const choices: Array<{ side: SwipeSide; label: string }> = [
+    { side: 'left', label: card.leftChoice },
+  ];
+  if (card.middleChoice !== undefined) {
+    choices.push({ side: 'middle', label: card.middleChoice });
+  }
+  choices.push({ side: 'right', label: card.rightChoice });
+  return choices;
+}
+
+/** Decyzja z gestu: swipe w bok przy |dx| >= 72px, w górę dla opcji środkowej. */
+export function swipeGestureToSide(
+  dx: number,
+  dy: number,
+  thresholdPx = 72
+): SwipeSide | null {
+  if (Math.abs(dx) >= thresholdPx && Math.abs(dx) > Math.abs(dy)) {
+    return dx < 0 ? 'left' : 'right';
+  }
+  if (dy <= -thresholdPx && Math.abs(dy) > Math.abs(dx)) {
+    return 'middle';
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Komponent silnika
+// ---------------------------------------------------------------------------
+
+export interface SpeedSwipeEngineProps {
+  config: SpeedSwipeConfig;
+  controller: GameEngineRoundController;
+  roundKey?: number;
+}
+
+const WRONG_FEEDBACK_MS = 1400;
+const CORRECT_FEEDBACK_MS = 350;
+
+export function SpeedSwipeEngine({
+  config,
+  controller,
+}: SpeedSwipeEngineProps) {
+  const reducedMotion = useHydrationSafeReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<'answering' | 'correct' | 'wrong'>('answering');
+  const [remainingSec, setRemainingSec] = useState<number | null>(
+    config.secondsLimit ?? null
+  );
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishedRef = useRef(false);
+
+  const card = config.cards[index];
+
+  const advance = useCallback(
+    (nextIndex: number) => {
+      if (nextIndex >= config.cards.length) {
+        if (!finishedRef.current) {
+          finishedRef.current = true;
+          controller.onProgress(config.cards.length, config.cards.length);
+          controller.onFinish();
+        }
+        return;
+      }
+      setIndex(nextIndex);
+      setPhase('answering');
+    },
+    [config.cards.length, controller]
+  );
+
+  const handleChoice = useCallback(
+    (side: SwipeSide) => {
+      if (!card || phase !== 'answering') return;
+      const isCorrect = evaluateSwipeChoice(card, side);
+      if (isCorrect) {
+        controller.onMoveCorrect();
+        controller.onProgress(index + 1, config.cards.length);
+        setPhase('correct');
+        timerRef.current = setTimeout(
+          () => advance(index + 1),
+          reducedMotion ? 0 : CORRECT_FEEDBACK_MS
+        );
+      } else {
+        controller.onMoveWrong(card.trapNote);
+        setPhase('wrong');
+        timerRef.current = setTimeout(
+          () => advance(index + 1),
+          reducedMotion ? 0 : WRONG_FEEDBACK_MS
+        );
+      }
+    },
+    [advance, card, config.cards.length, controller, index, phase, reducedMotion]
+  );
+
+  // Klawiatura: strzałki w bok, strzałka w górę dla opcji środkowej.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (phase !== 'answering') return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handleChoice('left');
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleChoice('right');
+      } else if (event.key === 'ArrowUp' && card?.middleChoice !== undefined) {
+        event.preventDefault();
+        handleChoice('middle');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [card?.middleChoice, handleChoice, phase]);
+
+  // Opcjonalny limit czasu rundy (0 = koniec rundy, bez kar).
+  useEffect(() => {
+    if (remainingSec === null) return;
+    if (remainingSec <= 0) {
+      if (!finishedRef.current) {
+        finishedRef.current = true;
+        controller.onProgress(index, config.cards.length);
+        controller.onFinish();
+      }
+      return;
+    }
+    const timeout = setTimeout(() => setRemainingSec((s) => (s ?? 1) - 1), 1000);
+    return () => clearTimeout(timeout);
+  }, [config.cards.length, controller, index, remainingSec]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  if (!card) return null;
+
+  const choices = getSwipeChoices(card);
+
+  return (
+    <div>
+      {remainingSec !== null && (
+        <p className="mb-2 text-right text-xs tabular-nums text-[var(--text-secondary)]">
+          Pozostały czas: {Math.max(0, remainingSec)}s
+        </p>
+      )}
+      <div
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          if (!start || phase !== 'answering') return;
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          const side = swipeGestureToSide(
+            touch.clientX - start.x,
+            touch.clientY - start.y
+          );
+          if (side === 'middle' && card.middleChoice === undefined) return;
+          if (side) handleChoice(side);
+        }}
+      >
+        <motion.div
+          key={card.id}
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`rounded-2xl border-2 bg-[var(--bg-surface)] p-5 text-center ${
+            phase === 'correct'
+              ? 'border-[var(--success)]'
+              : phase === 'wrong'
+                ? 'border-[var(--danger)]'
+                : 'border-[var(--border-3d-edge)]'
+          }`}
+        >
+          <p className="text-base font-bold leading-relaxed text-[var(--text-primary)]">
+            <MathText text={card.prompt} />
+          </p>
+          {card.formula && (
+            <div className="mt-3 font-display text-2xl font-extrabold text-[var(--text-primary)]">
+              <GameTile content={{ kind: 'math', value: card.formula }} />
+            </div>
+          )}
+          <p
+            role="status"
+            aria-live="polite"
+            className={`mt-3 min-h-[1.5rem] text-sm ${
+              phase === 'wrong'
+                ? 'font-bold text-[var(--danger)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            {phase === 'wrong' ? card.trapNote : ''}
+          </p>
+        </motion.div>
+      </div>
+
+      <div
+        className={`mt-4 grid gap-2 ${
+          choices.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
+        }`}
+      >
+        {choices.map((choice) => (
+          <button
+            key={choice.side}
+            type="button"
+            disabled={phase !== 'answering'}
+            onClick={() => handleChoice(choice.side)}
+            aria-label={`Decyzja: ${choice.label}`}
+            className={`min-h-[54px] rounded-xl border-2 px-2 font-display text-base font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+              phase === 'answering'
+                ? 'border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-px'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-60'
+            }`}
+          >
+            <GameTile
+              content={{ kind: 'math', value: choice.label }}
+              className="text-base"
+            />
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
+        Klawiatura: ← / → (lub ↑ dla opcji środkowej) · swipe progiem 72px.
+      </p>
+    </div>
+  );
+}
