@@ -4,7 +4,7 @@
  * Wykorzystuje lokalnego Chrome/Edge przez CDP do rasteryzacji SVG -> PNG oraz czysty enkoder ICO.
  *
  * Generuje:
- * - app/favicon.ico (wielorozmiarowy ICO: 16x16, 32x32, 48x48 z przezroczystością)
+ * - app/favicon.ico (wielorozmiarowy ICO: 16x16, 32x32, 48x48 z przezroczystością, sama żarówka bez tła)
  * - app/apple-icon.png (180x180 z pełnym tłem #080C16)
  * - public/icons/icon-192.png (192x192 z przezroczystością)
  * - public/icons/icon-512.png (512x512 z przezroczystością)
@@ -36,25 +36,34 @@ function findBrowser() {
   throw new Error('Nie znaleziono Chrome ani Edge. Ustaw zmienną CHROME_PATH.');
 }
 
-// Wariant 16x16 zoptymalizowany pod mały rozmiar (grubsze linie, 3 wyraźne promienie)
+// Wariant 16x16 bez tła zoptymalizowany pod mały rozmiar (nieco grubszy kontur dla czytelności w karcie)
 const SVG_16 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <radialGradient id="b16" cx="38%" cy="32%" r="68%">
-      <stop offset="0%" stop-color="#FFFBEB"/>
-      <stop offset="42%" stop-color="#FFCA28"/>
-      <stop offset="100%" stop-color="#D97706"/>
-    </radialGradient>
+    <linearGradient id="g16" x1="16" y1="4" x2="48" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7D74C" />
+      <stop offset="50%" stop-color="#F2CA24" />
+      <stop offset="100%" stop-color="#E8C440" />
+    </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#080C16" stroke="#FFB800" stroke-width="4"/>
-  <g stroke="#FFC933" stroke-width="4.5" stroke-linecap="round">
-    <line x1="32" y1="8" x2="32" y2="12"/>
-    <line x1="12" y1="18" x2="16" y2="21"/>
-    <line x1="52" y1="18" x2="48" y2="21"/>
-  </g>
-  <path d="M32 14 C22 14 16 21 16 30 C16 36 19 40 22 43 C23.5 44.5 24 46 24 48 H40 C40 46 40.5 44.5 42 43 C45 40 48 36 48 30 C48 21 42 14 32 14 Z" fill="url(#b16)" stroke="#92400E" stroke-width="3"/>
-  <path d="M32 23 L33.5 27.5 L38 29 L33.5 30.5 L32 35 L30.5 30.5 L26 29 L30.5 27.5 Z" fill="#FFFBEB"/>
-  <rect x="23" y="48" width="18" height="6" rx="3" fill="#475569" stroke="#0F172A" stroke-width="2.5"/>
-  <path d="M27 54 H37 C36.5 57.5 34.5 59 32 59 C29.5 59 27.5 57.5 27 54 Z" fill="#1E293B"/>
+  <path
+    d="M 32 4.05 C 41.61 4.05, 49.36 11.8, 49.36 21.41 C 49.36 27.02, 46.95 30.93, 44.37 34.49 C 42.15 37.61, 41.08 39.65, 40.81 41.7 C 40.63 43.04, 39.83 43.93, 38.41 43.93 L 35.74 43.93 C 34.85 43.93, 34.49 43.48, 34.49 42.59 L 34.49 37.7 C 34.49 34.67, 36.63 30.4, 38.67 25.24 C 39.21 23.99, 38.23 23.1, 37.07 24.08 L 32.8 27.91 C 32.27 28.35, 31.73 28.35, 31.2 27.91 L 26.93 24.08 C 25.77 23.1, 24.79 23.99, 25.32 25.24 C 27.37 30.4, 29.51 34.67, 29.51 37.7 L 29.51 42.59 C 29.51 43.48, 29.15 43.93, 28.26 43.93 L 25.59 43.93 C 24.17 43.93, 23.37 43.04, 23.19 41.7 C 22.92 39.65, 21.85 37.61, 19.63 34.49 C 17.05 30.93, 14.64 27.02, 14.64 21.41 C 14.64 11.8, 22.39 4.05, 32 4.05 Z"
+    stroke="url(#g16)"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 19.98 22.92 A 12.1 11.93 0 1 1 44.02 22.92"
+    stroke="url(#g16)"
+    stroke-width="3.4"
+    stroke-linecap="round"
+  />
+  <line x1="23.99" y1="49.36" x2="40.01" y2="47.49" stroke="url(#g16)" stroke-width="3.5" stroke-linecap="round" />
+  <line x1="24.43" y1="54.07" x2="39.56" y2="52.2" stroke="url(#g16)" stroke-width="3.5" stroke-linecap="round" />
+  <path
+    d="M 27.37 56.92 L 36.63 56.92 C 36.27 58.88, 34.31 59.95, 32 59.95 C 29.69 59.95, 27.73 58.88, 27.37 56.92 Z"
+    fill="url(#g16)"
+  />
 </svg>`;
 
 function buildOpaqueSquareSvg(innerSvg, safeScale = 0.86) {
@@ -197,8 +206,8 @@ function encodeMultiSizeIco(entries) {
 async function main() {
   const iconSvgPath = resolve(ROOT, 'app', 'icon.svg');
   const iconSvg = readFileSync(iconSvgPath, 'utf8');
-  const appleSvg = buildOpaqueSquareSvg(iconSvg, 0.90);
-  const maskableSvg = buildOpaqueSquareSvg(iconSvg, 0.72); // bezpieczny 20% margines maski Android Adaptive
+  const appleSvg = buildOpaqueSquareSvg(iconSvg, 0.80);
+  const maskableSvg = buildOpaqueSquareSvg(iconSvg, 0.68); // bezpieczny 20%+ margines maski Android Adaptive
 
   const browserPath = findBrowser();
   const port = 9400 + Math.floor(Math.random() * 500);
