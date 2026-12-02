@@ -16,6 +16,7 @@ import type {
   ScaleAndAxisConfig,
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
+import type { EngineController } from './StepBuilderEngine';
 
 // ---------------------------------------------------------------------------
 // Tryb balance — czysta logika szalek (testowalna bez Reacta)
@@ -91,11 +92,24 @@ export function applyBalanceOperation(
 }
 
 /**
- * Wychylenie belki: dodatnie = lewa szalka cięższa. Operacje obustronne
- * zachowują wychylenie; zero oznacza idealną równowagę wyrażeń.
+ * Wychylenie belki: dodatnie = lewa szalka cięższa.
+ * Gdy podano `solutionX`, porównuje obie szalki dla tej wartości `x`.
+ * Bez `solutionX`: dla równania z różnymi współczynnikami przy `x` istnieje
+ * jednoznaczne rozwiązanie (belka w równowadze = `0`); przy równych
+ * współczynnikach przy `x` porównuje wyrazy wolne (`left.c - right.c`).
  */
-export function balanceTilt(state: BalanceState): number {
-  return state.left.x - state.right.x + (state.left.c - state.right.c);
+export function balanceTilt(state: BalanceState, solutionX?: number): number {
+  if (typeof solutionX === 'number' && Number.isFinite(solutionX)) {
+    const leftVal = state.left.x * solutionX + state.left.c;
+    const rightVal = state.right.x * solutionX + state.right.c;
+    const diff = leftVal - rightVal;
+    return Math.abs(diff) < 1e-9 ? 0 : Number(diff.toFixed(6));
+  }
+  if (state.left.x !== state.right.x) {
+    return 0;
+  }
+  const diff = state.left.c - state.right.c;
+  return Math.abs(diff) < 1e-9 ? 0 : Number(diff.toFixed(6));
 }
 
 export interface BalanceOperationCheck {
@@ -204,7 +218,9 @@ export type ScaleAndAxisRoundResult = Pick<
 
 export interface InteractiveScaleAndAxisEngineProps {
   config: ScaleAndAxisConfig;
-  /** Wywoływane raz, gdy `targetCheck` zwróci true dla aktualnego stanu. */
+  /** Kontroler powłoki sesji (`GameEngineHost`). */
+  controller?: EngineController;
+  /** Wywoływane raz, gdy `targetCheck` zwróci true dla aktualnego stanu (fallback bez hosta). */
   onComplete?: (result: ScaleAndAxisRoundResult) => void;
   /** Zmiana klucza remontuje silnik („Zagraj ponownie”). */
   roundKey?: number;
@@ -216,42 +232,62 @@ export function InteractiveScaleAndAxisEngine(props: InteractiveScaleAndAxisEngi
   return <ScaleAndAxisInner key={roundKey ?? 0} {...innerProps} />;
 }
 
-function ScaleAndAxisInner({ config, onComplete }: InteractiveScaleAndAxisEngineProps) {
+function ScaleAndAxisInner({
+  config,
+  controller,
+  onComplete,
+}: InteractiveScaleAndAxisEngineProps) {
   const bounds = config.bounds ?? { min: -6, max: 6 };
   const [wrongMoves, setWrongMoves] = useState(0);
   const [feedback, setFeedback] = useState('');
+  const [finished, setFinished] = useState(false);
   const startedAtRef = useRef(0);
   const completedRef = useRef(false);
+  const wrongMovesRef = useRef(0);
 
   useEffect(() => {
     startedAtRef.current = Date.now();
-  }, []);
+    controller?.onProgress(0, 1);
+  }, [controller]);
 
-  const finish = useCallback(
-    (finalWrongMoves: number) => {
+  const handleWrongMove = useCallback(
+    (whyNote?: string) => {
       if (completedRef.current) return;
-      completedRef.current = true;
-      setFeedback('Cel osiągnięty!');
-      const total = 1 + finalWrongMoves;
-      onComplete?.({
-        scorePercent: Math.round((1 / total) * 100),
-        correctMoves: 1,
-        wrongMoves: finalWrongMoves,
-        bestCombo: finalWrongMoves === 0 ? 1 : 0,
-        durationMs: Date.now() - startedAtRef.current,
-        completedAt: Date.now(),
-      });
+      wrongMovesRef.current += 1;
+      setWrongMoves(wrongMovesRef.current);
+      controller?.onMoveWrong(whyNote);
     },
-    [onComplete]
+    [controller]
   );
+
+  const finish = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    setFinished(true);
+    setFeedback('Cel osiągnięty!');
+    const finalWrongMoves = wrongMovesRef.current;
+    const total = 1 + finalWrongMoves;
+    controller?.onMoveCorrect();
+    controller?.onProgress(1, 1);
+    controller?.onFinish();
+    onComplete?.({
+      scorePercent: Math.round((1 / total) * 100),
+      correctMoves: 1,
+      wrongMoves: finalWrongMoves,
+      bestCombo: finalWrongMoves === 0 ? 1 : 0,
+      durationMs: Date.now() - startedAtRef.current,
+      completedAt: Date.now(),
+    });
+  }, [controller, onComplete]);
 
   if (config.mode === 'balance') {
     return (
       <BalanceMode
         config={config}
         wrongMoves={wrongMoves}
-        onWrongMove={() => setWrongMoves((n) => n + 1)}
-        onFinish={() => finish(wrongMoves)}
+        finished={finished}
+        onWrongMove={handleWrongMove}
+        onFinish={finish}
         feedback={feedback}
       />
     );
@@ -261,8 +297,9 @@ function ScaleAndAxisInner({ config, onComplete }: InteractiveScaleAndAxisEngine
       <NumberLineMode
         config={config}
         bounds={bounds}
-        onWrongMove={() => setWrongMoves((n) => n + 1)}
-        onFinish={() => finish(wrongMoves)}
+        finished={finished}
+        onWrongMove={handleWrongMove}
+        onFinish={finish}
         feedback={feedback}
       />
     );
@@ -271,8 +308,9 @@ function ScaleAndAxisInner({ config, onComplete }: InteractiveScaleAndAxisEngine
     <CoordinateGridMode
       config={config}
       bounds={bounds}
-      onWrongMove={() => setWrongMoves((n) => n + 1)}
-      onFinish={() => finish(wrongMoves)}
+      finished={finished}
+      onWrongMove={handleWrongMove}
+      onFinish={finish}
       feedback={feedback}
     />
   );
@@ -285,21 +323,29 @@ function ScaleAndAxisInner({ config, onComplete }: InteractiveScaleAndAxisEngine
 function BalanceMode({
   config,
   wrongMoves,
+  finished,
   onWrongMove,
   onFinish,
   feedback,
 }: {
   config: ScaleAndAxisConfig;
   wrongMoves: number;
-  onWrongMove: () => void;
+  finished: boolean;
+  onWrongMove: (whyNote?: string) => void;
   onFinish: () => void;
   feedback: string;
 }) {
-  const initial = readBalanceState(config.initialState);
+  const initial = useMemo(() => readBalanceState(config.initialState), [config.initialState]);
+  const initialSolutionX = useMemo(() => {
+    if (initial.left.x !== initial.right.x) {
+      return (initial.right.c - initial.left.c) / (initial.left.x - initial.right.x);
+    }
+    return undefined;
+  }, [initial]);
   const [state, setState] = useState<BalanceState>(initial);
   const [note, setNote] = useState('');
 
-  const tilt = balanceTilt(state);
+  const tilt = balanceTilt(state, initialSolutionX);
   const beamDeg = Math.max(-8, Math.min(8, tilt * 4));
 
   const operations = useMemo(() => {
@@ -311,10 +357,12 @@ function BalanceMode({
 
   const handleOperation = useCallback(
     (raw: string, parsed: BalanceOperation) => {
+      if (finished) return;
       const check = isBalanceOperationAllowed(state, parsed, config.allowedOperations);
       if (!check.allowed) {
-        onWrongMove();
-        setNote(check.reason ?? 'Operacja niedozwolona.');
+        const reason = check.reason ?? 'Operacja niedozwolona.';
+        onWrongMove(reason);
+        setNote(reason);
         return;
       }
       const next = applyBalanceOperation(state, parsed);
@@ -324,7 +372,7 @@ function BalanceMode({
         onFinish();
       }
     },
-    [state, config, onFinish, onWrongMove]
+    [finished, state, config, onFinish, onWrongMove]
   );
 
   const leftLatex = formatBalanceSideLatex(state.left);
@@ -369,7 +417,7 @@ function BalanceMode({
                 key={raw}
                 type="button"
                 onClick={() => handleOperation(raw, parsed)}
-                disabled={!check.allowed}
+                disabled={!check.allowed || finished}
                 title={check.reason}
                 aria-label={`Wykonaj obustronnie: ${raw}`}
                 className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
@@ -422,19 +470,21 @@ function readBalanceState(raw: Record<string, unknown>): BalanceState {
 // ---------------------------------------------------------------------------
 
 const AXIS_VIEW_WIDTH = 320;
-const AXIS_VIEW_HEIGHT = 88;
+const AXIS_VIEW_HEIGHT = 96;
 const AXIS_PAD_X = 24;
 
 function NumberLineMode({
   config,
   bounds,
+  finished,
   onWrongMove,
   onFinish,
   feedback,
 }: {
   config: ScaleAndAxisConfig;
   bounds: { min: number; max: number };
-  onWrongMove: () => void;
+  finished: boolean;
+  onWrongMove: (whyNote?: string) => void;
   onFinish: () => void;
   feedback: string;
 }) {
@@ -442,6 +492,7 @@ function NumberLineMode({
   const [marker, setMarker] = useState(() =>
     snapAxisMarker(readNumber(config.initialState.marker, bounds.min), step, bounds.min, bounds.max)
   );
+  const [localFeedback, setLocalFeedback] = useState('');
 
   const tickCount = Math.round((bounds.max - bounds.min) / step);
   const ticks = Array.from({ length: tickCount + 1 }, (_, i) => bounds.min + i * step);
@@ -449,25 +500,40 @@ function NumberLineMode({
 
   const handleTickClick = useCallback(
     (value: number) => {
+      if (finished) return;
       setMarker(value);
       if (config.targetCheck({ marker: value })) {
+        setLocalFeedback('');
         onFinish();
       } else {
-        onWrongMove();
+        const msg = 'To jeszcze nie ta pozycja — przesuń znacznik i spróbuj ponownie.';
+        setLocalFeedback(msg);
+        onWrongMove(msg);
       }
     },
-    [config, onFinish, onWrongMove]
+    [finished, config, onFinish, onWrongMove]
   );
 
   const nudge = useCallback(
     (delta: number) => {
-      setMarker((prev) => {
-        const next = snapAxisMarker(prev + delta, step, bounds.min, bounds.max);
-        return next;
-      });
+      if (finished) return;
+      setLocalFeedback('');
+      setMarker((prev) => snapAxisMarker(prev + delta, step, bounds.min, bounds.max));
     },
-    [step, bounds.min, bounds.max]
+    [finished, step, bounds.min, bounds.max]
   );
+
+  const handleCheckPosition = useCallback(() => {
+    if (finished) return;
+    if (config.targetCheck({ marker })) {
+      setLocalFeedback('');
+      onFinish();
+    } else {
+      const msg = 'To jeszcze nie ta pozycja — przesuń znacznik i spróbuj ponownie.';
+      setLocalFeedback(msg);
+      onWrongMove(msg);
+    }
+  }, [finished, config, marker, onFinish, onWrongMove]);
 
   const labelFor = (value: number) => (Number.isInteger(value) ? String(value) : trimNumber(value));
 
@@ -476,7 +542,7 @@ function NumberLineMode({
       <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
         <svg
           viewBox={`0 0 ${AXIS_VIEW_WIDTH} ${AXIS_VIEW_HEIGHT}`}
-          className="h-auto w-full"
+          className="h-auto min-h-[96px] w-full"
           role="img"
           aria-label={`Oś liczbowa od ${bounds.min} do ${bounds.max}, znacznik na ${labelFor(marker)}`}
         >
@@ -503,7 +569,7 @@ function NumberLineMode({
                 />
                 <text
                   x={x}
-                  y={70}
+                  y={74}
                   textAnchor="middle"
                   fontSize={11}
                   fontWeight={600}
@@ -511,18 +577,17 @@ function NumberLineMode({
                 >
                   {labelFor(tick)}
                 </text>
-                {/* Szeroki, przezroczysty hitbox klikalnego punktu */}
-                <rect
-                  x={x - 10}
-                  y={20}
-                  width={20}
-                  height={58}
+                {/* Hitbox dotykowy >= 44×44 px */}
+                <circle
+                  cx={x}
+                  cy={48}
+                  r={24}
                   fill="transparent"
-                  className="cursor-pointer"
+                  className={finished ? 'cursor-default' : 'cursor-pointer'}
                   onClick={() => handleTickClick(tick)}
                 >
                   <title>Ustaw znacznik na {labelFor(tick)}</title>
-                </rect>
+                </circle>
               </g>
             );
           })}
@@ -541,7 +606,7 @@ function NumberLineMode({
         <button
           type="button"
           onClick={() => nudge(-step)}
-          disabled={marker <= bounds.min}
+          disabled={finished || marker <= bounds.min}
           aria-label={`Przesuń znacznik w lewo o ${labelFor(step)}`}
           className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -556,14 +621,22 @@ function NumberLineMode({
         <button
           type="button"
           onClick={() => nudge(step)}
-          disabled={marker >= bounds.max}
+          disabled={finished || marker >= bounds.max}
           aria-label={`Przesuń znacznik w prawo o ${labelFor(step)}`}
           className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           ▶
         </button>
-        <p className="min-w-0 flex-1 text-sm font-semibold text-[var(--text-primary)]">
-          {feedback || 'Kliknij punkt na osi albo przesuwaj znacznik strzałkami.'}
+        <button
+          type="button"
+          onClick={handleCheckPosition}
+          disabled={finished}
+          className="min-h-11 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
+        >
+          Sprawdź pozycję
+        </button>
+        <p aria-live="polite" role="status" className="min-w-0 flex-1 text-sm font-semibold text-[var(--text-primary)]">
+          {feedback || localFeedback || 'Kliknij punkt na osi albo przesuwaj znacznik strzałkami i zatwierdź.'}
         </p>
       </div>
     </section>
@@ -574,19 +647,45 @@ function NumberLineMode({
 // Tryb C: siatka kartezjańska
 // ---------------------------------------------------------------------------
 
-const GRID_VIEW_SIZE = 320;
-const GRID_PAD = 28;
+export const GRID_VIEW_SIZE = 320;
+export const GRID_PAD = 28;
+
+/** Przelicza współrzędną `x` układu kartezjańskiego na pozycję SVG (dodatnie `x` w prawo). */
+export function gridXToSvg(
+  x: number,
+  bounds: { min: number; max: number },
+  viewSize = GRID_VIEW_SIZE,
+  pad = GRID_PAD
+): number {
+  const span = bounds.max - bounds.min || 1;
+  const cell = (viewSize - 2 * pad) / span;
+  return pad + (x - bounds.min) * cell;
+}
+
+/** Przelicza współrzędną `y` układu kartezjańskiego na pozycję SVG (dodatnie `y` w górę). */
+export function gridYToSvg(
+  y: number,
+  bounds: { min: number; max: number },
+  viewSize = GRID_VIEW_SIZE,
+  pad = GRID_PAD
+): number {
+  const span = bounds.max - bounds.min || 1;
+  const cell = (viewSize - 2 * pad) / span;
+  return pad + (bounds.max - y) * cell;
+}
 
 function CoordinateGridMode({
   config,
   bounds,
+  finished,
   onWrongMove,
   onFinish,
   feedback,
 }: {
   config: ScaleAndAxisConfig;
   bounds: { min: number; max: number };
-  onWrongMove: () => void;
+  finished: boolean;
+  onWrongMove: (whyNote?: string) => void;
   onFinish: () => void;
   feedback: string;
 }) {
@@ -594,9 +693,8 @@ function CoordinateGridMode({
     x: readNumber(config.initialState.x, 0),
     y: readNumber(config.initialState.y, 0),
   }));
+  const [localFeedback, setLocalFeedback] = useState('');
   const span = bounds.max - bounds.min;
-  const cell = (GRID_VIEW_SIZE - 2 * GRID_PAD) / span;
-  const toPx = (v: number) => GRID_PAD + (bounds.max - v) * cell;
 
   const latticePoints = useMemo(() => {
     const pts: Array<{ x: number; y: number }> = [];
@@ -610,25 +708,40 @@ function CoordinateGridMode({
 
   const handlePointSelect = useCallback(
     (x: number, y: number) => {
+      if (finished) return;
       setPoint({ x, y });
       if (config.targetCheck({ x, y })) {
+        setLocalFeedback('');
         onFinish();
       } else {
-        onWrongMove();
+        const msg = 'To jeszcze nie ten punkt — przesuń znacznik i spróbuj ponownie.';
+        setLocalFeedback(msg);
+        onWrongMove(msg);
       }
     },
-    [config, onFinish, onWrongMove]
+    [finished, config, onFinish, onWrongMove]
   );
 
   const nudge = useCallback(
     (dx: number, dy: number) => {
-      setPoint((prev) => {
-        const next = clampToGrid(prev.x + dx, prev.y + dy, bounds);
-        return next;
-      });
+      if (finished) return;
+      setLocalFeedback('');
+      setPoint((prev) => clampToGrid(prev.x + dx, prev.y + dy, bounds));
     },
-    [bounds]
+    [finished, bounds]
   );
+
+  const handleCheckPosition = useCallback(() => {
+    if (finished) return;
+    if (config.targetCheck({ x: point.x, y: point.y })) {
+      setLocalFeedback('');
+      onFinish();
+    } else {
+      const msg = 'To jeszcze nie ten punkt — przesuń znacznik i spróbuj ponownie.';
+      setLocalFeedback(msg);
+      onWrongMove(msg);
+    }
+  }, [finished, config, point, onFinish, onWrongMove]);
 
   return (
     <section aria-label="Układ współrzędnych" className="flex w-full min-w-0 flex-col gap-4">
@@ -643,18 +756,18 @@ function CoordinateGridMode({
           {Array.from({ length: span + 1 }, (_, i) => bounds.min + i).map((v) => (
             <g key={`grid-${v}`}>
               <line
-                x1={toPx(v)}
+                x1={gridXToSvg(v, bounds)}
                 y1={GRID_PAD}
-                x2={toPx(v)}
+                x2={gridXToSvg(v, bounds)}
                 y2={GRID_VIEW_SIZE - GRID_PAD}
                 stroke="var(--border-subtle)"
                 strokeWidth={1}
               />
               <line
                 x1={GRID_PAD}
-                y1={toPx(v)}
+                y1={gridYToSvg(v, bounds)}
                 x2={GRID_VIEW_SIZE - GRID_PAD}
-                y2={toPx(v)}
+                y2={gridYToSvg(v, bounds)}
                 stroke="var(--border-subtle)"
                 strokeWidth={1}
               />
@@ -663,39 +776,38 @@ function CoordinateGridMode({
           {/* Osie */}
           <line
             x1={GRID_PAD}
-            y1={toPx(0)}
+            y1={gridYToSvg(0, bounds)}
             x2={GRID_VIEW_SIZE - GRID_PAD}
-            y2={toPx(0)}
+            y2={gridYToSvg(0, bounds)}
             stroke="var(--text-secondary)"
             strokeWidth={2}
           />
           <line
-            x1={toPx(0)}
+            x1={gridXToSvg(0, bounds)}
             y1={GRID_PAD}
-            x2={toPx(0)}
+            x2={gridXToSvg(0, bounds)}
             y2={GRID_VIEW_SIZE - GRID_PAD}
             stroke="var(--text-secondary)"
             strokeWidth={2}
           />
-          {/* Klikalne punkty kratowe (hitbox na całą komórkę) */}
+          {/* Klikalne punkty kratowe (hitbox >= 44×44 px) */}
           {latticePoints.map(({ x, y }) => (
-            <rect
+            <circle
               key={`hit-${x},${y}`}
-              x={toPx(x) - cell / 2}
-              y={toPx(y) - cell / 2}
-              width={cell}
-              height={cell}
+              cx={gridXToSvg(x, bounds)}
+              cy={gridYToSvg(y, bounds)}
+              r={24}
               fill="transparent"
-              className="cursor-pointer"
+              className={finished ? 'cursor-default' : 'cursor-pointer'}
               onClick={() => handlePointSelect(x, y)}
             >
               <title>{`(${x}, ${y})`}</title>
-            </rect>
+            </circle>
           ))}
           {/* Zaznaczony punkt */}
           <circle
-            cx={toPx(point.x)}
-            cy={toPx(point.y)}
+            cx={gridXToSvg(point.x, bounds)}
+            cy={gridYToSvg(point.y, bounds)}
             r={7}
             fill="var(--accent-primary)"
             stroke="var(--bg-surface)"
@@ -706,7 +818,7 @@ function CoordinateGridMode({
 
       <div className="flex flex-wrap items-center justify-center gap-2">
         <span className="sr-only" aria-live="polite">
-          Zaznaczony punkt: x równy {point.x}, y równy {point.y}. {feedback}
+          Zaznaczony punkt: x równy {point.x}, y równy {point.y}. {feedback || localFeedback}
         </span>
         <span className="rounded-xl bg-[var(--bg-elevated)] px-3 py-2 text-base font-extrabold text-[var(--text-primary)]">
           ({point.x}, {point.y})
@@ -714,7 +826,7 @@ function CoordinateGridMode({
         <button
           type="button"
           onClick={() => nudge(-1, 0)}
-          disabled={point.x <= bounds.min}
+          disabled={finished || point.x <= bounds.min}
           aria-label="Przesuń punkt w lewo"
           className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -723,7 +835,7 @@ function CoordinateGridMode({
         <button
           type="button"
           onClick={() => nudge(1, 0)}
-          disabled={point.x >= bounds.max}
+          disabled={finished || point.x >= bounds.max}
           aria-label="Przesuń punkt w prawo"
           className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -732,7 +844,7 @@ function CoordinateGridMode({
         <button
           type="button"
           onClick={() => nudge(0, 1)}
-          disabled={point.y >= bounds.max}
+          disabled={finished || point.y >= bounds.max}
           aria-label="Przesuń punkt w górę"
           className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -741,15 +853,23 @@ function CoordinateGridMode({
         <button
           type="button"
           onClick={() => nudge(0, -1)}
-          disabled={point.y <= bounds.min}
+          disabled={finished || point.y <= bounds.min}
           aria-label="Przesuń punkt w dół"
           className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           ▼
         </button>
+        <button
+          type="button"
+          onClick={handleCheckPosition}
+          disabled={finished}
+          className="min-h-11 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
+        >
+          Sprawdź pozycję
+        </button>
       </div>
       <p aria-live="polite" role="status" className="min-h-5 text-center text-sm font-semibold text-[var(--text-primary)]">
-        {feedback || 'Kliknij punkt kratowy albo przesuwaj znacznik strzałkami.'}
+        {feedback || localFeedback || 'Kliknij punkt kratowy albo przesuwaj znacznik strzałkami i zatwierdź.'}
       </p>
     </section>
   );

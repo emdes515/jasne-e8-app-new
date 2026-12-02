@@ -10,7 +10,9 @@ import assert from 'node:assert/strict';
 import {
   buildStepPool,
   evaluateStepOrder,
+  getStepPlacementSignature,
   movePlacedStep,
+  parseSafeSvgMarkup,
   placeStepInFirstFreeSlot,
   shuffled,
   type StepTile,
@@ -19,6 +21,8 @@ import {
 import {
   applyBalanceOperation,
   balanceTilt,
+  gridXToSvg,
+  gridYToSvg,
   isBalanceOperationAllowed,
   isAxisHit,
   isGridHit,
@@ -30,6 +34,8 @@ import {
 import {
   evaluateGridSelection,
   gridLayoutFor,
+  recordComboMove,
+  resolveExpectedTargetCount,
 } from './QuickCalculationGridEngine';
 import type { GameTileContent } from '../../../types/games';
 
@@ -97,6 +103,22 @@ test('placeStepInFirstFreeSlot: pełna plansza zwraca stan bez zmian', () => {
   const placed: Array<StepTile | null> = [s1, tile('s2', '2')];
   const out = placeStepInFirstFreeSlot(placed, tile('s3', '3'));
   assert.deepEqual(out, placed);
+});
+
+test('placeStepInFirstFreeSlot: nie duplikuje tego samego kafelka w dwóch slotach', () => {
+  const s1 = tile('s1', '1');
+  const placed: Array<StepTile | null> = [s1, null, null];
+  const out = placeStepInFirstFreeSlot(placed, s1);
+  assert.deepEqual(out, placed);
+});
+
+test('getStepPlacementSignature i parseSafeSvgMarkup: sygnatura układu i bezpieczne SVG', () => {
+  const s1 = tile('s1', '1');
+  const s2 = tile('s2', '2');
+  assert.equal(getStepPlacementSignature([s1, null, s2]), 's1|_|s2');
+  assert.notEqual(parseSafeSvgMarkup('<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'), null);
+  assert.equal(parseSafeSvgMarkup('<svg><script>alert(1)</script></svg>'), null);
+  assert.equal(parseSafeSvgMarkup('<svg onload="alert(1)"></svg>'), null);
 });
 
 test('movePlacedStep: przesuwa w górę i w dół z ograniczeniem do granic', () => {
@@ -180,6 +202,19 @@ test('applyBalanceOperation: operacja obustronna utrzymuje równowagę', () => {
   assert.deepEqual(halved.right, { x: 1, c: 2 });
 });
 
+test('balanceTilt: 2x+3=7 przy x=2 jest w równowadze, a nie podstawia x=1', () => {
+  const eq: BalanceState = { left: { x: 2, c: 3 }, right: { x: 0, c: 7 } };
+  assert.equal(balanceTilt(eq), 0);
+  assert.equal(balanceTilt(eq, 2), 0);
+
+  const solved: BalanceState = { left: { x: 1, c: 0 }, right: { x: 0, c: 2 } };
+  assert.equal(balanceTilt(solved), 0);
+  assert.equal(balanceTilt(solved, 2), 0);
+
+  const unbalanced: BalanceState = { left: { x: 2, c: 3 }, right: { x: 0, c: 5 } };
+  assert.equal(balanceTilt(unbalanced, 2), 2);
+});
+
 test('isBalanceOperationAllowed: blokuje operacje psujące równanie', () => {
   const state: BalanceState = { left: { x: 2, c: 4 }, right: { x: 0, c: 6 } };
   const allowed = ['+1', '-1', '+x', '-x', ':2', '*2'];
@@ -235,6 +270,14 @@ test('isGridHit: odległość euklidesowa z tolerancją', () => {
   assert.equal(isGridHit({ x: 3, y: 4 }, { x: 2, y: 3 }, 1.4), false);
 });
 
+test('gridXToSvg / gridYToSvg: dodatnie x w prawo, dodatnie y w górę', () => {
+  const bounds = { min: -6, max: 6 };
+  assert.ok(gridXToSvg(3, bounds) > gridXToSvg(0, bounds));
+  assert.ok(gridXToSvg(0, bounds) > gridXToSvg(-3, bounds));
+  assert.ok(gridYToSvg(3, bounds) < gridYToSvg(0, bounds));
+  assert.ok(gridYToSvg(0, bounds) < gridYToSvg(-3, bounds));
+});
+
 // ---------------------------------------------------------------------------
 // QuickCalculationGridEngine — siatka wielokrotnego wyboru
 // ---------------------------------------------------------------------------
@@ -272,4 +315,26 @@ test('evaluateGridSelection: dzieli zaznaczenia na trafienia, pomyłki i braki',
   assert.deepEqual(withWrong.wrongIds, ['t2']);
   assert.deepEqual(withWrong.missedIds, ['t3']);
   assert.equal(withWrong.isComplete, false);
+});
+
+test('recordComboMove i resolveExpectedTargetCount: bestCombo po pomyłce i częściowy targetCount', () => {
+  let combo = { current: 0, best: 0 };
+  combo = recordComboMove(combo, true);
+  combo = recordComboMove(combo, true);
+  combo = recordComboMove(combo, true);
+  combo = recordComboMove(combo, false);
+  combo = recordComboMove(combo, true);
+  assert.deepEqual(combo, { current: 1, best: 3 });
+
+  const tiles = [
+    { id: 't1', isTarget: true },
+    { id: 't2', isTarget: true },
+    { id: 't3', isTarget: true },
+    { id: 't4', isTarget: false },
+  ] as Parameters<typeof evaluateGridSelection>[0];
+
+  assert.equal(resolveExpectedTargetCount(tiles, 2), 2);
+  assert.equal(resolveExpectedTargetCount(tiles, 10), 3);
+  const partialTargetDone = evaluateGridSelection(tiles, new Set(['t1', 't2']), 2);
+  assert.equal(partialTargetDone.isComplete, true);
 });

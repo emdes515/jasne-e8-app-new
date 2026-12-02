@@ -14,6 +14,7 @@ import type {
   QuickCalculationGridConfig,
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
+import { TileContentView, type EngineController } from './StepBuilderEngine';
 
 // ---------------------------------------------------------------------------
 // Czyste funkcje pomocnicze (testowalne bez Reacta)
@@ -37,6 +38,32 @@ export function gridLayoutFor(count: number): {
   return { cols: 3, rows: Math.max(1, Math.ceil(count / 3)), preset: 'custom' };
 }
 
+export interface ComboState {
+  current: number;
+  best: number;
+}
+
+/** Aktualizuje licznik aktualnego i najlepszego combo (pomyłka zeruje tylko `current`). */
+export function recordComboMove(state: ComboState, isCorrect: boolean): ComboState {
+  if (!isCorrect) {
+    return { current: 0, best: state.best };
+  }
+  const current = state.current + 1;
+  return { current, best: Math.max(state.best, current) };
+}
+
+/** Wylicza docelową liczbę celów do znalezienia (`min(targetCount, liczba celów)`). */
+export function resolveExpectedTargetCount(
+  tiles: ReadonlyArray<Pick<GridTile, 'isTarget'>>,
+  targetCount?: number
+): number {
+  const totalTargets = tiles.filter((tile) => tile.isTarget).length;
+  if (typeof targetCount !== 'number' || !Number.isFinite(targetCount)) {
+    return totalTargets;
+  }
+  return Math.max(0, Math.min(targetCount, totalTargets));
+}
+
 export interface GridSelectionEvaluation {
   /** Zaznaczone kafle, które są celami. */
   correctIds: string[];
@@ -44,14 +71,15 @@ export interface GridSelectionEvaluation {
   wrongIds: string[];
   /** Cele niezaznaczone. */
   missedIds: string[];
-  /** Wszystkie cele znalezione i zero pomyłek. */
+  /** Wszystkie wymagane cele znalezione i zero pomyłek. */
   isComplete: boolean;
 }
 
-/** Ocena zaznaczenia względem kafli-celów. */
+/** Ocena zaznaczenia względem kafli-celów oraz opcjonalnego `targetCount`. */
 export function evaluateGridSelection(
   tiles: ReadonlyArray<Pick<GridTile, 'id' | 'isTarget'>>,
-  selectedIds: ReadonlySet<string>
+  selectedIds: ReadonlySet<string>,
+  targetCount?: number
 ): GridSelectionEvaluation {
   const correctIds: string[] = [];
   const wrongIds: string[] = [];
@@ -62,11 +90,15 @@ export function evaluateGridSelection(
     else if (selected && !tile.isTarget) wrongIds.push(tile.id);
     else if (!selected && tile.isTarget) missedIds.push(tile.id);
   }
+  const expectedCount = resolveExpectedTargetCount(tiles, targetCount);
   return {
     correctIds,
     wrongIds,
     missedIds,
-    isComplete: wrongIds.length === 0 && missedIds.length === 0 && correctIds.length > 0,
+    isComplete:
+      wrongIds.length === 0 &&
+      correctIds.length >= expectedCount &&
+      (expectedCount > 0 || correctIds.length > 0),
   };
 }
 
@@ -82,7 +114,9 @@ export type QuickCalculationGridRoundResult = Pick<
 
 export interface QuickCalculationGridEngineProps {
   config: QuickCalculationGridConfig;
-  /** Wywoływane raz, gdy wszystkie cele zostały znalezione bez pomyłek aktywnych. */
+  /** Kontroler powłoki sesji (`GameEngineHost`). */
+  controller?: EngineController;
+  /** Wywoływane raz, gdy wszystkie cele zostały znalezione bez pomyłek aktywnych (fallback bez hosta). */
   onComplete?: (result: QuickCalculationGridRoundResult) => void;
   /** Zmiana klucza remontuje silnik („Zagraj ponownie”). */
   roundKey?: number;
@@ -96,11 +130,15 @@ export function QuickCalculationGridEngine(props: QuickCalculationGridEngineProp
   return <QuickGridInner key={roundKey ?? 0} {...innerProps} />;
 }
 
-function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps) {
+function QuickGridInner({
+  config,
+  controller,
+  onComplete,
+}: QuickCalculationGridEngineProps) {
   const layout = useMemo(() => gridLayoutFor(config.tiles.length), [config.tiles.length]);
-  const targetCount = Math.min(
-    config.targetCount,
-    config.tiles.filter((tile) => tile.isTarget).length
+  const expectedCount = useMemo(
+    () => resolveExpectedTargetCount(config.tiles, config.targetCount),
+    [config.tiles, config.targetCount]
   );
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -110,6 +148,9 @@ function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps)
   const [finished, setFinished] = useState(false);
   const startedAtRef = useRef(0);
   const completedRef = useRef(false);
+  const comboRef = useRef<ComboState>({ current: 0, best: 0 });
+  const wrongMovesRef = useRef(0);
+  const scoredTargetIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     startedAtRef.current = Date.now();
@@ -120,23 +161,29 @@ function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps)
     [config.tiles, selectedIds]
   );
 
+  useEffect(() => {
+    controller?.onProgress(Math.min(foundCount, expectedCount), expectedCount);
+  }, [controller, foundCount, expectedCount]);
+
   const finish = useCallback(
-    (finalCorrect: number, finalWrong: number) => {
+    (finalCorrect: number, finalWrong: number, bestCombo: number) => {
       if (completedRef.current) return;
       completedRef.current = true;
       setFinished(true);
-      setFeedback(`Wszystkie cele znalezione — ${finalCorrect} z ${targetCount}.`);
+      setFeedback(`Wszystkie cele znalezione — ${Math.min(finalCorrect, expectedCount)} z ${expectedCount}.`);
       const total = finalCorrect + finalWrong;
+      controller?.onProgress(expectedCount, expectedCount);
+      controller?.onFinish();
       onComplete?.({
         scorePercent: total === 0 ? 100 : Math.round((finalCorrect / total) * 100),
         correctMoves: finalCorrect,
         wrongMoves: finalWrong,
-        bestCombo: finalWrong === 0 ? finalCorrect : 0,
+        bestCombo,
         durationMs: Date.now() - startedAtRef.current,
         completedAt: Date.now(),
       });
     },
-    [onComplete, targetCount]
+    [controller, onComplete, expectedCount]
   );
 
   const handleToggle = useCallback(
@@ -158,15 +205,21 @@ function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps)
         next.add(tile.id);
         setSelectedIds(next);
         if (tile.isTarget) {
+          comboRef.current = recordComboMove(comboRef.current, true);
+          controller?.onMoveCorrect();
           const found = config.tiles.filter((t) => t.isTarget && next.has(t.id)).length;
-          if (found >= targetCount) {
-            finish(found, wrongMoves);
+          if (found >= expectedCount) {
+            finish(found, wrongMovesRef.current, comboRef.current.best);
           } else {
-            setFeedback(`Dobrze! Znaleziono ${found} z ${targetCount}.`);
+            setFeedback(`Dobrze! Znaleziono ${found} z ${expectedCount}.`);
           }
         } else {
-          setWrongMoves((n) => n + 1);
-          setFeedback(tile.note ?? 'To nie jest ten rodzaj — poszukaj dalej.');
+          comboRef.current = recordComboMove(comboRef.current, false);
+          wrongMovesRef.current += 1;
+          setWrongMoves(wrongMovesRef.current);
+          const whyNote = tile.note ?? 'To nie jest ten rodzaj — poszukaj dalej.';
+          setFeedback(whyNote);
+          controller?.onMoveWrong(whyNote);
         }
         return;
       }
@@ -179,30 +232,51 @@ function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps)
         return next;
       });
     },
-    [finished, config.instantFeedback, config.tiles, targetCount, selectedIds, wrongMoves, finish]
+    [finished, config.instantFeedback, config.tiles, expectedCount, selectedIds, controller, finish]
   );
 
   const handleCheck = useCallback(() => {
-    const evaluation = evaluateGridSelection(config.tiles, selectedIds);
+    const evaluation = evaluateGridSelection(config.tiles, selectedIds, expectedCount);
     setChecked(true);
-    if (evaluation.isComplete) {
-      finish(evaluation.correctIds.length, wrongMoves);
+
+    for (const id of evaluation.correctIds) {
+      if (!scoredTargetIdsRef.current.has(id)) {
+        scoredTargetIdsRef.current.add(id);
+        comboRef.current = recordComboMove(comboRef.current, true);
+        controller?.onMoveCorrect();
+      }
+    }
+
+    if (evaluation.wrongIds.length > 0) {
+      comboRef.current = recordComboMove(comboRef.current, false);
+      wrongMovesRef.current += evaluation.wrongIds.length;
+      setWrongMoves(wrongMovesRef.current);
+      const wrongMessage = `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'} — poprawione. Znaleziono ${Math.min(evaluation.correctIds.length, expectedCount)} z ${expectedCount}.`;
+      controller?.onMoveWrong(wrongMessage);
+      // W trybie zbiorczym pomyłki zostają odznaczone, trafienia zablokowane.
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        evaluation.wrongIds.forEach((id) => next.delete(id));
+        return next;
+      });
+      setFeedback(wrongMessage);
       return;
     }
-    const newWrong = wrongMoves + evaluation.wrongIds.length;
-    setWrongMoves(newWrong);
-    // W trybie zbiorczym pomyłki zostają odznaczone, trafienia zablokowane.
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      evaluation.wrongIds.forEach((id) => next.delete(id));
-      return next;
-    });
+
+    if (evaluation.isComplete) {
+      finish(
+        Math.min(evaluation.correctIds.length, expectedCount),
+        wrongMovesRef.current,
+        comboRef.current.best
+      );
+      return;
+    }
+
+    const remainingNeeded = Math.max(0, expectedCount - evaluation.correctIds.length);
     setFeedback(
-      evaluation.wrongIds.length > 0
-        ? `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'} — poprawione. Znaleziono ${evaluation.correctIds.length} z ${targetCount}.`
-        : `Brakuje jeszcze ${evaluation.missedIds.length} ${evaluation.missedIds.length === 1 ? 'celu' : 'celów'}.`
+      `Brakuje jeszcze ${remainingNeeded} ${remainingNeeded === 1 ? 'celu' : 'celów'}.`
     );
-  }, [config.tiles, selectedIds, wrongMoves, targetCount, finish]);
+  }, [config.tiles, selectedIds, expectedCount, controller, finish]);
 
   const visualState = (tile: GridTile): TileVisualState => {
     if (config.instantFeedback || checked || finished) {
@@ -224,7 +298,7 @@ function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps)
         className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
       />
       <p className="text-xs font-bold text-[var(--text-secondary)]">
-        Znaleziono {Math.min(foundCount, targetCount)} z {targetCount}
+        Znaleziono {Math.min(foundCount, expectedCount)} z {expectedCount}
       </p>
 
       <div
@@ -262,7 +336,7 @@ function QuickGridInner({ config, onComplete }: QuickCalculationGridEngineProps)
             >
               <span className="flex items-center gap-1 text-sm text-[var(--text-primary)] sm:text-base">
                 <SelectionMark state={state} />
-                <MathText text={tile.content.value} />
+                <TileContentView content={tile.content} />
               </span>
               {state === 'wrong' && tile.note ? (
                 <span className="text-[11px] font-semibold text-[var(--danger)]">{tile.note}</span>
