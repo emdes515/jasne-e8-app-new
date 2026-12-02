@@ -68,11 +68,12 @@ export async function checkSharedWaitlistRateLimit(
   key: string,
   maxRequests: number,
   windowMs = 10 * 60 * 1000,
+  { failClosed = false }: { failClosed?: boolean } = {},
 ): Promise<boolean | null> {
   if (!Number.isFinite(maxRequests) || maxRequests <= 0) return false;
 
   const adminApp = getFirebaseAdminApp();
-  if (!adminApp) return checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
+  if (!adminApp) return failClosed ? null : checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
 
   const bucketKey = createHash('sha256').update(JSON.stringify([scope, key])).digest('hex');
   try {
@@ -81,6 +82,10 @@ export async function checkSharedWaitlistRateLimit(
     return await db.runTransaction(async (transaction) => {
       const now = Date.now();
       const bucket = (await transaction.get(bucketRef)).data() as Partial<RateLimitBucket> | undefined;
+      if (failClosed && bucket && (
+        typeof bucket.count !== 'number' || !Number.isSafeInteger(bucket.count) || bucket.count < 0 ||
+        typeof bucket.resetAt !== 'number' || !Number.isSafeInteger(bucket.resetAt)
+      )) return null;
       const active =
         bucket !== undefined &&
         typeof bucket.resetAt === 'number' &&
@@ -97,6 +102,7 @@ export async function checkSharedWaitlistRateLimit(
       return true;
     });
   } catch (error) {
+    if (failClosed) return null;
     const code = error && typeof error === 'object' && 'code' in error
       ? String((error as { code?: unknown }).code)
       : error instanceof Error ? error.name : 'unknown';
