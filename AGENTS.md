@@ -120,27 +120,29 @@ Lokalizacja skarbca: `C:\Users\mateu\SecondBrain`
 
 ## 8. Zasady Orkiestracji: Planista i Wykonawcy (T3 Code)
 
-### 8.1 Podział ról
-- **Planista (`Gemini 4 Neon` / `Orchestrator (Neon)`)**:
-  - Analizuje wymagania, dzieli pracę na **logiczne, niezależne jednostki** (np. backend / frontend / testy / audyt) i pilnuje, żeby zadania równoległe nie wchodziły sobie w te same pliki.
-  - Trywialne, jednoplikowe poprawki wykonuje sam od ręki. Większe lub niezależne bloki deleguje do wykonawców.
-- **Wykonawcy**: realizują dokładnie przydzielony wycinek pracy w podanym zakresie plików i zwracają zwięzły raport ze zmian oraz wyników testów.
+### 8.1 Kiedy i jak wydzielać agentów
+- **Planista (`Gemini 4 Hydrogen` / `Orchestrator`)**:
+  - Analizuje wymagania, dzieli pracę na **logiczne, niezależne jednostki** (np. backend / frontend / testy / audyt / grafika SVG) i pilnuje, żeby zadania równoległe miały **rozłączne pliki** lub pracowały w osobnym `worktree`.
+  - Trywialne, jednoplikowe poprawki wykonuje sam od ręki. Każdą większą, wieloplikową, badawczą, audytową lub równoległą pracę **deleguje do wyspecjalizowanych agentów** (`delegate_task` z `mode: "async"`).
+- **Wykonawcy**: realizują dokładnie przydzielony wycinek pracy w podanym zakresie plików, weryfikują rezultat (`tsc`, `bun test`, `eslint`, `build`) i zwracają zwięzły raport.
 
-### 8.2 Dobór Skilli (Obowiązkowy krok przed delegacją)
-1. **Najpierw sprawdź lokalne skille** w `C:\Users\mateu\.agents\skills\` (np. `frontend-ui-engineering`, `ui-taste`, `refactoring-ui`, `vercel-react-best-practices`, `debugging-and-error-recovery`, `test-driven-development`, `security-and-hardening`, `code-review-and-quality`, `performance-optimization`, `accessibility`).
-2. **Brakuje skilla do danej technologii lub problemu?** Użyj skilla **`find-skills`** (`npx skills find <temat>` / `skills.sh`), zweryfikuj wiarygodność (liczba instalacji, źródło, gwiazdki GitHub) i zaproponuj instalację lub doinstaluj przed delegacją.
-3. **Przekazuj skille wykonawcom wprost (tylko ścieżki):**
-   - W treści zadania delegowanego podaj **dokładne ścieżki do `SKILL.md`**, z których wykonawca ma skorzystać (np. *"Najpierw przeczytaj i zastosuj `C:\Users\mateu\.agents\skills\ui-taste\SKILL.md`"*), ponieważ modele zewnętrzne (OpenCode / Mistral Vibe) mogą nie mieć tych skilli w swoim kontekście startowym.
-   - Nie wklejaj całych treści plików `SKILL.md` do promptu i nie dołączaj skilli przy trywialnych zadaniach.
+### 8.2 Obowiązkowy dobór i przekazywanie Skilli (`find-skills`)
+1. **Najpierw sprawdź lokalne skille** w `C:\Users\mateu\.agents\skills\` (m.in. `frontend-ui-engineering`, `ui-taste`, `refactoring-ui`, `svg-logo-designer`, `brand-logos`, `ckmbrand`, `vercel-react-best-practices`, `nextjs-app-router-patterns`, `cloudflare`, `security-headers`, `typescript-security-review`, `security-review`, `owasp-top-10-testing`, `firebase-security-rules-auditor`, `firebase-firestore`, `debugging-and-error-recovery`, `test-driven-development`, `code-review-and-quality`).
+2. **Zawsze przed nietrywialnym zadaniem sprawdź `find-skills`** (`npx skills find <temat>` / `skills.sh`), czy istnieje lepszy, popularniejszy skill dla danej dziedziny (np. bezpieczeństwo, SVG, SEO, BFF, testy). Zweryfikuj wiarygodność (liczba instalacji / źródło) i doinstaluj globalnie (`npx skills add ... -g -y`).
+3. **Przekazuj skille agentom wprost (dokładne ścieżki):**
+   - W treści `delegate_task` podaj **pełne ścieżki do plików `SKILL.md`**, które wykonawca ma przeczytać i zastosować jako pierwszy krok — modele zewnętrzne (Codex, OpenCode, Mistral Vibe) nie mają lokalnych skilli w kontekście startowym.
 
-### 8.3 Autonomiczny dobór modelu (Routing Wykonawców)
-Planista sam dobiera model i jego poziom rozumowania do trudności podzadania:
-- **Poziom 1 — Proste i szybkie zadania** (odczyt/przegląd plików, proste skrypty, drobne poprawki, testy jednostkowe, formatowanie):
-  - `providerInstanceId: "opencode"`, `model: "opencode/deepseek-v4.1-flash-free"` (z `options: {"variant": "low"}` dla trywialnych zmian lub `"high"` przy logice).
-- **Poziom 2 — Średnie / wieloplikowe wdrożenia** (nowe komponenty UI, logika w kilku plikach, integracje):
-  - `providerInstanceId: "opencode"`, `model: "openrouter/z-ai/glm-5.3-prime"` **lub** `providerInstanceId: "acpRegistry_mistral_vibe"`, `model: "mistral-large-4-0"`.
-- **Poziom 3 — Trudny kod, krytyczna logika i złożone bugi**:
-  - `providerInstanceId: "codex"`, `model: "gpt-6.2-sol"` **lub** `providerInstanceId: "antigravity"`, `model: "gemini-4-neon"`.
+### 8.3 Katalog dostępnych modeli i routing wykonawców (T3 Code)
+Przed pierwszą delegacją w wątku wywołuj `orchestrator_capabilities`. Poniżej aktualna lista aktywnych providerów i modeli oraz zasady ich doboru:
+
+| Poziom zadania | Provider (`providerInstanceId`) | Model (`model`) | Opcje (`options`) | Kiedy stosować |
+| :--- | :--- | :--- | :--- | :--- |
+| **Poziom 1 — Szybkie / proste** | `opencode` | `opencode/deepseek-v4.1-flash-free` lub `modal/zai-org/GLM-5.3-Flash` | `{"variant": "low"}` / `{"variant": "high"}` | Proste skrypty, drobne poprawki, formatowanie, proste testy jednostkowe |
+| **Poziom 1b — Szybkie Antigravity / Mistral** | `antigravity` / `acpRegistry_mistral_vibe` | `gemini-3.8-flash` / `zai-glm-5-3-flash-vibe-free` | `{"thought_level": "high"}` | Lekkie zadania UI/TS, szybki przegląd plików |
+| **Poziom 2 — Średnie / wieloplikowe** | `opencode` / `acpRegistry_mistral_vibe` | `openrouter/z-ai/glm-5.3-prime` / `mistral-medium-latest` | `{"variant": "high"}` / `{"thinking": "high"}` | Nowe komponenty, integracje w kilku plikach, refaktoring |
+| **Poziom 3 — Architektura, UI, SVG, SpecKit** | `antigravity` | `gemini-4-hydrogen` | `{"thought_level": "high"}` lub `"xhigh"` | Projektowanie UI/UX, grafika wektorowa SVG, SpecKit (`spec.md`/`plan.md`), złożone wdrożenia |
+| **Poziom 3b — Audyt, Security, Krytyczny kod** | `codex` | `gpt-6.2-sol` (lub `gpt-6.2-astra`) | `{"reasoningEffort": "high"}` lub `"xhigh"` | Audyty bezpieczeństwa, Firebase Rules, trudne bugi, code review, budowa paneli |
+| **Poziom 3c — Alternatywny Claude (Antigravity)** | `antigravity` | `claude-opus-4-6-thinking` / `claude-sonnet-4-6` | — | Złożone zadania tekstowe, copywriting i review wymagające stylu Claude |
 
 ### 8.4 Jak delegować technicznie w T3
 - Wywołuj `delegate_task` z `mode: "async"` i unikalnym `clientRequestId`.
