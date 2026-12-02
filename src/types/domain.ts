@@ -310,6 +310,15 @@ export interface ActiveTaskSession {
   interruptedByZeroHearts: boolean;
 }
 
+export type ExamAttemptMode =
+  | 'cke_sheet'
+  | 'topic_mini_exam'
+  | 'task_bank_single'
+  | 'mini_exam'
+  | 'mini'
+  | 'custom_topic'
+  | 'single_task';
+
 export interface ExamAttemptRecord {
   id: string;
   completedAt: number;
@@ -323,7 +332,9 @@ export interface ExamAttemptRecord {
   /** ID pełnego arkusza CKE, gdy podejście dotyczyło oficjalnego arkusza. */
   sheetId?: string;
   /** Tryb podejścia — pozwala odróżnić pełny arkusz CKE od mini-arkusza i pojedynczego zadania. */
-  mode?: 'mini' | 'cke_sheet' | 'custom_topic' | 'single_task';
+  mode?: ExamAttemptMode;
+  /** Rzeczywisty czas trwania podejścia w sekundach. */
+  durationSeconds?: number;
 }
 
 export type DailyChallengeKind =

@@ -204,6 +204,36 @@ test('zapisuje wynik miniarkusza pod identyfikatorem podejścia i ogranicza proc
   });
 });
 
+test('zapisuje rzeczywiste sheetId, mode i durationSeconds dla arkusza CKE', async () => {
+  const ckeAttempt: ExamAttemptRecord = {
+    ...attempt,
+    id: 'attempt-cke-2025',
+    subjectId: 'math',
+    scorePercent: 84,
+    pointsEarned: 21,
+    pointsMax: 25,
+    sheetId: 'cke_e8_math_2025_main',
+    mode: 'cke_sheet',
+    durationSeconds: 4230,
+  };
+
+  await withFirestore({}, async ({ writes }) => {
+    assert.equal(await recordExamAttemptInCloud(user, ckeAttempt), true);
+    assert.equal(writes.length, 1);
+    const [{ path, data: { completedAt, ...data } }] = writes;
+    assert.equal(path, `${userPath}/exam_attempts/${ckeAttempt.id}`);
+    assert.ok(firestore.serverTimestamp().isEqual(completedAt));
+    assert.deepEqual(data, {
+      sheetId: 'cke_e8_math_2025_main',
+      mode: 'cke_sheet',
+      scorePercent: 84,
+      pointsEarned: 21,
+      pointsMax: 25,
+      durationSec: 4230,
+    });
+  });
+});
+
 test('pomija odczyt i zapis Firestore dla użytkownika anonimowego', async () => {
   const anonymous = { ...user, isAnonymous: true };
   const state = createInitialAppState();
