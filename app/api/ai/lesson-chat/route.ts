@@ -1,4 +1,4 @@
-import { applicationDefault } from 'firebase-admin/app';
+import { applicationDefault, type Credential } from 'firebase-admin/app';
 import {
   createLessonChatHandler,
   LessonChatError,
@@ -28,6 +28,21 @@ const safetySettings = [
   'HARM_CATEGORY_SEXUALLY_EXPLICIT',
 ].map((category) => ({ category, threshold: 'BLOCK_LOW_AND_ABOVE' }));
 
+let cachedDefaultCredential: Credential | null = null;
+
+function resolveVertexCredential(): Credential | null {
+  const adminCred = getFirebaseAdminApp()?.options.credential;
+  if (adminCred) return adminCred;
+  if (!cachedDefaultCredential) {
+    try {
+      cachedDefaultCredential = applicationDefault();
+    } catch {
+      return null;
+    }
+  }
+  return cachedDefaultCredential;
+}
+
 function getVertexModel(): LessonChatModel | null {
   const project = process.env.LESSON_CHAT_VERTEX_PROJECT?.trim();
   const location = process.env.LESSON_CHAT_VERTEX_LOCATION?.trim();
@@ -38,11 +53,13 @@ function getVertexModel(): LessonChatModel | null {
     !model || !/^gemini-[a-z0-9.-]+$/.test(model)
   ) return null;
 
+  const credential = resolveVertexCredential();
+  if (!credential) return null;
+
   const host = location === 'eu' ? 'aiplatform.eu.rep.googleapis.com' : `${location}-aiplatform.googleapis.com`;
   const url = `https://${host}/v1/projects/${project}/locations/${location}/publishers/google/models/${model}:generateContent`;
   return async (input, signal) => {
-    // Poświadczenia ADC zawierają zakres cloud-platform używany przez Vertex AI.
-    const token = await applicationDefault().getAccessToken().catch(() => {
+    const token = await credential.getAccessToken().catch(() => {
       throw new LessonChatError('ai_unavailable');
     });
     if (!token.access_token) throw new LessonChatError('ai_unavailable');
