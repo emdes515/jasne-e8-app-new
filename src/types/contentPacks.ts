@@ -28,7 +28,60 @@ export function normalizeExamSession(rawSession?: string): ExamSession | undefin
   if (rawSession === 'main' || rawSession === 'additional' || rawSession === 'mock') {
     return rawSession;
   }
-  return 'mock';
+  return undefined;
+}
+
+function parseSheetIdMeta(sheetId?: string): { year?: number; session?: ExamSession } {
+  if (!sheetId) return {};
+  const yearMatch = sheetId.match(/\b(20\d{2})\b|_(20\d{2})(?:_|$)/);
+  const yearStr = yearMatch?.[1] ?? yearMatch?.[2];
+  const year = yearStr ? Number(yearStr) : undefined;
+  const lower = sheetId.toLowerCase();
+  const session: ExamSession | undefined =
+    lower.includes('add') || lower.includes('dodatk') || lower.includes('jun') || lower.includes('czerw')
+      ? 'additional'
+      : lower.includes('mock') || lower.includes('probn') || lower.includes('diag') || lower.includes('pokaz')
+        ? 'mock'
+        : lower.includes('main') || lower.includes('may') || lower.includes('maj')
+          ? 'main'
+          : undefined;
+  return { year, session };
+}
+
+export function resolveCkeOriginMeta(origin?: TaskOrigin): {
+  year?: number;
+  session?: ExamSession;
+  occurrenceYears: number[];
+} {
+  if (!origin || origin.kind !== 'cke_official') {
+    return { occurrenceYears: [] };
+  }
+  const years = new Set<number>();
+  if (typeof origin.year === 'number') years.add(origin.year);
+  const directSheetMeta = parseSheetIdMeta(origin.sheetId);
+  if (typeof directSheetMeta.year === 'number') years.add(directSheetMeta.year);
+
+  let firstOccMeta: { year?: number; session?: ExamSession } = {};
+  for (const occ of origin.occurrences ?? []) {
+    const meta = parseSheetIdMeta(occ.sheetId);
+    if (typeof meta.year === 'number') years.add(meta.year);
+    if (firstOccMeta.year === undefined && meta.year !== undefined) {
+      firstOccMeta = meta;
+    }
+  }
+
+  const resolvedYear =
+    typeof origin.year === 'number' ? origin.year : directSheetMeta.year ?? firstOccMeta.year;
+  const resolvedSession =
+    normalizeExamSession(origin.session) ?? directSheetMeta.session ?? firstOccMeta.session;
+
+  return {
+    year: resolvedYear,
+    session: origin.session !== undefined && normalizeExamSession(origin.session) === undefined
+      ? undefined
+      : resolvedSession,
+    occurrenceYears: Array.from(years),
+  };
 }
 
 /**
@@ -36,14 +89,14 @@ export function normalizeExamSession(rawSession?: string): ExamSession | undefin
  * z rocznikiem (cke-audit-and-data-plan.md §3.1).
  */
 export function buildExamBadge(origin: TaskOrigin): ExamBadge | undefined {
-  if (origin.kind !== 'cke_official' || typeof origin.year !== 'number') {
+  if (origin.kind !== 'cke_official') {
     return undefined;
   }
-  const session = normalizeExamSession(origin.session);
-  if (!session) return undefined;
+  const { year, session } = resolveCkeOriginMeta(origin);
+  if (typeof year !== 'number' || !session) return undefined;
   return {
-    label: `${EXAM_BADGE_SESSION_LABELS[session]} ${origin.year}`,
-    year: origin.year,
+    label: `${EXAM_BADGE_SESSION_LABELS[session]} ${year}`,
+    year,
     session,
   };
 }
@@ -234,9 +287,10 @@ export function mapRemoteTaskToTaskDefinition(remote: RemoteTaskRecord): TaskDef
     !embeddedOptions &&
     (remote.kind === 'open_calculation' || remote.kind === 'open_proof');
 
-  // Pochodzenie CKE: zachowujemy pełny obiekt origin i metadane projekcji
-  const remoteOrigin: TaskOrigin = { ...remote.origin };
-  const examBadge = buildExamBadge(remoteOrigin);
+  // Pochodzenie CKE: zachowujemy pełny obiekt origin i metadane projekcji (w tym wystąpienia)
+  const remoteOrigin: TaskOrigin | undefined = remote.origin ? { ...remote.origin } : undefined;
+  const resolvedMeta = resolveCkeOriginMeta(remoteOrigin);
+  const examBadge = remoteOrigin ? buildExamBadge(remoteOrigin) : undefined;
 
   return {
     id: remote.id,
@@ -265,8 +319,8 @@ export function mapRemoteTaskToTaskDefinition(remote: RemoteTaskRecord): TaskDef
     hints,
     origin: remoteOrigin,
     chapterId: remote.taxonomy.primaryChapterId,
-    year: remoteOrigin.kind === 'cke_official' ? remoteOrigin.year : undefined,
-    session: remoteOrigin.kind === 'cke_official' ? remoteOrigin.session : undefined,
+    year: remoteOrigin?.kind === 'cke_official' ? resolvedMeta.year : undefined,
+    session: remoteOrigin?.kind === 'cke_official' ? resolvedMeta.session : undefined,
     examBadge,
   };
 }

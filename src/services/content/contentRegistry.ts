@@ -9,6 +9,7 @@ import {
 } from '../../data/polishLekturyPassports';
 import {
   mapRemoteTaskToTaskDefinition,
+  resolveCkeOriginMeta,
   type RemoteChapterPack,
   type RemoteCkeSheet,
   type RemoteTaskRecord,
@@ -201,12 +202,20 @@ function compareLessonIds(a: string, b: string): number {
  */
 export function applyTaskFilter(
   tasks: readonly TaskDefinition[],
-  filter: TaskFilter
+  filter?: TaskFilter
 ): TaskDefinition[] {
+  const active = filter ?? {};
   return tasks.filter((task) => {
-    if (filter.origin && task.origin?.kind !== filter.origin) return false;
-    if (filter.chapterId && task.chapterId !== filter.chapterId) return false;
-    if (filter.year !== undefined && task.year !== filter.year) return false;
+    if (active.origin && task.origin?.kind !== active.origin) return false;
+    if (active.chapterId && task.chapterId !== active.chapterId) return false;
+    if (active.year !== undefined) {
+      const targetYear = active.year;
+      const matchesFlatYear = task.year === targetYear;
+      const matchesOccurrenceYear =
+        task.origin?.kind === 'cke_official' &&
+        resolveCkeOriginMeta(task.origin).occurrenceYears.includes(targetYear);
+      if (!matchesFlatYear && !matchesOccurrenceYear) return false;
+    }
     return true;
   });
 }
@@ -390,19 +399,21 @@ class ContentRegistryStore {
     return this.ckeSheetsBySubject[subjectId] ?? [];
   }
 
+  private getSubjectTaskPool(subjectId: SubjectId): TaskDefinition[] {
+    const chapters = SUBJECT_CHAPTERS[subjectId];
+    return chapters.flatMap((ch) => this.chapterTasks[ch.chapterId] ?? []);
+  }
+
   /**
    * Pula zadań danego przedmiotu po filtrach (origin / chapterId / year).
    * Działa w 100% lokalnie na załadowanych paczkach — zero odczytów Firestore.
    */
   getFilteredTasks(subjectId: SubjectId, filter: TaskFilter): TaskDefinition[] {
-    const chapters = SUBJECT_CHAPTERS[subjectId];
-    const pool = chapters.flatMap((ch) => this.chapterTasks[ch.chapterId] ?? []);
-    return applyTaskFilter(pool, filter);
+    return applyTaskFilter(this.getSubjectTaskPool(subjectId), filter);
   }
 
   getMiniExamTasksForSubject(subjectId: SubjectId): TaskDefinition[] {
-    const chapters = SUBJECT_CHAPTERS[subjectId];
-    const pool = chapters.flatMap((ch) => this.chapterTasks[ch.chapterId] ?? []);
+    const pool = this.getSubjectTaskPool(subjectId);
     if (pool.length < 5) {
       return subjectId === 'math' ? MATH_MINI_EXAM_TASKS : pool;
     }

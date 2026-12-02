@@ -192,3 +192,28 @@ test('getFilteredTasks(subjectId, filter) używa puli zadań danego przedmiotu z
   assert.deepEqual(registry.getFilteredTasks('polish', {}), []);
   assert.deepEqual(SUBJECT_CHAPTERS.math.length, 7);
 });
+
+test('mapRemoteTaskToTaskDefinition i applyTaskFilter obsługują origin.occurrences oraz odrzucają błędną sesję', () => {
+  const fromOccurrence: RemoteTaskRecord = {
+    ...cke2024,
+    id: 'math_cke_occ_2024',
+    origin: {
+      kind: 'cke_official',
+      occurrences: [{ sheetId: 'cke_math_2024_may', taskNumber: 4 }],
+    },
+  };
+  const typoSession: RemoteTaskRecord = {
+    ...cke2024,
+    id: 'math_cke_typo',
+    origin: { kind: 'cke_official', year: 2024, session: 'typo' as unknown as 'main' },
+  };
+
+  const mappedOcc = mapRemoteTaskToTaskDefinition(fromOccurrence);
+  assert.equal(mappedOcc.year, 2024);
+  assert.equal(mappedOcc.examBadge?.label, 'CKE 2024');
+  assert.deepEqual(applyTaskFilter([mappedOcc], { year: 2024 }).map((t) => t.id), ['math_cke_occ_2024']);
+
+  const mappedTypo = mapRemoteTaskToTaskDefinition(typoSession);
+  assert.equal(mappedTypo.examBadge, undefined);
+  assert.equal(applyTaskFilter([mappedOcc], undefined as unknown as TaskFilter).length, 1);
+});
