@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PairConnectConfig } from '../../../types/games';
 import type { GameEngineRoundController } from './GameEngineHost';
-import { GameTile, mulberry32, shuffled } from './GameEngineHost';
+import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 
 // ---------------------------------------------------------------------------
@@ -57,6 +57,33 @@ export function usedTileIds(connections: PairConnection[]): {
   };
 }
 
+/**
+ * Ewaluacja partii `batch` z ochroną przed podwójnym punktowaniem już
+ * zaliczonych par oraz informacją o ukończeniu całej planszy.
+ */
+export function evaluateBatchCheck(
+  pairs: PairConnectConfig['pairs'],
+  connections: PairConnection[],
+  alreadyScoredLeftIds: ReadonlySet<string>
+): {
+  correct: PairConnection[];
+  wrong: PairConnection[];
+  newlyScoredIds: string[];
+  isComplete: boolean;
+} {
+  const { correct, wrong } = checkPairConnections(pairs, connections);
+  const newlyScoredIds: string[] = [];
+  const seenInBatch = new Set<string>();
+  for (const conn of correct) {
+    if (!alreadyScoredLeftIds.has(conn.leftId) && !seenInBatch.has(conn.leftId)) {
+      seenInBatch.add(conn.leftId);
+      newlyScoredIds.push(conn.leftId);
+    }
+  }
+  const isComplete = wrong.length === 0 && correct.length >= pairs.length;
+  return { correct, wrong, newlyScoredIds, isComplete };
+}
+
 // ---------------------------------------------------------------------------
 // Komponent silnika
 // ---------------------------------------------------------------------------
@@ -90,13 +117,14 @@ export function PairConnectEngine({
   const [connections, setConnections] = useState<PairConnection[]>([]);
   const [selectedLeftId, setSelectedLeftId] = useState<string | null>(null);
   const [selectedRightId, setSelectedRightId] = useState<string | null>(null);
-  const [wrongFlashIds, setWrongFlashIds] = useState<string[]>([]);
+  const [wrongFlashKeys, setWrongFlashKeys] = useState<string[]>([]);
   const [lines, setLines] = useState<LineCoords[]>([]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const leftTileRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const rightTileRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scoredPairIdsRef = useRef<Set<string>>(new Set());
   const finishedRef = useRef(false);
 
   const used = useMemo(() => usedTileIds(connections), [connections]);
@@ -165,12 +193,12 @@ export function PairConnectEngine({
   );
 
   const flashWrong = useCallback(
-    (tileIds: string[], whyNote: string, onExpire: () => void) => {
-      setWrongFlashIds(tileIds);
+    (tileKeys: string[], whyNote: string, onExpire: () => void) => {
+      setWrongFlashKeys(tileKeys);
       controller.onMoveWrong(whyNote);
       if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
       flashTimerRef.current = setTimeout(() => {
-        setWrongFlashIds([]);
+        setWrongFlashKeys([]);
         onExpire();
       }, reducedMotion ? 0 : WRONG_FLASH_MS);
     },
@@ -188,7 +216,7 @@ export function PairConnectEngine({
         } else {
           const leftPair = config.pairs.find((p) => p.id === leftId);
           flashWrong(
-            [leftId, rightId],
+            [`left:${leftId}`, `right:${rightId}`],
             leftPair?.explanation ?? 'To nie jest pasująca para.',
             () => undefined
           );
@@ -207,11 +235,9 @@ export function PairConnectEngine({
 
   const handleTileClick = useCallback(
     (tileId: string, column: 'left' | 'right') => {
-      if (
-        used.leftIds.has(tileId) ||
-        used.rightIds.has(tileId) ||
-        wrongFlashIds.length > 0
-      ) {
+      const isTileUsed =
+        column === 'left' ? used.leftIds.has(tileId) : used.rightIds.has(tileId);
+      if (isTileUsed || wrongFlashKeys.length > 0) {
         return;
       }
       if (column === 'left') {
@@ -242,49 +268,62 @@ export function PairConnectEngine({
       selectedRightId,
       used.leftIds,
       used.rightIds,
-      wrongFlashIds.length,
+      wrongFlashKeys.length,
     ]
   );
 
   const handleBatchCheck = useCallback(() => {
-    const { correct, wrong } = checkPairConnections(config.pairs, connections);
+    const { correct, wrong, newlyScoredIds, isComplete } = evaluateBatchCheck(
+      config.pairs,
+      connections,
+      scoredPairIdsRef.current
+    );
+
+    for (const pairId of newlyScoredIds) {
+      scoredPairIdsRef.current.add(pairId);
+      controller.onMoveCorrect();
+    }
+    controller.onProgress(correct.length, config.pairs.length);
+
     if (wrong.length === 0) {
-      if (correct.length > 0) {
-        controller.onMoveCorrect();
+      if (isComplete) {
+        finishIfComplete(correct);
       }
       return;
     }
-    const wrongTileIds = wrong.flatMap((c) => [c.leftId, c.rightId]);
-    const remaining = correct;
+
+    const wrongTileKeys = wrong.flatMap((c) => [
+      `left:${c.leftId}`,
+      `right:${c.rightId}`,
+    ]);
     flashWrong(
-      wrongTileIds,
+      wrongTileKeys,
       `${wrong.length} ${wrong.length === 1 ? 'połączenie' : 'połączeń'} nie pasuje — popraw je.`,
-      () => setConnections(remaining)
+      () => setConnections(correct)
     );
-    // Punkty za poprawne z partii zapisujemy od razu.
-    for (let i = 0; i < correct.length; i += 1) {
-      controller.onMoveCorrect();
-    }
-    controller.onProgress(remaining.length, config.pairs.length);
-    finishIfComplete(remaining);
+    finishIfComplete(correct);
   }, [config.pairs, connections, controller, finishIfComplete, flashWrong]);
 
   const renderTile = (
     pair: PairConnectConfig['pairs'][number],
     column: 'left' | 'right',
+    position: number,
     connectionIndex: number | null
   ) => {
     const isUsed = column === 'left' ? used.leftIds.has(pair.id) : used.rightIds.has(pair.id);
     const isSelected =
       column === 'left' ? selectedLeftId === pair.id : selectedRightId === pair.id;
-    const isWrong = wrongFlashIds.includes(pair.id);
+    const tileKey = `${column}:${pair.id}`;
+    const isWrong = wrongFlashKeys.includes(tileKey);
     const refs =
       column === 'left'
         ? leftTileRefs.current
         : rightTileRefs.current;
+    const tileContent = column === 'left' ? pair.left : pair.right;
+    const tileAriaText = getTileAriaText(tileContent);
 
     return (
-      <li key={`${column}:${pair.id}`}>
+      <li key={tileKey}>
         <button
           type="button"
           ref={(el) => {
@@ -295,9 +334,13 @@ export function PairConnectEngine({
           disabled={isUsed || isWrong}
           aria-pressed={isSelected || isUsed}
           aria-label={`${
-            column === 'left' ? 'Lewy kafelek' : 'Prawy kafelek'
-          }: ${pair.id}${isUsed ? ' (połączony)' : isSelected ? ' (zaznaczony)' : ''}`}
-          className={`flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+            column === 'left' ? 'Lewa' : 'Prawa'
+          } ${position + 1}: ${tileAriaText}${
+            isUsed ? ' (połączony)' : isSelected ? ' (zaznaczony)' : ''
+          }`}
+          className={`flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold ${
+            reducedMotion ? 'transition-none' : 'transition-colors'
+          } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
             isUsed
               ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)]'
               : isWrong
@@ -316,7 +359,7 @@ export function PairConnectEngine({
             </span>
           )}
           <GameTile
-            content={column === 'left' ? pair.left : pair.right}
+            content={tileContent}
             className="text-xs leading-tight [&_.katex]:text-[0.9em]"
           />
         </button>
@@ -356,13 +399,13 @@ export function PairConnectEngine({
         </svg>
         <div className="grid grid-cols-2 gap-2">
           <ul className="flex flex-col gap-2" aria-label="Kolumna lewa">
-            {config.pairs.map((pair) =>
-              renderTile(pair, 'left', connectionIndexFor(pair.id, 'left'))
+            {config.pairs.map((pair, idx) =>
+              renderTile(pair, 'left', idx, connectionIndexFor(pair.id, 'left'))
             )}
           </ul>
           <ul className="flex flex-col gap-2" aria-label="Kolumna prawa">
-            {rightOrder.map((pair) =>
-              renderTile(pair, 'right', connectionIndexFor(pair.id, 'right'))
+            {rightOrder.map((pair, idx) =>
+              renderTile(pair, 'right', idx, connectionIndexFor(pair.id, 'right'))
             )}
           </ul>
         </div>
@@ -377,14 +420,14 @@ export function PairConnectEngine({
           <button
             type="button"
             onClick={handleBatchCheck}
-            disabled={!hasPendingCheck || wrongFlashIds.length > 0}
+            disabled={!hasPendingCheck || wrongFlashKeys.length > 0}
             className="min-h-[54px] rounded-xl border-2 border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-6 font-display text-base font-extrabold text-[var(--text-primary)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:opacity-50"
           >
             Sprawdź odpowiedzi
           </button>
         </div>
       )}
-      {wrongFlashIds.length > 0 && (
+      {wrongFlashKeys.length > 0 && (
         <p role="status" className="sr-only">
           Niepoprawne połączenie.
         </p>

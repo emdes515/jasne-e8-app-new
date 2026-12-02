@@ -9,8 +9,9 @@ import {
   GAME_COINS_PER_CORRECT_MOVE,
   GAME_XP_PER_CORRECT_MOVE,
   computeRoundResult,
+  createRoundStatsTracker,
   mulberry32,
-  sanitizeGameSvg,
+  parseSafeGameSvg,
   shuffled,
 } from './GameEngineHost';
 import {
@@ -21,6 +22,7 @@ import {
 } from './MemoryMatchEngine';
 import {
   SwipeSide,
+  ensureMathDelimiters,
   evaluateSwipeChoice,
   getSwipeChoices,
   swipeGestureToSide,
@@ -28,6 +30,7 @@ import {
 import {
   PairConnection,
   checkPairConnections,
+  evaluateBatchCheck,
   evaluatePairSelection,
   usedTileIds,
 } from './PairConnectEngine';
@@ -254,30 +257,131 @@ test('checkPairConnections: rozdziela partię na poprawne i błędne', () => {
   assert.deepEqual(wrong, [{ leftId: 'b', rightId: 'c' }]);
 });
 
-test('usedTileIds: zbiera wykorzystane kafelki obu kolumn', () => {
+test('usedTileIds: zbiera wykorzystane kafelki obu kolumn rozdzielnie', () => {
   const { leftIds, rightIds } = usedTileIds([
-    { leftId: 'a', rightId: 'a' },
-    { leftId: 'c', rightId: 'b' },
+    { leftId: 'a', rightId: 'b' },
+    { leftId: 'c', rightId: 'd' },
   ]);
   assert.deepEqual([...leftIds].sort(), ['a', 'c']);
-  assert.deepEqual([...rightIds].sort(), ['a', 'b']);
+  assert.deepEqual([...rightIds].sort(), ['b', 'd']);
+  assert.equal(rightIds.has('a'), false, 'połączenie lewego a nie blokuje prawego a');
+  assert.equal(leftIds.has('b'), false, 'połączenie prawego b nie blokuje lewego b');
+});
+
+test('evaluateBatchCheck: punktuje każdą parę dokładnie raz i kończy po dopasowaniu wszystkich', () => {
+  const scored = new Set<string>();
+  const firstBatch: PairConnection[] = [
+    { leftId: 'a', rightId: 'a' },
+    { leftId: 'b', rightId: 'c' },
+    { leftId: 'c', rightId: 'b' },
+    { leftId: 'd', rightId: 'd' },
+  ];
+  const step1 = evaluateBatchCheck(PAIRS, firstBatch, scored);
+  assert.deepEqual(step1.newlyScoredIds, ['a', 'd']);
+  assert.equal(step1.wrong.length, 2);
+  assert.equal(step1.isComplete, false);
+  for (const id of step1.newlyScoredIds) scored.add(id);
+
+  // Druga próba z poprawionymi brakującymi parami: a i d nie mogą być policzone drugi raz.
+  const secondBatch: PairConnection[] = [
+    ...step1.correct,
+    { leftId: 'b', rightId: 'b' },
+    { leftId: 'c', rightId: 'c' },
+  ];
+  const step2 = evaluateBatchCheck(PAIRS, secondBatch, scored);
+  assert.deepEqual(step2.newlyScoredIds, ['b', 'c']);
+  assert.equal(step2.wrong.length, 0);
+  assert.equal(step2.isComplete, true);
 });
 
 // ---------------------------------------------------------------------------
-// --- Sanityzacja mini-SVG
+// --- Synchroniczne sumowanie statystyk rundy (GameEngineHost)
 // ---------------------------------------------------------------------------
 
-test('sanitizeGameSvg: usuwa skrypty i procedury zdarzeń', () => {
-  const dirty =
-    '<svg onload="alert(1)"><script>alert(2)</script><rect width="10" height="10"/></svg>';
-  const clean = sanitizeGameSvg(dirty);
-  assert.ok(!clean.includes('script'));
-  assert.ok(!clean.includes('onload'));
-  assert.ok(!clean.includes('javascript:'));
-  assert.ok(clean.includes('<rect'));
+test('createRoundStatsTracker: synchronicznie uwzględnia ostatni ruch przed zakończeniem rundy', () => {
+  const tracker = createRoundStatsTracker();
+  tracker.recordCorrect();
+  tracker.recordWrong();
+  tracker.recordCorrect();
+  const snap = tracker.recordCorrect();
 
-  const jsUrl = sanitizeGameSvg('<a href="javascript:alert(3)"><rect/></a>');
-  assert.ok(!jsUrl.includes('javascript:'));
+  assert.equal(snap.correctMoves, 3);
+  assert.equal(snap.wrongMoves, 1);
+  assert.equal(snap.combo, 2);
+  assert.equal(snap.bestCombo, 2);
+
+  const result = computeRoundResult({
+    gameId: 'g_sync',
+    engineType: 'memory_match',
+    correctMoves: tracker.snapshot().correctMoves,
+    wrongMoves: tracker.snapshot().wrongMoves,
+    bestCombo: tracker.snapshot().bestCombo,
+    startedAt: 0,
+    completedAt: 10_000,
+  });
+  assert.equal(result.scorePercent, 75);
+  assert.equal(result.correctMoves, 3);
+});
+
+// ---------------------------------------------------------------------------
+// --- Speed Swipe: formatowanie formuł LaTeX
+// ---------------------------------------------------------------------------
+
+test('ensureMathDelimiters: owija formuły bez $ i zostawia zwykły tekst', () => {
+  assert.equal(ensureMathDelimiters('\\sqrt{9+16}=7', true), '$\\sqrt{9+16}=7$');
+  assert.equal(ensureMathDelimiters('$x^2$', true), '$x^2$');
+  assert.equal(ensureMathDelimiters('Prawda'), 'Prawda');
+  assert.equal(ensureMathDelimiters('\\frac{1}{2}'), '$\\frac{1}{2}$');
+});
+
+// ---------------------------------------------------------------------------
+// --- Walidator białej listy mini-SVG
+// ---------------------------------------------------------------------------
+
+test('parseSafeGameSvg: akceptuje dozwolone prymitywy SVG i odrzuca XSS/spoza białej listy', () => {
+  const valid = parseSafeGameSvg(
+    '<svg viewBox="0 0 100 40" width="100" height="40"><g stroke="var(--success)" stroke-width="2"><line x1="0" y1="20" x2="100" y2="20"/><circle cx="50" cy="20" r="4" fill="currentColor"/><text x="50" y="12" text-anchor="middle">1/2</text></g></svg>'
+  );
+  assert.ok(valid !== null);
+  assert.equal(valid.tag, 'svg');
+  assert.equal(valid.attrs.viewBox, '0 0 100 40');
+  assert.equal(valid.children.length, 1);
+
+  assert.equal(
+    parseSafeGameSvg('<svg onload="alert(1)"><rect width="10" height="10"/></svg>'),
+    null,
+    'atrybut on* musi zostać odrzucony'
+  );
+  assert.equal(
+    parseSafeGameSvg('<svg><script>alert(2)</script><rect width="10" height="10"/></svg>'),
+    null,
+    'tag script musi zostać odrzucony'
+  );
+  assert.equal(
+    parseSafeGameSvg('<svg><foreignObject><div>xss</div></foreignObject></svg>'),
+    null,
+    'foreignObject musi zostać odrzucony'
+  );
+  assert.equal(
+    parseSafeGameSvg('<svg><rect style="fill:red" width="10" height="10"/></svg>'),
+    null,
+    'atrybut style musi zostać odrzucony'
+  );
+  assert.equal(
+    parseSafeGameSvg('<svg><path href="javascript:alert(3)" d="M0 0"/></svg>'),
+    null,
+    'atrybut href musi zostać odrzucony'
+  );
+  assert.equal(
+    parseSafeGameSvg('<a href="javascript:alert(3)"><rect/></a>'),
+    null,
+    'korzeń inny niż svg musi zostać odrzucony'
+  );
+  assert.equal(
+    parseSafeGameSvg('<svg><path fill="url(#evil)" d="M0 0"/></svg>'),
+    null,
+    'wartość url(...) w atrybucie musi zostać odrzucona'
+  );
 });
 
 // TypSwipeSide i TypSide importowane, aby kontrakt typów był sprawdzany w testach.

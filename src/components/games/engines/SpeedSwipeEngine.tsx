@@ -57,6 +57,15 @@ export function swipeGestureToSide(
   return null;
 }
 
+/** Zapewnia poprawne znaczniki `$` dla formuł LaTeX przekazywanych do `MathText`. */
+export function ensureMathDelimiters(raw: string, forceWrap = false): string {
+  if (!raw || raw.includes('$')) return raw;
+  if (forceWrap || /\\[a-zA-Z]+/.test(raw)) {
+    return `$${raw}$`;
+  }
+  return raw;
+}
+
 // ---------------------------------------------------------------------------
 // Komponent silnika
 // ---------------------------------------------------------------------------
@@ -73,6 +82,7 @@ const CORRECT_FEEDBACK_MS = 350;
 export function SpeedSwipeEngine({
   config,
   controller,
+  roundKey = 0,
 }: SpeedSwipeEngineProps) {
   const reducedMotion = useHydrationSafeReducedMotion();
   const [index, setIndex] = useState(0);
@@ -82,6 +92,9 @@ export function SpeedSwipeEngine({
   );
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const endAtRef = useRef<number | null>(null);
+  const indexRef = useRef(0);
+  const inputLockedRef = useRef(false);
   const finishedRef = useRef(false);
 
   const card = config.cards[index];
@@ -91,20 +104,36 @@ export function SpeedSwipeEngine({
       if (nextIndex >= config.cards.length) {
         if (!finishedRef.current) {
           finishedRef.current = true;
+          inputLockedRef.current = true;
           controller.onProgress(config.cards.length, config.cards.length);
           controller.onFinish();
         }
         return;
       }
+      indexRef.current = nextIndex;
       setIndex(nextIndex);
       setPhase('answering');
+      inputLockedRef.current = false;
     },
     [config.cards.length, controller]
   );
 
   const handleChoice = useCallback(
     (side: SwipeSide) => {
-      if (!card || phase !== 'answering') return;
+      if (
+        !card ||
+        phase !== 'answering' ||
+        inputLockedRef.current ||
+        finishedRef.current
+      ) {
+        return;
+      }
+      inputLockedRef.current = true;
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+
       const isCorrect = evaluateSwipeChoice(card, side);
       if (isCorrect) {
         controller.onMoveCorrect();
@@ -129,7 +158,9 @@ export function SpeedSwipeEngine({
   // Klawiatura: strzałki w bok, strzałka w górę dla opcji środkowej.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (phase !== 'answering') return;
+      if (phase !== 'answering' || inputLockedRef.current || finishedRef.current) {
+        return;
+      }
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
         handleChoice('left');
@@ -145,20 +176,37 @@ export function SpeedSwipeEngine({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [card?.middleChoice, handleChoice, phase]);
 
-  // Opcjonalny limit czasu rundy (0 = koniec rundy, bez kar).
+  // Opcjonalny limit czasu rundy: stały timestamp końca (`endAtRef`), bez restartu na zmianę karty.
   useEffect(() => {
-    if (remainingSec === null) return;
-    if (remainingSec <= 0) {
-      if (!finishedRef.current) {
-        finishedRef.current = true;
-        controller.onProgress(index, config.cards.length);
-        controller.onFinish();
-      }
+    if (config.secondsLimit === undefined) {
+      endAtRef.current = null;
       return;
     }
-    const timeout = setTimeout(() => setRemainingSec((s) => (s ?? 1) - 1), 1000);
-    return () => clearTimeout(timeout);
-  }, [config.cards.length, controller, index, remainingSec]);
+    const endAt = Date.now() + config.secondsLimit * 1000;
+    endAtRef.current = endAt;
+
+    const interval = setInterval(() => {
+      if (endAtRef.current === null || finishedRef.current) return;
+      const msLeft = endAtRef.current - Date.now();
+      const secLeft = Math.max(0, Math.ceil(msLeft / 1000));
+      setRemainingSec(secLeft);
+      if (msLeft <= 0) {
+        clearInterval(interval);
+        if (!finishedRef.current) {
+          finishedRef.current = true;
+          inputLockedRef.current = true;
+          if (timerRef.current) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
+          controller.onProgress(indexRef.current, config.cards.length);
+          controller.onFinish();
+        }
+      }
+    }, 250);
+
+    return () => clearInterval(interval);
+  }, [config.cards.length, config.secondsLimit, controller, roundKey]);
 
   useEffect(() => {
     return () => {
@@ -185,7 +233,14 @@ export function SpeedSwipeEngine({
         onTouchEnd={(event) => {
           const start = touchStartRef.current;
           touchStartRef.current = null;
-          if (!start || phase !== 'answering') return;
+          if (
+            !start ||
+            phase !== 'answering' ||
+            inputLockedRef.current ||
+            finishedRef.current
+          ) {
+            return;
+          }
           const touch = event.changedTouches[0];
           if (!touch) return;
           const side = swipeGestureToSide(
@@ -213,7 +268,12 @@ export function SpeedSwipeEngine({
           </p>
           {card.formula && (
             <div className="mt-3 font-display text-2xl font-extrabold text-[var(--text-primary)]">
-              <GameTile content={{ kind: 'math', value: card.formula }} />
+              <GameTile
+                content={{
+                  kind: 'math',
+                  value: ensureMathDelimiters(card.formula, true),
+                }}
+              />
             </div>
           )}
           <p
@@ -242,14 +302,19 @@ export function SpeedSwipeEngine({
             disabled={phase !== 'answering'}
             onClick={() => handleChoice(choice.side)}
             aria-label={`Decyzja: ${choice.label}`}
-            className={`min-h-[54px] rounded-xl border-2 px-2 font-display text-base font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+            className={`min-h-[54px] rounded-xl border-2 px-2 font-display text-base font-extrabold ${
+              reducedMotion ? 'transition-none' : 'transition-colors'
+            } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
               phase === 'answering'
                 ? 'border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-px'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-60'
             }`}
           >
             <GameTile
-              content={{ kind: 'math', value: choice.label }}
+              content={{
+                kind: 'math',
+                value: ensureMathDelimiters(choice.label),
+              }}
               className="text-base"
             />
           </button>

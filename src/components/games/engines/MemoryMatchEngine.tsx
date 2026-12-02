@@ -10,7 +10,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react';
 import type { GameTileContent, MemoryMatchConfig } from '../../../types/games';
 import type { GameEngineRoundController } from './GameEngineHost';
-import { GameTile, mulberry32, shuffled } from './GameEngineHost';
+import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 
 // ---------------------------------------------------------------------------
@@ -184,6 +184,7 @@ export function MemoryMatchEngine({
           const isMatched = matchedPairIds.has(card.pairId);
           const isFaceUp = isMatched || flippedKeys.includes(card.key);
           const isMismatch = mismatchKeys.includes(card.key);
+          const cardAriaText = getTileAriaText(card.content);
           return (
             <li key={card.key}>
               <motion.button
@@ -191,10 +192,16 @@ export function MemoryMatchEngine({
                 onClick={() => handleCardClick(card)}
                 disabled={isMatched}
                 aria-pressed={isFaceUp}
-                aria-label={`Karta ${index + 1}${
-                  isMatched ? ': dopasowana' : isFaceUp ? ': odkryta' : ': zakryta'
-                }`}
-                className={`relative block min-h-[76px] w-full rounded-xl border font-display text-sm font-extrabold transition-colors ${
+                aria-label={
+                  isMatched
+                    ? `Karta ${index + 1}: ${cardAriaText} (dopasowana)`
+                    : isFaceUp
+                      ? `Karta ${index + 1}: ${cardAriaText} (odkryta)`
+                      : `Karta ${index + 1}: zakryta`
+                }
+                className={`relative block min-h-[76px] w-full rounded-xl border font-display text-sm font-extrabold ${
+                  reducedMotion ? 'transition-none' : 'transition-colors'
+                } ${
                   isMatched
                     ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)]'
                     : isMismatch
@@ -218,7 +225,7 @@ export function MemoryMatchEngine({
                   style={{
                     backfaceVisibility: reducedMotion ? undefined : 'hidden',
                     opacity: reducedMotion && isFaceUp ? 0 : 1,
-                    transition: reducedMotion ? 'opacity 0.15s' : undefined,
+                    transition: reducedMotion ? 'none' : undefined,
                   }}
                 >
                   <span
@@ -229,17 +236,17 @@ export function MemoryMatchEngine({
                   </span>
                 </span>
                 <span
-                  className="absolute inset-0 flex items-center justify-center overflow-hidden p-1 text-center"
+                  className="absolute inset-0 flex items-center justify-center overflow-x-auto break-words p-1 text-center"
                   style={{
                     backfaceVisibility: reducedMotion ? undefined : 'hidden',
                     transform: reducedMotion ? undefined : 'rotateY(180deg)',
                     opacity: reducedMotion && !isFaceUp ? 0 : 1,
-                    transition: reducedMotion ? 'opacity 0.15s' : undefined,
+                    transition: reducedMotion ? 'none' : undefined,
                   }}
                 >
                   <GameTile
                     content={card.content}
-                    className="text-xs leading-tight [&_.katex]:text-[0.9em]"
+                    className="max-w-full text-xs leading-tight [&_.katex]:text-[0.9em]"
                   />
                 </span>
               </motion.button>

@@ -60,15 +60,196 @@ export function shuffled<T>(items: readonly T[], rng: () => number): T[] {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Bezpieczny parser mini-SVG (biała lista tagów i atrybutów — zero dangerouslySetInnerHTML)
+// ---------------------------------------------------------------------------
+
+const ALLOWED_SVG_TAGS = new Set([
+  'svg',
+  'path',
+  'circle',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'g',
+  'text',
+]);
+
+const SVG_ATTR_MAP: Record<string, string> = {
+  viewbox: 'viewBox',
+  width: 'width',
+  height: 'height',
+  x: 'x',
+  y: 'y',
+  x1: 'x1',
+  y1: 'y1',
+  x2: 'x2',
+  y2: 'y2',
+  cx: 'cx',
+  cy: 'cy',
+  r: 'r',
+  rx: 'rx',
+  ry: 'ry',
+  d: 'd',
+  points: 'points',
+  fill: 'fill',
+  stroke: 'stroke',
+  'stroke-width': 'strokeWidth',
+  'stroke-linecap': 'strokeLinecap',
+  'stroke-linejoin': 'strokeLinejoin',
+  'stroke-dasharray': 'strokeDasharray',
+  opacity: 'opacity',
+  'fill-opacity': 'fillOpacity',
+  'stroke-opacity': 'strokeOpacity',
+  transform: 'transform',
+  'text-anchor': 'textAnchor',
+  'dominant-baseline': 'dominantBaseline',
+  'font-size': 'fontSize',
+  'font-weight': 'fontWeight',
+  'font-family': 'fontFamily',
+  xmlns: 'xmlns',
+  class: 'className',
+  'aria-hidden': 'aria-hidden',
+};
+
+export interface SafeSvgNode {
+  tag: string;
+  attrs: Record<string, string>;
+  children: Array<SafeSvgNode | string>;
+}
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+function isSafeSvgAttrValue(value: string): boolean {
+  const normalized = value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+  if (
+    normalized.includes('javascript:') ||
+    normalized.includes('vbscript:') ||
+    normalized.includes('data:') ||
+    normalized.includes('expression(') ||
+    normalized.includes('url(')
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function parseSvgAttributes(rawAttrs: string): Record<string, string> | null {
+  const attrs: Record<string, string> = {};
+  const attrRegex = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = attrRegex.exec(rawAttrs)) !== null) {
+    const between = rawAttrs.slice(lastIndex, match.index).trim();
+    if (between.length > 0) return null;
+    lastIndex = attrRegex.lastIndex;
+
+    const rawName = match[1].toLowerCase();
+    if (rawName.startsWith('on') || rawName === 'style' || rawName === 'href' || rawName.endsWith(':href')) {
+      return null;
+    }
+    const mappedName = SVG_ATTR_MAP[rawName];
+    if (!mappedName) return null;
+
+    const rawValue = decodeXmlEntities(match[2] ?? match[3] ?? '');
+    if (!isSafeSvgAttrValue(rawValue)) return null;
+
+    attrs[mappedName] = rawValue;
+  }
+
+  if (rawAttrs.slice(lastIndex).trim().length > 0) return null;
+  return attrs;
+}
+
 /**
- * Minimalna sanitacja mini-SVG z paczek treści (zaufane źródło Storage,
- * ale obronnie usuwamy skrypty i procedury obsługi zdarzeń).
+ * Parsuje ciąg SVG wyłącznie w oparciu o białą listę tagów i atrybutów.
+ * Zwraca `null`, jeśli wykryto jakikolwiek element/atrybut spoza białej listy.
  */
-export function sanitizeGameSvg(svg: string): string {
-  return svg
-    .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
-    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
+export function parseSafeGameSvg(svg: string): SafeSvgNode | null {
+  const trimmed = svg.trim();
+  if (!trimmed || trimmed.includes('<!') || trimmed.includes('<?')) {
+    return null;
+  }
+
+  const tokenRegex = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)([^>]*?)(\/?)>/g;
+  const stack: SafeSvgNode[] = [];
+  let root: SafeSvgNode | null = null;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenRegex.exec(trimmed)) !== null) {
+    const textBetween = trimmed.slice(cursor, match.index);
+    cursor = tokenRegex.lastIndex;
+
+    if (textBetween.length > 0) {
+      if (stack.length === 0) {
+        if (textBetween.trim().length > 0) return null;
+      } else {
+        const current = stack[stack.length - 1];
+        if (current.tag === 'text') {
+          current.children.push(decodeXmlEntities(textBetween));
+        } else if (textBetween.trim().length > 0) {
+          return null;
+        }
+      }
+    }
+
+    const isClosing = match[1] === '/';
+    const tag = match[2].toLowerCase();
+    const rawAttrs = match[3] ?? '';
+    const isSelfClosing = match[4] === '/';
+
+    if (!ALLOWED_SVG_TAGS.has(tag)) return null;
+
+    if (isClosing) {
+      if (isSelfClosing || rawAttrs.trim().length > 0) return null;
+      const top = stack.pop();
+      if (!top || top.tag !== tag) return null;
+      continue;
+    }
+
+    const attrs = parseSvgAttributes(rawAttrs);
+    if (!attrs) return null;
+
+    const node: SafeSvgNode = { tag, attrs, children: [] };
+    if (stack.length === 0) {
+      if (root !== null || tag !== 'svg') return null;
+      root = node;
+    } else {
+      stack[stack.length - 1].children.push(node);
+    }
+
+    if (!isSelfClosing) {
+      stack.push(node);
+    }
+  }
+
+  if (trimmed.slice(cursor).trim().length > 0) return null;
+  if (stack.length !== 0) return null;
+  return root;
+}
+
+function renderSafeSvgNode(node: SafeSvgNode, key: number): React.ReactElement {
+  const children = node.children.map((child, idx) =>
+    typeof child === 'string' ? child : renderSafeSvgNode(child, idx)
+  );
+  return React.createElement(node.tag, { ...node.attrs, key }, ...children);
+}
+
+/** Zwraca czytelny opis treści kafelka dla czytników ekranu. */
+export function getTileAriaText(content: GameTileContent): string {
+  if (content.ariaLabel) return content.ariaLabel;
+  if (content.kind === 'svg') return 'Ilustracja matematyczna';
+  return content.value.replace(/\$/g, '').trim();
 }
 
 /** Renderuje ustrukturyzowaną treść kafelka: `math` (KaTeX), `text` lub `svg`. */
@@ -83,13 +264,16 @@ export function GameTile({
     return <MathText text={content.value} className={className} />;
   }
   if (content.kind === 'svg') {
+    const parsed = parseSafeGameSvg(content.value);
+    if (!parsed) return null;
     return (
       <span
         role="img"
         aria-label={content.ariaLabel ?? 'Ilustracja matematyczna'}
         className={`inline-flex max-w-full items-center justify-center overflow-hidden ${className}`}
-        dangerouslySetInnerHTML={{ __html: sanitizeGameSvg(content.value) }}
-      />
+      >
+        {renderSafeSvgNode(parsed, 0)}
+      </span>
     );
   }
   return (
@@ -199,6 +383,49 @@ function moveDoneSound(comboAfter: number): void {
   }
 }
 
+export interface RoundStatsSnapshot {
+  correctMoves: number;
+  wrongMoves: number;
+  combo: number;
+  bestCombo: number;
+}
+
+/**
+ * Synchroniczny rejestr statystyk rundy — gwarantuje, że `onFinish()` wywołane
+ * w tym samym zdarzeniu co ostatni ruch zawsze widzi zaktualizowane liczniki.
+ */
+export function createRoundStatsTracker() {
+  const stats: RoundStatsSnapshot = {
+    correctMoves: 0,
+    wrongMoves: 0,
+    combo: 0,
+    bestCombo: 0,
+  };
+  return {
+    recordCorrect(): RoundStatsSnapshot {
+      stats.correctMoves += 1;
+      stats.combo += 1;
+      stats.bestCombo = Math.max(stats.bestCombo, stats.combo);
+      return { ...stats };
+    },
+    recordWrong(): RoundStatsSnapshot {
+      stats.wrongMoves += 1;
+      stats.combo = 0;
+      return { ...stats };
+    },
+    reset(): RoundStatsSnapshot {
+      stats.correctMoves = 0;
+      stats.wrongMoves = 0;
+      stats.combo = 0;
+      stats.bestCombo = 0;
+      return { ...stats };
+    },
+    snapshot(): RoundStatsSnapshot {
+      return { ...stats };
+    },
+  };
+}
+
 export function GameEngineHost(props: GameEngineHostProps) {
   const {
     gameId,
@@ -212,13 +439,16 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const reducedMotion = useHydrationSafeReducedMotion();
   const [stage, setStage] = useState<GameSessionStage>('intro');
   const [roundKey, setRoundKey] = useState(0);
-  const [correctMoves, setCorrectMoves] = useState(0);
-  const [wrongMoves, setWrongMoves] = useState(0);
-  const [combo, setCombo] = useState(0);
-  const [bestCombo, setBestCombo] = useState(0);
+  const [stats, setStats] = useState<RoundStatsSnapshot>({
+    correctMoves: 0,
+    wrongMoves: 0,
+    combo: 0,
+    bestCombo: 0,
+  });
   const [whyNote, setWhyNote] = useState<string | null>(null);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
   const [lastResult, setLastResult] = useState<GameRoundResult | null>(null);
+  const statsTrackerRef = useRef(createRoundStatsTracker());
   const startedAtRef = useRef(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -229,20 +459,16 @@ export function GameEngineHost(props: GameEngineHostProps) {
   }, []);
 
   const handleMoveCorrect = useCallback(() => {
-    setCorrectMoves((c) => c + 1);
-    setCombo((prev) => {
-      const next = prev + 1;
-      setBestCombo((b) => Math.max(b, next));
-      moveDoneSound(next);
-      return next;
-    });
+    const next = statsTrackerRef.current.recordCorrect();
+    setStats(next);
     setWhyNote(null);
+    moveDoneSound(next.combo);
   }, []);
 
-  const handleMoveWrong = useCallback((whyNote?: string) => {
-    setWrongMoves((w) => w + 1);
-    setCombo(0);
-    setWhyNote(whyNote ?? 'Pudło — combo startuje od nowa, serca zostają.');
+  const handleMoveWrong = useCallback((note?: string) => {
+    const next = statsTrackerRef.current.recordWrong();
+    setStats(next);
+    setWhyNote(note ?? 'Pudło — combo startuje od nowa, serca zostają.');
     soundEngine.play('wrong');
   }, []);
 
@@ -252,13 +478,14 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
   const handleFinish = useCallback(() => {
     const completedAt = Date.now();
+    const current = statsTrackerRef.current.snapshot();
     const result = computeRoundResult({
       gameId,
       engineType,
       chapterId,
-      correctMoves,
-      wrongMoves,
-      bestCombo,
+      correctMoves: current.correctMoves,
+      wrongMoves: current.wrongMoves,
+      bestCombo: current.bestCombo,
       startedAt: startedAtRef.current,
       completedAt,
     });
@@ -273,26 +500,21 @@ export function GameEngineHost(props: GameEngineHostProps) {
       reducedMotion ? 0 : 550
     );
   }, [
-    bestCombo,
     chapterId,
-    correctMoves,
     engineType,
     gameId,
     onComplete,
     recordGameResult,
     reducedMotion,
-    wrongMoves,
   ]);
 
   const startRound = useCallback(() => {
     startedAtRef.current = Date.now();
-    setCorrectMoves(0);
-    setWrongMoves(0);
-    setCombo(0);
-    setBestCombo(0);
+    setStats(statsTrackerRef.current.reset());
     setWhyNote(null);
     setProgress({ completed: 0, total: 0 });
     setLastResult(null);
+    setRoundKey((k) => k + 1);
     setStage('playing');
     soundEngine.play('tap');
   }, []);
@@ -307,6 +529,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     [handleFinish, handleMoveCorrect, handleMoveWrong, handleProgress]
   );
 
+  const { correctMoves, wrongMoves, combo } = stats;
   const comboMultiplier = getComboMultiplier(combo);
   const progressFraction =
     progress.total > 0 ? progress.completed / progress.total : 0;
@@ -405,7 +628,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
               aria-label="Postęp rundy"
             >
               <div
-                className="h-full rounded-full bg-[var(--success)] transition-[width] duration-300"
+                className={`h-full rounded-full bg-[var(--success)] ${
+                  reducedMotion ? 'transition-none' : 'transition-[width] duration-300'
+                }`}
                 style={{ width: `${Math.round(progressFraction * 100)}%` }}
               />
             </div>
