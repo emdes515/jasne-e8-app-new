@@ -120,10 +120,14 @@ Lokalizacja skarbca: `C:\Users\mateu\SecondBrain`
 
 ## 8. Zasady Orkiestracji: Planista i Wykonawcy (T3 Code)
 
+> **OBOWIĄZKOWY SKILL ORKIESTRACJI:** Przed każdą delegacją (`delegate_task`) lub planowaniem pracy wieloagentowej przeczytaj i zastosuj skill **`t3-model-orchestrator`**:
+> `C:\Users\mateu\.agents\skills\t3-model-orchestrator\SKILL.md` (repozytorium: `emdes515/t3-model-orchestrator`, instalacja: `npx skills add emdes515/t3-model-orchestrator -g -y`).
+
 ### 8.1 Kiedy i jak wydzielać agentów
 - **Planista (`Gemini 4 Hydrogen` / `Orchestrator`)**:
   - Analizuje wymagania, dzieli pracę na **logiczne, niezależne jednostki** (np. backend / frontend / testy / audyt / grafika SVG) i pilnuje, żeby zadania równoległe miały **rozłączne pliki** lub pracowały w osobnym `worktree`.
   - Trywialne, jednoplikowe poprawki wykonuje sam od ręki. Każdą większą, wieloplikową, badawczą, audytową lub równoległą pracę **deleguje do wyspecjalizowanych agentów** (`delegate_task` z `mode: "async"`).
+  - **Zasada równowagi OpenAI / Codex:** Nigdy nie pomijaj providera `codex` (`gpt-6.2-sol` / `gpt-6.2-astra`) na rzecz domyślania się do własnej rodziny modeli — aktywnie kieruj do niego backend, logikę serwerową, bezpieczeństwo, trudne bugi oraz niezależny review.
 - **Wykonawcy**: realizują dokładnie przydzielony wycinek pracy w podanym zakresie plików, weryfikują rezultat (`tsc`, `bun test`, `eslint`, `build`) i zwracają zwięzły raport.
 
 ### 8.2 Obowiązkowy dobór i przekazywanie Skilli (`find-skills`)
@@ -133,16 +137,16 @@ Lokalizacja skarbca: `C:\Users\mateu\SecondBrain`
    - W treści `delegate_task` podaj **pełne ścieżki do plików `SKILL.md`**, które wykonawca ma przeczytać i zastosować jako pierwszy krok — modele zewnętrzne (Codex, OpenCode, Mistral Vibe) nie mają lokalnych skilli w kontekście startowym.
 
 ### 8.3 Katalog dostępnych modeli i routing wykonawców (T3 Code)
-Przed pierwszą delegacją w wątku wywołuj `orchestrator_capabilities`. Poniżej aktualna lista aktywnych providerów i modeli oraz zasady ich doboru:
+Przed pierwszą delegacją w wątku wywołuj `orchestrator_capabilities` oraz stosuj matrycę ze skilla `t3-model-orchestrator` (`C:\Users\mateu\.agents\skills\t3-model-orchestrator\references\model-catalog.md`):
 
 | Poziom zadania | Provider (`providerInstanceId`) | Model (`model`) | Opcje (`options`) | Kiedy stosować |
 | :--- | :--- | :--- | :--- | :--- |
-| **Poziom 1 — Szybkie / proste** | `opencode` | `opencode/deepseek-v4.1-flash-free` lub `modal/zai-org/GLM-5.3-Flash` | `{"variant": "low"}` / `{"variant": "high"}` | Proste skrypty, drobne poprawki, formatowanie, proste testy jednostkowe |
-| **Poziom 1b — Szybkie Antigravity / Mistral** | `antigravity` / `acpRegistry_mistral_vibe` | `gemini-3.8-flash` / `zai-glm-5-3-flash-vibe-free` | `{"thought_level": "high"}` | Lekkie zadania UI/TS, szybki przegląd plików |
-| **Poziom 2 — Średnie / wieloplikowe** | `opencode` / `acpRegistry_mistral_vibe` | `openrouter/z-ai/glm-5.3-prime` / `mistral-medium-latest` | `{"variant": "high"}` / `{"thinking": "high"}` | Nowe komponenty, integracje w kilku plikach, refaktoring |
-| **Poziom 3 — Architektura, UI, SVG, SpecKit** | `antigravity` | `gemini-4-hydrogen` | `{"thought_level": "high"}` lub `"xhigh"` | Projektowanie UI/UX, grafika wektorowa SVG, SpecKit (`spec.md`/`plan.md`), złożone wdrożenia |
-| **Poziom 3b — Audyt, Security, Krytyczny kod** | `codex` | `gpt-6.2-sol` (lub `gpt-6.2-astra`) | `{"reasoningEffort": "high"}` lub `"xhigh"` | Audyty bezpieczeństwa, Firebase Rules, trudne bugi, code review, budowa paneli |
-| **Poziom 3c — Alternatywny Claude (Antigravity)** | `antigravity` | `claude-opus-4-6-thinking` / `claude-sonnet-4-6` | — | Złożone zadania tekstowe, copywriting i review wymagające stylu Claude |
+| **Poziom 1 — Szybkie / proste (Free)** | `opencode` | `opencode/deepseek-v4.1-flash-free` lub `modal/zai-org/GLM-5.3-Flash` | `{"variant": "low"}` / `{"variant": "high"}` | Proste skrypty, drobne poprawki, formatowanie, proste testy jednostkowe |
+| **Poziom 1b — Szybki darmowy Review / Audyt (Mistral Vibe)** | `acpRegistry_mistral_vibe` | `zai-glm-5-3-flash-vibe-free` | `{"thinking": "high", "mode": "auto-approve"}` | Niezależny, szybki cross-provider review diffów, sprawdzanie matematyki i audyt UI/PDF |
+| **Poziom 2 — Średnie / kodowanie Mistral & OpenAI Fast** | `codex` / `opencode` | `gpt-6.2-astra` / `openrouter/mistralai/devstral-2512` (`codestral-2508`, `mistral-large-2512`) | `{"reasoningEffort": "medium", "serviceTier": "priority"}` | Szybkie wieloplikowe wdrożenia TypeScript/React i refaktoring |
+| **Poziom 3 — Architektura, UI, SVG, SpecKit (Google)** | `antigravity` | `gemini-4-hydrogen` | `{"thought_level": "high"}` lub `"xhigh"` | Projektowanie UI/UX, grafika wektorowa SVG, SpecKit (`spec.md`/`plan.md`), złożone wdrożenia wizualne |
+| **Poziom 3b — Audyt, Security, Krytyczny kod (OpenAI Codex)** | `codex` | `gpt-6.2-sol` (lub `gpt-6.2-astra`) | `{"reasoningEffort": "high"}` lub `"xhigh"` | **Domyślny wybór dla trudnych bugów, backendu, Firebase Rules, audytów bezpieczeństwa i code review** |
+| **Poziom 3c — Copywriting, Synteza, Alternatywny Review (Claude via OpenCode)** | `opencode` | `openrouter/anthropic/claude-sonnet-5.5` (lub `claude-sonnet-4.6`, `claude-opus-4.1`, `claude-fable-5.2`) | `{"variant": "high"}` | Zadania tekstowe, polszczyzna, złożony review w stylu Claude *(lokalne `claudeAgent` wymaga CLI `claude` — kieruj przez `opencode`)* |
 
 ### 8.4 Jak delegować technicznie w T3
 - Wywołuj `delegate_task` z `mode: "async"` i unikalnym `clientRequestId`.
