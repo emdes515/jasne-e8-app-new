@@ -12,22 +12,12 @@ import {
 } from 'lucide-react';
 import type { RemoteCkeSheet } from '../../types/contentPacks';
 import { LumiMascot } from '../mascot/LumiMascot';
+import { StatTile } from '../ui/StatTile';
 import { TactileButton } from '../ui/TactileButton';
 import {
   formatPolishSheetCount,
   formatSheetPresentation,
 } from '../../lib/sheetPresentation';
-
-function SheetStat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-2 text-center">
-      <div className="text-sm font-extrabold font-display text-[var(--text-primary)] tabular-nums">
-        {value}
-      </div>
-      <div className="text-[10px] font-bold text-[var(--text-secondary)]">{label}</div>
-    </div>
-  );
-}
 
 function SheetSkeletonCard() {
   return (
@@ -65,7 +55,7 @@ function SheetCard({
   const presentation = formatSheetPresentation(sheet, resolvedTaskCount);
 
   return (
-    <article className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors p-4 sm:p-5 flex flex-col gap-4">
+    <article className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -87,9 +77,9 @@ function SheetCard({
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <SheetStat value={String(presentation.taskCount)} label="zadań" />
-        <SheetStat value={`${presentation.maxPoints} pkt`} label="punktów" />
-        <SheetStat value={`${presentation.durationMinutes} min`} label="czasu" />
+        <StatTile value={String(presentation.taskCount)} label="zadań" />
+        <StatTile value={`${presentation.maxPoints} pkt`} label="punktów" />
+        <StatTile value={`${presentation.durationMinutes} min`} label="czasu" />
       </div>
 
       <TactileButton variant="primary" size="md" fullWidth onClick={() => onStart(sheet)}>

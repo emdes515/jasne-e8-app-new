@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  BookOpenCheck,
+  ChevronDown,
+  ChevronUp,
   Coins,
   FileText,
   History,
@@ -70,10 +71,29 @@ const EXAM_TABS: Array<{
   { id: 'bank', label: 'Baza zadań', icon: Search },
 ];
 
+const HISTORY_VISIBLE_LIMIT = 5;
+
 function subjectLabel(subjectId: SubjectId): string {
   if (subjectId === 'polish') return 'Język polski';
   if (subjectId === 'english') return 'Język angielski';
   return 'Matematyka';
+}
+
+const HISTORY_DATE_FORMAT = new Intl.DateTimeFormat('pl-PL', {
+  day: 'numeric',
+  month: 'short',
+});
+
+function formatAttemptDate(timestamp: number): string {
+  if (!Number.isFinite(timestamp)) return '';
+  return HISTORY_DATE_FORMAT.format(new Date(timestamp));
+}
+
+function formatAttemptDuration(seconds?: number): string | null {
+  if (!seconds || seconds <= 0) return null;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return 'mniej niż minuta';
+  return `czas pracy: ${minutes} min`;
 }
 
 function attemptLabel(record: ExamAttemptRecord): string {
@@ -103,6 +123,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   const [activeExamConfig, setActiveExamConfig] = useState<ExamConfig | null>(null);
   const [lastRecord, setLastRecord] = useState<ExamAttemptRecord | null>(null);
   const [lastDetails, setLastDetails] = useState<ExamTaskEvaluationDetail[]>([]);
+  const [showAllHistory, setShowAllHistory] = useState(false);
+  const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
 
   const subjectName = subjectLabel(state.activeSubject);
   const subjectTasks = buildSubjectTaskPool(state.activeSubject);
@@ -234,17 +256,9 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
               Egzamin nie zużywa serc, a podpowiedzi są wyłączone.
             </p>
             <div className="mt-2.5 flex flex-wrap justify-center sm:justify-start gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 px-2 py-0.5 text-[10px] font-extrabold text-[var(--accent-text)]">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
                 <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-                Prawdziwe CKE
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--text-secondary)]">
-                <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
-                7 działów
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--text-secondary)]">
-                <Coins className="w-3 h-3" aria-hidden="true" />
-                Bez utraty serc
+                Prawdziwe arkusze CKE
               </span>
             </div>
           </div>
@@ -290,7 +304,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                     setActiveTab(tab.id);
                     playSound('tap');
                   }}
-                  className={`min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-[11px] sm:text-xs font-extrabold font-display transition-colors cursor-pointer border ${
+                  className={`min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-[11px] sm:text-xs font-bold font-display transition-colors cursor-pointer border ${
                     active
                       ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 shadow-[0_2px_0_0_var(--border-subtle)]'
                       : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
@@ -359,59 +373,110 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
             </p>
           ) : (
             <div className="space-y-2">
-              {state.examHistory.map((att) => {
+              {[...state.examHistory]
+                .sort((a, b) => b.completedAt - a.completedAt)
+                .slice(0, showAllHistory ? undefined : HISTORY_VISIBLE_LIMIT)
+                .map((att) => {
                 const queueSnapshot = openTaskGradingQueue.getAttemptSnapshot(att.id);
                 const pendingOpen =
                   queueSnapshot?.pendingCount ?? att.pendingOpenCount ?? 0;
+                const isExpanded = expandedAttemptId === att.id;
+                const durationLabel = formatAttemptDuration(att.durationSeconds);
 
                 return (
                   <div
                     key={att.id}
-                    className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] overflow-hidden"
                   >
-                    <div className="min-w-0">
-                      <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                        {attemptLabel(att)} · {subjectLabel(att.subjectId)}
-                      </div>
-                      <div className="text-xs text-[var(--text-secondary)] tabular-nums">
-                        Dzień: {att.playerDay} • Punkty CKE: {att.pointsEarned}/{att.pointsMax}
-                      </div>
-                      {pendingOpen > 0 && (
-                        <div
-                          role="status"
-                          className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--info-text)]"
-                        >
-                          <Loader2
-                            className="w-3.5 h-3.5 motion-safe:animate-spin shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>Lumi sprawdza otwarte w tle ({pendingOpen})…</span>
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-label={`Wynik: ${attemptLabel(att)}, ${subjectLabel(att.subjectId)}, ${att.scorePercent}%. ${isExpanded ? 'Zwiń szczegóły' : 'Rozwiń szczegóły'}`}
+                      onClick={() =>
+                        setExpandedAttemptId((prev) => (prev === att.id ? null : att.id))
+                      }
+                      className="w-full p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--bg-canvas)]/60 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold font-display text-[var(--text-primary)]">
+                          {attemptLabel(att)} · {subjectLabel(att.subjectId)}
                         </div>
-                      )}
-                    </div>
+                        <div className="text-xs text-[var(--text-secondary)] tabular-nums mt-0.5">
+                          {formatAttemptDate(att.completedAt)} • Punkty CKE:{' '}
+                          {att.pointsEarned}/{att.pointsMax}
+                        </div>
+                        {pendingOpen > 0 && (
+                          <span
+                            role="status"
+                            className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--info-text)]"
+                          >
+                            <Loader2
+                              className="w-3.5 h-3.5 motion-safe:animate-spin shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>Lumi sprawdza otwarte w tle ({pendingOpen})…</span>
+                          </span>
+                        )}
+                      </div>
 
-                    <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                      <span className="text-xs font-bold text-[var(--accent-text)]">
-                        +{att.xpEarned} XP
-                      </span>
-                      {att.coinsEarned > 0 && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-text)]">
-                          <Coins className="w-3.5 h-3.5" aria-hidden="true" />+{att.coinsEarned}
+                      <div className="flex items-center gap-3 shrink-0 tabular-nums">
+                        <span className="text-xs font-bold text-[var(--accent-text)]">
+                          +{att.xpEarned} XP
                         </span>
-                      )}
-                      <span
-                        className={`px-3 py-1 rounded-xl font-extrabold font-display text-sm ${
-                          att.scorePercent >= 80
-                            ? 'bg-[var(--success)]/15 text-[var(--success-text)] border border-[var(--success)]'
-                            : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
-                        }`}
-                      >
-                        {att.scorePercent}%
-                      </span>
-                    </div>
+                        {att.coinsEarned > 0 && (
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-text)]">
+                            <Coins className="w-3.5 h-3.5" aria-hidden="true" />+{att.coinsEarned}
+                          </span>
+                        )}
+                        <span
+                          className={`px-3 py-1 rounded-xl font-extrabold font-display text-sm ${
+                            att.scorePercent >= 80
+                              ? 'bg-[var(--success)]/15 text-[var(--success-text)] border border-[var(--success)]'
+                              : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                          }`}
+                        >
+                          {att.scorePercent}%
+                        </span>
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                        )}
+                      </div>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="px-3.5 pb-3.5 pt-0 text-xs text-[var(--text-secondary)] space-y-1">
+                        <p>
+                          Dzień nauki: {att.playerDay}
+                          {durationLabel ? ` • ${durationLabel}` : ''}
+                        </p>
+                        <p>
+                          Punkty CKE: {att.pointsEarned}/{att.pointsMax} • Zdobyte
+                          nagrody: +{att.xpEarned} XP
+                          {att.coinsEarned > 0 ? ` i +${att.coinsEarned} monet` : ''}.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 );
               })}
+
+              {state.examHistory.length > HISTORY_VISIBLE_LIMIT && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound('tap');
+                    setShowAllHistory((prev) => !prev);
+                  }}
+                  aria-expanded={showAllHistory}
+                  className="w-full min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
+                >
+                  {showAllHistory
+                    ? 'Pokaż mniej'
+                    : `Pokaż więcej (${state.examHistory.length - HISTORY_VISIBLE_LIMIT})`}
+                </button>
+              )}
             </div>
           )}
         </motion.section>

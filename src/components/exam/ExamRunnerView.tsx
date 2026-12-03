@@ -543,8 +543,8 @@ export function ExamRunnerView({
               </div>
             )}
 
-            {/* Bottom Navigation Prev / Next / Submit */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            {/* Bottom Navigation Prev / Next / Submit — rigid 2-col grid so 320px never wraps */}
+            <div className="grid grid-cols-2 gap-2 pt-2">
               <TactileButton
                 variant="secondary"
                 size="md"
@@ -569,7 +569,7 @@ export function ExamRunnerView({
                     setCurrentIndex((i) => Math.min(tasks.length - 1, i + 1));
                   }}
                 >
-                  <span>Następne zadanie</span>
+                  <span className="truncate">Następne</span>
                   <ArrowRight className="w-4 h-4" />
                 </TactileButton>
               ) : (

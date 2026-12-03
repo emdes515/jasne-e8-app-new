@@ -122,20 +122,30 @@ export function VaultView({
           </div>
 
           {state.hearts < MAX_HEARTS && (
-            <TactileButton
-              variant="info"
-              size="sm"
-              onClick={() => setRescueModalOpen(true)}
-            >
-              <TactileHeartIcon
-                size={16}
-                variant={state.hearts > 0 ? 'full' : 'cracked'}
-              />
-              <span>
-                Misja ratunkowa ({state.rescueMissionCurrentProgress}/2 · dziś{' '}
-                {state.rescueMissionsCompletedToday}/{MAX_FREE_RESCUE_PER_DAY})
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <span
+                role="status"
+                aria-label={`Serca: ${state.hearts} z ${MAX_HEARTS}. Misja ratunkowa: ${state.rescueMissionCurrentProgress} z 2 zadań, dziś ukończono ${state.rescueMissionsCompletedToday} z ${MAX_FREE_RESCUE_PER_DAY}.`}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)] tabular-nums"
+              >
+                <TactileHeartIcon
+                  size={16}
+                  variant={state.hearts > 0 ? 'full' : 'cracked'}
+                />
+                <span>
+                  Serca {state.hearts}/{MAX_HEARTS} · misja{' '}
+                  {state.rescueMissionCurrentProgress}/2
+                </span>
               </span>
-            </TactileButton>
+
+              <TactileButton
+                variant="info"
+                size="sm"
+                onClick={() => setRescueModalOpen(true)}
+              >
+                <span>Misja ratunkowa</span>
+              </TactileButton>
+            </div>
           )}
         </div>
 

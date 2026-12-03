@@ -52,6 +52,42 @@ function normalizeLoadout(raw: Partial<LumiLoadout> | null | undefined): LumiLoa
   };
 }
 
+const RANKING_SKELETON_ROWS = 3;
+
+const MEDAL_ARIA_LABELS: Record<number, string> = {
+  1: 'Złoty medal · 1. miejsce',
+  2: 'Srebrny medal · 2. miejsce',
+  3: 'Brązowy medal · 3. miejsce',
+};
+
+function RankingSkeletonRows() {
+  return (
+    <div
+      role="status"
+      aria-label="Ładowanie rankingu"
+      aria-busy="true"
+      className="divide-y divide-[var(--border-subtle)]"
+    >
+      {Array.from({ length: RANKING_SKELETON_ROWS }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="w-full px-3.5 sm:px-5 py-3 flex items-center gap-3"
+        >
+          <div className="w-7 h-7 rounded-lg bg-[var(--bg-elevated)] shrink-0 animate-pulse motion-reduce:animate-none" />
+          <div className="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] shrink-0 animate-pulse motion-reduce:animate-none" />
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="h-4 w-28 rounded-lg bg-[var(--bg-elevated)] animate-pulse motion-reduce:animate-none" />
+            <div className="h-3 w-40 rounded-lg bg-[var(--bg-elevated)] animate-pulse motion-reduce:animate-none" />
+          </div>
+          <div className="h-4 w-12 rounded-lg bg-[var(--bg-elevated)] shrink-0 animate-pulse motion-reduce:animate-none" />
+        </div>
+      ))}
+      <p className="sr-only">Ładowanie rankingu…</p>
+    </div>
+  );
+}
+
 export function RankingView() {
   const { state } = useAppState();
   const { user: accountUser } = useCloudAuthUser();
@@ -82,6 +118,7 @@ export function RankingView() {
   }, []);
 
   const isCloudMode = Boolean(cloudPlayers && cloudPlayers.length > 0);
+  const isRankingLoading = cloudPlayers === null;
 
   const leaderboard = useMemo<LeaderboardEntry[]>(() => {
     if (!cloudPlayers || cloudPlayers.length === 0) {
@@ -160,7 +197,7 @@ export function RankingView() {
           </p>
         </div>
 
-        {myEntry && (
+        {!isRankingLoading && myEntry && (
           <div className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)]/60 px-4 py-2.5 text-right shrink-0">
             <div className="text-[11px] font-bold text-[var(--text-secondary)]">Twoja pozycja</div>
             <div className="text-2xl font-extrabold font-display text-[var(--accent-text)] tabular-nums">
@@ -174,8 +211,15 @@ export function RankingView() {
       </header>
 
       {/* Leaderboard List */}
-      <section aria-label="Tabela rankingu" className="study-panel divide-y divide-[var(--border-subtle)] overflow-hidden">
-        {leaderboard.map((player) => {
+      <section
+        aria-label="Tabela rankingu"
+        className="study-panel divide-y divide-[var(--border-subtle)] overflow-hidden"
+        aria-busy={isRankingLoading}
+      >
+        {isRankingLoading ? (
+          <RankingSkeletonRows />
+        ) : (
+          leaderboard.map((player) => {
           const isTop3 = player.rank <= 3;
           const medalColor =
             player.rank === 1
@@ -199,7 +243,15 @@ export function RankingView() {
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-7 text-center font-extrabold font-display tabular-nums shrink-0 ${medalColor}`}>
-                  {isTop3 ? <Medal className="w-5 h-5 mx-auto" /> : `#${player.rank}`}
+                  {isTop3 ? (
+                    <Medal
+                      className="w-5 h-5 mx-auto"
+                      role="img"
+                      aria-label={MEDAL_ARIA_LABELS[player.rank]}
+                    />
+                  ) : (
+                    <span aria-label={`Pozycja ${player.rank}`}>#{player.rank}</span>
+                  )}
                 </div>
 
                 <div className="shrink-0">
@@ -216,7 +268,7 @@ export function RankingView() {
                       {player.nickname}
                     </span>
                     {player.isCurrentUser && (
-                      <span className="rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-extrabold font-display text-[var(--on-accent)] shrink-0">
+                      <span className="rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[11px] font-extrabold font-display text-[var(--on-accent)] shrink-0">
                         TY
                       </span>
                     )}
@@ -245,11 +297,12 @@ export function RankingView() {
                 <div className="text-sm sm:text-base font-extrabold font-display text-[var(--accent-text)] tabular-nums">
                   {player.rating}
                 </div>
-                <div className="text-[10px] font-bold text-[var(--text-secondary)]">pkt E8</div>
+                <div className="text-[11px] font-semibold text-[var(--text-secondary)]">pkt E8</div>
               </div>
             </button>
           );
-        })}
+          })
+        )}
       </section>
 
       {/* Player Profile Modal */}

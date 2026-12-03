@@ -36,6 +36,7 @@ import {
 import { LumiMascot } from '../mascot/LumiMascot';
 import { CountUpNumber } from '../ui/CountUpNumber';
 import { MathText } from '../ui/MathText';
+import { StatTile } from '../ui/StatTile';
 import { TactileButton } from '../ui/TactileButton';
 import { OpenWorkPad } from '../lesson/OpenWorkPad';
 import { OpenWorkPhoto } from '../lesson/OpenWorkPhoto';
@@ -353,44 +354,34 @@ export function ExamSummaryView({
 
         {/* Reward Stats Row */}
         <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex flex-col items-center">
-            <Trophy className="w-5 h-5 text-[var(--accent-text)] mb-1" />
-            <span className="text-lg font-extrabold font-display tabular-nums">
+          <StatTile
+            icon={<Trophy className="w-5 h-5" aria-hidden="true" />}
+            value={
               <CountUpNumber
                 value={record.xpEarned}
                 durationMs={700}
                 prefix="+"
                 suffix=" XP"
               />
-            </span>
-            <span className="text-[11px] text-[var(--text-secondary)]">
-              Zdobyte XP
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex flex-col items-center">
-            <Coins className="w-5 h-5 text-[var(--accent-text)] mb-1" />
-            <span className="text-lg font-extrabold font-display tabular-nums">
+            }
+            label="Zdobyte XP"
+          />
+          <StatTile
+            icon={<Coins className="w-5 h-5" aria-hidden="true" />}
+            value={
               <CountUpNumber
                 value={record.coinsEarned}
                 durationMs={700}
                 prefix="+"
               />
-            </span>
-            <span className="text-[11px] text-[var(--text-secondary)]">
-              Monety
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex flex-col items-center">
-            <CheckCircle2 className="w-5 h-5 text-[var(--success)] mb-1" />
-            <span className="text-lg font-extrabold font-display tabular-nums">
-              {record.pointsEarned}/{record.pointsMax}
-            </span>
-            <span className="text-[11px] text-[var(--text-secondary)]">
-              Punkty
-            </span>
-          </div>
+            }
+            label="Monety"
+          />
+          <StatTile
+            icon={<CheckCircle2 className="w-5 h-5 text-[var(--success)]" aria-hidden="true" />}
+            value={`${record.pointsEarned}/${record.pointsMax}`}
+            label="Punkty"
+          />
         </div>
 
         {mistakesAddedCount > 0 ? (

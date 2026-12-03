@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Filter, Play, Search } from 'lucide-react';
+import { ChevronDown, Filter, Play, RotateCcw, Search } from 'lucide-react';
 import type { ChapterDescriptor } from '../../services/content/contentRegistry';
 import type { TaskDefinition, TaskOrigin } from '../../types/domain';
 import { MathText } from '../ui/MathText';
+import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
 import {
   collectAvailableYears,
@@ -38,7 +39,7 @@ function FilterChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`min-h-[36px] px-3 rounded-xl text-[11px] font-extrabold font-display border transition-colors cursor-pointer ${
+      className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold font-display border-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
         active
           ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
           : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
@@ -46,6 +47,40 @@ function FilterChip({
     >
       {children}
     </button>
+  );
+}
+
+function BankSelect({
+  id,
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <label htmlFor={id} className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-secondary)]">
+      {label}
+      <span className="relative inline-flex">
+        <select
+          id={id}
+          value={value}
+          onChange={onChange}
+          className="w-full min-h-[44px] appearance-none rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] pl-3.5 pr-9 text-xs font-bold text-[var(--text-primary)] cursor-pointer transition-colors hover:border-[var(--text-secondary)] focus-visible:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+        >
+          {children}
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]"
+          aria-hidden="true"
+        />
+      </span>
+    </label>
   );
 }
 
@@ -62,7 +97,7 @@ function TaskBankItem({
     <li className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3 sm:p-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
             <span
               className={`inline-flex items-center rounded-md px-1.5 py-0.5 border ${
                 isCke
@@ -74,7 +109,7 @@ function TaskBankItem({
             </span>
             <span className="text-[var(--text-secondary)]">{task.topicTag}</span>
             <span aria-hidden="true" className="text-[var(--text-secondary)]">·</span>
-            <span className="font-bold text-[var(--text-secondary)]">
+            <span className="text-[var(--text-secondary)]">
               {getTaskTypeLabel(task.type)}
             </span>
             <span aria-hidden="true" className="text-[var(--text-secondary)]">·</span>
@@ -86,14 +121,15 @@ function TaskBankItem({
             <MathText text={task.prompt} />
           </p>
         </div>
-        <button
-          type="button"
+        <TactileButton
+          variant="secondary"
+          size="sm"
+          className="shrink-0"
           onClick={() => onStart(task)}
-          className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
         >
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
-          Rozwiąż
-        </button>
+          <span>Rozwiąż</span>
+        </TactileButton>
       </div>
     </li>
   );
@@ -127,9 +163,17 @@ export function TaskBankBrowserView({
   const visible = filtered.slice(0, visibleCount);
   const activeChapter = chapters.find((chapter) => chapter.chapterId === chapterId);
   const setTitle = `Baza zadań · ${activeChapter?.title ?? 'wszystkie działy'}`;
+  const hasActiveFilters = origin !== 'all' || chapterId !== 'all' || year !== 'all';
 
   function resetPage() {
     setVisibleCount(PAGE_SIZE);
+  }
+
+  function clearFilters() {
+    setOrigin('all');
+    setChapterId('all');
+    setYear('all');
+    resetPage();
   }
 
   return (
@@ -179,44 +223,51 @@ export function TaskBankBrowserView({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-secondary)]">
-            Dział
-            <select
-              value={chapterId}
-              onChange={(event) => {
-                setChapterId(event.target.value);
-                resetPage();
-              }}
-              className="min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 text-xs font-bold text-[var(--text-primary)]"
-            >
-              <option value="all">Wszystkie działy</option>
-              {chapters.map((chapter) => (
-                <option key={chapter.chapterId} value={chapter.chapterId}>
-                  {chapter.chapterNumber}. {chapter.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          <BankSelect
+            id="task-bank-chapter"
+            label="Dział"
+            value={chapterId}
+            onChange={(event) => {
+              setChapterId(event.target.value);
+              resetPage();
+            }}
+          >
+            <option value="all">Wszystkie działy</option>
+            {chapters.map((chapter) => (
+              <option key={chapter.chapterId} value={chapter.chapterId}>
+                {chapter.chapterNumber}. {chapter.title}
+              </option>
+            ))}
+          </BankSelect>
 
-          <label className="flex flex-col gap-1 text-[11px] font-bold text-[var(--text-secondary)]">
-            Rocznik CKE
-            <select
-              value={year}
-              onChange={(event) => {
-                setYear(event.target.value);
-                resetPage();
-              }}
-              className="min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 text-xs font-bold text-[var(--text-primary)]"
-            >
-              <option value="all">Wszystkie roczniki</option>
-              {years.map((availableYear) => (
-                <option key={availableYear} value={availableYear}>
-                  {availableYear}
-                </option>
-              ))}
-            </select>
-          </label>
+          <BankSelect
+            id="task-bank-year"
+            label="Rocznik CKE"
+            value={year}
+            onChange={(event) => {
+              setYear(event.target.value);
+              resetPage();
+            }}
+          >
+            <option value="all">Wszystkie roczniki</option>
+            {years.map((availableYear) => (
+              <option key={availableYear} value={availableYear}>
+                {availableYear}
+              </option>
+            ))}
+          </BankSelect>
         </div>
+
+        {hasActiveFilters && (
+          <TactileButton
+            variant="secondary"
+            size="sm"
+            onClick={clearFilters}
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Wyczyść filtry</span>
+          </TactileButton>
+        )}
 
         <TactileButton
           variant="primary"
@@ -237,13 +288,26 @@ export function TaskBankBrowserView({
           ))}
         </ul>
       ) : (
-        <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-dashed border-[var(--border-subtle)] p-6 text-center">
-          <p className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-            Brak zadań dla tych filtrów
-          </p>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Zmień źródło, dział albo rocznik, aby zobaczyć dostępne zadania.
-          </p>
+        <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-dashed border-[var(--border-subtle)] p-6 flex flex-col items-center text-center gap-3">
+          <LumiMascot mood="thinking" size="sm" />
+          <div className="space-y-1">
+            <p className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+              Brak zadań dla tych filtrów
+            </p>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              Zmień źródło, dział albo rocznik, aby zobaczyć dostępne zadania.
+            </p>
+          </div>
+          {hasActiveFilters && (
+            <TactileButton
+              variant="secondary"
+              size="sm"
+              onClick={clearFilters}
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Wyczyść filtry</span>
+            </TactileButton>
+          )}
         </div>
       )}
 
