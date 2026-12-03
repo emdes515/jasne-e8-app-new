@@ -5,6 +5,7 @@ import { ListChecks, Play, Sparkles, Target } from 'lucide-react';
 import type { ChapterDescriptor } from '../../services/content/contentRegistry';
 import type { TaskDefinition } from '../../types/domain';
 import { MathText } from '../ui/MathText';
+import { StatTile } from '../ui/StatTile';
 import { TactileButton } from '../ui/TactileButton';
 import {
   buildMiniExamSelection,
@@ -210,24 +211,9 @@ export function TopicMiniExamBuilder({
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-2 text-center">
-            <div className="text-sm font-extrabold font-display text-[var(--text-primary)] tabular-nums">
-              {selection.tasks.length}
-            </div>
-            <div className="text-[10px] font-bold text-[var(--text-secondary)]">zadań</div>
-          </div>
-          <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-2 text-center">
-            <div className="text-sm font-extrabold font-display text-[var(--text-primary)] tabular-nums">
-              {selectedPoints} pkt
-            </div>
-            <div className="text-[10px] font-bold text-[var(--text-secondary)]">punktów</div>
-          </div>
-          <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-2 text-center">
-            <div className="text-sm font-extrabold font-display text-[var(--text-primary)] tabular-nums">
-              {durationMinutes} min
-            </div>
-            <div className="text-[10px] font-bold text-[var(--text-secondary)]">czasu</div>
-          </div>
+          <StatTile value={selection.tasks.length} label="zadań" />
+          <StatTile value={`${selectedPoints} pkt`} label="punktów" />
+          <StatTile value={`${durationMinutes} min`} label="czasu" />
         </div>
 
         {selection.tasks.length > 0 ? (
@@ -241,7 +227,7 @@ export function TopicMiniExamBuilder({
                   {index + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-[var(--text-secondary)]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
                     <span className="inline-flex items-center gap-1">
                       <ListChecks className="w-3 h-3" aria-hidden="true" />
                       {getTaskTypeLabel(task.type)}

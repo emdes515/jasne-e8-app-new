@@ -73,7 +73,7 @@ export function RescueMissionModal() {
                 </div>
                 <div aria-hidden="true" className="grid grid-cols-2 gap-2">
                   {[1, 2].map((step) => (
-                    <div key={step} className={`grid h-7 place-items-center rounded-md border text-xs font-extrabold ${progress >= step
+                    <div key={step} className={`grid h-8 place-items-center rounded-xl border text-xs font-extrabold ${progress >= step
                       ? 'border-[var(--success)]/45 bg-[var(--success)]/10 text-[var(--success)]'
                       : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     }`}>

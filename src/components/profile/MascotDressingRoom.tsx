@@ -30,6 +30,7 @@ import {
   MAX_STREAK_SHIELDS,
 } from '../../lib/gamification';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
+import { getFrameBorderClass } from '../../lib/frameStyles';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { CountUpNumber } from '../ui/CountUpNumber';
 import { TactileButton } from '../ui/TactileButton';
@@ -110,7 +111,7 @@ function ShopItemVisualThumbnail({
   if (item.slot === 'playerTitle') {
     return (
       <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 px-1.5 text-center">
-        <span className="rounded-lg bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/40 px-1.5 py-1 text-[10px] font-extrabold font-display leading-tight text-[var(--accent-text)]">
+        <span className="rounded-lg bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/40 px-1.5 py-1 text-[11px] font-extrabold font-display leading-tight text-[var(--accent-text)]">
           TYTUŁ
         </span>
       </div>
@@ -233,19 +234,6 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
     (item) => item.category === activeCategory && item.category !== 'premium'
   );
 
-  const getFrameBorderClass = (frame: LumiLoadout['profileFrame']) => {
-    switch (frame) {
-      case 'emerald_impulse_frame':
-        return 'border-[#10B981] shadow-[0_5px_0_0_#047857]';
-      case 'gold_ring_frame':
-        return 'border-[#FFB800] shadow-[0_5px_0_0_#B45309]';
-      case 'cyber_plasma_frame':
-        return 'border-[#38BDF8] shadow-[0_5px_0_0_#0284C7]';
-      default:
-        return 'border-[var(--border-subtle)] shadow-[0_5px_0_0_var(--border-3d-edge)]';
-    }
-  };
-
   return (
     <div className="space-y-5">
       {/* Live Interactive Dressing Room Stage */}
@@ -364,7 +352,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                 {cat.label}
               </span>
               <span
-                className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                className={`relative z-10 rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
                   isSelected
                     ? 'bg-black/15 text-[var(--on-accent)]'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'

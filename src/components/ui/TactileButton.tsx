@@ -10,7 +10,8 @@ export type TactileButtonVariant =
   | 'secondary'
   | 'success'
   | 'danger'
-  | 'info';
+  | 'info'
+  | 'ghost';
 
 interface TactileButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -42,6 +43,8 @@ export function TactileButton({
       'bg-[var(--danger)] text-[var(--on-danger)] border-[var(--danger-edge)] shadow-[0_5px_0_0_var(--danger-edge)] active:shadow-[0_1px_0_0_var(--danger-edge)]',
     info:
       'bg-[var(--info)] text-[var(--on-info)] border-[var(--info-edge)] shadow-[0_5px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]',
+    ghost:
+      'bg-transparent text-[var(--info)] border-transparent hover:bg-[var(--bg-elevated)] hover:text-[var(--info-text)]',
   };
 
   const sizeStyles: Record<'sm' | 'md' | 'lg', string> = {
@@ -54,7 +57,7 @@ export function TactileButton({
     <motion.button
       type="button"
       disabled={disabled}
-      whileTap={disabled || prefersReduced ? undefined : { y: variant === 'secondary' ? 1 : 3 }}
+      whileTap={disabled || prefersReduced ? undefined : { y: variant === 'secondary' || variant === 'ghost' ? 1 : 3 }}
       transition={SPRING_TACTILE}
       className={`inline-flex items-center justify-center gap-2 border-2 font-display tracking-tight select-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
         disabled

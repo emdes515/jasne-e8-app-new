@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   User,
@@ -17,15 +16,16 @@ import {
   Check,
   Flame,
   Cloud,
+  Lock,
   ShieldCheck,
   Trophy,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useAppState } from '../../context/AppStateContext';
 import { getAgeBracketRule, isValidAgeBracket } from '../../lib/legalAgeGate';
 import {
   DailyGoalMinutes,
   LumiColorSchemeId,
-  LumiLoadout,
 } from '../../types/domain';
 import {
   LUMI_COLOR_LABELS,
@@ -43,6 +43,7 @@ import {
   STAGGER_CONTAINER_VARIANTS,
   STAGGER_ITEM_VARIANTS,
 } from '../../lib/motionPresets';
+import { getFrameBorderClass } from '../../lib/frameStyles';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
 import { BottomSheet } from '../ui/BottomSheet';
@@ -52,6 +53,7 @@ import { fetchShopCatalog } from '../../services/content/shopCatalogService';
 import { MascotDressingRoom } from './MascotDressingRoom';
 
 export function ProfileShopView() {
+  const router = useRouter();
   const {
     state,
     setTheme,
@@ -98,19 +100,6 @@ export function ProfileShopView() {
     }
     setNickError(null);
     updateProfileSettings({ nickname: v.trimmed });
-  };
-
-  const getFrameBorderClass = (frame: LumiLoadout['profileFrame']) => {
-    switch (frame) {
-      case 'emerald_impulse_frame':
-        return 'border-[var(--success)] shadow-[0_6px_0_0_var(--success-edge)]';
-      case 'gold_ring_frame':
-        return 'border-[var(--accent-primary)] shadow-[0_6px_0_0_var(--accent-primary-edge)]';
-      case 'cyber_plasma_frame':
-        return 'border-[var(--info)] shadow-[0_6px_0_0_var(--info-edge)]';
-      default:
-        return 'border-[var(--border-subtle)] shadow-[0_6px_0_0_var(--border-3d-edge)]';
-    }
   };
 
   return (
@@ -330,18 +319,20 @@ export function ProfileShopView() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <Link
-                  href="/pro#opiekunowie"
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-bold text-[var(--info)] hover:underline"
+                <TactileButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => router.push('/pro#opiekunowie')}
                 >
                   Informacje dla opiekunów
-                </Link>
-                <Link
-                  href="/prywatnosc"
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-bold text-[var(--info)] hover:underline"
+                </TactileButton>
+                <TactileButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => router.push('/prywatnosc')}
                 >
                   Prywatność i RODO
-                </Link>
+                </TactileButton>
                 <TactileButton
                   variant={cloudUser ? 'secondary' : 'info'}
                   size="sm"
@@ -402,8 +393,15 @@ export function ProfileShopView() {
                     <button
                       key={skin.id}
                       type="button"
+                      aria-pressed={active}
+                      aria-label={
+                        owned
+                          ? `Kolor Lumi: ${LUMI_COLOR_LABELS[skin.id]}`
+                          : `${LUMI_COLOR_LABELS[skin.id]} — dostępny w Sklepie Lumi`
+                      }
                       onClick={() => {
                         if (!owned) {
+                          playSound('tap');
                           setSectionTab('shop');
                           return;
                         }
@@ -414,13 +412,10 @@ export function ProfileShopView() {
                           purchaseOrEquipShopItem(catalogItem);
                         }
                       }}
-                      disabled={!owned}
-                      className={`min-h-[48px] p-2 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 text-xs font-bold transition-all ${
+                      className={`min-h-[48px] p-2 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
                         active
                           ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]'
-                          : owned
-                          ? 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] cursor-pointer'
-                          : 'bg-[var(--bg-canvas)]/20 border-[var(--border-subtle)] opacity-45 cursor-not-allowed'
+                          : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] cursor-pointer hover:border-[var(--text-secondary)]'
                       }`}
                     >
                       <span
@@ -430,6 +425,12 @@ export function ProfileShopView() {
                       <span className="text-[11px] leading-tight text-center break-words">
                         {LUMI_COLOR_LABELS[skin.id]}
                       </span>
+                      {!owned && (
+                        <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+                          <Lock className="w-3 h-3" aria-hidden="true" />
+                          <span>W sklepie</span>
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -474,17 +475,53 @@ export function ProfileShopView() {
               </div>
             </motion.section>
 
-            {/* Application Settings */}
+            {/* Study Settings: reminders + daily goal */}
+            <motion.section
+              variants={STAGGER_ITEM_VARIANTS}
+              aria-label="Ustawienia nauki"
+              className="study-panel p-5 space-y-5"
+            >
+              <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
+                Nauka i przypomnienia
+              </h2>
+
+              <StudyReminderSettings />
+
+              {/* Daily Goal Selector (5 / 10 / 15 min) */}
+              <div className="space-y-2">
+                <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                  Dzienny cel nauki
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {([5, 10, 15] as DailyGoalMinutes[]).map((mins) => {
+                    const active = state.dailyGoalMinutes === mins;
+                    return (
+                      <TactileButton
+                        key={mins}
+                        variant={active ? 'primary' : 'secondary'}
+                        size="sm"
+                        onClick={() =>
+                          updateProfileSettings({ dailyGoalMinutes: mins })
+                        }
+                      >
+                        <Flame className="w-3.5 h-3.5" />
+                        <span>{mins} min / dzień</span>
+                      </TactileButton>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.section>
+
+            {/* Application Settings: theme, sounds, nickname, tour & reset */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Ustawienia aplikacji"
               className="study-panel p-5 space-y-5"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
-                Ustawienia
+                Aplikacja
               </h2>
-
-              <StudyReminderSettings />
 
               {/* 1. Wybór motywu */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
@@ -577,32 +614,7 @@ export function ProfileShopView() {
                 )}
               </form>
 
-              {/* 4. Daily Goal Selector (5 / 10 / 15 min) */}
-              <div className="space-y-2 pb-4 border-b border-[var(--border-subtle)]">
-                <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                  Dzienny cel nauki
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {([5, 10, 15] as DailyGoalMinutes[]).map((mins) => {
-                    const active = state.dailyGoalMinutes === mins;
-                    return (
-                      <TactileButton
-                        key={mins}
-                        variant={active ? 'primary' : 'secondary'}
-                        size="sm"
-                        onClick={() =>
-                          updateProfileSettings({ dailyGoalMinutes: mins })
-                        }
-                      >
-                        <Flame className="w-3.5 h-3.5" />
-                        <span>{mins} min / dzień</span>
-                      </TactileButton>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 5. Repeat Intro / Product Tour & Two-Step Reset Local Progress */}
+              {/* Repeat Intro / Product Tour & Two-Step Reset Local Progress */}
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <TactileButton
                   variant="secondary"
