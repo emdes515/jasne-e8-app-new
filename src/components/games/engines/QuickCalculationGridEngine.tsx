@@ -9,11 +9,13 @@
 // Podpowiedź (note) pochkazuje się po rundzie dla pomyłek i pominiętych celów.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import type {
   GameRoundResult,
   QuickCalculationGridConfig,
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
+import { TactileButton } from '../../ui/TactileButton';
 import { TileContentView, type EngineController } from './StepBuilderEngine';
 
 // ---------------------------------------------------------------------------
@@ -142,8 +144,10 @@ function QuickGridInner({
   );
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [wrongFlashId, setWrongFlashId] = useState<string | null>(null);
   const [wrongMoves, setWrongMoves] = useState(0);
   const [feedback, setFeedback] = useState('');
+  const [feedbackTone, setFeedbackTone] = useState<'neutral' | 'correct' | 'wrong'>('neutral');
   const [checked, setChecked] = useState(false);
   const [finished, setFinished] = useState(false);
   const startedAtRef = useRef(0);
@@ -170,6 +174,8 @@ function QuickGridInner({
       if (completedRef.current) return;
       completedRef.current = true;
       setFinished(true);
+      setWrongFlashId(null);
+      setFeedbackTone('correct');
       setFeedback(`Wszystkie cele znalezione — ${Math.min(finalCorrect, expectedCount)} z ${expectedCount}.`);
       const total = finalCorrect + finalWrong;
       controller?.onProgress(expectedCount, expectedCount);
@@ -194,6 +200,8 @@ function QuickGridInner({
 
       setChecked(false);
       setFeedback('');
+      setFeedbackTone('neutral');
+      setWrongFlashId(null);
 
       if (config.instantFeedback) {
         const next = new Set(selectedIds);
@@ -211,13 +219,20 @@ function QuickGridInner({
           if (found >= expectedCount) {
             finish(found, wrongMovesRef.current, comboRef.current.best);
           } else {
-            setFeedback(`Dobrze! Znaleziono ${found} z ${expectedCount}.`);
+            setFeedbackTone('correct');
+            setFeedback(
+              tile.note
+                ? `Dobrze! ${tile.note} (${found}/${expectedCount})`
+                : `Dobrze! Znaleziono ${found} z ${expectedCount}.`
+            );
           }
         } else {
           comboRef.current = recordComboMove(comboRef.current, false);
           wrongMovesRef.current += 1;
           setWrongMoves(wrongMovesRef.current);
+          setWrongFlashId(tile.id);
           const whyNote = tile.note ?? 'To nie jest ten rodzaj — poszukaj dalej.';
+          setFeedbackTone('wrong');
           setFeedback(whyNote);
           controller?.onMoveWrong(whyNote);
         }
@@ -259,6 +274,7 @@ function QuickGridInner({
         evaluation.wrongIds.forEach((id) => next.delete(id));
         return next;
       });
+      setFeedbackTone('wrong');
       setFeedback(wrongMessage);
       return;
     }
@@ -281,26 +297,27 @@ function QuickGridInner({
   const visualState = (tile: GridTile): TileVisualState => {
     if (config.instantFeedback || checked || finished) {
       if (tile.isTarget && selectedIds.has(tile.id)) return 'correct';
-      if (checked && !tile.isTarget && selectedIds.has(tile.id)) return 'wrong';
+      if ((checked || tile.id === wrongFlashId) && !tile.isTarget && selectedIds.has(tile.id)) {
+        return 'wrong';
+      }
     }
     return selectedIds.has(tile.id) ? 'selected' : 'idle';
   };
 
-  const showNotes = checked || finished;
-
   return (
     <section
       aria-label="Siatka szybkiego liczenia"
-      className="flex w-full min-w-0 flex-col gap-4"
+      className="flex w-full min-w-0 flex-col gap-3"
     >
       <MathText
         text={config.instruction}
         className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
       />
-      <p className="text-xs font-bold text-[var(--text-secondary)]">
+      <p className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
         Znaleziono {Math.min(foundCount, expectedCount)} z {expectedCount}
       </p>
 
+      {/* Stała wysokość kafelków (h-[78px]) gwarantuje brak przesunięcia planszy po odpowiedzi */}
       <div
         className="grid w-full min-w-0 gap-2"
         style={{ gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))` }}
@@ -324,44 +341,55 @@ function QuickGridInner({
                 (state === 'correct' ? ' — trafienie' : '') +
                 (state === 'wrong' ? ' — pomyłka' : '')
               }
-              className={`flex min-h-20 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 text-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed ${
+              className={`flex h-[78px] w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 px-2 text-center transition-[transform,opacity] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed ${
                 state === 'correct'
-                  ? 'border-[var(--success)] bg-[var(--success)]/10'
+                  ? 'border-[var(--success)] bg-[var(--success)]/12'
                   : state === 'wrong'
-                    ? 'border-[var(--danger)] bg-[var(--danger)]/10'
+                    ? 'border-[var(--danger)] bg-[var(--danger)]/12'
                     : state === 'selected'
-                      ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]'
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/14'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5'
               }`}
             >
-              <span className="flex items-center gap-1 text-sm text-[var(--text-primary)] sm:text-base">
-                <SelectionMark state={state} />
-                <TileContentView content={tile.content} />
-              </span>
-              {state === 'wrong' && tile.note ? (
-                <span className="text-[11px] font-semibold text-[var(--danger)]">{tile.note}</span>
-              ) : null}
-              {showNotes && state === 'correct' && tile.note ? (
-                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">{tile.note}</span>
-              ) : null}
+              <SelectionMark state={state} />
+              <TileContentView
+                content={tile.content}
+                className="max-w-full truncate text-sm font-bold text-[var(--text-primary)] sm:text-base"
+              />
             </button>
           );
         })}
       </div>
 
+      {/* Wydzielony, stały obszar komentarza pod siatką — nie przesuwa kafli */}
       <div className="flex flex-wrap items-center gap-3">
         {!config.instantFeedback ? (
-          <button
-            type="button"
+          <TactileButton
+            size="md"
             onClick={handleCheck}
             disabled={finished || selectedIds.size === 0}
-            className="min-h-11 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
           >
             Sprawdź zaznaczenie
-          </button>
+          </TactileButton>
         ) : null}
-        <p aria-live="polite" role="status" className="min-w-0 flex-1 text-sm font-semibold text-[var(--text-primary)]">
-          {feedback || `Pomyłki: ${wrongMoves}`}
+        <p
+          aria-live="polite"
+          role="status"
+          className={`flex min-h-[2.5rem] min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold ${
+            feedbackTone === 'correct'
+              ? 'text-[var(--success-text)]'
+              : feedbackTone === 'wrong'
+                ? 'text-[var(--danger-text)]'
+                : 'text-[var(--text-primary)]'
+          }`}
+        >
+          {feedbackTone === 'correct' && (
+            <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+          )}
+          {feedbackTone === 'wrong' && (
+            <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+          )}
+          <span>{feedback || `Pomyłki: ${wrongMoves}`}</span>
         </p>
       </div>
     </section>

@@ -20,6 +20,7 @@ import { parseBalanceOperation, applyBalanceOperation } from '../../components/g
 // ---------------------------------------------------------------------------
 
 const EXPECTED_ENGINE_COUNTS: Record<string, number> = {
+  lumi_math_surfer: 1,
   memory_match: 4,
   speed_swipe: 3,
   pair_connect: 4,
@@ -80,10 +81,14 @@ function assertValidTileContent(
 // --- Rejestr 20 gier
 // ---------------------------------------------------------------------------
 
-test('katalog zawiera dokładnie 20 gier z unikalnymi ID', () => {
-  assert.equal(MATH_GAMES_CATALOG.length, 20);
+test('katalog zawiera dokładnie 21 gier z unikalnymi ID (w tym flagowy Surfer)', () => {
+  assert.equal(MATH_GAMES_CATALOG.length, 21);
   const ids = new Set(MATH_GAMES_CATALOG.map((game) => game.id));
-  assert.equal(ids.size, 20, 'ID gier muszą być unikalne');
+  assert.equal(ids.size, 21, 'ID gier muszą być unikalne');
+  const surfer = MATH_GAMES_CATALOG.find((game) => game.id === 'game_lumi_math_surfer');
+  assert.ok(surfer, 'Katalog musi zawierać game_lumi_math_surfer');
+  assert.equal(surfer?.engineType, 'lumi_math_surfer');
+  assert.equal(surfer?.featured, true);
 });
 
 test('walidacja spójności katalogu nie zgłasza błędów, ale wykrywa braki', () => {
@@ -92,7 +97,7 @@ test('walidacja spójności katalogu nie zgłasza błędów, ale wykrywa braki',
   assert.ok(incompleteErrors.length > 0, 'Usunięcie gry powinno zwrócić błąd walidacji');
 });
 
-test('rozkład gier na 6 silników jest zgodny z planem (4/3/4/3/3/3)', () => {
+test('rozkład gier na 7 silników jest zgodny z planem (1+4/3/4/3/3/3)', () => {
   for (const [engineType, expectedCount] of Object.entries(EXPECTED_ENGINE_COUNTS)) {
     assert.equal(
       gamesOfEngine(MATH_GAMES_CATALOG, engineType).length,
@@ -345,6 +350,11 @@ test('getQuickRoundMix zwraca 3 unikalne gry ze skatalogu', () => {
     assert.equal(mix.length, 3);
     const ids = new Set(mix.map((game) => game.id));
     assert.equal(ids.size, 3, 'Miks nie może powtarzać tej samej gry');
+    assert.equal(
+      ids.has('game_lumi_math_surfer'),
+      false,
+      'Szybka runda wybiera wyłącznie krótkie mini-gry'
+    );
   }
 });
 

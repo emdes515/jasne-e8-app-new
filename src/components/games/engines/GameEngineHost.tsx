@@ -19,6 +19,7 @@ import type {
   GameRoundResult,
   GameSessionStage,
   GameTileContent,
+  LumiMathSurferConfig,
   MemoryMatchConfig,
   PairConnectConfig,
   QuickCalculationGridConfig,
@@ -26,11 +27,16 @@ import type {
   SpeedSwipeConfig,
   StepBuilderConfig,
 } from '../../../types/games';
+import type { GameStats } from '../../../types/gameRecords';
 import { getComboMultiplier } from '../../../lib/gamification';
 import { soundEngine } from '../../../services/audio/soundEngine';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
+import {
+  LumiMathSurferEngine,
+  type SurferRunCompletionPayload,
+} from './LumiMathSurferEngine';
 import { MemoryMatchEngine } from './MemoryMatchEngine';
 import { SpeedSwipeEngine } from './SpeedSwipeEngine';
 import { PairConnectEngine } from './PairConnectEngine';
@@ -353,6 +359,7 @@ export interface GameRewardResult {
   dailyRewardCount?: number;
   dailyRewardLimit?: number;
   isDailyLimitReached?: boolean;
+  verifiedByServer?: boolean;
 }
 
 export interface GameEngineHostBaseProps {
@@ -363,7 +370,14 @@ export interface GameEngineHostBaseProps {
   /** Wywoływane raz, gdy runda się kończy (przed wejściem w podsumowanie). */
   onComplete: (result: GameRoundResult, reward?: GameRewardResult | null) => void;
   /** Opcjonalny zapis wyniku (typowo `recordGameResult` z AppStateContext). */
-  recordGameResult?: (result: GameRoundResult) => GameRewardResult;
+  recordGameResult?: (
+    result: GameRoundResult,
+    options?: {
+      surferPractice?: { score: number; streak: number };
+    }
+  ) => GameRewardResult;
+  /** Opcjonalne zastosowanie zweryfikowanych statystyk Surfera z serwera (PR-07). */
+  onVerifiedGameStats?: (uid: string, stats: GameStats) => Promise<void>;
   /** Opcjonalny powrót do katalogu gier z podsumowania. */
   onExit?: () => void;
   /** Etykieta przycisku przejścia do kolejnego kroku (np. w Szybkiej rundzie). */
@@ -373,11 +387,12 @@ export interface GameEngineHostBaseProps {
 }
 
 /**
- * Dyskryminowany związek silnika z jego konfiguracją — pełny katalog 20 gier
- * (PR-04) korzysta ze wszystkich 6 silników.
+ * Dyskryminowany związek silnika z jego konfiguracją — pełny katalog 21 gier
+ * (flagowy Lumi Math Surfer + 20 mini-gier w 6 silnikach).
  */
 export type GameEngineHostProps = GameEngineHostBaseProps &
   (
+    | { engineType: 'lumi_math_surfer'; config: LumiMathSurferConfig }
     | { engineType: 'memory_match'; config: MemoryMatchConfig }
     | { engineType: 'speed_swipe'; config: SpeedSwipeConfig }
     | { engineType: 'pair_connect'; config: PairConnectConfig }
@@ -387,6 +402,7 @@ export type GameEngineHostProps = GameEngineHostBaseProps &
   );
 
 const ENGINE_LABELS: Record<GameEngineType, string> = {
+  lumi_math_surfer: '3-torowy runner E8',
   memory_match: 'Dopasuj pary',
   speed_swipe: 'Szybkie decyzje',
   pair_connect: 'Połącz pary',
@@ -454,6 +470,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     name,
     onComplete,
     recordGameResult,
+    onVerifiedGameStats,
     onExit,
     nextActionLabel,
     onNextAction,
@@ -471,14 +488,23 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
   const [lastResult, setLastResult] = useState<GameRoundResult | null>(null);
   const [lastReward, setLastReward] = useState<GameRewardResult | null>(null);
+  const [surferSettling, setSurferSettling] = useState(false);
+  const [surferSettleNotice, setSurferSettleNotice] = useState<string | null>(null);
   const statsTrackerRef = useRef(createRoundStatsTracker());
   const startedAtRef = useRef(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const surferPayloadRef = useRef<SurferRunCompletionPayload | null>(null);
+  const activeRunTokenRef = useRef(0);
 
   useEffect(() => {
     return () => {
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      activeRunTokenRef.current += 1;
     };
+  }, []);
+
+  const handleSurferComplete = useCallback((payload: SurferRunCompletionPayload) => {
+    surferPayloadRef.current = payload;
   }, []);
 
   const handleMoveCorrect = useCallback(() => {
@@ -502,6 +528,113 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const handleFinish = useCallback(() => {
     const completedAt = Date.now();
     const current = statsTrackerRef.current.snapshot();
+    const surferPayload = surferPayloadRef.current;
+
+    if (engineType === 'lumi_math_surfer' && surferPayload) {
+      const runToken = activeRunTokenRef.current;
+      const baseResult: GameRoundResult = {
+        gameId,
+        engineType,
+        chapterId,
+        scorePercent: surferPayload.scorePercent,
+        correctMoves: surferPayload.correctCount,
+        wrongMoves: surferPayload.wrongCount,
+        bestCombo: surferPayload.bestStreak,
+        durationMs: Math.max(0, completedAt - startedAtRef.current),
+        completedAt,
+        xpEarned: 0,
+        coinsEarned: 0,
+        surferScore: surferPayload.score,
+        surferBestStreak: surferPayload.bestStreak,
+        surferGatesCleared: surferPayload.correctCount,
+        surferGatesTotal: surferPayload.gatesTotal,
+        surferMode: surferPayload.mode,
+      };
+      setLastResult(baseResult);
+      setLastReward(null);
+      setSurferSettleNotice(null);
+
+      if (surferPayload.mode === 'verified' && surferPayload.pendingVerification) {
+        // Rozliczenie przez endpoint Surfera — pomija ogólny zapis rundy, a nagrodę
+        // wyświetla dopiero po potwierdzeniu przez serwer.
+        setSurferSettling(true);
+        void surferPayload.pendingVerification.then(async ({ uid, settlement }) => {
+          if (activeRunTokenRef.current !== runToken) return;
+          setSurferSettling(false);
+          if (settlement && settlement.verified) {
+            const verifiedResult: GameRoundResult = {
+              ...baseResult,
+              scorePercent: settlement.scorePercent,
+              correctMoves: settlement.correctCount,
+              wrongMoves: settlement.wrongCount,
+              bestCombo: settlement.bestStreak,
+              xpEarned: settlement.xpAwarded,
+              coinsEarned: settlement.coinsAwarded,
+              surferScore: settlement.score,
+              surferBestStreak: settlement.bestStreak,
+              surferGatesCleared: settlement.correctCount,
+              surferGatesTotal: settlement.gatesTotal,
+              surferMode: 'verified',
+            };
+            const verifiedReward: GameRewardResult = {
+              xpAwarded: settlement.xpAwarded,
+              coinsAwarded: settlement.coinsAwarded,
+              dailyRewardCount: settlement.dailyRewardCount,
+              dailyRewardLimit: settlement.dailyRewardLimit,
+              isDailyLimitReached: settlement.isDailyLimitReached,
+              verifiedByServer: true,
+            };
+            setLastResult(verifiedResult);
+            setLastReward(verifiedReward);
+            await onVerifiedGameStats?.(uid, settlement.gameStats);
+            if (settlement.xpAwarded > 0 || settlement.coinsAwarded > 0) {
+              soundEngine.play('coin');
+            }
+            onComplete(verifiedResult, verifiedReward);
+          } else {
+            // Brak połączenia / błąd weryfikacji — bezpieczny fallback do rekordu treningowego
+            const practiceResult: GameRoundResult = {
+              ...baseResult,
+              surferMode: 'practice',
+            };
+            setLastResult(practiceResult);
+            setSurferSettleNotice(
+              'Nie udało się potwierdzić nagrody na serwerze — zapisano wynik treningowy.'
+            );
+            const fallbackReward =
+              recordGameResult?.(practiceResult, {
+                surferPractice: {
+                  score: surferPayload.score,
+                  streak: surferPayload.bestStreak,
+                },
+              }) ?? null;
+            setLastReward(fallbackReward);
+            onComplete(practiceResult, fallbackReward);
+          }
+        });
+      } else {
+        // Tryb treningowy (gość / offline) — zapisuje rekord treningowy bez XP/monet
+        setSurferSettling(false);
+        const practiceReward =
+          recordGameResult?.(baseResult, {
+            surferPractice: {
+              score: surferPayload.score,
+              streak: surferPayload.bestStreak,
+            },
+          }) ?? null;
+        setLastReward(practiceReward);
+        onComplete(baseResult, practiceReward);
+      }
+
+      setStage('round_feedback');
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = setTimeout(
+        () => setStage('summary'),
+        reducedMotion ? 0 : 450
+      );
+      return;
+    }
+
     const result = computeRoundResult({
       gameId,
       engineType,
@@ -528,17 +661,22 @@ export function GameEngineHost(props: GameEngineHostProps) {
     engineType,
     gameId,
     onComplete,
+    onVerifiedGameStats,
     recordGameResult,
     reducedMotion,
   ]);
 
   const startRound = useCallback(() => {
+    activeRunTokenRef.current += 1;
     startedAtRef.current = Date.now();
+    surferPayloadRef.current = null;
     setStats(statsTrackerRef.current.reset());
     setWhyNote(null);
     setProgress({ completed: 0, total: 0 });
     setLastResult(null);
     setLastReward(null);
+    setSurferSettling(false);
+    setSurferSettleNotice(null);
     setRoundKey((k) => k + 1);
     setStage('playing');
     soundEngine.play('tap');
@@ -565,6 +703,15 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
   const renderEngine = () => {
     switch (props.engineType) {
+      case 'lumi_math_surfer':
+        return (
+          <LumiMathSurferEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+            onSurferComplete={handleSurferComplete}
+          />
+        );
       case 'memory_match':
         return (
           <MemoryMatchEngine
@@ -618,19 +765,22 @@ export function GameEngineHost(props: GameEngineHostProps) {
     }
   };
 
+  const isSurfer = engineType === 'lumi_math_surfer';
+
   return (
     <section
       aria-label={name ? `Gra: ${name}` : 'Gra matematyczna'}
-      className="mx-auto w-full max-w-md px-3 py-4 sm:px-4"
+      className={`mx-auto w-full px-3 py-4 sm:px-4 ${isSurfer ? 'max-w-lg' : 'max-w-md'}`}
     >
       {stage === 'intro' && (
-        <div className="rounded-3xl border border-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-6 text-center shadow-[0_2px_0_var(--border-3d-edge)]">
+        <div className="study-panel p-6 text-center">
           <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
             {name ?? 'Gra matematyczna'}
           </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {ENGINE_LABELS[engineType]} · bez utraty serc — błąd resetuje
-            wyłącznie combo.
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            {isSurfer
+              ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. Błąd przerywa wyłącznie serię — serca są bezpieczne.'
+              : `${ENGINE_LABELS[engineType]} · bez utraty serc — błąd resetuje wyłącznie combo.`}
           </p>
           <div className="mt-5">
             <TactileButton size="lg" fullWidth onClick={startRound}>
@@ -642,82 +792,159 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
       {stage !== 'intro' && (
         <>
-          {/* HUD rundy */}
-          <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <span
-                className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]"
-                aria-label={`Wynik rundy: ${liveScorePercent} procent`}
-              >
-                {liveScorePercent}%
-              </span>
-              <span
-                className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
-                  combo >= 2
-                    ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-                }`}
-              >
-                Combo ×{comboMultiplier.toFixed(1)} ({combo})
-              </span>
-            </div>
-            <div
-              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progressFraction * 100)}
-              aria-label="Postęp rundy"
-            >
+          {/* HUD rundy (Surfer posiada własny HUD w planszy z punktami i serią) */}
+          {!isSurfer && (
+            <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span
+                  className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]"
+                  aria-label={`Wynik rundy: ${liveScorePercent} procent`}
+                >
+                  {liveScorePercent}%
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                    combo >= 2
+                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  Combo ×{comboMultiplier.toFixed(1)} ({combo})
+                </span>
+              </div>
               <div
-                className={`h-full rounded-full bg-[var(--success)] ${
-                  reducedMotion ? 'transition-none' : 'transition-[width] duration-300'
-                }`}
-                style={{ width: `${Math.round(progressFraction * 100)}%` }}
-              />
+                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progressFraction * 100)}
+                aria-label="Postęp rundy"
+              >
+                <div
+                  className={`h-full rounded-full bg-[var(--success)] ${
+                    reducedMotion ? 'transition-none' : 'transition-[width] duration-300'
+                  }`}
+                  style={{ width: `${Math.round(progressFraction * 100)}%` }}
+                />
+              </div>
+              <p
+                role="status"
+                aria-live="polite"
+                className="mt-2 min-h-[1.25rem] text-xs text-[var(--text-secondary)]"
+              >
+                {whyNote}
+              </p>
             </div>
-            <p
-              role="status"
-              aria-live="polite"
-              className="mt-2 min-h-[1.25rem] text-xs text-[var(--text-secondary)]"
-            >
-              {whyNote}
-            </p>
-          </div>
+          )}
 
           {stage === 'playing' && renderEngine()}
 
           {stage === 'round_feedback' && (
             <p className="py-8 text-center font-display text-lg font-extrabold text-[var(--text-primary)]">
-              Runda zakończona!
+              {isSurfer ? 'Meta osiągnięta!' : 'Runda zakończona!'}
             </p>
           )}
 
           {stage === 'summary' && lastResult && (
-            <div className="rounded-3xl border border-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-6 text-center shadow-[0_2px_0_var(--border-3d-edge)]">
-              <motion.p
-                initial={reducedMotion ? false : { scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]"
-              >
-                {lastResult.scorePercent}%
-              </motion.p>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                {lastResult.correctMoves} poprawnych ·{' '}
-                {lastResult.wrongMoves} błędów · najlepsze combo{' '}
-                {lastResult.bestCombo}
-              </p>
-              <p className="mt-3 text-sm font-bold text-[var(--accent-primary)]">
-                +{lastReward ? lastReward.xpAwarded : lastResult.xpEarned} XP · +
-                {lastReward?.coinsAwarded ?? lastResult.coinsEarned} monet
-              </p>
-              {lastReward?.dailyRewardLimit ? (
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  {lastReward.isDailyLimitReached
-                    ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty — runda treningowa`
-                    : `Nagradzane rundy dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
-                </p>
-              ) : null}
+            <div className="study-panel p-6 text-center">
+              {isSurfer ? (
+                <>
+                  <motion.p
+                    initial={reducedMotion ? false : { scale: 0.85, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]"
+                  >
+                    {lastResult.surferScore ?? 0}
+                    <span className="ml-1.5 text-xl font-bold text-[var(--text-secondary)]">
+                      pkt
+                    </span>
+                  </motion.p>
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-center">
+                    <div>
+                      <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        Najdłuższa seria
+                      </span>
+                      <span className="font-display text-lg font-extrabold tabular-nums text-[var(--accent-text)]">
+                        {lastResult.surferBestStreak ?? lastResult.bestCombo}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        Bramki
+                      </span>
+                      <span className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]">
+                        {lastResult.surferGatesCleared ?? lastResult.correctMoves}/
+                        {lastResult.surferGatesTotal ??
+                          lastResult.correctMoves + lastResult.wrongMoves}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        Celność
+                      </span>
+                      <span className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]">
+                        {lastResult.scorePercent}%
+                      </span>
+                    </div>
+                  </div>
+
+                  {surferSettling ? (
+                    <p
+                      role="status"
+                      aria-live="polite"
+                      className="mt-4 text-sm font-semibold text-[var(--text-secondary)]"
+                    >
+                      Weryfikuję bieg i potwierdzam nagrodę…
+                    </p>
+                  ) : lastReward?.verifiedByServer ? (
+                    <>
+                      <p className="mt-4 text-sm font-extrabold text-[var(--accent-text)]">
+                        {lastReward.xpAwarded > 0 || (lastReward.coinsAwarded ?? 0) > 0
+                          ? `Potwierdzona nagroda: +${lastReward.xpAwarded} XP · +${lastReward.coinsAwarded ?? 0} monet`
+                          : 'Bieg potwierdzony — zapisano rekord'}
+                      </p>
+                      {lastReward.dailyRewardLimit ? (
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                          {lastReward.isDailyLimitReached
+                            ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty — tryb treningowy`
+                            : `Nagradzane biegi dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className="mt-4 text-xs font-semibold text-[var(--text-secondary)]">
+                      {surferSettleNotice ??
+                        'Tryb treningowy — zapisano rekord treningowy (bez XP i monet).'}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <motion.p
+                    initial={reducedMotion ? false : { scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]"
+                  >
+                    {lastResult.scorePercent}%
+                  </motion.p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    {lastResult.correctMoves} poprawnych ·{' '}
+                    {lastResult.wrongMoves} błędów · najlepsze combo{' '}
+                    {lastResult.bestCombo}
+                  </p>
+                  <p className="mt-3 text-sm font-bold text-[var(--accent-text)]">
+                    +{lastReward ? lastReward.xpAwarded : lastResult.xpEarned} XP · +
+                    {lastReward?.coinsAwarded ?? lastResult.coinsEarned} monet
+                  </p>
+                  {lastReward?.dailyRewardLimit ? (
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                      {lastReward.isDailyLimitReached
+                        ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty — runda treningowa`
+                        : `Nagradzane rundy dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
+                    </p>
+                  ) : null}
+                </>
+              )}
               <div className="mt-5 flex flex-col gap-2">
                 {onNextAction ? (
                   <TactileButton

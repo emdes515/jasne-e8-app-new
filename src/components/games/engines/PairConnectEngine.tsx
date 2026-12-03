@@ -6,9 +6,11 @@
 // klawiaturowa. Bez poziomego overflowu na 320px (grid-cols-2, gap-2, px-3).
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Check, CircleDot, X } from 'lucide-react';
 import type { PairConnectConfig } from '../../../types/games';
 import type { GameEngineRoundController } from './GameEngineHost';
 import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
+import { TactileButton } from '../../ui/TactileButton';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 
 // ---------------------------------------------------------------------------
@@ -323,7 +325,7 @@ export function PairConnectEngine({
     const tileAriaText = getTileAriaText(tileContent);
 
     return (
-      <li key={tileKey}>
+      <li key={tileKey} className="min-w-0">
         <button
           type="button"
           ref={(el) => {
@@ -336,31 +338,35 @@ export function PairConnectEngine({
           aria-label={`${
             column === 'left' ? 'Lewa' : 'Prawa'
           } ${position + 1}: ${tileAriaText}${
-            isUsed ? ' (połączony)' : isSelected ? ' (zaznaczony)' : ''
+            isUsed ? ' (połączony)' : isWrong ? ' (błędne połączenie)' : isSelected ? ' (zaznaczony)' : ''
           }`}
-          className={`flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold ${
-            reducedMotion ? 'transition-none' : 'transition-colors'
-          } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+          className={`flex min-h-[50px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold ${
+            reducedMotion ? 'transition-none' : 'transition-[transform,opacity]'
+          } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
             isUsed
               ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)]'
               : isWrong
-                ? 'border-[var(--danger)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                ? 'border-[var(--danger)] bg-[var(--danger)]/12 text-[var(--text-primary)]'
                 : isSelected
-                  ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)] ring-2 ring-[var(--accent-primary)] ring-offset-1 ring-offset-[var(--bg-canvas)]'
-                  : 'border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-px'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--text-primary)]'
+                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5'
           }`}
         >
-          {connectionIndex !== null && (
+          {connectionIndex !== null ? (
             <span
               aria-hidden="true"
-              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--success)] text-[0.7rem] font-extrabold text-[var(--on-accent)] tabular-nums"
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--success)] text-[0.65rem] font-extrabold text-[var(--on-success)] tabular-nums"
             >
-              {connectionIndex + 1}
+              <Check className="h-3 w-3 stroke-[3]" />
             </span>
-          )}
+          ) : isWrong ? (
+            <X aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--danger-text)]" />
+          ) : isSelected ? (
+            <CircleDot aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+          ) : null}
           <GameTile
             content={tileContent}
-            className="text-xs leading-tight [&_.katex]:text-[0.9em]"
+            className="max-w-full overflow-x-auto text-xs leading-tight [&_.katex]:text-[0.88em]"
           />
         </button>
       </li>
@@ -417,14 +423,13 @@ export function PairConnectEngine({
         </p>
       ) : (
         <div className="mt-3 flex justify-center">
-          <button
-            type="button"
+          <TactileButton
+            size="md"
             onClick={handleBatchCheck}
             disabled={!hasPendingCheck || wrongFlashKeys.length > 0}
-            className="min-h-[54px] rounded-xl border-2 border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-6 font-display text-base font-extrabold text-[var(--text-primary)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:opacity-50"
           >
             Sprawdź odpowiedzi
-          </button>
+          </TactileButton>
         </div>
       )}
       {wrongFlashKeys.length > 0 && (
