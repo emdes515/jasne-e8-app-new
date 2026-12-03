@@ -380,6 +380,12 @@ function BalanceMode({
 
   return (
     <section aria-label="Waga algebraiczna" className="flex w-full min-w-0 flex-col gap-4">
+      {config.prompt ? (
+        <MathText
+          text={config.prompt}
+          className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
+        />
+      ) : null}
       <div className="flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
         <div className="relative h-28 w-full max-w-md" aria-hidden="true">
           {/* Belka z szalkami */}
@@ -539,6 +545,12 @@ function NumberLineMode({
 
   return (
     <section aria-label="Oś liczbowa" className="flex w-full min-w-0 flex-col gap-4">
+      {config.prompt ? (
+        <MathText
+          text={config.prompt}
+          className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
+        />
+      ) : null}
       <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
         <svg
           viewBox={`0 0 ${AXIS_VIEW_WIDTH} ${AXIS_VIEW_HEIGHT}`}
@@ -743,14 +755,26 @@ function CoordinateGridMode({
     }
   }, [finished, config, point, onFinish, onWrongMove]);
 
+  const referencePoints = config.referencePoints ?? [];
+  const referenceDescription =
+    referencePoints.length > 0
+      ? ` Punkty odniesienia: ${referencePoints.map((pt) => `${pt.label}(${pt.x}, ${pt.y})`).join(', ')}.`
+      : '';
+
   return (
     <section aria-label="Układ współrzędnych" className="flex w-full min-w-0 flex-col gap-4">
+      {config.prompt ? (
+        <MathText
+          text={config.prompt}
+          className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
+        />
+      ) : null}
       <div className="mx-auto w-full max-w-sm min-w-0">
         <svg
           viewBox={`0 0 ${GRID_VIEW_SIZE} ${GRID_VIEW_SIZE}`}
           className="h-auto w-full"
           role="img"
-          aria-label={`Siatka współrzędnych od ${bounds.min} do ${bounds.max}. Zaznaczony punkt: (${point.x}, ${point.y}).`}
+          aria-label={`Siatka współrzędnych od ${bounds.min} do ${bounds.max}.${referenceDescription} Zaznaczony punkt: (${point.x}, ${point.y}).`}
         >
           {/* Kratka */}
           {Array.from({ length: span + 1 }, (_, i) => bounds.min + i).map((v) => (
@@ -790,6 +814,74 @@ function CoordinateGridMode({
             stroke="var(--text-secondary)"
             strokeWidth={2}
           />
+          {/* Etykiety osi X i Y co 2 jednostki */}
+          {Array.from({ length: span + 1 }, (_, i) => bounds.min + i)
+            .filter((v) => v !== 0 && v % 2 === 0)
+            .map((v) => (
+              <g key={`tick-label-${v}`}>
+                <text
+                  x={gridXToSvg(v, bounds)}
+                  y={gridYToSvg(0, bounds) + 12}
+                  textAnchor="middle"
+                  fontSize={9}
+                  fontWeight={600}
+                  fill="var(--text-secondary)"
+                >
+                  {v}
+                </text>
+                <text
+                  x={gridXToSvg(0, bounds) - 7}
+                  y={gridYToSvg(v, bounds) + 3}
+                  textAnchor="end"
+                  fontSize={9}
+                  fontWeight={600}
+                  fill="var(--text-secondary)"
+                >
+                  {v}
+                </text>
+              </g>
+            ))}
+          {/* Łamana łącząca punkty referencyjne (np. A-B-C) */}
+          {referencePoints.length >= 2 ? (
+            <polyline
+              points={referencePoints
+                .map((pt) => `${gridXToSvg(pt.x, bounds)},${gridYToSvg(pt.y, bounds)}`)
+                .join(' ')}
+              fill="none"
+              stroke="var(--accent-text)"
+              strokeWidth={2}
+              strokeDasharray="4 3"
+              opacity={0.7}
+            />
+          ) : null}
+          {/* Punkty referencyjne (np. A, B, C) */}
+          {referencePoints.map((pt) => {
+            const cx = gridXToSvg(pt.x, bounds);
+            const cy = gridYToSvg(pt.y, bounds);
+            const labelY = cy - 9 < GRID_PAD ? cy + 15 : cy - 9;
+            return (
+              <g key={`ref-${pt.label}`}>
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={5.5}
+                  fill="var(--text-primary)"
+                  stroke="var(--bg-surface)"
+                  strokeWidth={2}
+                />
+                <text
+                  x={cx}
+                  y={labelY}
+                  textAnchor="middle"
+                  fontSize={10}
+                  fontWeight={800}
+                  fill="var(--text-primary)"
+                >
+                  {`${pt.label}(${pt.x},${pt.y})`}
+                </text>
+              </g>
+            );
+          })}
           {/* Klikalne punkty kratowe (hitbox >= 44×44 px) */}
           {latticePoints.map(({ x, y }) => (
             <circle

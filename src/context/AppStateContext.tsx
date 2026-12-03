@@ -303,7 +303,16 @@ interface AppStateContextValue {
   }) => ExamAttemptRecord;
 
   // Mini-Games (no heart loss)
-  recordGameResult: (result: GameRoundResult) => { xpAwarded: number };
+  recordGameResult: (
+    result: GameRoundResult,
+    options?: { isQuickRoundComplete?: boolean }
+  ) => {
+    xpAwarded: number;
+    coinsAwarded: number;
+    dailyRewardCount: number;
+    dailyRewardLimit: number;
+    isDailyLimitReached: boolean;
+  };
 
   // Cloud Sync
   cloudSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
@@ -1928,42 +1937,86 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   const recordGameResult = useCallback(
-    (result: GameRoundResult): { xpAwarded: number } => {
+    (
+      result: GameRoundResult,
+      options?: { isQuickRoundComplete?: boolean }
+    ): {
+      xpAwarded: number;
+      coinsAwarded: number;
+      dailyRewardCount: number;
+      dailyRewardLimit: number;
+      isDailyLimitReached: boolean;
+    } => {
+      const DAILY_GAME_REWARD_LIMIT = 6;
       const cur = stateRef.current;
       const today = getWarsawPlayerDay();
-      const clampedRawXp = Math.max(0, Math.min(40, Math.round(result.xpEarned)));
-      const rewardRes = computeCompletionRewards({
-        playerDay: today,
-        contentId: `game:${result.gameId}`,
-        baseCoins: 0,
-        rawSessionXp: clampedRawXp,
-        rewardLedger: cur.rewardLedger,
-      });
 
-      const totalNewXp = cur.xp + rewardRes.xpAwarded;
+      let usedToday = 0;
+      for (let i = 1; i <= DAILY_GAME_REWARD_LIMIT; i += 1) {
+        if (cur.rewardLedger[`${today}:game_reward:${i}`]) {
+          usedToday += 1;
+        }
+      }
+
+      const isDailyLimitReached = usedToday >= DAILY_GAME_REWARD_LIMIT;
+      let xpAwarded = 0;
+      let coinsAwarded = 0;
+      let updatedLedger = cur.rewardLedger;
+      let dailyRewardCount = usedToday;
+
+      if (!isDailyLimitReached) {
+        const baseXp =
+          result.xpEarned > 0
+            ? Math.max(15, Math.min(35, Math.round(result.xpEarned)))
+            : 0;
+        const mixBonusXp = options?.isQuickRoundComplete ? 15 : 0;
+        xpAwarded = baseXp + mixBonusXp;
+        coinsAwarded =
+          result.coinsEarned > 0
+            ? Math.max(5, Math.min(15, Math.round(result.coinsEarned)))
+            : 0;
+        dailyRewardCount = usedToday + 1;
+        updatedLedger = {
+          ...cur.rewardLedger,
+          [`${today}:game_reward:${dailyRewardCount}`]: true,
+        };
+      }
+
+      const totalNewXp = cur.xp + xpAwarded;
       const rankCheck = detectNewRankUp(totalNewXp, cur.achievedRankIds);
       if (rankCheck.newlyUnlockedRank) {
         setTimeout(() => {
           setRankUpModalRank(rankCheck.newlyUnlockedRank);
           playSound('rankUp');
         }, 450);
-      } else if (rewardRes.xpAwarded > 0) {
+      } else if (xpAwarded > 0 || coinsAwarded > 0) {
         playSound('coin');
       }
 
+      const shouldCreditChallenge = options?.isQuickRoundComplete === true;
+
       setState((prev) => ({
         ...prev,
-        xp: prev.xp + rewardRes.xpAwarded,
+        xp: prev.xp + xpAwarded,
+        coins: prev.coins + coinsAwarded,
         achievedRankIds: rankCheck.updatedAchievedRankIds,
-        rewardLedger: rewardRes.updatedLedger,
-        dailyChallenges: prev.dailyChallenges.map((ch) =>
-          ch.kind === 'complete_game_round'
-            ? { ...ch, current: Math.min(ch.target, ch.current + 1) }
-            : ch
-        ),
+        rewardLedger: updatedLedger,
+        dailyChallenges: shouldCreditChallenge
+          ? prev.dailyChallenges.map((ch) =>
+              ch.kind === 'complete_game_round'
+                ? { ...ch, current: Math.min(ch.target, ch.current + 1) }
+                : ch
+            )
+          : prev.dailyChallenges,
       }));
 
-      return { xpAwarded: rewardRes.xpAwarded };
+      return {
+        xpAwarded,
+        coinsAwarded,
+        dailyRewardCount,
+        dailyRewardLimit: DAILY_GAME_REWARD_LIMIT,
+        isDailyLimitReached,
+      };
     },
     [playSound]
   );

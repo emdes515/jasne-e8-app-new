@@ -21,7 +21,10 @@ import type {
   GameTileContent,
   MemoryMatchConfig,
   PairConnectConfig,
+  QuickCalculationGridConfig,
+  ScaleAndAxisConfig,
   SpeedSwipeConfig,
+  StepBuilderConfig,
 } from '../../../types/games';
 import { getComboMultiplier } from '../../../lib/gamification';
 import { soundEngine } from '../../../services/audio/soundEngine';
@@ -31,6 +34,9 @@ import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeRedu
 import { MemoryMatchEngine } from './MemoryMatchEngine';
 import { SpeedSwipeEngine } from './SpeedSwipeEngine';
 import { PairConnectEngine } from './PairConnectEngine';
+import { StepBuilderEngine } from './StepBuilderEngine';
+import { InteractiveScaleAndAxisEngine } from './InteractiveScaleAndAxisEngine';
+import { QuickCalculationGridEngine } from './QuickCalculationGridEngine';
 
 // ---------------------------------------------------------------------------
 // Współdzielone czyste funkcje pomocnicze (używane też przez silniki i testy)
@@ -260,7 +266,7 @@ export function GameTile({
   content: GameTileContent;
   className?: string;
 }) {
-  if (content.kind === 'math') {
+  if (content.kind === 'math' || (content.kind === 'text' && content.value.includes('$'))) {
     return <MathText text={content.value} className={className} />;
   }
   if (content.kind === 'svg') {
@@ -341,35 +347,49 @@ export interface GameEngineRoundController {
   onFinish(): void;
 }
 
+export interface GameRewardResult {
+  xpAwarded: number;
+  coinsAwarded?: number;
+  dailyRewardCount?: number;
+  dailyRewardLimit?: number;
+  isDailyLimitReached?: boolean;
+}
+
 export interface GameEngineHostBaseProps {
   gameId: string;
   chapterId?: string;
   /** Nazwa gry wyświetlana na intro i podsumowaniu (np. „Memory: Ułamki”). */
   name?: string;
   /** Wywoływane raz, gdy runda się kończy (przed wejściem w podsumowanie). */
-  onComplete: (result: GameRoundResult) => void;
+  onComplete: (result: GameRoundResult, reward?: GameRewardResult | null) => void;
   /** Opcjonalny zapis wyniku (typowo `recordGameResult` z AppStateContext). */
-  recordGameResult?: (result: GameRoundResult) => { xpAwarded: number };
+  recordGameResult?: (result: GameRoundResult) => GameRewardResult;
   /** Opcjonalny powrót do katalogu gier z podsumowania. */
   onExit?: () => void;
+  /** Etykieta przycisku przejścia do kolejnego kroku (np. w Szybkiej rundzie). */
+  nextActionLabel?: string;
+  /** Akcja po kliknięciu kolejnego kroku na ekranie podsumowania. */
+  onNextAction?: () => void;
 }
 
 /**
- * Dyskryminowany związek silnika z jego konfiguracją — PR-03 dokłada tu
- * kolejne warianty (step_builder, scale_and_axis, quick_calculation_grid).
+ * Dyskryminowany związek silnika z jego konfiguracją — pełny katalog 20 gier
+ * (PR-04) korzysta ze wszystkich 6 silników.
  */
 export type GameEngineHostProps = GameEngineHostBaseProps &
   (
     | { engineType: 'memory_match'; config: MemoryMatchConfig }
     | { engineType: 'speed_swipe'; config: SpeedSwipeConfig }
     | { engineType: 'pair_connect'; config: PairConnectConfig }
+    | { engineType: 'step_builder'; config: StepBuilderConfig }
+    | { engineType: 'scale_and_axis'; config: ScaleAndAxisConfig }
+    | { engineType: 'quick_calculation_grid'; config: QuickCalculationGridConfig }
   );
 
 const ENGINE_LABELS: Record<GameEngineType, string> = {
   memory_match: 'Dopasuj pary',
   speed_swipe: 'Szybkie decyzje',
   pair_connect: 'Połącz pary',
-  // PR-03: StepBuilderEngine, InteractiveScaleAndAxisEngine, QuickCalculationGridEngine
   step_builder: 'Ułóż kroki',
   scale_and_axis: 'Waga i oś',
   quick_calculation_grid: 'Siatka obliczeń',
@@ -435,6 +455,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
     onComplete,
     recordGameResult,
     onExit,
+    nextActionLabel,
+    onNextAction,
   } = props;
   const reducedMotion = useHydrationSafeReducedMotion();
   const [stage, setStage] = useState<GameSessionStage>('intro');
@@ -448,6 +470,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const [whyNote, setWhyNote] = useState<string | null>(null);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
   const [lastResult, setLastResult] = useState<GameRoundResult | null>(null);
+  const [lastReward, setLastReward] = useState<GameRewardResult | null>(null);
   const statsTrackerRef = useRef(createRoundStatsTracker());
   const startedAtRef = useRef(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -490,9 +513,10 @@ export function GameEngineHost(props: GameEngineHostProps) {
       completedAt,
     });
     setLastResult(result);
+    const reward = recordGameResult?.(result) ?? null;
+    setLastReward(reward);
     soundEngine.play('coin');
-    onComplete(result);
-    recordGameResult?.(result);
+    onComplete(result, reward);
     setStage('round_feedback');
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
     feedbackTimerRef.current = setTimeout(
@@ -514,6 +538,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setWhyNote(null);
     setProgress({ completed: 0, total: 0 });
     setLastResult(null);
+    setLastReward(null);
     setRoundKey((k) => k + 1);
     setStage('playing');
     soundEngine.play('tap');
@@ -564,15 +589,32 @@ export function GameEngineHost(props: GameEngineHostProps) {
             roundKey={roundKey}
           />
         );
-      // PR-03: tu wejdą StepBuilderEngine, InteractiveScaleAndAxisEngine
-      // oraz QuickCalculationGridEngine — spodziewany ten sam kontrakt
-      // (`config` + `controller` + `roundKey`).
-      default:
+      case 'step_builder':
         return (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
-            Ten silnik będzie dostępny w kolejnej aktualizacji.
-          </div>
+          <StepBuilderEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
         );
+      case 'scale_and_axis':
+        return (
+          <InteractiveScaleAndAxisEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      case 'quick_calculation_grid':
+        return (
+          <QuickCalculationGridEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      default:
+        return null;
     }
   };
 
@@ -666,12 +708,33 @@ export function GameEngineHost(props: GameEngineHostProps) {
                 {lastResult.bestCombo}
               </p>
               <p className="mt-3 text-sm font-bold text-[var(--accent-primary)]">
-                +{lastResult.xpEarned} XP · +{lastResult.coinsEarned} monet
+                +{lastReward ? lastReward.xpAwarded : lastResult.xpEarned} XP · +
+                {lastReward?.coinsAwarded ?? lastResult.coinsEarned} monet
               </p>
+              {lastReward?.dailyRewardLimit ? (
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {lastReward.isDailyLimitReached
+                    ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty — runda treningowa`
+                    : `Nagradzane rundy dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
+                </p>
+              ) : null}
               <div className="mt-5 flex flex-col gap-2">
-                <TactileButton size="lg" fullWidth onClick={startRound}>
-                  Zagraj ponownie
-                </TactileButton>
+                {onNextAction ? (
+                  <TactileButton
+                    size="lg"
+                    fullWidth
+                    onClick={() => {
+                      soundEngine.play('tap');
+                      onNextAction();
+                    }}
+                  >
+                    {nextActionLabel ?? 'Następna gra'}
+                  </TactileButton>
+                ) : (
+                  <TactileButton size="lg" fullWidth onClick={startRound}>
+                    Zagraj ponownie
+                  </TactileButton>
+                )}
                 {onExit && (
                   <TactileButton
                     variant="secondary"
