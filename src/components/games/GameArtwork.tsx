@@ -26,6 +26,119 @@ export function GameArtwork({ variant, className = '' }: GameArtworkProps) {
   }
 }
 
+type LumiCoverMood = 'surfer' | 'happy' | 'hyped';
+
+function LumiCoverMascot({
+  mood,
+  transform,
+}: {
+  mood: LumiCoverMood;
+  transform: string;
+}) {
+  return (
+    <g transform={transform}>
+      {/* Miękka poświata Lumi */}
+      <circle cx="0" cy="-14" r="26" fill="var(--accent-primary)" fillOpacity="0.18" />
+
+      {/* Rączki dla wersji surfer / hyped */}
+      {mood === 'surfer' && (
+        <g
+          fill="none"
+          stroke="var(--accent-primary-edge)"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        >
+          <path d="M -14 -4 Q -21 -8 -23 -12" />
+          <path d="M 14 -4 Q 21 -8 23 -12" />
+          <circle cx="-23.5" cy="-12.5" r="2.4" fill="var(--accent-primary)" strokeWidth="1.6" />
+          <circle cx="23.5" cy="-12.5" r="2.4" fill="var(--accent-primary)" strokeWidth="1.6" />
+        </g>
+      )}
+      {mood === 'hyped' && (
+        <g
+          fill="none"
+          stroke="var(--accent-primary-edge)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        >
+          <path d="M 14 -4 Q 20 -9 21 -15" />
+          <circle cx="21" cy="-15.5" r="2.3" fill="var(--accent-primary)" strokeWidth="1.5" />
+        </g>
+      )}
+
+      {/* Gwint żarówki */}
+      <rect
+        x="-7.5"
+        y="4"
+        width="15"
+        height="9"
+        rx="3"
+        fill="var(--text-secondary)"
+        stroke="var(--border-3d-edge)"
+        strokeWidth="1.5"
+      />
+      <path d="M -4 13 L 4 13 L 2.5 16 L -2.5 16 Z" fill="var(--border-3d-edge)" />
+      <line x1="-5.5" y1="7.5" x2="5.5" y2="9" stroke="var(--bg-canvas)" strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="-5" y1="10.5" x2="5" y2="11.5" stroke="var(--bg-canvas)" strokeWidth="1.2" strokeLinecap="round" />
+
+      {/* Klosz żarówki Lumi */}
+      <path
+        d="M -15 -4 C -20 -20, -12 -33, 0 -33 C 12 -33, 20 -20, 15 -4 C 13 2, 9 4, 8 4 L -8 4 C -9 4, -13 2, -15 -4 Z"
+        fill="var(--accent-primary)"
+        stroke="var(--accent-primary-edge)"
+        strokeWidth="2"
+      />
+
+      {/* Odbłysk na szkle */}
+      <path
+        d="M -8 -25 C -4 -28, 4 -28, 8 -25"
+        fill="none"
+        stroke="var(--on-accent)"
+        strokeOpacity="0.45"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+
+      {/* Rumieńce */}
+      <ellipse cx="-9.5" cy="-10" rx="3.1" ry="1.7" fill="var(--combo-fire)" fillOpacity="0.34" />
+      <ellipse cx="9.5" cy="-10" rx="3.1" ry="1.7" fill="var(--combo-fire)" fillOpacity="0.34" />
+
+      {/* Brwi dla hyped */}
+      {mood === 'hyped' && (
+        <g stroke="var(--on-accent)" strokeWidth="1.8" strokeLinecap="round">
+          <line x1="-7.8" y1="-20.5" x2="-3.2" y2="-19.2" />
+          <line x1="7.8" y1="-20.5" x2="3.2" y2="-19.2" />
+        </g>
+      )}
+
+      {/* Oczy z białym błyskiem */}
+      <ellipse cx="-5.2" cy="-15.2" rx="2.3" ry="2.8" fill="var(--on-accent)" />
+      <ellipse cx="5.2" cy="-15.2" rx="2.3" ry="2.8" fill="var(--on-accent)" />
+      <circle cx="-5.9" cy="-16.4" r="0.95" fill="#FFFFFF" />
+      <circle cx="4.5" cy="-16.4" r="0.95" fill="#FFFFFF" />
+
+      {/* Uśmiech */}
+      {mood === 'happy' ? (
+        <path
+          d="M -4.5 -9.2 Q 0 -4.8 4.5 -9.2"
+          fill="none"
+          stroke="var(--on-accent)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      ) : (
+        <path
+          d="M -4.8 -9.5 Q 0 -3.4 4.8 -9.5 Z"
+          fill="var(--on-accent)"
+          stroke="var(--on-accent)"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      )}
+    </g>
+  );
+}
+
 function SurferArtwork({ uid, className }: { uid: string; className?: string }) {
   const skyGrad = `${uid}-surfer-sky`;
   const trackGrad = `${uid}-surfer-track`;
@@ -228,43 +341,7 @@ function SurferArtwork({ uid, className }: { uid: string; className?: string }) 
         />
         <line x1="-16" y1="19.5" x2="16" y2="19.5" stroke="var(--accent-primary)" strokeWidth="2.5" strokeLinecap="round" />
 
-        {/* Gwint żarówki */}
-        <rect
-          x="-8"
-          y="4"
-          width="16"
-          height="10"
-          rx="3"
-          fill="var(--text-secondary)"
-          stroke="var(--border-3d-edge)"
-          strokeWidth="1.5"
-        />
-        <line x1="-6" y1="8" x2="6" y2="10" stroke="var(--bg-canvas)" strokeWidth="1.5" strokeLinecap="round" />
-
-        {/* Klosz żarówki Lumi */}
-        <path
-          d="M -14 -4 C -18 -18, -11 -30, 0 -30 C 11 -30, 18 -18, 14 -4 C 12 2, 9 4, 8 4 L -8 4 C -9 4, -12 2, -14 -4 Z"
-          fill="var(--accent-primary)"
-          stroke="var(--accent-primary-edge)"
-          strokeWidth="2"
-        />
-        {/* Żarnik Y/M i odbłysk */}
-        <path
-          d="M -5 -13 L 0 -8 L 5 -13 M 0 -8 L 0 2"
-          fill="none"
-          stroke="var(--on-accent)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M -7 -22 C -4 -25, 4 -25, 7 -22"
-          fill="none"
-          stroke="var(--on-accent)"
-          strokeOpacity="0.5"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
+        <LumiCoverMascot mood="surfer" transform="translate(0 0) scale(1.06)" />
       </g>
     </svg>
   );
@@ -296,7 +373,7 @@ function MemoryArtwork({ uid, className }: { uid: string; className?: string }) 
       <rect width="280" height="176" fill={`url(#${gridPattern})`} />
 
       {/* Karta rewersu w tle po lewej */}
-      <g transform="translate(30 28) rotate(-11)">
+      <g transform="translate(24 22) rotate(-11)">
         <rect
           width="74"
           height="98"
@@ -337,7 +414,7 @@ function MemoryArtwork({ uid, className }: { uid: string; className?: string }) 
       <circle cx="196" cy="42" r="3.5" fill="var(--success)" />
 
       {/* Karta awersu 1: trapez geometryczny */}
-      <g transform="translate(86 42) rotate(-4)">
+      <g transform="translate(90 38) rotate(-4)">
         <rect
           x="0"
           y="4"
@@ -375,7 +452,7 @@ function MemoryArtwork({ uid, className }: { uid: string; className?: string }) 
       </g>
 
       {/* Karta awersu 2: wzór pola trapezu */}
-      <g transform="translate(166 44) rotate(6)">
+      <g transform="translate(172 40) rotate(5)">
         <rect
           x="0"
           y="4"
@@ -423,6 +500,9 @@ function MemoryArtwork({ uid, className }: { uid: string; className?: string }) 
           strokeLinecap="round"
         />
       </g>
+
+      {/* Lumi kibicująca dopasowanej parze */}
+      <LumiCoverMascot mood="happy" transform="translate(52 130) rotate(-6) scale(1.2)" />
     </svg>
   );
 }
@@ -449,7 +529,7 @@ function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
 
       {/* Stos kart z głębią */}
       <rect
-        x="52"
+        x="62"
         y="46"
         width="148"
         height="92"
@@ -457,10 +537,10 @@ function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
         fill="var(--bg-elevated)"
         stroke="var(--border-subtle)"
         strokeWidth="1.5"
-        transform="rotate(-5 126 92)"
+        transform="rotate(-5 136 92)"
       />
       <rect
-        x="56"
+        x="66"
         y="42"
         width="148"
         height="92"
@@ -468,11 +548,11 @@ function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
         fill="var(--bg-surface)"
         stroke="var(--border-subtle)"
         strokeWidth="1.5"
-        transform="rotate(-1 130 88)"
+        transform="rotate(-1 140 88)"
       />
 
       {/* Aktywna karta wychylona w prawo */}
-      <g transform="translate(64 34) rotate(5)">
+      <g transform="translate(74 34) rotate(5)">
         <rect
           x="0"
           y="4"
@@ -602,6 +682,9 @@ function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+
+      {/* Lumi w trybie błyskawicy */}
+      <LumiCoverMascot mood="hyped" transform="translate(40 130) rotate(-6) scale(1.18)" />
     </svg>
   );
 }

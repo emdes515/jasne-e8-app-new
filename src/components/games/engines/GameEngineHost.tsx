@@ -556,7 +556,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const handleMoveWrong = useCallback((note?: string) => {
     const next = statsTrackerRef.current.recordWrong();
     setStats(next);
-    setWhyNote(note ?? 'Pudło — combo startuje od nowa, serca zostają.');
+    setWhyNote(note ?? 'Pudło! Combo startuje od nowa, ale serca zostają.');
     soundEngine.play('wrong');
   }, []);
 
@@ -645,7 +645,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
             };
             setLastResult(practiceResult);
             setSurferSettleNotice(
-              'Nie udało się potwierdzić nagrody na serwerze — zapisano wynik treningowy.'
+              'Nie udało się potwierdzić nagrody na serwerze. Zapisano wynik treningowy.'
             );
             const fallbackReward =
               recordGameResult?.(practiceResult, {
@@ -668,7 +668,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
         setLastResult(practiceResult);
         if (isChapterPractice) {
           setSurferSettleNotice(
-            'Tryb działowy — zapisano rekord i serię (nagrody XP i monet działają w Miksie E8).'
+            'Tryb działowy: zapisano rekord i serię (nagrody XP i monet działają w Miksie E8).'
           );
         }
         const practiceReward =
@@ -866,7 +866,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     : engineType === 'memory_match'
       ? 'Odkryj dwie karty i połącz pasujące pary. W grach zachowujesz serca.'
       : engineType === 'speed_swipe'
-        ? 'Oceń wyrażenie w locie — przesuń kartę w lewo, w prawo lub w górę. W grach zachowujesz serca.'
+        ? 'Oceń wyrażenie w locie: przesuń kartę w lewo, w prawo lub w górę. W grach zachowujesz serca.'
         : `${ENGINE_LABELS[engineType]} · w grach zachowujesz serca.`;
 
   const hostWidthClass =
@@ -1115,12 +1115,12 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       <p className="mt-4 text-sm font-extrabold text-[var(--accent-text)]">
                         {lastReward.xpAwarded > 0 || (lastReward.coinsAwarded ?? 0) > 0
                           ? `Potwierdzona nagroda: +${lastReward.xpAwarded} XP · +${lastReward.coinsAwarded ?? 0} monet`
-                          : 'Bieg potwierdzony — zapisano rekord'}
+                          : 'Bieg potwierdzony, zapisano rekord'}
                       </p>
                       {lastReward.dailyRewardLimit ? (
                         <p className="mt-1 text-xs text-[var(--text-secondary)]">
                           {lastReward.isDailyLimitReached
-                            ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty — tryb treningowy`
+                            ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty (tryb treningowy)`
                             : `Nagradzane biegi dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
                         </p>
                       ) : null}
@@ -1128,7 +1128,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   ) : (
                     <p className="mt-4 text-xs font-semibold text-[var(--text-secondary)]">
                       {surferSettleNotice ??
-                        'Tryb treningowy — zapisano rekord treningowy (bez XP i monet).'}
+                        'Tryb treningowy: zapisano rekord treningowy (bez XP i monet).'}
                     </p>
                   )}
                 </>
@@ -1153,7 +1153,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   {lastReward?.dailyRewardLimit ? (
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {lastReward.isDailyLimitReached
-                        ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty — runda treningowa`
+                        ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty (runda treningowa)`
                         : `Nagradzane rundy dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
                     </p>
                   ) : null}
