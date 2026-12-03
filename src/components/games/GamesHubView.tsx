@@ -221,8 +221,8 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             Gry matematyczne są gotowe
           </h1>
           <p className="mx-auto mt-2 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
-            Gry z języka polskiego i angielskiego dołączą w kolejnym etapie —
-            przełącz przedmiot na Matematykę jednym kliknięciem.
+            Gry z języka polskiego i angielskiego dołączą w kolejnym etapie.
+            Przełącz przedmiot na Matematykę jednym kliknięciem.
           </p>
           <div className="mt-5 flex justify-center">
             <TactileButton onClick={() => setSubject('math')} size="lg">
@@ -306,7 +306,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             Gry matematyczne E8
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Bez utraty serc — pomyłka resetuje wyłącznie serię.
+            Bez utraty serc: pomyłka resetuje wyłącznie serię.
           </p>
         </div>
         {pendingGameRecords > 0 && (
