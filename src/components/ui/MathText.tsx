@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import katex from 'katex';
+import { parseMathSegments } from '../../lib/mathDelimiters';
 
 interface MathTextProps {
   text: string;
@@ -23,37 +24,26 @@ function renderTextSegment(segment: string): string {
     .replace(/\n/g, '<br />');
 }
 
+function renderMath(value: string, displayMode: boolean): string {
+  try {
+    return katex.renderToString(value, {
+      displayMode,
+      throwOnError: false,
+      output: 'htmlAndMathml',
+    });
+  } catch {
+    return escapeHtml(value);
+  }
+}
+
 function renderInlineWithMath(text: string): string {
   if (!text) return '';
-  const parts = text.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g);
-  return parts
-    .map((part) => {
-      if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {
-        const expr = part.slice(2, -2);
-        try {
-          return katex.renderToString(expr, {
-            displayMode: true,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-          });
-        } catch {
-          return escapeHtml(expr);
-        }
-      }
-      if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
-        const expr = part.slice(1, -1);
-        try {
-          return katex.renderToString(expr, {
-            displayMode: false,
-            throwOnError: false,
-            output: 'htmlAndMathml',
-          });
-        } catch {
-          return escapeHtml(expr);
-        }
-      }
-      return renderTextSegment(part);
-    })
+  return parseMathSegments(text)
+    .map((segment) =>
+      segment.kind === 'text'
+        ? renderTextSegment(segment.value)
+        : renderMath(segment.value, segment.display)
+    )
     .join('');
 }
 
@@ -141,16 +131,10 @@ export function MathText({ text, block = false, className = '' }: MathTextProps)
   const htmlContent = useMemo(() => {
     if (!text) return '';
 
-    if (block && !text.includes('$')) {
-      try {
-        return katex.renderToString(text, {
-          displayMode: true,
-          throwOnError: false,
-          output: 'htmlAndMathml',
-        });
-      } catch {
-        return escapeHtml(text);
-      }
+    const hasMath = parseMathSegments(text).some((segment) => segment.kind === 'math');
+
+    if (block && !hasMath) {
+      return renderMath(text, true);
     }
 
     if (text.includes('|')) {
@@ -161,12 +145,14 @@ export function MathText({ text, block = false, className = '' }: MathTextProps)
   }, [text, block]);
 
   const hasBlockTable = text.includes('|') && htmlContent.includes('<table');
+  const hasDisplayMath = htmlContent.includes('katex-display');
+  const needsFullWidth = block || hasBlockTable || hasDisplayMath;
 
   return (
     <span
       className={`${
-        block || hasBlockTable
-          ? 'block overflow-x-auto max-w-full py-1'
+        needsFullWidth
+          ? 'block max-w-full overflow-x-auto py-1'
           : 'inline leading-relaxed'
       } ${className}`}
       dangerouslySetInnerHTML={{ __html: htmlContent }}

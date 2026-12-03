@@ -10,12 +10,14 @@
 // pełna obsługa klawiatury (Enter/Space + strzałki w slocie).
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
 import type {
   GameRoundResult,
   GameTileContent,
   StepBuilderConfig,
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
+import { TactileButton } from '../../ui/TactileButton';
 
 // ---------------------------------------------------------------------------
 // Czyste funkcje pomocnicze (testowalne bez Reacta)
@@ -284,18 +286,31 @@ function StepBuilderInner({
             <li key={`slot-${i}`} className="min-w-0">
               <div
                 className={`flex w-full min-w-0 items-stretch gap-2 rounded-xl border-2 p-2 transition-colors motion-reduce:transition-none ${
-                  isWrong
-                    ? 'border-[var(--danger)] bg-[var(--danger)]/10'
-                    : slot
-                      ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
-                      : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+                  finished
+                    ? 'border-[var(--success)] bg-[var(--success)]/12'
+                    : isWrong
+                      ? 'border-[var(--danger)] bg-[var(--danger)]/10'
+                      : slot
+                        ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+                        : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className="flex w-14 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-xs font-extrabold text-[var(--text-secondary)]"
+                  className={`flex w-16 shrink-0 items-center justify-center gap-1 rounded-lg px-1 text-xs font-extrabold ${
+                    finished
+                      ? 'bg-[var(--success)] text-[var(--on-success)]'
+                      : isWrong
+                        ? 'bg-[var(--danger)] text-[var(--on-danger)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                  }`}
                 >
-                  Krok {i + 1}
+                  {finished ? (
+                    <Check className="h-3.5 w-3.5 shrink-0 stroke-[3]" />
+                  ) : isWrong ? (
+                    <X className="h-3.5 w-3.5 shrink-0 stroke-[3]" />
+                  ) : null}
+                  <span>Krok {i + 1}</span>
                 </span>
                 <button
                   type="button"
@@ -378,14 +393,13 @@ function StepBuilderInner({
 
       {/* Sterowanie i feedback */}
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
+        <TactileButton
+          size="md"
           onClick={handleCheck}
           disabled={!canCheck}
-          className="min-h-11 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
         >
           Sprawdź kolejność
-        </button>
+        </TactileButton>
         <p aria-live="polite" role="status" className="min-w-0 flex-1 text-sm font-semibold text-[var(--text-primary)]">
           {finished
             ? 'Kolejność poprawna!'

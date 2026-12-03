@@ -1,0 +1,211 @@
+// src/lib/surfer/surfer.test.ts
+// Testy jednostkowe generatora bramek E8, puli zadań, fizyki 3 torów,
+// punktacji, braku podwójnego zaliczenia, anty-kolizji czasu odczytu i
+// deterministycznego replayu Lumi Math Surfer.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  SURFER_E8_POOL,
+  SURFER_POOL_VERSION,
+  validateSurferPool,
+} from './pool';
+import {
+  SURFER_BASE_GATE_POINTS,
+  SURFER_OBSTACLE_JUMP_BONUS,
+  applySurferAction,
+  createSurferSimulation,
+  generateSurferCourse,
+  getActiveSurferGate,
+  isValidSurferActionLog,
+  replaySurferRun,
+  stepSurferSimulation,
+  type SurferRecordedAction,
+} from './engine';
+import { LUMI_MATH_SURFER_GAME } from '../../data/games/surferGame';
+
+test('pula pytań E8 Surfera przechodzi pełną walidację spójności i dostępności', () => {
+  const errors = validateSurferPool(SURFER_E8_POOL);
+  assert.deepEqual(errors, []);
+  assert.ok(SURFER_E8_POOL.length >= 48, 'Pula powinna mieć co najmniej 48 zadań');
+});
+
+test('generator bramek gwarantuje 3 różne odpowiedzi, 1 poprawną i czas odczytu >= minReadTimeMs', () => {
+  const config = LUMI_MATH_SURFER_GAME.config;
+  const minReadSec = config.minReadTimeMs / 1000;
+
+  for (let seed = 1; seed <= 30; seed += 1) {
+    const { gates, obstacles } = generateSurferCourse(seed, config);
+    assert.equal(gates.length, config.totalGates);
+
+    const seenItems = new Set<string>();
+    for (let i = 0; i < gates.length; i += 1) {
+      const gate = gates[i];
+      assert.equal(seenItems.has(gate.itemId), false, 'Brak duplikatów pytań w tej samej rundzie');
+      seenItems.add(gate.itemId);
+
+      // 3 różne odpowiedzi
+      const normalized = new Set(gate.options.map((o) => o.replace(/\s+/g, '').toLowerCase()));
+      assert.equal(normalized.size, 3, `Bramka ${i} musi mieć 3 różne odpowiedzi`);
+      assert.ok([0, 1, 2].includes(gate.correctLane));
+
+      // Czas na odczyt >= minReadTimeMs
+      const readDist = gate.z - gate.revealZ;
+      const readTimeSec = readDist / gate.segmentSpeed;
+      assert.ok(
+        readTimeSec >= minReadSec,
+        `Bramka ${i} (seed=${seed}) ma za mało czasu na odczyt: ${readTimeSec.toFixed(2)}s < ${minReadSec}s`
+      );
+
+      // Kolejne bramki są ściśle rosnące
+      if (i > 0) {
+        assert.ok(gate.z > gates[i - 1].z);
+        assert.ok(gate.revealZ > gates[i - 1].z, 'Pytanie kolejnej bramki pojawia się dopiero po poprzedniej');
+      }
+    }
+
+    // Anty-kolizja przeszkód z bramkami: nigdy nie blokują 3 torów i zostawiają strefę wyboru
+    for (const obs of obstacles) {
+      assert.ok(obs.lanes.length >= 1 && obs.lanes.length <= 2, 'Przeszkoda blokuje 1 lub 2 tory');
+      for (const gate of gates) {
+        if (obs.z < gate.z) {
+          const timeToGate = (gate.z - obs.z) / gate.segmentSpeed;
+          assert.ok(
+            timeToGate >= minReadSec * 0.85,
+            `Przeszkoda ${obs.id} (seed=${seed}) jest za blisko bramki ${gate.index}: ${timeToGate.toFixed(2)}s`
+          );
+          break;
+        }
+      }
+    }
+  }
+});
+
+test('powtórzenie z tym samym ziarnem daje identyczny tor i identyczny wynik replayu', () => {
+  const courseA = generateSurferCourse(777123);
+  const courseB = generateSurferCourse(777123);
+  assert.deepEqual(courseA, courseB);
+
+  const actions: SurferRecordedAction[] = [
+    { tick: 20, action: 'left' },
+    { tick: 90, action: 'jump' },
+    { tick: 180, action: 'right' },
+    { tick: 260, action: 'right' },
+  ];
+  const replayA = replaySurferRun({ seed: 777123, poolVersion: SURFER_POOL_VERSION, actions });
+  const replayB = replaySurferRun({ seed: 777123, poolVersion: SURFER_POOL_VERSION, actions });
+  assert.deepEqual(replayA, replayB);
+  assert.equal(replayA.finished, true);
+});
+
+test('idealna sekwencja wejścia trafia wszystkie bramki, buduje serię i nie dubluje zaliczeń', () => {
+  const seed = 424242;
+  const sim = createSurferSimulation(seed);
+  const actions: SurferRecordedAction[] = [];
+
+  let gateHitEvents = 0;
+  let obstacleJumpEvents = 0;
+
+  while (!sim.finished) {
+    // Wybierz poprawny tor dla najbliższej nierozwiązanej bramki, gdy jesteśmy po przeszkodzie
+    const nextGate = sim.gates.find((g) => !g.resolved);
+    const nextObs = sim.obstacles.find((o) => !o.resolved);
+
+    if (nextObs && nextObs.z - sim.playerZ < 4 && nextObs.z - sim.playerZ > 0.5) {
+      if (nextObs.lanes.includes(sim.lane) && sim.jumpHeight === 0) {
+        actions.push({ tick: sim.tick, action: 'jump' });
+        applySurferAction(sim, 'jump');
+      }
+    } else if (nextGate) {
+      const targetAction = (`lane${nextGate.correctLane}`) as 'lane0' | 'lane1' | 'lane2';
+      if (sim.lane !== nextGate.correctLane) {
+        actions.push({ tick: sim.tick, action: targetAction });
+        applySurferAction(sim, targetAction);
+      }
+    }
+
+    const events = stepSurferSimulation(sim);
+    for (const ev of events) {
+      if (ev.type === 'gate_hit') gateHitEvents += 1;
+      if (ev.type === 'obstacle_jump') obstacleJumpEvents += 1;
+    }
+  }
+
+  assert.equal(sim.correctCount, sim.gates.length);
+  assert.equal(sim.wrongCount, 0);
+  assert.equal(sim.bestStreak, sim.gates.length);
+  assert.equal(gateHitEvents, sim.gates.length, 'Każda bramka musi być zaliczona dokładnie raz');
+  assert.equal(sim.obstaclesCleared, obstacleJumpEvents);
+  assert.equal(sim.obstacleHits, 0);
+
+  // Odtworzenie przez replaySurferRun musi dać identyczny wynik punktowy
+  const replayed = replaySurferRun({
+    seed,
+    poolVersion: SURFER_POOL_VERSION,
+    actions,
+  });
+  assert.equal(replayed.finished, true);
+  assert.equal(replayed.score, sim.score);
+  assert.equal(replayed.bestStreak, sim.bestStreak);
+  assert.equal(replayed.scorePercent, 100);
+  assert.equal(replayed.correctCount, sim.gates.length);
+  assert.ok(
+    replayed.score >= sim.gates.length * SURFER_BASE_GATE_POINTS + obstacleJumpEvents * SURFER_OBSTACLE_JUMP_BONUS
+  );
+});
+
+test('błędna bramka lub kolizja z przeszkodą resetuje serię i zwraca wskazówkę', () => {
+  const sim = createSurferSimulation(999);
+  const firstGate = sim.gates[0];
+  const wrongLane = ((firstGate.correctLane + 1) % 3) as 0 | 1 | 2;
+  applySurferAction(sim, `lane${wrongLane}`);
+
+  let sawMissHint = '';
+  while (!firstGate.resolved && !sim.finished) {
+    const events = stepSurferSimulation(sim);
+    for (const ev of events) {
+      if (ev.type === 'gate_miss') {
+        sawMissHint = ev.hint;
+      }
+    }
+  }
+  assert.equal(sim.wrongCount, 1);
+  assert.equal(sim.streak, 0);
+  assert.ok(sawMissHint.length > 0, 'Błąd na bramce musi przekazać wskazówkę');
+
+  // Aktywna bramka po rozwiązaniu pierwszej przechodzi na kolejną (gdy wejdzie w revealZ)
+  assert.notEqual(getActiveSurferGate(sim)?.index, 0);
+});
+
+test('isValidSurferActionLog odrzuca niemonotoniczne ticki, nieznane akcje i przekroczony limit', () => {
+  assert.equal(
+    isValidSurferActionLog([
+      { tick: 0, action: 'left' },
+      { tick: 15, action: 'jump' },
+      { tick: 15, action: 'lane2' },
+    ]),
+    true
+  );
+  assert.equal(
+    isValidSurferActionLog([
+      { tick: 20, action: 'left' },
+      { tick: 10, action: 'right' },
+    ]),
+    false,
+    'Ticki muszą być niemalejące'
+  );
+  assert.equal(
+    isValidSurferActionLog([{ tick: 1, action: 'teleport' }]),
+    false
+  );
+  assert.equal(
+    isValidSurferActionLog([{ tick: 1, action: 'jump', extra: true }]),
+    false
+  );
+  assert.equal(
+    isValidSurferActionLog(Array.from({ length: 241 }, (_, i) => ({ tick: i, action: 'jump' }))),
+    false,
+    'Przekroczenie limitu 240 akcji jest odrzucane'
+  );
+});

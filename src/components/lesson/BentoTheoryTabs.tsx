@@ -352,7 +352,7 @@ export function BentoTheoryTabs({
                 </div>
               )}
               <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
-                {currentCard.trap.wrongNote}
+                <MathText text={currentCard.trap.wrongNote} />
               </p>
             </div>
 
@@ -372,7 +372,7 @@ export function BentoTheoryTabs({
                 </div>
               )}
               <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
-                {currentCard.trap.rightNote}
+                <MathText text={currentCard.trap.rightNote} />
               </p>
             </div>
           </div>

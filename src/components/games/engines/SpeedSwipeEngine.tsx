@@ -8,6 +8,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, XCircle } from 'lucide-react';
 import type { SpeedSwipeConfig } from '../../../types/games';
 import type { GameEngineRoundController } from './GameEngineHost';
 import { GameTile } from './GameEngineHost';
@@ -87,6 +88,7 @@ export function SpeedSwipeEngine({
   const reducedMotion = useHydrationSafeReducedMotion();
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<'answering' | 'correct' | 'wrong'>('answering');
+  const [chosenSide, setChosenSide] = useState<SwipeSide | null>(null);
   const [remainingSec, setRemainingSec] = useState<number | null>(
     config.secondsLimit ?? null
   );
@@ -113,6 +115,7 @@ export function SpeedSwipeEngine({
       indexRef.current = nextIndex;
       setIndex(nextIndex);
       setPhase('answering');
+      setChosenSide(null);
       inputLockedRef.current = false;
     },
     [config.cards.length, controller]
@@ -134,6 +137,7 @@ export function SpeedSwipeEngine({
         timerRef.current = null;
       }
 
+      setChosenSide(side);
       const isCorrect = evaluateSwipeChoice(card, side);
       if (isCorrect) {
         controller.onMoveCorrect();
@@ -257,17 +261,17 @@ export function SpeedSwipeEngine({
           animate={{ opacity: 1, y: 0 }}
           className={`rounded-2xl border-2 bg-[var(--bg-surface)] p-5 text-center ${
             phase === 'correct'
-              ? 'border-[var(--success)]'
+              ? 'border-[var(--success)] bg-[var(--success)]/8'
               : phase === 'wrong'
-                ? 'border-[var(--danger)]'
-                : 'border-[var(--border-3d-edge)]'
+                ? 'border-[var(--danger)] bg-[var(--danger)]/8'
+                : 'border-[var(--border-subtle)]'
           }`}
         >
           <p className="text-base font-bold leading-relaxed text-[var(--text-primary)]">
             <MathText text={card.prompt} />
           </p>
           {card.formula && (
-            <div className="mt-3 font-display text-2xl font-extrabold text-[var(--text-primary)]">
+            <div className="mt-3 overflow-x-auto font-display text-2xl font-extrabold text-[var(--text-primary)]">
               <GameTile
                 content={{
                   kind: 'math',
@@ -276,17 +280,29 @@ export function SpeedSwipeEngine({
               />
             </div>
           )}
-          <p
+          <div
             role="status"
             aria-live="polite"
-            className={`mt-3 min-h-[1.5rem] text-sm ${
+            className={`mt-3 flex min-h-[1.75rem] items-center justify-center gap-1.5 text-sm ${
               phase === 'wrong'
-                ? 'font-bold text-[var(--danger)]'
-                : 'text-[var(--text-secondary)]'
+                ? 'font-bold text-[var(--danger-text)]'
+                : phase === 'correct'
+                  ? 'font-bold text-[var(--success-text)]'
+                  : 'text-[var(--text-secondary)]'
             }`}
           >
-            {phase === 'wrong' ? card.trapNote : ''}
-          </p>
+            {phase === 'correct' ? (
+              <>
+                <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>Trafienie!</span>
+              </>
+            ) : phase === 'wrong' ? (
+              <>
+                <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>{card.trapNote}</span>
+              </>
+            ) : null}
+          </div>
         </motion.div>
       </div>
 
@@ -295,30 +311,46 @@ export function SpeedSwipeEngine({
           choices.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
         }`}
       >
-        {choices.map((choice) => (
-          <button
-            key={choice.side}
-            type="button"
-            disabled={phase !== 'answering'}
-            onClick={() => handleChoice(choice.side)}
-            aria-label={`Decyzja: ${choice.label}`}
-            className={`min-h-[54px] rounded-xl border-2 px-2 font-display text-base font-extrabold ${
-              reducedMotion ? 'transition-none' : 'transition-colors'
-            } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
-              phase === 'answering'
-                ? 'border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-px'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-60'
-            }`}
-          >
-            <GameTile
-              content={{
-                kind: 'math',
-                value: ensureMathDelimiters(choice.label),
-              }}
-              className="text-base"
-            />
-          </button>
-        ))}
+        {choices.map((choice) => {
+          const isChosen = chosenSide === choice.side;
+          const isCorrectChoice = phase !== 'answering' && card.correctSide === choice.side;
+          const isWrongChoice = phase === 'wrong' && isChosen;
+          const DirIcon =
+            choice.side === 'left'
+              ? ArrowLeft
+              : choice.side === 'right'
+                ? ArrowRight
+                : ArrowUp;
+          return (
+            <button
+              key={choice.side}
+              type="button"
+              disabled={phase !== 'answering'}
+              onClick={() => handleChoice(choice.side)}
+              aria-label={`Decyzja ${choice.side === 'left' ? 'w lewo' : choice.side === 'right' ? 'w prawo' : 'środek'}: ${choice.label}`}
+              className={`flex min-h-[56px] min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2 py-2 font-display text-sm font-extrabold sm:text-base ${
+                reducedMotion ? 'transition-none' : 'transition-[transform,opacity]'
+              } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                isCorrectChoice
+                  ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--success-text)]'
+                  : isWrongChoice
+                    ? 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)]'
+                    : phase === 'answering'
+                      ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-55'
+              }`}
+            >
+              <DirIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 opacity-75" />
+              <GameTile
+                content={{
+                  kind: 'math',
+                  value: ensureMathDelimiters(choice.label),
+                }}
+                className="max-w-full truncate text-sm sm:text-base"
+              />
+            </button>
+          );
+        })}
       </div>
       <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
         Klawiatura: ← / → (lub ↑ dla opcji środkowej) · swipe progiem 72px.

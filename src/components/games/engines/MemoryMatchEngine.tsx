@@ -8,6 +8,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { Check, X } from 'lucide-react';
 import type { GameTileContent, MemoryMatchConfig } from '../../../types/games';
 import type { GameEngineRoundController } from './GameEngineHost';
 import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
@@ -199,16 +200,16 @@ export function MemoryMatchEngine({
                       ? `Karta ${index + 1}: ${cardAriaText} (odkryta)`
                       : `Karta ${index + 1}: zakryta`
                 }
-                className={`relative block min-h-[76px] w-full rounded-xl border font-display text-sm font-extrabold ${
-                  reducedMotion ? 'transition-none' : 'transition-colors'
+                className={`relative block min-h-[78px] w-full rounded-xl border-2 font-display text-sm font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                  reducedMotion ? 'transition-none' : 'transition-[transform,opacity] duration-200'
                 } ${
                   isMatched
                     ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)]'
                     : isMismatch
-                      ? 'border-[var(--danger)] bg-[var(--bg-elevated)]'
+                      ? 'border-[var(--danger)] bg-[var(--danger)]/12 text-[var(--text-primary)]'
                       : isFaceUp
                         ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                        : 'border-[var(--border-3d-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_var(--accent-primary-edge)]'
+                        : 'cursor-pointer border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:translate-y-0.5'
                 }`}
                 animate={
                   reducedMotion
@@ -236,7 +237,7 @@ export function MemoryMatchEngine({
                   </span>
                 </span>
                 <span
-                  className="absolute inset-0 flex items-center justify-center overflow-x-auto break-words p-1 text-center"
+                  className="absolute inset-0 flex items-center justify-center overflow-x-auto break-words p-1.5 text-center"
                   style={{
                     backfaceVisibility: reducedMotion ? undefined : 'hidden',
                     transform: reducedMotion ? undefined : 'rotateY(180deg)',
@@ -244,9 +245,25 @@ export function MemoryMatchEngine({
                     transition: reducedMotion ? 'none' : undefined,
                   }}
                 >
+                  {isMatched && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--success)] text-[var(--on-success)]"
+                    >
+                      <Check className="h-3 w-3 stroke-[3]" />
+                    </span>
+                  )}
+                  {isMismatch && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--danger)] text-[var(--on-danger)]"
+                    >
+                      <X className="h-3 w-3 stroke-[3]" />
+                    </span>
+                  )}
                   <GameTile
                     content={card.content}
-                    className="max-w-full text-xs leading-tight [&_.katex]:text-[0.9em]"
+                    className="max-w-full text-xs leading-tight [&_.katex]:text-[0.88em]"
                   />
                 </span>
               </motion.button>
