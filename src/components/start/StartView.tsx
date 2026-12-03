@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, BookmarkCheck, Flame, Gamepad2, Lock, Play, Timer
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
-import { computeDaysUntilExam, fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
+import { fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import type { GamesReturnContext, OpenGamesHandler } from '../layout/gameNavigation';
@@ -15,6 +15,7 @@ import { JasneLogo } from '../brand/JasneLogo';
 import { TactileButton } from '../ui/TactileButton';
 import { DailyChallengesCard } from './DailyChallengesCard';
 import { StartStreakPanel } from './StartStreakPanel';
+import { ExamCountdownCard } from '../exam/ExamCountdownCard';
 
 export interface StartViewProps {
   onOpenGames?: OpenGamesHandler;
@@ -51,7 +52,6 @@ export function StartView({
       if (cfg) setLiveOps(cfg);
     });
   }, []);
-  const daysToExam = computeDaysUntilExam(liveOps?.examDateIso);
   const completed = state.completedLessonIds.includes(lesson.id);
   const reviewCount = state.mistakeBank.length + state.savedTasks.length;
   const accuracy = state.accuracyPointsPossible
@@ -103,29 +103,32 @@ export function StartView({
 
       <StartStreakPanel />
 
-      {(liveOps?.bannerEnabled || daysToExam !== null) && (
+      {liveOps?.bannerEnabled && (liveOps.bannerTitlePl || liveOps.bannerBodyPl) && (
         <section
           aria-label="Komunikat egzaminacyjny"
           className="study-panel flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:text-sm"
         >
           <div className="min-w-0">
-            {liveOps?.bannerEnabled && liveOps.bannerTitlePl && (
+            {liveOps.bannerTitlePl && (
               <p className="font-extrabold text-[var(--accent-text)]">
                 {liveOps.bannerTitlePl}
               </p>
             )}
-            {liveOps?.bannerEnabled && liveOps.bannerBodyPl && (
+            {liveOps.bannerBodyPl && (
               <p className="text-[var(--text-secondary)]">{liveOps.bannerBodyPl}</p>
             )}
           </div>
-          {daysToExam !== null && (
-            <span className="shrink-0 rounded-xl bg-[var(--accent-primary)]/15 px-3 py-1 text-xs font-extrabold text-[var(--accent-text)] tabular-nums">
-              {liveOps?.examLabelPl ? `${liveOps.examLabelPl}: ` : 'Do E8: '}
-              {daysToExam} dni
-            </span>
-          )}
         </section>
       )}
+
+      <ExamCountdownCard
+        variant="compact"
+        examDateIso={liveOps?.examDateIso}
+        onOpenExam={() => {
+          playSound('tap');
+          setActiveTab('exam');
+        }}
+      />
 
       <section aria-labelledby="start-lesson" className="study-feature grid gap-4 p-4 sm:gap-5 sm:p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,40%)] sm:items-center">
         <div className="study-board study-lesson-art flex min-h-24 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">

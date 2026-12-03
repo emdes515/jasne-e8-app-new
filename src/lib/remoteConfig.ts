@@ -8,6 +8,67 @@ export const CURRENT_WEB_BUILD =
 
 const REMOTE_CONFIG_CACHE_MS = 5 * 60 * 1000;
 
+/** Edycja egzaminu ósmoklasisty obsługiwana przez ten build. */
+export const EXAM_EDITION_YEAR = 2027;
+export const EXAM_DATE_REMOTE_CONFIG_KEY = 'exam_date_iso';
+export const DEFAULT_EXAM_DATE_ISO = '2027-05-11T09:00:00+02:00';
+
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_WITH_ZONE_RE =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function warsawYear(timestamp: number): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Warsaw',
+    year: 'numeric',
+  }).formatToParts(new Date(timestamp));
+  return Number(parts.find((part) => part.type === 'year')?.value);
+}
+
+/**
+ * Waliduje datę egzaminu. Przyjmuje ISO ze strefą albo `YYYY-MM-DD`,
+ * interpretowany jako 09:00 w Europe/Warsaw. Odrzuca inne edycje i błędne daty.
+ */
+export function parseExamDateIso(raw?: string | null): string | null {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return null;
+
+  const dateOnly = DATE_ONLY_RE.exec(value);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    if (year !== EXAM_EDITION_YEAR) return null;
+    if (!isValidCalendarDate(year, month, day)) return null;
+    return `${value}T09:00:00+02:00`;
+  }
+
+  const full = ISO_WITH_ZONE_RE.exec(value);
+  if (!full) return null;
+  const year = Number(full[1]);
+  const month = Number(full[2]);
+  const day = Number(full[3]);
+  const hour = Number(full[4]);
+  const minute = Number(full[5]);
+  const second = full[6] === undefined ? 0 : Number(full[6]);
+  if (!isValidCalendarDate(year, month, day)) return null;
+  if (hour > 23 || minute > 59 || second > 59) return null;
+
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return null;
+  if (warsawYear(timestamp) !== EXAM_EDITION_YEAR) return null;
+  return value;
+}
+
 export interface FeatureFlags {
   aiTutorEnabled: boolean;
   offlinePacksEnabled: boolean;
@@ -200,6 +261,35 @@ export function evaluateUpdatePolicy(policy: AppUpdatePolicy | null): UpdateChec
   }
 
   return { mode: 'none', policy };
+}
+
+/**
+ * Data egzaminu E8 z Remote Config. Priorytet ma parametr `exam_date_iso`,
+ * a starsze wdrożenia mogą trzymać datę w JSON-ie `live_ops`.
+ */
+export async function fetchExamDateIso(): Promise<string | null> {
+  if (typeof window === 'undefined') return null;
+  const app = getFirebaseApp();
+  if (!app) return null;
+
+  try {
+    const { getRemoteConfig, ensureInitialized, fetchAndActivate, getValue } =
+      await import('firebase/remote-config');
+    const rc = getRemoteConfig(app);
+    rc.settings.minimumFetchIntervalMillis = REMOTE_CONFIG_CACHE_MS;
+    await ensureInitialized(rc);
+    await fetchAndActivate(rc).catch(() => undefined);
+
+    const direct = parseExamDateIso(getValue(rc, EXAM_DATE_REMOTE_CONFIG_KEY).asString());
+    if (direct) return direct;
+
+    const liveOps = parseJsonObject(getValue(rc, 'live_ops').asString());
+    return parseExamDateIso(
+      typeof liveOps.examDateIso === 'string' ? liveOps.examDateIso : null,
+    );
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchAppUpdatePolicy(): Promise<UpdateCheckResult> {
