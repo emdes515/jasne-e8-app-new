@@ -14,16 +14,16 @@ export const LUMI_MATH_SURFER_GAME: Extract<
   subjectId: 'math',
   name: 'Lumi Surfer',
   shortDescription:
-    '3 tory, prawdziwe zadania E8 w biegu i skoki nad barierami — bez utraty serc.',
+    'Nieskończony bieg po 3 torach — 10 s na start, rosnące tempo i prawdziwe zadania E8.',
   chapterIds: [...ALL_MATH_CHAPTER_IDS],
   featured: true,
   engineType: 'lumi_math_surfer',
   config: {
     poolVersion: SURFER_POOL_VERSION,
-    totalGates: 12,
+    totalGates: 30,
     laneCount: 3,
-    baseSpeed: 10.5,
-    maxSpeed: 15.8,
-    minReadTimeMs: 2600,
+    baseSpeed: 4.8,
+    maxSpeed: 15.6,
+    minReadTimeMs: 2800,
   },
 };

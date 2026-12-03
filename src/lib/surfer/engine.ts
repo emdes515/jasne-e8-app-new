@@ -15,8 +15,9 @@ import {
 
 export const SURFER_FIXED_STEP_S = 1 / 60;
 export const SURFER_VISIBLE_DEPTH_M = 52;
-export const SURFER_MAX_ACTIONS = 240;
-export const SURFER_MAX_TICKS = 60 * 120; // maks. 120 s symulacji (bezpieczny limit replayu)
+export const SURFER_MAX_ACTIONS = 600;
+export const SURFER_MAX_TICKS = 60 * 480; // maks. 480 s symulacji (bezpieczny limit replayu Infinity)
+export const SURFER_START_LIVES = 3;
 export const SURFER_JUMP_INITIAL_VY = 5.4;
 export const SURFER_GRAVITY = 17.5;
 export const SURFER_OBSTACLE_CLEAR_HEIGHT = 0.32;
@@ -116,6 +117,8 @@ export interface SurferSimulationState {
   score: number;
   streak: number;
   bestStreak: number;
+  lives: number;
+  maxLives: number;
   correctCount: number;
   wrongCount: number;
   obstaclesCleared: number;
@@ -185,9 +188,12 @@ export function speedForGateIndex(
   maxSpeed: number
 ): number {
   if (totalGates <= 1) return baseSpeed;
-  const progress = Math.min(1, Math.max(0, gateIndex / (totalGates - 1)));
-  return Number((baseSpeed + (maxSpeed - baseSpeed) * progress).toFixed(2));
+  const progress = Math.min(1, Math.max(0, gateIndex / Math.max(1, Math.min(totalGates - 1, 24))));
+  const eased = Math.pow(progress, 0.85);
+  return Number((baseSpeed + (maxSpeed - baseSpeed) * eased).toFixed(2));
 }
+
+const INTRO_READ_SECONDS = [10.0, 8.4, 7.0, 5.8, 4.8] as const;
 
 /**
  * Generuje deterministyczny tor bramek E8 oraz bezpiecznie rozstawionych
@@ -246,16 +252,20 @@ export function generateSurferCourse(
     );
     const item = pickItem(tier);
 
-    // Gwarancja czasu na odczyt + zmianę toru (minReadSec + bufor oddechowy)
-    const readDistance = Math.ceil(segmentSpeed * (minReadSec + 0.25));
+    // Gwarancja czasu na odczyt + zmianę toru: na początku ~10 s na zastanowienie, potem coraz szybciej
+    const gateReadSec =
+      i < INTRO_READ_SECONDS.length
+        ? Math.max(minReadSec + 0.25, INTRO_READ_SECONDS[i])
+        : Math.max(minReadSec + 0.25, 4.4 - (i - INTRO_READ_SECONDS.length) * 0.12);
+    const readDistance = Math.ceil(segmentSpeed * gateReadSec);
     const obstacleBufferBeforeGate = Math.ceil(segmentSpeed * (minReadSec * 0.88));
     const postPreviousBuffer = i === 0 ? 10 : Math.ceil(segmentSpeed * 1.15);
 
     // Odstęp od poprzedniej bramki gwarantuje czas odczytu i bezpieczną lukę na przeszkodę
     const gap =
       i === 0
-        ? Math.max(38, readDistance + 6)
-        : Math.max(readDistance + 12, postPreviousBuffer + obstacleBufferBeforeGate + 6);
+        ? Math.max(46, readDistance + 2)
+        : Math.max(readDistance + 10, postPreviousBuffer + obstacleBufferBeforeGate + 6);
 
     const prevGateZ = cursorZ;
     const gateZ = prevGateZ + gap;
@@ -340,6 +350,8 @@ export function createSurferSimulation(
     score: 0,
     streak: 0,
     bestStreak: 0,
+    lives: SURFER_START_LIVES,
+    maxLives: SURFER_START_LIVES,
     correctCount: 0,
     wrongCount: 0,
     obstaclesCleared: 0,
@@ -479,6 +491,7 @@ export function stepSurferSimulation(
           obs.outcome = 'hit';
           state.obstacleHits += 1;
           state.streak = 0;
+          state.lives = Math.max(0, state.lives - 1);
           events.push({
             type: 'obstacle_hit',
             obstacleId: obs.id,
@@ -502,6 +515,9 @@ export function stepSurferSimulation(
         state.correctCount += 1;
         state.streak += 1;
         state.bestStreak = Math.max(state.bestStreak, state.streak);
+        if (state.streak % 5 === 0 && state.lives < state.maxLives) {
+          state.lives += 1;
+        }
         const multiplier = getComboMultiplier(state.streak);
         const pointsGained = Math.round(SURFER_BASE_GATE_POINTS * multiplier);
         state.score += pointsGained;
@@ -516,6 +532,7 @@ export function stepSurferSimulation(
         gate.outcome = 'miss';
         state.wrongCount += 1;
         state.streak = 0;
+        state.lives = Math.max(0, state.lives - 1);
         events.push({
           type: 'gate_miss',
           gateIndex: gate.index,
@@ -527,12 +544,13 @@ export function stepSurferSimulation(
     }
   }
 
-  // Zakończenie sesji po przejściu ostatniej bramki (+ krótki finisz)
+  // Zakończenie sesji po utracie tarcz biegu lub przejściu wszystkich bramek
   const allResolved =
     state.gates.length > 0 &&
     state.lastResolvedGateIndex >= state.gates.length - 1;
-  if (allResolved && state.finishedTick === null) {
-    state.finishedTick = state.tick + SURFER_FINISH_TAIL_TICKS;
+  if ((allResolved || state.lives <= 0) && state.finishedTick === null) {
+    state.finishedTick =
+      state.lives <= 0 ? state.tick + 18 : state.tick + SURFER_FINISH_TAIL_TICKS;
   }
   if (
     (state.finishedTick !== null && state.tick >= state.finishedTick) ||
@@ -612,9 +630,12 @@ export function replaySurferRun(params: {
     stepSurferSimulation(state);
   }
 
+  const gatesResolvedCount = state.correctCount + state.wrongCount;
   const gatesTotal = state.gates.length;
   const scorePercent =
-    gatesTotal === 0 ? 0 : Math.round((state.correctCount / gatesTotal) * 100);
+    gatesResolvedCount === 0
+      ? 0
+      : Math.round((state.correctCount / gatesResolvedCount) * 100);
 
   return {
     seed: state.seed,
@@ -629,7 +650,7 @@ export function replaySurferRun(params: {
     obstacleHits: state.obstacleHits,
     finished:
       state.finished &&
-      state.lastResolvedGateIndex >= Math.max(0, gatesTotal - 1),
+      (state.lives <= 0 || state.lastResolvedGateIndex >= Math.max(0, gatesTotal - 1)),
     ticksElapsed: state.tick,
   };
 }

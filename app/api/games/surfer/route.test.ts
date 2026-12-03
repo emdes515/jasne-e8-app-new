@@ -23,6 +23,7 @@ import {
   type SurferRecordedAction,
 } from '../../../../src/lib/surfer/engine';
 import { SURFER_POOL_VERSION } from '../../../../src/lib/surfer/pool';
+import { LUMI_MATH_SURFER_GAME } from '../../../../src/data/games/surferGame';
 
 function buildRequest(
   body: unknown,
@@ -47,8 +48,13 @@ function buildPerfectActions(seed: number): SurferRecordedAction[] {
   while (!sim.finished) {
     const nextGate = sim.gates.find((g) => !g.resolved);
     const nextObs = sim.obstacles.find((o) => !o.resolved);
-    if (nextObs && nextObs.z - sim.playerZ < 4 && nextObs.z - sim.playerZ > 0.5) {
-      if (nextObs.lanes.includes(sim.lane) && sim.jumpHeight === 0) {
+    if (
+      nextObs &&
+      nextObs.lanes.includes(sim.lane) &&
+      nextObs.z - sim.playerZ < Math.max(2.6, sim.speed * 0.22) &&
+      nextObs.z - sim.playerZ > 0.3
+    ) {
+      if (sim.jumpHeight === 0) {
         actions.push({ tick: sim.tick, action: 'jump' });
         applySurferAction(sim, 'jump');
       }
@@ -244,18 +250,18 @@ test('settleSurferSession transakcyjnie wypłaca XP/monety do ledger+portfela, s
     (err: unknown) => err instanceof SurferApiError && err.code === 'too_fast' && err.status === 400
   );
 
-  // Zakończenie po realistycznym czasie 55 s przechodzi i atomowo zapisuje wszystkie kolekcje
-  const tFinish = t0 + 55_000;
+  // Zakończenie po realistycznym czasie 240 s przechodzi i atomowo zapisuje wszystkie kolekcje
+  const tFinish = t0 + 240_000;
   const settled = await settleSurferSession(db, 'uid_alice', started.sessionId, actions, tFinish);
 
   assert.equal(settled.verified, true);
-  assert.equal(settled.correctCount, 12);
+  assert.equal(settled.correctCount, LUMI_MATH_SURFER_GAME.config.totalGates);
   assert.equal(settled.scorePercent, 100);
-  assert.equal(settled.bestStreak, 12);
+  assert.equal(settled.bestStreak, LUMI_MATH_SURFER_GAME.config.totalGates);
   assert.ok(settled.xpAwarded > 0 && settled.coinsAwarded > 0);
   assert.equal(settled.dailyRewardCount, 1);
   assert.equal(settled.gameStats.surferBestScore, settled.score);
-  assert.equal(settled.gameStats.surferBestStreak, 12);
+  assert.equal(settled.gameStats.surferBestStreak, LUMI_MATH_SURFER_GAME.config.totalGates);
   assert.equal(settled.gameStats.surferVerifiedXp.xp, settled.xpAwarded);
   assert.equal(settled.gameStats.records[SURFER_GAME_ID]?.playsCount, 1);
 
@@ -282,10 +288,10 @@ test('settleSurferSession respektuje dzienny limit nagród i nadal scala rekordy
   let totalCoins = 0;
 
   for (let i = 0; i < SURFER_DAILY_REWARD_LIMIT + 1; i += 1) {
-    const startTs = baseTime + i * 120_000;
+    const startTs = baseTime + i * 300_000;
     const session = await startSurferSession(db, 'uid_bob', startTs);
     const actions = buildPerfectActions(session.seed);
-    const res = await settleSurferSession(db, 'uid_bob', session.sessionId, actions, startTs + 55_000);
+    const res = await settleSurferSession(db, 'uid_bob', session.sessionId, actions, startTs + 240_000);
 
     if (i < SURFER_DAILY_REWARD_LIMIT) {
       assert.ok(res.xpAwarded > 0 && res.coinsAwarded > 0);
