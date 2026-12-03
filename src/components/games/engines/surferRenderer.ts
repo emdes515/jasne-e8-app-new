@@ -1,7 +1,7 @@
 // src/components/games/engines/surferRenderer.ts
 // Wysokowydajny renderer Canvas 2D (60 FPS, budżet <4 ms/klatkę) dla Lumi Math Surfer.
 // - Limit DPR <= 2,
-// - Cache statycznego tła (offscreen canvas przebudowywany wyłącznie przy zmianie rozmiaru/motywu),
+// - Cache statycznego tła przebudowywany przy zmianie rozmiaru, DPR lub motywu,
 // - Stała pula 24 cząsteczek (zero alokacji w gorącej pętli),
 // - Pełne wsparcie Nocturne Dark / Solar Light oraz trybu prefers-reduced-motion.
 
@@ -35,6 +35,9 @@ export interface SurferThemePalette {
   danger: string;
   accent: string;
   shadow: string;
+  geometryFace: string;
+  geometryEdge: string;
+  trackNear: string;
 }
 
 const NOCTURNE_PALETTE: SurferThemePalette = {
@@ -60,6 +63,9 @@ const NOCTURNE_PALETTE: SurferThemePalette = {
   danger: '#F43F5E',
   accent: '#F2CA24',
   shadow: 'rgba(5, 8, 17, 0.55)',
+  geometryFace: '#1C2C47',
+  geometryEdge: '#456385',
+  trackNear: '#172339',
 };
 
 const SOLAR_PALETTE: SurferThemePalette = {
@@ -85,6 +91,9 @@ const SOLAR_PALETTE: SurferThemePalette = {
   danger: '#BE123C',
   accent: '#ECC42A',
   shadow: 'rgba(15, 23, 42, 0.20)',
+  geometryFace: '#E3D9BD',
+  geometryEdge: '#99835C',
+  trackNear: '#DED7C7',
 };
 
 const LUMI_SCHEME_COLORS: Record<
@@ -203,22 +212,27 @@ interface ProjectedPoint {
   scale: number;
 }
 
+const LANE_LABELS = ['1', '2', '3'];
+const GATE_FONTS = Array.from({ length: 10 }, (_, index) =>
+  `800 ${index + 10}px "Plus Jakarta Sans", system-ui, sans-serif`
+);
+
 function projectDepth(
   relZ: number,
   width: number,
-  height: number
-): ProjectedPoint {
+  height: number,
+  point: ProjectedPoint
+): void {
   const horizonY = height * 0.23;
   const bottomY = height * 0.96;
   const clamped = Math.max(-2, Math.min(SURFER_VISIBLE_DEPTH_M, relZ));
   const u = 1 - clamped / SURFER_VISIBLE_DEPTH_M;
   const p = Math.pow(Math.max(0, u), 2.1);
-  const y = horizonY + (bottomY - horizonY) * p;
   const topHalfW = width * 0.13;
   const bottomHalfW = width * 0.48;
-  const halfWidth = topHalfW + (bottomHalfW - topHalfW) * p;
-  const scale = 0.28 + 0.72 * p;
-  return { y, halfWidth, scale };
+  point.y = horizonY + (bottomY - horizonY) * p;
+  point.halfWidth = topHalfW + (bottomHalfW - topHalfW) * p;
+  point.scale = 0.28 + 0.72 * p;
 }
 
 function laneCenterX(lane: number, width: number, halfWidth: number): number {
@@ -228,26 +242,36 @@ function laneCenterX(lane: number, width: number, halfWidth: number): number {
 
 export class SurferCanvasRenderer {
   private bgCache: HTMLCanvasElement | null = null;
-  private cachedKey = '';
+  private cachedWidth = 0;
+  private cachedHeight = 0;
+  private cachedDpr = 0;
+  private cachedTheme: ThemeMode | null = null;
+  private readonly point: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0 };
+  private readonly playerPosition = { x: 0, y: 0 };
 
   private ensureBackdrop(
     width: number,
     height: number,
+    dpr: number,
     theme: ThemeMode,
     palette: SurferThemePalette
   ): HTMLCanvasElement | null {
     if (typeof document === 'undefined') return null;
-    const key = `${width}x${height}:${theme}`;
-    if (this.bgCache && this.cachedKey === key) return this.bgCache;
+    if (
+      this.bgCache && this.cachedWidth === width && this.cachedHeight === height &&
+      this.cachedDpr === dpr && this.cachedTheme === theme
+    ) return this.bgCache;
 
     const canvas = this.bgCache ?? document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(width));
-    canvas.height = Math.max(1, Math.round(height));
+    canvas.width = Math.max(1, Math.round(width * dpr));
+    canvas.height = Math.max(1, Math.round(height * dpr));
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
 
     const horizonY = height * 0.23;
     const bottomY = height * 0.96;
+    const center = width / 2;
 
     // Niebo
     const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
@@ -270,55 +294,62 @@ export class SurferCanvasRenderer {
     ctx.fillStyle = glowGrad;
     ctx.fillRect(0, 0, width, horizonY * 2.2);
 
-    // Geometria horyzontu (minimalistyczne pasmo brył JASNE)
-    ctx.fillStyle = palette.gridLine;
-    const peaks = [
-      [0, horizonY, width * 0.14, horizonY - 22, width * 0.28, horizonY],
-      [width * 0.22, horizonY, width * 0.38, horizonY - 14, width * 0.54, horizonY],
-      [width * 0.62, horizonY, width * 0.78, horizonY - 24, width * 0.94, horizonY],
-    ];
-    for (const [x1, y1, x2, y2, x3, y3] of peaks) {
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.lineTo(x3, y3);
-      ctx.closePath();
-      ctx.fill();
+    // Zbieżne linie podłoża i poprzeczne poziomy zagęszczają się przy horyzoncie.
+    ctx.strokeStyle = palette.gridLine;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let column = -8; column <= 8; column += 1) {
+      ctx.moveTo(center + column * width * 0.027, horizonY);
+      ctx.lineTo(center + column * width * 0.18, height);
     }
+    for (let row = 1; row <= 13; row += 1) {
+      const y = horizonY + (height - horizonY) * (row / 13) ** 2.4;
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+    this.drawHorizonGeometry(ctx, width, height, horizonY, palette);
 
-    // Trapez toru (3 pasy)
+    // Tor i wąskie szyny prowadzące wzrok w głąb sceny.
     const topHalfW = width * 0.13;
     const bottomHalfW = width * 0.48;
-    ctx.fillStyle = palette.trackBg;
+    const bottomEdge = bottomHalfW + (bottomHalfW - topHalfW) * (height - bottomY) / (bottomY - horizonY);
+    const trackGradient = ctx.createLinearGradient(0, horizonY, 0, height);
+    trackGradient.addColorStop(0, palette.trackBg);
+    trackGradient.addColorStop(1, palette.trackNear);
+    ctx.fillStyle = trackGradient;
     ctx.beginPath();
-    ctx.moveTo(width / 2 - topHalfW, horizonY);
-    ctx.lineTo(width / 2 + topHalfW, horizonY);
-    ctx.lineTo(width / 2 + bottomHalfW, bottomY + height * 0.06);
-    ctx.lineTo(width / 2 - bottomHalfW, bottomY + height * 0.06);
+    ctx.moveTo(center - topHalfW, horizonY);
+    ctx.lineTo(center + topHalfW, horizonY);
+    ctx.lineTo(center + bottomEdge, height);
+    ctx.lineTo(center - bottomEdge, height);
     ctx.closePath();
     ctx.fill();
 
-    // Krawędzie zewnętrzne toru
-    ctx.strokeStyle = palette.trackEdge;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(width / 2 - topHalfW, horizonY);
-    ctx.lineTo(width / 2 - bottomHalfW, bottomY + height * 0.06);
-    ctx.moveTo(width / 2 + topHalfW, horizonY);
-    ctx.lineTo(width / 2 + bottomHalfW, bottomY + height * 0.06);
-    ctx.stroke();
+    const rail = ctx.createLinearGradient(0, horizonY, 0, height);
+    rail.addColorStop(0, palette.accent);
+    rail.addColorStop(0.35, palette.trackEdge);
+    rail.addColorStop(1, palette.geometryEdge);
+    ctx.strokeStyle = rail;
+    for (const inset of [1, 0.96]) {
+      ctx.lineWidth = inset === 1 ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(center - topHalfW * inset, horizonY);
+      ctx.lineTo(center - bottomEdge * inset, height);
+      ctx.moveTo(center + topHalfW * inset, horizonY);
+      ctx.lineTo(center + bottomEdge * inset, height);
+      ctx.stroke();
+    }
 
     // Linie podziału 3 torów
     ctx.strokeStyle = palette.laneDivider;
     ctx.lineWidth = 1.5;
-    ctx.setLineDash([8, 8]);
     for (const split of [-1 / 3, 1 / 3]) {
       ctx.beginPath();
-      ctx.moveTo(width / 2 + topHalfW * split, horizonY);
-      ctx.lineTo(width / 2 + bottomHalfW * split, bottomY + height * 0.06);
+      ctx.moveTo(center + topHalfW * split, horizonY);
+      ctx.lineTo(center + bottomEdge * split, height);
       ctx.stroke();
     }
-    ctx.setLineDash([]);
 
     // Linia horyzontu
     ctx.strokeStyle = palette.trackEdge;
@@ -331,8 +362,72 @@ export class SurferCanvasRenderer {
     ctx.globalAlpha = 1;
 
     this.bgCache = canvas;
-    this.cachedKey = key;
+    this.cachedWidth = width;
+    this.cachedHeight = height;
+    this.cachedDpr = dpr;
+    this.cachedTheme = theme;
     return canvas;
+  }
+
+  private drawHorizonGeometry(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    horizonY: number,
+    palette: SurferThemePalette
+  ): void {
+    const unit = Math.min(width * 0.054, height * 0.064);
+    ctx.save();
+    ctx.translate(0, horizonY);
+    ctx.lineWidth = 1.25;
+    ctx.fillStyle = palette.geometryFace;
+    ctx.strokeStyle = palette.geometryEdge;
+
+    // Stożek i elipsa podstawy.
+    const coneX = width * 0.15;
+    ctx.beginPath();
+    ctx.moveTo(coneX - unit, 0);
+    ctx.lineTo(coneX, -2.7 * unit);
+    ctx.lineTo(coneX + unit, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(coneX, 0, unit, unit * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Graniastosłup i jego widoczne krawędzie.
+    const prismX = width * 0.78;
+    ctx.beginPath();
+    ctx.moveTo(prismX, 0);
+    ctx.lineTo(prismX, -unit * 1.65);
+    ctx.lineTo(prismX + unit * 0.8, -unit * 2.45);
+    ctx.lineTo(prismX + unit * 2.05, -unit * 2.45);
+    ctx.lineTo(prismX + unit * 2.05, -unit * 0.8);
+    ctx.lineTo(prismX + unit * 1.25, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(prismX, -unit * 1.65);
+    ctx.lineTo(prismX + unit * 1.25, -unit * 1.65);
+    ctx.lineTo(prismX + unit * 2.05, -unit * 2.45);
+    ctx.moveTo(prismX + unit * 1.25, -unit * 1.65);
+    ctx.lineTo(prismX + unit * 1.25, 0);
+    ctx.stroke();
+
+    // Osie układu współrzędnych.
+    const axisX = width * 0.31;
+    ctx.beginPath();
+    ctx.moveTo(axisX, -unit * 2.2);
+    ctx.lineTo(axisX, -unit * 0.22);
+    ctx.moveTo(axisX - unit * 0.7, -unit * 0.75);
+    ctx.lineTo(axisX + unit, -unit * 0.75);
+    ctx.moveTo(axisX - unit * 0.35, -unit * 1.2);
+    ctx.lineTo(axisX + unit * 0.6, -unit * 1.85);
+    ctx.stroke();
+    ctx.restore();
   }
 
   public getPlayerScreenPosition(
@@ -340,11 +435,10 @@ export class SurferCanvasRenderer {
     width: number,
     height: number
   ): { x: number; y: number } {
-    const p = projectDepth(4, width, height);
-    return {
-      x: laneCenterX(lane, width, p.halfWidth),
-      y: p.y,
-    };
+    projectDepth(4, width, height, this.point);
+    this.playerPosition.x = laneCenterX(lane, width, this.point.halfWidth);
+    this.playerPosition.y = this.point.y;
+    return this.playerPosition;
   }
 
   public render(
@@ -357,6 +451,7 @@ export class SurferCanvasRenderer {
       theme: ThemeMode;
       colorScheme: LumiColorSchemeId;
       reducedMotion: boolean;
+      dpr: number;
     }
   ): void {
     const palette =
@@ -373,7 +468,7 @@ export class SurferCanvasRenderer {
     }
 
     // 1. Cache statycznego tła
-    const backdrop = this.ensureBackdrop(width, height, options.theme, palette);
+    const backdrop = this.ensureBackdrop(width, height, options.dpr, options.theme, palette);
     if (backdrop) {
       ctx.drawImage(backdrop, 0, 0, width, height);
     } else {
@@ -387,7 +482,8 @@ export class SurferCanvasRenderer {
     // 3. Pasy dystansu na torze (nieruchome w trybie reduced-motion)
     const stripeOffset = options.reducedMotion ? 0 : state.playerZ % 6;
     for (let d = 6 - stripeOffset; d < SURFER_VISIBLE_DEPTH_M; d += 6) {
-      const proj = projectDepth(d, width, height);
+      const proj = this.point;
+      projectDepth(d, width, height, proj);
       ctx.strokeStyle = palette.markerStripe;
       ctx.lineWidth = Math.max(1, 2 * proj.scale);
       ctx.beginPath();
@@ -397,42 +493,24 @@ export class SurferCanvasRenderer {
     }
 
     // 4. Rysowanie przeszkód i bramek od najdalszych do najbliższych (painter's algorithm)
-    const drawItems: Array<
-      | { kind: 'gate'; relZ: number; gateIndex: number }
-      | { kind: 'obs'; relZ: number; obsIndex: number }
-    > = [];
-
-    for (let i = 0; i < state.gates.length; i += 1) {
-      const relZ = state.gates[i].z - state.playerZ;
-      if (relZ >= -1.5 && relZ <= SURFER_VISIBLE_DEPTH_M) {
-        drawItems.push({ kind: 'gate', relZ, gateIndex: i });
-      }
-    }
-    for (let i = 0; i < state.obstacles.length; i += 1) {
-      const relZ = state.obstacles[i].z - state.playerZ;
-      if (relZ >= -1 && relZ <= SURFER_VISIBLE_DEPTH_M) {
-        drawItems.push({ kind: 'obs', relZ, obsIndex: i });
-      }
-    }
-    drawItems.sort((a, b) => b.relZ - a.relZ);
-
-    for (const item of drawItems) {
-      if (item.kind === 'obs') {
-        const obs = state.obstacles[item.obsIndex];
-        this.drawObstacle(ctx, width, height, item.relZ, obs.lanes, palette);
+    // Kurs przechowuje obie tablice w kolejności rosnącego Z.
+    let gateIndex = state.gates.length - 1;
+    let obstacleIndex = state.obstacles.length - 1;
+    while (gateIndex >= 0 || obstacleIndex >= 0) {
+      const gate = state.gates[gateIndex];
+      const obstacle = state.obstacles[obstacleIndex];
+      if (obstacle && (!gate || obstacle.z > gate.z)) {
+        obstacleIndex -= 1;
+        const depth = obstacle.z - state.playerZ;
+        if (depth >= -1 && depth <= SURFER_VISIBLE_DEPTH_M) {
+          this.drawObstacle(ctx, width, height, depth, obstacle.lanes, palette);
+        }
       } else {
-        const gate = state.gates[item.gateIndex];
-        this.drawGate(
-          ctx,
-          width,
-          height,
-          item.relZ,
-          state.lane,
-          gate.resolved,
-          gate.outcome,
-          gate.correctLane,
-          palette
-        );
+        gateIndex -= 1;
+        const depth = gate.z - state.playerZ;
+        if (depth >= -1.5 && depth <= SURFER_VISIBLE_DEPTH_M) {
+          this.drawGate(ctx, width, height, depth, state.lane, gate.resolved, gate.outcome, gate.correctLane, palette);
+        }
       }
     }
 
@@ -450,7 +528,7 @@ export class SurferCanvasRenderer {
     // 6. Cząsteczki z puli (bez alokacji)
     for (let i = 0; i < fx.particles.length; i += 1) {
       const p = fx.particles[i];
-      if (!p.active) continue;
+      if (options.reducedMotion || !p.active) continue;
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
       ctx.beginPath();
@@ -508,7 +586,8 @@ export class SurferCanvasRenderer {
     lanes: SurferLane[],
     palette: SurferThemePalette
   ): void {
-    const proj = projectDepth(relZ, width, height);
+    const proj = this.point;
+    projectDepth(relZ, width, height, proj);
     const laneW = (proj.halfWidth * 2) / 3;
     const barH = Math.max(8, 22 * proj.scale);
     const barW = laneW * 0.78;
@@ -550,11 +629,15 @@ export class SurferCanvasRenderer {
     correctLane: SurferLane,
     palette: SurferThemePalette
   ): void {
-    const proj = projectDepth(relZ, width, height);
+    const proj = this.point;
+    projectDepth(relZ, width, height, proj);
     const laneW = (proj.halfWidth * 2) / 3;
-    const gateH = Math.max(20, 62 * proj.scale);
-    const gateW = laneW * 0.86;
+    const gateH = Math.max(20, 72 * proj.scale);
+    const gateW = laneW * 0.83;
     const fontSize = Math.max(10, Math.round(16 * proj.scale));
+    const thickness = Math.max(2, 6 * proj.scale);
+    const bevel = Math.max(1.5, 6 * proj.scale);
+    const lintel = Math.max(13, 23 * proj.scale);
 
     for (let lane = 0; lane < 3; lane += 1) {
       const cx = laneCenterX(lane, width, proj.halfWidth);
@@ -578,28 +661,39 @@ export class SurferCanvasRenderer {
         }
       }
 
-      // Portal bramki
+      // Cofnięta bryła portalu. Prześwit pozostawia widoczną dalszą część toru.
+      ctx.fillStyle = palette.geometryFace;
+      ctx.fillRect(x + bevel, y - bevel, gateW, lintel);
+      ctx.fillRect(x + bevel, y + lintel - bevel, thickness, gateH - lintel);
+      ctx.fillRect(x + gateW - thickness + bevel, y + lintel - bevel, thickness, gateH - lintel);
+      ctx.fillStyle = stroke;
+      ctx.fillRect(x, y + lintel, thickness, gateH - lintel);
+      ctx.fillRect(x + gateW - thickness, y + lintel, thickness, gateH - lintel);
+
       ctx.fillStyle = fill;
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = isSelected ? Math.max(2, 3 * proj.scale) : Math.max(1.2, 2 * proj.scale);
+      ctx.lineWidth = isSelected ? 2 : 1;
       ctx.beginPath();
-      ctx.roundRect(x, y, gateW, gateH, Math.max(4, 10 * proj.scale));
+      ctx.roundRect(x, y, gateW, lintel, Math.max(2, 4 * proj.scale));
       ctx.fill();
       ctx.stroke();
 
-      // Numer toru (1 / 2 / 3) — zsynchronizowany z kartami DOM z KaTeX
+      ctx.fillStyle = palette.shadow;
+      ctx.fillRect(x - thickness * 0.6, proj.y - thickness * 0.5, thickness * 2.2, thickness);
+      ctx.fillRect(x + gateW - thickness * 1.6, proj.y - thickness * 0.5, thickness * 2.2, thickness);
+      if (isSelected) {
+        ctx.fillStyle = stroke;
+        ctx.globalAlpha = 0.26;
+        ctx.fillRect(x + thickness, proj.y - thickness * 0.4, gateW - 2 * thickness, thickness * 0.8);
+        ctx.globalAlpha = 1;
+        ctx.fillRect(x + thickness, proj.y, gateW - 2 * thickness, Math.max(1, proj.scale * 2));
+      }
+
       ctx.fillStyle = textColor;
-      ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      ctx.font = GATE_FONTS[fontSize - 10];
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = resolved
-        ? lane === correctLane
-          ? '✓'
-          : outcome === 'miss' && isSelected
-            ? '✕'
-            : String(lane + 1)
-        : String(lane + 1);
-      ctx.fillText(label, cx, y + gateH * 0.48);
+      ctx.fillText(LANE_LABELS[lane], cx, y + lintel * 0.53, gateW - 2);
     }
   }
 
@@ -612,8 +706,9 @@ export class SurferCanvasRenderer {
     palette: SurferThemePalette,
     reducedMotion: boolean
   ): void {
-    const proj = projectDepth(4, width, height);
-    const cx = laneCenterX(state.visualLane, width, proj.halfWidth);
+    const proj = this.point;
+    projectDepth(4, width, height, proj);
+    const cx = laneCenterX(reducedMotion ? state.lane : state.visualLane, width, proj.halfWidth);
     const groundY = proj.y;
     const jumpPx = state.jumpHeight * 72;
     const bobPx = reducedMotion
@@ -637,6 +732,26 @@ export class SurferCanvasRenderer {
     ctx.translate(cx, lumiY);
     ctx.rotate(tiltRad);
 
+    if (!reducedMotion) {
+      const trailLength = 21 + state.jumpHeight * 22;
+      ctx.fillStyle = lumiColors.board;
+      ctx.globalAlpha = 0.24;
+      ctx.beginPath();
+      ctx.moveTo(-21, 4);
+      ctx.quadraticCurveTo(-15, trailLength * 0.65, -5, trailLength);
+      ctx.quadraticCurveTo(13, trailLength * 0.58, 21, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 0.56;
+      ctx.beginPath();
+      ctx.moveTo(-9, 5);
+      ctx.quadraticCurveTo(-4, trailLength * 0.64, -3, trailLength * 0.79);
+      ctx.quadraticCurveTo(7, trailLength * 0.44, 11, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
     // Deskolotka Lumi
     ctx.fillStyle = lumiColors.board;
     ctx.strokeStyle = lumiColors.edge;
@@ -646,7 +761,7 @@ export class SurferCanvasRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Smuga świetlna pod deską
+    // Jasna krawędź pokładu.
     ctx.fillStyle = lumiColors.core;
     ctx.globalAlpha = 0.7;
     ctx.beginPath();
@@ -654,12 +769,17 @@ export class SurferCanvasRenderer {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // Korpus żarówki Lumi
+    // Szklana bańka przechodzi w szyjkę nad gwintem.
     ctx.fillStyle = lumiColors.body;
     ctx.strokeStyle = lumiColors.edge;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(0, -19, 17, 0, Math.PI * 2);
+    ctx.moveTo(-7, -7);
+    ctx.bezierCurveTo(-7, -15, -17, -16, -17, -28);
+    ctx.bezierCurveTo(-17, -37, -10, -44, 0, -44);
+    ctx.bezierCurveTo(10, -44, 17, -37, 17, -28);
+    ctx.bezierCurveTo(17, -16, 7, -15, 7, -7);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
@@ -667,32 +787,45 @@ export class SurferCanvasRenderer {
     ctx.fillStyle = lumiColors.core;
     ctx.globalAlpha = 0.65;
     ctx.beginPath();
-    ctx.arc(-4, -24, 6, 0, Math.PI * 2);
+    ctx.ellipse(-6, -34, 3, 5, 0.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // Czubek iskry nad głową
-    ctx.fillStyle = lumiColors.body;
+    // Gwint i żarnik.
+    ctx.fillStyle = lumiColors.edge;
     ctx.beginPath();
-    ctx.moveTo(-4, -35);
-    ctx.lineTo(0, -44);
-    ctx.lineTo(4, -35);
-    ctx.closePath();
+    ctx.roundRect(-8, -9, 16, 9, 2);
     ctx.fill();
+    ctx.strokeStyle = lumiColors.core;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-5, -5);
+    ctx.lineTo(5, -7);
+    ctx.moveTo(-5, -2);
+    ctx.lineTo(5, -4);
+    ctx.moveTo(-3, -10);
+    ctx.lineTo(-5, -16);
+    ctx.lineTo(-2, -14);
+    ctx.lineTo(2, -16);
+    ctx.lineTo(5, -14);
+    ctx.lineTo(3, -10);
+    ctx.stroke();
 
     // Oczy (patrzą w stronę aktywnego skrętu)
     const eyeShift = Math.max(-2.5, Math.min(2.5, (state.lane - state.visualLane) * 5));
     ctx.fillStyle = '#0F172A';
     ctx.beginPath();
-    ctx.arc(-5.5 + eyeShift, -20, 2.4, 0, Math.PI * 2);
-    ctx.arc(5.5 + eyeShift, -20, 2.4, 0, Math.PI * 2);
+    ctx.arc(-5.5 + eyeShift, -27, 2.4, 0, Math.PI * 2);
+    ctx.moveTo(7.9 + eyeShift, -27);
+    ctx.arc(5.5 + eyeShift, -27, 2.4, 0, Math.PI * 2);
     ctx.fill();
 
     // Błysk w oczach
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.arc(-6.2 + eyeShift, -21, 0.9, 0, Math.PI * 2);
-    ctx.arc(4.8 + eyeShift, -21, 0.9, 0, Math.PI * 2);
+    ctx.arc(-6.2 + eyeShift, -28, 0.9, 0, Math.PI * 2);
+    ctx.moveTo(5.7 + eyeShift, -28);
+    ctx.arc(4.8 + eyeShift, -28, 0.9, 0, Math.PI * 2);
     ctx.fill();
 
     // Uśmiech
@@ -700,7 +833,7 @@ export class SurferCanvasRenderer {
     ctx.lineWidth = 1.8;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(eyeShift * 0.5, -16.5, 3.6, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.arc(eyeShift * 0.5, -23.5, 3.6, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
     ctx.restore();

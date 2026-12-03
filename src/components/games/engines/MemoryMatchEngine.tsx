@@ -13,6 +13,7 @@ import type { GameTileContent, MemoryMatchConfig } from '../../../types/games';
 import type { GameEngineRoundController } from './GameEngineHost';
 import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
+import { MathText } from '../../ui/MathText';
 
 // ---------------------------------------------------------------------------
 // Czyste funkcje pomocnicze (testowalne bez Reacta)
@@ -77,25 +78,25 @@ export function MemoryMatchEngine({
   roundKey = 0,
 }: MemoryMatchEngineProps) {
   const reducedMotion = useHydrationSafeReducedMotion();
-  const [deckSeed, setDeckSeed] = useState(() => roundKey * 1013904223 + 1);
+  const deckSeed = roundKey * 1013904223 + 1;
   const deck = useMemo(
     () => buildMemoryDeck(config.pairs, config.gridPreset, mulberry32(deckSeed)),
     [config.pairs, config.gridPreset, deckSeed]
   );
   const preset = MEMORY_GRID_PRESETS[config.gridPreset];
+  const totalPairs = deck.length / 2;
 
   const [flippedKeys, setFlippedKeys] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<Set<string>>(new Set());
   const [mismatchKeys, setMismatchKeys] = useState<string[]>([]);
+  const [moves, setMoves] = useState(0);
+  const [hint, setHint] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const lockRef = useRef(false);
-  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const mismatchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    const timers = timersRef.current;
-    return () => {
-      timers.forEach(clearTimeout);
-    };
+  useEffect(() => () => {
+    if (mismatchTimerRef.current !== null) clearTimeout(mismatchTimerRef.current);
   }, []);
 
   useEffect(() => {
@@ -107,16 +108,6 @@ export function MemoryMatchEngine({
     return () => clearInterval(interval);
   }, [config.showTimer, deckSeed]);
 
-  const finishIfComplete = useCallback(
-    (matched: Set<string>) => {
-      if (matched.size >= preset.pairs) {
-        controller.onProgress(preset.pairs, preset.pairs);
-        controller.onFinish();
-      }
-    },
-    [controller, preset.pairs]
-  );
-
   const handleCardClick = useCallback(
     (card: MemoryCard) => {
       if (lockRef.current) return;
@@ -126,60 +117,74 @@ export function MemoryMatchEngine({
 
       const nextFlipped = [...flippedKeys, card.key];
       setFlippedKeys(nextFlipped);
-      controller.onProgress(
-        matchedPairIds.size + Math.floor(nextFlipped.length / 2),
-        preset.pairs
-      );
+      setHint(null);
 
       if (nextFlipped.length < 2) return;
 
-      const first = deck.find((c) => c.key === nextFlipped[0]);
-      const second = deck.find((c) => c.key === nextFlipped[1]);
-      const outcome = resolveMemoryFlip(first ?? null, second ?? null);
+      setMoves((prev) => prev + 1);
+      const first = deck.find((c) => c.key === nextFlipped[0]) ?? null;
+      const outcome = resolveMemoryFlip(first, card);
 
       if (outcome === 'match') {
         const nextMatched = new Set(matchedPairIds);
-        if (first) nextMatched.add(first.pairId);
+        nextMatched.add(card.pairId);
         setMatchedPairIds(nextMatched);
         setFlippedKeys([]);
         controller.onMoveCorrect();
-        controller.onProgress(nextMatched.size, preset.pairs);
-        finishIfComplete(nextMatched);
+        controller.onProgress(nextMatched.size, totalPairs);
+        if (nextMatched.size === totalPairs) controller.onFinish();
       } else if (outcome === 'mismatch') {
         lockRef.current = true;
         setMismatchKeys(nextFlipped);
-        controller.onMoveWrong('Pudło — zapamiętaj położenie kart i spróbuj ponownie.');
-        timersRef.current.push(
-          setTimeout(() => {
-            setFlippedKeys([]);
-            setMismatchKeys([]);
-            lockRef.current = false;
-          }, 750)
-        );
+        const note = config.pairs.find((pair) => pair.id === first?.pairId)?.hint
+          ?? 'Zapamiętaj położenie kart i spróbuj ponownie.';
+        setHint(note);
+        controller.onMoveWrong(note);
+        mismatchTimerRef.current = setTimeout(() => {
+          setFlippedKeys([]);
+          setMismatchKeys([]);
+          lockRef.current = false;
+          mismatchTimerRef.current = null;
+        }, 750);
       }
     },
     [
       controller,
       deck,
-      finishIfComplete,
       flippedKeys,
       matchedPairIds,
-      preset.pairs,
+      config.pairs,
+      totalPairs,
     ]
   );
 
   return (
     <div>
-      {config.showTimer && (
-        <p className="mb-2 text-right text-xs tabular-nums text-[var(--text-secondary)]">
-          Czas: {elapsedSec}s
-        </p>
-      )}
+      <div className="mb-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold tabular-nums">
+          <span className="text-[var(--text-primary)]">{matchedPairIds.size}/{totalPairs} par</span>
+          <span className="text-[var(--text-secondary)]">Ruchy: {moves}</span>
+          {config.showTimer && (
+            <span className="text-[var(--text-secondary)]" aria-live="off">Czas: {elapsedSec} s</span>
+          )}
+        </div>
+        <div className="mt-2 flex gap-1.5" aria-hidden="true">
+          {Array.from({ length: totalPairs }, (_, index) => (
+            <span
+              key={index}
+              className={`h-2 flex-1 rounded-full border motion-safe:transition-colors ${
+                index < matchedPairIds.size
+                  ? 'border-[var(--success)] bg-[var(--success)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
       <ul
-        className={`grid gap-2 ${
+        className={`grid gap-2.5 sm:gap-3 ${
           preset.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'
         }`}
-        style={{ perspective: '800px' }}
       >
         {deck.map((card, index) => {
           const isMatched = matchedPairIds.has(card.pairId);
@@ -187,7 +192,7 @@ export function MemoryMatchEngine({
           const isMismatch = mismatchKeys.includes(card.key);
           const cardAriaText = getTileAriaText(card.content);
           return (
-            <li key={card.key}>
+            <li key={card.key} className="min-w-0">
               <motion.button
                 type="button"
                 onClick={() => handleCardClick(card)}
@@ -200,77 +205,67 @@ export function MemoryMatchEngine({
                       ? `Karta ${index + 1}: ${cardAriaText} (odkryta)`
                       : `Karta ${index + 1}: zakryta`
                 }
-                className={`relative block min-h-[78px] w-full rounded-xl border-2 font-display text-sm font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
-                  reducedMotion ? 'transition-none' : 'transition-[transform,opacity] duration-200'
-                } ${
-                  isMatched
-                    ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)]'
-                    : isMismatch
-                      ? 'border-[var(--danger)] bg-[var(--danger)]/12 text-[var(--text-primary)]'
-                      : isFaceUp
-                        ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                        : 'cursor-pointer border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:translate-y-0.5'
-                }`}
-                animate={
-                  reducedMotion
-                    ? { opacity: 1 }
-                    : { rotateY: isFaceUp ? 180 : 0 }
-                }
-                transition={{ duration: reducedMotion ? 0 : 0.3, ease: 'easeOut' }}
-                style={{
-                  transformStyle: reducedMotion ? undefined : 'preserve-3d',
-                }}
+                className="relative block min-h-[72px] w-full rounded-xl font-display font-extrabold enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:min-h-[90px]"
+                style={{ perspective: '1000px' }}
+                animate={{ x: isMismatch && !reducedMotion ? [0, -4, 4, -2, 0] : 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.24, delay: isMismatch && !reducedMotion ? 0.22 : 0 }}
               >
-                <span
-                  className="absolute inset-0 flex items-center justify-center p-1"
-                  style={{
-                    backfaceVisibility: reducedMotion ? undefined : 'hidden',
-                    opacity: reducedMotion && isFaceUp ? 0 : 1,
-                    transition: reducedMotion ? 'none' : undefined,
-                  }}
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute inset-0 block"
+                  style={{ transformStyle: 'preserve-3d' }}
+                  initial={false}
+                  animate={{ rotateY: isFaceUp && !reducedMotion ? 180 : 0 }}
+                  transition={reducedMotion ? { duration: 0 } : { type: 'spring', visualDuration: 0.32, bounce: 0.13 }}
                 >
                   <span
-                    aria-hidden="true"
-                    className="text-lg opacity-70 tabular-nums"
+                    className="absolute inset-0 overflow-hidden rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] [backface-visibility:hidden]"
+                    style={{ opacity: reducedMotion && isFaceUp ? 0 : 1 }}
                   >
-                    {index + 1}
+                    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 96 76" preserveAspectRatio="xMidYMid slice" fill="none">
+                      <path d="M0 19h96M0 38h96M0 57h96M16 0v76M32 0v76M48 0v76M64 0v76M80 0v76" stroke="currentColor" opacity=".14" />
+                      <path d="M48 17 70 38 48 59 26 38Z M48 24 63 38 48 52 33 38Z" stroke="currentColor" opacity=".3" />
+                      <path d="M48 28q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10Z" fill="currentColor" />
+                    </svg>
+                    <span className="absolute bottom-1 left-2 text-xs tabular-nums opacity-70">{index + 1}</span>
                   </span>
-                </span>
-                <span
-                  className="absolute inset-0 flex items-center justify-center overflow-x-auto break-words p-1.5 text-center"
-                  style={{
-                    backfaceVisibility: reducedMotion ? undefined : 'hidden',
-                    transform: reducedMotion ? undefined : 'rotateY(180deg)',
-                    opacity: reducedMotion && !isFaceUp ? 0 : 1,
-                    transition: reducedMotion ? 'none' : undefined,
-                  }}
-                >
-                  {isMatched && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--success)] text-[var(--on-success)]"
-                    >
-                      <Check className="h-3 w-3 stroke-[3]" />
-                    </span>
-                  )}
-                  {isMismatch && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--danger)] text-[var(--on-danger)]"
-                    >
-                      <X className="h-3 w-3 stroke-[3]" />
-                    </span>
-                  )}
-                  <GameTile
-                    content={card.content}
-                    className="max-w-full text-xs leading-tight [&_.katex]:text-[0.88em]"
-                  />
-                </span>
+                  <span
+                    className={`absolute inset-0 flex items-center justify-center rounded-xl border-2 px-1.5 pt-1.5 pb-2 text-center text-[var(--text-primary)] [backface-visibility:hidden] ${
+                      isMatched
+                        ? 'border-[var(--success)] bg-[var(--bg-surface)]'
+                        : isMismatch
+                          ? 'border-[var(--danger)] bg-[var(--bg-surface)]'
+                          : 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+                    }`}
+                    style={{
+                      transform: reducedMotion ? undefined : 'rotateY(180deg)',
+                      opacity: reducedMotion && !isFaceUp ? 0 : 1,
+                    }}
+                  >
+                    {isMatched && (
+                      <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-[var(--success)] text-[var(--on-success)]">
+                        <Check className="size-3 stroke-[3]" />
+                      </span>
+                    )}
+                    {isMismatch && (
+                      <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-[var(--danger)] text-[var(--on-danger)]">
+                        <X className="size-3 stroke-[3]" />
+                      </span>
+                    )}
+                    <GameTile
+                      content={card.content}
+                      className="block max-w-full overflow-x-auto whitespace-normal break-words text-xs leading-tight sm:text-sm"
+                    />
+                  </span>
+                </motion.span>
               </motion.button>
             </li>
           );
         })}
       </ul>
+      <p role="status" className="mt-3 min-h-5 text-sm text-[var(--text-secondary)]">
+        {hint && <MathText text={`Pudło. ${hint}`} />}
+      </p>
     </div>
   );
 }

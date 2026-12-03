@@ -34,6 +34,9 @@ import {
   evaluatePairSelection,
   usedTileIds,
 } from './PairConnectEngine';
+import { GAME_MEMORY_E8 } from '../../../data/games/memoryGames';
+import { createSurferSimulation, stepSurferSimulation, type SurferSimEvent } from '../../../lib/surfer/engine';
+import { LUMI_MATH_SURFER_GAME } from '../../../data/games/surferGame';
 
 // ---------------------------------------------------------------------------
 // --- Fixtures
@@ -131,6 +134,14 @@ test('buildMemoryDeck: nie mutuje listy par', () => {
   assert.equal(MEMORY_PAIRS.length, input.length);
 });
 
+test('flagowe Memory: dwanaście kart, sześć par i wskazówka dla każdej pary', () => {
+  const { pairs, gridPreset } = GAME_MEMORY_E8.config;
+  const deck = buildMemoryDeck(pairs, gridPreset, mulberry32(1));
+  assert.equal(deck.length, 12);
+  assert.equal(new Set(deck.map((card) => card.pairId)).size, 6);
+  assert.ok(pairs.every((pair) => pair.hint?.trim()));
+});
+
 test('resolveMemoryFlip: match, mismatch i oczekiwanie', () => {
   const deck = buildMemoryDeck(MEMORY_PAIRS, '3x4', mulberry32(3));
   const first = deck[0];
@@ -150,7 +161,7 @@ test('resolveMemoryFlip: match, mismatch i oczekiwanie', () => {
 
 test('computeRoundResult: scorePercent, XP z mnożnikiem combo i monety', () => {
   const base = {
-    gameId: 'game_memory_fractions',
+    gameId: GAME_MEMORY_E8.id,
     engineType: 'memory_match' as const,
     chapterId: 'math_ch01',
     correctMoves: 6,
@@ -231,6 +242,25 @@ test('swipeGestureToSide: próg 72px i rozstrzyganie osi', () => {
   assert.equal(swipeGestureToSide(-71, 0, 72), null, 'poniżej progu brak decyzji');
   assert.equal(swipeGestureToSide(-80, 120), null, 'przewaga pionowa nie jest swipem w bok');
   assert.equal(swipeGestureToSide(10, 10), null);
+  assert.equal(swipeGestureToSide(-72, 0), 'left');
+  assert.equal(swipeGestureToSide(72, 0), 'right');
+  assert.equal(swipeGestureToSide(0, -72), 'middle');
+  assert.equal(swipeGestureToSide(72, -72), null);
+});
+
+test('Surfer: pętla może używać jednego bufora zdarzeń bez zmiany symulacji', () => {
+  const config = LUMI_MATH_SURFER_GAME.config;
+  const simulation = createSurferSimulation(42, config);
+  const reference = createSurferSimulation(42, config);
+  const buffer: SurferSimEvent[] = [];
+  while (!reference.finished) {
+    const expected = stepSurferSimulation(reference);
+    assert.equal(stepSurferSimulation(simulation, buffer), buffer);
+    assert.deepEqual(buffer, expected);
+  }
+  assert.deepEqual(simulation, reference);
+  buffer.push({ type: 'finished' });
+  assert.deepEqual(stepSurferSimulation(simulation, buffer), []);
 });
 
 // ---------------------------------------------------------------------------

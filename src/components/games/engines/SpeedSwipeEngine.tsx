@@ -2,14 +2,15 @@
 
 // src/components/games/engines/SpeedSwipeEngine.tsx
 // Silnik 2 (plan §3.2): jedna wyrazista karta pytania + 2 lub 3 duże przyciski
-// decyzji (min-h 54px). Opcjonalny gest swipe lewo/prawo (próg 72px; swipe w
+// decyzji (min-h 56px). Opcjonalny gest swipe lewo/prawo (próg 72px; swipe w
 // górę dla opcji środkowej), klawisze strzałek, combo i natychmiastowe
 // wyjaśnienie pułapki CKE po błędzie (1.4s). Bez presji czasu gdy brak limitu.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, Flame, XCircle } from 'lucide-react';
 import type { SpeedSwipeConfig } from '../../../types/games';
+import { getComboMultiplier } from '../../../lib/gamification';
 import type { GameEngineRoundController } from './GameEngineHost';
 import { GameTile } from './GameEngineHost';
 import { MathText } from '../../ui/MathText';
@@ -79,6 +80,12 @@ export interface SpeedSwipeEngineProps {
 
 const WRONG_FEEDBACK_MS = 1400;
 const CORRECT_FEEDBACK_MS = 350;
+const CARD_DEPARTURE = {
+  left: { x: -110, y: 0, rotate: -9, opacity: 0 },
+  right: { x: 110, y: 0, rotate: 9, opacity: 0 },
+  middle: { x: 0, y: -80, rotate: 0, opacity: 0 },
+};
+const CARD_REST = { x: 0, y: 0, rotate: 0, opacity: 1 };
 
 export function SpeedSwipeEngine({
   config,
@@ -89,6 +96,7 @@ export function SpeedSwipeEngine({
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<'answering' | 'correct' | 'wrong'>('answering');
   const [chosenSide, setChosenSide] = useState<SwipeSide | null>(null);
+  const [streak, setStreak] = useState(0);
   const [remainingSec, setRemainingSec] = useState<number | null>(
     config.secondsLimit ?? null
   );
@@ -139,9 +147,10 @@ export function SpeedSwipeEngine({
 
       setChosenSide(side);
       const isCorrect = evaluateSwipeChoice(card, side);
+      controller.onProgress(index + 1, config.cards.length);
       if (isCorrect) {
         controller.onMoveCorrect();
-        controller.onProgress(index + 1, config.cards.length);
+        setStreak((prev) => prev + 1);
         setPhase('correct');
         timerRef.current = setTimeout(
           () => advance(index + 1),
@@ -149,10 +158,11 @@ export function SpeedSwipeEngine({
         );
       } else {
         controller.onMoveWrong(card.trapNote);
+        setStreak(0);
         setPhase('wrong');
         timerRef.current = setTimeout(
           () => advance(index + 1),
-          reducedMotion ? 0 : WRONG_FEEDBACK_MS
+          WRONG_FEEDBACK_MS
         );
       }
     },
@@ -221,19 +231,59 @@ export function SpeedSwipeEngine({
   if (!card) return null;
 
   const choices = getSwipeChoices(card);
+  const multiplier = getComboMultiplier(streak);
+  const timeFraction = remainingSec === null
+    ? 0
+    : Math.max(0, Math.min(1, remainingSec / Math.max(1, config.secondsLimit ?? 0)));
+  const urgent = remainingSec !== null && remainingSec < 15;
 
   return (
-    <div>
-      {remainingSec !== null && (
-        <p className="mb-2 text-right text-xs tabular-nums text-[var(--text-secondary)]">
-          Pozostały czas: {Math.max(0, remainingSec)}s
-        </p>
-      )}
+    <div className="min-w-0">
+      <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-bold tabular-nums text-[var(--text-secondary)]">
+          Karta {index + 1}/{config.cards.length}
+        </span>
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-extrabold tabular-nums ${
+              multiplier > 1
+                ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+            }`}
+          >
+            <Flame aria-hidden="true" className="size-3.5" />
+            Seria {streak} <span>×{multiplier.toFixed(1)}</span>
+          </span>
+          {remainingSec !== null && (
+            <span
+              role="timer"
+              aria-live="off"
+              aria-label={`Pozostały czas: ${remainingSec} s`}
+              className={`relative grid size-11 shrink-0 place-items-center text-xs font-extrabold tabular-nums sm:size-[52px] ${
+                urgent ? 'text-[var(--danger-text)]' : 'text-[var(--accent-text)]'
+              }`}
+            >
+              <svg aria-hidden="true" className="absolute inset-0 size-full -rotate-90" viewBox="0 0 44 44" fill="none">
+                <circle cx="22" cy="22" r="19" stroke="var(--border-subtle)" strokeWidth="3" />
+                <circle
+                  cx="22" cy="22" r="19" pathLength="100" strokeWidth="3" strokeDasharray="100 100"
+                  stroke={urgent ? 'var(--danger)' : 'currentColor'}
+                  strokeDashoffset={(1 - timeFraction) * 100}
+                  className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300"
+                />
+              </svg>
+              <span aria-hidden="true">{remainingSec}s</span>
+            </span>
+          )}
+        </div>
+      </div>
       <div
+        className="relative isolate touch-none"
         onTouchStart={(event) => {
-          const touch = event.touches[0];
-          if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+          const touch = event.touches.length === 1 ? event.touches[0] : null;
+          touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
         }}
+        onTouchCancel={() => { touchStartRef.current = null; }}
         onTouchEnd={(event) => {
           const start = touchStartRef.current;
           touchStartRef.current = null;
@@ -255,15 +305,22 @@ export function SpeedSwipeEngine({
           if (side) handleChoice(side);
         }}
       >
+        {index + 2 < config.cards.length && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 origin-bottom translate-y-[15px] scale-[0.92] rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]" />
+        )}
+        {index + 1 < config.cards.length && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 origin-bottom translate-y-2 scale-[0.96] rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--border-3d-edge)]" />
+        )}
         <motion.div
-          key={card.id}
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`rounded-2xl border-2 bg-[var(--bg-surface)] p-5 text-center ${
+          key={`${index}:${card.id}`}
+          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={!reducedMotion && chosenSide ? CARD_DEPARTURE[chosenSide] : CARD_REST}
+          transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.2, 0.75, 0.25, 1] }}
+          className={`flex min-h-[148px] min-w-0 flex-col justify-center rounded-2xl border-2 bg-[var(--bg-surface)] px-3 py-5 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] sm:px-5 ${
             phase === 'correct'
-              ? 'border-[var(--success)] bg-[var(--success)]/8'
+              ? 'border-[var(--success)]'
               : phase === 'wrong'
-                ? 'border-[var(--danger)] bg-[var(--danger)]/8'
+                ? 'border-[var(--danger)]'
                 : 'border-[var(--border-subtle)]'
           }`}
         >
@@ -280,34 +337,10 @@ export function SpeedSwipeEngine({
               />
             </div>
           )}
-          <div
-            role="status"
-            aria-live="polite"
-            className={`mt-3 flex min-h-[1.75rem] items-center justify-center gap-1.5 text-sm ${
-              phase === 'wrong'
-                ? 'font-bold text-[var(--danger-text)]'
-                : phase === 'correct'
-                  ? 'font-bold text-[var(--success-text)]'
-                  : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            {phase === 'correct' ? (
-              <>
-                <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
-                <span>Trafienie!</span>
-              </>
-            ) : phase === 'wrong' ? (
-              <>
-                <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
-                <span>{card.trapNote}</span>
-              </>
-            ) : null}
-          </div>
         </motion.div>
       </div>
-
       <div
-        className={`mt-4 grid gap-2 ${
+        className={`mt-6 grid gap-2 ${
           choices.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
         }`}
       >
@@ -336,7 +369,7 @@ export function SpeedSwipeEngine({
                   : isWrongChoice
                     ? 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)]'
                     : phase === 'answering'
-                      ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5'
+                      ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] motion-safe:active:translate-y-0.5'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-55'
               }`}
             >
@@ -346,14 +379,36 @@ export function SpeedSwipeEngine({
                   kind: 'math',
                   value: ensureMathDelimiters(choice.label),
                 }}
-                className="max-w-full truncate text-sm sm:text-base"
+                className="block max-w-full overflow-x-auto break-words text-sm sm:text-base"
               />
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
-        Klawiatura: ← / → (lub ↑ dla opcji środkowej) · swipe progiem 72px.
+      <div
+        role="status"
+        className={`mt-3 flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+          phase === 'wrong'
+            ? 'border-[var(--danger)] bg-[var(--danger)]/8 font-semibold text-[var(--danger-text)]'
+            : phase === 'correct'
+              ? 'border-[var(--success)] bg-[var(--success)]/8 font-bold text-[var(--success-text)]'
+              : 'border-transparent'
+        }`}
+      >
+        {phase === 'correct' ? (
+          <>
+            <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
+            <span>Trafienie!</span>
+          </>
+        ) : phase === 'wrong' ? (
+          <>
+            <XCircle aria-hidden="true" className="size-4 shrink-0" />
+            <span><strong>Pułapka CKE.</strong> <MathText text={card.trapNote} /></span>
+          </>
+        ) : null}
+      </div>
+      <p className="text-center text-xs text-[var(--text-secondary)]">
+        Przesuń kartę lub użyj strzałek ← / →{choices.length === 3 ? ' / ↑' : ''}.
       </p>
     </div>
   );

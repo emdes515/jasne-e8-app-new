@@ -877,8 +877,10 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
       {stage !== 'intro' && (
         <>
-          {/* HUD rundy (Surfer posiada własny HUD w planszy z punktami i serią) */}
+          {/* Flagowe gry wyświetlają własny HUD podczas rozgrywki. */}
           {!isSurfer && (
+            stage !== 'playing' || (engineType !== 'memory_match' && engineType !== 'speed_swipe')
+          ) && (
             <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span

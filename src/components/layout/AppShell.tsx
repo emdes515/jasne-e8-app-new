@@ -58,6 +58,7 @@ export function AppShell() {
   } = useAppState();
   const prefersReduced = useReducedMotion();
   const [examInProgress, setExamInProgress] = useState(false);
+  const [gameInProgress, setGameInProgress] = useState(false);
   const [globalTutorOpen, setGlobalTutorOpen] = useState(false);
   const [gamesLaunch, setGamesLaunch] = useState<GamesLaunchIntent | null>(null);
   const [gamesReturnContext, setGamesReturnContext] = useState<GamesReturnContext | null>(null);
@@ -67,7 +68,9 @@ export function AppShell() {
   const [lessonTransitionTitle, setLessonTransitionTitle] = useState<string | null>(null);
   const prevHydratedRef = useRef(false);
   const prevLessonStageRef = useRef(lessonViewStage);
-  const focusMode = examInProgress || lessonViewStage !== 'none';
+  // GamesHubView zeruje stan przy odmontowaniu, także po zmianie zakładki.
+  const focusMode =
+    examInProgress || lessonViewStage !== 'none' || (activeTab === 'games' && gameInProgress);
 
   const launchIsStale = shouldClearGamesLaunch({
     activeTab,
@@ -426,6 +429,7 @@ export function AppShell() {
                           )}
                         <GamesHubView
                           launch={effectiveGamesLaunch}
+                          onPlayingChange={setGameInProgress}
                           onExitToSource={
                             effectiveGamesLaunch?.sourceTab &&
                             effectiveGamesLaunch.sourceTab !== 'games'
@@ -454,7 +458,7 @@ export function AppShell() {
               </main>
 
               {/* Right Companion Panel (300px) ONLY at >= 1440px on Start & Learn views when not inside active task runner */}
-              {lessonViewStage === 'none' &&
+              {!focusMode &&
                 (activeTab === 'start' || activeTab === 'learn') && (
                   <DesktopCompanionPanel
                     showProgress={activeTab === 'learn'}

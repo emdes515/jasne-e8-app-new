@@ -410,13 +410,14 @@ export function getNextUnresolvedGate(
 
 /**
  * Wykonuje jeden deterministyczny krok symulacji (`SURFER_FIXED_STEP_S = 1/60 s`).
- * Zwraca tablicę dyskretnych zdarzeń z tego kroku (trafienia, błędy, skoki, koniec).
+ * Zwraca zdarzenia z tego kroku. Przekazany bufor jest czyszczony przed zapisem.
  */
 export function stepSurferSimulation(
-  state: SurferSimulationState
+  state: SurferSimulationState,
+  events: SurferSimEvent[] = []
 ): SurferSimEvent[] {
-  if (state.finished) return [];
-  const events: SurferSimEvent[] = [];
+  events.length = 0;
+  if (state.finished) return events;
   const dt = SURFER_FIXED_STEP_S;
 
   state.tick += 1;

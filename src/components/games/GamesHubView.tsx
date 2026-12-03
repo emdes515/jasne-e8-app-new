@@ -43,6 +43,7 @@ export interface GamesHubViewProps {
   launch?: GamesHubLaunchIntent | null;
   /** Powrót do widoku źródłowego po zamknięciu sesji otwartej z kontekstu. */
   onExitToSource?: () => void;
+  onPlayingChange?: (playing: boolean) => void;
 }
 
 const VALID_CHAPTER_SET = new Set<string>(ALL_MATH_CHAPTER_IDS);
@@ -86,7 +87,7 @@ function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
   }
 }
 
-export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
+export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesHubViewProps) {
   const {
     state,
     recordGameResult,
@@ -97,6 +98,13 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
   const [session, setSession] = useState<ActiveGameSession | null>(null);
   const sessionRef = useRef<ActiveGameSession | null>(null);
   const appliedLaunchSigRef = useRef<string>('');
+  const playing = state.activeSubject === 'math' && Boolean(session);
+
+  useEffect(() => {
+    onPlayingChange?.(playing);
+  }, [onPlayingChange, playing]);
+
+  useEffect(() => () => onPlayingChange?.(false), [onPlayingChange]);
 
   useEffect(() => {
     sessionRef.current = session;

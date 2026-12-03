@@ -40,6 +40,7 @@ import {
   type SurferGate,
   type SurferLane,
   type SurferRecordedAction,
+  type SurferSimEvent,
   type SurferSimulationState,
 } from '../../../lib/surfer/engine';
 import {
@@ -53,6 +54,7 @@ import {
   SurferCanvasRenderer,
   triggerSurferBurst,
   updateSurferFx,
+  type SurferFxState,
 } from './surferRenderer';
 import type { GameEngineRoundController } from './GameEngineHost';
 
@@ -116,10 +118,11 @@ export function LumiMathSurferEngine({
   const reducedMotion = useHydrationSafeReducedMotion();
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const gateProgressRef = useRef<HTMLProgressElement | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<SurferCanvasRenderer | null>(null);
   const simRef = useRef<SurferSimulationState | null>(null);
-  const fxRef = useRef(createSurferFxState());
+  const fxRef = useRef<SurferFxState | null>(null);
   const actionsRef = useRef<SurferRecordedAction[]>([]);
   const pendingInputRef = useRef<SurferActionKind[]>([]);
   const verifiedSessionRef = useRef<ActiveVerifiedSurferSession | null>(null);
@@ -331,11 +334,19 @@ export function LumiMathSurferEngine({
 
     let width = 360;
     let height = 270;
+    const renderOptions = {
+      theme: themeRef.current,
+      colorScheme: colorSchemeRef.current,
+      reducedMotion: reducedMotionRef.current,
+      dpr: 1,
+    };
+    const events: SurferSimEvent[] = [];
 
     const syncCanvasSize = () => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderOptions.dpr = dpr;
       width = rect.width;
       height = rect.height;
       const pixelW = Math.round(width * dpr);
@@ -366,11 +377,13 @@ export function LumiMathSurferEngine({
 
       const sim = simRef.current;
       const renderer = rendererRef.current;
-      if (!sim || !renderer) return;
+      const fx = fxRef.current;
+      if (!sim || !renderer || !fx) return;
 
       if (!pausedRef.current && !sim.finished) {
         accumulator += dt;
         while (accumulator >= SURFER_FIXED_STEP_S && !sim.finished) {
+          const previousJumpHeight = sim.jumpHeight;
           // Przetworzenie zatrzaskowych wejść przed krokiem (identyczna kolejność jak replay)
           while (pendingInputRef.current.length > 0) {
             const act = pendingInputRef.current.shift()!;
@@ -380,8 +393,13 @@ export function LumiMathSurferEngine({
             }
           }
 
-          const events = stepSurferSimulation(sim);
-          updateSurferFx(fxRef.current, SURFER_FIXED_STEP_S);
+          stepSurferSimulation(sim, events);
+          updateSurferFx(fx, SURFER_FIXED_STEP_S);
+
+          if (previousJumpHeight === 0 && sim.jumpHeight > 0 && !reducedMotionRef.current) {
+            const pos = renderer.getPlayerScreenPosition(sim.visualLane, width, height);
+            triggerSurferBurst(fx, 'jump', pos.x, pos.y, '#F2CA24', false);
+          }
 
           let hudChanged = false;
           for (const ev of events) {
@@ -394,7 +412,7 @@ export function LumiMathSurferEngine({
               controller.onMoveCorrect();
               controller.onProgress(sim.lastResolvedGateIndex + 1, sim.gates.length);
               triggerSurferBurst(
-                fxRef.current,
+                fx,
                 'hit',
                 playerPos.x,
                 playerPos.y - 18,
@@ -411,7 +429,7 @@ export function LumiMathSurferEngine({
               controller.onMoveWrong(ev.hint);
               controller.onProgress(sim.lastResolvedGateIndex + 1, sim.gates.length);
               triggerSurferBurst(
-                fxRef.current,
+                fx,
                 'miss',
                 playerPos.x,
                 playerPos.y - 18,
@@ -423,7 +441,7 @@ export function LumiMathSurferEngine({
             } else if (ev.type === 'obstacle_jump') {
               soundEngine.play('tap');
               triggerSurferBurst(
-                fxRef.current,
+                fx,
                 'jump',
                 playerPos.x,
                 playerPos.y - 10,
@@ -435,7 +453,7 @@ export function LumiMathSurferEngine({
             } else if (ev.type === 'obstacle_hit') {
               soundEngine.play('wrong');
               triggerSurferBurst(
-                fxRef.current,
+                fx,
                 'miss',
                 playerPos.x,
                 playerPos.y - 10,
@@ -507,11 +525,20 @@ export function LumiMathSurferEngine({
         }
       }
 
-      renderer.render(ctx, width, height, sim, fxRef.current, {
-        theme: themeRef.current,
-        colorScheme: colorSchemeRef.current,
-        reducedMotion: reducedMotionRef.current,
-      });
+      const progress = gateProgressRef.current;
+      if (progress) {
+        const nextGate = sim.gates[sim.lastResolvedGateIndex + 1];
+        const previousGateZ = sim.gates[sim.lastResolvedGateIndex]?.z ?? 0;
+        const value = nextGate
+          ? Math.round(100 * Math.max(0, Math.min(1, (sim.playerZ - previousGateZ) / (nextGate.z - previousGateZ))))
+          : 100;
+        if (progress.value !== value) progress.value = value;
+      }
+
+      renderOptions.theme = themeRef.current;
+      renderOptions.colorScheme = colorSchemeRef.current;
+      renderOptions.reducedMotion = reducedMotionRef.current;
+      renderer.render(ctx, width, height, sim, fx, renderOptions);
 
       if (!finishedRef.current) {
         rafId = requestAnimationFrame(frame);
@@ -591,7 +618,11 @@ export function LumiMathSurferEngine({
             </span>
             <span className="font-display text-lg font-extrabold tabular-nums text-[var(--accent-text)]">
               {hud.streak}
-              <span className="ml-1 text-xs font-bold text-[var(--text-secondary)]">
+              <span className={`ml-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${
+                multiplier > 1
+                  ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+              }`}>
                 ×{multiplier.toFixed(1)}
               </span>
             </span>
@@ -614,6 +645,18 @@ export function LumiMathSurferEngine({
               <Pause aria-hidden="true" className="h-4 w-4" />
             )}
           </button>
+        </div>
+        <div className="flex w-full items-center gap-2">
+          <label htmlFor="surfer-gate-distance" className="text-xs font-semibold text-[var(--text-secondary)]">
+            Do bramki
+          </label>
+          <progress
+            ref={gateProgressRef}
+            id="surfer-gate-distance"
+            max={100}
+            value={0}
+            className="h-1.5 min-w-0 flex-1 appearance-none overflow-hidden rounded-full bg-[var(--bg-elevated)] [&::-moz-progress-bar]:bg-[var(--accent-primary)] [&::-webkit-progress-bar]:bg-[var(--bg-elevated)] [&::-webkit-progress-value]:bg-[var(--accent-primary)]"
+          />
         </div>
       </div>
 
