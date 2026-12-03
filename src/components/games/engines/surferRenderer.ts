@@ -280,6 +280,17 @@ export class SurferCanvasRenderer {
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height);
 
+    // Subtelne gwiazdki / pyłki światła w niebie (cache'owane w backdropie)
+    ctx.fillStyle = theme === 'light' ? 'rgba(158, 124, 0, 0.16)' : 'rgba(224, 242, 254, 0.35)';
+    for (let s = 0; s < 18; s += 1) {
+      const sx = ((s * 73 + 19) % 97) / 97 * width;
+      const sy = ((s * 41 + 7) % 83) / 83 * (horizonY * 0.9);
+      const sr = (s % 3 === 0 ? 1.8 : 1.1);
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Poświata na horyzoncie
     const glowGrad = ctx.createRadialGradient(
       width / 2,
@@ -682,20 +693,23 @@ export class SurferCanvasRenderer {
         }
       }
 
-      // Cofnięta bryła portalu. Prześwit pozostawia widoczną dalszą część toru.
+      // Nowoczesny zaokrąglony portal łukowy z prześwitem na tor
+      const r = Math.max(4, 10 * proj.scale);
       ctx.fillStyle = palette.geometryFace;
-      ctx.fillRect(x + bevel, y - bevel, gateW, lintel);
-      ctx.fillRect(x + bevel, y + lintel - bevel, thickness, gateH - lintel);
-      ctx.fillRect(x + gateW - thickness + bevel, y + lintel - bevel, thickness, gateH - lintel);
+      ctx.beginPath();
+      ctx.roundRect(x + bevel, y - bevel, gateW, lintel, r);
+      ctx.fill();
       ctx.fillStyle = stroke;
-      ctx.fillRect(x, y + lintel, thickness, gateH - lintel);
-      ctx.fillRect(x + gateW - thickness, y + lintel, thickness, gateH - lintel);
+      ctx.beginPath();
+      ctx.roundRect(x, y + lintel * 0.5, thickness, gateH - lintel * 0.5, thickness * 0.5);
+      ctx.roundRect(x + gateW - thickness, y + lintel * 0.5, thickness, gateH - lintel * 0.5, thickness * 0.5);
+      ctx.fill();
 
       ctx.fillStyle = fill;
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = isSelected ? 2 : 1;
+      ctx.lineWidth = isSelected ? 2.2 : 1.2;
       ctx.beginPath();
-      ctx.roundRect(x, y, gateW, lintel, Math.max(2, 4 * proj.scale));
+      ctx.roundRect(x, y, gateW, lintel, r);
       ctx.fill();
       ctx.stroke();
 

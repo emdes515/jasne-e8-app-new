@@ -16,6 +16,7 @@ import {
 } from './pool';
 import {
   SURFER_BASE_GATE_POINTS,
+  SURFER_MAX_ACTIONS,
   SURFER_OBSTACLE_JUMP_BONUS,
   applySurferAction,
   createSurferSimulation,
@@ -115,7 +116,7 @@ test('idealna sekwencja wejścia trafia wszystkie bramki, buduje serię i nie du
     const nextGate = sim.gates.find((g) => !g.resolved);
     const nextObs = sim.obstacles.find((o) => !o.resolved);
 
-    if (nextObs && nextObs.z - sim.playerZ < 4 && nextObs.z - sim.playerZ > 0.5) {
+    if (nextObs && nextObs.z - sim.playerZ < Math.max(3.2, sim.speed * 0.24) && nextObs.z - sim.playerZ > 0.4) {
       if (nextObs.lanes.includes(sim.lane) && sim.jumpHeight === 0) {
         actions.push({ tick: sim.tick, action: 'jump' });
         applySurferAction(sim, 'jump');
@@ -207,7 +208,9 @@ test('isValidSurferActionLog odrzuca niemonotoniczne ticki, nieznane akcje i prz
     false
   );
   assert.equal(
-    isValidSurferActionLog(Array.from({ length: 241 }, (_, i) => ({ tick: i, action: 'jump' }))),
+    isValidSurferActionLog(
+      Array.from({ length: SURFER_MAX_ACTIONS + 1 }, (_, i) => ({ tick: i, action: 'jump' }))
+    ),
     false,
     'Przekroczenie limitu 240 akcji jest odrzucane'
   );

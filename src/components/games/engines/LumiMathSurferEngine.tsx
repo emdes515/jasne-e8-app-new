@@ -95,6 +95,9 @@ interface SurferHudSnapshot {
   score: number;
   streak: number;
   bestStreak: number;
+  lives: number;
+  maxLives: number;
+  speed: number;
   lane: SurferLane;
   gatesResolved: number;
   gatesTotal: number;
@@ -148,6 +151,9 @@ export function LumiMathSurferEngine({
     score: 0,
     streak: 0,
     bestStreak: 0,
+    lives: 3,
+    maxLives: 3,
+    speed: config.baseSpeed,
     lane: 1,
     gatesResolved: 0,
     gatesTotal: config.totalGates,
@@ -234,6 +240,9 @@ export function LumiMathSurferEngine({
         score: 0,
         streak: 0,
         bestStreak: 0,
+        lives: sim.lives,
+        maxLives: sim.maxLives,
+        speed: sim.speed,
         lane: sim.lane,
         gatesResolved: 0,
         gatesTotal: sim.gates.length,
@@ -488,10 +497,11 @@ export function LumiMathSurferEngine({
               hudChanged = true;
             } else if (ev.type === 'finished' && !finishedRef.current) {
               finishedRef.current = true;
+              const resolvedCount = sim.correctCount + sim.wrongCount;
               const scorePercent =
-                sim.gates.length === 0
+                resolvedCount === 0
                   ? 0
-                  : Math.round((sim.correctCount / sim.gates.length) * 100);
+                  : Math.round((sim.correctCount / resolvedCount) * 100);
               const verified = verifiedSessionRef.current;
               const recordedActions = [...actionsRef.current];
 
@@ -539,6 +549,9 @@ export function LumiMathSurferEngine({
               score: sim.score,
               streak: sim.streak,
               bestStreak: sim.bestStreak,
+              lives: sim.lives,
+              maxLives: sim.maxLives,
+              speed: sim.speed,
               lane: sim.lane,
               gatesResolved: Math.max(0, sim.lastResolvedGateIndex + 1),
               activeGate,
@@ -617,53 +630,54 @@ export function LumiMathSurferEngine({
   };
 
   const multiplier = getComboMultiplier(hud.streak);
+  const speedFactor = (hud.speed / Math.max(1, config.baseSpeed)).toFixed(1);
   const activeGate = hud.activeGate;
 
   return (
     <div
       ref={boardRef}
-      className="flex w-full min-w-0 flex-col gap-2.5"
+      className="flex w-full min-w-0 flex-col gap-3"
       aria-label="Plansza Lumi Surfer"
     >
-      {/* Górny pasek stanu Surfera (punkty, seria, bramka, pauza) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2">
-        <div className="flex items-center gap-3">
-          <div>
-            <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-              Punkty
-            </span>
-            <span className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]">
-              {hud.score}
-            </span>
+      {/* Lekki, pływający HUD arcade (pigułki bez ciężkich ramek) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div className="flex items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3.5 py-1.5 shadow-sm">
+          <div className="flex items-center gap-1" aria-label={`Tarcze biegu: ${hud.lives} z ${hud.maxLives}`}>
+            {Array.from({ length: hud.maxLives }, (_, idx) => (
+              <ShieldCheck
+                key={idx}
+                aria-hidden="true"
+                className={`h-4 w-4 transition-all ${
+                  idx < hud.lives
+                    ? 'scale-100 text-[var(--accent-text)]'
+                    : 'scale-90 text-[var(--text-secondary)]/30'
+                }`}
+              />
+            ))}
           </div>
-          <div className="h-7 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
-          <div>
-            <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-              Seria
-            </span>
-            <span className="font-display text-lg font-extrabold tabular-nums text-[var(--accent-text)]">
-              {hud.streak >= 3 ? '🔥 ' : ''}
-              {hud.streak}
-              <span className={`ml-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${
-                multiplier > 1
-                  ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-              }`}>
-                ×{multiplier.toFixed(1)}
+          <span className="h-4 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+          <span className="font-display text-base font-extrabold tabular-nums text-[var(--text-primary)]">
+            {hud.score} <span className="text-xs font-bold text-[var(--text-secondary)]">pkt</span>
+          </span>
+          {hud.streak > 0 && (
+            <>
+              <span className="h-4 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+              <span className="font-display text-sm font-extrabold tabular-nums text-[var(--accent-text)]">
+                {hud.streak >= 3 ? '🔥 ' : ''}×{multiplier.toFixed(1)}
               </span>
-            </span>
-          </div>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
-            Bramka {Math.min(hud.gatesResolved + 1, hud.gatesTotal)}/{hud.gatesTotal}
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--text-secondary)] shadow-sm">
+            {hud.gatesResolved} bramek · {speedFactor}×
           </span>
           <button
             type="button"
             onClick={() => togglePause()}
             aria-label={paused ? 'Wznów grę' : 'Wstrzymaj grę'}
-            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
           >
             {paused ? (
               <Play aria-hidden="true" className="h-4 w-4" />
@@ -672,105 +686,104 @@ export function LumiMathSurferEngine({
             )}
           </button>
         </div>
-        <div className="flex w-full items-center gap-2">
-          <label htmlFor="surfer-gate-distance" className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            Do bramki
-          </label>
-          <progress
-            ref={gateProgressRef}
-            id="surfer-gate-distance"
-            max={100}
-            value={0}
-            className="h-1.5 min-w-0 flex-1 appearance-none overflow-hidden rounded-full bg-[var(--bg-elevated)] [&::-moz-progress-bar]:bg-[var(--accent-primary)] [&::-webkit-progress-bar]:bg-[var(--bg-elevated)] [&::-webkit-progress-value]:bg-[var(--accent-primary)]"
-          />
-        </div>
       </div>
 
-      {/* Zintegrowana arena: pytanie + 3 tory odpowiedzi bezpośrednio nad torem */}
-      <div className="overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      {/* Płynna, zaokrąglona scena gry (pływająca kapsuła pytania nad 3D torem) */}
+      <div className="relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-xl">
+        <canvas
+          ref={canvasRef}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          aria-label="Tor 3-pasmowy Lumi Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
+          className="block h-[clamp(300px,50dvh,430px)] w-full touch-none select-none sm:h-[clamp(350px,55dvh,480px)]"
+        />
+
+        {/* Pływająca kapsuła pytania i 3 torów nad horyzontem sceny */}
         <div
-          className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-3.5"
+          className="pointer-events-auto absolute inset-x-2.5 top-2.5 sm:inset-x-4 sm:top-3.5"
           aria-live="polite"
         >
-          {activeGate ? (
-            <>
-              <p
-                className="text-center font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base"
-                aria-label={activeGate.promptAria}
-              >
-                <MathText text={activeGate.prompt} />
-              </p>
-              <div
-                className="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2"
-                role="group"
-                aria-label="Odpowiedzi na 3 torach — wybierz tor"
-              >
-                {activeGate.options.map((option, laneIdx) => {
-                  const isSelected = hud.lane === laneIdx;
-                  return (
-                    <button
-                      key={`${activeGate.itemId}-${laneIdx}`}
-                      type="button"
-                      onClick={() =>
-                        enqueueAction(`lane${laneIdx}` as SurferActionKind)
-                      }
-                      aria-pressed={isSelected}
-                      aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${isSelected ? ' (wybrany)' : ''}`}
-                      className={`flex min-h-[50px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 text-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
-                        isSelected
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/18 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
-                      }`}
-                    >
-                      <span
-                        className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-1 text-[10px] font-extrabold tabular-nums ${
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/88 p-2.5 shadow-lg backdrop-blur-md sm:p-3.5">
+            {activeGate ? (
+              <>
+                <p
+                  className="text-center font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base"
+                  aria-label={activeGate.promptAria}
+                >
+                  <MathText text={activeGate.prompt} />
+                </p>
+                <div
+                  className="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2.5"
+                  role="group"
+                  aria-label="Odpowiedzi na 3 torach — wybierz tor"
+                >
+                  {activeGate.options.map((option, laneIdx) => {
+                    const isSelected = hud.lane === laneIdx;
+                    return (
+                      <button
+                        key={`${activeGate.itemId}-${laneIdx}`}
+                        type="button"
+                        onClick={() =>
+                          enqueueAction(`lane${laneIdx}` as SurferActionKind)
+                        }
+                        aria-pressed={isSelected}
+                        aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${isSelected ? ' (wybrany)' : ''}`}
+                        className={`flex min-h-[46px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-1.5 text-center transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:min-h-[50px] ${
                           isSelected
-                            ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/95 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
                         }`}
                       >
-                        {laneIdx + 1}
-                      </span>
-                      <span className="mt-0.5 max-w-full overflow-x-auto text-xs font-extrabold leading-tight sm:text-sm [&_.katex]:text-[0.95em]">
-                        <MathText text={option} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <div className="flex min-h-[78px] flex-col items-center justify-center text-center">
-              <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-                {hud.ready
-                  ? 'Kolejna bramka przed Tobą — wypatruj barier!'
-                  : 'Rozgrzewam tor dla Lumi…'}
-              </p>
-              {hud.dailyHint && (
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  {hud.dailyHint}
+                        <span
+                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums ${
+                            isSelected
+                              ? 'bg-black/15 text-[var(--on-accent)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {laneIdx + 1}
+                        </span>
+                        <span className="max-w-full overflow-x-auto text-xs font-extrabold leading-tight sm:text-sm [&_.katex]:text-[0.95em]">
+                          <MathText text={option} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="flex min-h-[60px] flex-col items-center justify-center text-center">
+                <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+                  {hud.ready
+                    ? 'Rozpędzamy się — następna bramka tuż przed Tobą!'
+                    : 'Rozgrzewam tor dla Lumi…'}
                 </p>
-              )}
-            </div>
-          )}
+                {hud.dailyHint && (
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                    {hud.dailyHint}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Plansza 60fps <canvas> 2D z obsługą dotyku i pauzy */}
-        <div className="relative w-full overflow-hidden bg-[var(--bg-canvas)]">
-          <canvas
-            ref={canvasRef}
-            onPointerDown={handlePointerDown}
-            onPointerUp={handlePointerUp}
-            aria-label="Tor 3-pasmowy Lumi Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
-            className="block h-[clamp(200px,35dvh,290px)] w-full touch-none select-none sm:h-[clamp(260px,42dvh,360px)]"
-          />
+        {/* Cienka świetlista linia zbliżania się bramki na dole areny */}
+        <progress
+          ref={gateProgressRef}
+          id="surfer-gate-distance"
+          aria-label="Zbliżanie do bramki"
+          max={100}
+          value={0}
+          className="absolute inset-x-0 bottom-0 h-1.5 w-full appearance-none overflow-hidden bg-transparent [&::-moz-progress-bar]:bg-[var(--accent-primary)] [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-[var(--accent-primary)]"
+        />
 
         {/* Dyskretny komunikat trafienia / błędu / przeskoku (tekst + ikona obok koloru) */}
         {hud.feedback && !paused && (
           <div
             role="status"
             aria-live="polite"
-            className={`pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold shadow-md ${
+            className={`pointer-events-none absolute inset-x-3 bottom-4 flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md ${
               hud.feedback.kind === 'miss'
                 ? 'border-[var(--danger)] bg-[var(--bg-surface)]/95 text-[var(--danger-text)]'
                 : hud.feedback.kind === 'hit'
@@ -797,13 +810,13 @@ export function LumiMathSurferEngine({
             role="dialog"
             aria-modal="false"
             aria-label="Gra wstrzymana"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)]/88 p-4 text-center backdrop-blur-[2px]"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)]/88 p-4 text-center backdrop-blur-sm"
           >
             <p className="font-display text-xl font-extrabold text-[var(--text-primary)]">
               Pauza
             </p>
             <p className="max-w-xs text-xs text-[var(--text-secondary)]">
-              Tor został zatrzymany. Wróć do biegu, gdy będziesz gotowy — serca są bezpieczne.
+              Tor został zatrzymany. Wróć do biegu, gdy będziesz gotowy — serca nauki są bezpieczne.
             </p>
             <TactileButton size="md" onClick={() => togglePause(false)}>
               <Play aria-hidden="true" className="h-4 w-4" />
@@ -811,12 +824,11 @@ export function LumiMathSurferEngine({
             </TactileButton>
           </div>
         )}
-        </div>
       </div>
 
-      {/* Widoczne przyciski sterowania na mobile (min-h 52px, zero overflowu na 320px) */}
+      {/* Ergonomiczny dok sterowania gamepada na mobile (zaokrąglone przyciski, wyróżniony SKOK) */}
       <div
-        className="grid grid-cols-3 gap-2"
+        className="mx-auto flex w-full max-w-md items-center justify-center gap-3"
         role="group"
         aria-label="Sterowanie Lumi"
       >
@@ -826,18 +838,17 @@ export function LumiMathSurferEngine({
           disabled={paused || !hud.ready}
           onClick={() => enqueueAction('left')}
           aria-label="Przesuń w lewo"
-          className="px-2"
+          className="h-14 w-16 rounded-full px-0 sm:w-24"
         >
-          <ArrowLeft aria-hidden="true" className="h-5 w-5 shrink-0" />
-          <span>Lewo</span>
+          <ArrowLeft aria-hidden="true" className="h-6 w-6" />
         </TactileButton>
         <TactileButton
           variant="primary"
-          size="md"
+          size="lg"
           disabled={paused || !hud.ready}
           onClick={() => enqueueAction('jump')}
           aria-label="Skok nad przeszkodą"
-          className="px-2"
+          className="h-14 flex-1 rounded-full px-6"
         >
           <ArrowUp aria-hidden="true" className="h-5 w-5 shrink-0" />
           <span>Skok</span>
@@ -848,10 +859,9 @@ export function LumiMathSurferEngine({
           disabled={paused || !hud.ready}
           onClick={() => enqueueAction('right')}
           aria-label="Przesuń w prawo"
-          className="px-2"
+          className="h-14 w-16 rounded-full px-0 sm:w-24"
         >
-          <span>Prawo</span>
-          <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />
+          <ArrowRight aria-hidden="true" className="h-6 w-6" />
         </TactileButton>
       </div>
 
