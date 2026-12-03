@@ -62,6 +62,7 @@ const ENGINE_META: Record<
   step_builder: { label: 'Ułóż kroki', icon: ListOrdered, minutes: 2 },
   scale_and_axis: { label: 'Waga i oś', icon: Scale, minutes: 2 },
   quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },
+  lumi_math_surfer: { label: 'Lumi Surfer', icon: Zap, minutes: 2 },
 };
 
 function isStarterLesson(lessonId: string): boolean {

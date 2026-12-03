@@ -18,7 +18,6 @@ import {
   canLaunchGames,
   getSourceTabReturnLabel,
   shouldClearGamesLaunch,
-  type GamesHubLaunchProps,
   type GamesLaunchIntent,
   type GamesReturnContext,
 } from './gameNavigation';
@@ -40,12 +39,6 @@ import { AppSplashLoader, SessionTransitionLoader } from '../ui/BulbLoadingScree
 import { formatHeartCountdown } from '../../lib/lumiCopy';
 
 const SPLASH_SEEN_KEY = 'jasne-e8:splash-seen';
-
-/**
- * Bezpieczny interfejs dla PR-08 (`GamesHubView`): na bazie `main` przed scaleniem
- * PR-08 przekazuje opcjonalne `launch` i `onExitToSource` bez modyfikacji `GamesHubView.tsx`.
- */
-const GamesHubWithLaunch = GamesHubView as React.ComponentType<GamesHubLaunchProps>;
 
 export function AppShell() {
   const {
@@ -429,7 +422,7 @@ export function AppShell() {
                               )}
                             </div>
                           )}
-                        <GamesHubWithLaunch
+                        <GamesHubView
                           launch={effectiveGamesLaunch}
                           onExitToSource={
                             effectiveGamesLaunch?.sourceTab &&
