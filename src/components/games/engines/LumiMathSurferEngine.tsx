@@ -83,6 +83,12 @@ export interface LumiMathSurferEngineProps {
   controller: GameEngineRoundController;
   roundKey?: number;
   onSurferComplete?: (payload: SurferRunCompletionPayload) => void;
+  onRecordMistake?: (mistake: {
+    prompt: string;
+    chosenLabel: string;
+    correctLabel: string;
+    note: string;
+  }) => void;
 }
 
 interface SurferHudSnapshot {
@@ -113,6 +119,7 @@ export function LumiMathSurferEngine({
   controller,
   roundKey = 0,
   onSurferComplete,
+  onRecordMistake,
 }: LumiMathSurferEngineProps) {
   const { state, hasStudentAccount } = useAppState();
   const reducedMotion = useHydrationSafeReducedMotion();
@@ -132,7 +139,9 @@ export function LumiMathSurferEngine({
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const themeRef = useRef(state.theme);
   const colorSchemeRef = useRef(state.loadout.colorScheme);
+  const loadoutRef = useRef(state.loadout);
   const reducedMotionRef = useRef(reducedMotion);
+  const onRecordMistakeRef = useRef(onRecordMistake);
 
   const [paused, setPaused] = useState(false);
   const [hud, setHud] = useState<SurferHudSnapshot>({
@@ -155,7 +164,12 @@ export function LumiMathSurferEngine({
 
   useEffect(() => {
     colorSchemeRef.current = state.loadout.colorScheme;
-  }, [state.loadout.colorScheme]);
+    loadoutRef.current = state.loadout;
+  }, [state.loadout]);
+
+  useEffect(() => {
+    onRecordMistakeRef.current = onRecordMistake;
+  }, [onRecordMistake]);
 
   useEffect(() => {
     reducedMotionRef.current = reducedMotion;
@@ -337,6 +351,7 @@ export function LumiMathSurferEngine({
     const renderOptions = {
       theme: themeRef.current,
       colorScheme: colorSchemeRef.current,
+      loadout: loadoutRef.current,
       reducedMotion: reducedMotionRef.current,
       dpr: 1,
     };
@@ -426,6 +441,15 @@ export function LumiMathSurferEngine({
               );
               hudChanged = true;
             } else if (ev.type === 'gate_miss') {
+              const failedGate = sim.gates[sim.lastResolvedGateIndex];
+              if (failedGate) {
+                onRecordMistakeRef.current?.({
+                  prompt: failedGate.prompt,
+                  chosenLabel: failedGate.options[sim.lane] ?? '—',
+                  correctLabel: failedGate.options[failedGate.correctLane] ?? '—',
+                  note: failedGate.hint,
+                });
+              }
               controller.onMoveWrong(ev.hint);
               controller.onProgress(sim.lastResolvedGateIndex + 1, sim.gates.length);
               triggerSurferBurst(
@@ -537,6 +561,7 @@ export function LumiMathSurferEngine({
 
       renderOptions.theme = themeRef.current;
       renderOptions.colorScheme = colorSchemeRef.current;
+      renderOptions.loadout = loadoutRef.current;
       renderOptions.reducedMotion = reducedMotionRef.current;
       renderer.render(ctx, width, height, sim, fx, renderOptions);
 
@@ -597,11 +622,11 @@ export function LumiMathSurferEngine({
   return (
     <div
       ref={boardRef}
-      className="flex w-full min-w-0 flex-col gap-3"
-      aria-label="Plansza Lumi Math Surfer"
+      className="flex w-full min-w-0 flex-col gap-2.5"
+      aria-label="Plansza Lumi Surfer"
     >
       {/* Górny pasek stanu Surfera (punkty, seria, bramka, pauza) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2">
         <div className="flex items-center gap-3">
           <div>
             <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
@@ -617,6 +642,7 @@ export function LumiMathSurferEngine({
               Seria
             </span>
             <span className="font-display text-lg font-extrabold tabular-nums text-[var(--accent-text)]">
+              {hud.streak >= 3 ? '🔥 ' : ''}
               {hud.streak}
               <span className={`ml-1 rounded-md px-1.5 py-0.5 text-xs font-bold ${
                 multiplier > 1
@@ -647,7 +673,7 @@ export function LumiMathSurferEngine({
           </button>
         </div>
         <div className="flex w-full items-center gap-2">
-          <label htmlFor="surfer-gate-distance" className="text-xs font-semibold text-[var(--text-secondary)]">
+          <label htmlFor="surfer-gate-distance" className="text-[11px] font-semibold text-[var(--text-secondary)]">
             Do bramki
           </label>
           <progress
@@ -660,75 +686,84 @@ export function LumiMathSurferEngine({
         </div>
       </div>
 
-      {/* Dostępna warstwa DOM z aktualnym pytaniem E8 (MathText) i 3 klikalnymi torami */}
-      <div
-        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
-        aria-live="polite"
-      >
-        {activeGate ? (
-          <>
-            <p
-              className="text-center font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base"
-              aria-label={activeGate.promptAria}
-            >
-              <MathText text={activeGate.prompt} />
-            </p>
-            <div
-              className="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2"
-              role="group"
-              aria-label="Odpowiedzi na 3 torach — wybierz tor"
-            >
-              {activeGate.options.map((option, laneIdx) => {
-                const isSelected = hud.lane === laneIdx;
-                return (
-                  <button
-                    key={`${activeGate.itemId}-${laneIdx}`}
-                    type="button"
-                    onClick={() =>
-                      enqueueAction(`lane${laneIdx}` as SurferActionKind)
-                    }
-                    aria-pressed={isSelected}
-                    aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${isSelected ? ' (wybrany)' : ''}`}
-                    className={`flex min-h-[52px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 text-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
-                      isSelected
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/18 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
-                    }`}
-                  >
-                    <span className="text-[10px] font-extrabold tabular-nums text-[var(--text-secondary)]">
-                      Tor {laneIdx + 1}
-                    </span>
-                    <span className="mt-0.5 max-w-full overflow-x-auto text-xs font-extrabold leading-tight sm:text-sm [&_.katex]:text-[0.95em]">
-                      <MathText text={option} />
-                    </span>
-                  </button>
-                );
-              })}
+      {/* Zintegrowana arena: pytanie + 3 tory odpowiedzi bezpośrednio nad torem */}
+      <div className="overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div
+          className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-3.5"
+          aria-live="polite"
+        >
+          {activeGate ? (
+            <>
+              <p
+                className="text-center font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base"
+                aria-label={activeGate.promptAria}
+              >
+                <MathText text={activeGate.prompt} />
+              </p>
+              <div
+                className="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2"
+                role="group"
+                aria-label="Odpowiedzi na 3 torach — wybierz tor"
+              >
+                {activeGate.options.map((option, laneIdx) => {
+                  const isSelected = hud.lane === laneIdx;
+                  return (
+                    <button
+                      key={`${activeGate.itemId}-${laneIdx}`}
+                      type="button"
+                      onClick={() =>
+                        enqueueAction(`lane${laneIdx}` as SurferActionKind)
+                      }
+                      aria-pressed={isSelected}
+                      aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${isSelected ? ' (wybrany)' : ''}`}
+                      className={`flex min-h-[50px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 text-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                        isSelected
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/18 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                      }`}
+                    >
+                      <span
+                        className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-1 text-[10px] font-extrabold tabular-nums ${
+                          isSelected
+                            ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {laneIdx + 1}
+                      </span>
+                      <span className="mt-0.5 max-w-full overflow-x-auto text-xs font-extrabold leading-tight sm:text-sm [&_.katex]:text-[0.95em]">
+                        <MathText text={option} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="flex min-h-[78px] flex-col items-center justify-center text-center">
+              <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+                {hud.ready
+                  ? 'Kolejna bramka przed Tobą — wypatruj barier!'
+                  : 'Rozgrzewam tor dla Lumi…'}
+              </p>
+              {hud.dailyHint && (
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {hud.dailyHint}
+                </p>
+              )}
             </div>
-          </>
-        ) : (
-          <div className="flex min-h-[82px] flex-col items-center justify-center text-center">
-            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-              {hud.ready
-                ? 'Nadjeżdża kolejna bramka — uważaj na przeszkody!'
-                : 'Przygotowuję tor E8…'}
-            </p>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {hud.dailyHint}
-            </p>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      {/* Plansza 60fps <canvas> 2D z obsługą dotyku i pauzy */}
-      <div className="relative w-full overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          aria-label="Tor 3-pasmowy Lumi Math Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
-          className="block h-[clamp(180px,31dvh,260px)] w-full touch-none select-none sm:h-[clamp(240px,38dvh,340px)]"
-        />
+        {/* Plansza 60fps <canvas> 2D z obsługą dotyku i pauzy */}
+        <div className="relative w-full overflow-hidden bg-[var(--bg-canvas)]">
+          <canvas
+            ref={canvasRef}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            aria-label="Tor 3-pasmowy Lumi Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
+            className="block h-[clamp(200px,35dvh,290px)] w-full touch-none select-none sm:h-[clamp(260px,42dvh,360px)]"
+          />
 
         {/* Dyskretny komunikat trafienia / błędu / przeskoku (tekst + ikona obok koloru) */}
         {hud.feedback && !paused && (
@@ -776,6 +811,7 @@ export function LumiMathSurferEngine({
             </TactileButton>
           </div>
         )}
+        </div>
       </div>
 
       {/* Widoczne przyciski sterowania na mobile (min-h 52px, zero overflowu na 320px) */}

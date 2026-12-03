@@ -12,9 +12,9 @@ export const LUMI_MATH_SURFER_GAME: Extract<
 > = {
   id: 'game_lumi_math_surfer',
   subjectId: 'math',
-  name: 'Lumi Math Surfer',
+  name: 'Lumi Surfer',
   shortDescription:
-    '3 tory, szybkie bramki E8 i skoki nad przeszkodami — bez utraty serc.',
+    '3 tory, prawdziwe zadania E8 w biegu i skoki nad barierami — bez utraty serc.',
   chapterIds: [...ALL_MATH_CHAPTER_IDS],
   featured: true,
   engineType: 'lumi_math_surfer',

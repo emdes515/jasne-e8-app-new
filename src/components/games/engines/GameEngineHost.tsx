@@ -770,6 +770,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
             controller={controller}
             roundKey={roundKey}
             onSurferComplete={handleSurferComplete}
+            onRecordMistake={(mistake) =>
+              setSwipeMistakes((prev) => [...prev, mistake])
+            }
           />
         );
       case 'memory_match':
