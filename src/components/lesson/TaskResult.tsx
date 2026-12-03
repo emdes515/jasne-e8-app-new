@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { LumiLoadout, LumiMood, TaskDefinition, TaskEvalOutcome } from '../../types/domain';
 import { hasVisualWork, type OpenWorkDraft } from '../../lib/openWork';
+import { splitExplanationIntoSteps } from '../../lib/mathDelimiters';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
@@ -52,52 +53,6 @@ const OUTCOME_CONFIG = {
     badgeClass: 'bg-[var(--info)] text-[var(--on-info)]',
   },
 } as const;
-
-/**
- * Dzieli tekst wyjaśnienia na czytelne kroki bez rozcinania wyrażeń KaTeX `$...$`.
- */
-function splitExplanationIntoSteps(text: string): string[] {
-  const trimmed = text.trim();
-  if (!trimmed) return [];
-
-  const parts: string[] = [];
-  let current = '';
-  let inMath = false;
-
-  for (let i = 0; i < trimmed.length; i += 1) {
-    const ch = trimmed[i];
-    if (ch === '$' && trimmed[i - 1] !== '\\') {
-      inMath = !inMath;
-      current += ch;
-      continue;
-    }
-
-    current += ch;
-
-    if (!inMath && (ch === '.' || ch === ';') && (trimmed[i + 1] === ' ' || i === trimmed.length - 1)) {
-      const candidate = current.trim();
-      if (candidate.length > 0) {
-        parts.push(candidate);
-        current = '';
-      }
-    }
-  }
-
-  const tail = current.trim();
-  if (tail) parts.push(tail);
-
-  // Merge tiny fragments (e.g. "Np.") with the following step so steps stay meaningful.
-  const merged: string[] = [];
-  for (const part of parts) {
-    if (merged.length > 0 && part.length < 18) {
-      merged[merged.length - 1] = `${merged[merged.length - 1]} ${part}`;
-    } else {
-      merged.push(part);
-    }
-  }
-
-  return merged.length > 0 ? merged : [trimmed];
-}
 
 function splitPairSelection(task: TaskDefinition, value?: string): [string, string] {
   if (!value) return ['', ''];
