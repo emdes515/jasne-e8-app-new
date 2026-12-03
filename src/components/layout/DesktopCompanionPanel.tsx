@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Crown, Trophy, Check, Coins } from 'lucide-react';
+import { Crown, Trophy, Check, Coins, MessageCircleQuestion } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import {
   computeDailyGoalProgress,
@@ -15,8 +15,14 @@ import { TactileButton } from '../ui/TactileButton';
  * Right companion panel (300px wide), rendered STRICTLY at >= 1440px (min-[1440px]:flex)
  * on Start and Learn screens so that 248 + 780 + 300 + 48 = 1376px <= 1440px (AC-M6).
  */
-export function DesktopCompanionPanel({ showProgress }: { showProgress: boolean }) {
-  const { state, claimDailyChallenge, setActiveTab } = useAppState();
+export function DesktopCompanionPanel({
+  showProgress,
+  onOpenTutor,
+}: {
+  showProgress: boolean;
+  onOpenTutor?: () => void;
+}) {
+  const { state, claimDailyChallenge, setActiveTab, playSound } = useAppState();
 
   const dailyGoal = computeDailyGoalProgress({
     dailyGoalMinutes: state.dailyGoalMinutes,
@@ -51,14 +57,31 @@ export function DesktopCompanionPanel({ showProgress }: { showProgress: boolean 
             <span className="relative z-10">„{lumiCompanion.message}”</span>
           </div>
         </div>
-        <TactileButton
-          variant="secondary"
-          size="sm"
-          fullWidth
-          onClick={() => setActiveTab('profile', 'shop')}
-        >
-          Przymierzalnia Lumi
-        </TactileButton>
+        <div className="w-full space-y-2 pt-0.5">
+          {onOpenTutor && (
+            <TactileButton
+              variant="primary"
+              size="sm"
+              fullWidth
+              aria-haspopup="dialog"
+              onClick={() => {
+                playSound('tap');
+                onOpenTutor();
+              }}
+            >
+              <MessageCircleQuestion className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Zapytaj Lumi</span>
+            </TactileButton>
+          )}
+          <TactileButton
+            variant="secondary"
+            size="sm"
+            fullWidth
+            onClick={() => setActiveTab('profile', 'shop')}
+          >
+            Przymierzalnia Lumi
+          </TactileButton>
+        </div>
       </div>
 
       {showProgress && (<>{/* Cel i wyzwania są już widoczne na ekranie Start. */}

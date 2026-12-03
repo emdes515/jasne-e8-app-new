@@ -18,6 +18,7 @@ import {
 import { useAppState } from '../../context/AppStateContext';
 import { BentoTheoryCard, LessonDefinition } from '../../types/domain';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
+import { buildLessonCardContext } from '../../lib/lessonChat';
 import { formatHeartCountdown } from '../../lib/lumiCopy';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
@@ -466,7 +467,9 @@ export function BentoTheoryTabs({
           activeTabTitle,
         }}
         subjectId={lesson.subjectId}
+        stage="theory"
         cardId={currentCard.id}
+        cardContext={buildLessonCardContext(currentCard)}
         {...tutorAccess}
         freeHint={freeHint}
       />
