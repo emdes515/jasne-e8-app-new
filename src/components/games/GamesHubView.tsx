@@ -1,86 +1,54 @@
 'use client';
 
 // src/components/games/GamesHubView.tsx
-// Sekcja „Gry” (PR-08):
-// - Przestrzenny Hero flagowego Lumi Math Surfer z jednym głównym CTA „Zagraj”,
-// - Zwarta Szybka Runda (3 krótkie mini-gry),
-// - Skanowalne wiersze 20 mini-gier z filtrem działów bez powtarzanych gradientów/odznak,
-// - Odczyt rekordów wyłącznie ze `state.gameStats` (PR-07) i zapis przez `recordGameResult`
-//   oraz `applyVerifiedGameStats` (Surfer), bez zapisu do starego klucza localStorage,
-// - Kontrakt wejścia `launch` + `onExitToSource` gotowy dla PR-09.
+// Modernistyczny Hub 3 Flagowych Gier E8 (PR-14A):
+// - Zero paska filtrów działów i zero listy 21 wierszy,
+// - 3 flagowe karty gier z ilustracjami SVG `GameArtwork.tsx` (Spotlight Lumi Math Surfer
+//   + 2-kolumnowa siatka Memory Matematyczne i Błyskawica E8),
+// - Kliknięcie karty wchodzi bezpośrednio do `intro` gry z domyślnym `Miks E8`
+//   i wyborem dowolnego z 7 działów w środku,
+// - Pełna zgodność z kontraktami `GamesHubLaunchIntent` i `state.gameStats`.
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Brain,
-  ChevronRight,
-  CloudOff,
-  Gamepad2,
-  Grid3x3,
-  Link2,
-  ListOrdered,
-  Play,
-  Scale,
-  Shuffle,
-  Trophy,
-  Zap,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CloudOff, Gamepad2, Play, Trophy } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import {
   GameEngineHost,
+  type GameChapterOption,
   type GameEngineHostBaseProps,
   type GameRewardResult,
 } from './engines/GameEngineHost';
 import {
+  GAME_BLITZ_E8,
+  GAME_MEMORY_E8,
   LUMI_MATH_SURFER_GAME,
-  MATH_GAMES_CATALOG,
-  MINI_GAMES_CATALOG,
-  getGameById,
-  getQuickRoundMix,
+  getGameConfigForChapter,
+  pickFlagshipGameForChapter,
+  resolveGameByIdOrLegacy,
 } from '../../data/games';
-import type {
-  GameEngineType,
-  GameRoundResult,
-  GamesHubLaunchIntent,
-  MathGameDefinition,
+import {
+  ALL_MATH_CHAPTER_IDS,
+  type GameRoundResult,
+  type GamesHubLaunchIntent,
+  type MathGameDefinition,
 } from '../../types/games';
-import { LumiMascot } from '../mascot/LumiMascot';
+import { GameArtwork, type GameArtworkVariant } from './GameArtwork';
 import { TactileButton } from '../ui/TactileButton';
 import { soundEngine } from '../../services/audio/soundEngine';
 
 export type { GamesHubLaunchIntent };
 
 export interface GamesHubViewProps {
-  /** Opcjonalna intencja wejścia z innego widoku (Start, Nauka, Powtórki — PR-09). */
+  /** Opcjonalna intencja wejścia z innego widoku (Start, Nauka, Powtórki). */
   launch?: GamesHubLaunchIntent | null;
   /** Powrót do widoku źródłowego po zamknięciu sesji otwartej z kontekstu. */
   onExitToSource?: () => void;
 }
 
-type MiniGameEngineType = Exclude<GameEngineType, 'lumi_math_surfer'>;
+const VALID_CHAPTER_SET = new Set<string>(ALL_MATH_CHAPTER_IDS);
 
-const ENGINE_META: Record<
-  MiniGameEngineType,
-  { label: string; icon: React.ComponentType<{ className?: string }>; minutes: number }
-> = {
-  memory_match: { label: 'Memory', icon: Brain, minutes: 2 },
-  speed_swipe: { label: 'Szybkie decyzje', icon: Zap, minutes: 1 },
-  pair_connect: { label: 'Łączenie', icon: Link2, minutes: 2 },
-  step_builder: { label: 'Ułóż kroki', icon: ListOrdered, minutes: 2 },
-  scale_and_axis: { label: 'Waga i oś', icon: Scale, minutes: 2 },
-  quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },
-};
-
-const ENGINE_GROUP_ORDER: readonly MiniGameEngineType[] = [
-  'speed_swipe',
-  'memory_match',
-  'pair_connect',
-  'step_builder',
-  'scale_and_axis',
-  'quick_calculation_grid',
-];
-
-const CHAPTER_FILTERS: Array<{ id: string | null; label: string }> = [
-  { id: null, label: 'Wszystkie działy' },
+export const GAME_CHAPTER_OPTIONS: readonly GameChapterOption[] = [
+  { id: null, label: 'Miks E8 (wszystkie działy)' },
   { id: 'math_ch01', label: '1. Liczby i %' },
   { id: 'math_ch02', label: '2. Potęgi' },
   { id: 'math_ch03', label: '3. Algebra' },
@@ -90,38 +58,32 @@ const CHAPTER_FILTERS: Array<{ id: string | null; label: string }> = [
   { id: 'math_ch07', label: '7. Statystyka' },
 ];
 
-interface QuickRoundEntrySummary {
-  gameId: string;
-  name: string;
-  scorePercent: number;
-  xpAwarded: number;
-  coinsAwarded: number;
-}
-
-interface QuickRoundMixSummary {
-  entries: QuickRoundEntrySummary[];
-  averageScorePercent: number;
-  totalXp: number;
-  totalCoins: number;
-  dailyRewardCount?: number;
-  dailyRewardLimit?: number;
-  isDailyLimitReached?: boolean;
-}
-
 interface ActiveGameSession {
-  game: MathGameDefinition;
-  queue: string[];
-  totalInMix: number;
+  baseGame: MathGameDefinition;
+  configuredGame: MathGameDefinition;
+  chapterId: string | null;
   playKey: number;
-  isQuickRound: boolean;
   launchedFromSource: boolean;
-  completedEntries: QuickRoundEntrySummary[];
-  lastReward?: GameRewardResult | null;
+}
+
+function normalizeChapterId(chapterId?: string | null): string | null {
+  return chapterId && VALID_CHAPTER_SET.has(chapterId) ? chapterId : null;
 }
 
 function buildLaunchSignature(launch?: GamesHubLaunchIntent | null): string {
   if (!launch) return '';
   return `${launch.mode ?? 'catalog'}:${launch.gameId ?? ''}:${launch.chapterId ?? ''}`;
+}
+
+function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
+  switch (game.engineType) {
+    case 'lumi_math_surfer':
+      return 'surfer';
+    case 'memory_match':
+      return 'memory';
+    default:
+      return 'blitz';
+  }
 }
 
 export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
@@ -132,11 +94,7 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
     pendingGameRecords,
     setSubject,
   } = useAppState();
-  const [chapterFilter, setChapterFilter] = useState<string | null>(
-    () => (launch?.mode === 'catalog' || !launch?.mode ? launch?.chapterId ?? null : null)
-  );
   const [session, setSession] = useState<ActiveGameSession | null>(null);
-  const [mixSummary, setMixSummary] = useState<QuickRoundMixSummary | null>(null);
   const sessionRef = useRef<ActiveGameSession | null>(null);
   const appliedLaunchSigRef = useRef<string>('');
 
@@ -144,45 +102,49 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
     sessionRef.current = session;
   }, [session]);
 
-  const startSingleGame = useCallback(
-    (game: MathGameDefinition, launchedFromSource = false) => {
+  const openFlagshipGame = useCallback(
+    (
+      baseGame: MathGameDefinition,
+      chapterId: string | null = null,
+      launchedFromSource = false
+    ) => {
       soundEngine.play('tap');
-      setMixSummary(null);
+      const normalizedChapter = normalizeChapterId(chapterId);
       setSession({
-        game,
-        queue: [game.id],
-        totalInMix: 1,
+        baseGame,
+        configuredGame: getGameConfigForChapter(baseGame, normalizedChapter),
+        chapterId: normalizedChapter,
         playKey: 0,
-        isQuickRound: false,
         launchedFromSource,
-        completedEntries: [],
       });
     },
     []
   );
 
-  const startQuickRound = useCallback(
-    (overrideChapterId?: string | null, launchedFromSource = false) => {
-      soundEngine.play('tap');
-      const targetChapter =
-        overrideChapterId !== undefined ? overrideChapterId : chapterFilter;
-      const mix = getQuickRoundMix(3, Math.random, targetChapter);
-      if (mix.length === 0) return;
-      setMixSummary(null);
-      setSession({
-        game: mix[0],
-        queue: mix.map((game) => game.id),
-        totalInMix: mix.length,
-        playKey: 0,
-        isQuickRound: true,
-        launchedFromSource,
-        completedEntries: [],
-      });
-    },
-    [chapterFilter]
-  );
+  const handleSelectChapter = useCallback((nextChapterId: string | null) => {
+    soundEngine.play('tap');
+    const normalized = normalizeChapterId(nextChapterId);
+    setSession((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        chapterId: normalized,
+        configuredGame: getGameConfigForChapter(prev.baseGame, normalized),
+      };
+    });
+  }, []);
 
-  // Obsługa intencji wejścia z PR-09 (`catalog` | `game` | `quickRound`)
+  const handlePrepareRound = useCallback(() => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        configuredGame: getGameConfigForChapter(prev.baseGame, prev.chapterId),
+      };
+    });
+  }, []);
+
+  // Obsługa intencji wejścia ze Startu / Nauki / Powtórek (`catalog` | `game` | `quickRound`)
   useEffect(() => {
     const sig = buildLaunchSignature(launch);
     if (!sig || sig === appliedLaunchSigRef.current) return;
@@ -190,49 +152,27 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
     appliedLaunchSigRef.current = sig;
 
     queueMicrotask(() => {
+      const targetChapter = normalizeChapterId(launch?.chapterId);
       if (launch?.mode === 'game' && launch.gameId) {
-        const target = getGameById(launch.gameId);
+        const target = resolveGameByIdOrLegacy(launch.gameId);
         if (target) {
-          startSingleGame(target, true);
+          openFlagshipGame(target, targetChapter, true);
           return;
         }
       }
       if (launch?.mode === 'quickRound') {
-        startQuickRound(launch.chapterId ?? null, true);
-        return;
-      }
-      if (launch?.chapterId !== undefined) {
-        setChapterFilter(launch.chapterId ?? null);
+        const chosen = pickFlagshipGameForChapter(targetChapter);
+        const base =
+          resolveGameByIdOrLegacy(chosen.id) ?? LUMI_MATH_SURFER_GAME;
+        openFlagshipGame(base, targetChapter, true);
       }
     });
-  }, [launch, startQuickRound, startSingleGame, state.activeSubject]);
-
-  const filteredMiniGames = useMemo(() => {
-    if (!chapterFilter) return MINI_GAMES_CATALOG;
-    return MINI_GAMES_CATALOG.filter((game) =>
-      game.chapterIds.includes(chapterFilter)
-    );
-  }, [chapterFilter]);
-
-  const groupedMiniGames = useMemo(() => {
-    if (chapterFilter) return null;
-    return ENGINE_GROUP_ORDER.map((engineType) => ({
-      engineType,
-      meta: ENGINE_META[engineType],
-      games: MINI_GAMES_CATALOG.filter((g) => g.engineType === engineType),
-    })).filter((group) => group.games.length > 0);
-  }, [chapterFilter]);
-
-  const activeChapterLabel = useMemo(
-    () => CHAPTER_FILTERS.find((f) => f.id === chapterFilter)?.label ?? null,
-    [chapterFilter]
-  );
+  }, [launch, openFlagshipGame, state.activeSubject]);
 
   const exitSession = useCallback(() => {
     soundEngine.play('tap');
     const wasFromSource = sessionRef.current?.launchedFromSource ?? false;
     setSession(null);
-    setMixSummary(null);
     if (wasFromSource && onExitToSource) {
       onExitToSource();
     }
@@ -243,86 +183,15 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
       result: GameRoundResult,
       options?: { surferPractice?: { score: number; streak: number } }
     ): GameRewardResult => {
-      const current = sessionRef.current;
-      const isQuickRoundComplete = Boolean(
-        current?.isQuickRound &&
-          current.totalInMix >= 3 &&
-          current.queue.length === 1
-      );
       return recordGameResult(result, {
-        isQuickRoundComplete,
         surferPractice: options?.surferPractice,
       });
     },
     [recordGameResult]
   );
 
-  const handleComplete = useCallback(
-    (result: GameRoundResult, reward?: GameRewardResult | null) => {
-      const current = sessionRef.current;
-      if (!current || !current.isQuickRound) return;
-
-      const entry: QuickRoundEntrySummary = {
-        gameId: current.game.id,
-        name: current.game.name,
-        scorePercent: result.scorePercent,
-        xpAwarded: reward ? reward.xpAwarded : result.xpEarned,
-        coinsAwarded: reward?.coinsAwarded ?? result.coinsEarned,
-      };
-      setSession((prev) =>
-        prev
-          ? {
-              ...prev,
-              completedEntries: [...prev.completedEntries, entry],
-              lastReward: reward ?? null,
-            }
-          : prev
-      );
-    },
-    []
-  );
-
-  const advanceQuickRound = useCallback(() => {
-    const current = sessionRef.current;
-    if (!current) return;
-    const remaining = current.queue.slice(1);
-    if (remaining.length === 0) {
-      const entries = current.completedEntries;
-      const averageScorePercent =
-        entries.length > 0
-          ? Math.round(
-              entries.reduce((acc, e) => acc + e.scorePercent, 0) / entries.length
-            )
-          : 0;
-      const totalXp = entries.reduce((acc, e) => acc + e.xpAwarded, 0);
-      const totalCoins = entries.reduce((acc, e) => acc + e.coinsAwarded, 0);
-      setSession(null);
-      setMixSummary({
-        entries,
-        averageScorePercent,
-        totalXp,
-        totalCoins,
-        dailyRewardCount: current.lastReward?.dailyRewardCount,
-        dailyRewardLimit: current.lastReward?.dailyRewardLimit,
-        isDailyLimitReached: current.lastReward?.isDailyLimitReached,
-      });
-      return;
-    }
-    const nextGame = MATH_GAMES_CATALOG.find((game) => game.id === remaining[0]);
-    if (!nextGame) {
-      setSession(null);
-      return;
-    }
-    setSession({
-      game: nextGame,
-      queue: remaining,
-      totalInMix: current.totalInMix,
-      playKey: current.playKey + 1,
-      isQuickRound: true,
-      launchedFromSource: current.launchedFromSource,
-      completedEntries: current.completedEntries,
-      lastReward: current.lastReward,
-    });
+  const handleComplete = useCallback(() => {
+    // Pojedyncza sesja flagowej gry zapisuje wynik przez `recordGameResult` / `/api/games/surfer`.
   }, []);
 
   if (state.activeSubject !== 'math') {
@@ -357,22 +226,12 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
   }
 
   if (session) {
-    const { game } = session;
-    const stepIndex = session.totalInMix - session.queue.length + 1;
-    const hasNextInMix = session.isQuickRound && session.queue.length > 1;
-    const nextActionLabel = session.isQuickRound
-      ? hasNextInMix
-        ? `Następna gra (${stepIndex + 1}/${session.totalInMix})`
-        : 'Zobacz podsumowanie miksu'
-      : undefined;
-
+    const { configuredGame, chapterId } = session;
     return (
       <div className="w-full max-w-full overflow-x-hidden">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-sm font-bold text-[var(--text-secondary)]">
-            {session.isQuickRound
-              ? `Szybka runda · gra ${stepIndex} z ${session.totalInMix}`
-              : game.name}
+            {configuredGame.name}
           </p>
           <button
             type="button"
@@ -383,93 +242,23 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
           </button>
         </div>
         <GameHostForDefinition
-          key={`${game.id}-${session.playKey}`}
-          game={game}
-          gameId={game.id}
-          chapterId={game.chapterIds[0]}
-          name={game.name}
+          key={`${configuredGame.id}-${session.playKey}`}
+          game={configuredGame}
+          gameId={configuredGame.id}
+          chapterId={chapterId ?? undefined}
+          name={configuredGame.name}
           onComplete={handleComplete}
           recordGameResult={handleRecordGameResult}
           onVerifiedGameStats={applyVerifiedGameStats}
           onExit={exitSession}
-          nextActionLabel={nextActionLabel}
-          onNextAction={session.isQuickRound ? advanceQuickRound : undefined}
+          onPrepareRound={handlePrepareRound}
+          chapterSelector={{
+            selectedChapterId: chapterId,
+            onSelectChapter: handleSelectChapter,
+            options: GAME_CHAPTER_OPTIONS,
+          }}
         />
       </div>
-    );
-  }
-
-  if (mixSummary) {
-    return (
-      <section
-        aria-labelledby="quick-round-summary-title"
-        className="mx-auto w-full max-w-md px-3 py-4 sm:px-4"
-      >
-        <div className="study-panel p-6 text-center">
-          <Trophy
-            aria-hidden="true"
-            className="mx-auto h-10 w-10 text-[var(--accent-text)]"
-          />
-          <h1
-            id="quick-round-summary-title"
-            className="mt-2 font-display text-2xl font-extrabold text-[var(--text-primary)]"
-          >
-            Szybka runda ukończona
-          </h1>
-          <p className="mt-2 font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]">
-            {mixSummary.averageScorePercent}%
-          </p>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Średni wynik z {mixSummary.entries.length} mini-gier
-          </p>
-          <p className="mt-3 text-sm font-bold text-[var(--accent-text)]">
-            +{mixSummary.totalXp} XP · +{mixSummary.totalCoins} monet
-          </p>
-          {mixSummary.dailyRewardLimit ? (
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {mixSummary.isDailyLimitReached
-                ? `Limit dzienny (${mixSummary.dailyRewardLimit}/${mixSummary.dailyRewardLimit}) osiągnięty — tryb treningowy`
-                : `Nagradzane rundy dziś: ${mixSummary.dailyRewardCount}/${mixSummary.dailyRewardLimit}`}
-            </p>
-          ) : null}
-
-          <ul
-            className="mt-4 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left"
-            aria-label="Wyniki poszczególnych gier"
-          >
-            {mixSummary.entries.map((entry, idx) => (
-              <li
-                key={`${entry.gameId}-${idx}`}
-                className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm"
-              >
-                <span className="min-w-0 truncate font-semibold text-[var(--text-primary)]">
-                  {idx + 1}. {entry.name}
-                </span>
-                <span className="shrink-0 font-display font-extrabold tabular-nums text-[var(--accent-text)]">
-                  {entry.scorePercent}%
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-5 flex flex-col gap-2">
-            <TactileButton size="lg" fullWidth onClick={() => startQuickRound()}>
-              Nowa szybka runda
-            </TactileButton>
-            <TactileButton
-              variant="secondary"
-              size="lg"
-              fullWidth
-              onClick={() => {
-                setMixSummary(null);
-                if (onExitToSource) onExitToSource();
-              }}
-            >
-              {onExitToSource ? 'Wróć' : 'Wróć do katalogu gier'}
-            </TactileButton>
-          </div>
-        </div>
-      </section>
     );
   }
 
@@ -478,63 +267,14 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
   const surferPlays =
     state.gameStats.records[LUMI_MATH_SURFER_GAME.id]?.playsCount ?? 0;
 
-  const renderGameRow = (game: MathGameDefinition) => {
-    if (game.engineType === 'lumi_math_surfer') return null;
-    const meta = ENGINE_META[game.engineType];
-    const Icon = meta.icon;
-    const record = state.gameStats.records[game.id];
-    const hasBest = record && (record.playsCount > 0 || record.bestScore > 0);
-
-    return (
-      <li key={game.id} className="min-w-0">
-        <button
-          type="button"
-          onClick={() => startSingleGame(game)}
-          className="flex min-h-[60px] w-full cursor-pointer items-center gap-3 px-3.5 py-3 text-left transition-colors motion-reduce:transition-none hover:bg-[var(--bg-elevated)] active:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:px-4"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--accent-text)]"
-          >
-            <Icon className="h-4.5 w-4.5" />
-          </span>
-
-          <span className="min-w-0 flex-1">
-            <span className="block truncate font-display text-sm font-extrabold text-[var(--text-primary)] sm:text-base">
-              {game.name}
-            </span>
-            <span className="mt-0.5 block truncate text-xs text-[var(--text-secondary)] sm:text-sm">
-              {game.shortDescription}
-            </span>
-          </span>
-
-          <span className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-            {hasBest ? (
-              <span className="inline-flex items-center gap-1 font-display text-xs font-extrabold tabular-nums text-[var(--accent-text)]">
-                <Trophy aria-hidden="true" className="h-3.5 w-3.5" />
-                {record.bestScore}%
-              </span>
-            ) : null}
-            <span className="text-[11px] font-semibold tabular-nums text-[var(--text-secondary)]">
-              ~{meta.minutes} min
-            </span>
-          </span>
-
-          <ChevronRight
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0 text-[var(--text-secondary)]"
-          />
-        </button>
-      </li>
-    );
-  };
+  const secondaryFlagships = [GAME_MEMORY_E8, GAME_BLITZ_E8] as const;
 
   return (
     <section
       aria-labelledby="games-hub-title"
       className="w-full max-w-full space-y-5 overflow-x-hidden"
     >
-      {/* Nagłówek strony (bez kickera nad nagłówkiem) */}
+      {/* Nagłówek strony */}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h1
@@ -558,161 +298,99 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
         )}
       </div>
 
-      {/* 1. Przestrzenny Hero: Lumi Math Surfer z jednym głównym CTA „Zagraj” */}
+      {/* 1. Karta Spotlight: Lumi Math Surfer */}
       <article
-        aria-labelledby="surfer-hero-title"
-        className="study-feature overflow-hidden p-5 sm:p-6"
+        aria-labelledby="hub-surfer-title"
+        className="overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] transition-colors hover:border-[var(--accent-primary)]"
       >
-        <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0">
+        <button
+          type="button"
+          onClick={() => openFlagshipGame(LUMI_MATH_SURFER_GAME, null, false)}
+          className="grid w-full cursor-pointer grid-cols-1 items-center gap-4 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:gap-6 sm:p-6 md:grid-cols-[1.2fr_1fr]"
+        >
+          <div className="order-2 min-w-0 md:order-1">
             <h2
-              id="surfer-hero-title"
+              id="hub-surfer-title"
               className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
             >
-              Lumi Math Surfer
+              {LUMI_MATH_SURFER_GAME.name}
             </h2>
             <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
-              3 tory, szybkie bramki E8 i przeskoki nad przeszkodami. Wybierz
-              poprawną odpowiedź przed bramką i zbuduj mnożnik serii.
+              {LUMI_MATH_SURFER_GAME.shortDescription}
             </p>
-            {(surferBestScore > 0 || surferPlays > 0) && (
+            {(surferBestScore > 0 || surferBestStreak > 0 || surferPlays > 0) && (
               <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
                 <span className="inline-flex items-center gap-1 text-[var(--accent-text)]">
                   <Trophy aria-hidden="true" className="h-3.5 w-3.5" />
                   Rekord: {surferBestScore} pkt
                 </span>
-                <span>Najdłuższa seria: {surferBestStreak}</span>
+                <span>Seria: {surferBestStreak}</span>
               </p>
             )}
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <TactileButton
-                size="lg"
-                onClick={() => startSingleGame(LUMI_MATH_SURFER_GAME)}
-                className="w-full sm:w-auto sm:min-w-[180px]"
-              >
-                <Play aria-hidden="true" className="h-4 w-4 fill-current" />
-                Zagraj
-              </TactileButton>
-            </div>
+            <span className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] sm:w-auto sm:min-w-[180px]">
+              <Play aria-hidden="true" className="h-4 w-4 fill-current" />
+              Graj
+            </span>
           </div>
 
-          <div
-            className="hidden justify-center sm:flex"
-            aria-hidden="true"
-          >
-            <LumiMascot
-              mood="cool"
-              loadout={state.loadout}
-              size="lg"
-              decorative
-            />
+          <div className="order-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] md:order-2">
+            <GameArtwork variant="surfer" />
           </div>
-        </div>
+        </button>
       </article>
 
-      {/* 2. Zwarta Szybka Runda (3 krótkie mini-gry) */}
-      <div className="study-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--accent-text)]"
-          >
-            <Shuffle className="h-5 w-5" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="font-display text-base font-extrabold text-[var(--text-primary)]">
-              Szybka runda
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
-              {activeChapterLabel
-                ? `3 mini-gry (dział: ${activeChapterLabel}) · ok. 3 min`
-                : '3 losowe mini-gry ze wszystkich działów · ok. 3 min'}
-            </p>
-          </div>
-        </div>
-        <TactileButton
-          variant="secondary"
-          size="md"
-          onClick={() => startQuickRound()}
-          className="w-full shrink-0 sm:w-auto"
-        >
-          Start miksu
-        </TactileButton>
-      </div>
+      {/* 2. Karty 2 i 3: Memory Matematyczne & Błyskawica E8 */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {secondaryFlagships.map((game) => {
+          const record = state.gameStats.records[game.id];
+          const hasRecord = Boolean(
+            record && (record.bestScore > 0 || record.playsCount > 0)
+          );
+          const titleId = `hub-card-${game.id}`;
 
-      {/* 3. Filtr działów */}
-      <div
-        role="group"
-        aria-label="Filtruj mini-gry po dziale"
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-      >
-        {CHAPTER_FILTERS.map(({ id, label }) => {
-          const isActive = chapterFilter === id;
           return (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => {
-                soundEngine.play('tap');
-                setChapterFilter(id);
-              }}
-              className={`min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
-                isActive
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--text-secondary)]'
-              }`}
+            <article
+              key={game.id}
+              aria-labelledby={titleId}
+              className="flex overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] transition-colors hover:border-[var(--accent-primary)]"
             >
-              {label}
-            </button>
+              <button
+                type="button"
+                onClick={() => openFlagshipGame(game, null, false)}
+                className="flex w-full cursor-pointer flex-col justify-between gap-4 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:p-5"
+              >
+                <div className="space-y-3.5">
+                  <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                    <GameArtwork variant={artworkVariantForGame(game)} />
+                  </div>
+                  <div className="min-w-0">
+                    <h2
+                      id={titleId}
+                      className="font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)]"
+                    >
+                      {game.name}
+                    </h2>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {game.shortDescription}
+                    </p>
+                    {hasRecord && record && (
+                      <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold tabular-nums text-[var(--accent-text)]">
+                        <Trophy aria-hidden="true" className="h-3.5 w-3.5" />
+                        Rekord: {record.bestScore}%
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <span className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)]">
+                  <Play aria-hidden="true" className="h-4 w-4 fill-current" />
+                  Graj
+                </span>
+              </button>
+            </article>
           );
         })}
       </div>
-
-      {/* 4. Katalog 20 mini-gier w skanowalnych wierszach pogrupowanych wg kategorii */}
-      {groupedMiniGames ? (
-        <div className="space-y-4">
-          {groupedMiniGames.map(({ engineType, meta, games }) => (
-            <section
-              key={engineType}
-              aria-labelledby={`games-group-${engineType}`}
-              className="space-y-2"
-            >
-              <div className="flex items-baseline justify-between gap-2 px-1">
-                <h2
-                  id={`games-group-${engineType}`}
-                  className="font-display text-sm font-extrabold text-[var(--text-primary)] sm:text-base"
-                >
-                  {meta.label}
-                </h2>
-                <span className="text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
-                  {games.length} {games.length === 1 ? 'gra' : games.length < 5 ? 'gry' : 'gier'}
-                </span>
-              </div>
-              <ul
-                className="study-panel divide-y divide-[var(--border-subtle)] overflow-hidden"
-                aria-label={`Kategoria ${meta.label}`}
-              >
-                {games.map(renderGameRow)}
-              </ul>
-            </section>
-          ))}
-        </div>
-      ) : filteredMiniGames.length > 0 ? (
-        <ul
-          className="study-panel divide-y divide-[var(--border-subtle)] overflow-hidden"
-          aria-label={`Mini-gry dla działu ${activeChapterLabel ?? ''}`}
-        >
-          {filteredMiniGames.map(renderGameRow)}
-        </ul>
-      ) : (
-        <p
-          role="status"
-          className="study-panel px-4 py-6 text-center text-sm text-[var(--text-secondary)]"
-        >
-          Brak gier dla wybranego filtra — wróć do „Wszystkie działy”.
-        </p>
-      )}
     </section>
   );
 }

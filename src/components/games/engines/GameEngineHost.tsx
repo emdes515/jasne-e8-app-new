@@ -362,6 +362,28 @@ export interface GameRewardResult {
   verifiedByServer?: boolean;
 }
 
+export interface GameChapterOption {
+  id: string | null;
+  label: string;
+}
+
+export interface GameChapterSelectorProps {
+  selectedChapterId: string | null;
+  onSelectChapter: (chapterId: string | null) => void;
+  options?: readonly GameChapterOption[];
+}
+
+const DEFAULT_CHAPTER_OPTIONS: readonly GameChapterOption[] = [
+  { id: null, label: 'Miks E8 (wszystkie działy)' },
+  { id: 'math_ch01', label: '1. Liczby i %' },
+  { id: 'math_ch02', label: '2. Potęgi' },
+  { id: 'math_ch03', label: '3. Algebra' },
+  { id: 'math_ch04', label: '4. Kąty i trójkąty' },
+  { id: 'math_ch05', label: '5. Czworokąty i XY' },
+  { id: 'math_ch06', label: '6. Bryły' },
+  { id: 'math_ch07', label: '7. Statystyka' },
+];
+
 export interface GameEngineHostBaseProps {
   gameId: string;
   chapterId?: string;
@@ -380,6 +402,10 @@ export interface GameEngineHostBaseProps {
   onVerifiedGameStats?: (uid: string, stats: GameStats) => Promise<void>;
   /** Opcjonalny powrót do katalogu gier z podsumowania. */
   onExit?: () => void;
+  /** Opcjonalne przygotowanie nowej puli pytań/par przed startem lub powtórzeniem rundy. */
+  onPrepareRound?: () => void;
+  /** Opcjonalny selektor działu wyświetlany na ekranie `intro`. */
+  chapterSelector?: GameChapterSelectorProps;
   /** Etykieta przycisku przejścia do kolejnego kroku (np. w Szybkiej rundzie). */
   nextActionLabel?: string;
   /** Akcja po kliknięciu kolejnego kroku na ekranie podsumowania. */
@@ -472,6 +498,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
     recordGameResult,
     onVerifiedGameStats,
     onExit,
+    onPrepareRound,
+    chapterSelector,
     nextActionLabel,
     onNextAction,
   } = props;
@@ -554,7 +582,14 @@ export function GameEngineHost(props: GameEngineHostProps) {
       setLastReward(null);
       setSurferSettleNotice(null);
 
-      if (surferPayload.mode === 'verified' && surferPayload.pendingVerification) {
+      const isChapterPractice =
+        (chapterSelector?.selectedChapterId ?? chapterId ?? null) !== null;
+
+      if (
+        !isChapterPractice &&
+        surferPayload.mode === 'verified' &&
+        surferPayload.pendingVerification
+      ) {
         // Rozliczenie przez endpoint Surfera — pomija ogólny zapis rundy, a nagrodę
         // wyświetla dopiero po potwierdzeniu przez serwer.
         setSurferSettling(true);
@@ -613,17 +648,27 @@ export function GameEngineHost(props: GameEngineHostProps) {
           }
         });
       } else {
-        // Tryb treningowy (gość / offline) — zapisuje rekord treningowy bez XP/monet
+        // Tryb treningowy (działowy / gość / offline) — zapisuje rekord treningowy bez XP/monet
         setSurferSettling(false);
+        const practiceResult: GameRoundResult = {
+          ...baseResult,
+          surferMode: 'practice',
+        };
+        setLastResult(practiceResult);
+        if (isChapterPractice) {
+          setSurferSettleNotice(
+            'Tryb działowy — zapisano rekord i serię (nagrody XP i monet działają w Miksie E8).'
+          );
+        }
         const practiceReward =
-          recordGameResult?.(baseResult, {
+          recordGameResult?.(practiceResult, {
             surferPractice: {
               score: surferPayload.score,
               streak: surferPayload.bestStreak,
             },
           }) ?? null;
         setLastReward(practiceReward);
-        onComplete(baseResult, practiceReward);
+        onComplete(practiceResult, practiceReward);
       }
 
       setStage('round_feedback');
@@ -658,6 +703,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     );
   }, [
     chapterId,
+    chapterSelector?.selectedChapterId,
     engineType,
     gameId,
     onComplete,
@@ -667,6 +713,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
   ]);
 
   const startRound = useCallback(() => {
+    onPrepareRound?.();
     activeRunTokenRef.current += 1;
     startedAtRef.current = Date.now();
     surferPayloadRef.current = null;
@@ -680,7 +727,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setRoundKey((k) => k + 1);
     setStage('playing');
     soundEngine.play('tap');
-  }, []);
+  }, [onPrepareRound]);
 
   const controller = useMemo<GameEngineRoundController>(
     () => ({
@@ -773,7 +820,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
       className={`mx-auto w-full px-3 py-4 sm:px-4 ${isSurfer ? 'max-w-lg' : 'max-w-md'}`}
     >
       {stage === 'intro' && (
-        <div className="study-panel p-6 text-center">
+        <div className="study-panel p-5 text-center sm:p-6">
           <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
             {name ?? 'Gra matematyczna'}
           </h2>
@@ -784,9 +831,47 @@ export function GameEngineHost(props: GameEngineHostProps) {
           </p>
           <div className="mt-5">
             <TactileButton size="lg" fullWidth onClick={startRound}>
-              Start
+              Graj
             </TactileButton>
           </div>
+
+          {chapterSelector && (
+            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-left">
+              <p className="mb-2 text-center text-xs font-bold text-[var(--text-secondary)]">
+                Zakres pytań
+              </p>
+              <div
+                role="group"
+                aria-label="Wybierz zakres tematyczny"
+                className="flex flex-wrap justify-center gap-2"
+              >
+                {(chapterSelector.options ?? DEFAULT_CHAPTER_OPTIONS).map((option) => {
+                  const isActive = chapterSelector.selectedChapterId === option.id;
+                  return (
+                    <button
+                      key={option.id ?? 'mix'}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => chapterSelector.onSelectChapter(option.id)}
+                      className={`min-h-[44px] max-w-full cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                        isActive
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {isSurfer && chapterSelector.selectedChapterId !== null && (
+                <p className="mt-3 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Tryb działowy zapisuje rekord i serię; pełne nagrody XP/monet
+                  działają w Miksie E8.
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
 

@@ -278,9 +278,9 @@ export function VaultView({
               <strong className="font-bold text-[var(--text-primary)]">
                 {reviewGameRec.chapterTitle}
               </strong>{' '}
-              — {formatPolishMistakeCount(reviewGameRec.mistakeCount)}. Szybka
-              runda z puli działu ({formatPolishGameCount(chapterQuickPoolCount)}
-              , bez utraty serc).
+              — {formatPolishMistakeCount(reviewGameRec.mistakeCount)}. Jedna z{' '}
+              {formatPolishGameCount(chapterQuickPoolCount)} flagowych gier
+              ustawiona na ten dział (bez utraty serc).
             </p>
           ) : (
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">

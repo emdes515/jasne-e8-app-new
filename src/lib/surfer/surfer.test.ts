@@ -7,8 +7,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  SURFER_CHAPTER_BONUS_POOL,
   SURFER_E8_POOL,
   SURFER_POOL_VERSION,
+  getSurferPoolByVersion,
+  getSurferPoolForChapter,
   validateSurferPool,
 } from './pool';
 import {
@@ -208,4 +211,34 @@ test('isValidSurferActionLog odrzuca niemonotoniczne ticki, nieznane akcje i prz
     false,
     'Przekroczenie limitu 240 akcji jest odrzucane'
   );
+});
+
+test('SURFER_CHAPTER_BONUS_POOL i getSurferPoolForChapter zapewniają >= 12 zadań (Tier 1–3) dla każdego z 7 działów', () => {
+  const combinedErrors = validateSurferPool([...SURFER_E8_POOL, ...SURFER_CHAPTER_BONUS_POOL]);
+  assert.deepEqual(combinedErrors, []);
+  assert.equal(getSurferPoolForChapter(null), SURFER_E8_POOL);
+  assert.equal(getSurferPoolForChapter(undefined), SURFER_E8_POOL);
+
+  const chapters = [
+    'math_ch01',
+    'math_ch02',
+    'math_ch03',
+    'math_ch04',
+    'math_ch05',
+    'math_ch06',
+    'math_ch07',
+  ];
+  for (const chapterId of chapters) {
+    const pool = getSurferPoolForChapter(chapterId);
+    assert.ok(pool.length >= 12, `${chapterId}: oczekiwano min. 12 pytań, jest ${pool.length}`);
+    assert.ok(pool.every((item) => item.chapterId === chapterId), `${chapterId}: wykryto pytanie z innego działu`);
+    assert.ok(pool.some((item) => item.tier === 1), `${chapterId}: brak Tier 1`);
+    assert.ok(pool.some((item) => item.tier === 2), `${chapterId}: brak Tier 2`);
+    assert.ok(pool.some((item) => item.tier === 3), `${chapterId}: brak Tier 3`);
+
+    const sim = createSurferSimulation(12345, LUMI_MATH_SURFER_GAME.config, pool);
+    assert.equal(sim.gates.length, LUMI_MATH_SURFER_GAME.config.totalGates);
+    assert.ok(sim.gates.every((g) => g.chapterId === chapterId));
+    assert.equal(getSurferPoolByVersion(`${SURFER_POOL_VERSION}:${chapterId}`)?.length, pool.length);
+  }
 });

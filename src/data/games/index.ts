@@ -1,35 +1,45 @@
 // src/data/games/index.ts
-// Rejestr 20 gier matematycznych E8 (PR-04, plan §3.3) + generator szybkiej
-// rundy mieszanej (3 losowe mini-gry) + walidacja spójności katalogu.
+// Rejestr 3 flagowych gier matematycznych E8 (PR-14A):
+// - Lumi Math Surfer (`game_lumi_math_surfer`)
+// - Memory Matematyczne (`game_memory_e8`)
+// - Błyskawica E8 (`game_blitz_e8`)
+// Zawiera dynamiczne budowanie konfiguracji pod wybrany dział (`math_ch01..math_ch07`
+// lub `null` dla Miksu E8) oraz mapowanie historycznych ID z V1.
 
-import type { MathGameDefinition } from '../../types/games';
-import { LUMI_MATH_SURFER_GAME } from './surferGame';
-import { MEMORY_GAMES } from './memoryGames';
-import { SWIPE_PAIR_GAMES } from './swipePairGames';
-import { BUILDER_SCALE_GRID_GAMES } from './builderScaleGridGames';
+import {
+  ALL_MATH_CHAPTER_IDS,
+  type MathGameDefinition,
+} from '../../types/games';
+import { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
+import { GAME_MEMORY_E8, buildMemoryConfigForChapter } from './memoryGames';
+import { GAME_BLITZ_E8, buildBlitzConfigForChapter } from './blitzGames';
 
 export type { MathGameDefinition } from '../../types/games';
 export { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
+export {
+  GAME_MEMORY_E8,
+  MEMORY_PAIRS_BY_CHAPTER,
+  buildMemoryConfigForChapter,
+} from './memoryGames';
+export {
+  GAME_BLITZ_E8,
+  BLITZ_CARDS_BY_CHAPTER,
+  buildBlitzConfigForChapter,
+} from './blitzGames';
 
-/** 20 krótkich mini-gier w 6 silnikach (pula dla Szybkiej rundy). */
-export const MINI_GAMES_CATALOG: MathGameDefinition[] = [
-  ...MEMORY_GAMES,
-  ...SWIPE_PAIR_GAMES,
-  ...BUILDER_SCALE_GRID_GAMES,
-];
-
-/** Pełny katalog 21 gier — flagowy Lumi Math Surfer + 20 mini-gier E8. */
+/** Kanoniczny katalog 3 flagowych gier matematycznych E8. */
 export const MATH_GAMES_CATALOG: MathGameDefinition[] = [
   LUMI_MATH_SURFER_GAME,
-  ...MINI_GAMES_CATALOG,
+  GAME_MEMORY_E8,
+  GAME_BLITZ_E8,
 ];
 
-const EXPECTED_GAME_COUNT = 21;
+const EXPECTED_GAME_COUNT = 3;
+const VALID_CHAPTER_SET = new Set<string>(ALL_MATH_CHAPTER_IDS);
 
 /**
- * Walidacja spójności katalogu: dokładnie 20 gier, unikalne ID, każdy silnik
- * z poprawną konfiguracją (pairs/steps/tiles nie mogą być puste). Zwraca
- * listę błędów — pusta lista oznacza katalog gotowy do gry.
+ * Walidacja spójności katalogu 3 flagowych gier: dokładnie 3 gry, unikalne ID,
+ * pokrycie 7 działów i poprawność konfiguracji startowych.
  */
 export function validateCatalog(
   catalog: ReadonlyArray<MathGameDefinition> = MATH_GAMES_CATALOG
@@ -70,73 +80,102 @@ export function validateCatalog(
           errors.push(`${game.id}: pusta lista kart (swipe).`);
         }
         break;
-      case 'pair_connect':
-        if (game.config.pairs.length === 0) {
-          errors.push(`${game.id}: pusta lista par (pair).`);
-        }
-        break;
-      case 'step_builder':
-        if (game.config.steps.length === 0) {
-          errors.push(`${game.id}: pusta lista kroków.`);
-        }
-        break;
-      case 'scale_and_axis':
-        if (typeof game.config.targetCheck !== 'function') {
-          errors.push(`${game.id}: brak targetCheck.`);
-        }
-        break;
-      case 'quick_calculation_grid':
-        if (game.config.tiles.length === 0) {
-          errors.push(`${game.id}: pusta plansza kafelków.`);
-        }
-        break;
+      default:
+        errors.push(`${game.id}: nieobsługiwany silnik flagowy ${game.engineType}.`);
     }
   }
   return errors;
 }
 
-/** Tasowanie Fishera–Yatesa bez mutacji wejścia. */
-function shuffled<T>(items: readonly T[], rng: () => number): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    const tmp = out[i];
-    out[i] = out[j];
-    out[j] = tmp;
+/**
+ * Zwraca konfigurację wybranej gry flagowej przygotowaną pod konkretny dział
+ * (`math_ch01..math_ch07`) lub pod Miks E8 (`null`/`undefined`).
+ */
+export function getGameConfigForChapter(
+  game: MathGameDefinition,
+  chapterId?: string | null,
+  rng: () => number = Math.random
+): MathGameDefinition {
+  const validChapter =
+    chapterId && VALID_CHAPTER_SET.has(chapterId) ? chapterId : null;
+
+  switch (game.engineType) {
+    case 'lumi_math_surfer':
+      if (!validChapter) {
+        return {
+          ...game,
+          chapterIds: [...ALL_MATH_CHAPTER_IDS],
+          config: { ...game.config, poolVersion: SURFER_POOL_VERSION },
+        };
+      }
+      return {
+        ...game,
+        chapterIds: [validChapter],
+        config: {
+          ...game.config,
+          poolVersion: `${SURFER_POOL_VERSION}:${validChapter}`,
+        },
+      };
+    case 'memory_match':
+      return {
+        ...game,
+        config: buildMemoryConfigForChapter(validChapter, rng),
+      };
+    case 'speed_swipe':
+      return {
+        ...game,
+        config: buildBlitzConfigForChapter(validChapter, rng),
+      };
+    default:
+      return game;
   }
-  return out;
 }
 
 /**
- * Szybka runda (Miks E8): `count` losowych, unikalnych mini-gier z 20-gierkowej
- * puli (z wyłączeniem flagowego Lumi Math Surfera). Gdy podano `chapterId`,
- * priorytetowo dobiera mini-gry z tego działu i w razie potrzeby dopełnia.
+ * Rozwiązuje zarówno nowe kanoniczne ID 3 flagowych gier, jak i wycofane ID
+ * z katalogu V1 (aby głębokie linki i historyczne odwołania działały bez błędów).
  */
-export function getQuickRoundMix(
-  count: number = 3,
-  rng: () => number = Math.random,
-  chapterId?: string | null
-): MathGameDefinition[] {
-  const safeCount = Math.max(0, Math.min(count, MINI_GAMES_CATALOG.length));
-  if (!chapterId) {
-    return shuffled(MINI_GAMES_CATALOG, rng).slice(0, safeCount);
+export function resolveGameByIdOrLegacy(
+  gameId: string
+): MathGameDefinition | undefined {
+  const direct = MATH_GAMES_CATALOG.find((game) => game.id === gameId);
+  if (direct) return direct;
+
+  if (
+    gameId.startsWith('game_memory_') ||
+    gameId.startsWith('game_pair_') ||
+    gameId.startsWith('game_step_')
+  ) {
+    return GAME_MEMORY_E8;
   }
-  const inChapter = shuffled(
-    MINI_GAMES_CATALOG.filter((game) => game.chapterIds.includes(chapterId)),
-    rng
-  );
-  if (inChapter.length >= safeCount) {
-    return inChapter.slice(0, safeCount);
+
+  if (
+    gameId.startsWith('game_swipe_') ||
+    gameId.startsWith('game_grid_') ||
+    gameId.startsWith('game_scale_') ||
+    gameId.startsWith('game_xy_') ||
+    gameId.startsWith('game_axis_')
+  ) {
+    return GAME_BLITZ_E8;
   }
-  const pickedIds = new Set(inChapter.map((game) => game.id));
-  const rest = shuffled(
-    MINI_GAMES_CATALOG.filter((game) => !pickedIds.has(game.id)),
-    rng
-  );
-  return [...inChapter, ...rest].slice(0, safeCount);
+
+  return undefined;
 }
 
-/** Zwraca definicję gry po ID (dla mostka lekcyjnego i przywracania sesji). */
+/** Zwraca definicję gry po ID z obsługą mapowania historycznych ID V1. */
 export function getGameById(gameId: string): MathGameDefinition | undefined {
-  return MATH_GAMES_CATALOG.find((game) => game.id === gameId);
+  return resolveGameByIdOrLegacy(gameId);
+}
+
+/**
+ * Wybiera jedną z 3 flagowych gier dla wejść `mode: 'quickRound'` z `LearnPathView`
+ * lub `VaultView` i konfiguruje ją pod wskazany dział (lub Miks E8).
+ */
+export function pickFlagshipGameForChapter(
+  chapterId?: string | null,
+  rng: () => number = Math.random
+): MathGameDefinition {
+  const index = Math.floor(rng() * MATH_GAMES_CATALOG.length) % MATH_GAMES_CATALOG.length;
+  const chosen = MATH_GAMES_CATALOG[index] ?? LUMI_MATH_SURFER_GAME;
+  return getGameConfigForChapter(chosen, chapterId, rng);
 }

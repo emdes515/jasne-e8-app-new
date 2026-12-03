@@ -62,7 +62,7 @@ const ENGINE_META: Record<
   step_builder: { label: 'Ułóż kroki', icon: ListOrdered, minutes: 2 },
   scale_and_axis: { label: 'Waga i oś', icon: Scale, minutes: 2 },
   quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },
-  lumi_math_surfer: { label: 'Lumi Surfer', icon: Zap, minutes: 2 },
+  lumi_math_surfer: { label: '3-torowy runner', icon: Zap, minutes: 2 },
 };
 
 function isStarterLesson(lessonId: string): boolean {
@@ -608,12 +608,13 @@ function SubjectLearnPath({
               <div className="study-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="min-w-0">
                   <h2 className="font-display text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
-                    Mini-gry dla działu {activeChapter.chapterNumber}
+                    Gry dla działu {activeChapter.chapterNumber}
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-                    Szybka runda korzysta wyłącznie z gier tego działu (
-                    {formatPolishGameCount(activeChapterQuickGames.length)}) —
-                    bez utraty serc.
+                    Wybierz jedną z{' '}
+                    {formatPolishGameCount(activeChapterQuickGames.length)}{' '}
+                    flagowych gier ustawioną na ten dział albo wylosuj grę — bez
+                    utraty serc.
                   </p>
                 </div>
                 <TactileButton
@@ -635,8 +636,8 @@ function SubjectLearnPath({
               </div>
 
               <ul
-                aria-label={`Mini-gry działu ${activeChapter.title}`}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                aria-label={`Gry działu ${activeChapter.title}`}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
               >
                 {activeChapterGames.map((game) => {
                   const meta = ENGINE_META[game.engineType];
@@ -685,7 +686,7 @@ function SubjectLearnPath({
                           {game.shortDescription}
                         </span>
                         <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
-                          <span>Uruchom mini-grę</span>
+                          <span>Zagraj w tym dziale</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                       </button>
@@ -774,7 +775,7 @@ function SubjectLearnPath({
             }
 
             const chGames = getGamesForChapter(chapter.chapterId);
-            const previewGames = chGames.slice(0, 2);
+            const previewGames = chGames.slice(0, 3);
             const extraGamesCount = Math.max(0, chGames.length - previewGames.length);
             const chapterQuickTriggerId = `learn-chapter-quick:${chapter.chapterId}`;
 

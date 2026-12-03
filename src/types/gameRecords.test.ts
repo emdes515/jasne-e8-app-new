@@ -53,3 +53,18 @@ test('rozpoznaje identyfikatory rozgrzewek z lekcji', () => {
   assert.ok(isGameRecordEvent(event));
   assert.equal(applyGameRecordEvent(createGameStats(), event, 123).records[event.gameId].playsCount, 1);
 });
+
+test('akceptuje zarówno nowe flagowe ID gier, jak i wycofane ID z V1', () => {
+  for (const id of ['game_memory_e8', 'game_blitz_e8', 'game_memory_fractions', 'game_pair_solids_3d', 'game_xy_hunter']) {
+    assert.ok(
+      isGameRecordEvent({
+        kind: 'round',
+        roundId: `r-${id}`,
+        gameId: id,
+        scorePercent: 80,
+        completedAt: 1000,
+      }),
+      `Oczekiwano akceptacji dla ${id}`
+    );
+  }
+});
