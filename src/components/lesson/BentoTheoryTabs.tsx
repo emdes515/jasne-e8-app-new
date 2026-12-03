@@ -27,12 +27,13 @@ import { ProgressiveExampleSteps } from './ProgressiveExampleSteps';
 import { InlineLessonMiniGame } from './InlineLessonMiniGame';
 import { LessonTutorBubble } from './LessonTutorBubble';
 import { LessonTutorChatSheet } from './LessonTutorChatSheet';
-import { useLessonChatAccess } from './useLessonChatAccess';
+import type { LessonChatAccessState } from './useLessonChatAccess';
 
 interface BentoTheoryTabsProps {
   lesson: LessonDefinition;
   savedCard?: BentoTheoryCard['id'];
   review: boolean;
+  tutorAccess: LessonChatAccessState;
   onCardChange: (id: BentoTheoryCard['id']) => void;
   onClose: (completed?: boolean) => void;
   onStartTasks: () => void;
@@ -98,6 +99,7 @@ export function BentoTheoryTabs({
   lesson,
   savedCard,
   review,
+  tutorAccess,
   onCardChange,
   onClose,
   onStartTasks,
@@ -121,7 +123,6 @@ export function BentoTheoryTabs({
   const isLastCard = cardIndex === lesson.theory.length - 1;
 
   const [tutorOpen, setTutorOpen] = useState(false);
-  const { access: tutorAccess, checking: tutorChecking } = useLessonChatAccess();
   const activeTabTitle = getTabLabel(lesson, currentCard.id);
   const freeHint =
     currentCard.trap?.rightNote ||
@@ -466,8 +467,7 @@ export function BentoTheoryTabs({
         }}
         subjectId={lesson.subjectId}
         cardId={currentCard.id}
-        access={tutorAccess}
-        checking={tutorChecking}
+        {...tutorAccess}
         freeHint={freeHint}
       />
     </div>

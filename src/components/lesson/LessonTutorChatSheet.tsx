@@ -6,11 +6,12 @@
 // oraz spokojną kartę Pass E8 Pro — bez blokowania nauki.
 
 import React, { useId, useRef, useState } from 'react';
-import { LockKeyhole, LogIn, Send, Sparkles } from 'lucide-react';
+import { LockKeyhole, LogIn, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { BottomSheet } from '../ui/BottomSheet';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
+import type { LessonChatAccessState } from './useLessonChatAccess';
 import {
   LESSON_CHAT_MAX_HISTORY_MESSAGES,
   LESSON_CHAT_MAX_HISTORY_TEXT,
@@ -20,19 +21,21 @@ import {
   type LessonChatAccess,
   type LessonChatCardId,
   type LessonChatContext,
+  type LessonChatRequest,
+  type LessonChatStage,
   type LessonChatSubjectId,
 } from '../../lib/lessonChat';
 import { sendLessonChatQuestion } from '../../services/ai/lessonChatClient';
 
-interface LessonTutorChatSheetProps {
+interface LessonTutorChatSheetProps extends LessonChatAccessState {
   open: boolean;
   onClose: () => void;
   context: LessonChatContext;
   subjectId: LessonChatSubjectId;
-  cardId: LessonChatCardId;
-  access: LessonChatAccess;
-  checking: boolean;
-  /** Statyczna wskazówka z bieżącej karty teorii — zawsze darmowa. */
+  stage?: LessonChatStage;
+  cardId?: LessonChatCardId;
+  taskId?: string;
+  /** Statyczna wskazówka z bieżącej karty teorii lub zadania — zawsze darmowa. */
   freeHint: string;
 }
 
@@ -91,12 +94,24 @@ function AccessNotice({
   );
 }
 
-export function LessonTutorChatSheet({
+export function LessonTutorChatSheet(props: LessonTutorChatSheetProps) {
+  return (
+    <LessonTutorConversation
+      key={JSON.stringify([props.uid, props.context.lessonId])}
+      {...props}
+    />
+  );
+}
+
+function LessonTutorConversation({
   open,
   onClose,
   context,
   subjectId,
+  stage = 'theory',
   cardId,
+  taskId,
+  uid,
   access,
   checking,
   freeHint,
@@ -109,10 +124,11 @@ export function LessonTutorChatSheet({
   const [question, setQuestion] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failedRequest, setFailedRequest] = useState<LessonChatRequest | null>(null);
   const [serverUpgrade, setServerUpgrade] = useState(false);
   const nextMessageId = useRef(0);
 
-  const canChat = access === 'pro_chat' && !serverUpgrade;
+  const canChat = uid !== null && access === 'pro_chat' && !serverUpgrade;
   const trimmedLength = question.trim().length;
   const tooShort = trimmedLength > 0 && trimmedLength < LESSON_CHAT_MIN_QUESTION_LENGTH;
   const submitDisabled =
@@ -130,6 +146,27 @@ export function LessonTutorChatSheet({
     return message;
   };
 
+  const sendRequest = async (request: LessonChatRequest) => {
+    if (!uid) return;
+    const result = await sendLessonChatQuestion(request, uid);
+
+    if (result.status === 'ok') {
+      setFailedRequest(null);
+      pushMessage('lumi', result.answer);
+    } else if (result.status === 'upgrade_required') {
+      setFailedRequest(null);
+      setServerUpgrade(true);
+    } else if (result.status === 'unauthenticated') {
+      setFailedRequest(request);
+      setError('Sesja wygasła. Zaloguj się ponownie, żeby Lumi mogła odpowiedzieć.');
+    } else {
+      setFailedRequest(request);
+      setError(result.message);
+    }
+
+    setPending(false);
+  };
+
   const submit = async (event?: React.FormEvent) => {
     event?.preventDefault();
     if (submitDisabled) return;
@@ -139,8 +176,9 @@ export function LessonTutorChatSheet({
       chapterTitle: context.chapterTitle,
       activeTabTitle: context.activeTabTitle,
       subjectId,
-      stage: 'theory',
-      cardId,
+      stage,
+      cardId: stage === 'theory' ? cardId : undefined,
+      taskId: stage === 'tasks' ? taskId : undefined,
       question,
       history: messagesRef.current
         .slice(-LESSON_CHAT_MAX_HISTORY_MESSAGES)
@@ -155,23 +193,19 @@ export function LessonTutorChatSheet({
     }
 
     setError(null);
+    setFailedRequest(null);
     setPending(true);
     setQuestion('');
     pushMessage('student', request.question);
 
-    const result = await sendLessonChatQuestion(request);
+    await sendRequest(request);
+  };
 
-    if (result.status === 'ok') {
-      pushMessage('lumi', result.answer);
-    } else if (result.status === 'upgrade_required') {
-      setServerUpgrade(true);
-    } else if (result.status === 'auth_required') {
-      setError('Sesja wygasła. Zaloguj się ponownie, żeby Lumi mogła odpowiedzieć.');
-    } else {
-      setError(result.message);
-    }
-
-    setPending(false);
+  const retry = async () => {
+    if (!failedRequest || pending || !canChat || checking) return;
+    setError(null);
+    setPending(true);
+    await sendRequest(failedRequest);
   };
 
   return (
@@ -188,7 +222,11 @@ export function LessonTutorChatSheet({
           Nie podawaj danych osobowych.
         </p>
 
-        {!canChat ? (
+        {checking ? (
+          <p role="status" className="text-sm text-[var(--text-secondary)]">
+            Sprawdzamy dostęp do czatu Lumi…
+          </p>
+        ) : !canChat ? (
           <AccessNotice access={access} freeHint={freeHint} />
         ) : (
           <>
@@ -282,13 +320,24 @@ export function LessonTutorChatSheet({
                 </TactileButton>
               </div>
               {error && (
-                <p
+                <div
                   id={errorId}
                   role="alert"
-                  className="rounded-xl border border-[var(--danger)]/40 bg-[var(--danger)]/8 px-3 py-2 text-xs leading-relaxed text-[var(--danger)]"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--danger)]/40 bg-[var(--danger)]/8 px-3 py-2 text-xs leading-relaxed text-[var(--danger)]"
                 >
-                  {error}
-                </p>
+                  <p className="min-w-0 flex-1">{error}</p>
+                  {failedRequest && (
+                    <button
+                      type="button"
+                      disabled={pending || !canChat || checking}
+                      onClick={() => void retry()}
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--danger)] disabled:opacity-50"
+                    >
+                      <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span>Ponów</span>
+                    </button>
+                  )}
+                </div>
               )}
             </form>
           </>

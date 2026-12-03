@@ -15,8 +15,10 @@ import {
   LESSON_CHAT_MAX_HISTORY_MESSAGES,
   LESSON_CHAT_MAX_QUESTION_LENGTH,
   buildLessonChatRequest,
+  classifyLessonChatHttpError,
   isLessonChatResponse,
   isPassE8ProClaim,
+  isPassE8ProEntitlement,
   resolveLessonChatAccess,
 } from '../../lib/lessonChat';
 
@@ -74,7 +76,6 @@ test('przedmioty humanistyczne nie dostają rozgrzewki matematycznej', () => {
 test('buduje zapytanie z kontekstem lekcji i wymaganymi polami BFF', () => {
   const request = buildLessonChatRequest({
     ...baseRequest,
-    lessonId: '  lesson:1.1  ',
     chapterTitle: 'Liczby,\n potęgi i pierwiastki',
     question: '  Skąd wspólny mianownik?  ',
     idempotencyKey: 'lesson_chat_test_1',
@@ -233,4 +234,59 @@ test('czyta wyłącznie jednoznaczne claimy Pass E8 Pro', () => {
   assert.equal(isPassE8ProClaim({}), false);
   assert.equal(isPassE8ProClaim(null), false);
   assert.equal(isPassE8ProClaim('admin'), false);
+});
+
+test('odrzuca lessonId zawierające białe znaki', () => {
+  for (const lessonId of ['lesson 1.1', 'lesson\n1.1', ' lesson:1.1', 'lesson:1.1\n']) {
+    assert.equal(
+      buildLessonChatRequest({ ...baseRequest, lessonId, question: 'Jak to policzyć?' }),
+      null
+    );
+  }
+});
+
+test('rozpoznaje aktywny Pass E8 Pro z dokumentu Firestore entitlements', () => {
+  const now = 1_700_000_000_000;
+  assert.equal(
+    isPassE8ProEntitlement({ plan: 'pro_monthly', planStatus: 'active' }, now),
+    true
+  );
+  assert.equal(
+    isPassE8ProEntitlement(
+      { plan: 'pro_season', planStatus: 'active', planExpiresAt: { toMillis: () => now + 60_000 } },
+      now
+    ),
+    true
+  );
+  assert.equal(
+    isPassE8ProEntitlement(
+      { plan: 'pro_year', planStatus: 'active', planExpiresAt: { toMillis: () => now - 1 } },
+      now
+    ),
+    false
+  );
+  assert.equal(
+    isPassE8ProEntitlement({ plan: 'pro_monthly', planStatus: 'expired' }, now),
+    false
+  );
+  assert.equal(
+    isPassE8ProEntitlement({ plan: 'free', planStatus: 'active' }, now),
+    false
+  );
+  assert.equal(isPassE8ProEntitlement(null, now), false);
+});
+
+test('rozróżnia 401 invalid_app od wygasłej sesji użytkownika', () => {
+  assert.deepEqual(
+    classifyLessonChatHttpError(401, {
+      code: 'invalid_app',
+      error: 'Weryfikacja aplikacji nie powiodła się.',
+    }),
+    { status: 'invalid_app', message: 'Weryfikacja aplikacji nie powiodła się.' }
+  );
+  assert.deepEqual(
+    classifyLessonChatHttpError(401, { code: 'unauthorized', error: 'Wymagana jest ważna sesja.' }),
+    { status: 'unauthenticated' }
+  );
+  assert.deepEqual(classifyLessonChatHttpError(403, null), { status: 'upgrade_required' });
 });

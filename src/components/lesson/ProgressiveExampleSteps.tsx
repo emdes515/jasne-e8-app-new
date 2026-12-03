@@ -36,8 +36,8 @@ function CheckpointCard({
   const feedback = selectedId
     ? checkpoint.feedbackByOptionId?.[selectedId] ??
       (isCorrect
-        ? 'Dobrze — możesz przejść do kolejnej karty albo zadań.'
-        : 'Jeszcze nie — wróć do ostatniego kroku i sprawdź, co mówi o tym wzór.')
+        ? 'Dobrze — możesz odsłonić wynik i porównać go ze swoją odpowiedzią.'
+        : 'Jeszcze nie — sprawdź wzór i spróbuj ponownie.')
     : null;
 
   return (
@@ -120,9 +120,13 @@ export function ProgressiveExampleSteps({
   isHumanities,
   onReveal,
 }: ProgressiveExampleStepsProps) {
-  const [visibleCount, setVisibleCount] = useState(1);
+  const [visibleCount, setVisibleCount] = useState(() =>
+    checkpoint && steps.length === 1 ? 0 : Math.min(1, steps.length)
+  );
   const reducedMotion = useHydrationSafeReducedMotion();
   const allRevealed = visibleCount >= steps.length;
+  const beforeResult = steps.length - 1;
+  const showCheckpoint = checkpoint && visibleCount >= beforeResult;
   const countId = useId();
 
   const revealNext = () => {
@@ -131,7 +135,7 @@ export function ProgressiveExampleSteps({
   };
 
   const revealAll = () => {
-    setVisibleCount(steps.length);
+    setVisibleCount(checkpoint ? beforeResult : steps.length);
     onReveal?.();
   };
 
@@ -151,62 +155,70 @@ export function ProgressiveExampleSteps({
       </div>
 
       <ol className="space-y-2.5" aria-labelledby={countId}>
-        {steps.slice(0, visibleCount).map((step, index) => {
-          const isResultStep = index === steps.length - 1;
+        {steps.map((step, index) => {
+          const isResultStep = index === beforeResult;
           return (
-            <motion.li
-              key={step.stepNumber}
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
-              className={`rounded-2xl border p-3.5 sm:p-4 ${
-                isResultStep
-                  ? 'border-[var(--success)]/55 bg-[var(--success)]/8'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                <span
-                  aria-hidden="true"
-                  className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold font-display tabular-nums ${
-                    isResultStep
-                      ? 'bg-[var(--success)] text-[var(--on-success)]'
-                      : 'bg-[var(--accent-primary)]/14 text-[var(--accent-text)]'
-                  }`}
-                >
-                  {step.stepNumber}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    <MathText text={step.content} />
-                  </p>
-                  {step.equations?.map((equation) =>
-                    isHumanities ? (
-                      <div
-                        key={equation}
-                        className={`mt-2 rounded-xl border px-3 py-2 text-sm leading-relaxed ${
-                          isResultStep
-                            ? 'border-[var(--success)]/45 bg-[var(--success)]/10 font-semibold text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] border-l-2 border-l-[var(--accent-primary)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
-                        }`}
-                      >
-                        <EditorialText text={equation} />
-                      </div>
-                    ) : (
-                      <div
-                        key={equation}
-                        className="mt-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2"
-                      >
-                        <MathText text={equation} block />
-                      </div>
-                    )
-                  )}
+            <React.Fragment key={step.stepNumber}>
+              {isResultStep && showCheckpoint && checkpoint && (
+                <li className="list-none">
+                  <CheckpointCard checkpoint={checkpoint} />
+                </li>
+              )}
+              {index < visibleCount && (
+                <motion.li
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
+                className={`rounded-2xl border p-3.5 sm:p-4 ${
+                  isResultStep
+                    ? 'border-[var(--success)]/55 bg-[var(--success)]/8'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold font-display tabular-nums ${
+                      isResultStep
+                        ? 'bg-[var(--success)] text-[var(--on-success)]'
+                        : 'bg-[var(--accent-primary)]/14 text-[var(--accent-text)]'
+                    }`}
+                  >
+                    {step.stepNumber}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      <MathText text={step.content} />
+                    </p>
+                    {step.equations?.map((equation) =>
+                      isHumanities ? (
+                        <div
+                          key={equation}
+                          className={`mt-2 rounded-xl border px-3 py-2 text-sm leading-relaxed ${
+                            isResultStep
+                              ? 'border-[var(--success)]/45 bg-[var(--success)]/10 font-semibold text-[var(--text-primary)]'
+                              : 'border-[var(--border-subtle)] border-l-2 border-l-[var(--accent-primary)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                          }`}
+                        >
+                          <EditorialText text={equation} />
+                        </div>
+                      ) : (
+                        <div
+                          key={equation}
+                          className="mt-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2"
+                        >
+                          <MathText text={equation} block />
+                        </div>
+                      )
+                    )}
+                  </div>
                 </div>
-              </div>
-            </motion.li>
+                </motion.li>
+              )}
+            </React.Fragment>
           );
         })}
       </ol>
@@ -222,12 +234,14 @@ export function ProgressiveExampleSteps({
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <TactileButton variant="secondary" size="sm" fullWidth onClick={revealNext}>
               <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-              <span>Pokaż kolejny krok</span>
+              <span>{showCheckpoint ? 'Pokaż wynik' : 'Pokaż kolejny krok'}</span>
             </TactileButton>
-            <TactileButton variant="secondary" size="sm" fullWidth onClick={revealAll}>
-              <ChevronsDown className="size-4 shrink-0" aria-hidden="true" />
-              <span>Pokaż wszystkie kroki</span>
-            </TactileButton>
+            {!showCheckpoint && (
+              <TactileButton variant="secondary" size="sm" fullWidth onClick={revealAll}>
+                <ChevronsDown className="size-4 shrink-0" aria-hidden="true" />
+                <span>{checkpoint ? 'Przejdź do checkpointu' : 'Pokaż wszystkie kroki'}</span>
+              </TactileButton>
+            )}
           </div>
         </div>
       )}
@@ -238,8 +252,6 @@ export function ProgressiveExampleSteps({
           <span>Wszystkie kroki odsłonięte — czas sprawdzić je w zadaniu.</span>
         </p>
       )}
-
-      {allRevealed && checkpoint && <CheckpointCard checkpoint={checkpoint} />}
     </div>
   );
 }

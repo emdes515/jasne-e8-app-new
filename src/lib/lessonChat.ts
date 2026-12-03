@@ -12,7 +12,8 @@ export const LESSON_CHAT_MAX_HISTORY_MESSAGES = 6;
 export const LESSON_CHAT_MAX_HISTORY_TEXT = 600;
 
 const IDEMPOTENCY_KEY_PATTERN = /^[a-zA-Z0-9_:-]{1,128}$/;
-const TASK_ID_PATTERN = /^[a-zA-Z0-9_.:-]{1,128}$/;
+const CONTENT_ID_PATTERN = /^[a-zA-Z0-9_.:-]{1,128}$/;
+const PRO_PLANS = new Set(['pro_monthly', 'pro_season', 'pro_year']);
 
 export type LessonChatSubjectId = 'math' | 'polish' | 'english';
 export type LessonChatStage = 'theory' | 'tasks';
@@ -53,7 +54,7 @@ export type LessonChatAccess = 'pro_chat' | 'upgrade' | 'sign_in';
 
 export interface LessonChatAccessInput {
   hasStudentAccount: boolean;
-  /** Potwierdzony serwerowo atrybut konta (custom claim `passE8Pro`). */
+  /** Dostęp ustalony z dokumentu uprawnień lub claimów konta. */
   hasProPass: boolean;
 }
 
@@ -123,12 +124,13 @@ export function buildLessonChatRequest(input: {
   history?: unknown;
   idempotencyKey?: unknown;
 }): LessonChatRequest | null {
-  const lessonId = cleanSingleLine(input.lessonId);
+  const { lessonId } = input;
   const chapterTitle = cleanSingleLine(input.chapterTitle);
   const activeTabTitle = cleanSingleLine(input.activeTabTitle);
   const question = cleanSingleLine(input.question);
 
-  if (!lessonId || !chapterTitle || !activeTabTitle) return null;
+  if (typeof lessonId !== 'string' || /\s/.test(lessonId) || !CONTENT_ID_PATTERN.test(lessonId)) return null;
+  if (!chapterTitle || !activeTabTitle) return null;
   if (!isSubjectId(input.subjectId) || !isStage(input.stage)) return null;
   const questionLength = [...question].length;
   if (questionLength < LESSON_CHAT_MIN_QUESTION_LENGTH) return null;
@@ -138,7 +140,7 @@ export function buildLessonChatRequest(input: {
   if (cardId !== undefined && !isCardId(cardId)) return null;
 
   const taskId = input.taskId === undefined ? undefined : cleanSingleLine(input.taskId);
-  if (taskId !== undefined && (input.stage !== 'tasks' || !TASK_ID_PATTERN.test(taskId))) {
+  if (taskId !== undefined && (input.stage !== 'tasks' || !CONTENT_ID_PATTERN.test(taskId))) {
     return null;
   }
 
@@ -184,6 +186,94 @@ export function isPassE8ProClaim(claims: unknown): boolean {
   if (!claims || typeof claims !== 'object' || Array.isArray(claims)) return false;
   const record = claims as Record<string, unknown>;
   return record.passE8Pro === true || record.e8Pro === true || record.isPro === true;
+}
+
+function readEntitlementMillis(value: unknown): number | null | 'invalid' {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'object' && typeof (value as { toMillis?: unknown }).toMillis === 'function') {
+    const ms = (value as { toMillis: () => unknown }).toMillis();
+    return typeof ms === 'number' && Number.isFinite(ms) ? ms : 'invalid';
+  }
+  return 'invalid';
+}
+
+/**
+ * Czy dokument `users/{uid}/private/entitlements` potwierdza aktywny Pass E8 Pro
+ * zgodnie z walidacją backendu `/api/ai/lesson-chat`.
+ */
+export function isPassE8ProEntitlement(data: unknown, nowMs = Date.now()): boolean {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const record = data as Record<string, unknown>;
+  if (typeof record.plan !== 'string' || !PRO_PLANS.has(record.plan)) return false;
+  if (record.planStatus !== 'active') return false;
+  const expiresAt = readEntitlementMillis(record.planExpiresAt);
+  if (expiresAt === 'invalid') return false;
+  if (expiresAt !== null && expiresAt <= nowMs) return false;
+  return true;
+}
+
+export type LessonChatResult =
+  | { status: 'ok'; answer: string }
+  | { status: 'upgrade_required' }
+  | { status: 'unauthenticated' }
+  | { status: 'invalid_app'; message: string }
+  | { status: 'unavailable'; message: string };
+
+function messageFromErrorBody(body: unknown, fallback: string): string {
+  if (body && typeof body === 'object' && !Array.isArray(body)) {
+    const error = (body as { error?: unknown }).error;
+    if (typeof error === 'string' && error.trim()) return error.trim();
+  }
+  return fallback;
+}
+
+/** Rozróżnia wygasłą sesję użytkownika (`401`) od błędu weryfikacji App Check (`invalid_app`). */
+export function classifyLessonChatHttpError(
+  status: number,
+  body: unknown
+): Exclude<LessonChatResult, { status: 'ok' }> {
+  if (status === 401) {
+    const code =
+      body && typeof body === 'object' && !Array.isArray(body)
+        ? (body as { code?: unknown }).code
+        : undefined;
+    if (code === 'invalid_app') {
+      return {
+        status: 'invalid_app',
+        message: messageFromErrorBody(
+          body,
+          'Weryfikacja aplikacji nie powiodła się. Odśwież stronę i spróbuj ponownie.'
+        ),
+      };
+    }
+    return { status: 'unauthenticated' };
+  }
+  if (status === 403) return { status: 'upgrade_required' };
+  if (status === 402) {
+    return {
+      status: 'unavailable',
+      message: messageFromErrorBody(
+        body,
+        'Pula pytań do Lumi na ten miesiąc została wyczerpana.'
+      ),
+    };
+  }
+  if (status === 429) {
+    return {
+      status: 'unavailable',
+      message: messageFromErrorBody(
+        body,
+        'Lumi potrzebuje krótkiej przerwy. Spróbuj ponownie za kilka minut.'
+      ),
+    };
+  }
+  return {
+    status: 'unavailable',
+    message: messageFromErrorBody(
+      body,
+      'Lumi nie może teraz odpowiedzieć. Spróbuj ponownie za chwilę.'
+    ),
+  };
 }
 
 /**
