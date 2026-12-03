@@ -33,12 +33,17 @@ import { soundEngine } from '../../../services/audio/soundEngine';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
+import { Check } from 'lucide-react';
+import { GameArtwork, type GameArtworkVariant } from '../GameArtwork';
 import {
   LumiMathSurferEngine,
   type SurferRunCompletionPayload,
 } from './LumiMathSurferEngine';
 import { MemoryMatchEngine } from './MemoryMatchEngine';
-import { SpeedSwipeEngine } from './SpeedSwipeEngine';
+import {
+  SpeedSwipeEngine,
+  type SpeedSwipeMistake,
+} from './SpeedSwipeEngine';
 import { PairConnectEngine } from './PairConnectEngine';
 import { StepBuilderEngine } from './StepBuilderEngine';
 import { InteractiveScaleAndAxisEngine } from './InteractiveScaleAndAxisEngine';
@@ -402,6 +407,10 @@ export interface GameEngineHostBaseProps {
   onVerifiedGameStats?: (uid: string, stats: GameStats) => Promise<void>;
   /** Opcjonalny powrót do katalogu gier z podsumowania. */
   onExit?: () => void;
+  /** Realna etykieta celu powrotu na ekranach intro/podsumowania (np. „Wróć do nauki”). */
+  exitLabel?: string;
+  /** Powiadomienie rodzica o zmianie etapu sesji (`intro` / `playing` / `summary`). */
+  onStageChange?: (stage: GameSessionStage) => void;
   /** Opcjonalne przygotowanie nowej puli pytań/par przed startem lub powtórzeniem rundy. */
   onPrepareRound?: () => void;
   /** Opcjonalny selektor działu wyświetlany na ekranie `intro`. */
@@ -518,6 +527,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const [lastReward, setLastReward] = useState<GameRewardResult | null>(null);
   const [surferSettling, setSurferSettling] = useState(false);
   const [surferSettleNotice, setSurferSettleNotice] = useState<string | null>(null);
+  const [swipeMistakes, setSwipeMistakes] = useState<SpeedSwipeMistake[]>([]);
+  const [showMistakes, setShowMistakes] = useState(false);
   const statsTrackerRef = useRef(createRoundStatsTracker());
   const startedAtRef = useRef(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -724,6 +735,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setLastReward(null);
     setSurferSettling(false);
     setSurferSettleNotice(null);
+    setSwipeMistakes([]);
+    setShowMistakes(false);
     setRoundKey((k) => k + 1);
     setStage('playing');
     soundEngine.play('tap');
@@ -773,6 +786,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
             config={props.config}
             controller={controller}
             roundKey={roundKey}
+            onRecordMistake={(mistake) =>
+              setSwipeMistakes((prev) => [...prev, mistake])
+            }
           />
         );
       case 'pair_connect':
@@ -812,75 +828,183 @@ export function GameEngineHost(props: GameEngineHostProps) {
     }
   };
 
+  const { onStageChange, exitLabel } = props;
+
+  useEffect(() => {
+    onStageChange?.(stage);
+  }, [onStageChange, stage]);
+
   const isSurfer = engineType === 'lumi_math_surfer';
+  const artworkVariant: GameArtworkVariant = isSurfer
+    ? 'surfer'
+    : engineType === 'memory_match'
+      ? 'memory'
+      : 'blitz';
+
+  const chapterOptions = chapterSelector?.options ?? DEFAULT_CHAPTER_OPTIONS;
+  const singleChapterOptions = chapterOptions.filter((opt) => opt.id !== null);
+  const selectedChapterOption = singleChapterOptions.find(
+    (opt) => opt.id === chapterSelector?.selectedChapterId
+  );
+  const isSingleChapterSelected = Boolean(selectedChapterOption);
+  const scopeTab: 'mix' | 'chapter' = isSingleChapterSelected
+    ? 'chapter'
+    : 'mix';
+
+  const cleanChapterTitle = selectedChapterOption
+    ? selectedChapterOption.label.replace(/^\d+\.\s*/, '')
+    : '';
+  const startCtaLabel = isSingleChapterSelected
+    ? `Zagraj · ${cleanChapterTitle}`
+    : 'Zagraj w miks';
+
+  const introHint = isSurfer
+    ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. W grach zachowujesz serca.'
+    : engineType === 'memory_match'
+      ? 'Odkryj dwie karty i połącz pasujące pary. W grach zachowujesz serca.'
+      : engineType === 'speed_swipe'
+        ? 'Oceń wyrażenie w locie — przesuń kartę w lewo, w prawo lub w górę. W grach zachowujesz serca.'
+        : `${ENGINE_LABELS[engineType]} · w grach zachowujesz serca.`;
+
+  const hostWidthClass =
+    stage === 'playing'
+      ? isSurfer || engineType === 'memory_match'
+        ? 'max-w-3xl'
+        : 'max-w-xl'
+      : 'max-w-lg';
 
   return (
     <section
       aria-label={name ? `Gra: ${name}` : 'Gra matematyczna'}
-      className={`mx-auto w-full px-3 py-4 sm:px-4 ${isSurfer ? 'max-w-lg' : 'max-w-md'}`}
+      className={`mx-auto w-full px-1.5 py-2 sm:px-4 sm:py-4 ${hostWidthClass}`}
     >
       {stage === 'intro' && (
-        <div className="study-panel p-5 text-center sm:p-6">
+        <div className="study-panel overflow-hidden p-4 text-center sm:p-6">
+          <div className="mx-auto mb-3 h-24 w-48 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <GameArtwork variant={artworkVariant} />
+          </div>
           <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
             {name ?? 'Gra matematyczna'}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-            {isSurfer
-              ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. Błąd przerywa wyłącznie serię — serca są bezpieczne.'
-              : `${ENGINE_LABELS[engineType]} · bez utraty serc — błąd resetuje wyłącznie combo.`}
+          <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+            {introHint}
           </p>
-          <div className="mt-5">
-            <TactileButton size="lg" fullWidth onClick={startRound}>
-              Graj
-            </TactileButton>
-          </div>
 
           {chapterSelector && (
             <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-left">
-              <p className="mb-2 text-center text-xs font-bold text-[var(--text-secondary)]">
+              <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 Zakres pytań
               </p>
               <div
-                role="group"
-                aria-label="Wybierz zakres tematyczny"
-                className="flex flex-wrap justify-center gap-2"
+                role="tablist"
+                aria-label="Tryb wyboru zakresu"
+                className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1"
               >
-                {(chapterSelector.options ?? DEFAULT_CHAPTER_OPTIONS).map((option) => {
-                  const isActive = chapterSelector.selectedChapterId === option.id;
-                  return (
-                    <button
-                      key={option.id ?? 'mix'}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => chapterSelector.onSelectChapter(option.id)}
-                      className={`min-h-[44px] max-w-full cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
-                        isActive
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scopeTab === 'mix'}
+                  onClick={() => {
+                    chapterSelector.onSelectChapter(null);
+                  }}
+                  className={`min-h-[42px] cursor-pointer rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm ${
+                    scopeTab === 'mix'
+                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  Miks E8 (wszystkie)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scopeTab === 'chapter'}
+                  onClick={() => {
+                    if (!selectedChapterOption && singleChapterOptions[0]) {
+                      chapterSelector.onSelectChapter(singleChapterOptions[0].id);
+                    }
+                  }}
+                  className={`min-h-[42px] cursor-pointer rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm ${
+                    scopeTab === 'chapter'
+                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  Jeden dział
+                </button>
               </div>
-              {isSurfer && chapterSelector.selectedChapterId !== null && (
-                <p className="mt-3 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Tryb działowy zapisuje rekord i serię; pełne nagrody XP/monet
-                  działają w Miksie E8.
+
+              {scopeTab === 'chapter' && (
+                <div
+                  role="radiogroup"
+                  aria-label="Wybierz dział"
+                  className="mt-3 grid gap-1.5"
+                >
+                  {singleChapterOptions.map((option, idx) => {
+                    const isActive =
+                      chapterSelector.selectedChapterId === option.id;
+                    const labelText = option.label.replace(/^\d+\.\s*/, '');
+                    return (
+                      <button
+                        key={option.id ?? idx}
+                        type="button"
+                        role="radio"
+                        aria-checked={isActive}
+                        onClick={() => chapterSelector.onSelectChapter(option.id)}
+                        className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                          isActive
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 font-bold text-[var(--text-primary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-medium text-[var(--text-secondary)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold tabular-nums ${
+                              isActive
+                                ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                            }`}
+                          >
+                            {idx + 1}
+                          </span>
+                          <span className="truncate">{labelText}</span>
+                        </span>
+                        {isActive && (
+                          <Check
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {isSurfer && isSingleChapterSelected && (
+                <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Tryb działowy zapisuje rekord i serię. Nagrody XP oraz monet
+                  naliczają się w Miksie E8.
                 </p>
               )}
             </div>
           )}
+
+          <div className="mt-5">
+            <TactileButton size="lg" fullWidth onClick={startRound}>
+              {startCtaLabel}
+            </TactileButton>
+          </div>
         </div>
       )}
 
       {stage !== 'intro' && (
         <>
-          {/* Flagowe gry wyświetlają własny HUD podczas rozgrywki. */}
-          {!isSurfer && (
-            stage !== 'playing' || (engineType !== 'memory_match' && engineType !== 'speed_swipe')
-          ) && (
+          {/* Flagowe gry wyświetlają własny HUD podczas rozgrywki; w podsumowaniu wynik nie jest dublowany. */}
+          {stage === 'playing' &&
+            !isSurfer &&
+            engineType !== 'memory_match' &&
+            engineType !== 'speed_swipe' && (
             <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span
@@ -981,7 +1105,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       aria-live="polite"
                       className="mt-4 text-sm font-semibold text-[var(--text-secondary)]"
                     >
-                      Weryfikuję bieg i potwierdzam nagrodę…
+                      Zapisywanie wyniku…
                     </p>
                   ) : lastReward?.verifiedByServer ? (
                     <>
@@ -1032,6 +1156,47 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   ) : null}
                 </>
               )}
+              {swipeMistakes.length > 0 && (
+                <div className="mt-4 text-left">
+                  <button
+                    type="button"
+                    onClick={() => setShowMistakes((v) => !v)}
+                    className="flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm"
+                  >
+                    <span>
+                      Przejrzyj pomyłki ({swipeMistakes.length})
+                    </span>
+                    <span className="text-[var(--accent-text)]">
+                      {showMistakes ? 'Ukryj' : 'Rozwiń'}
+                    </span>
+                  </button>
+                  {showMistakes && (
+                    <ul className="mt-2 space-y-2">
+                      {swipeMistakes.map((item, idx) => (
+                        <li
+                          key={idx}
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs leading-relaxed"
+                        >
+                          <p className="font-bold text-[var(--text-primary)]">
+                            <MathText text={item.prompt} />
+                          </p>
+                          <p className="mt-1 text-[var(--danger-text)]">
+                            Twój wybór: <MathText text={item.chosenLabel} />
+                          </p>
+                          <p className="text-[var(--success-text)]">
+                            Poprawnie: <MathText text={item.correctLabel} />
+                          </p>
+                          {item.note ? (
+                            <p className="mt-1 text-[var(--text-secondary)]">
+                              <MathText text={item.note} />
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
               <div className="mt-5 flex flex-col gap-2">
                 {onNextAction ? (
                   <TactileButton
@@ -1059,7 +1224,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       onExit();
                     }}
                   >
-                    Wróć do gier
+                    {exitLabel ?? 'Wróć do gier'}
                   </TactileButton>
                 )}
               </div>

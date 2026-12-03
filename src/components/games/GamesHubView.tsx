@@ -40,7 +40,7 @@ export type { GamesHubLaunchIntent };
 
 export interface GamesHubViewProps {
   /** Opcjonalna intencja wejścia z innego widoku (Start, Nauka, Powtórki). */
-  launch?: GamesHubLaunchIntent | null;
+  launch?: (GamesHubLaunchIntent & { sourceTab?: string }) | null;
   /** Powrót do widoku źródłowego po zamknięciu sesji otwartej z kontekstu. */
   onExitToSource?: () => void;
   onPlayingChange?: (playing: boolean) => void;
@@ -96,6 +96,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     setSubject,
   } = useAppState();
   const [session, setSession] = useState<ActiveGameSession | null>(null);
+  const [sessionStage, setSessionStage] = useState<'intro' | 'playing' | 'summary' | 'round_feedback'>('intro');
   const sessionRef = useRef<ActiveGameSession | null>(null);
   const appliedLaunchSigRef = useRef<string>('');
   const playing = state.activeSubject === 'math' && Boolean(session);
@@ -234,10 +235,21 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
   }
 
   if (session) {
-    const { configuredGame, chapterId } = session;
+    const { configuredGame, chapterId, launchedFromSource } = session;
+    const exitTargetLabel = launchedFromSource && onExitToSource
+      ? launch?.sourceTab === 'vault'
+        ? 'Wróć do powtórek'
+        : launch?.sourceTab === 'learn'
+          ? 'Wróć do nauki'
+          : launch?.sourceTab === 'start'
+            ? 'Wróć na Start'
+            : 'Wróć'
+      : 'Wróć do gier';
+    const headerExitLabel =
+      sessionStage === 'playing' ? 'Zakończ rundę' : exitTargetLabel;
     return (
       <div className="w-full max-w-full overflow-x-hidden">
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-2 flex items-center justify-between gap-3 px-1">
           <p className="min-w-0 truncate text-sm font-bold text-[var(--text-secondary)]">
             {configuredGame.name}
           </p>
@@ -246,7 +258,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             onClick={exitSession}
             className="min-h-[44px] shrink-0 cursor-pointer rounded-xl px-3 text-sm font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
           >
-            Zakończ
+            {headerExitLabel}
           </button>
         </div>
         <GameHostForDefinition
@@ -259,6 +271,8 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           recordGameResult={handleRecordGameResult}
           onVerifiedGameStats={applyVerifiedGameStats}
           onExit={exitSession}
+          exitLabel={exitTargetLabel}
+          onStageChange={setSessionStage}
           onPrepareRound={handlePrepareRound}
           chapterSelector={{
             selectedChapterId: chapterId,

@@ -72,10 +72,18 @@ export function ensureMathDelimiters(raw: string, forceWrap = false): string {
 // Komponent silnika
 // ---------------------------------------------------------------------------
 
+export interface SpeedSwipeMistake {
+  prompt: string;
+  chosenLabel: string;
+  correctLabel: string;
+  note: string;
+}
+
 export interface SpeedSwipeEngineProps {
   config: SpeedSwipeConfig;
   controller: GameEngineRoundController;
   roundKey?: number;
+  onRecordMistake?: (mistake: SpeedSwipeMistake) => void;
 }
 
 const WRONG_FEEDBACK_MS = 1400;
@@ -91,6 +99,7 @@ export function SpeedSwipeEngine({
   config,
   controller,
   roundKey = 0,
+  onRecordMistake,
 }: SpeedSwipeEngineProps) {
   const reducedMotion = useHydrationSafeReducedMotion();
   const [index, setIndex] = useState(0);
@@ -157,6 +166,24 @@ export function SpeedSwipeEngine({
           reducedMotion ? 0 : CORRECT_FEEDBACK_MS
         );
       } else {
+        const chosenLabel =
+          side === 'left'
+            ? card.leftChoice
+            : side === 'right'
+              ? card.rightChoice
+              : (card.middleChoice ?? '');
+        const correctLabel =
+          card.correctSide === 'left'
+            ? card.leftChoice
+            : card.correctSide === 'right'
+              ? card.rightChoice
+              : (card.middleChoice ?? '');
+        onRecordMistake?.({
+          prompt: card.formula ? `${card.prompt} (${card.formula})` : card.prompt,
+          chosenLabel,
+          correctLabel,
+          note: card.trapNote,
+        });
         controller.onMoveWrong(card.trapNote);
         setStreak(0);
         setPhase('wrong');
@@ -166,7 +193,7 @@ export function SpeedSwipeEngine({
         );
       }
     },
-    [advance, card, config.cards.length, controller, index, phase, reducedMotion]
+    [advance, card, config.cards.length, controller, index, onRecordMistake, phase, reducedMotion]
   );
 
   // Klawiatura: strzałki w bok, strzałka w górę dla opcji środkowej.
@@ -403,7 +430,7 @@ export function SpeedSwipeEngine({
         ) : phase === 'wrong' ? (
           <>
             <XCircle aria-hidden="true" className="size-4 shrink-0" />
-            <span><strong>Pułapka CKE.</strong> <MathText text={card.trapNote} /></span>
+            <span><strong>Wyjaśnienie:</strong> <MathText text={card.trapNote} /></span>
           </>
         ) : null}
       </div>
