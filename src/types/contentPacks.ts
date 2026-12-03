@@ -296,6 +296,7 @@ export function mapRemoteTaskToTaskDefinition(remote: RemoteTaskRecord): TaskDef
     id: remote.id,
     subjectId: remote.subjectId,
     type: embeddedOptions ? 'abcd' : mapKindToTaskType(remote.kind),
+    openKind: isOpen ? (remote.kind as 'open_calculation' | 'open_proof') : undefined,
     topicTag: remote.taxonomy.skillTags[0] ?? remote.taxonomy.primaryChapterId,
     prompt: remote.prompt,
     visual: remote.visual,

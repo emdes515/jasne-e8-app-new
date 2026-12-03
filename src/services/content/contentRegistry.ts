@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
@@ -7,6 +7,7 @@ import {
   isPolishLekturyChapter,
   POLISH_LEKTURY_PASSPORTS,
 } from '../../data/polishLekturyPassports';
+import { sortCkeSheets } from '../../components/exam/sheetPresentation';
 import {
   mapRemoteTaskToTaskDefinition,
   resolveCkeOriginMeta,
@@ -399,6 +400,12 @@ class ContentRegistryStore {
     return this.ckeSheetsBySubject[subjectId] ?? [];
   }
 
+  getResolvedTasksForSheet(sheet: RemoteCkeSheet): TaskDefinition[] {
+    return sheet.taskIds
+      .map((id) => this.getTaskById(id))
+      .filter((task): task is TaskDefinition => Boolean(task));
+  }
+
   private getSubjectTaskPool(subjectId: SubjectId): TaskDefinition[] {
     const chapters = SUBJECT_CHAPTERS[subjectId];
     return chapters.flatMap((ch) => this.chapterTasks[ch.chapterId] ?? []);
@@ -602,8 +609,8 @@ class ContentRegistryStore {
     }
   }
 
-  async ensureSubjectLoaded(subjectId: SubjectId): Promise<void> {
-    if (this.loadedSubjects.has(subjectId)) return;
+  private async loadSubject(subjectId: SubjectId, forceManifest: boolean): Promise<void> {
+    if (!forceManifest && this.loadedSubjects.has(subjectId)) return;
     if (this.inFlightBySubject[subjectId]) {
       return this.inFlightBySubject[subjectId];
     }
@@ -619,28 +626,44 @@ class ContentRegistryStore {
           Promise.all(
             chapters.map(async (ch) => ({
               chapter: ch,
-              pack: await contentPackService.loadChapterPack(ch.chapterId),
+              pack: await contentPackService.loadChapterPack(ch.chapterId, forceManifest),
             }))
           ),
-          contentPackService.loadCkeSheetsPack(subjectId),
+          contentPackService.loadCkeSheetsPack(subjectId, forceManifest),
         ]);
 
+        let anyChapterLoaded = false;
         for (const { chapter, pack } of chapterPacks) {
           if (pack) {
+            anyChapterLoaded = true;
             this.ingestChapterPack(chapter, pack);
           }
         }
 
         if (sheetsPack) {
-          this.ckeSheetsBySubject[subjectId] = sheetsPack.sheets.filter(
-            (s) => s.status === 'published'
+          const publishedWithTasks = sheetsPack.sheets.filter(
+            (sheet) =>
+              sheet.status === 'published' &&
+              this.getResolvedTasksForSheet(sheet).length > 0
           );
+          this.ckeSheetsBySubject[subjectId] = sortCkeSheets(publishedWithTasks);
         }
 
-        this.loadedSubjects.add(subjectId);
+        if (
+          !anyChapterLoaded &&
+          !sheetsPack &&
+          typeof navigator !== 'undefined' &&
+          navigator.onLine === false &&
+          (this.ckeSheetsBySubject[subjectId]?.length ?? 0) === 0
+        ) {
+          this.subjectErrors[subjectId] =
+            'Brak połączenia z internetem. Połącz się z siecią, aby pobrać arkusze.';
+        } else {
+          this.loadedSubjects.add(subjectId);
+        }
       } catch (err) {
         this.subjectErrors[subjectId] =
-          err instanceof Error ? err.message : 'Nie udało się pobrać zadań z Firebase.';
+          err instanceof Error ? err.message : 'Nie udało się pobrać arkuszy z chmury.';
       } finally {
         this.loadingSubjects.delete(subjectId);
         delete this.inFlightBySubject[subjectId];
@@ -650,6 +673,14 @@ class ContentRegistryStore {
 
     this.inFlightBySubject[subjectId] = task;
     return task;
+  }
+
+  async ensureSubjectLoaded(subjectId: SubjectId): Promise<void> {
+    return this.loadSubject(subjectId, false);
+  }
+
+  async refreshSubject(subjectId: SubjectId): Promise<void> {
+    return this.loadSubject(subjectId, true);
   }
 
   async ensureAllSubjectsLoaded(): Promise<void> {
@@ -678,6 +709,11 @@ export function useSubjectContent(subjectId: SubjectId) {
     void contentRegistry.ensureSubjectLoaded(subjectId);
   }, [subjectId]);
 
+  const refresh = useCallback(
+    () => contentRegistry.refreshSubject(subjectId),
+    [subjectId]
+  );
+
   return {
     loaded: contentRegistry.isSubjectLoaded(subjectId),
     loading: contentRegistry.isSubjectLoading(subjectId),
@@ -685,5 +721,6 @@ export function useSubjectContent(subjectId: SubjectId) {
     chapters: SUBJECT_CHAPTERS[subjectId],
     lessons: contentRegistry.getLessonsForSubject(subjectId),
     sheets: contentRegistry.getCkeSheetsForSubject(subjectId),
+    refresh,
   };
 }

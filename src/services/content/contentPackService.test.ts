@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createContentPackService } from './contentPackService';
+import { createContentPackService, DEFAULT_MANIFEST_TTL_MS } from './contentPackService';
 import { clearAllPackCache } from './packCache';
 import {
   mapRemoteTaskToTaskDefinition,
@@ -270,4 +270,105 @@ test('mapRemoteTaskToTaskDefinition poprawnie mapuje true_false_multi, dual_choi
   assert.equal(embeddedAe.type, 'abcd');
   assert.equal(embeddedAe.options?.length, 5);
   assert.equal(embeddedAe.correctAnswer, 'E');
+  assert.equal(embeddedAe.openKind, undefined);
+});
+
+test('mapRemoteTaskToTaskDefinition zachowuje openKind dla open_calculation i open_proof', () => {
+  const calc = mapRemoteTaskToTaskDefinition({
+    ...SAMPLE_TASK,
+    id: 'open_calc_1',
+    kind: 'open_calculation',
+    correctAnswer: '12',
+  });
+  const proof = mapRemoteTaskToTaskDefinition({
+    ...SAMPLE_TASK,
+    id: 'open_proof_1',
+    kind: 'open_proof',
+    correctAnswer: 'Dowód podzielności przez 3',
+  });
+
+  assert.equal(calc.type, 'open');
+  assert.equal(calc.openKind, 'open_calculation');
+  assert.equal(proof.type, 'open');
+  assert.equal(proof.openKind, 'open_proof');
+});
+
+test('syncContentManifest przy braku Remote Config używa TTL (12 h) bez nadmiarowych readów Firestore', async () => {
+  await clearAllPackCache();
+  let firestoreReads = 0;
+  let clockMs = 1_700_000_000_000;
+  let remoteVersion = 2;
+
+  const service = createContentPackService({
+    getRemoteManifestVersion: async () => null,
+    fetchManifestFromFirestore: async () => {
+      firestoreReads += 1;
+      return { ...SAMPLE_MANIFEST, contentManifestVersion: remoteVersion };
+    },
+    fetchPackJson: async () => SAMPLE_PACK as never,
+    now: () => clockMs,
+    manifestTtlMs: DEFAULT_MANIFEST_TTL_MS,
+  });
+
+  // Pierwsze pobranie -> 1 read Firestore
+  const first = await service.syncContentManifest();
+  assert.equal(first?.contentManifestVersion, 2);
+  assert.equal(firestoreReads, 1);
+
+  // W trakcie TTL (np. po 6 h) -> 0 dodatkowych readów Firestore
+  clockMs += 6 * 60 * 60 * 1000;
+  remoteVersion = 3;
+  const cachedWithinTtl = await service.syncContentManifest();
+  assert.equal(cachedWithinTtl?.contentManifestVersion, 2);
+  assert.equal(firestoreReads, 1);
+
+  // Po wygaśnięciu TTL (12 h + 1 ms) -> 1 odświeżenie z Firestore
+  clockMs += 6 * 60 * 60 * 1000 + 1;
+  const refreshed = await service.syncContentManifest();
+  assert.equal(refreshed?.contentManifestVersion, 3);
+  assert.equal(firestoreReads, 2);
+
+  // Kolejne wywołanie tuż po odświeżeniu -> znowu 0 readów
+  clockMs += 60 * 1000;
+  const stillFresh = await service.syncContentManifest();
+  assert.equal(stillFresh?.contentManifestVersion, 3);
+  assert.equal(firestoreReads, 2);
+});
+
+test('syncContentManifest deduplikuje równoległe wywołania force i wraca do cache offline', async () => {
+  await clearAllPackCache();
+  let firestoreReads = 0;
+  let online = true;
+
+  const service = createContentPackService({
+    getRemoteManifestVersion: async () => null,
+    fetchManifestFromFirestore: async () => {
+      firestoreReads += 1;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return online ? SAMPLE_MANIFEST : null;
+    },
+    fetchPackJson: async () => {
+      if (!online) throw new Error('Offline');
+      return SAMPLE_SHEETS as never;
+    },
+  });
+
+  const [m1, m2, m3] = await Promise.all([
+    service.syncContentManifest(true),
+    service.syncContentManifest(true),
+    service.syncContentManifest(true),
+  ]);
+  assert.equal(firestoreReads, 1);
+  assert.equal(m1?.contentManifestVersion, 2);
+  assert.equal(m2?.contentManifestVersion, 2);
+  assert.equal(m3?.contentManifestVersion, 2);
+
+  // Zapisujemy paczkę arkuszy w cache, potem przechodzimy w tryb offline
+  const sheetsOnline = await service.loadCkeSheetsPack('math');
+  assert.equal(sheetsOnline?.sheetCount, 1);
+
+  online = false;
+  const sheetsOffline = await service.loadCkeSheetsPack('math', true);
+  assert.equal(sheetsOffline?.sheetCount, 1);
+  assert.equal(sheetsOffline?.sheets[0]?.id, 'cke_e8_math_2025_maj_omap-100-2505');
 });

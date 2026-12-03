@@ -103,6 +103,8 @@ export type TaskType =
   | 'numeric'
   | 'open';
 
+export type OpenTaskKind = 'open_calculation' | 'open_proof';
+
 export type TaskEvalOutcome = 'correct' | 'partial' | 'wrong' | 'ungraded';
 
 /**
@@ -187,6 +189,8 @@ export interface TaskDefinition {
   id: string;
   subjectId: SubjectId;
   type: TaskType;
+  /** Podtyp zadania otwartego z paczki CKE (obliczeniowe vs dowodowe). */
+  openKind?: OpenTaskKind;
   topicTag: string;
   prompt: string;
   visual?: TaskVisualAsset;
@@ -337,6 +341,8 @@ export interface ExamAttemptRecord {
   mode?: ExamAttemptMode;
   /** Rzeczywisty czas trwania podejścia w sekundach. */
   durationSeconds?: number;
+  /** Liczba zadań otwartych oczekujących jeszcze na asynchroniczną ocenę AI w tle. */
+  pendingOpenCount?: number;
 }
 
 export type DailyChallengeKind =

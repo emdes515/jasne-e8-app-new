@@ -8,11 +8,16 @@ import {
   FileText,
   History,
   ListChecks,
+  Loader2,
   Search,
   ShieldCheck,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
+import {
+  openTaskGradingQueue,
+  useOpenTaskGradingVersion,
+} from '../../services/exam/openTaskGradingQueue';
 import type {
   ExamAttemptMode,
   ExamAttemptRecord,
@@ -24,7 +29,6 @@ import {
   STAGGER_CONTAINER_VARIANTS,
   STAGGER_ITEM_VARIANTS,
 } from '../../lib/motionPresets';
-import { CKE_MATH_SHEETS, type CkeMathSheet } from '../../data/ckeMathSheets';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { SessionTransitionLoader } from '../ui/BulbLoadingScreen';
 import { ExamRunnerView } from './ExamRunnerView';
@@ -38,7 +42,8 @@ import {
   type MiniExamStartConfig,
 } from './TopicMiniExamBuilder';
 import { TaskBankBrowserView } from './TaskBankBrowserView';
-import { buildSubjectTaskPool, mergeCkeSheets } from './examFilters';
+import { buildSubjectTaskPool } from './examFilters';
+import { formatSheetPresentation } from './sheetPresentation';
 
 type ExamTab = 'cke' | 'mini' | 'bank';
 
@@ -59,7 +64,7 @@ const EXAM_TABS: Array<{
   label: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }> = [
-  { id: 'cke', label: 'Arkusze CKE', icon: FileText },
+  { id: 'cke', label: 'Arkusze', icon: FileText },
   { id: 'mini', label: 'Mini-arkusz', icon: ListChecks },
   { id: 'bank', label: 'Baza zadań', icon: Search },
 ];
@@ -83,10 +88,13 @@ function attemptLabel(record: ExamAttemptRecord): string {
 
 export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: boolean) => void }) {
   const { state, playSound, pushToast } = useAppState();
+  useOpenTaskGradingVersion();
   const {
-    sheets: remoteSheets,
-    loading: remoteLoading,
+    sheets: cloudSheets,
+    loading: sheetsLoading,
+    error: sheetsError,
     chapters,
+    refresh: refreshSheets,
   } = useSubjectContent(state.activeSubject);
   const [activeTab, setActiveTab] = useState<ExamTab>('cke');
   const [examMode, setExamMode] = useState<'lobby' | 'running' | 'summary'>('lobby');
@@ -96,11 +104,6 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   const [lastDetails, setLastDetails] = useState<ExamTaskEvaluationDetail[]>([]);
 
   const subjectName = subjectLabel(state.activeSubject);
-  const rawLocalSheets = state.activeSubject === 'math' ? CKE_MATH_SHEETS : [];
-  const { localSheets, remoteSheets: cloudSheets } = mergeCkeSheets(
-    rawLocalSheets,
-    remoteSheets
-  );
   const subjectTasks = buildSubjectTaskPool(state.activeSubject);
 
   function launchExam(config: ExamConfig) {
@@ -110,30 +113,18 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
     setStartingExam(true);
   }
 
-  function startLocalSheet(sheet: CkeMathSheet) {
-    launchExam({
-      title: sheet.title,
-      subtitle: `${sheet.taskCount} zadań · ${sheet.durationMinutes} min · ${sheet.maxPoints} pkt`,
-      tasks: sheet.tasks,
-      durationMinutes: sheet.durationMinutes,
-      mode: 'cke_sheet',
-      sheetId: sheet.id,
-    });
-  }
-
   function startRemoteSheet(sheet: RemoteCkeSheet) {
-    const resolved = sheet.taskIds
-      .map((id) => contentRegistry.getTaskById(id))
-      .filter((task): task is TaskDefinition => Boolean(task));
+    const resolved = contentRegistry.getResolvedTasksForSheet(sheet);
     if (resolved.length === 0) {
       pushToast('Ten arkusz nie ma jeszcze zadań w pamięci urządzenia.', 'warning');
       return;
     }
+    const presentation = formatSheetPresentation(sheet, resolved.length);
     launchExam({
-      title: sheet.title,
-      subtitle: `${resolved.length} zadań · ${sheet.durationMinutes} min · ${sheet.maxPoints} pkt`,
+      title: presentation.title,
+      subtitle: `${presentation.sessionSubtitle} · ${presentation.metaSummary}`,
       tasks: resolved,
-      durationMinutes: sheet.durationMinutes || 100,
+      durationMinutes: presentation.durationMinutes,
       mode: 'cke_sheet',
       sheetId: sheet.id,
     });
@@ -192,9 +183,11 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   }
 
   if (examMode === 'summary' && lastRecord) {
+    const liveRecord =
+      state.examHistory.find((attempt) => attempt.id === lastRecord.id) ?? lastRecord;
     return (
       <ExamSummaryView
-        record={lastRecord}
+        record={liveRecord}
         details={lastDetails}
         onBackToLobby={() => setExamMode('lobby')}
         onRetryExam={() => {
@@ -303,11 +296,14 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           {activeTab === 'cke' && (
             <RealCkeSheetsTab
               subjectLabel={subjectName}
-              localSheets={localSheets}
-              remoteSheets={cloudSheets}
-              remoteLoading={remoteLoading}
-              onStartLocal={startLocalSheet}
-              onStartRemote={startRemoteSheet}
+              sheets={cloudSheets}
+              loading={sheetsLoading}
+              error={sheetsError}
+              getResolvedTaskCount={(sheet) =>
+                contentRegistry.getResolvedTasksForSheet(sheet).length
+              }
+              onStart={startRemoteSheet}
+              onRefresh={refreshSheets}
             />
           )}
 
@@ -346,41 +342,59 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
             </p>
           ) : (
             <div className="space-y-2">
-              {state.examHistory.map((att) => (
-                <div
-                  key={att.id}
-                  className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                      {attemptLabel(att)} · {subjectLabel(att.subjectId)}
-                    </div>
-                    <div className="text-xs text-[var(--text-secondary)] tabular-nums">
-                      Dzień: {att.playerDay} • Punkty CKE: {att.pointsEarned}/{att.pointsMax}
-                    </div>
-                  </div>
+              {state.examHistory.map((att) => {
+                const queueSnapshot = openTaskGradingQueue.getAttemptSnapshot(att.id);
+                const pendingOpen =
+                  queueSnapshot?.pendingCount ?? att.pendingOpenCount ?? 0;
 
-                  <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                    <span className="text-xs font-bold text-[var(--accent-text)]">
-                      +{att.xpEarned} XP
-                    </span>
-                    {att.coinsEarned > 0 && (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-text)]">
-                        <Coins className="w-3.5 h-3.5" aria-hidden="true" />+{att.coinsEarned}
+                return (
+                  <div
+                    key={att.id}
+                    className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                        {attemptLabel(att)} · {subjectLabel(att.subjectId)}
+                      </div>
+                      <div className="text-xs text-[var(--text-secondary)] tabular-nums">
+                        Dzień: {att.playerDay} • Punkty CKE: {att.pointsEarned}/{att.pointsMax}
+                      </div>
+                      {pendingOpen > 0 && (
+                        <div
+                          role="status"
+                          className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--info-text)]"
+                        >
+                          <Loader2
+                            className="w-3.5 h-3.5 motion-safe:animate-spin shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>Lumi sprawdza otwarte w tle ({pendingOpen})…</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0 tabular-nums">
+                      <span className="text-xs font-bold text-[var(--accent-text)]">
+                        +{att.xpEarned} XP
                       </span>
-                    )}
-                    <span
-                      className={`px-3 py-1 rounded-xl font-extrabold font-display text-sm ${
-                        att.scorePercent >= 80
-                          ? 'bg-[var(--success)]/15 text-[var(--success-text)] border border-[var(--success)]'
-                          : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
-                      }`}
-                    >
-                      {att.scorePercent}%
-                    </span>
+                      {att.coinsEarned > 0 && (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-text)]">
+                          <Coins className="w-3.5 h-3.5" aria-hidden="true" />+{att.coinsEarned}
+                        </span>
+                      )}
+                      <span
+                        className={`px-3 py-1 rounded-xl font-extrabold font-display text-sm ${
+                          att.scorePercent >= 80
+                            ? 'bg-[var(--success)]/15 text-[var(--success-text)] border border-[var(--success)]'
+                            : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                        }`}
+                      >
+                        {att.scorePercent}%
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </motion.section>
