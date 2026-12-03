@@ -727,7 +727,7 @@ export function LumiMathSurferEngine({
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
           aria-label="Tor 3-pasmowy Lumi Math Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
-          className="block h-[240px] w-full touch-none select-none sm:h-[280px]"
+          className="block h-[clamp(180px,31dvh,260px)] w-full touch-none select-none sm:h-[clamp(240px,38dvh,340px)]"
         />
 
         {/* Dyskretny komunikat trafienia / błędu / przeskoku (tekst + ikona obok koloru) */}
