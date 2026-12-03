@@ -33,7 +33,27 @@ export function LessonView() {
 
   if (lessonViewStage === 'theory') {
     const lesson = contentRegistry.getLessonById(selectedLessonId);
-    if (!lesson) return null;
+    if (!lesson) {
+      return (
+        <div className="mx-auto max-w-md py-8">
+          <div className="study-panel p-6 text-center space-y-3">
+            <h1 className="font-display text-lg font-extrabold text-[var(--text-primary)]">
+              Nie udało się wczytać tej lekcji
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Wróć do ścieżki nauki i wybierz temat ponownie.
+            </p>
+            <button
+              type="button"
+              onClick={() => closeLessonTheory()}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-bold text-[var(--on-accent)] cursor-pointer"
+            >
+              Wróć do nauki
+            </button>
+          </div>
+        </div>
+      );
+    }
     return (
       <BentoTheoryTabs
         key={lesson.id}

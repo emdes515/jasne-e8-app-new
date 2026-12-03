@@ -197,6 +197,20 @@ export function BentoTheoryTabs({
       <div
         role="tablist"
         aria-label="Karty teorii"
+        onKeyDown={(event) => {
+          const total = lesson.theory.length;
+          if (total === 0) return;
+          let nextIdx: number | null = null;
+          if (event.key === 'ArrowRight') nextIdx = (cardIndex + 1) % total;
+          else if (event.key === 'ArrowLeft')
+            nextIdx = (cardIndex - 1 + total) % total;
+          else if (event.key === 'Home') nextIdx = 0;
+          else if (event.key === 'End') nextIdx = total - 1;
+          if (nextIdx !== null) {
+            event.preventDefault();
+            selectCard(nextIdx);
+          }
+        }}
         className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)]"
       >
         {lesson.theory.map((card, index) => {
@@ -206,9 +220,12 @@ export function BentoTheoryTabs({
           return (
             <button
               key={card.id}
+              id={`bento-tab-${card.id}`}
               type="button"
               role="tab"
+              tabIndex={isSelected ? 0 : -1}
               aria-selected={isSelected}
+              aria-controls={`bento-panel-${card.id}`}
               onClick={() => selectCard(index)}
               className="relative min-h-[46px] px-2.5 sm:px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
             >
@@ -243,6 +260,9 @@ export function BentoTheoryTabs({
       {/* Active Bento Card Content */}
       <motion.div
         key={currentCard.id}
+        id={`bento-panel-${currentCard.id}`}
+        role="tabpanel"
+        aria-labelledby={`bento-tab-${currentCard.id}`}
         initial={reducedMotion ? false : { opacity: 0, x: 14, scale: 0.99 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
         transition={reducedMotion ? { duration: 0.1 } : SPRING_SNAPPY}
@@ -394,7 +414,7 @@ export function BentoTheoryTabs({
       />
 
       {/* Bottom Sticky Action Area (Respects AC-H2 & AC-H3 when 0 hearts!) */}
-      <div className="p-4 study-panel space-y-3">
+      <div className="sticky bottom-2 z-10 p-3.5 sm:p-4 study-panel space-y-3 shadow-lg sm:static sm:shadow-none">
         {isLastCard && isZeroHearts && !review && (
           <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs">

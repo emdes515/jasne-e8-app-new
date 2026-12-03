@@ -101,8 +101,6 @@ export function StartView({
         </div>
       </header>
 
-      <StartStreakPanel />
-
       {liveOps?.bannerEnabled && (liveOps.bannerTitlePl || liveOps.bannerBodyPl) && (
         <section
           aria-label="Komunikat egzaminacyjny"
@@ -130,8 +128,8 @@ export function StartView({
         }}
       />
 
-      <section aria-labelledby="start-lesson" className="study-feature grid gap-4 p-4 sm:gap-5 sm:p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,40%)] sm:items-center">
-        <div className="study-board study-lesson-art flex min-h-24 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">
+      <section aria-labelledby="start-lesson" className="study-feature grid gap-3.5 p-4 sm:gap-5 sm:p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,36%)] sm:items-center">
+        <div className="study-board study-lesson-art hidden sm:flex min-h-24 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">
           <span className="study-board-mark">{isMath ? '2³' : 'A'}</span>
           <span className="study-lesson-symbol" aria-hidden="true">{isMath ? '½' : '↗'}</span>
           <span className="study-board-mark">{isMath ? '√9' : 'B'}</span>
@@ -156,6 +154,8 @@ export function StartView({
           </TactileButton>
         </div>
       </section>
+
+      <StartStreakPanel />
 
       <section aria-label="Postępy w nauce" className="study-panel p-4 sm:p-5">
         <div className="flex justify-between gap-3 text-sm font-semibold">
@@ -215,7 +215,9 @@ export function StartView({
         </div>
       </section>
 
-      <DailyChallengesCard />
+      <div className="min-[1440px]:hidden">
+        <DailyChallengesCard />
+      </div>
     </div>
   );
 }
