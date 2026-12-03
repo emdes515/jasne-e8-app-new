@@ -479,7 +479,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     {
       id: 'example',
       title: 'Przykład krok po kroku',
-      subtitle: 'Średnia wieku $4$ osób wynosi $15$ lat. Do grupy dołączyła $5.$ osoba i średnia wzrosła do $17$ lat. Ile lat ma nowa osoba?',
+      subtitle: 'Średnia wieku $4$ osób wynosi $15$ lat. Do grupy dołączyła $5$. osoba i średnia wzrosła do $17$ lat. Ile lat ma nowa osoba?',
       steps: [
         {
           stepNumber: 1,

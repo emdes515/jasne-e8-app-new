@@ -188,7 +188,7 @@ export function ProgressiveExampleSteps({
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
-                      {step.title}
+                      <MathText text={step.title} />
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
                       <MathText text={step.content} />
