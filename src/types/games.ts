@@ -6,6 +6,23 @@
 
 import type { SubjectId } from './domain';
 
+export const ALL_MATH_CHAPTER_IDS = [
+  'math_ch01',
+  'math_ch02',
+  'math_ch03',
+  'math_ch04',
+  'math_ch05',
+  'math_ch06',
+  'math_ch07',
+] as const;
+
+export type MathChapterId = (typeof ALL_MATH_CHAPTER_IDS)[number];
+
+export type FlagshipGameId =
+  | 'game_lumi_math_surfer'
+  | 'game_memory_e8'
+  | 'game_blitz_e8';
+
 /** Identyfikator jednego z 7 silników (flagowy Lumi Math Surfer + 6 mini-silników). */
 export type GameEngineType =
   | 'lumi_math_surfer' // Gra flagowa (21. pozycja w katalogu)

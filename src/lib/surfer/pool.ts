@@ -559,6 +559,348 @@ export const SURFER_E8_POOL: readonly SurferPoolItem[] = [
   },
 ];
 
+export const SURFER_CHAPTER_BONUS_POOL: readonly SurferPoolItem[] = [
+  // --- math_ch03 (Algebra i równania) ---
+  {
+    id: 'sb_ch03_t1_1',
+    chapterId: 'math_ch03',
+    tier: 1,
+    prompt: 'Dla jakiego $x$ zachodzi $4x = 36$?',
+    promptAria: 'Dla jakiego x zachodzi 4 x równa się 36?',
+    correctAnswer: '$9$',
+    distractors: ['$8$', '$32$'],
+    hint: 'Dzielimy obie strony przez $4$: $36 : 4 = 9$.',
+  },
+  {
+    id: 'sb_ch03_t1_2',
+    chapterId: 'math_ch03',
+    tier: 1,
+    prompt: 'Uprość wyrażenie $3x + 4x$.',
+    promptAria: 'Uprość wyrażenie 3 x plus 4 x.',
+    correctAnswer: '$7x$',
+    distractors: ['$7x^2$', '$12x$'],
+    hint: 'Dodajemy współczynniki przy tej samej zmiennej: $(3 + 4)x = 7x$.',
+  },
+  {
+    id: 'sb_ch03_t2_1',
+    chapterId: 'math_ch03',
+    tier: 2,
+    prompt: 'Rozwiąż równanie $5x + 3 = 23$.',
+    promptAria: 'Rozwiąż równanie 5 x plus 3 równa się 23.',
+    correctAnswer: '$x = 4$',
+    distractors: ['$x = 5$', '$x = 20$'],
+    hint: 'Odejmujemy $3$: $5x = 20$, stąd $x = 4$.',
+  },
+  {
+    id: 'sb_ch03_t3_1',
+    chapterId: 'math_ch03',
+    tier: 3,
+    prompt: 'Wyznacz $x$ z równania $\\frac{x}{3} + 2 = 6$.',
+    promptAria: 'Wyznacz x z równania x przez 3 plus 2 równa się 6.',
+    correctAnswer: '$x = 12$',
+    distractors: ['$x = 4$', '$x = 18$'],
+    hint: 'Najpierw odejmij $2$: $\\frac{x}{3} = 4$, a potem pomnóż przez $3$.',
+  },
+  {
+    id: 'sb_ch03_t3_2',
+    chapterId: 'math_ch03',
+    tier: 3,
+    prompt: 'Rozwiń iloczyn $2(3x - 4) + 5$.',
+    promptAria: 'Rozwiń iloczyn 2 razy nawias 3 x minus 4 plus 5.',
+    correctAnswer: '$6x - 3$',
+    distractors: ['$6x + 1$', '$6x - 9$'],
+    hint: 'Mnożymy przez nawias: $6x - 8 + 5 = 6x - 3$.',
+  },
+
+  // --- math_ch04 (Kąty, trójkąty i Pitagoras) ---
+  {
+    id: 'sb_ch04_t1_1',
+    chapterId: 'math_ch04',
+    tier: 1,
+    prompt: 'Kąt przyległy do kąta $65^\\circ$ ma miarę:',
+    promptAria: 'Kąt przyległy do kąta 65 stopni ma miarę:',
+    correctAnswer: '$115^\\circ$',
+    distractors: ['$25^\\circ$', '$125^\\circ$'],
+    hint: 'Suma kątów przyległych wynosi $180^\\circ$, więc $180^\\circ - 65^\\circ = 115^\\circ$.',
+  },
+  {
+    id: 'sb_ch04_t1_2',
+    chapterId: 'math_ch04',
+    tier: 1,
+    prompt: 'Kąt przy podstawie trójkąta równoramiennego ma $70^\\circ$. Kąt przy wierzchołku ma:',
+    promptAria: 'Kąt przy podstawie trójkąta równoramiennego ma 70 stopni. Kąt przy wierzchołku ma:',
+    correctAnswer: '$40^\\circ$',
+    distractors: ['$70^\\circ$', '$55^\\circ$'],
+    hint: 'Oba kąty przy podstawie mają po $70^\\circ$, więc zostaje $180^\\circ - 140^\\circ = 40^\\circ$.',
+  },
+  {
+    id: 'sb_ch04_t1_3',
+    chapterId: 'math_ch04',
+    tier: 1,
+    prompt: 'Obwód trójkąta równobocznego o boku $8\\text{ cm}$ wynosi:',
+    promptAria: 'Obwód trójkąta równobocznego o boku 8 centymetrów wynosi:',
+    correctAnswer: '$24\\text{ cm}$',
+    distractors: ['$16\\text{ cm}$', '$32\\text{ cm}$'],
+    hint: 'Trzy równe boki po $8\\text{ cm}$ dają $3 \\cdot 8 = 24\\text{ cm}$.',
+  },
+  {
+    id: 'sb_ch04_t2_1',
+    chapterId: 'math_ch04',
+    tier: 2,
+    prompt: 'Kąt wierzchołkowy do kąta $42^\\circ$ ma miarę:',
+    promptAria: 'Kąt wierzchołkowy do kąta 42 stopni ma miarę:',
+    correctAnswer: '$42^\\circ$',
+    distractors: ['$138^\\circ$', '$48^\\circ$'],
+    hint: 'Kąty wierzchołkowe są zawsze równe.',
+  },
+  {
+    id: 'sb_ch04_t2_2',
+    chapterId: 'math_ch04',
+    tier: 2,
+    prompt: 'Przyprostokątne trójkąta to $5$ i $12$. Ile ma przeciwprostokątna?',
+    promptAria: 'Przyprostokątne trójkąta to 5 i 12. Ile ma przeciwprostokątna?',
+    correctAnswer: '$13$',
+    distractors: ['$17$', '$15$'],
+    hint: '$c = \\sqrt{5^2 + 12^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13$.',
+  },
+  {
+    id: 'sb_ch04_t3_1',
+    chapterId: 'math_ch04',
+    tier: 3,
+    prompt: 'Pole trójkąta równobocznego o boku $4$ wynosi:',
+    promptAria: 'Pole trójkąta równobocznego o boku 4 wynosi:',
+    correctAnswer: '$4\\sqrt{3}$',
+    distractors: ['$8\\sqrt{3}$', '$16\\sqrt{3}$'],
+    hint: 'Wzór na pole: $P = \\frac{a^2\\sqrt{3}}{4} = \\frac{16\\sqrt{3}}{4} = 4\\sqrt{3}$.',
+  },
+  {
+    id: 'sb_ch04_t3_2',
+    chapterId: 'math_ch04',
+    tier: 3,
+    prompt: 'W trójkącie $30^\\circ\\text{–}60^\\circ\\text{–}90^\\circ$ przeciwprostokątna ma $10$. Krótsza przyprostokątna ma:',
+    promptAria: 'W trójkącie 30 60 90 stopni przeciwprostokątna ma 10. Krótsza przyprostokątna ma:',
+    correctAnswer: '$5$',
+    distractors: ['$5\\sqrt{3}$', '$5\\sqrt{2}$'],
+    hint: 'Bok naprzeciw kąta $30^\\circ$ jest równy połowie przeciwprostokątnej: $10 : 2 = 5$.',
+  },
+
+  // --- math_ch05 (Czworokąty, pola figur i układ XY) ---
+  {
+    id: 'sb_ch05_t1_1',
+    chapterId: 'math_ch05',
+    tier: 1,
+    prompt: 'Obwód rombu o boku $9\\text{ cm}$ wynosi:',
+    promptAria: 'Obwód rombu o boku 9 centymetrów wynosi:',
+    correctAnswer: '$36\\text{ cm}$',
+    distractors: ['$18\\text{ cm}$', '$81\\text{ cm}$'],
+    hint: 'Romb ma cztery równe boki: $4 \\cdot 9 = 36\\text{ cm}$.',
+  },
+  {
+    id: 'sb_ch05_t1_2',
+    chapterId: 'math_ch05',
+    tier: 1,
+    prompt: 'Pole równoległoboku o boku $6$ i wysokości $4$ to:',
+    promptAria: 'Pole równoległoboku o boku 6 i wysokości 4 to:',
+    correctAnswer: '$24$',
+    distractors: ['$12$', '$20$'],
+    hint: 'Pole równoległoboku to $P = a \\cdot h = 6 \\cdot 4 = 24$.',
+  },
+  {
+    id: 'sb_ch05_t2_1',
+    chapterId: 'math_ch05',
+    tier: 2,
+    prompt: 'Środek odcinka łączącego punkty $A(2, 4)$ i $B(6, 8)$ to:',
+    promptAria: 'Środek odcinka łączącego punkty A 2 i 4 oraz B 6 i 8 to:',
+    correctAnswer: '$(4, 6)$',
+    distractors: ['$(4, 4)$', '$(8, 12)$'],
+    hint: 'Średnia współrzędnych: $(\\frac{2+6}{2}, \\frac{4+8}{2}) = (4, 6)$.',
+  },
+  {
+    id: 'sb_ch05_t3_1',
+    chapterId: 'math_ch05',
+    tier: 3,
+    prompt: 'Pole kwadratu o przekątnej $6$ wynosi:',
+    promptAria: 'Pole kwadratu o przekątnej 6 wynosi:',
+    correctAnswer: '$18$',
+    distractors: ['$36$', '$12$'],
+    hint: 'Z przekątnej: $P = \\frac{d^2}{2} = \\frac{36}{2} = 18$.',
+  },
+  {
+    id: 'sb_ch05_t3_2',
+    chapterId: 'math_ch05',
+    tier: 3,
+    prompt: 'Odległość między punktami $P(0, 0)$ i $Q(6, 8)$ wynosi:',
+    promptAria: 'Odległość między punktami P 0, 0 i Q 6, 8 wynosi:',
+    correctAnswer: '$10$',
+    distractors: ['$14$', '$7$'],
+    hint: 'Z Pitagorasa w układzie $XY$: $\\sqrt{6^2 + 8^2} = \\sqrt{100} = 10$.',
+  },
+
+  // --- math_ch06 (Bryły — graniastosłupy i ostrosłupy) ---
+  {
+    id: 'sb_ch06_t1_1',
+    chapterId: 'math_ch06',
+    tier: 1,
+    prompt: 'Ile ścian bocznych ma graniastosłup pięciokątny?',
+    promptAria: 'Ile ścian bocznych ma graniastosłup pięciokątny?',
+    correctAnswer: '$5$',
+    distractors: ['$7$', '$10$'],
+    hint: 'Liczba ścian bocznych graniastosłupa równa się liczbie boków podstawy ($5$).',
+  },
+  {
+    id: 'sb_ch06_t1_2',
+    chapterId: 'math_ch06',
+    tier: 1,
+    prompt: 'Ile wierzchołków ma ostrosłup czworokątny?',
+    promptAria: 'Ile wierzchołków ma ostrosłup czworokątny?',
+    correctAnswer: '$5$',
+    distractors: ['$4$', '$8$'],
+    hint: 'Cztery wierzchołki w podstawie plus wierzchołek ostrosłupa daje $5$.',
+  },
+  {
+    id: 'sb_ch06_t1_3',
+    chapterId: 'math_ch06',
+    tier: 1,
+    prompt: 'Suma długości wszystkich krawędzi sześcianu o boku $2\\text{ cm}$ to:',
+    promptAria: 'Suma długości wszystkich krawędzi sześcianu o boku 2 centymetry to:',
+    correctAnswer: '$24\\text{ cm}$',
+    distractors: ['$12\\text{ cm}$', '$16\\text{ cm}$'],
+    hint: 'Sześcian ma $12$ jednakowych krawędzi: $12 \\cdot 2 = 24\\text{ cm}$.',
+  },
+  {
+    id: 'sb_ch06_t2_1',
+    chapterId: 'math_ch06',
+    tier: 2,
+    prompt: 'Ile krawędzi ma graniastosłup sześciokątny?',
+    promptAria: 'Ile krawędzi ma graniastosłup sześciokątny?',
+    correctAnswer: '$18$',
+    distractors: ['$12$', '$8$'],
+    hint: 'Graniastosłup o podstawie $n$-kąta ma $3n$ krawędzi: $3 \\cdot 6 = 18$.',
+  },
+  {
+    id: 'sb_ch06_t2_2',
+    chapterId: 'math_ch06',
+    tier: 2,
+    prompt: 'Objętość ostrosłupa o polu podstawy $12$ i wysokości $5$ wynosi:',
+    promptAria: 'Objętość ostrosłupa o polu podstawy 12 i wysokości 5 wynosi:',
+    correctAnswer: '$20$',
+    distractors: ['$60$', '$30$'],
+    hint: 'Objętość ostrosłupa: $V = \\frac{1}{3} P_p \\cdot H = \\frac{12 \\cdot 5}{3} = 20$.',
+  },
+  {
+    id: 'sb_ch06_t3_1',
+    chapterId: 'math_ch06',
+    tier: 3,
+    prompt: 'Graniastosłup ma $14$ wierzchołków. Ile krawędzi ma jego podstawa?',
+    promptAria: 'Graniastosłup ma 14 wierzchołków. Ile krawędzi ma jego podstawa?',
+    correctAnswer: '$7$',
+    distractors: ['$14$', '$6$'],
+    hint: 'Liczba wierzchołków to $2n$, więc $2n = 14 \\Rightarrow n = 7$.',
+  },
+  {
+    id: 'sb_ch06_t3_2',
+    chapterId: 'math_ch06',
+    tier: 3,
+    prompt: 'Przekątna sześcianu o krawędzi $3$ ma długość:',
+    promptAria: 'Przekątna sześcianu o krawędzi 3 ma długość:',
+    correctAnswer: '$3\\sqrt{3}$',
+    distractors: ['$3\\sqrt{2}$', '$9$'],
+    hint: 'Przekątna sześcianu o boku $a$ wynosi $a\\sqrt{3}$.',
+  },
+  {
+    id: 'sb_ch06_t3_3',
+    chapterId: 'math_ch06',
+    tier: 3,
+    prompt: 'Pole powierzchni bocznej ostrosłupa prawidłowego czworokątnego o boku $4$ i wysokości ściany $5$ to:',
+    promptAria: 'Pole powierzchni bocznej ostrosłupa prawidłowego czworokątnego o boku 4 i wysokości ściany 5 to:',
+    correctAnswer: '$40$',
+    distractors: ['$80$', '$20$'],
+    hint: 'Cztery przystające trójkąty o polu $\\frac{4 \\cdot 5}{2} = 10$ dają razem $40$.',
+  },
+
+  // --- math_ch07 (Statystyka i prawdopodobieństwo) ---
+  {
+    id: 'sb_ch07_t1_1',
+    chapterId: 'math_ch07',
+    tier: 1,
+    prompt: 'Średnia ocen $3, 4, 5, 4$ wynosi:',
+    promptAria: 'Średnia ocen 3, 4, 5, 4 wynosi:',
+    correctAnswer: '$4$',
+    distractors: ['$4{,}5$', '$3{,}5$'],
+    hint: 'Suma $3+4+5+4 = 16$, dzielimy przez $4$: $16 : 4 = 4$.',
+  },
+  {
+    id: 'sb_ch07_t1_2',
+    chapterId: 'math_ch07',
+    tier: 1,
+    prompt: 'Rzucamy monetą. Jakie jest prawdopodobieństwo wyrzucenia orła?',
+    promptAria: 'Rzucamy monetą. Jakie jest prawdopodobieństwo wyrzucenia orła?',
+    correctAnswer: '$\\frac{1}{2}$',
+    distractors: ['$\\frac{1}{4}$', '$1$'],
+    hint: 'Są dwa jednakowo prawdopodobne wyniki (orzeł lub reszka), więc $\\frac{1}{2}$.',
+  },
+  {
+    id: 'sb_ch07_t1_3',
+    chapterId: 'math_ch07',
+    tier: 1,
+    prompt: 'W klasie jest $12$ dziewcząt i $8$ chłopców. Jaki procent stanowią chłopcy?',
+    promptAria: 'W klasie jest 12 dziewcząt i 8 chłopców. Jaki procent stanowią chłopcy?',
+    correctAnswer: '$40\\%$',
+    distractors: ['$8\\%$', '$60\\%$'],
+    hint: 'Wszystkich uczniów jest $20$, a $\\frac{8}{20} = \\frac{40}{100} = 40\\%$.',
+  },
+  {
+    id: 'sb_ch07_t2_1',
+    chapterId: 'math_ch07',
+    tier: 2,
+    prompt: 'Ile jest wszystkich możliwych wyników rzutu dwiema kostkami?',
+    promptAria: 'Ile jest wszystkich możliwych wyników rzutu dwiema kostkami?',
+    correctAnswer: '$36$',
+    distractors: ['$12$', '$18$'],
+    hint: 'Każda z $6$ ścian pierwszej kostki łączy się z $6$ ścianami drugiej: $6 \\cdot 6 = 36$.',
+  },
+  {
+    id: 'sb_ch07_t2_2',
+    chapterId: 'math_ch07',
+    tier: 2,
+    prompt: 'Szansa wylosowania asa z talii $52$ kart to:',
+    promptAria: 'Szansa wylosowania asa z talii 52 kart to:',
+    correctAnswer: '$\\frac{1}{13}$',
+    distractors: ['$\\frac{1}{52}$', '$\\frac{4}{13}$'],
+    hint: 'W talii są $4$ asy, więc $\\frac{4}{52} = \\frac{1}{13}$.',
+  },
+  {
+    id: 'sb_ch07_t2_3',
+    chapterId: 'math_ch07',
+    tier: 2,
+    prompt: 'Mediana uporządkowanych liczb $1, 3, 5, 9$ to:',
+    promptAria: 'Mediana uporządkowanych liczb 1, 3, 5, 9 to:',
+    correctAnswer: '$4$',
+    distractors: ['$3$', '$5$'],
+    hint: 'Dla parzystej liczby danych bierzemy średnią dwóch środkowych: $\\frac{3 + 5}{2} = 4$.',
+  },
+  {
+    id: 'sb_ch07_t3_1',
+    chapterId: 'math_ch07',
+    tier: 3,
+    prompt: 'Średnia trzech liczb to $10$. Dwie z nich to $7$ i $11$. Ile wynosi trzecia?',
+    promptAria: 'Średnia trzech liczb to 10. Dwie z nich to 7 i 11. Ile wynosi trzecia?',
+    correctAnswer: '$12$',
+    distractors: ['$10$', '$9$'],
+    hint: 'Suma trzech liczb musi wynosić $3 \\cdot 10 = 30$, więc $30 - 18 = 12$.',
+  },
+  {
+    id: 'sb_ch07_t3_2',
+    chapterId: 'math_ch07',
+    tier: 3,
+    prompt: 'Prawdopodobieństwo wyrzucenia liczby większej niż $4$ na kostce to:',
+    promptAria: 'Prawdopodobieństwo wyrzucenia liczby większej niż 4 na kostce to:',
+    correctAnswer: '$\\frac{1}{3}$',
+    distractors: ['$\\frac{1}{2}$', '$\\frac{2}{3}$'],
+    hint: 'Większe niż $4$ są oczka $5$ i $6$, czyli $2$ z $6$: $\\frac{2}{6} = \\frac{1}{3}$.',
+  },
+];
+
 const VALID_CHAPTER_IDS = new Set([
   'math_ch01',
   'math_ch02',
@@ -633,11 +975,31 @@ export function validateSurferPool(
   return errors;
 }
 
+/** Zwraca pulę Surfera przefiltrowaną pod wskazany dział (lub pełną pulę dla Miksu E8). */
+export function getSurferPoolForChapter(
+  chapterId?: string | null
+): readonly SurferPoolItem[] {
+  if (!chapterId || !VALID_CHAPTER_IDS.has(chapterId)) {
+    return SURFER_E8_POOL;
+  }
+  return [
+    ...SURFER_E8_POOL.filter((item) => item.chapterId === chapterId),
+    ...SURFER_CHAPTER_BONUS_POOL.filter((item) => item.chapterId === chapterId),
+  ];
+}
+
 export function getSurferPoolByVersion(
   poolVersion: string
 ): readonly SurferPoolItem[] | null {
   if (poolVersion === SURFER_POOL_VERSION) {
     return SURFER_E8_POOL;
+  }
+  const prefix = `${SURFER_POOL_VERSION}:`;
+  if (poolVersion.startsWith(prefix)) {
+    const chapterId = poolVersion.slice(prefix.length);
+    if (VALID_CHAPTER_IDS.has(chapterId)) {
+      return getSurferPoolForChapter(chapterId);
+    }
   }
   return null;
 }

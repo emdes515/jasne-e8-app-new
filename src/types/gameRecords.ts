@@ -6,7 +6,38 @@ export const MAX_GAME_RECORD_BATCH = 10;
 const MAX_PLAYS = 1_000_000;
 const MAX_SURFER_SCORE = 10_000_000;
 const MAX_SURFER_STREAK = 10_000;
-const catalogIds = new Set(MATH_GAMES_CATALOG.map(({ id }) => id).filter((id) => id !== SURFER_GAME_ID));
+
+/**
+ * Wycofane identyfikatory gier z katalogu V1 — zachowane dla pełnej zgodności
+ * wstecznej rekordów Firestore, migracji `localStorage` i walidacji zdarzeń.
+ */
+export const LEGACY_CATALOG_GAME_IDS = [
+  'game_memory_fractions',
+  'game_memory_powers',
+  'game_memory_geometry',
+  'game_memory_algebra',
+  'game_swipe_cke_myths',
+  'game_swipe_percents',
+  'game_swipe_triangles',
+  'game_pair_angles_quads',
+  'game_pair_word_to_eq',
+  'game_pair_units_scale',
+  'game_pair_solids_3d',
+  'game_step_order_ops',
+  'game_step_proof_builder',
+  'game_step_gcd_lcm',
+  'game_scale_algebra',
+  'game_axis_sniper',
+  'game_xy_hunter',
+  'game_grid_divisors',
+  'game_grid_scientific',
+  'game_grid_prob_stat',
+] as const;
+
+const catalogIds = new Set([
+  ...MATH_GAMES_CATALOG.map(({ id }) => id).filter((id) => id !== SURFER_GAME_ID),
+  ...LEGACY_CATALOG_GAME_IDS,
+]);
 const gameIds = new Set([...catalogIds, ...Object.values(LESSON_MINI_GAMES).map(({ id }) => id)]);
 
 export interface GameRecord {

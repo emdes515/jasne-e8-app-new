@@ -2,7 +2,7 @@
 // Definicja 21., flagowej pozycji katalogu gier matematycznych E8:
 // Lumi Math Surfer (PR-08).
 
-import type { MathGameDefinition } from '../../types/games';
+import { ALL_MATH_CHAPTER_IDS, type MathGameDefinition } from '../../types/games';
 
 export const SURFER_POOL_VERSION = 'e8-surfer-v1';
 
@@ -15,15 +15,7 @@ export const LUMI_MATH_SURFER_GAME: Extract<
   name: 'Lumi Math Surfer',
   shortDescription:
     '3 tory, szybkie bramki E8 i skoki nad przeszkodami — bez utraty serc.',
-  chapterIds: [
-    'math_ch01',
-    'math_ch02',
-    'math_ch03',
-    'math_ch04',
-    'math_ch05',
-    'math_ch06',
-    'math_ch07',
-  ],
+  chapterIds: [...ALL_MATH_CHAPTER_IDS],
   featured: true,
   engineType: 'lumi_math_surfer',
   config: {

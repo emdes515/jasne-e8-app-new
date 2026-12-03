@@ -155,10 +155,10 @@ test('getGamesForChapter i getChapterQuickRoundGames zwracają wyłącznie gry d
   assert.ok(ch06Games.every((game) => game.chapterIds.includes('math_ch06')));
 
   // Szybka gra działowa nie podmienia tematu przy krótszej puli (< 3 gier)
-  const shortCatalog = MATH_GAMES_CATALOG.filter((g) => g.id === 'game_pair_solids_3d');
+  const shortCatalog = MATH_GAMES_CATALOG.filter((g) => g.id === 'game_memory_e8');
   const quickShort = getChapterQuickRoundGames('math_ch06', 3, shortCatalog);
   assert.equal(quickShort.length, 1);
-  assert.equal(quickShort[0]?.id, 'game_pair_solids_3d');
+  assert.equal(quickShort[0]?.id, 'game_memory_e8');
 
   // Nieznany dział nie zwraca gier spoza działu
   assert.deepEqual(getGamesForChapter('math_ch99'), []);
