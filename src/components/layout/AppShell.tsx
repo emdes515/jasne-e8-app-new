@@ -24,6 +24,7 @@ import {
 import { StartView } from '../start/StartView';
 import { LearnPathView } from '../learn/LearnPathView';
 import { GamesHubView } from '../games/GamesHubView';
+import { GlobalLumiTutorHost } from '../lesson/GlobalLumiTutorHost';
 import { LessonView } from '../lesson/LessonView';
 import { VaultView } from '../vault/VaultView';
 import { ExamLobbyView } from '../exam/ExamLobbyView';
@@ -57,6 +58,7 @@ export function AppShell() {
   } = useAppState();
   const prefersReduced = useReducedMotion();
   const [examInProgress, setExamInProgress] = useState(false);
+  const [globalTutorOpen, setGlobalTutorOpen] = useState(false);
   const [gamesLaunch, setGamesLaunch] = useState<GamesLaunchIntent | null>(null);
   const [gamesReturnContext, setGamesReturnContext] = useState<GamesReturnContext | null>(null);
   const [pendingReturnContext, setPendingReturnContext] = useState<GamesReturnContext | null>(null);
@@ -371,7 +373,7 @@ export function AppShell() {
               </div>
             )}
 
-            <div className={`flex-1 w-full px-3.5 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-5 lg:pt-4 flex justify-center gap-6 ${focusMode ? 'pb-[max(1.5rem,env(safe-area-inset-bottom))]' : 'pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-8'}`}>
+            <div className={`flex-1 w-full px-3.5 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-5 lg:pt-4 flex justify-center gap-6 ${focusMode ? 'pb-[max(1.5rem,env(safe-area-inset-bottom))]' : 'pb-[calc(140px+env(safe-area-inset-bottom))] lg:pb-20'}`}>
               {/* Primary Content Column: max-w-[760px] on 1024-1439px, max-w-[780px] on >=1440px */}
               <main className="w-full max-w-[760px] min-[1440px]:max-w-[780px] min-w-0">
                 {lessonViewStage !== 'none' ? (
@@ -454,10 +456,28 @@ export function AppShell() {
               {/* Right Companion Panel (300px) ONLY at >= 1440px on Start & Learn views when not inside active task runner */}
               {lessonViewStage === 'none' &&
                 (activeTab === 'start' || activeTab === 'learn') && (
-                  <DesktopCompanionPanel showProgress={activeTab === 'learn'} />
+                  <DesktopCompanionPanel
+                    showProgress={activeTab === 'learn'}
+                    onOpenTutor={() => setGlobalTutorOpen(true)}
+                  />
                 )}
             </div>
           </div>
+
+          <GlobalLumiTutorHost
+            focusMode={focusMode}
+            isDirectGameSession={
+              activeTab === 'games' &&
+              (effectiveGamesLaunch?.mode === 'game' ||
+                effectiveGamesLaunch?.mode === 'quickRound')
+            }
+            hasDesktopCompanionTrigger={
+              !focusMode && (activeTab === 'start' || activeTab === 'learn')
+            }
+            open={!focusMode && globalTutorOpen}
+            onOpen={() => setGlobalTutorOpen(true)}
+            onClose={() => setGlobalTutorOpen(false)}
+          />
 
           {/* Mobile Bottom Tab Bar (< 1024px) */}
           {!focusMode && (

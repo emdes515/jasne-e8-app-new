@@ -9,14 +9,17 @@ import {
   isLessonChatResponse,
   type LessonChatRequest,
   type LessonChatResult,
+  type LessonChatStage,
 } from '../../lib/lessonChat';
 
 export type { LessonChatResult };
 
 const REQUEST_TIMEOUT_MS = 12_000;
 
-function offlineMessage(): string {
-  return 'Brak połączenia z internetem. Wskazówki w teorii nadal są dostępne offline.';
+function offlineMessage(stage: LessonChatStage): string {
+  return stage === 'general'
+    ? 'Brak połączenia z internetem. Karty teorii i wzory E8 nadal działają offline.'
+    : 'Brak połączenia z internetem. Wskazówki w teorii nadal są dostępne offline.';
 }
 
 function genericErrorMessage(): string {
@@ -44,7 +47,7 @@ export async function sendLessonChatQuestion(
       (navigator.onLine === false ||
         (error as { code?: string })?.code === 'auth/network-request-failed')
     ) {
-      return { status: 'unavailable', message: offlineMessage() };
+      return { status: 'unavailable', message: offlineMessage(request.stage) };
     }
     return { status: 'unauthenticated' };
   }
@@ -85,7 +88,7 @@ export async function sendLessonChatQuestion(
       status: 'unavailable',
       message:
         typeof navigator !== 'undefined' && navigator.onLine === false
-          ? offlineMessage()
+          ? offlineMessage(request.stage)
           : genericErrorMessage(),
     };
   } finally {

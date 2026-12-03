@@ -2,7 +2,12 @@
 
 import React, { useState } from 'react';
 import { useAppState } from '../../context/AppStateContext';
-import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
+import {
+  contentRegistry,
+  SUBJECT_CHAPTERS,
+  useContentRegistryVersion,
+} from '../../services/content/contentRegistry';
+import { buildLessonTaskContext } from '../../lib/lessonChat';
 import { BentoTheoryTabs } from './BentoTheoryTabs';
 import { TaskRunner } from './TaskRunner';
 import { LessonSummaryModal } from './LessonSummaryModal';
@@ -21,7 +26,7 @@ export function LessonView() {
     lastSessionSummary,
     playSound,
   } = useAppState();
-  const [tutorSessionId, setTutorSessionId] = useState<string | null>(null);
+  const [openTutorTaskKey, setOpenTutorTaskKey] = useState<string | null>(null);
   const tutorAccess = useLessonChatAccess();
 
   useContentRegistryVersion();
@@ -52,33 +57,46 @@ export function LessonView() {
     const lesson = contentRegistry.getLessonById(
       session?.reviewLessonId ?? (session?.source === 'lesson' ? session.contentId : '')
     );
+    const chapterMeta =
+      currentTask?.chapterId
+        ? SUBJECT_CHAPTERS[currentTask.subjectId]?.find(
+            (chapter) => chapter.chapterId === currentTask.chapterId
+          )
+        : undefined;
+    const resolvedChapterTitle =
+      lesson?.chapterTitle ?? chapterMeta?.title ?? currentTask?.topicTag ?? 'Zadania E8';
     const taskPosition = session
       ? `Zadanie ${session.currentIndex + 1} z ${session.taskIds.length}`
       : 'Zadanie';
+    const currentTaskSessionKey =
+      session && currentTask ? `${session.sessionId}:${currentTask.id}` : null;
 
     return (
       <div className="space-y-4">
         <TaskRunner key={state.activeSession?.sessionId} />
-        {session && currentTask && (
+        {session && currentTask && currentTaskSessionKey && (
           <>
             <LessonTutorBubble
+              subtitle="Wskazówka do zadania"
+              ariaLabel="Zapytaj Lumi o to zadanie"
               onOpen={() => {
                 playSound('tap');
-                setTutorSessionId(session.sessionId);
+                setOpenTutorTaskKey(currentTaskSessionKey);
               }}
             />
             <LessonTutorChatSheet
-              key={session.sessionId}
-              open={tutorSessionId === session.sessionId}
-              onClose={() => setTutorSessionId(null)}
+              key={currentTaskSessionKey}
+              open={openTutorTaskKey === currentTaskSessionKey}
+              onClose={() => setOpenTutorTaskKey(null)}
               context={{
                 lessonId: lesson?.id ?? session.contentId,
-                chapterTitle: lesson?.chapterTitle ?? 'Zadania E8',
+                chapterTitle: resolvedChapterTitle,
                 activeTabTitle: taskPosition,
               }}
               subjectId={currentTask.subjectId}
               stage="tasks"
               taskId={currentTask.id}
+              taskContext={buildLessonTaskContext(currentTask, resolvedChapterTitle)}
               {...tutorAccess}
               freeHint={
                 currentTask.hints[0] ??

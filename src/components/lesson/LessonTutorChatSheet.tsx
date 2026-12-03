@@ -1,12 +1,12 @@
 'use client';
 
 // src/components/lesson/LessonTutorChatSheet.tsx
-// Lekki czat lekcyjny z Lumi. Konta z Pass E8 Pro wysyłają pytanie do BFF
-// `/api/ai/lesson-chat`; konta darmowe i goście widzą statyczną wskazówkę
-// oraz spokojną kartę Pass E8 Pro — bez blokowania nauki.
+// Czat z Lumi dla lekcji (`theory` / `tasks`) oraz trybu ogólnego (`general`).
+// Konta z Pass E8 Pro wysyłają pytanie do BFF `/api/ai/lesson-chat`; konta darmowe
+// i goście widzą statyczną wskazówkę oraz spokojną kartę Pass E8 Pro.
 
 import React, { useId, useRef, useState } from 'react';
-import { LockKeyhole, LogIn, RotateCcw, Send, Sparkles } from 'lucide-react';
+import { BookOpen, LockKeyhole, LogIn, MessageCircleQuestion, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { BottomSheet } from '../ui/BottomSheet';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
@@ -18,24 +18,30 @@ import {
   LESSON_CHAT_MAX_QUESTION_LENGTH,
   LESSON_CHAT_MIN_QUESTION_LENGTH,
   buildLessonChatRequest,
+  getLessonChatStarterPrompts,
+  getLessonChatSubjectLabel,
   type LessonChatAccess,
+  type LessonChatCardContext,
   type LessonChatCardId,
   type LessonChatContext,
   type LessonChatRequest,
   type LessonChatStage,
   type LessonChatSubjectId,
+  type LessonChatTaskContext,
 } from '../../lib/lessonChat';
 import { sendLessonChatQuestion } from '../../services/ai/lessonChatClient';
 
-interface LessonTutorChatSheetProps extends LessonChatAccessState {
+export interface LessonTutorChatSheetProps extends LessonChatAccessState {
   open: boolean;
   onClose: () => void;
   context: LessonChatContext;
   subjectId: LessonChatSubjectId;
   stage?: LessonChatStage;
   cardId?: LessonChatCardId;
+  cardContext?: LessonChatCardContext;
   taskId?: string;
-  /** Statyczna wskazówka z bieżącej karty teorii lub zadania — zawsze darmowa. */
+  taskContext?: LessonChatTaskContext;
+  /** Statyczna wskazówka z bieżącej karty teorii, zadania lub przedmiotu — zawsze darmowa. */
   freeHint: string;
 }
 
@@ -85,7 +91,7 @@ function AccessNotice({
             <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
               {isGuest
                 ? 'Konto zapisuje postępy i odblokowuje wskazówki dopasowane do Twojego kroku. Bez konta korzystasz z darmowej wskazówki powyżej.'
-                : 'Lumi odpowie na pytanie o konkretny krok lekcji, wzór albo pułapkę CKE — bez wychodzenia z materiału. Wskazówka statyczna powyżej zostaje zawsze bezpłatna.'}
+                : 'Lumi odpowie na pytanie o konkretny krok lekcji, zadanie, wzór albo pułapkę CKE — bez wychodzenia z materiału. Wskazówka statyczna powyżej zostaje zawsze bezpłatna.'}
             </p>
           </div>
         </div>
@@ -94,10 +100,29 @@ function AccessNotice({
   );
 }
 
+function formatContextBadge(
+  stage: LessonChatStage,
+  subjectId: LessonChatSubjectId,
+  context: LessonChatContext,
+  taskContext?: LessonChatTaskContext
+): string {
+  if (stage === 'general') {
+    return `Tryb ogólny E8 · ${getLessonChatSubjectLabel(subjectId)}`;
+  }
+  if (stage === 'tasks') {
+    const detail = taskContext?.topicTag || context.chapterTitle;
+    return detail ? `${context.activeTabTitle} · ${detail}` : context.activeTabTitle;
+  }
+  return context.chapterTitle
+    ? `${context.activeTabTitle} · ${context.chapterTitle}`
+    : context.activeTabTitle;
+}
+
 export function LessonTutorChatSheet(props: LessonTutorChatSheetProps) {
+  const stage = props.stage ?? 'theory';
   return (
     <LessonTutorConversation
-      key={JSON.stringify([props.uid, props.context.lessonId])}
+      key={JSON.stringify([props.uid, stage, props.context.lessonId ?? props.subjectId])}
       {...props}
     />
   );
@@ -110,7 +135,9 @@ function LessonTutorConversation({
   subjectId,
   stage = 'theory',
   cardId,
+  cardContext,
   taskId,
+  taskContext,
   uid,
   access,
   checking,
@@ -119,6 +146,7 @@ function LessonTutorConversation({
   const inputId = useId();
   const counterId = useId();
   const errorId = useId();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesRef = useRef<ChatMessage[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
@@ -137,6 +165,15 @@ function LessonTutorConversation({
     pending ||
     trimmedLength < LESSON_CHAT_MIN_QUESTION_LENGTH ||
     trimmedLength > LESSON_CHAT_MAX_QUESTION_LENGTH;
+
+  const contextBadge = formatContextBadge(stage, subjectId, context, taskContext);
+  const starterPrompts = getLessonChatStarterPrompts(subjectId, stage);
+  const placeholderText =
+    stage === 'general'
+      ? `Np. Jak rozpoznać najważniejsze wymagania CKE z przedmiotu ${getLessonChatSubjectLabel(subjectId).toLowerCase()}?`
+      : stage === 'tasks'
+        ? 'Np. Od którego równania lub warunku zacząć w tym zadaniu?'
+        : 'Np. Skąd bierze się wspólny mianownik w tym kroku?';
 
   const pushMessage = (role: ChatMessage['role'], text: string) => {
     nextMessageId.current += 1;
@@ -172,13 +209,15 @@ function LessonTutorConversation({
     if (submitDisabled) return;
 
     const request = buildLessonChatRequest({
-      lessonId: context.lessonId,
+      lessonId: stage === 'general' ? undefined : context.lessonId,
       chapterTitle: context.chapterTitle,
       activeTabTitle: context.activeTabTitle,
       subjectId,
       stage,
       cardId: stage === 'theory' ? cardId : undefined,
+      cardContext: stage === 'theory' ? cardContext : undefined,
       taskId: stage === 'tasks' ? taskId : undefined,
+      taskContext: stage === 'tasks' ? taskContext : undefined,
       question,
       history: messagesRef.current
         .slice(-LESSON_CHAT_MAX_HISTORY_MESSAGES)
@@ -208,19 +247,48 @@ function LessonTutorConversation({
     await sendRequest(failedRequest);
   };
 
+  const handleSelectStarter = (promptText: string) => {
+    setQuestion(promptText);
+    if (error) setError(null);
+    textareaRef.current?.focus();
+  };
+
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
       title="Zapytaj Lumi"
-      subtitle={context.chapterTitle}
+      subtitle={stage === 'general' ? contextBadge : context.chapterTitle}
       maxWidthClass="max-w-lg"
     >
       <div className="space-y-4 pb-2">
-        <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
-          Lumi widzi tylko tę lekcję: <strong className="text-[var(--text-primary)]">{context.activeTabTitle}</strong>.
-          Nie podawaj danych osobowych.
-        </p>
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 space-y-1">
+          <div className="flex items-center gap-2 text-xs font-extrabold font-display text-[var(--accent-text)]">
+            <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 break-words">{contextBadge}</span>
+          </div>
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+            {stage === 'general' ? (
+              <>
+                Pytaj o pojęcia, wzory, lektury i strategie E8 z przedmiotu{' '}
+                <strong className="text-[var(--text-primary)]">
+                  {getLessonChatSubjectLabel(subjectId)}
+                </strong>
+                . Nie podawaj danych osobowych.
+              </>
+            ) : stage === 'tasks' ? (
+              <>
+                Lumi zna treść zadania (<strong className="text-[var(--text-primary)]">{context.activeTabTitle}</strong>) bez klucza odpowiedzi i poprowadzi Cię krok po kroku. Nie podawaj danych osobowych.
+              </>
+            ) : (
+              <>
+                Lumi widzi tę kartę lekcji:{' '}
+                <strong className="text-[var(--text-primary)]">{context.activeTabTitle}</strong>.
+                Nie podawaj danych osobowych.
+              </>
+            )}
+          </p>
+        </div>
 
         {checking ? (
           <p role="status" className="text-sm text-[var(--text-secondary)]">
@@ -238,13 +306,34 @@ function LessonTutorConversation({
               className="space-y-2.5"
             >
               {messages.length === 0 && (
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
-                  <div className="flex items-start gap-3">
-                    <LumiMascot size="xs" tutorScholarCap decorative mood="supportive" />
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
-                      Pytaj o konkretny krok, wzór albo dlaczego wynik wychodzi inny.
-                      Odpowiedź pojawi się tutaj, z czytelnym zapisem działań.
-                    </p>
+                <div className="space-y-2.5">
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                    <div className="flex items-start gap-3">
+                      <LumiMascot size="xs" tutorScholarCap decorative mood="supportive" />
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--text-primary)]">
+                        {stage === 'general'
+                          ? 'Napisz, z jakim tematem E8 chcesz ruszyć z miejsca, albo wybierz jedno z pytań startowych poniżej.'
+                          : 'Pytaj o konkretny krok, wzór albo dlaczego wynik wychodzi inny. Odpowiedź pojawi się tutaj, z czytelnym zapisem działań.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5" role="group" aria-label="Przykładowe pytania do Lumi">
+                    {starterPrompts.map((starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        disabled={pending}
+                        onClick={() => handleSelectStarter(starter)}
+                        className="flex w-full min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-xs sm:text-sm font-semibold leading-snug text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]/45 hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:opacity-50"
+                      >
+                        <MessageCircleQuestion
+                          className="size-4 shrink-0 text-[var(--accent-text)]"
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1">{starter}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
@@ -288,6 +377,7 @@ function LessonTutorConversation({
                 Twoje pytanie
               </label>
               <textarea
+                ref={textareaRef}
                 id={inputId}
                 value={question}
                 onChange={(event) => {
@@ -301,7 +391,7 @@ function LessonTutorConversation({
                 }}
                 rows={3}
                 maxLength={LESSON_CHAT_MAX_QUESTION_LENGTH}
-                placeholder="Np. Skąd bierze się wspólny mianownik w tym kroku?"
+                placeholder={placeholderText}
                 aria-describedby={`${counterId}${error ? ` ${errorId}` : ''}`}
                 aria-invalid={error ? true : undefined}
                 className="w-full resize-none rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2.5 text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
@@ -331,7 +421,7 @@ function LessonTutorConversation({
                       type="button"
                       disabled={pending || !canChat || checking}
                       onClick={() => void retry()}
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--danger)] disabled:opacity-50"
+                      className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--danger)] disabled:opacity-50"
                     >
                       <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>Ponów</span>

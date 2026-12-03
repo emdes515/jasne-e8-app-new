@@ -14,12 +14,16 @@ import {
   LESSON_CHAT_MAX_ANSWER_LENGTH,
   LESSON_CHAT_MAX_HISTORY_MESSAGES,
   LESSON_CHAT_MAX_QUESTION_LENGTH,
+  buildLessonCardContext,
   buildLessonChatRequest,
+  buildLessonTaskContext,
   classifyLessonChatHttpError,
+  getLessonChatStarterPrompts,
   isLessonChatResponse,
   isPassE8ProClaim,
   isPassE8ProEntitlement,
   resolveLessonChatAccess,
+  shouldShowGlobalLumiTutor,
 } from '../../lib/lessonChat';
 
 const mathLesson = (chapterNumber: number) => ({
@@ -289,4 +293,118 @@ test('rozróżnia 401 invalid_app od wygasłej sesji użytkownika', () => {
     { status: 'unauthenticated' }
   );
   assert.deepEqual(classifyLessonChatHttpError(403, null), { status: 'upgrade_required' });
+});
+
+// ---------------------------------------------------------------------------
+// PR-12: Tryb ogólny (general), pełny kontekst zadania i reguła focusMode
+// ---------------------------------------------------------------------------
+
+test('buduje zapytanie w trybie general bez lessonId i odrzuca niedozwolone pola lekcji', () => {
+  const general = buildLessonChatRequest({
+    subjectId: 'polish',
+    stage: 'general',
+    question: 'Jak napisać rozprawkę na E8 bez błędu kardynalnego?',
+    idempotencyKey: 'general_test_1',
+  });
+
+  assert.ok(general);
+  assert.equal(general.stage, 'general');
+  assert.equal(general.subjectId, 'polish');
+  assert.equal(general.lessonId, undefined);
+  assert.equal(general.chapterTitle, 'Tryb ogólny E8 · Język polski');
+  assert.equal(general.cardId, undefined);
+  assert.equal(general.taskId, undefined);
+
+  for (const invalid of [
+    { subjectId: 'math', stage: 'general', cardId: 'essence', question: 'Pytanie testowe?' },
+    { subjectId: 'math', stage: 'general', taskId: 'task:1.1:a', question: 'Pytanie testowe?' },
+    {
+      subjectId: 'math',
+      stage: 'general',
+      taskContext: { prompt: 'Treść', taskType: 'abcd' },
+      question: 'Pytanie testowe?',
+    },
+    {
+      subjectId: 'math',
+      stage: 'general',
+      cardContext: { title: 'Esencja' },
+      question: 'Pytanie testowe?',
+    },
+  ]) {
+    assert.equal(buildLessonChatRequest(invalid), null);
+  }
+});
+
+test('buduje pełny taskContext bez klucza odpowiedzi oraz lekki cardContext bez poprawnej opcji checkpointu', () => {
+  const taskContext = buildLessonTaskContext(
+    {
+      id: 'remote_task_ch02_7',
+      subjectId: 'math',
+      type: 'choice_with_reason',
+      topicTag: 'Potęgi o wykładniku całkowitym',
+      prompt: 'Czy liczba $2^3 \\cdot 2^4$ jest równa $2^7$? Wybierz odpowiedź i uzasadnienie.',
+      options: [
+        { id: 'T', label: 'Tak' },
+        { id: 'N', label: 'Nie' },
+      ],
+      reasons: [
+        { id: '1', label: 'przy mnożeniu potęg o tej samej podstawie dodajemy wykładniki' },
+        { id: '2', label: 'przy mnożeniu potęg mnożymy wykładniki' },
+      ],
+      correctAnswer: 'T:1',
+      explanation: '2^3 * 2^4 = 2^(3+4) = 2^7.',
+      hints: ['Sprawdź podstawy potęg.', 'Zastosuj wzór a^m * a^n.', 'Dodaj wykładniki 3 i 4.'],
+      examBadge: { label: 'CKE 2025', year: 2025, session: 'main' },
+    },
+    'Potęgi, pierwiastki i notacja wykładnicza'
+  );
+
+  assert.equal('correctAnswer' in (taskContext as unknown as Record<string, unknown>), false);
+  assert.equal(taskContext.taskType, 'choice_with_reason');
+  assert.deepEqual(taskContext.options, ['T. Tak', 'N. Nie']);
+  assert.equal(taskContext.reasons?.length, 2);
+  assert.equal(taskContext.examBadgeLabel, 'CKE 2025');
+
+  const req = buildLessonChatRequest({
+    lessonId: 'cloud_lesson_2_1',
+    chapterTitle: 'Potęgi, pierwiastki i notacja wykładnicza',
+    activeTabTitle: 'Zadanie 2 z 5',
+    subjectId: 'math',
+    stage: 'tasks',
+    taskId: 'remote_task_ch02_7',
+    taskContext,
+    question: 'Które prawo działań na potęgach tu działa?',
+    idempotencyKey: 'task_ctx_req_1',
+  });
+  assert.ok(req);
+  assert.deepEqual(req.taskContext, taskContext);
+
+  const cardContext = buildLessonCardContext({
+    id: 'example',
+    title: 'Przykład krok po kroku',
+    subtitle: 'Dodawanie wykładników',
+    steps: [{ stepNumber: 1, title: 'Wspólna podstawa', content: 'Zapisz $2^{3+4} = 2^7$.' }],
+    checkpoint: {
+      question: 'Ile to $5^2 \\cdot 5^3$?',
+      options: [
+        { id: 'A', label: '$5^5$' },
+        { id: 'B', label: '$5^6$' },
+      ],
+      correctOptionId: 'A',
+    },
+  });
+  assert.equal(JSON.stringify(cardContext).includes('correctOptionId'), false);
+});
+
+test('zwraca dopasowane pytania startowe dla przedmiotów i ukrywa globalny czat w focusMode', () => {
+  for (const subjectId of ['math', 'polish', 'english'] as const) {
+    const starters = getLessonChatStarterPrompts(subjectId, 'general');
+    assert.ok(starters.length >= 2 && starters.length <= 3);
+  }
+  assert.equal(shouldShowGlobalLumiTutor({ focusMode: true }), false);
+  assert.equal(shouldShowGlobalLumiTutor({ focusMode: false }), true);
+  assert.equal(
+    shouldShowGlobalLumiTutor({ focusMode: false, isDirectGameSession: true }),
+    false
+  );
 });
