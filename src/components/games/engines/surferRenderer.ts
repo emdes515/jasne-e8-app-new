@@ -5,7 +5,7 @@
 // - Stała pula 24 cząsteczek (zero alokacji w gorącej pętli),
 // - Pełne wsparcie Nocturne Dark / Solar Light oraz trybu prefers-reduced-motion.
 
-import type { LumiColorSchemeId, ThemeMode } from '../../../types/domain';
+import type { LumiColorSchemeId, LumiLoadout, ThemeMode } from '../../../types/domain';
 import {
   SURFER_VISIBLE_DEPTH_M,
   type SurferLane,
@@ -450,6 +450,7 @@ export class SurferCanvasRenderer {
     options: {
       theme: ThemeMode;
       colorScheme: LumiColorSchemeId;
+      loadout?: Partial<LumiLoadout>;
       reducedMotion: boolean;
       dpr: number;
     }
@@ -492,6 +493,24 @@ export class SurferCanvasRenderer {
       ctx.stroke();
     }
 
+    // 3b. Linie pędu przy serii >= 3 (wyłączane w reduced-motion)
+    if (!options.reducedMotion && state.streak >= 3) {
+      ctx.strokeStyle = palette.accent;
+      ctx.globalAlpha = Math.min(0.42, 0.16 + state.streak * 0.03);
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 6; i += 1) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const laneFrac = 0.78 + (i % 3) * 0.1;
+        const speedY = ((state.tick * 11 + i * 47) % (height * 0.78)) + height * 0.22;
+        const startX = width / 2 + side * (width * 0.2 + (speedY / height) * width * 0.26 * laneFrac);
+        ctx.beginPath();
+        ctx.moveTo(startX, speedY);
+        ctx.lineTo(startX + side * 6, speedY + 18);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // 4. Rysowanie przeszkód i bramek od najdalszych do najbliższych (painter's algorithm)
     // Kurs przechowuje obie tablice w kolejności rosnącego Z.
     let gateIndex = state.gates.length - 1;
@@ -522,6 +541,8 @@ export class SurferCanvasRenderer {
       state,
       lumiColors,
       palette,
+      fx,
+      options.loadout,
       options.reducedMotion
     );
 
@@ -704,13 +725,15 @@ export class SurferCanvasRenderer {
     state: SurferSimulationState,
     lumiColors: { body: string; core: string; edge: string; board: string },
     palette: SurferThemePalette,
+    fx: SurferFxState,
+    loadout: Partial<LumiLoadout> | undefined,
     reducedMotion: boolean
   ): void {
     const proj = this.point;
     projectDepth(4, width, height, proj);
     const cx = laneCenterX(reducedMotion ? state.lane : state.visualLane, width, proj.halfWidth);
     const groundY = proj.y;
-    const jumpPx = state.jumpHeight * 72;
+    const jumpPx = state.jumpHeight * 74;
     const bobPx = reducedMotion
       ? 0
       : state.jumpHeight > 0
@@ -719,30 +742,40 @@ export class SurferCanvasRenderer {
     const lumiY = groundY - jumpPx + bobPx;
     const tiltRad = reducedMotion
       ? 0
-      : Math.max(-0.22, Math.min(0.22, (state.lane - state.visualLane) * 0.35));
+      : Math.max(-0.24, Math.min(0.24, (state.lane - state.visualLane) * 0.36));
 
     // Cień na torze (maleje przy skoku)
     const shadowScale = Math.max(0.45, 1 - state.jumpHeight * 0.55);
     ctx.fillStyle = palette.shadow;
     ctx.beginPath();
-    ctx.ellipse(cx, groundY + 4, 24 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, groundY + 4, 26 * shadowScale, 7.5 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.save();
     ctx.translate(cx, lumiY);
     ctx.rotate(tiltRad);
+    ctx.scale(1.12, 1.12);
+
+    // Aura żarówki Lumi (silniejsza przy serii >= 3)
+    const auraRadius = state.streak >= 3 ? 34 : 26;
+    ctx.fillStyle = lumiColors.body;
+    ctx.globalAlpha = state.streak >= 3 ? 0.2 : 0.11;
+    ctx.beginPath();
+    ctx.arc(0, -26, auraRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
 
     if (!reducedMotion) {
-      const trailLength = 21 + state.jumpHeight * 22;
-      ctx.fillStyle = lumiColors.board;
-      ctx.globalAlpha = 0.24;
+      const trailLength = 22 + state.jumpHeight * 22 + (state.streak >= 3 ? 8 : 0);
+      ctx.fillStyle = state.streak >= 3 ? palette.accent : lumiColors.board;
+      ctx.globalAlpha = 0.28;
       ctx.beginPath();
       ctx.moveTo(-21, 4);
       ctx.quadraticCurveTo(-15, trailLength * 0.65, -5, trailLength);
       ctx.quadraticCurveTo(13, trailLength * 0.58, 21, 4);
       ctx.closePath();
       ctx.fill();
-      ctx.globalAlpha = 0.56;
+      ctx.globalAlpha = 0.62;
       ctx.beginPath();
       ctx.moveTo(-9, 5);
       ctx.quadraticCurveTo(-4, trailLength * 0.64, -3, trailLength * 0.79);
@@ -763,7 +796,7 @@ export class SurferCanvasRenderer {
 
     // Jasna krawędź pokładu.
     ctx.fillStyle = lumiColors.core;
-    ctx.globalAlpha = 0.7;
+    ctx.globalAlpha = 0.75;
     ctx.beginPath();
     ctx.ellipse(0, 2, 13, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -785,9 +818,9 @@ export class SurferCanvasRenderer {
 
     // Wewnętrzne światło
     ctx.fillStyle = lumiColors.core;
-    ctx.globalAlpha = 0.65;
+    ctx.globalAlpha = 0.72;
     ctx.beginPath();
-    ctx.ellipse(-6, -34, 3, 5, 0.6, 0, Math.PI * 2);
+    ctx.ellipse(-6, -34, 3.2, 5.2, 0.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
 
@@ -811,30 +844,119 @@ export class SurferCanvasRenderer {
     ctx.lineTo(3, -10);
     ctx.stroke();
 
-    // Oczy (patrzą w stronę aktywnego skrętu)
+    // Policzki Lumi
     const eyeShift = Math.max(-2.5, Math.min(2.5, (state.lane - state.visualLane) * 5));
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#FB7185';
+    ctx.globalAlpha = 0.45;
     ctx.beginPath();
-    ctx.arc(-5.5 + eyeShift, -27, 2.4, 0, Math.PI * 2);
-    ctx.moveTo(7.9 + eyeShift, -27);
-    ctx.arc(5.5 + eyeShift, -27, 2.4, 0, Math.PI * 2);
+    ctx.ellipse(-10 + eyeShift * 0.7, -23.5, 2.8, 1.7, 0, 0, Math.PI * 2);
+    ctx.ellipse(10 + eyeShift * 0.7, -23.5, 2.8, 1.7, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalAlpha = 1;
 
-    // Błysk w oczach
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(-6.2 + eyeShift, -28, 0.9, 0, Math.PI * 2);
-    ctx.moveTo(5.7 + eyeShift, -28);
-    ctx.arc(4.8 + eyeShift, -28, 0.9, 0, Math.PI * 2);
-    ctx.fill();
+    // Mimika oczu i buzi reagująca na trafienie / pomyłkę / skok
+    const isHappyFlash = fx.flashTimer > 0 && fx.flashKind === 'hit';
+    const isMissFlash = fx.flashTimer > 0 && fx.flashKind === 'miss';
+    const isJumping = state.jumpHeight > 0.18;
 
-    // Uśmiech
+    if (isHappyFlash) {
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-5.5 + eyeShift, -26, 2.6, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(5.5 + eyeShift, -26, 2.6, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(-5.5 + eyeShift, -27, isJumping ? 2.6 : 2.4, 0, Math.PI * 2);
+      ctx.moveTo(7.9 + eyeShift, -27);
+      ctx.arc(5.5 + eyeShift, -27, isJumping ? 2.6 : 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(-6.2 + eyeShift, -28, 0.95, 0, Math.PI * 2);
+      ctx.moveTo(5.7 + eyeShift, -28);
+      ctx.arc(4.8 + eyeShift, -28, 0.95, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Okulary z wyposażenia Lumi
+    if (loadout?.eyewear && loadout.eyewear !== 'none') {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-10.5 + eyeShift, -30, 8.5, 5.5, 1.6);
+      ctx.roundRect(2 + eyeShift, -30, 8.5, 5.5, 1.6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2 + eyeShift, -27.5);
+      ctx.lineTo(2 + eyeShift, -27.5);
+      ctx.stroke();
+    }
+
+    // Usta
     ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 1.8;
     ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(eyeShift * 0.5, -23.5, 3.6, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
+    if (isMissFlash) {
+      ctx.beginPath();
+      ctx.arc(eyeShift * 0.5, -22.5, 2.1, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(eyeShift * 0.5, -23.5, isJumping || isHappyFlash ? 4.2 : 3.6, 0.12 * Math.PI, 0.88 * Math.PI);
+      ctx.stroke();
+    }
+
+    // Nakrycie głowy z wyposażenia Lumi (korona / czapka / opaska)
+    if (loadout?.headgear && loadout.headgear !== 'none') {
+      if (loadout.headgear.includes('crown') || loadout.headgear.includes('korona')) {
+        ctx.fillStyle = '#F2CA24';
+        ctx.strokeStyle = '#9E7C00';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-8, -42);
+        ctx.lineTo(-9, -51);
+        ctx.lineTo(-3, -46);
+        ctx.lineTo(0, -53);
+        ctx.lineTo(3, -46);
+        ctx.lineTo(9, -51);
+        ctx.lineTo(8, -42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#38BDF8';
+        ctx.strokeStyle = '#0369A1';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, -41, 11, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(-12, -42, 24, 3);
+      }
+    }
+
+    // Iskierka towarzysząca przy deskolotce (aura)
+    if (loadout?.aura && loadout.aura !== 'none') {
+      const orbBob = reducedMotion ? 0 : Math.sin(state.tick * 0.3) * 3;
+      ctx.fillStyle = palette.accent;
+      ctx.beginPath();
+      ctx.arc(24, -18 + orbBob, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(23, -19 + orbBob, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
