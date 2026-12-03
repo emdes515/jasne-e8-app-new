@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as examFilters from './examFilters';
 import {
   buildMiniExamSelection,
   collectAvailableYears,
   filterTaskBank,
   getTaskOriginLabel,
   getTaskPoints,
-  mergeCkeSheets,
   scoreOpenTaskEvaluation,
   selectMiniExamTasks,
 } from './examFilters';
-import { CKE_MATH_SHEETS } from '../../data/ckeMathSheets';
 import { MATH_MINI_EXAM_TASKS } from '../../data/mathExamMock';
 import { buildExamBadge } from '../../types/contentPacks';
 import type { TaskDefinition, TaskOrigin, TaskType } from '../../types/domain';
@@ -143,34 +142,8 @@ test('getTaskOriginLabel korzysta z odznaki CKE i rozróżnia źródła JASNE', 
   assert.equal(getTaskOriginLabel(MATH_POOL[3]), 'Wariant JASNE');
 });
 
-test('lokalne arkusze CKE mają spójne metadane, odznaki i unikalne zadania', () => {
-  const ids = new Set<string>();
-
-  assert.deepEqual(
-    CKE_MATH_SHEETS.map((sheet) => sheet.year),
-    [2023, 2024, 2025]
-  );
-
-  for (const sheet of CKE_MATH_SHEETS) {
-    assert.equal(sheet.taskCount, sheet.tasks.length);
-    assert.equal(
-      sheet.maxPoints,
-      sheet.tasks.reduce((sum, task) => sum + (task.maxPoints ?? 1), 0)
-    );
-    assert.ok(sheet.tasks.length >= 5);
-
-    for (const task of sheet.tasks) {
-      assert.equal(ids.has(task.id), false, `Zduplikowane ID: ${task.id}`);
-      ids.add(task.id);
-      assert.equal(task.origin?.kind, 'cke_official');
-      assert.equal(task.year, sheet.year);
-      assert.equal(task.session, sheet.session);
-      assert.equal(task.examBadge?.year, sheet.year);
-      assert.equal(task.examBadge?.label, `CKE ${sheet.year}`);
-      assert.equal(task.hints.length, 3);
-      assert.ok(task.maxPoints === 1 || task.maxPoints === 2);
-    }
-  }
+test('examFilters nie eksportuje łączenia z lokalnymi mockowymi arkuszami (mergeCkeSheets usunięte)', () => {
+  assert.equal('mergeCkeSheets' in examFilters, false);
 });
 
 test('getTaskPoints i scoreOpenTaskEvaluation obsługują zadania otwarte za 3 pkt', () => {
@@ -197,37 +170,6 @@ test('getTaskPoints i scoreOpenTaskEvaluation obsługują zadania otwarte za 3 p
     pointsEarned: 0,
     outcome: 'wrong',
   });
-});
-
-test('mergeCkeSheets daje pierwszeństwo pełniejszemu arkuszowi z chmury przy tym samym sheetId', () => {
-  const local = [
-    { id: 'cke_e8_math_2025_main', taskCount: 6 },
-    { id: 'cke_e8_math_2024_main', taskCount: 6 },
-  ];
-  const remote = [
-    {
-      id: 'cke_e8_math_2025_main',
-      taskCount: 21,
-      taskIds: Array.from({ length: 21 }, (_, idx) => `t-${idx}`),
-    },
-    {
-      id: 'cke_e8_math_2024_main',
-      taskCount: 4,
-      taskIds: ['t-1', 't-2', 't-3', 't-4'],
-    },
-    {
-      id: 'cke_e8_math_2022_main',
-      taskCount: 19,
-      taskIds: Array.from({ length: 19 }, (_, idx) => `t22-${idx}`),
-    },
-  ];
-
-  const merged = mergeCkeSheets(local, remote);
-  assert.deepEqual(merged.localSheets.map((s) => s.id), ['cke_e8_math_2024_main']);
-  assert.deepEqual(merged.remoteSheets.map((s) => s.id), [
-    'cke_e8_math_2025_main',
-    'cke_e8_math_2022_main',
-  ]);
 });
 
 test('MATH_MINI_EXAM_TASKS mają przypisane chapterId do filtrowania po działach', () => {

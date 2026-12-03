@@ -13,10 +13,22 @@ import {
   RotateCcw,
   ArrowRight,
   Bot,
+  Loader2,
+  Sparkles,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import { ExamAttemptRecord, TaskDefinition, TaskEvalOutcome } from '../../types/domain';
-import { AiTutorEvaluationResult } from '../../types/repositories';
+import {
+  ExamAttemptRecord,
+  SubjectId,
+  TaskDefinition,
+  TaskEvalOutcome,
+} from '../../types/domain';
+import type { OpenTaskEvaluation } from '../../services/ai/aiTutorClient';
+import {
+  openTaskGradingQueue,
+  useOpenTaskGradingVersion,
+  type OpenTaskGradingStatus,
+} from '../../services/exam/openTaskGradingQueue';
 import {
   STAGGER_CONTAINER_VARIANTS,
   STAGGER_ITEM_VARIANTS,
@@ -36,8 +48,34 @@ export interface ExamTaskEvaluationDetail {
   pointsEarned: number;
   pointsMax: number;
   xpEarned: number;
-  aiEvaluation?: AiTutorEvaluationResult;
+  aiEvaluation?: OpenTaskEvaluation;
+  gradingStatus?: OpenTaskGradingStatus;
   work?: OpenWorkDraft;
+}
+
+function formatSubjectGenitive(subjectId: SubjectId): string {
+  if (subjectId === 'polish') return 'języka polskiego';
+  if (subjectId === 'english') return 'języka angielskiego';
+  return 'matematyki';
+}
+
+function formatAttemptHeading(record: ExamAttemptRecord): string {
+  const subject = formatSubjectGenitive(record.subjectId);
+  if (record.mode === 'cke_sheet') return `Arkusz CKE z ${subject}`;
+  if (record.mode === 'task_bank_single' || record.mode === 'single_task') {
+    return `Zadanie z ${subject}`;
+  }
+  return `Mini-arkusz z ${subject}`;
+}
+
+function formatOpenPendingLabel(count: number): string {
+  if (count === 1) return '1 zadanie otwarte';
+  if (count >= 2 && count <= 4) return `${count} zadania otwarte`;
+  return `${count} zadań otwartych`;
+}
+
+function getEvaluationBadgeLabel(evaluation: OpenTaskEvaluation): string {
+  return evaluation.isSimulatedPhase1 === false ? 'Ocena AI Tutora' : 'Ocena wstępna';
 }
 
 interface ExamSummaryViewProps {
@@ -193,9 +231,46 @@ export function ExamSummaryView({
   onRetryExam,
 }: ExamSummaryViewProps) {
   const { state, setActiveTab, playSound } = useAppState();
+  useOpenTaskGradingVersion();
   const [expandedTaskIds, setExpandedTaskIds] = useState<Record<string, boolean>>({});
 
-  const mistakesAddedCount = details.filter((d) => d.outcome === 'wrong').length;
+  const queueSnapshot = openTaskGradingQueue.getAttemptSnapshot(record.id);
+
+  const liveDetails = details.map((item): ExamTaskEvaluationDetail => {
+    const taskState = queueSnapshot?.tasks[item.task.id];
+    if (!taskState) return item;
+    if (taskState.status === 'completed' && taskState.result) {
+      return {
+        ...item,
+        outcome: taskState.result.outcome,
+        pointsEarned: taskState.result.pointsEarned,
+        xpEarned: taskState.result.xpEarned,
+        aiEvaluation: taskState.result.evaluation,
+        gradingStatus: 'completed',
+      };
+    }
+    return {
+      ...item,
+      gradingStatus: 'pending',
+    };
+  });
+
+  const pendingOpenCount = liveDetails.filter(
+    (item) => item.gradingStatus === 'pending'
+  ).length;
+  const openEvaluatedDetails = liveDetails.filter(
+    (item) => item.task.type === 'open' && item.aiEvaluation && item.gradingStatus !== 'pending'
+  );
+  const hasRealAiEvaluation = openEvaluatedDetails.some(
+    (item) => item.aiEvaluation?.isSimulatedPhase1 === false
+  );
+  const hasFallbackOpenEvaluation = openEvaluatedDetails.some(
+    (item) => item.aiEvaluation?.isSimulatedPhase1 !== false
+  );
+
+  const mistakesAddedCount = liveDetails.filter(
+    (d) => d.outcome === 'wrong' && d.gradingStatus !== 'pending'
+  ).length;
 
   const toggleExpand = (taskId: string) => {
     playSound('tap');
@@ -204,6 +279,19 @@ export function ExamSummaryView({
       [taskId]: !prev[taskId],
     }));
   };
+
+  let summarySubtitle =
+    'Rozwiń zadania poniżej, aby przeanalizować rozwiązania i zapamiętać kluczowe kroki.';
+  if (pendingOpenCount > 0) {
+    summarySubtitle =
+      'Część zamknięta została oceniona od razu. Punkty z zadań otwartych doliczą się automatycznie.';
+  } else if (hasRealAiEvaluation) {
+    summarySubtitle =
+      'Zadania otwarte zostały sprawdzone przez AI Tutora. Rozwiń zadania poniżej, aby przeczytać wskazówki.';
+  } else if (hasFallbackOpenEvaluation) {
+    summarySubtitle =
+      'Zadania otwarte otrzymały ocenę wstępną. Porównaj swój zapis z rozwiązaniem wzorcowym poniżej.';
+  }
 
   return (
     <motion.div
@@ -219,16 +307,19 @@ export function ExamSummaryView({
       >
         <div className="flex justify-center">
           <LumiMascot
-            mood={record.scorePercent >= 80 ? 'celebrate' : 'happy'}
+            mood={
+              pendingOpenCount > 0
+                ? 'thinking'
+                : record.scorePercent >= 80
+                  ? 'celebrate'
+                  : 'happy'
+            }
             loadout={state.loadout}
             size="md"
           />
         </div>
 
         <div>
-          <div className="text-xs font-extrabold font-display text-[var(--accent-text)] mb-1">
-            Miniarkusz z matematyki
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
             Wynik arkusza:{' '}
             <CountUpNumber
@@ -237,10 +328,28 @@ export function ExamSummaryView({
               suffix="%"
             />
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 tabular-nums">
-            Zadanie otwarte ma ocenę symulowaną. Porównaj swoje obliczenia z rozwiązaniem.
+          <p className="text-xs font-extrabold font-display text-[var(--accent-text)] mt-1">
+            {formatAttemptHeading(record)}
+          </p>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+            {summarySubtitle}
           </p>
         </div>
+
+        {pendingOpenCount > 0 && (
+          <div
+            role="status"
+            className="p-3.5 rounded-2xl bg-[var(--info)]/10 border border-[var(--info)]/40 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-bold text-[var(--info-text)]"
+          >
+            <Loader2
+              className="w-4 h-4 shrink-0 motion-safe:animate-spin"
+              aria-hidden="true"
+            />
+            <span>
+              Lumi sprawdza {formatOpenPendingLabel(pendingOpenCount)} w tle…
+            </span>
+          </div>
+        )}
 
         {/* Reward Stats Row */}
         <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
@@ -288,6 +397,10 @@ export function ExamSummaryView({
           <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)] text-xs font-bold text-[var(--text-primary)]">
             Błędne zadania ({mistakesAddedCount}) zostały automatycznie dodane
             do Banku Błędów.
+          </div>
+        ) : pendingOpenCount > 0 ? (
+          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
+            Błędy z zadań otwartych trafią do Banku Błędów dopiero po zakończeniu ich oceny.
           </div>
         ) : (
           <div className="p-3.5 rounded-2xl bg-[var(--success)]/12 border border-[var(--success)] text-xs font-bold text-[var(--success)]">
@@ -337,8 +450,9 @@ export function ExamSummaryView({
           )}
         </div>
 
-        {details.map((item, idx) => {
+        {liveDetails.map((item, idx) => {
           const isOpen = Boolean(expandedTaskIds[item.task.id]);
+          const isPending = item.gradingStatus === 'pending';
 
           return (
             <div
@@ -352,7 +466,12 @@ export function ExamSummaryView({
                 className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--bg-elevated)]/60 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  {item.outcome === 'correct' ? (
+                  {isPending ? (
+                    <Loader2
+                      className="w-5 h-5 text-[var(--info-text)] shrink-0 motion-safe:animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : item.outcome === 'correct' ? (
                     <CheckCircle2 className="w-5 h-5 text-[var(--success)] shrink-0" />
                   ) : item.outcome === 'partial' ? (
                     <AlertCircle className="w-5 h-5 text-[var(--accent-text)] shrink-0" />
@@ -360,14 +479,22 @@ export function ExamSummaryView({
                     <XCircle className="w-5 h-5 text-[var(--danger)] shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-[var(--text-primary)]">Zadanie {idx + 1} · {item.task.topicTag}</div>
+                    <div className="text-sm font-bold text-[var(--text-primary)]">
+                      Zadanie {idx + 1} · {item.task.topicTag}
+                    </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="px-2.5 py-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display tabular-nums">
-                    {item.pointsEarned}/{item.pointsMax} pkt
-                  </span>
+                  {isPending ? (
+                    <span className="px-2.5 py-1 rounded-xl bg-[var(--info)]/12 border border-[var(--info)]/40 text-xs font-extrabold font-display text-[var(--info-text)]">
+                      Sprawdzanie…
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display tabular-nums">
+                      {item.pointsEarned}/{item.pointsMax} pkt
+                    </span>
+                  )}
                   {isOpen ? (
                     <ChevronUp className="w-4 h-4 text-[var(--text-secondary)]" />
                   ) : (
@@ -425,18 +552,39 @@ export function ExamSummaryView({
                   {item.work?.mode === 'draw' && <OpenWorkPad strokes={item.work.strokes} disabled onChange={() => {}} />}
                   {item.work?.mode === 'photo' && <OpenWorkPhoto photo={item.work.photo} disabled onChange={() => {}} />}
 
-                  {item.aiEvaluation && (
-                    <div className="p-3.5 rounded-xl bg-[var(--info)]/10 border border-[var(--info)] space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-extrabold font-display text-xs text-[var(--info)]">
-                          <Bot className="w-4 h-4" />
-                          <span>{item.aiEvaluation.score}/2 pkt</span>
+                  {isPending && (
+                    <div
+                      role="status"
+                      className="p-3.5 rounded-xl bg-[var(--info)]/10 border border-[var(--info)]/40 flex items-start gap-2.5 text-xs text-[var(--text-primary)]"
+                    >
+                      <Loader2
+                        className="w-4 h-4 text-[var(--info-text)] shrink-0 mt-0.5 motion-safe:animate-spin"
+                        aria-hidden="true"
+                      />
+                      <p className="leading-relaxed">
+                        Lumi sprawdza Twoje zadanie otwarte w tle. Możesz przeglądać pozostałe zadania lub wrócić do ekranu Egzamin — wynik zaktualizuje się automatycznie.
+                      </p>
+                    </div>
+                  )}
+
+                  {!isPending && item.aiEvaluation && (
+                    <div className="p-3.5 rounded-xl bg-[var(--info)]/10 border border-[var(--info)]/50 space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-extrabold font-display text-xs text-[var(--info-text)] tabular-nums">
+                          {item.aiEvaluation.isSimulatedPhase1 === false ? (
+                            <Sparkles className="w-4 h-4" aria-hidden="true" />
+                          ) : (
+                            <Bot className="w-4 h-4" aria-hidden="true" />
+                          )}
+                          <span>
+                            {item.pointsEarned}/{item.pointsMax} pkt
+                          </span>
                         </span>
-                        <span className="text-[11px] font-extrabold text-[var(--info)]">
-                          {item.aiEvaluation.label}
+                        <span className="text-[11px] font-extrabold text-[var(--info-text)]">
+                          {getEvaluationBadgeLabel(item.aiEvaluation)}
                         </span>
                       </div>
-                      <p className="text-xs text-[var(--text-primary)]">
+                      <p className="text-xs text-[var(--text-primary)] leading-relaxed">
                         {item.aiEvaluation.feedback}
                       </p>
                     </div>

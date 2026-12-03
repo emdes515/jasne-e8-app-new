@@ -21,19 +21,20 @@ import {
 } from '../../types/domain';
 import { getTaskPoints, scoreOpenTaskEvaluation } from './examFilters';
 import { CompositeTaskInput } from '../lesson/CompositeTaskInput';
-import { evaluateOpenTaskWithClient } from '../../services/ai/aiTutorClient';
 import { aiTutorService } from '../../services/ai/aiTutorMock';
 import {
-  calculateTaskXp,
-  getComboMultiplier,
-} from '../../lib/gamification';
+  buildFallbackOpenTaskRubric,
+  openTaskGradingQueue,
+  type OpenTaskGradingJob,
+} from '../../services/exam/openTaskGradingQueue';
+import { calculateTaskXp } from '../../lib/gamification';
 import { MathText } from '../ui/MathText';
 import { TaskVisualBox } from '../ui/TaskVisualBox';
 import { TactileButton } from '../ui/TactileButton';
 import { BottomSheet } from '../ui/BottomSheet';
 import { SmartMathKeyboard } from '../lesson/SmartMathKeyboard';
 import { OpenTaskAiBox } from '../lesson/OpenTaskAiBox';
-import { EMPTY_OPEN_WORK, evaluateVisualWork, getOpenAnswer, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
+import { EMPTY_OPEN_WORK, getOpenAnswer, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
 import { ExamQuestionGrid } from './ExamQuestionGrid';
 import { ExamTaskEvaluationDetail } from './ExamSummaryView';
 
@@ -92,7 +93,6 @@ export function ExamRunnerView({
   const [gridOpen, setGridOpen] = useState(false);
   const [abortModalOpen, setAbortModalOpen] = useState(false);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookmarkAnimTick, setBookmarkAnimTick] = useState(0);
 
   // Deadline timestamp strictly in memory (F5 discards incomplete exam attempt per AC-X3!)
@@ -100,13 +100,6 @@ export function ExamRunnerView({
   const [deadline] = useState(() => Date.now() + totalDurationMs);
   const warningPlayedRef = useRef<boolean>(false);
   const submittedRef = useRef<boolean>(false);
-  const mountedRef = useRef<boolean>(true);
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
 
   const [secondsLeft, setSecondsLeft] = useState<number>(durationMinutes * 60);
 
@@ -117,30 +110,9 @@ export function ExamRunnerView({
     [state.savedTasks]
   );
 
-  const evaluateAndSubmitExam = useCallback(async () => {
+  const evaluateAndSubmitExam = useCallback(() => {
     if (submittedRef.current) return;
     submittedRef.current = true;
-    setIsSubmitting(true);
-
-    const openEvaluations = await Promise.all(tasks.map((task) => {
-      const rubric = task.rubric;
-      if (task.type !== 'open' || !rubric) return undefined;
-
-      const answer = answers[task.id] ?? '';
-      const work = openDrafts[task.id];
-      if (work && work.mode !== 'text') {
-        return evaluateVisualWork(answer, rubric.expectedResult, rubric.resultOnly);
-      }
-      if (!answer) return aiTutorService.evaluateOpenTaskSync(answer, rubric);
-
-      return evaluateOpenTaskWithClient({
-        subjectId: task.subjectId,
-        prompt: task.prompt,
-        studentAnswer: answer,
-        expectedResult: rubric.expectedResult,
-        explanationSteps: task.explanationSteps ?? [],
-      }, rubric);
-    }));
 
     let runningCombo = 0;
     const summaryMap: Record<
@@ -154,13 +126,15 @@ export function ExamRunnerView({
       }
     > = {};
     const details: ExamTaskEvaluationDetail[] = [];
+    const pendingJobs: Array<Omit<OpenTaskGradingJob, 'attemptId'>> = [];
 
-    for (const [index, task] of tasks.entries()) {
+    for (const task of tasks) {
       const rawAns = (answers[task.id] ?? '').trim();
       let outcome: TaskEvalOutcome = 'wrong';
       let pointsEarned = 0;
       const pointsMax = getTaskPoints(task);
-      const aiEvaluation = openEvaluations[index];
+      let aiEvaluation: ExamTaskEvaluationDetail['aiEvaluation'];
+      let gradingStatus: ExamTaskEvaluationDetail['gradingStatus'];
 
       if (
         task.type === 'abcd' ||
@@ -182,27 +156,48 @@ export function ExamRunnerView({
           outcome = 'correct';
           pointsEarned = pointsMax;
         }
-      } else if (aiEvaluation) {
-        const scored = scoreOpenTaskEvaluation(aiEvaluation.score, pointsMax);
-        pointsEarned = scored.pointsEarned;
-        outcome = scored.outcome;
+      } else if (task.type === 'open') {
+        const rubric = buildFallbackOpenTaskRubric(task);
+        if (!rawAns) {
+          // Puste zadanie otwarte oceniamy natychmiast jako 0 pkt (bez wywołania AI).
+          const emptyEval = aiTutorService.evaluateOpenTaskSync('', rubric);
+          const scored = scoreOpenTaskEvaluation(emptyEval.score, pointsMax);
+          pointsEarned = scored.pointsEarned;
+          outcome = scored.outcome;
+          aiEvaluation = emptyEval;
+          gradingStatus = 'completed';
+        } else {
+          // Niepuste zadanie otwarte trafia do nieblokującej kolejki w tle.
+          outcome = 'ungraded';
+          pointsEarned = 0;
+          gradingStatus = 'pending';
+          pendingJobs.push({
+            task,
+            userAnswer: rawAns,
+            pointsMax,
+            work: openDrafts[task.id],
+          });
+        }
       }
 
-      // In exam mode, combo never expires by time (AC-C3), increments on 'correct', stays on 'partial', resets on 'wrong'
+      // In exam mode, combo never expires by time (AC-C3), increments on 'correct', stays on 'partial'/'ungraded', resets on 'wrong'
       if (outcome === 'correct') {
         runningCombo += 1;
       } else if (outcome === 'wrong') {
         runningCombo = 0;
       }
 
-      const xpEarned = calculateTaskXp({
-        type: task.type,
-        outcome,
-        openScore: aiEvaluation?.score,
-        hintsUsed: 0,
-        comboCountAfterAnswer: runningCombo,
-        source: 'lesson',
-      });
+      const xpEarned =
+        gradingStatus === 'pending'
+          ? 0
+          : calculateTaskXp({
+              type: task.type,
+              outcome,
+              openScore: aiEvaluation?.score,
+              hintsUsed: 0,
+              comboCountAfterAnswer: runningCombo,
+              source: 'lesson',
+            });
 
       summaryMap[task.id] = {
         userAnswer: rawAns,
@@ -219,13 +214,12 @@ export function ExamRunnerView({
         pointsEarned,
         pointsMax,
         xpEarned,
-        // Podsumowanie odczytuje punkty, etykietę i informację zwrotną w obu formatach oceny.
-        aiEvaluation: aiEvaluation as ExamTaskEvaluationDetail['aiEvaluation'],
+        aiEvaluation,
+        gradingStatus,
         work: rawAns ? openDrafts[task.id] : undefined,
       });
     }
 
-    if (!mountedRef.current) return;
     const remainingMs = Math.max(0, deadline - Date.now());
     const durationSeconds = Math.max(
       0,
@@ -236,7 +230,18 @@ export function ExamRunnerView({
       sheetId,
       mode,
       durationSeconds,
+      pendingOpenCount: pendingJobs.length,
     });
+
+    if (pendingJobs.length > 0) {
+      openTaskGradingQueue.enqueueJobs(
+        pendingJobs.map((job) => ({
+          ...job,
+          attemptId: record.id,
+        }))
+      );
+    }
+
     onFinishExam(record, details);
   }, [
     answers,
@@ -264,7 +269,7 @@ export function ExamRunnerView({
       }
 
       if (remSec <= 0) {
-        void evaluateAndSubmitExam();
+        evaluateAndSubmitExam();
       }
     };
 
@@ -300,14 +305,6 @@ export function ExamRunnerView({
       [currentTask.id]: val,
     }));
   };
-
-  if (isSubmitting) {
-    return (
-      <p role="status" className="study-panel p-4 text-sm font-bold text-[var(--text-primary)]">
-        Sprawdzamy arkusz…
-      </p>
-    );
-  }
 
   return (
     <>
@@ -635,7 +632,7 @@ export function ExamRunnerView({
               fullWidth
               onClick={() => {
                 setSubmitModalOpen(false);
-                void evaluateAndSubmitExam();
+                evaluateAndSubmitExam();
               }}
             >
               Oddaj arkusz

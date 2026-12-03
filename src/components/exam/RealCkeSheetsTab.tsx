@@ -1,21 +1,22 @@
 'use client';
 
-import React from 'react';
-import { CalendarDays, Cloud, FileText, Play, Target, Timer } from 'lucide-react';
-import type { CkeMathSheet } from '../../data/ckeMathSheets';
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  CalendarDays,
+  FileText,
+  Play,
+  RefreshCw,
+  Target,
+  WifiOff,
+} from 'lucide-react';
 import type { RemoteCkeSheet } from '../../types/contentPacks';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
-
-const SESSION_LABELS: Record<string, string> = {
-  main: 'Termin główny',
-  additional: 'Termin dodatkowy',
-  mock: 'Materiał próbny',
-};
-
-function sessionLabel(session: string): string {
-  return SESSION_LABELS[session] ?? 'Termin CKE';
-}
+import {
+  formatPolishSheetCount,
+  formatSheetPresentation,
+} from '../../lib/sheetPresentation';
 
 function SheetStat({ value, label }: { value: string; label: string }) {
   return (
@@ -28,98 +29,70 @@ function SheetStat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function LocalSheetCard({
+function SheetSkeletonCard() {
+  return (
+    <div
+      aria-hidden="true"
+      className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col gap-4 animate-pulse motion-reduce:animate-none"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-2 flex-1">
+          <div className="h-5 w-20 rounded-lg bg-[var(--bg-elevated)]" />
+          <div className="h-6 w-3/4 rounded-lg bg-[var(--bg-elevated)]" />
+          <div className="h-4 w-1/2 rounded-lg bg-[var(--bg-elevated)]" />
+        </div>
+        <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] shrink-0" />
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <div className="h-14 rounded-xl bg-[var(--bg-elevated)]" />
+        <div className="h-14 rounded-xl bg-[var(--bg-elevated)]" />
+        <div className="h-14 rounded-xl bg-[var(--bg-elevated)]" />
+      </div>
+      <div className="h-11 w-full rounded-xl bg-[var(--bg-elevated)]" />
+    </div>
+  );
+}
+
+function SheetCard({
   sheet,
+  resolvedTaskCount,
   onStart,
 }: {
-  sheet: CkeMathSheet;
-  onStart: (sheet: CkeMathSheet) => void;
+  sheet: RemoteCkeSheet;
+  resolvedTaskCount?: number;
+  onStart: (sheet: RemoteCkeSheet) => void;
 }) {
-  const badge = `CKE ${sheet.year}`;
+  const presentation = formatSheetPresentation(sheet, resolvedTaskCount);
 
   return (
-    <article className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors p-4 sm:p-5 flex flex-col gap-4">
+    <article className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors p-4 sm:p-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-text)] border border-[var(--accent-primary)]/40 px-2 py-0.5 text-[11px] font-extrabold font-display">
-              {badge}
-            </span>
-            <span className="text-[11px] font-bold text-[var(--text-secondary)]">
-              {sessionLabel(sheet.session)}
+            <span className="inline-flex items-center rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-text)] border border-[var(--accent-primary)]/40 px-2 py-0.5 text-[11px] font-extrabold font-display tabular-nums">
+              {presentation.yearBadge}
             </span>
           </div>
-          <h3 className="mt-1.5 text-lg sm:text-xl font-extrabold font-display text-[var(--text-primary)]">
-            {sheet.title}
+          <h3 className="mt-2 text-base sm:text-lg font-extrabold font-display text-[var(--text-primary)] leading-snug">
+            {presentation.title}
           </h3>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
             <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            {sheet.examDateLabel}
+            <span>{presentation.sessionSubtitle}</span>
           </p>
         </div>
-        <div className="shrink-0 w-10 h-10 rounded-2xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 flex items-center justify-center">
+        <div className="shrink-0 w-10 h-10 rounded-xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 flex items-center justify-center">
           <FileText className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <SheetStat value={String(sheet.taskCount)} label="zadań" />
-        <SheetStat value={`${sheet.maxPoints} pkt`} label="do zdobycia" />
-        <SheetStat value={`${sheet.durationMinutes} min`} label="pracy" />
+        <SheetStat value={String(presentation.taskCount)} label="zadań" />
+        <SheetStat value={`${presentation.maxPoints} pkt`} label="punktów" />
+        <SheetStat value={`${presentation.durationMinutes} min`} label="czasu" />
       </div>
-
-      <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-        Pełny arkusz CKE: {sheet.officialTaskCount} zadań · {sheet.officialMaxPoints} pkt ·{' '}
-        {sheet.officialDurationMinutes} min. To zestaw ćwiczeniowy z wybranymi zadaniami.
-      </p>
 
       <TactileButton variant="primary" size="md" fullWidth onClick={() => onStart(sheet)}>
-        <Play className="w-4 h-4" aria-hidden="true" />
-        <span>Rozpocznij zestaw</span>
-      </TactileButton>
-    </article>
-  );
-}
-
-function RemoteSheetCard({
-  sheet,
-  onStart,
-}: {
-  sheet: RemoteCkeSheet;
-  onStart: (sheet: RemoteCkeSheet) => void;
-}) {
-  return (
-    <article className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--info)]/15 text-[var(--info-text)] border border-[var(--info)]/40 px-2 py-0.5 text-[11px] font-extrabold font-display">
-              <Cloud className="w-3 h-3" aria-hidden="true" />
-              CKE {sheet.year}
-            </span>
-            <span className="text-[11px] font-bold text-[var(--text-secondary)]">
-              {sessionLabel(sheet.session)}
-            </span>
-          </div>
-          <h3 className="mt-1.5 text-lg sm:text-xl font-extrabold font-display text-[var(--text-primary)]">
-            {sheet.title}
-          </h3>
-          <p className="mt-1 text-[11px] font-semibold text-[var(--text-secondary)]">
-            {sheet.sheetCode}
-          </p>
-        </div>
-        <div className="shrink-0 w-10 h-10 rounded-2xl bg-[var(--info)]/12 border border-[var(--info)]/30 flex items-center justify-center">
-          <Cloud className="w-5 h-5 text-[var(--info-text)]" aria-hidden="true" />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-2">
-        <SheetStat value={String(sheet.taskCount)} label="zadań" />
-        <SheetStat value={`${sheet.maxPoints} pkt`} label="do zdobycia" />
-        <SheetStat value={`${sheet.durationMinutes} min`} label="pracy" />
-      </div>
-
-      <TactileButton variant="secondary" size="md" fullWidth onClick={() => onStart(sheet)}>
         <Play className="w-4 h-4" aria-hidden="true" />
         <span>Rozpocznij arkusz</span>
       </TactileButton>
@@ -129,26 +102,44 @@ function RemoteSheetCard({
 
 export interface RealCkeSheetsTabProps {
   subjectLabel: string;
-  localSheets: CkeMathSheet[];
-  remoteSheets: RemoteCkeSheet[];
-  remoteLoading: boolean;
-  onStartLocal: (sheet: CkeMathSheet) => void;
-  onStartRemote: (sheet: RemoteCkeSheet) => void;
+  sheets: RemoteCkeSheet[];
+  loading: boolean;
+  error?: string;
+  getResolvedTaskCount?: (sheet: RemoteCkeSheet) => number;
+  onStart: (sheet: RemoteCkeSheet) => void;
+  onRefresh: () => Promise<void> | void;
 }
 
 export function RealCkeSheetsTab({
   subjectLabel,
-  localSheets,
-  remoteSheets,
-  remoteLoading,
-  onStartLocal,
-  onStartRemote,
+  sheets,
+  loading,
+  error,
+  getResolvedTaskCount,
+  onStart,
+  onRefresh,
 }: RealCkeSheetsTabProps) {
-  const byYear = new Map<number, CkeMathSheet[]>();
-  for (const sheet of localSheets) {
-    const group = byYear.get(sheet.year) ?? [];
+  const [isOffline, setIsOffline] = useState(false);
+
+  useEffect(() => {
+    const syncOnlineStatus = () => {
+      setIsOffline(typeof navigator !== 'undefined' && navigator.onLine === false);
+    };
+    syncOnlineStatus();
+    window.addEventListener('online', syncOnlineStatus);
+    window.addEventListener('offline', syncOnlineStatus);
+    return () => {
+      window.removeEventListener('online', syncOnlineStatus);
+      window.removeEventListener('offline', syncOnlineStatus);
+    };
+  }, []);
+
+  const byYear = new Map<number, RemoteCkeSheet[]>();
+  for (const sheet of sheets) {
+    const yearKey = Number.isFinite(sheet.year) ? sheet.year : 0;
+    const group = byYear.get(yearKey) ?? [];
     group.push(sheet);
-    byYear.set(sheet.year, group);
+    byYear.set(yearKey, group);
   }
   const yearGroups = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
 
@@ -157,77 +148,146 @@ export function RealCkeSheetsTab({
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h2 className="text-lg font-extrabold font-display text-[var(--text-primary)]">
-            Prawdziwe arkusze CKE
+            Arkusze
           </h2>
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Roczniki {subjectLabel} z odznaką źródła, punktacją i czasem pracy. Bez utraty serc.
+            Oficjalne arkusze E8 ({subjectLabel}) z punktacją i czasem pracy. Bez utraty serc.
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-secondary)]">
-          <Target className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-          {localSheets.length + remoteSheets.length} arkuszy
-        </div>
+        {sheets.length > 0 && (
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] tabular-nums">
+            <Target className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+            <span>{formatPolishSheetCount(sheets.length)}</span>
+          </div>
+        )}
       </div>
 
-      {yearGroups.map(([year, sheets]) => (
-        <section key={year} className="space-y-3" aria-labelledby={`cke-year-${year}`}>
+      {isOffline && sheets.length > 0 && (
+        <div
+          role="status"
+          className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-4 py-3 flex items-center gap-2.5 text-xs font-semibold text-[var(--text-secondary)]"
+        >
+          <WifiOff className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+          <span>Tryb offline · korzystasz z arkuszy zapisanych w pamięci urządzenia.</span>
+        </div>
+      )}
+
+      {error && sheets.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-[var(--danger)]/10 border border-[var(--danger)]/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5 text-xs font-semibold text-[var(--text-primary)]">
+            <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
+            <span>Nie udało się odświeżyć listy arkuszy. Pokazujemy ostatnią zapisaną wersję.</span>
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void onRefresh()}
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
+            <span>Odśwież arkusze</span>
+          </button>
+        </div>
+      )}
+
+      {loading && sheets.length === 0 && (
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Ładowanie arkuszy CKE"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+        >
+          <SheetSkeletonCard />
+          <SheetSkeletonCard />
+        </div>
+      )}
+
+      {yearGroups.map(([year, groupSheets]) => (
+        <section
+          key={year}
+          className="space-y-3"
+          aria-labelledby={`cke-year-${year}`}
+        >
           <div className="flex items-center gap-2">
             <h3
               id={`cke-year-${year}`}
               className="text-sm font-extrabold font-display text-[var(--text-primary)] tabular-nums"
             >
-              Rocznik {year}
+              {year > 0 ? `Rocznik ${year}` : 'Pozostałe arkusze'}
             </h3>
             <span className="h-px flex-1 bg-[var(--border-subtle)]" aria-hidden="true" />
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {sheets.map((sheet) => (
-              <LocalSheetCard key={sheet.id} sheet={sheet} onStart={onStartLocal} />
+            {groupSheets.map((sheet) => (
+              <SheetCard
+                key={sheet.id}
+                sheet={sheet}
+                resolvedTaskCount={getResolvedTaskCount?.(sheet)}
+                onStart={onStart}
+              />
             ))}
           </div>
         </section>
       ))}
 
-      {remoteSheets.length > 0 && (
-        <section className="space-y-3" aria-labelledby="cke-cloud-sheets">
-          <div className="flex items-center gap-2">
-            <h3
-              id="cke-cloud-sheets"
-              className="text-sm font-extrabold font-display text-[var(--text-primary)]"
-            >
-              Arkusze z chmury
-            </h3>
-            <span className="h-px flex-1 bg-[var(--border-subtle)]" aria-hidden="true" />
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {remoteSheets.map((sheet) => (
-              <RemoteSheetCard key={sheet.id} sheet={sheet} onStart={onStartRemote} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {localSheets.length === 0 && remoteSheets.length === 0 && (
-        <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-dashed border-[var(--border-subtle)] p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <LumiMascot mood="focused" size="sm" />
-          <div>
+      {!loading && error && sheets.length === 0 && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--danger)]/40 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left"
+        >
+          <LumiMascot mood="supportive" size="sm" />
+          <div className="flex-1 min-w-0 space-y-2">
             <h3 className="text-base font-extrabold font-display text-[var(--text-primary)]">
-              {remoteLoading ? 'Ładuję arkusze CKE…' : 'Brak arkuszy dla tego przedmiotu'}
+              Nie udało się pobrać arkuszy
             </h3>
-            <p className="text-xs text-[var(--text-secondary)] mt-1">
-              {remoteLoading
-                ? 'Sprawdzam paczki treści przypisane do aktywnego przedmiotu.'
-                : 'Arkusze pojawią się tutaj po opublikowaniu paczki CKE dla tego przedmiotu.'}
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              {isOffline
+                ? 'Brak połączenia z internetem. Połącz się z siecią i spróbuj ponownie, aby zapisać arkusze do pracy offline.'
+                : error}
             </p>
+            <div className="pt-1">
+              <TactileButton
+                variant="secondary"
+                size="sm"
+                onClick={() => void onRefresh()}
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Odśwież arkusze</span>
+              </TactileButton>
+            </div>
           </div>
         </div>
       )}
 
-      {yearGroups.length > 0 && (
-        <p className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
-          <Timer className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-          Zestawy ćwiczeniowe mają skrócony czas pracy. Pełny czas arkusza podano na karcie.
-        </p>
+      {!loading && !error && sheets.length === 0 && (
+        <div className="rounded-2xl bg-[var(--bg-surface)] border-2 border-dashed border-[var(--border-subtle)] p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <LumiMascot mood="focused" size="sm" />
+          <div className="flex-1 min-w-0 space-y-2">
+            <h3 className="text-base font-extrabold font-display text-[var(--text-primary)]">
+              {isOffline
+                ? 'Brak zapisanych arkuszy offline'
+                : 'Brak opublikowanych arkuszy dla tego przedmiotu'}
+            </h3>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              {isOffline
+                ? 'Połącz się z internetem i odśwież listę — pobrane arkusze zapiszą się na tym urządzeniu.'
+                : 'Gdy tylko pojawią się opublikowane arkusze dla tego przedmiotu, zobaczysz je tutaj.'}
+            </p>
+            <div className="pt-1">
+              <TactileButton
+                variant="secondary"
+                size="sm"
+                onClick={() => void onRefresh()}
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Odśwież arkusze</span>
+              </TactileButton>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

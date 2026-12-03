@@ -16,6 +16,8 @@ import {
 } from './packCache';
 
 const DEFAULT_PROJECT_ID = 'jasne-e8-app';
+export const DEFAULT_MANIFEST_TTL_MS = 12 * 60 * 60 * 1000; // 12 godzin bez Remote Config
+const MANIFEST_SYNC_META_PACK_ID = '__content_manifest_sync_meta__';
 
 const SUBJECT_CHAPTER_IDS: Record<SubjectId, readonly string[]> = {
   math: [
@@ -50,6 +52,8 @@ export interface ContentPackDependencies {
   getRemoteManifestVersion: () => Promise<number | null>;
   fetchManifestFromFirestore: () => Promise<ContentManifest | null>;
   fetchPackJson: <T>(url: string) => Promise<T>;
+  now: () => number;
+  manifestTtlMs: number;
 }
 
 async function defaultGetRemoteManifestVersion(): Promise<number | null> {
@@ -141,42 +145,80 @@ export function createContentPackService(
     fetchManifestFromFirestore:
       overrides.fetchManifestFromFirestore ?? defaultFetchManifestFromFirestore,
     fetchPackJson: overrides.fetchPackJson ?? defaultFetchPackJson,
+    now: overrides.now ?? (() => Date.now()),
+    manifestTtlMs: overrides.manifestTtlMs ?? DEFAULT_MANIFEST_TTL_MS,
   };
 
   let inFlightManifest: Promise<ContentManifest | null> | null = null;
+  let inFlightForcedManifest: Promise<ContentManifest | null> | null = null;
+
+  async function saveManifestWithTimestamp(manifest: ContentManifest): Promise<void> {
+    const syncedAt = deps.now();
+    await setCachedManifest(manifest);
+    await setCachedPack({
+      packId: MANIFEST_SYNC_META_PACK_ID,
+      sha256: String(manifest.contentManifestVersion),
+      cachedAt: syncedAt,
+      data: { syncedAt },
+    });
+  }
 
   /**
    * Synchronizuje `meta/content_manifest` tylko wtedy, gdy wersja w Remote Config
-   * jest wyższa od lokalnej (0 readów Firestore przy braku zmian).
+   * jest wyższa od lokalnej (0 readów Firestore przy braku zmian), a przy braku
+   * Remote Config odświeża manifest dopiero po upływie bezpiecznego TTL (12 h).
    */
   async function syncContentManifest(force = false): Promise<ContentManifest | null> {
-    if (inFlightManifest && !force) return inFlightManifest;
+    if (force) {
+      if (inFlightForcedManifest) return inFlightForcedManifest;
+    } else {
+      if (inFlightForcedManifest) return inFlightForcedManifest;
+      if (inFlightManifest) return inFlightManifest;
+    }
 
-    inFlightManifest = (async () => {
+    const task = (async () => {
       const local = await getCachedManifest();
       if (!force && local) {
         const remoteVer = await deps.getRemoteManifestVersion();
         if (remoteVer !== null && remoteVer <= local.contentManifestVersion) {
           return local;
         }
-        // Gdy Remote Config nie jest skonfigurowany lokalnie, użyj cache
+        // Gdy Remote Config nie zwraca wersji, korzystamy z lokalnego cache do wygaśnięcia TTL
         if (remoteVer === null) {
-          return local;
+          const syncMeta = await getCachedPack<{ syncedAt: number }>(MANIFEST_SYNC_META_PACK_ID);
+          const syncedAt = syncMeta?.data?.syncedAt ?? syncMeta?.cachedAt;
+          if (
+            typeof syncedAt === 'number' &&
+            Number.isFinite(syncedAt) &&
+            deps.now() - syncedAt < deps.manifestTtlMs
+          ) {
+            return local;
+          }
         }
       }
 
       const fresh = await deps.fetchManifestFromFirestore();
       if (fresh) {
-        await setCachedManifest(fresh);
+        await saveManifestWithTimestamp(fresh);
         return fresh;
       }
       return local;
     })();
 
+    if (force) {
+      inFlightForcedManifest = task;
+    } else {
+      inFlightManifest = task;
+    }
+
     try {
-      return await inFlightManifest;
+      return await task;
     } finally {
-      inFlightManifest = null;
+      if (force) {
+        if (inFlightForcedManifest === task) inFlightForcedManifest = null;
+      } else {
+        if (inFlightManifest === task) inFlightManifest = null;
+      }
     }
   }
 
@@ -189,14 +231,21 @@ export function createContentPackService(
       return cached.data;
     }
 
-    const data = await deps.fetchPackJson<T>(entry.url);
-    await setCachedPack({
-      packId,
-      sha256: entry.sha256,
-      cachedAt: Date.now(),
-      data,
-    });
-    return data;
+    try {
+      const data = await deps.fetchPackJson<T>(entry.url);
+      await setCachedPack({
+        packId,
+        sha256: entry.sha256,
+        cachedAt: deps.now(),
+        data,
+      });
+      return data;
+    } catch (err) {
+      if (cached) {
+        return cached.data;
+      }
+      throw err;
+    }
   }
 
   async function loadChapterPack(

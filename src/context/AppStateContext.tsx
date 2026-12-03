@@ -75,6 +75,13 @@ import { getRescueTaskIds } from '../lib/rescueMission';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../data/mathLessonMock';
 import { contentRegistry } from '../services/content/contentRegistry';
 import {
+  applyAsyncOpenEvaluationToState,
+  createExamAsyncAttemptTracker,
+  openTaskGradingQueue,
+  type ExamAsyncAttemptTracker,
+  type GradedOpenTaskResult,
+} from '../services/exam/openTaskGradingQueue';
+import {
   fetchAndMergeCloudUserState,
   recordExamAttemptInCloud,
   syncUserProgressToCloud,
@@ -328,7 +335,11 @@ interface AppStateContextValue {
     sheetId?: string;
     mode?: ExamAttemptMode;
     durationSeconds?: number;
+    pendingOpenCount?: number;
   }) => ExamAttemptRecord;
+  applyAsyncOpenTaskEvaluation: (
+    result: GradedOpenTaskResult
+  ) => ExamAttemptRecord | null;
 
   // Mini-Games (no heart loss)
   recordGameResult: (
@@ -388,6 +399,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const stateRef = useRef(state);
   const shopPurchasePendingRef = useRef(false);
+  const examAsyncTrackersRef = useRef<Map<string, ExamAsyncAttemptTracker>>(new Map());
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
@@ -1916,10 +1928,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       sheetId?: string;
       mode?: ExamAttemptMode;
       durationSeconds?: number;
+      pendingOpenCount?: number;
     }): ExamAttemptRecord => {
       const cur = stateRef.current;
       const nowMs = Date.now();
       const today = getWarsawPlayerDay(new Date(nowMs));
+      const pendingOpenCount = Math.max(0, Math.round(params.pendingOpenCount ?? 0));
 
       const entries = Object.entries(params.answers);
       let pointsEarned = 0;
@@ -2037,7 +2051,39 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ...(typeof params.durationSeconds === 'number'
           ? { durationSeconds: params.durationSeconds }
           : {}),
+        ...(pendingOpenCount > 0 ? { pendingOpenCount } : {}),
       };
+
+      const shouldWriteCloudNow = pendingOpenCount === 0;
+      examAsyncTrackersRef.current.set(
+        record.id,
+        createExamAsyncAttemptTracker({
+          challengeOpenTaskAiCredited: hasOpenSolved,
+          challengeExam80Credited: scorePercent >= 80,
+          cloudRecorded: shouldWriteCloudNow,
+          isRepeatToday: rewardRes.isRepeatToday,
+        })
+      );
+
+      const nextExamState: AppState = {
+        ...cur,
+        xp: totalNewXp,
+        coins: totalNewCoins,
+        achievedRankIds: rankCheck.updatedAchievedRankIds,
+        streakDays: dayRec.streakDays,
+        lastCompletedPlayerDay: dayRec.lastCompletedPlayerDay,
+        streakShields: dayRec.streakShields,
+        claimedStreakMilestones: dayRec.claimedStreakMilestones,
+        totalTasksSolved: cur.totalTasksSolved + entries.length,
+        accuracyPointsEarned: cur.accuracyPointsEarned + pointsEarned,
+        accuracyPointsPossible: cur.accuracyPointsPossible + pointsMax,
+        dailyTasksChecked: cur.dailyTasksChecked + Math.max(1, checkedTasksCount),
+        dailyChallenges: nextChallenges,
+        mistakeBank: nextMistakeBank,
+        rewardLedger: rewardRes.updatedLedger,
+        examHistory: [record, ...cur.examHistory].slice(0, 30),
+      };
+      stateRef.current = nextExamState;
 
       setState((prev) => ({
         ...prev,
@@ -2058,15 +2104,114 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         examHistory: [record, ...prev.examHistory].slice(0, 30),
       }));
 
-      const currentAuthUser = getFirebaseAuthClient()?.currentUser;
-      if (currentAuthUser && !currentAuthUser.isAnonymous) {
-        void recordExamAttemptInCloud(currentAuthUser, record);
+      // Append-only w Firestore (`allow update: if false`): zapisujemy od razu tylko,
+      // gdy podejście nie ma oczekujących zadań otwartych do sprawdzenia w tle.
+      if (shouldWriteCloudNow) {
+        const currentAuthUser = getFirebaseAuthClient()?.currentUser;
+        if (currentAuthUser && !currentAuthUser.isAnonymous) {
+          void recordExamAttemptInCloud(currentAuthUser, record);
+        }
       }
 
       return record;
     },
     [playSound]
   );
+
+  const applyAsyncOpenTaskEvaluation = useCallback(
+    (result: GradedOpenTaskResult): ExamAttemptRecord | null => {
+      const nowMs = Date.now();
+      const trackerBefore =
+        examAsyncTrackersRef.current.get(result.attemptId) ??
+        createExamAsyncAttemptTracker({
+          challengeOpenTaskAiCredited: false,
+          challengeExam80Credited: false,
+          cloudRecorded: false,
+          isRepeatToday: false,
+        });
+
+      const outcome = applyAsyncOpenEvaluationToState(
+        stateRef.current,
+        result,
+        trackerBefore,
+        nowMs
+      );
+
+      if (!outcome.newlyApplied || !outcome.updatedAttempt) {
+        return null;
+      }
+
+      examAsyncTrackersRef.current.set(result.attemptId, outcome.nextTracker);
+      stateRef.current = outcome.nextState;
+
+      // Funkcyjny updater używa niemutowanego `trackerBefore` (bezpieczne w React StrictMode).
+      setState((prev) =>
+        applyAsyncOpenEvaluationToState(prev, result, trackerBefore, nowMs).nextState
+      );
+
+      if (outcome.newlyUnlockedRank) {
+        const unlocked = outcome.newlyUnlockedRank;
+        setTimeout(() => {
+          setRankUpModalRank(unlocked);
+          playSound('rankUp');
+        }, 500);
+      }
+
+      if (outcome.shouldRecordAttemptInCloud) {
+        const currentAuthUser = getFirebaseAuthClient()?.currentUser;
+        if (currentAuthUser && !currentAuthUser.isAnonymous) {
+          void recordExamAttemptInCloud(currentAuthUser, outcome.updatedAttempt);
+        }
+      }
+
+      if (outcome.allOpenTasksSettled) {
+        pushToast(
+          `Lumi sprawdził zadania otwarte! Wynik arkusza: ${outcome.updatedAttempt.scorePercent}%`,
+          'success'
+        );
+      }
+
+      return outcome.updatedAttempt;
+    },
+    [playSound, pushToast]
+  );
+
+  useEffect(() => {
+    return openTaskGradingQueue.subscribeResults((result) => {
+      applyAsyncOpenTaskEvaluation(result);
+    });
+  }, [applyAsyncOpenTaskEvaluation]);
+
+  useEffect(() => {
+    if (!hydrated || accountLoading) return;
+    const pendingAttempts = stateRef.current.examHistory.filter(
+      (att) => (att.pendingOpenCount ?? 0) > 0
+    );
+    const pendingAttemptIds = new Set(pendingAttempts.map((att) => att.id));
+    const { pendingAttemptIds: activeAttemptIds } =
+      openTaskGradingQueue.restoreFromStorage(gameUid, pendingAttemptIds);
+
+    const hasOrphanedPending = pendingAttempts.some(
+      (att) => !activeAttemptIds.has(att.id)
+    );
+    if (hasOrphanedPending) {
+      const sanitize = (history: ExamAttemptRecord[]) =>
+        history.map((att) => {
+          if (!att.pendingOpenCount || activeAttemptIds.has(att.id)) return att;
+          const rest = { ...att };
+          delete rest.pendingOpenCount;
+          return rest;
+        });
+      stateRef.current = {
+        ...stateRef.current,
+        examHistory: sanitize(stateRef.current.examHistory),
+      };
+      setState((prev) => ({
+        ...prev,
+        examHistory: sanitize(prev.examHistory),
+      }));
+    }
+  }, [hydrated, accountLoading, gameUid]);
 
   const recordGameResult = useCallback(
     (
@@ -2182,6 +2327,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   const resetAllLocalProgress = useCallback(() => {
+    openTaskGradingQueue.reset();
+    examAsyncTrackersRef.current.clear();
     appStateRepository.clearAll();
     void withGameRecordsLock(() => {
       new GameRecordsQueue(window.localStorage).clearGuestProgress();
@@ -2268,6 +2415,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      applyAsyncOpenTaskEvaluation,
       recordGameResult,
       pendingGameRecords,
       applyVerifiedGameStats,
@@ -2328,6 +2476,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       purchaseOrEquipShopItem,
       buyHeartWithCoins,
       completeMiniExam,
+      applyAsyncOpenTaskEvaluation,
       recordGameResult,
       pendingGameRecords,
       applyVerifiedGameStats,

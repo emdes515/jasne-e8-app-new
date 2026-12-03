@@ -2,8 +2,14 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { MATH_MINI_EXAM_TASKS } from '../../data/mathExamMock';
 import { MATH_LESSON_1_1 } from '../../data/mathLessonMock';
+import { ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { POLISH_LEKTURY_PASSPORTS } from '../../data/polishLekturyPassports';
-import type { RemoteChapterPack, RemoteTaskRecord } from '../../types/contentPacks';
+import type {
+  RemoteChapterPack,
+  RemoteCkeSheet,
+  RemoteCkeSheetsPack,
+  RemoteTaskRecord,
+} from '../../types/contentPacks';
 import type { ActiveTaskSession, SubjectId } from '../../types/domain';
 import { createInitialAppState } from '../storage/localStateRepo';
 import { contentPackService } from './contentPackService';
@@ -319,5 +325,209 @@ test('Wszystkie Paszporty Lektur E8 mają unikatowe ID, 4 karty Bento i brak mat
 
     const serialized = JSON.stringify(passport.theory);
     assert.equal(serialized.includes('\\text{'), false, `Znaleziono \\text{} w ${passport.id}`);
+  }
+});
+
+test('ContentRegistry sortuje arkusze deterministycznie i pomija szkice oraz arkusze bez rozstrzygniętych zadań', async () => {
+  const registry = new ContentRegistry();
+  const t2025 = makeTask('cloud_t_2025', 'math', 'math_ch01', ['lesson:1.4']);
+  const t2024 = makeTask('cloud_t_2024', 'math', 'math_ch01', ['lesson:1.4']);
+  const pack = makePack('math_ch01', 'math', [t2025, t2024]);
+
+  const makeSheet = (overrides: Partial<RemoteCkeSheet>): RemoteCkeSheet => ({
+    id: 'sheet-default',
+    sheetCode: 'OMAP-100-2505',
+    subjectId: 'math',
+    year: 2025,
+    session: 'maj',
+    title: 'TEOMAP 100 z 265',
+    durationMinutes: 100,
+    maxPoints: 25,
+    taskIds: [t2025.id],
+    taskCount: 1,
+    status: 'published',
+    updatedAt: '2026-11-25T16:00:00Z',
+    ...overrides,
+  });
+
+  const sheetsPack: RemoteCkeSheetsPack = {
+    schemaVersion: 1,
+    packVersion: 3,
+    packId: 'cke_sheets_math',
+    subjectId: 'math',
+    updatedAt: '2026-11-25T16:00:00Z',
+    sheetCount: 6,
+    sheets: [
+      makeSheet({ id: 'sheet-2024-main', year: 2024, session: 'main', taskIds: [t2024.id] }),
+      makeSheet({ id: 'sheet-2025-mock', year: 2025, session: 'probny', taskIds: [t2025.id] }),
+      makeSheet({ id: 'sheet-2025-add', year: 2025, session: 'czerwiec', taskIds: [t2025.id] }),
+      makeSheet({ id: 'sheet-2025-main', year: 2025, session: 'maj', taskIds: [t2025.id] }),
+      makeSheet({ id: 'sheet-draft', year: 2026, session: 'main', status: 'draft', taskIds: [t2025.id] }),
+      makeSheet({ id: 'sheet-empty-tasks', year: 2026, session: 'main', taskIds: ['missing_task_id'] }),
+    ],
+  };
+
+  const chapterMock = mock.method(contentPackService, 'loadChapterPack', async (id: string) =>
+    id === 'math_ch01' ? pack : null
+  );
+  const sheetMock = mock.method(contentPackService, 'loadCkeSheetsPack', async () => sheetsPack);
+
+  try {
+    await registry.ensureSubjectLoaded('math');
+    const sheets = registry.getCkeSheetsForSubject('math');
+    assert.deepEqual(
+      sheets.map((s) => s.id),
+      ['sheet-2025-main', 'sheet-2025-add', 'sheet-2025-mock', 'sheet-2024-main']
+    );
+  } finally {
+    sheetMock.mock.restore();
+    chapterMock.mock.restore();
+  }
+});
+
+test('refreshSubject wymusza sprawdzenie manifestu (forceManifest=true) i czyści błąd po udanym ponowieniu', async () => {
+  const registry = new ContentRegistry();
+  const t1 = makeTask('cloud_ref_1', 'english', 'eng_ch01', ['lesson:e1.1']);
+  const pack = makePack('eng_ch01', 'english', [t1]);
+  const forceFlags: boolean[] = [];
+  let shouldFail = true;
+
+  const chapterMock = mock.method(
+    contentPackService,
+    'loadChapterPack',
+    async (id: string, force?: boolean) => {
+      if (id === 'eng_ch01') forceFlags.push(Boolean(force));
+      if (shouldFail) throw new Error('Błąd sieci');
+      return id === 'eng_ch01' ? pack : null;
+    }
+  );
+  const sheetMock = mock.method(
+    contentPackService,
+    'loadCkeSheetsPack',
+    async (_sub: SubjectId, force?: boolean) => {
+      forceFlags.push(Boolean(force));
+      if (shouldFail) throw new Error('Błąd sieci');
+      return {
+        schemaVersion: 1,
+        packVersion: 1,
+        packId: 'cke_sheets_english',
+        subjectId: 'english',
+        updatedAt: '2026-11-25T16:00:00Z',
+        sheetCount: 1,
+        sheets: [
+          {
+            id: 'cke_e8_eng_2025_main',
+            sheetCode: 'OJAP-100-2505',
+            subjectId: 'english',
+            year: 2025,
+            session: 'maj',
+            title: 'Angielski 2025',
+            durationMinutes: 90,
+            maxPoints: 55,
+            taskIds: [t1.id],
+            taskCount: 1,
+            status: 'published',
+            updatedAt: '2026-11-25T16:00:00Z',
+          },
+        ],
+      };
+    }
+  );
+
+  try {
+    await registry.ensureSubjectLoaded('english');
+    assert.equal(registry.getSubjectError('english'), 'Błąd sieci');
+    assert.equal(registry.getCkeSheetsForSubject('english').length, 0);
+
+    shouldFail = false;
+    await registry.refreshSubject('english');
+    assert.equal(registry.getSubjectError('english'), undefined);
+    assert.equal(registry.getCkeSheetsForSubject('english').length, 1);
+    assert.ok(forceFlags.includes(true));
+  } finally {
+    sheetMock.mock.restore();
+    chapterMock.mock.restore();
+  }
+});
+
+test('ContentRegistry nie dopuszcza arkusza chmurowego opartego wyłącznie o lokalne mocki ALL_TASKS_BY_ID', async () => {
+  const registry = new ContentRegistry();
+  const localOnlyTaskId = Object.keys(ALL_TASKS_BY_ID)[0];
+  assert.ok(localOnlyTaskId, 'Powinno istnieć lokalne zadanie mockowe');
+
+  const sheetsPack: RemoteCkeSheetsPack = {
+    schemaVersion: 1,
+    packVersion: 1,
+    packId: 'cke_sheets_math',
+    subjectId: 'math',
+    updatedAt: '2026-12-01T12:00:00Z',
+    sheetCount: 1,
+    sheets: [
+      {
+        id: 'sheet-local-mock-only',
+        sheetCode: 'OMAP-100-2505',
+        subjectId: 'math',
+        year: 2025,
+        session: 'maj',
+        title: 'Matematyka 2025',
+        durationMinutes: 100,
+        maxPoints: 25,
+        taskIds: [localOnlyTaskId],
+        taskCount: 1,
+        status: 'published',
+        updatedAt: '2026-12-01T12:00:00Z',
+      },
+    ],
+  };
+
+  const chapterMock = mock.method(contentPackService, 'loadChapterPack', async () => null);
+  const sheetMock = mock.method(contentPackService, 'loadCkeSheetsPack', async () => sheetsPack);
+
+  try {
+    await registry.ensureSubjectLoaded('math');
+    assert.equal(registry.getCkeSheetsForSubject('math').length, 0);
+    assert.equal(registry.getResolvedTasksForSheet(sheetsPack.sheets[0]).length, 0);
+  } finally {
+    sheetMock.mock.restore();
+    chapterMock.mock.restore();
+  }
+});
+
+test('refreshSubject(force=true) wywołany w trakcie trwającego ensureSubjectLoaded ponawia ładowanie z forceManifest=true', async () => {
+  const registry = new ContentRegistry();
+  const seenForceFlags: boolean[] = [];
+  let releaseFirstLoad: () => void = () => {};
+  let callIndex = 0;
+
+  const chapterMock = mock.method(
+    contentPackService,
+    'loadChapterPack',
+    async () => null
+  );
+  const sheetMock = mock.method(
+    contentPackService,
+    'loadCkeSheetsPack',
+    async (_sub: SubjectId, force?: boolean) => {
+      seenForceFlags.push(Boolean(force));
+      callIndex += 1;
+      if (callIndex === 1) {
+        await new Promise<void>((resolve) => {
+          releaseFirstLoad = resolve;
+        });
+      }
+      return null;
+    }
+  );
+
+  try {
+    const firstPromise = registry.ensureSubjectLoaded('polish');
+    const forcePromise = registry.refreshSubject('polish');
+    releaseFirstLoad();
+    await Promise.all([firstPromise, forcePromise]);
+
+    assert.deepEqual(seenForceFlags, [false, true]);
+  } finally {
+    sheetMock.mock.restore();
+    chapterMock.mock.restore();
   }
 });
