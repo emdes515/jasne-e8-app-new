@@ -1,11 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
 import { BentoTheoryTabs } from './BentoTheoryTabs';
 import { TaskRunner } from './TaskRunner';
 import { LessonSummaryModal } from './LessonSummaryModal';
+import { LessonTutorBubble } from './LessonTutorBubble';
+import { LessonTutorChatSheet } from './LessonTutorChatSheet';
+import { useLessonChatAccess } from './useLessonChatAccess';
 
 export function LessonView() {
   const {
@@ -16,7 +19,10 @@ export function LessonView() {
     saveTheoryCard,
     startLessonTasks,
     lastSessionSummary,
+    playSound,
   } = useAppState();
+  const [tutorSessionId, setTutorSessionId] = useState<string | null>(null);
+  const tutorAccess = useLessonChatAccess();
 
   useContentRegistryVersion();
 
@@ -29,6 +35,7 @@ export function LessonView() {
         lesson={lesson}
         savedCard={state.theoryCards?.[lesson.id]}
         review={state.openTheory?.review ?? false}
+        tutorAccess={tutorAccess}
         onCardChange={(cardId) => saveTheoryCard(lesson.id, cardId)}
         onClose={closeLessonTheory}
         onStartTasks={() => {
@@ -39,7 +46,49 @@ export function LessonView() {
   }
 
   if (lessonViewStage === 'tasks') {
-    return <TaskRunner key={state.activeSession?.sessionId} />;
+    const session = state.activeSession;
+    const currentTaskId = session?.taskIds[session.currentIndex] ?? '';
+    const currentTask = currentTaskId ? contentRegistry.getTaskById(currentTaskId) : undefined;
+    const lesson = contentRegistry.getLessonById(
+      session?.reviewLessonId ?? (session?.source === 'lesson' ? session.contentId : '')
+    );
+    const taskPosition = session
+      ? `Zadanie ${session.currentIndex + 1} z ${session.taskIds.length}`
+      : 'Zadanie';
+
+    return (
+      <div className="space-y-4">
+        <TaskRunner key={state.activeSession?.sessionId} />
+        {session && currentTask && (
+          <>
+            <LessonTutorBubble
+              onOpen={() => {
+                playSound('tap');
+                setTutorSessionId(session.sessionId);
+              }}
+            />
+            <LessonTutorChatSheet
+              key={session.sessionId}
+              open={tutorSessionId === session.sessionId}
+              onClose={() => setTutorSessionId(null)}
+              context={{
+                lessonId: lesson?.id ?? session.contentId,
+                chapterTitle: lesson?.chapterTitle ?? 'Zadania E8',
+                activeTabTitle: taskPosition,
+              }}
+              subjectId={currentTask.subjectId}
+              stage="tasks"
+              taskId={currentTask.id}
+              {...tutorAccess}
+              freeHint={
+                currentTask.hints[0] ??
+                'Wypisz dane z treści zadania i sprawdź, o co dokładnie pyta polecenie.'
+              }
+            />
+          </>
+        )}
+      </div>
+    );
   }
 
   if (lessonViewStage === 'summary' && lastSessionSummary) {

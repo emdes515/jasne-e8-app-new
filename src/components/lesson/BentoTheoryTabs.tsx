@@ -22,11 +22,18 @@ import { formatHeartCountdown } from '../../lib/lumiCopy';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
+import { EditorialText } from './EditorialText';
+import { ProgressiveExampleSteps } from './ProgressiveExampleSteps';
+import { InlineLessonMiniGame } from './InlineLessonMiniGame';
+import { LessonTutorBubble } from './LessonTutorBubble';
+import { LessonTutorChatSheet } from './LessonTutorChatSheet';
+import type { LessonChatAccessState } from './useLessonChatAccess';
 
 interface BentoTheoryTabsProps {
   lesson: LessonDefinition;
   savedCard?: BentoTheoryCard['id'];
   review: boolean;
+  tutorAccess: LessonChatAccessState;
   onCardChange: (id: BentoTheoryCard['id']) => void;
   onClose: (completed?: boolean) => void;
   onStartTasks: () => void;
@@ -85,63 +92,14 @@ function getTabLabel(lesson: LessonDefinition, cardId: BentoTheoryCard['id']): s
 }
 
 /**
- * Strips `\text{...}` LaTeX wrappers and common math spacing tokens
- * so Polish/English editorial notes render as clean prose.
+ * Płynne odsłanianie przykładu, mikro-checkpoint i osadzona rozgrzewka
+ * składają się na aktywną naukę zamiast biernego czytania kart.
  */
-function stripTextWrappers(segment: string): string {
-  let result = '';
-  let i = 0;
-
-  while (i < segment.length) {
-    if (segment.startsWith('\\text{', i)) {
-      i += 6;
-      let depth = 1;
-      let inner = '';
-      while (i < segment.length && depth > 0) {
-        if (segment[i] === '{') depth += 1;
-        else if (segment[i] === '}') depth -= 1;
-        if (depth > 0) inner += segment[i];
-        i += 1;
-      }
-      result += stripTextWrappers(inner);
-      continue;
-    }
-    result += segment[i];
-    i += 1;
-  }
-
-  return result
-    .replace(/\\qquad/g, '  ')
-    .replace(/\\quad/g, ' ')
-    .replace(/\\[,;:]/g, ' ')
-    .replace(/\\(?:implies|Rightarrow|rightarrow|to)\b/g, '→')
-    .replace(/\\neq\b/g, '≠')
-    .replace(/\\\\(?![a-zA-Z])/g, '\n')
-    .replace(/[ \t]{2,}/g, ' ');
-}
-
-/**
- * Strips `\text{...}` LaTeX wrappers and common math spacing tokens outside `$...$`
- * so Polish/English editorial notes render as clean prose while preserving inline math.
- */
-function cleanEditorialText(raw: string): string {
-  if (!raw) return '';
-  return raw
-    .split(/(\$[^$]+\$)/g)
-    .map((part) => (part.startsWith('$') && part.endsWith('$') ? part : stripTextWrappers(part)))
-    .join('')
-    .trim();
-}
-
-function EditorialText({ text }: { text: string }) {
-  const cleaned = cleanEditorialText(text);
-  return <MathText text={cleaned} className="leading-relaxed whitespace-pre-line" />;
-}
-
 export function BentoTheoryTabs({
   lesson,
   savedCard,
   review,
+  tutorAccess,
   onCardChange,
   onClose,
   onStartTasks,
@@ -163,6 +121,15 @@ export function BentoTheoryTabs({
   const focusNextHeading = useRef(false);
   const currentCard = lesson.theory[cardIndex];
   const isLastCard = cardIndex === lesson.theory.length - 1;
+
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const activeTabTitle = getTabLabel(lesson, currentCard.id);
+  const freeHint =
+    currentCard.trap?.rightNote ||
+    currentCard.bullets?.[0] ||
+    currentCard.formulas?.[0]?.whenToUse ||
+    currentCard.steps?.[0]?.content ||
+    currentCard.subtitle;
 
   const selectCard = (index: number, moveFocus = false) => {
     if (index === cardIndex) return;
@@ -356,37 +323,14 @@ export function BentoTheoryTabs({
           </div>
         )}
 
-        {/* 3. Example 3 Steps */}
+        {/* 3. Example — progresywne odsłanianie kroków + mikro-checkpoint */}
         {currentCard.steps && (
-          <ol className="worked-example" aria-label="Rozwiązanie krok po kroku">
-            {currentCard.steps.map((step, index, steps) => (
-              <li key={step.stepNumber} className="worked-example-step">
-                <span className="worked-example-number" aria-hidden="true">{step.stepNumber}</span>
-                <div className="min-w-0">
-                  <h3 className="font-extrabold">{step.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                    <MathText text={step.content} />
-                  </p>
-                  {step.equations?.map((equation) =>
-                    isHumanities ? (
-                      <div
-                        key={equation}
-                        className={
-                          index === steps.length - 1
-                            ? 'mt-2 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/40 px-3.5 py-2.5 text-sm leading-relaxed font-semibold text-[var(--text-primary)]'
-                            : 'mt-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] border-l-2 border-l-[var(--accent-primary)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--text-primary)]'
-                        }
-                      >
-                        <EditorialText text={equation} />
-                      </div>
-                    ) : (
-                      <MathText key={equation} text={equation} block className={index === steps.length - 1 ? 'worked-equation worked-equation-result' : 'worked-equation'} />
-                    )
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+          <ProgressiveExampleSteps
+            steps={currentCard.steps}
+            checkpoint={currentCard.checkpoint}
+            isHumanities={isHumanities}
+            onReveal={() => playSound('tap')}
+          />
         )}
 
         {/* 4. Trap E8 (ŹLE vs DOBRZE) */}
@@ -434,6 +378,19 @@ export function BentoTheoryTabs({
           </div>
         )}
       </motion.div>
+
+      {/* Rozgrzewka wplecona w lekcję — zamiast pustego przejścia do zadań */}
+      {isLastCard && !review && (
+        <InlineLessonMiniGame lesson={lesson} />
+      )}
+
+      {/* Pływający czat Lumi tuż nad paskiem akcji (poza warstwą `fixed`) */}
+      <LessonTutorBubble
+        onOpen={() => {
+          playSound('tap');
+          setTutorOpen(true);
+        }}
+      />
 
       {/* Bottom Sticky Action Area (Respects AC-H2 & AC-H3 when 0 hearts!) */}
       <div className="p-4 study-panel space-y-3">
@@ -499,6 +456,20 @@ export function BentoTheoryTabs({
           )}
         </div>
       </div>
+
+      <LessonTutorChatSheet
+        open={tutorOpen}
+        onClose={() => setTutorOpen(false)}
+        context={{
+          lessonId: lesson.id,
+          chapterTitle: lesson.chapterTitle,
+          activeTabTitle,
+        }}
+        subjectId={lesson.subjectId}
+        cardId={currentCard.id}
+        {...tutorAccess}
+        freeHint={freeHint}
+      />
     </div>
   );
 }
