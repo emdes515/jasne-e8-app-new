@@ -95,6 +95,7 @@ service cloud.firestore {
              'profile',
              'prefs',
              'gamificationPublic',
+             'gameStats',
              'account',
              'schemaVersion',
              'updatedAt'
@@ -227,9 +228,16 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid) && isValidUserRoot(request.resource.data, false);
-      allow update: if isOwner(uid) && isValidUserRoot(request.resource.data, true);
-      allow delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserRoot(request.resource.data, false)
+        && !request.resource.data.keys().hasAny(['gameStats']);
+      allow update: if isOwner(uid) && isValidUserRoot(request.resource.data, true)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['gameStats']);
+      // Usunięcie dokumentu nadrzędnego usunęłoby agregat bez potwierdzeń rund.
+      allow delete: if isOwner(uid) && !resource.data.keys().hasAny(['gameStats']);
+
+      match /game_record_receipts/{roundId} {
+        allow read, write: if false;
+      }
 
       match /progress/{subjectId} {
         allow read: if isOwner(uid) && isValidSubjectId(subjectId);

@@ -30,10 +30,25 @@ import {
   ThemeMode,
 } from '../types/domain';
 import type { GameRoundResult } from '../types/games';
+import {
+  createGameStats,
+  getBaseXp,
+  SURFER_GAME_ID,
+  withGameStats,
+  type GameRecordEvent,
+  type GameStats,
+} from '../types/gameRecords';
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
 import { purchaseItemInCloud } from '../services/storage/economyClient';
 import { clearLessonDraftPhotos, saveLessonDraftPhoto } from '../services/storage/lessonDraftPhoto';
 import { createInitialAppState, STORAGE_KEY } from '../services/storage/localStateRepo';
+import {
+  flushGameRecordQueue,
+  GAME_RECORDS_STORAGE_PREFIX,
+  GameRecordsQueue,
+  sendGameRecords,
+  withGameRecordsLock,
+} from '../services/storage/gameRecordsClient';
 import { soundEngine, SoundEvent } from '../services/audio/soundEngine';
 import { getWarsawPlayerDay } from '../lib/playerDay';
 import {
@@ -66,6 +81,19 @@ import {
 } from '../services/storage/cloudUserSync';
 
 const MICRO_LESSON_LIMIT = 6;
+const EMPTY_GAME_STATS = createGameStats();
+
+interface GameRecordView {
+  uid: string | null;
+  stats: GameStats;
+  pending: number;
+}
+
+interface RecordGameOptions {
+  isQuickRoundComplete?: boolean;
+  roundId?: string;
+  surferPractice?: { score: number; streak: number };
+}
 
 function selectMicroLessonTaskIds(
   tasks: Array<{ id: string }>,
@@ -87,7 +115,7 @@ function buildCloudSyncSignature(state: AppState): string {
     state.dailyGoalMinutes,
     state.theme,
     state.sfxEnabled,
-    state.xp,
+    getBaseXp(state),
     state.streakDays,
     state.bestCombo,
     state.totalTasksSolved,
@@ -305,7 +333,7 @@ interface AppStateContextValue {
   // Mini-Games (no heart loss)
   recordGameResult: (
     result: GameRoundResult,
-    options?: { isQuickRoundComplete?: boolean }
+    options?: RecordGameOptions
   ) => {
     xpAwarded: number;
     coinsAwarded: number;
@@ -313,6 +341,8 @@ interface AppStateContextValue {
     dailyRewardLimit: number;
     isDailyLimitReached: boolean;
   };
+  pendingGameRecords: number;
+  applyVerifiedGameStats: (uid: string, stats: GameStats) => Promise<void>;
 
   // Cloud Sync
   cloudSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
@@ -342,8 +372,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     type: 'loss' | 'restore';
     tick: number;
   } | null>(null);
-  const { user: accountUser } = useCloudAuthUser();
+  const { user: accountUser, loading: accountLoading } = useCloudAuthUser();
   const hasStudentAccount = Boolean(accountUser);
+  const [gameRecordView, setGameRecordView] = useState<GameRecordView | null>(null);
+  const gameFlushRef = useRef<{ user: typeof accountUser; task: Promise<boolean> } | null>(null);
+  const recordedGameResults = useRef(new WeakSet<GameRoundResult>());
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
   const [lastCloudSyncAt, setLastCloudSyncAt] = useState<number | null>(null);
   const [lessonAccountRequest, setLessonAccountRequest] = useState<{ lessonId: string; action: "theory" | "tasks"; review?: boolean } | null>(null);
@@ -417,7 +450,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }, today);
       current = day.state;
 
-      setState(current);
+      setState(withGameStats(current, EMPTY_GAME_STATS));
       setHydrated(true);
 
       const warning = loaded.wasCorruptedOrReset && loaded.warningMessage;
@@ -454,6 +487,89 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   // Dwukierunkowa synchronizacja postępów z Cloud Firestore (1 odczyt przy logowaniu, zdebouncowany zapis co 3s)
   const cloudMergedUidRef = useRef<string | null>(null);
   const lastSyncedSigRef = useRef<string>('');
+  const gameUid = accountUser?.uid ?? null;
+  const gameStats = !accountLoading && gameRecordView?.uid === gameUid ? gameRecordView.stats : EMPTY_GAME_STATS;
+
+  const isCurrentGameAccount = useCallback(() => {
+    const user = getFirebaseAuthClient()?.currentUser ?? null;
+    return !accountLoading && (user?.isAnonymous ? null : user) === accountUser;
+  }, [accountLoading, accountUser]);
+
+  const refreshGameRecords = useCallback(() => {
+    if (!isCurrentGameAccount()) return;
+    try {
+      const queue = new GameRecordsQueue(window.localStorage);
+      const stats = gameUid ? queue.confirmedStats(gameUid) : queue.guestStats();
+      const pending = gameUid ? queue.read(gameUid).length : 0;
+      setGameRecordView((previous) => {
+        if (gameUid && previous?.uid === gameUid) {
+          if (previous.stats.revision > stats.revision) return { ...previous, pending };
+          if (previous.stats.revision === stats.revision && previous.pending === pending) return previous;
+        }
+        return { uid: gameUid, stats, pending };
+      });
+    } catch {
+      // Niedostępna pamięć pozostawia ostatni widoczny stan.
+    }
+  }, [gameUid, isCurrentGameAccount]);
+
+  const applyVerifiedGameStats = useCallback(async (uid: string, stats: GameStats) => {
+    if (uid !== gameUid || !isCurrentGameAccount()) return;
+    await withGameRecordsLock(() => {
+      if (!isCurrentGameAccount()) return;
+      try {
+        new GameRecordsQueue(window.localStorage).rememberStats(uid, stats);
+      } catch {
+        // Brak miejsca w pamięci nie odbiera odczytanych statystyk w bieżącej sesji.
+      }
+      setGameRecordView((previous) => {
+        if (previous?.uid === uid && previous.stats.revision >= stats.revision) return previous;
+        return { uid, stats, pending: previous?.uid === uid ? previous.pending : 0 };
+      });
+      refreshGameRecords();
+    });
+  }, [gameUid, isCurrentGameAccount, refreshGameRecords]);
+
+  const syncGameRecords = useCallback(async (): Promise<boolean> => {
+    if (!accountUser || !isCurrentGameAccount() || navigator.onLine === false) return false;
+    if (gameFlushRef.current?.user === accountUser) return gameFlushRef.current.task;
+    try {
+      const queue = new GameRecordsQueue(window.localStorage);
+      const task = flushGameRecordQueue(queue, accountUser.uid, isCurrentGameAccount, (events) =>
+        sendGameRecords(accountUser.uid, events));
+      gameFlushRef.current = { user: accountUser, task };
+      try {
+        return await task;
+      } finally {
+        if (gameFlushRef.current?.task === task) gameFlushRef.current = null;
+        refreshGameRecords();
+      }
+    } catch {
+      return false;
+    }
+  }, [accountUser, isCurrentGameAccount, refreshGameRecords]);
+
+  useEffect(() => {
+    if (!hydrated || accountLoading) return;
+    void withGameRecordsLock(() => {
+      if (isCurrentGameAccount()) new GameRecordsQueue(window.localStorage).importLegacyScores();
+    }).catch(() => {}).then(refreshGameRecords);
+
+    const onStorage = ({ key }: StorageEvent) => {
+      if (key === null || key.startsWith(GAME_RECORDS_STORAGE_PREFIX)) refreshGameRecords();
+    };
+    const retry = () => { if (accountUser) void syncGameRecords(); };
+    retry();
+    const timer = accountUser ? window.setInterval(retry, 30_000) : undefined;
+    window.addEventListener('online', retry);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('online', retry);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [hydrated, accountLoading, accountUser, isCurrentGameAccount, refreshGameRecords, syncGameRecords]);
+
   useEffect(() => {
     let active = true;
     queueMicrotask(async () => {
@@ -473,7 +589,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         cloudMergedUidRef.current = accountUser.uid;
         if (merged) {
           lastSyncedSigRef.current = buildCloudSyncSignature(merged);
-          setState(merged);
+          setState(withGameStats(merged, EMPTY_GAME_STATS));
+          await applyVerifiedGameStats(accountUser.uid, merged.gameStats);
+          if (!active) return;
         } else {
           lastSyncedSigRef.current = buildCloudSyncSignature(stateRef.current);
         }
@@ -486,7 +604,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [hydrated, accountUser]);
+  }, [hydrated, accountUser, applyVerifiedGameStats]);
 
   const cloudSig = buildCloudSyncSignature(state);
   useEffect(() => {
@@ -517,16 +635,30 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     const sentSig = buildCloudSyncSignature(snapshot);
     setCloudSyncStatus('syncing');
     const ok = await syncUserProgressToCloud(accountUser, snapshot);
+    if (!isCurrentGameAccount()) return false;
     if (ok) {
       cloudMergedUidRef.current = accountUser.uid;
       lastSyncedSigRef.current = sentSig;
-      setCloudSyncStatus('synced');
-      setLastCloudSyncAt(Date.now());
-    } else {
-      setCloudSyncStatus('error');
+      try {
+        await withGameRecordsLock(() => {
+          if (!isCurrentGameAccount()) return;
+          const queue = new GameRecordsQueue(window.localStorage);
+          queue.importLegacyScores();
+          queue.attachGuestProgress(accountUser.uid);
+        });
+        refreshGameRecords();
+        if (await syncGameRecords() && isCurrentGameAccount()) {
+          setCloudSyncStatus('synced');
+          setLastCloudSyncAt(Date.now());
+          return true;
+        }
+      } catch {
+        // Błąd lokalnego zapisu pozwala ponowić przyłączenie.
+      }
     }
-    return ok;
-  }, [accountUser]);
+    if (isCurrentGameAccount()) setCloudSyncStatus('error');
+    return false;
+  }, [accountUser, isCurrentGameAccount, refreshGameRecords, syncGameRecords]);
 
   // Sync theme to documentElement immediately
   useEffect(() => {
@@ -1939,7 +2071,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const recordGameResult = useCallback(
     (
       result: GameRoundResult,
-      options?: { isQuickRoundComplete?: boolean }
+      options?: RecordGameOptions
     ): {
       xpAwarded: number;
       coinsAwarded: number;
@@ -1959,6 +2091,34 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
 
       const isDailyLimitReached = usedToday >= DAILY_GAME_REWARD_LIMIT;
+      if (recordedGameResults.current.has(result)) {
+        return { xpAwarded: 0, coinsAwarded: 0, dailyRewardCount: usedToday, dailyRewardLimit: DAILY_GAME_REWARD_LIMIT, isDailyLimitReached };
+      }
+      recordedGameResults.current.add(result);
+      const isSurfer = result.gameId === SURFER_GAME_ID;
+      const practice = options?.surferPractice;
+      if (isCurrentGameAccount() && (!isSurfer || practice)) {
+        const common = {
+          roundId: options?.roundId ?? globalThis.crypto?.randomUUID?.() ??
+            `round-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          gameId: result.gameId,
+          scorePercent: result.scorePercent,
+          completedAt: result.completedAt,
+        };
+        const event: GameRecordEvent = isSurfer && practice
+          ? { ...common, kind: 'surfer_practice', surferScore: practice.score, surferStreak: practice.streak }
+          : { ...common, kind: 'round' };
+        try {
+          new GameRecordsQueue(window.localStorage).enqueue(gameUid, event);
+          refreshGameRecords();
+          if (gameUid) void syncGameRecords();
+        } catch {
+          pushToast('Nie udało się zapisać wyniku gry na tym urządzeniu.', 'warning');
+        }
+      }
+      if (isSurfer) {
+        return { xpAwarded: 0, coinsAwarded: 0, dailyRewardCount: usedToday, dailyRewardLimit: DAILY_GAME_REWARD_LIMIT, isDailyLimitReached };
+      }
       let xpAwarded = 0;
       let coinsAwarded = 0;
       let updatedLedger = cur.rewardLedger;
@@ -1982,7 +2142,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
-      const totalNewXp = cur.xp + xpAwarded;
+      const totalNewXp = cur.xp + gameStats.surferVerifiedXp.xp + xpAwarded;
       const rankCheck = detectNewRankUp(totalNewXp, cur.achievedRankIds);
       if (rankCheck.newlyUnlockedRank) {
         setTimeout(() => {
@@ -2018,11 +2178,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         isDailyLimitReached,
       };
     },
-    [playSound]
+    [gameStats.surferVerifiedXp.xp, gameUid, isCurrentGameAccount, playSound, pushToast, refreshGameRecords, syncGameRecords]
   );
 
   const resetAllLocalProgress = useCallback(() => {
     appStateRepository.clearAll();
+    void withGameRecordsLock(() => {
+      new GameRecordsQueue(window.localStorage).clearGuestProgress();
+    }).catch(() => {}).then(refreshGameRecords);
     void clearLessonDraftPhotos().catch(() => {});
     const fresh = createInitialAppState();
     soundEngine.setEnabled(fresh.sfxEnabled);
@@ -2034,7 +2197,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setProductTourOpen(false);
     setRankUpModalRank(null);
     pushToast('Postępy wyczyszczone', 'info');
-  }, [pushToast]);
+  }, [pushToast, refreshGameRecords]);
 
   const dismissRankUpModal = useCallback(() => {
     playSound('tap');
@@ -2047,11 +2210,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const lessonViewStage = visibleLessonId && !isStarterFreeLesson(visibleLessonId) && !hasStudentAccount
     ? 'none' : requestedLessonStage;
   const lessonAccountRequired = lessonAccountRequest !== null;
+  const pendingGameRecords = gameUid && gameRecordView?.uid === gameUid ? gameRecordView.pending : 0;
 
   const value = useMemo<AppStateContextValue>(
     () => ({
       hydrated,
-      state,
+      state: withGameStats(state, gameStats),
       activeTab,
       setActiveTab,
       profileSection,
@@ -2105,6 +2269,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       buyHeartWithCoins,
       completeMiniExam,
       recordGameResult,
+      pendingGameRecords,
+      applyVerifiedGameStats,
       cloudSyncStatus,
       lastCloudSyncAt,
       syncNow,
@@ -2113,6 +2279,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [
       hydrated,
       state,
+      gameStats,
       activeTab,
       setActiveTab,
       profileSection,
@@ -2162,6 +2329,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       buyHeartWithCoins,
       completeMiniExam,
       recordGameResult,
+      pendingGameRecords,
+      applyVerifiedGameStats,
       cloudSyncStatus,
       lastCloudSyncAt,
       syncNow,

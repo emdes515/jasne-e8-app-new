@@ -14,6 +14,7 @@ import {
 } from '../../lib/gamification';
 import { isValidAgeBracket, isValidLegalConsentRecord } from '../../lib/legalAgeGate';
 import { getWarsawPlayerDay } from '../../lib/playerDay';
+import { createGameStats, normalizeGameStats } from '../../types/gameRecords';
 
 export const STORAGE_KEY = 'jasne-e8-app:state';
 export const CURRENT_SCHEMA_VERSION = 1;
@@ -43,6 +44,7 @@ export function createInitialAppState(now: Date = new Date()): AppState {
 
     coins: 120,
     xp: 0,
+    gameStats: createGameStats(),
     achievedRankIds: ['novice'],
     hearts: MAX_HEARTS,
     heartRefillAnchorAt: null,
@@ -184,6 +186,7 @@ export class LocalAppStateRepository implements IAppStateRepository {
 
       const sanitized: AppState = {
         ...parsed,
+        gameStats: normalizeGameStats(parsed.gameStats),
         ageBracket: isValidAgeBracket(parsed.ageBracket) ? parsed.ageBracket : undefined,
         legalConsent: isValidLegalConsentRecord(parsed.legalConsent)
           ? parsed.legalConsent

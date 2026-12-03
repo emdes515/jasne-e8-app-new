@@ -1,5 +1,7 @@
 // src/types/domain.ts
 
+import type { GameStats } from './gameRecords';
+
 export type SubjectId = 'math' | 'polish' | 'english';
 
 export type NavTabId =
@@ -416,7 +418,9 @@ export interface AppState {
 
   // Economy & Gamification
   coins: number;
+  /** Suma bazowego XP i potwierdzonych nagród Surfera dostępnych w tym stanie. */
   xp: number;
+  gameStats: GameStats;
   achievedRankIds: RankId[];
   hearts: number;
   heartRefillAnchorAt: number | null;
