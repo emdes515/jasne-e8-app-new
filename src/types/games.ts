@@ -105,6 +105,10 @@ export interface StepBuilderConfig {
 /** Silnik 5: Interactive Scale & Axis — waga, oś liczbowa lub siatka XY. */
 export interface ScaleAndAxisConfig {
   mode: 'balance' | 'number_line' | 'xy_grid';
+  /** Krótkie polecenie widoczne w trakcie rundy (np. cel na osi lub punkty ABC). */
+  prompt?: string;
+  /** Punkty referencyjne nanoszone na siatkę XY (np. A, B, C prostokąta). */
+  referencePoints?: Array<{ label: string; x: number; y: number }>;
   initialState: Record<string, unknown>;
   allowedOperations?: string[];
   bounds?: { min: number; max: number };

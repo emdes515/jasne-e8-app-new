@@ -310,7 +310,7 @@ function StepBuilderInner({
                     }
                   }}
                   disabled={!slot || finished}
-                  className={`flex min-w-0 flex-1 cursor-pointer items-center rounded-lg px-2 text-left text-sm sm:text-base ${
+                  className={`flex min-w-0 flex-1 cursor-pointer items-center whitespace-normal break-words rounded-lg px-2 text-left text-sm sm:text-base ${
                     slot
                       ? 'text-[var(--text-primary)] hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]'
                       : 'cursor-default text-[var(--text-secondary)]'
@@ -363,9 +363,9 @@ function StepBuilderInner({
               type="button"
               onClick={() => handleTileClick(tile)}
               disabled={finished}
-              className="min-h-11 min-w-11 max-w-full cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed sm:text-base"
+              className="min-h-11 min-w-11 max-w-full cursor-pointer whitespace-normal break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed sm:text-base"
             >
-              <TileContentView content={tile.content} />
+              <TileContentView content={tile.content} className="max-w-full break-words" />
             </button>
           ))}
           {remaining.length === 0 ? (
@@ -593,7 +593,7 @@ export function TileContentView({
   content: GameTileContent;
   className?: string;
 }) {
-  if (content.kind === 'math') {
+  if (content.kind === 'math' || content.value.includes('$')) {
     return <MathText text={content.value} className={className} />;
   }
   if (content.kind === 'svg') {

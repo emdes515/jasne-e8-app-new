@@ -280,7 +280,7 @@ export const gamePairAnglesQuads: MathGameDefinition = {
         id: 'q2',
         left: { kind: 'text', value: 'Kąty przyległe', ariaLabel: 'kąty przyległe' },
         right: { kind: 'math', value: '$\\alpha+\\beta=180^{\\circ}$', ariaLabel: 'suma równa się 180 stopni' },
-        explanation: 'Kąty przyległe razem tworzą kąt prosty rozpięty na prostej, więc sumują się do 180°.',
+        explanation: 'Kąty przyległe razem tworzą kąt półpełny (rozpięty na prostej), więc sumują się do 180°.',
       },
       {
         id: 'q3',

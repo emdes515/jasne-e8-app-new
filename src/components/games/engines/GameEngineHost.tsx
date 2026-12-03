@@ -266,7 +266,7 @@ export function GameTile({
   content: GameTileContent;
   className?: string;
 }) {
-  if (content.kind === 'math') {
+  if (content.kind === 'math' || (content.kind === 'text' && content.value.includes('$'))) {
     return <MathText text={content.value} className={className} />;
   }
   if (content.kind === 'svg') {
@@ -347,17 +347,29 @@ export interface GameEngineRoundController {
   onFinish(): void;
 }
 
+export interface GameRewardResult {
+  xpAwarded: number;
+  coinsAwarded?: number;
+  dailyRewardCount?: number;
+  dailyRewardLimit?: number;
+  isDailyLimitReached?: boolean;
+}
+
 export interface GameEngineHostBaseProps {
   gameId: string;
   chapterId?: string;
   /** Nazwa gry wyświetlana na intro i podsumowaniu (np. „Memory: Ułamki”). */
   name?: string;
   /** Wywoływane raz, gdy runda się kończy (przed wejściem w podsumowanie). */
-  onComplete: (result: GameRoundResult) => void;
+  onComplete: (result: GameRoundResult, reward?: GameRewardResult | null) => void;
   /** Opcjonalny zapis wyniku (typowo `recordGameResult` z AppStateContext). */
-  recordGameResult?: (result: GameRoundResult) => { xpAwarded: number };
+  recordGameResult?: (result: GameRoundResult) => GameRewardResult;
   /** Opcjonalny powrót do katalogu gier z podsumowania. */
   onExit?: () => void;
+  /** Etykieta przycisku przejścia do kolejnego kroku (np. w Szybkiej rundzie). */
+  nextActionLabel?: string;
+  /** Akcja po kliknięciu kolejnego kroku na ekranie podsumowania. */
+  onNextAction?: () => void;
 }
 
 /**
@@ -443,6 +455,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
     onComplete,
     recordGameResult,
     onExit,
+    nextActionLabel,
+    onNextAction,
   } = props;
   const reducedMotion = useHydrationSafeReducedMotion();
   const [stage, setStage] = useState<GameSessionStage>('intro');
@@ -456,6 +470,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const [whyNote, setWhyNote] = useState<string | null>(null);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
   const [lastResult, setLastResult] = useState<GameRoundResult | null>(null);
+  const [lastReward, setLastReward] = useState<GameRewardResult | null>(null);
   const statsTrackerRef = useRef(createRoundStatsTracker());
   const startedAtRef = useRef(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -498,9 +513,10 @@ export function GameEngineHost(props: GameEngineHostProps) {
       completedAt,
     });
     setLastResult(result);
+    const reward = recordGameResult?.(result) ?? null;
+    setLastReward(reward);
     soundEngine.play('coin');
-    onComplete(result);
-    recordGameResult?.(result);
+    onComplete(result, reward);
     setStage('round_feedback');
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
     feedbackTimerRef.current = setTimeout(
@@ -522,6 +538,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setWhyNote(null);
     setProgress({ completed: 0, total: 0 });
     setLastResult(null);
+    setLastReward(null);
     setRoundKey((k) => k + 1);
     setStage('playing');
     soundEngine.play('tap');
@@ -691,12 +708,33 @@ export function GameEngineHost(props: GameEngineHostProps) {
                 {lastResult.bestCombo}
               </p>
               <p className="mt-3 text-sm font-bold text-[var(--accent-primary)]">
-                +{lastResult.xpEarned} XP · +{lastResult.coinsEarned} monet
+                +{lastReward ? lastReward.xpAwarded : lastResult.xpEarned} XP · +
+                {lastReward?.coinsAwarded ?? lastResult.coinsEarned} monet
               </p>
+              {lastReward?.dailyRewardLimit ? (
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {lastReward.isDailyLimitReached
+                    ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty — runda treningowa`
+                    : `Nagradzane rundy dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
+                </p>
+              ) : null}
               <div className="mt-5 flex flex-col gap-2">
-                <TactileButton size="lg" fullWidth onClick={startRound}>
-                  Zagraj ponownie
-                </TactileButton>
+                {onNextAction ? (
+                  <TactileButton
+                    size="lg"
+                    fullWidth
+                    onClick={() => {
+                      soundEngine.play('tap');
+                      onNextAction();
+                    }}
+                  >
+                    {nextActionLabel ?? 'Następna gra'}
+                  </TactileButton>
+                ) : (
+                  <TactileButton size="lg" fullWidth onClick={startRound}>
+                    Zagraj ponownie
+                  </TactileButton>
+                )}
                 {onExit && (
                   <TactileButton
                     variant="secondary"

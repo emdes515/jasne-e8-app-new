@@ -22,7 +22,7 @@ export const gameStepOrderOps: MathGameDefinition = {
         id: 'k1',
         content: {
           kind: 'math',
-          value: '$\\text{Najpierw nawias: } 5+3=8$',
+          value: 'Najpierw nawias: $5+3=8$',
           ariaLabel: 'najpierw nawias: pięć plus trzy równa się osiem',
         },
       },
@@ -30,7 +30,7 @@ export const gameStepOrderOps: MathGameDefinition = {
         id: 'k2',
         content: {
           kind: 'math',
-          value: '$\\text{Potem potęga: } 8^2=64$',
+          value: 'Potem potęga: $8^2=64$',
           ariaLabel: 'potem potęga: osiem do kwadratu równa się sześćdziesiąt cztery',
         },
       },
@@ -38,7 +38,7 @@ export const gameStepOrderOps: MathGameDefinition = {
         id: 'k3',
         content: {
           kind: 'math',
-          value: '$\\text{Mnożenie: } 2\\cdot 64=128$',
+          value: 'Mnożenie: $2\\cdot 64=128$',
           ariaLabel: 'mnożenie: dwa razy sześćdziesiąt cztery równa się sto dwadzieścia osiem',
         },
       },
@@ -46,7 +46,7 @@ export const gameStepOrderOps: MathGameDefinition = {
         id: 'k4',
         content: {
           kind: 'math',
-          value: '$\\text{Na końcu odejmowanie: } 128-10=118$',
+          value: 'Na końcu odejmowanie: $128-10=118$',
           ariaLabel: 'na końcu odejmowanie: sto dwadzieścia osiem minus dziesięć równa się sto osiemnaście',
         },
       },
@@ -56,7 +56,7 @@ export const gameStepOrderOps: MathGameDefinition = {
         id: 'd1',
         content: {
           kind: 'math',
-          value: '$\\text{Odejmij 10 od 5 przed nawiasem}$',
+          value: 'Odejmij $10$ od $5$ przed nawiasem',
           ariaLabel: 'fałszywy krok: odejmij dziesięć od pięciu przed nawiasem',
         },
       },
@@ -80,7 +80,7 @@ export const gameStepProofBuilder: MathGameDefinition = {
         id: 'd1',
         content: {
           kind: 'math',
-          value: '$\\text{Zapisz liczby jako } n,\\ n+1,\\ n+2$',
+          value: 'Zapisz liczby jako $n,\\ n+1,\\ n+2$',
           ariaLabel: 'zapisz liczby jako n, n plus jeden, n plus dwa',
         },
       },
@@ -88,7 +88,7 @@ export const gameStepProofBuilder: MathGameDefinition = {
         id: 'd2',
         content: {
           kind: 'math',
-          value: '$\\text{Ułóż sumę: } n+(n+1)+(n+2)$',
+          value: 'Ułóż sumę: $n+(n+1)+(n+2)$',
           ariaLabel: 'ułóż sumę trzech wyrazów',
         },
       },
@@ -96,7 +96,7 @@ export const gameStepProofBuilder: MathGameDefinition = {
         id: 'd3',
         content: {
           kind: 'math',
-          value: '$\\text{Zredukuj wyrazy: } 3n+3$',
+          value: 'Zredukuj wyrazy: $3n+3$',
           ariaLabel: 'zredukuj wyrazy do trzyn plus trzy',
         },
       },
@@ -104,7 +104,7 @@ export const gameStepProofBuilder: MathGameDefinition = {
         id: 'd4',
         content: {
           kind: 'math',
-          value: '$\\text{Wyłącz czynnik: } 3(n+1)$',
+          value: 'Wyłącz czynnik: $3(n+1)$',
           ariaLabel: 'wyłącz wspólny czynnik trzy przed nawias',
         },
       },
@@ -129,13 +129,14 @@ export const gameStepGcdLcm: MathGameDefinition = {
   chapterIds: ['math_ch01'],
   engineType: 'step_builder',
   config: {
-    prompt: 'Ułóż kroki wyznaczania $\\text{NWW}(12, 18)$ rozkładem na czynniki pierwsze.',
+    prompt:
+      'Ułóż kroki wyznaczania $\\text{NWW}(12, 18)$: zacznij od rozkładu $12$, potem $18$, wybierz największe potęgi i oblicz wynik.',
     steps: [
       {
         id: 'n1',
         content: {
           kind: 'math',
-          value: '$\\text{Rozłóż 12: } 2^2\\cdot 3$',
+          value: 'Rozłóż $12$: $2^2\\cdot 3$',
           ariaLabel: 'rozkład dwunastu: dwa do kwadratu razy trzy',
         },
       },
@@ -143,7 +144,7 @@ export const gameStepGcdLcm: MathGameDefinition = {
         id: 'n2',
         content: {
           kind: 'math',
-          value: '$\\text{Rozłóż 18: } 2\\cdot 3^2$',
+          value: 'Rozłóż $18$: $2\\cdot 3^2$',
           ariaLabel: 'rozkład osiemnastu: dwa razy trzy do kwadratu',
         },
       },
@@ -151,15 +152,15 @@ export const gameStepGcdLcm: MathGameDefinition = {
         id: 'n3',
         content: {
           kind: 'math',
-          value: '$\\text{Weź każdy czynnik z największą potęgą: } 2^2\\cdot 3^2$',
-          ariaLabel: 'weź każdy czynnik z największą potęgą',
+          value: 'Weź każdy czynnik z największą potęgą: $2^2\\cdot 3^2$',
+          ariaLabel: 'weź każdy czynnik z największą potęgą: dwa do kwadratu razy trzy do kwadratu',
         },
       },
       {
         id: 'n4',
         content: {
           kind: 'math',
-          value: '$\\text{Oblicz NWW: } 4\\cdot 9=36$',
+          value: 'Oblicz NWW: $4\\cdot 9=36$',
           ariaLabel: 'oblicz najmniejszą wspólną wielokrotność: trzydzieści sześć',
         },
       },
@@ -177,6 +178,7 @@ export const gameScaleAlgebra: MathGameDefinition = {
   engineType: 'scale_and_axis',
   config: {
     mode: 'balance',
+    prompt: 'Wyznacz $x$ z równania $3x + 5 = 26$, wykonując operacje obustronnie na wadze.',
     initialState: { left: { x: 3, c: 5 }, right: { x: 0, c: 26 } },
     allowedOperations: ['-5', '+5', '-3', '+3', ':3', '-x'],
     targetCheck: (state) => {
@@ -204,6 +206,7 @@ export const gameAxisSniper: MathGameDefinition = {
   engineType: 'scale_and_axis',
   config: {
     mode: 'number_line',
+    prompt: 'Wskaż na osi liczbowej przybliżenie liczby $\\sqrt{11}$ (szacując między kwadratami sąsiadów).',
     initialState: { step: 0.5, marker: 2 },
     bounds: { min: 2, max: 5 },
     targetCheck: (state) => state.marker === 3.5,
@@ -222,6 +225,12 @@ export const gameXyHunter: MathGameDefinition = {
   engineType: 'scale_and_axis',
   config: {
     mode: 'xy_grid',
+    prompt: 'Zaznacz brakujący wierzchołek $D$ prostokąta $ABCD$: $A(1, 1)$, $B(5, 1)$, $C(5, 4)$.',
+    referencePoints: [
+      { label: 'A', x: 1, y: 1 },
+      { label: 'B', x: 5, y: 1 },
+      { label: 'C', x: 5, y: 4 },
+    ],
     initialState: { x: 0, y: 0 },
     bounds: { min: -6, max: 6 },
     targetCheck: (state) => state.x === 1 && state.y === 4,

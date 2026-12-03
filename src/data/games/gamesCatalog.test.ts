@@ -86,8 +86,10 @@ test('katalog zawiera dokładnie 20 gier z unikalnymi ID', () => {
   assert.equal(ids.size, 20, 'ID gier muszą być unikalne');
 });
 
-test('walidacja spójności katalogu nie zgłasza błędów', () => {
-  assert.doesNotThrow(() => validateCatalog());
+test('walidacja spójności katalogu nie zgłasza błędów, ale wykrywa braki', () => {
+  assert.deepEqual(validateCatalog(), []);
+  const incompleteErrors = validateCatalog(MATH_GAMES_CATALOG.slice(0, -1));
+  assert.ok(incompleteErrors.length > 0, 'Usunięcie gry powinno zwrócić błąd walidacji');
 });
 
 test('rozkład gier na 6 silników jest zgodny z planem (4/3/4/3/3/3)', () => {
@@ -349,4 +351,15 @@ test('getQuickRoundMix zwraca 3 unikalne gry ze skatalogu', () => {
 test('getQuickRoundMix bez argumentów domyślnie dobiera 3 gry', () => {
   const mix = getQuickRoundMix();
   assert.equal(mix.length, 3);
+});
+
+test('getQuickRoundMix z chapterId priorytetyzuje wybrany dział i dopełnia do 3 unikalnych gier', () => {
+  const mixCh01 = getQuickRoundMix(3, Math.random, 'math_ch01');
+  assert.equal(mixCh01.length, 3);
+  assert.ok(mixCh01.every((g) => g.chapterIds.includes('math_ch01')));
+
+  const mixCh06 = getQuickRoundMix(3, Math.random, 'math_ch06');
+  assert.equal(mixCh06.length, 3);
+  assert.equal(new Set(mixCh06.map((g) => g.id)).size, 3);
+  assert.ok(mixCh06.some((g) => g.chapterIds.includes('math_ch06')));
 });

@@ -18,7 +18,7 @@ import {
   Shuffle,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import { GameEngineHost, type GameEngineHostBaseProps } from './engines/GameEngineHost';
+import { GameEngineHost, type GameEngineHostBaseProps, type GameRewardResult } from './engines/GameEngineHost';
 import { MATH_GAMES_CATALOG, getQuickRoundMix } from '../../data/games';
 import type {
   GameEngineType,
@@ -80,22 +80,45 @@ function persistBestScores(scores: Record<string, number>): void {
   }
 }
 
+/** Zapisany wynik pojedynczej gry w ramach Szybkiej rundy. */
+interface QuickRoundEntrySummary {
+  gameId: string;
+  name: string;
+  scorePercent: number;
+  xpAwarded: number;
+  coinsAwarded: number;
+}
+
+/** Końcowy ekran podsumowania po ukończeniu 3-growego miksu. */
+interface QuickRoundMixSummary {
+  entries: QuickRoundEntrySummary[];
+  averageScorePercent: number;
+  totalXp: number;
+  totalCoins: number;
+  dailyRewardCount?: number;
+  dailyRewardLimit?: number;
+  isDailyLimitReached?: boolean;
+}
+
 /** Aktywna sesja gry: bieżąca gra + kolejka szybkiej rundy. */
 interface ActiveGameSession {
   game: MathGameDefinition;
   /** Pozostałe ID gier do zagrania (pierwsze = bieżąca gra). */
   queue: string[];
+  totalInMix: number;
   /** Klucz remontu hosta przy przejściu do następnej gry. */
   playKey: number;
   isQuickRound: boolean;
+  completedEntries: QuickRoundEntrySummary[];
+  lastReward?: GameRewardResult | null;
 }
 
 export function GamesHubView() {
   const { state, recordGameResult, setSubject } = useAppState();
   const [chapterFilter, setChapterFilter] = useState<string | null>(null);
   const [session, setSession] = useState<ActiveGameSession | null>(null);
+  const [mixSummary, setMixSummary] = useState<QuickRoundMixSummary | null>(null);
   const [bestScores, setBestScores] = useState<Record<string, number>>(readBestScores);
-  const [roundBanner, setRoundBanner] = useState<string | null>(null);
   const sessionRef = useRef<ActiveGameSession | null>(null);
 
   useEffect(() => {
@@ -109,37 +132,60 @@ export function GamesHubView() {
     );
   }, [chapterFilter]);
 
+  const activeChapterLabel = useMemo(
+    () => CHAPTER_FILTERS.find((f) => f.id === chapterFilter)?.label ?? null,
+    [chapterFilter]
+  );
+
   const startSingleGame = useCallback((game: MathGameDefinition) => {
     soundEngine.play('tap');
-    setRoundBanner(null);
+    setMixSummary(null);
     setSession({
       game,
       queue: [game.id],
+      totalInMix: 1,
       playKey: 0,
       isQuickRound: false,
+      completedEntries: [],
     });
   }, []);
 
   const startQuickRound = useCallback(() => {
     soundEngine.play('tap');
-    const mix = getQuickRoundMix();
+    const mix = getQuickRoundMix(3, Math.random, chapterFilter);
     if (mix.length === 0) return;
-    setRoundBanner(null);
+    setMixSummary(null);
     setSession({
       game: mix[0],
       queue: mix.map((game) => game.id),
+      totalInMix: mix.length,
       playKey: 0,
       isQuickRound: true,
+      completedEntries: [],
     });
-  }, []);
+  }, [chapterFilter]);
 
   const exitSession = useCallback(() => {
     soundEngine.play('tap');
     setSession(null);
+    setMixSummary(null);
   }, []);
 
+  const handleRecordGameResult = useCallback(
+    (result: GameRoundResult): GameRewardResult => {
+      const current = sessionRef.current;
+      const isQuickRoundComplete = Boolean(
+        current?.isQuickRound &&
+        current.totalInMix >= 3 &&
+        current.queue.length === 1
+      );
+      return recordGameResult(result, { isQuickRoundComplete });
+    },
+    [recordGameResult]
+  );
+
   const handleComplete = useCallback(
-    (result: GameRoundResult) => {
+    (result: GameRoundResult, reward?: GameRewardResult | null) => {
       setBestScores((prev) => {
         if ((prev[result.gameId] ?? -1) >= result.scorePercent) return prev;
         const next = { ...prev, [result.gameId]: result.scorePercent };
@@ -148,29 +194,67 @@ export function GamesHubView() {
       });
 
       const current = sessionRef.current;
-      if (!current) return;
-      const remaining = current.queue.slice(1);
-      if (remaining.length === 0) {
-        setSession(null);
-        if (current.isQuickRound && current.queue.length > 1) {
-          setRoundBanner('Runda mieszana ukończona — XP i monety dopisane!');
-        }
-        return;
-      }
-      const nextGame = MATH_GAMES_CATALOG.find((game) => game.id === remaining[0]);
-      if (!nextGame) {
-        setSession(null);
-        return;
-      }
-      setSession({
-        game: nextGame,
-        queue: remaining,
-        playKey: current.playKey + 1,
-        isQuickRound: current.isQuickRound,
-      });
+      if (!current || !current.isQuickRound) return;
+
+      const entry: QuickRoundEntrySummary = {
+        gameId: current.game.id,
+        name: current.game.name,
+        scorePercent: result.scorePercent,
+        xpAwarded: reward ? reward.xpAwarded : result.xpEarned,
+        coinsAwarded: reward?.coinsAwarded ?? result.coinsEarned,
+      };
+      setSession((prev) =>
+        prev
+          ? {
+              ...prev,
+              completedEntries: [...prev.completedEntries, entry],
+              lastReward: reward ?? null,
+            }
+          : prev
+      );
     },
     []
   );
+
+  const advanceQuickRound = useCallback(() => {
+    const current = sessionRef.current;
+    if (!current) return;
+    const remaining = current.queue.slice(1);
+    if (remaining.length === 0) {
+      const entries = current.completedEntries;
+      const averageScorePercent =
+        entries.length > 0
+          ? Math.round(entries.reduce((acc, e) => acc + e.scorePercent, 0) / entries.length)
+          : 0;
+      const totalXp = entries.reduce((acc, e) => acc + e.xpAwarded, 0);
+      const totalCoins = entries.reduce((acc, e) => acc + e.coinsAwarded, 0);
+      setSession(null);
+      setMixSummary({
+        entries,
+        averageScorePercent,
+        totalXp,
+        totalCoins,
+        dailyRewardCount: current.lastReward?.dailyRewardCount,
+        dailyRewardLimit: current.lastReward?.dailyRewardLimit,
+        isDailyLimitReached: current.lastReward?.isDailyLimitReached,
+      });
+      return;
+    }
+    const nextGame = MATH_GAMES_CATALOG.find((game) => game.id === remaining[0]);
+    if (!nextGame) {
+      setSession(null);
+      return;
+    }
+    setSession({
+      game: nextGame,
+      queue: remaining,
+      totalInMix: current.totalInMix,
+      playKey: current.playKey + 1,
+      isQuickRound: true,
+      completedEntries: current.completedEntries,
+      lastReward: current.lastReward,
+    });
+  }, []);
 
   if (state.activeSubject !== 'math') {
     return (
@@ -205,12 +289,20 @@ export function GamesHubView() {
 
   if (session) {
     const { game } = session;
+    const stepIndex = session.totalInMix - session.queue.length + 1;
+    const hasNextInMix = session.isQuickRound && session.queue.length > 1;
+    const nextActionLabel = session.isQuickRound
+      ? hasNextInMix
+        ? `Następna gra (${stepIndex + 1}/${session.totalInMix})`
+        : 'Zobacz podsumowanie miksu'
+      : undefined;
+
     return (
       <div className="w-full max-w-full overflow-x-hidden">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-sm font-bold text-[var(--text-secondary)]">
             {session.isQuickRound
-              ? `Szybka runda · w kolejce: ${session.queue.length}`
+              ? `Szybka runda · gra ${stepIndex} z ${session.totalInMix}`
               : game.name}
           </p>
           <button
@@ -228,10 +320,80 @@ export function GamesHubView() {
           chapterId={game.chapterIds[0]}
           name={game.name}
           onComplete={handleComplete}
-          recordGameResult={recordGameResult}
+          recordGameResult={handleRecordGameResult}
           onExit={exitSession}
+          nextActionLabel={nextActionLabel}
+          onNextAction={session.isQuickRound ? advanceQuickRound : undefined}
         />
       </div>
+    );
+  }
+
+  if (mixSummary) {
+    return (
+      <section
+        aria-labelledby="quick-round-summary-title"
+        className="mx-auto w-full max-w-md px-3 py-4 sm:px-4"
+      >
+        <div className="rounded-3xl border border-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-6 text-center shadow-[0_2px_0_var(--border-3d-edge)]">
+          <Trophy
+            aria-hidden="true"
+            className="mx-auto h-10 w-10 text-[var(--accent-text)]"
+          />
+          <h1
+            id="quick-round-summary-title"
+            className="mt-2 font-display text-2xl font-extrabold text-[var(--text-primary)]"
+          >
+            Szybka runda ukończona!
+          </h1>
+          <p className="mt-2 font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]">
+            {mixSummary.averageScorePercent}%
+          </p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Średni wynik z {mixSummary.entries.length} mini-gier
+          </p>
+          <p className="mt-3 text-sm font-bold text-[var(--accent-primary)]">
+            +{mixSummary.totalXp} XP · +{mixSummary.totalCoins} monet
+          </p>
+          {mixSummary.dailyRewardLimit ? (
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {mixSummary.isDailyLimitReached
+                ? `Limit dzienny (${mixSummary.dailyRewardLimit}/${mixSummary.dailyRewardLimit}) osiągnięty — tryb treningowy`
+                : `Nagradzane rundy dziś: ${mixSummary.dailyRewardCount}/${mixSummary.dailyRewardLimit}`}
+            </p>
+          ) : null}
+
+          <ul className="mt-4 space-y-2 text-left" aria-label="Wyniki poszczególnych gier">
+            {mixSummary.entries.map((entry, idx) => (
+              <li
+                key={`${entry.gameId}-${idx}`}
+                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm"
+              >
+                <span className="min-w-0 truncate font-semibold text-[var(--text-primary)]">
+                  {idx + 1}. {entry.name}
+                </span>
+                <span className="shrink-0 font-display font-extrabold tabular-nums text-[var(--accent-text)]">
+                  {entry.scorePercent}%
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-5 flex flex-col gap-2">
+            <TactileButton size="lg" fullWidth onClick={startQuickRound}>
+              Nowa szybka runda
+            </TactileButton>
+            <TactileButton
+              variant="secondary"
+              size="lg"
+              fullWidth
+              onClick={() => setMixSummary(null)}
+            >
+              Wróć do katalogu gier
+            </TactileButton>
+          </div>
+        </div>
+      </section>
     );
   }
 
@@ -262,15 +424,6 @@ export function GamesHubView() {
         </div>
       </div>
 
-      {roundBanner && (
-        <p
-          role="status"
-          className="rounded-2xl border border-[var(--success)]/40 bg-[var(--success)]/10 px-4 py-3 text-sm font-bold text-[var(--text-primary)]"
-        >
-          {roundBanner}
-        </p>
-      )}
-
       {/* Szybka runda (Miks E8) */}
       <div className="rounded-3xl border border-[var(--border-3d-edge)] bg-[var(--bg-elevated)] p-5 shadow-[0_2px_0_var(--border-3d-edge)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -279,7 +432,9 @@ export function GamesHubView() {
               Szybka runda (Miks E8)
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              3 losowe mini-gry ze wszystkich działów — ok. 3 minuty.
+              {activeChapterLabel
+                ? `3 losowe mini-gry (priorytet: ${activeChapterLabel}) — ok. 3 minuty.`
+                : '3 losowe mini-gry ze wszystkich działów — ok. 3 minuty.'}
             </p>
           </div>
           <Shuffle

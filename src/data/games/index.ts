@@ -23,16 +23,18 @@ const EXPECTED_GAME_COUNT = 20;
  * z poprawną konfiguracją (pairs/steps/tiles nie mogą być puste). Zwraca
  * listę błędów — pusta lista oznacza katalog gotowy do gry.
  */
-export function validateCatalog(): string[] {
+export function validateCatalog(
+  catalog: ReadonlyArray<MathGameDefinition> = MATH_GAMES_CATALOG
+): string[] {
   const errors: string[] = [];
-  if (MATH_GAMES_CATALOG.length !== EXPECTED_GAME_COUNT) {
+  if (catalog.length !== EXPECTED_GAME_COUNT) {
     errors.push(
-      `Katalog ma ${MATH_GAMES_CATALOG.length} gier, oczekiwano ${EXPECTED_GAME_COUNT}.`
+      `Katalog ma ${catalog.length} gier, oczekiwano ${EXPECTED_GAME_COUNT}.`
     );
   }
 
   const seenIds = new Set<string>();
-  for (const game of MATH_GAMES_CATALOG) {
+  for (const game of catalog) {
     if (seenIds.has(game.id)) {
       errors.push(`Zduplikowane ID gry: ${game.id}`);
     }
@@ -88,14 +90,31 @@ function shuffled<T>(items: readonly T[], rng: () => number): T[] {
 
 /**
  * Szybka runda (Miks E8): `count` losowych, unikalnych gier z katalogu.
- * Domyślnie 3 gry — 1 tap, ok. 2–3 minuty.
+ * Gdy podano `chapterId`, priorytetowo dobiera gry z tego działu i w razie
+ * potrzeby (gdy w dziale jest < `count` gier) dopełnia grami z reszty katalogu.
  */
 export function getQuickRoundMix(
   count: number = 3,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  chapterId?: string | null
 ): MathGameDefinition[] {
   const safeCount = Math.max(0, Math.min(count, MATH_GAMES_CATALOG.length));
-  return shuffled(MATH_GAMES_CATALOG, rng).slice(0, safeCount);
+  if (!chapterId) {
+    return shuffled(MATH_GAMES_CATALOG, rng).slice(0, safeCount);
+  }
+  const inChapter = shuffled(
+    MATH_GAMES_CATALOG.filter((game) => game.chapterIds.includes(chapterId)),
+    rng
+  );
+  if (inChapter.length >= safeCount) {
+    return inChapter.slice(0, safeCount);
+  }
+  const pickedIds = new Set(inChapter.map((game) => game.id));
+  const rest = shuffled(
+    MATH_GAMES_CATALOG.filter((game) => !pickedIds.has(game.id)),
+    rng
+  );
+  return [...inChapter, ...rest].slice(0, safeCount);
 }
 
 /** Zwraca definicję gry po ID (dla mostka lekcyjnego i przywracania sesji). */
