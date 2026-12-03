@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { ArrowLeft } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import { contentRegistry } from '../../services/content/contentRegistry';
+import { contentRegistry, SUBJECT_CHAPTERS } from '../../services/content/contentRegistry';
+import type { NavTabId } from '../../types/domain';
 import { OnboardingFlow, ProductTourModal } from '../onboarding/OnboardingFlow';
 import { CloudAccountModal } from '../auth/CloudAccountModal';
 import { GuestAccountReminder } from '../auth/GuestAccountReminder';
@@ -12,6 +14,13 @@ import { TopHud } from './TopHud';
 import { BottomTabBar } from './BottomTabBar';
 import { DesktopSidebar } from './DesktopSidebar';
 import { DesktopCompanionPanel } from './DesktopCompanionPanel';
+import {
+  canLaunchGames,
+  getSourceTabReturnLabel,
+  shouldClearGamesLaunch,
+  type GamesLaunchIntent,
+  type GamesReturnContext,
+} from './gameNavigation';
 import { StartView } from '../start/StartView';
 import { LearnPathView } from '../learn/LearnPathView';
 import { GamesHubView } from '../games/GamesHubView';
@@ -36,6 +45,8 @@ export function AppShell() {
     hydrated,
     state,
     activeTab,
+    setActiveTab,
+    setSubject,
     lessonViewStage,
     selectedLessonId,
     secondsToNextHeart,
@@ -46,12 +57,135 @@ export function AppShell() {
   } = useAppState();
   const prefersReduced = useReducedMotion();
   const [examInProgress, setExamInProgress] = useState(false);
+  const [gamesLaunch, setGamesLaunch] = useState<GamesLaunchIntent | null>(null);
+  const [gamesReturnContext, setGamesReturnContext] = useState<GamesReturnContext | null>(null);
+  const [pendingReturnContext, setPendingReturnContext] = useState<GamesReturnContext | null>(null);
   const [splashState, setSplashState] = useState<'checking' | 'pinned' | 'auto' | 'done'>('checking');
   const [splashProgress, setSplashProgress] = useState(18);
   const [lessonTransitionTitle, setLessonTransitionTitle] = useState<string | null>(null);
   const prevHydratedRef = useRef(false);
   const prevLessonStageRef = useRef(lessonViewStage);
   const focusMode = examInProgress || lessonViewStage !== 'none';
+
+  const launchIsStale = shouldClearGamesLaunch({
+    activeTab,
+    activeSubject: state.activeSubject,
+    lessonViewStage,
+    examInProgress,
+  });
+  const effectiveGamesLaunch = launchIsStale ? null : gamesLaunch;
+  const effectiveGamesSourceTab = launchIsStale
+    ? null
+    : (gamesReturnContext?.sourceTab ?? gamesLaunch?.sourceTab ?? null);
+  const activePendingReturnContext =
+    state.activeSubject === 'math' ? pendingReturnContext : null;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (launchIsStale && (gamesLaunch !== null || gamesReturnContext !== null)) {
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setGamesLaunch(null);
+        setGamesReturnContext(null);
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [launchIsStale, gamesLaunch, gamesReturnContext]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (pendingReturnContext && state.activeSubject !== 'math') {
+      queueMicrotask(() => {
+        if (!cancelled) setPendingReturnContext(null);
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingReturnContext, state.activeSubject]);
+
+  const handleOpenGames = useCallback(
+    (
+      launch: GamesLaunchIntent,
+      returnContext?: Omit<GamesReturnContext, 'sourceTab'>
+    ) => {
+      if (!canLaunchGames({ lessonViewStage, examInProgress })) {
+        return;
+      }
+      if (state.activeSubject !== 'math') {
+        setSubject('math');
+      }
+      const sourceTab = launch.sourceTab;
+      setGamesLaunch(launch);
+      setGamesReturnContext(
+        sourceTab ? { sourceTab, ...returnContext } : null
+      );
+      setPendingReturnContext(null);
+      setActiveTab('games');
+    },
+    [examInProgress, lessonViewStage, setActiveTab, setSubject, state.activeSubject]
+  );
+
+  const handleExitGamesToSource = useCallback(() => {
+    const targetTab =
+      gamesReturnContext?.sourceTab ?? gamesLaunch?.sourceTab ?? 'start';
+    if (targetTab === 'games') {
+      setGamesLaunch({ mode: 'catalog', sourceTab: 'games' });
+      setGamesReturnContext(null);
+      return;
+    }
+    const nextReturn: GamesReturnContext = gamesReturnContext ?? {
+      sourceTab: targetTab,
+      chapterId: gamesLaunch?.chapterId,
+    };
+    setPendingReturnContext(nextReturn);
+    setGamesLaunch(null);
+    setGamesReturnContext(null);
+    setActiveTab(targetTab);
+  }, [gamesLaunch?.chapterId, gamesLaunch?.sourceTab, gamesReturnContext, setActiveTab]);
+
+  const handleSelectNavTab = useCallback(
+    (tabId: NavTabId) => {
+      if (tabId === 'games') {
+        if (!canLaunchGames({ lessonViewStage, examInProgress })) return;
+        setGamesLaunch({ mode: 'catalog', sourceTab: 'games' });
+        setGamesReturnContext(null);
+        setPendingReturnContext(null);
+        setActiveTab('games');
+        return;
+      }
+
+      if (activeTab === 'games' && effectiveGamesSourceTab === tabId) {
+        handleExitGamesToSource();
+        return;
+      }
+
+      setGamesLaunch(null);
+      setGamesReturnContext(null);
+      setPendingReturnContext(null);
+      setActiveTab(tabId);
+    },
+    [
+      activeTab,
+      effectiveGamesSourceTab,
+      examInProgress,
+      handleExitGamesToSource,
+      lessonViewStage,
+      setActiveTab,
+    ]
+  );
+
+  const handleReturnContextRestored = useCallback(() => {
+    setPendingReturnContext(null);
+  }, []);
+
+  const launchChapterMeta = effectiveGamesLaunch?.chapterId
+    ? SUBJECT_CHAPTERS.math.find(
+        (chapter) => chapter.chapterId === effectiveGamesLaunch.chapterId
+      )
+    : undefined;
 
   // Cold-start splash reveal raz na sesję (pomijany przy ?autostart=1 i reduced-motion; wymuszany przy ?splash=1)
   useEffect(() => {
@@ -202,7 +336,7 @@ export function AppShell() {
       ) : (
         <div className="relative min-h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
           {/* Left Desktop Sidebar (248px at >= 1024px) */}
-          {!focusMode && <DesktopSidebar />}
+          {!focusMode && <DesktopSidebar onSelectTab={handleSelectNavTab} />}
 
           {/* Main Workspace Area */}
           <div className="flex-1 min-w-0 flex flex-col">
@@ -244,10 +378,72 @@ export function AppShell() {
                   <LessonView />
                 ) : (
                   <>
-                    {activeTab === 'start' && <StartView />}
-                    {activeTab === 'learn' && <LearnPathView />}
-                    {activeTab === 'games' && <GamesHubView />}
-                    {activeTab === 'vault' && <VaultView />}
+                    {activeTab === 'start' && (
+                      <StartView
+                        onOpenGames={handleOpenGames}
+                        returnContext={
+                          activePendingReturnContext?.sourceTab === 'start'
+                            ? activePendingReturnContext
+                            : null
+                        }
+                        onReturnContextRestored={handleReturnContextRestored}
+                      />
+                    )}
+                    {activeTab === 'learn' && (
+                      <LearnPathView
+                        onOpenGames={handleOpenGames}
+                        returnContext={
+                          activePendingReturnContext?.sourceTab === 'learn'
+                            ? activePendingReturnContext
+                            : null
+                        }
+                        onReturnContextRestored={handleReturnContextRestored}
+                      />
+                    )}
+                    {activeTab === 'games' && (
+                      <div className="space-y-4">
+                        {effectiveGamesLaunch?.sourceTab &&
+                          effectiveGamesLaunch.sourceTab !== 'games' && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
+                              <button
+                                type="button"
+                                onClick={handleExitGamesToSource}
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2.5 text-sm font-extrabold font-display text-[var(--accent-text)] hover:bg-[var(--bg-elevated)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                              >
+                                <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>
+                                  {getSourceTabReturnLabel(effectiveGamesLaunch.sourceTab)}
+                                </span>
+                              </button>
+                              {launchChapterMeta && (
+                                <span className="truncate text-xs font-semibold text-[var(--text-secondary)]">
+                                  Dział {launchChapterMeta.chapterNumber} · {launchChapterMeta.title}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        <GamesHubView
+                          launch={effectiveGamesLaunch}
+                          onExitToSource={
+                            effectiveGamesLaunch?.sourceTab &&
+                            effectiveGamesLaunch.sourceTab !== 'games'
+                              ? handleExitGamesToSource
+                              : undefined
+                          }
+                        />
+                      </div>
+                    )}
+                    {activeTab === 'vault' && (
+                      <VaultView
+                        onOpenGames={handleOpenGames}
+                        returnContext={
+                          activePendingReturnContext?.sourceTab === 'vault'
+                            ? activePendingReturnContext
+                            : null
+                        }
+                        onReturnContextRestored={handleReturnContextRestored}
+                      />
+                    )}
                     {activeTab === 'exam' && <ExamLobbyView onRunningChange={setExamInProgress} />}
                     {activeTab === 'ranking' && <RankingView />}
                     {activeTab === 'profile' && <ProfileShopView />}
@@ -264,7 +460,12 @@ export function AppShell() {
           </div>
 
           {/* Mobile Bottom Tab Bar (< 1024px) */}
-          {!focusMode && <BottomTabBar />}
+          {!focusMode && (
+            <BottomTabBar
+              gamesSourceTab={effectiveGamesSourceTab}
+              onSelectTab={handleSelectNavTab}
+            />
+          )}
 
           {/* Global Modals & Sheets */}
           <CloudAccountModal
