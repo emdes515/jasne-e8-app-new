@@ -9,6 +9,7 @@ import {
   Trash2,
   Star,
   BookOpen,
+  Gamepad2,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
@@ -20,12 +21,31 @@ import {
   STAGGER_ITEM_VARIANTS,
 } from '../../lib/motionPresets';
 import { SUBJECT_META } from '../layout/SubjectSwitcher';
+import {
+  buildGamesLaunchForWeakestChapter,
+  formatPolishGameCount,
+  formatPolishMistakeCount,
+  getChapterQuickRoundGames,
+  selectWeakestMathChapterForReview,
+  type GamesReturnContext,
+  type OpenGamesHandler,
+} from '../layout/gameNavigation';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 
-export function VaultView() {
+export interface VaultViewProps {
+  onOpenGames?: OpenGamesHandler;
+  returnContext?: GamesReturnContext | null;
+  onReturnContextRestored?: () => void;
+}
+
+export function VaultView({
+  onOpenGames,
+  returnContext,
+  onReturnContextRestored,
+}: VaultViewProps = {}) {
   const {
     state,
     startPracticeSession,
@@ -41,8 +61,46 @@ export function VaultView() {
     void contentRegistry.ensureAllSubjectsLoaded();
   }, []);
 
+  useEffect(() => {
+    if (!returnContext?.returnFocusId) return;
+    const focusId = returnContext.returnFocusId;
+    const rafId = window.requestAnimationFrame(() => {
+      const escaped =
+        typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+          ? CSS.escape(focusId)
+          : focusId.replace(/["\\]/g, '\\$&');
+      const el = document.querySelector<HTMLElement>(
+        `[data-games-return-id="${escaped}"]`
+      );
+      el?.focus({ preventScroll: false });
+      onReturnContextRestored?.();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [onReturnContextRestored, returnContext]);
+
   const [vaultTab, setVaultTab] = useState<'saved' | 'bank'>('saved');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
+
+  const reviewGameRec = selectWeakestMathChapterForReview({
+    mistakeBank: state.mistakeBank,
+    subjectFilter,
+  });
+  const chapterQuickPoolCount =
+    reviewGameRec.mode === 'chapter' && reviewGameRec.chapterId
+      ? getChapterQuickRoundGames(reviewGameRec.chapterId, 3).length
+      : 0;
+
+  const handleStartReviewGame = () => {
+    playSound('tap');
+    if (onOpenGames) {
+      onOpenGames(buildGamesLaunchForWeakestChapter(reviewGameRec), {
+        chapterId: reviewGameRec.chapterId ?? undefined,
+        returnFocusId: 'vault-review-game',
+      });
+      return;
+    }
+    setActiveTab('games');
+  };
 
   const filteredSaved = [...state.savedTasks]
     .sort((a, b) => b.savedAt - a.savedAt)
@@ -202,6 +260,65 @@ export function VaultView() {
             );
           })}
         </div>
+      </motion.section>
+
+      {/* Szybka gra powtórkowa (najsłabszy dział matematyczny lub trening ogólny) */}
+      <motion.section
+        variants={STAGGER_ITEM_VARIANTS}
+        aria-labelledby="vault-review-game-heading"
+        className="study-feature p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+      >
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Gamepad2
+              className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
+              aria-hidden="true"
+            />
+            <h2
+              id="vault-review-game-heading"
+              className="text-base font-extrabold font-display text-[var(--text-primary)]"
+            >
+              Szybka gra powtórkowa
+            </h2>
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
+              {reviewGameRec.mode === 'chapter'
+                ? `Najsłabszy dział · Dział ${reviewGameRec.chapterNumber ?? ''}`
+                : 'Trening ogólny'}
+            </span>
+          </div>
+
+          {reviewGameRec.mode === 'chapter' ? (
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              <strong className="font-bold text-[var(--text-primary)]">
+                {reviewGameRec.chapterTitle}
+              </strong>{' '}
+              — {formatPolishMistakeCount(reviewGameRec.mistakeCount)}. Szybka
+              runda z puli działu ({formatPolishGameCount(chapterQuickPoolCount)}
+              , bez utraty serc).
+            </p>
+          ) : (
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              {reviewGameRec.reason === 'other_subject_filter'
+                ? 'Gry powtórkowe obejmują obecnie Matematykę — uruchom szybki trening ogólny bez utraty serc.'
+                : 'Brak otwartych błędów z działów matematycznych — uruchom szybki trening ogólny bez utraty serc.'}
+            </p>
+          )}
+        </div>
+
+        <TactileButton
+          variant={reviewGameRec.mode === 'chapter' ? 'primary' : 'secondary'}
+          size="md"
+          data-games-return-id="vault-review-game"
+          onClick={handleStartReviewGame}
+          className="shrink-0 w-full sm:w-auto"
+        >
+          <Play className="w-4 h-4" aria-hidden="true" />
+          <span>
+            {reviewGameRec.mode === 'chapter'
+              ? 'Zagraj w dziale'
+              : 'Uruchom trening ogólny'}
+          </span>
+        </TactileButton>
       </motion.section>
 
       {/* Tab 1: Saved Tasks View */}

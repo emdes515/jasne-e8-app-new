@@ -2,15 +2,20 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { Sun, Moon, Volume2, VolumeX, BookOpen, Trophy } from 'lucide-react';
+import { Sun, Moon, Volume2, VolumeX, BookOpen } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import type { NavTabId } from '../../types/domain';
 import { NAV_TABS } from './BottomTabBar';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
 import { getRankForXp } from '../../lib/gamification';
 import { PLAYER_TITLE_LABELS } from '../../data/shopCatalog';
 import { JasneLogo } from '../brand/JasneLogo';
 
-export function DesktopSidebar() {
+interface DesktopSidebarProps {
+  onSelectTab?: (tabId: NavTabId) => void;
+}
+
+export function DesktopSidebar({ onSelectTab }: DesktopSidebarProps = {}) {
   const {
     state,
     activeTab,
@@ -20,6 +25,14 @@ export function DesktopSidebar() {
     setFormulasOpen,
     playSound,
   } = useAppState();
+
+  const handleSelectTab = (tabId: NavTabId) => {
+    if (onSelectTab) {
+      onSelectTab(tabId);
+      return;
+    }
+    setActiveTab(tabId);
+  };
 
   const rankInfo = getRankForXp(state.xp);
   const mistakeCount = state.mistakeBank.length;
@@ -39,7 +52,7 @@ export function DesktopSidebar() {
             interactive
             onClick={() => {
               playSound('tap');
-              setActiveTab('start');
+              handleSelectTab('start');
             }}
           />
         </div>
@@ -54,9 +67,9 @@ export function DesktopSidebar() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleSelectTab(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className="relative w-full min-h-[48px] px-4 rounded-2xl flex items-center justify-between text-left cursor-pointer select-none group"
+                className="relative w-full min-h-[48px] px-4 rounded-2xl flex items-center justify-between text-left cursor-pointer select-none group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 {isActive && (
                   <motion.span

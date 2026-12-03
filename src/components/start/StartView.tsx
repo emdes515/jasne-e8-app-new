@@ -1,22 +1,50 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, BookmarkCheck, Flame, Lock, Play, Timer, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, BookmarkCheck, Flame, Gamepad2, Lock, Play, Timer, Trophy } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
 import { computeDaysUntilExam, fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
+import type { GamesReturnContext, OpenGamesHandler } from '../layout/gameNavigation';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { JasneLogo } from '../brand/JasneLogo';
 import { TactileButton } from '../ui/TactileButton';
 import { DailyChallengesCard } from './DailyChallengesCard';
 import { StartStreakPanel } from './StartStreakPanel';
 
-export function StartView() {
+export interface StartViewProps {
+  onOpenGames?: OpenGamesHandler;
+  returnContext?: GamesReturnContext | null;
+  onReturnContextRestored?: () => void;
+}
+
+export function StartView({
+  onOpenGames,
+  returnContext,
+  onReturnContextRestored,
+}: StartViewProps = {}) {
   const { state, hasStudentAccount, setActiveTab, openLessonTheory, startLessonTasks, setFormulasOpen, playSound } = useAppState();
   useSubjectContent(state.activeSubject);
+
+  useEffect(() => {
+    if (!returnContext?.returnFocusId) return;
+    const focusId = returnContext.returnFocusId;
+    const rafId = window.requestAnimationFrame(() => {
+      const escaped =
+        typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+          ? CSS.escape(focusId)
+          : focusId.replace(/["\\]/g, '\\$&');
+      const el = document.querySelector<HTMLElement>(
+        `[data-games-return-id="${escaped}"]`
+      );
+      el?.focus({ preventScroll: false });
+      onReturnContextRestored?.();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [onReturnContextRestored, returnContext]);
   const goal = computeDailyGoalProgress(state);
   const isMath = state.activeSubject === 'math';
   const lesson = contentRegistry.getRecommendedLesson(state, state.activeSubject);
@@ -45,8 +73,19 @@ export function StartView() {
     : null;
 
   const lessonAction = (hasPausedTasks || hasPausedTheory) ? 'Wznów lekcję' : completed ? 'Powtórz materiał' : 'Otwórz lekcję';
-  const subjectName = state.activeSubject === 'polish' ? 'Język polski' : 'Język angielski';
   const lumiBanner = getLumiCompanionMessage(state, goal.percent);
+
+  const handleOpenMathGames = () => {
+    playSound('tap');
+    if (onOpenGames) {
+      onOpenGames(
+        { mode: 'catalog', sourceTab: 'start' },
+        { returnFocusId: 'start-games-shortcut' }
+      );
+      return;
+    }
+    setActiveTab('games');
+  };
 
   return (
     <div className="space-y-5 lg:space-y-4">
@@ -146,6 +185,17 @@ export function StartView() {
       <section aria-labelledby="start-tools">
         <h2 id="start-tools" className="mb-2 text-lg font-extrabold">Do ćwiczenia</h2>
         <div className="study-panel divide-y divide-[var(--border-subtle)]">
+          <button
+            className="study-link"
+            data-games-return-id="start-games-shortcut"
+            onClick={handleOpenMathGames}
+            type="button"
+          >
+            <Gamepad2 size={20} />
+            <span>Zagraj w matematykę</span>
+            <small>Gry E8</small>
+            <ArrowRight size={16} />
+          </button>
           <button className="study-link" onClick={() => setActiveTab('vault')} type="button">
             <BookmarkCheck size={20} />
             <span>Powtórki</span>

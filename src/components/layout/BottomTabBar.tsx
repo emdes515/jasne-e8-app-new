@@ -6,6 +6,7 @@ import { Home, Map, Gamepad2, BookmarkCheck, Timer, Trophy, User } from 'lucide-
 import { useAppState } from '../../context/AppStateContext';
 import { NavTabId } from '../../types/domain';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
+import { isMobileNavTab, resolveMobileActiveTab } from './gameNavigation';
 
 export const NAV_TABS: Array<{
   id: NavTabId;
@@ -22,33 +23,44 @@ export const NAV_TABS: Array<{
 ];
 
 /**
- * Mobile utrzymuje dokładnie 6 przycisków (grid-cols-6), aby etykiety
- * pozostawały czytelne i bez overflowu przy szerokości 320px. Dostęp do
- * Rankingu na mobile prowadzi przez kafelek „Liga E8 · Ranking” w StartView.
+ * Mobile utrzymuje dokładnie 5 przycisków (`grid-cols-5`):
+ * Start, Nauka, Powtórki, Egzamin, Profil — dzięki czemu etykiety i cele
+ * dotykowe (min. 44×44 px) są czytelne już przy szerokości 320 px.
+ * Gry otwierają się kontekstowo ze Startu, Nauki i Powtórek, a Ranking ze Startu.
  */
-export const MOBILE_NAV_TABS = NAV_TABS.filter((tab) => tab.id !== 'ranking');
+export const MOBILE_NAV_TABS = NAV_TABS.filter((tab) => isMobileNavTab(tab.id));
 
-export function BottomTabBar() {
+interface BottomTabBarProps {
+  /** Zakładka źródłowa, z której otwarto widok `games` (do podświetlenia na mobile). */
+  gamesSourceTab?: NavTabId | null;
+  onSelectTab?: (tabId: NavTabId) => void;
+}
+
+export function BottomTabBar({
+  gamesSourceTab = null,
+  onSelectTab,
+}: BottomTabBarProps = {}) {
   const { state, activeTab, setActiveTab } = useAppState();
   const mistakeCount = state.mistakeBank.length;
+  const highlightedTab = resolveMobileActiveTab(activeTab, gamesSourceTab);
 
   return (
     <nav
       aria-label="Główna nawigacja dolna"
       className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
     >
-      <div className="grid grid-cols-6 gap-1 max-w-md mx-auto">
+      <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
         {MOBILE_NAV_TABS.map((tab) => {
           const IconComp = tab.icon;
-          const isActive = activeTab === tab.id;
+          const isActive = highlightedTab === tab.id;
 
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => (onSelectTab ? onSelectTab(tab.id) : setActiveTab(tab.id))}
               aria-current={isActive ? 'page' : undefined}
-              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 cursor-pointer select-none"
+              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {isActive && (
                 <motion.span
