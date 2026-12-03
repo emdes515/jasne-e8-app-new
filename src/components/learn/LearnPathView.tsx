@@ -39,6 +39,7 @@ import {
   type GamesReturnContext,
   type OpenGamesHandler,
 } from '../layout/gameNavigation';
+import { useReturnFocus } from '../layout/useReturnFocus';
 import { TactileButton } from '../ui/TactileButton';
 
 const SUBJECT_NAMES = {
@@ -69,20 +70,6 @@ function isStarterLesson(lessonId: string): boolean {
     lessonId === 'lesson:p1.1' ||
     lessonId === 'lesson:e1.1'
   );
-}
-
-function focusReturnTarget(returnFocusId?: string): void {
-  if (!returnFocusId || typeof document === 'undefined') return;
-  const escaped =
-    typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
-      ? CSS.escape(returnFocusId)
-      : returnFocusId.replace(/["\\]/g, '\\$&');
-  const el = document.querySelector<HTMLElement>(
-    `[data-games-return-id="${escaped}"]`
-  );
-  if (el) {
-    el.focus({ preventScroll: false });
-  }
 }
 
 function ChapterStatusBadge({
@@ -202,20 +189,15 @@ function SubjectLearnPath({
   });
 
   useEffect(() => {
-    if (!returnContext) return;
-    if (isMath && returnContext.chapterId) {
-      try {
-        window.localStorage.setItem(storageKey, returnContext.chapterId);
-      } catch {
-        // localStorage jest opcjonalny
-      }
+    if (!isMath || !returnContext?.chapterId) return;
+    try {
+      window.localStorage.setItem(storageKey, returnContext.chapterId);
+    } catch {
+      // localStorage jest opcjonalny
     }
-    const rafId = window.requestAnimationFrame(() => {
-      focusReturnTarget(returnContext.returnFocusId);
-      onReturnContextRestored?.();
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, [isMath, onReturnContextRestored, returnContext, storageKey]);
+  }, [isMath, returnContext, storageKey]);
+
+  useReturnFocus(returnContext, onReturnContextRestored);
 
   const handleSelectChapter = (
     chapterId: string,
@@ -378,7 +360,9 @@ function SubjectLearnPath({
               type="button"
               role="tab"
               aria-selected={mathViewMode === 'lessons'}
-              aria-controls="learn-panel-lessons"
+              aria-controls={
+                mathViewMode === 'lessons' ? 'learn-panel-lessons' : undefined
+              }
               tabIndex={mathViewMode === 'lessons' ? 0 : -1}
               onClick={() => {
                 playSound('tabSwitch');
@@ -402,7 +386,9 @@ function SubjectLearnPath({
               type="button"
               role="tab"
               aria-selected={mathViewMode === 'games'}
-              aria-controls="learn-panel-games"
+              aria-controls={
+                mathViewMode === 'games' ? 'learn-panel-games' : undefined
+              }
               tabIndex={mathViewMode === 'games' ? 0 : -1}
               onClick={() => {
                 playSound('tabSwitch');

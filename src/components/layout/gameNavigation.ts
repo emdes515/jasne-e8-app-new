@@ -105,7 +105,8 @@ export function isMobileNavTab(
 /**
  * Wyznacza zakładkę podświetloną w 5-kolumnowym dolnym pasku mobilnym.
  * Gdy użytkownik otworzył widok `games` z zakładki mobilnej (`start`, `learn`,
- * `vault`, itp.), podświetla zakładkę źródłową.
+ * `vault`, itp.), podświetla zakładkę źródłową. Dla widoku `ranking` (do którego
+ * na mobile wchodzi się ze Startu) podświetla `'start'`.
  */
 export function resolveMobileActiveTab(
   activeTab: NavTabId,
@@ -113,6 +114,9 @@ export function resolveMobileActiveTab(
 ): MobileNavTabId | null {
   if (isMobileNavTab(activeTab)) {
     return activeTab;
+  }
+  if (activeTab === 'ranking') {
+    return 'start';
   }
   if (activeTab === 'games' && isMobileNavTab(gamesSourceTab)) {
     return gamesSourceTab;
@@ -424,4 +428,16 @@ export function formatPolishGameCount(count: number): string {
     return `${count} gry`;
   }
   return `${count} gier`;
+}
+
+/** Etykieta dostępnościowa licznika zadań do poprawy w zakładce Powtórki. */
+export function formatPolishTasksToReview(count: number): string {
+  const abs = Math.abs(count);
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (abs === 1) return '1 zadanie do poprawy';
+  if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) {
+    return `${count} zadania do poprawy`;
+  }
+  return `${count} zadań do poprawy`;
 }

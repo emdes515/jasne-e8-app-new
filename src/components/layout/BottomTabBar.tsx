@@ -6,7 +6,11 @@ import { Home, Map, Gamepad2, BookmarkCheck, Timer, Trophy, User } from 'lucide-
 import { useAppState } from '../../context/AppStateContext';
 import { NavTabId } from '../../types/domain';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
-import { isMobileNavTab, resolveMobileActiveTab } from './gameNavigation';
+import {
+  formatPolishTasksToReview,
+  isMobileNavTab,
+  resolveMobileActiveTab,
+} from './gameNavigation';
 
 export const NAV_TABS: Array<{
   id: NavTabId;
@@ -60,6 +64,11 @@ export function BottomTabBar({
               type="button"
               onClick={() => (onSelectTab ? onSelectTab(tab.id) : setActiveTab(tab.id))}
               aria-current={isActive ? 'page' : undefined}
+              aria-label={
+                tab.id === 'vault' && mistakeCount > 0
+                  ? `${tab.label}, ${formatPolishTasksToReview(mistakeCount)}`
+                  : undefined
+              }
               className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {isActive && (
@@ -85,7 +94,10 @@ export function BottomTabBar({
                   }`}
                 />
                 {tab.id === 'vault' && mistakeCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--danger)] text-[var(--on-danger)] text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--danger)] text-[var(--on-danger)] text-[10px] font-extrabold flex items-center justify-center tabular-nums"
+                  >
                     {mistakeCount}
                   </span>
                 )}

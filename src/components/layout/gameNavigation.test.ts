@@ -15,6 +15,7 @@ import {
   computeChapterProgress,
   formatPolishGameCount,
   formatPolishMistakeCount,
+  formatPolishTasksToReview,
   getChapterQuickRoundGames,
   getGamesForChapter,
   getSourceTabReturnLabel,
@@ -76,7 +77,11 @@ test('resolveMobileActiveTab podświetla zakładkę źródłową podczas otwarte
   // Otwarcie gier z pulpitu (lub brak źródła) nie podświetla przypadkowej zakładki
   assert.equal(resolveMobileActiveTab('games', 'games'), null);
   assert.equal(resolveMobileActiveTab('games', null), null);
-  assert.equal(resolveMobileActiveTab('ranking', 'start'), null);
+
+  // Ranking otwiera się na mobile ze Startu — podświetla zakładkę Start
+  assert.equal(resolveMobileActiveTab('ranking'), 'start');
+  assert.equal(resolveMobileActiveTab('ranking', 'start'), 'start');
+  assert.equal(resolveMobileActiveTab('ranking', null), 'start');
 });
 
 test('canLaunchGames i shouldClearGamesLaunch chronią lekcję oraz egzamin i czyszczą nieaktualny kontekst', () => {
@@ -344,4 +349,8 @@ test('pomocniki etykiet zwracają poprawne formy polskie', () => {
   assert.equal(formatPolishGameCount(1), '1 gra');
   assert.equal(formatPolishGameCount(3), '3 gry');
   assert.equal(formatPolishGameCount(5), '5 gier');
+  assert.equal(formatPolishTasksToReview(1), '1 zadanie do poprawy');
+  assert.equal(formatPolishTasksToReview(3), '3 zadania do poprawy');
+  assert.equal(formatPolishTasksToReview(5), '5 zadań do poprawy');
+  assert.equal(formatPolishTasksToReview(12), '12 zadań do poprawy');
 });

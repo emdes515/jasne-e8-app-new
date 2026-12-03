@@ -9,6 +9,7 @@ import { computeDaysUntilExam, fetchLiveOpsConfig, type LiveOpsConfig } from '..
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import type { GamesReturnContext, OpenGamesHandler } from '../layout/gameNavigation';
+import { useReturnFocus } from '../layout/useReturnFocus';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { JasneLogo } from '../brand/JasneLogo';
 import { TactileButton } from '../ui/TactileButton';
@@ -29,22 +30,7 @@ export function StartView({
   const { state, hasStudentAccount, setActiveTab, openLessonTheory, startLessonTasks, setFormulasOpen, playSound } = useAppState();
   useSubjectContent(state.activeSubject);
 
-  useEffect(() => {
-    if (!returnContext?.returnFocusId) return;
-    const focusId = returnContext.returnFocusId;
-    const rafId = window.requestAnimationFrame(() => {
-      const escaped =
-        typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
-          ? CSS.escape(focusId)
-          : focusId.replace(/["\\]/g, '\\$&');
-      const el = document.querySelector<HTMLElement>(
-        `[data-games-return-id="${escaped}"]`
-      );
-      el?.focus({ preventScroll: false });
-      onReturnContextRestored?.();
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, [onReturnContextRestored, returnContext]);
+  useReturnFocus(returnContext, onReturnContextRestored);
   const goal = computeDailyGoalProgress(state);
   const isMath = state.activeSubject === 'math';
   const lesson = contentRegistry.getRecommendedLesson(state, state.activeSubject);

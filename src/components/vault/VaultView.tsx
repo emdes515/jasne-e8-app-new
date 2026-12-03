@@ -30,6 +30,7 @@ import {
   type GamesReturnContext,
   type OpenGamesHandler,
 } from '../layout/gameNavigation';
+import { useReturnFocus } from '../layout/useReturnFocus';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
@@ -61,22 +62,7 @@ export function VaultView({
     void contentRegistry.ensureAllSubjectsLoaded();
   }, []);
 
-  useEffect(() => {
-    if (!returnContext?.returnFocusId) return;
-    const focusId = returnContext.returnFocusId;
-    const rafId = window.requestAnimationFrame(() => {
-      const escaped =
-        typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
-          ? CSS.escape(focusId)
-          : focusId.replace(/["\\]/g, '\\$&');
-      const el = document.querySelector<HTMLElement>(
-        `[data-games-return-id="${escaped}"]`
-      );
-      el?.focus({ preventScroll: false });
-      onReturnContextRestored?.();
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, [onReturnContextRestored, returnContext]);
+  useReturnFocus(returnContext, onReturnContextRestored);
 
   const [vaultTab, setVaultTab] = useState<'saved' | 'bank'>('saved');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
