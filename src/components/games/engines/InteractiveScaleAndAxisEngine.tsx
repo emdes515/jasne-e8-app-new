@@ -11,11 +11,13 @@
 // bezbłędne. Pełna obsługa klawiatury, bez drag&drop.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import type {
   GameRoundResult,
   ScaleAndAxisConfig,
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
+import { TactileButton } from '../../ui/TactileButton';
 import type { EngineController } from './StepBuilderEngine';
 
 // ---------------------------------------------------------------------------
@@ -344,6 +346,7 @@ function BalanceMode({
   }, [initial]);
   const [state, setState] = useState<BalanceState>(initial);
   const [note, setNote] = useState('');
+  const [lastOp, setLastOp] = useState<string | null>(null);
 
   const tilt = balanceTilt(state, initialSolutionX);
   const beamDeg = Math.max(-8, Math.min(8, tilt * 4));
@@ -367,6 +370,7 @@ function BalanceMode({
       }
       const next = applyBalanceOperation(state, parsed);
       setNote('');
+      setLastOp(raw);
       setState(next);
       if (config.targetCheck(next as unknown as Record<string, unknown>)) {
         onFinish();
@@ -386,16 +390,24 @@ function BalanceMode({
           className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
         />
       ) : null}
-      <div className="flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+      <div
+        className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl border-2 bg-[var(--bg-surface)] p-4 transition-colors motion-reduce:transition-none ${
+          finished
+            ? 'border-[var(--success)] bg-[var(--success)]/8'
+            : note
+              ? 'border-[var(--danger)] bg-[var(--danger)]/6'
+              : 'border-[var(--border-subtle)]'
+        }`}
+      >
         <div className="relative h-28 w-full max-w-md" aria-hidden="true">
           {/* Belka z szalkami */}
           <div
             className="absolute left-1/2 top-1/2 flex w-full -translate-x-1/2 -translate-y-1/2 items-start justify-between transition-transform duration-300 motion-reduce:transition-none"
             style={{ transform: `translate(-50%, -50%) rotate(${beamDeg}deg)` }}
           >
-            <ScalePan latex={leftLatex} label="Lewa szalka" />
+            <ScalePan latex={leftLatex} label="Lewa szalka" highlighted={Boolean(lastOp)} solved={finished} />
             <div className="mx-1 h-2 w-8 shrink-0 self-center rounded bg-[var(--border-subtle)]" />
-            <ScalePan latex={rightLatex} label="Prawa szalka" />
+            <ScalePan latex={rightLatex} label="Prawa szalka" highlighted={Boolean(lastOp)} solved={finished} />
           </div>
           <div className="absolute bottom-0 left-1/2 h-10 w-1 -translate-x-1/2 rounded bg-[var(--border-subtle)]" />
           <div className="absolute bottom-0 left-1/2 h-4 w-10 -translate-x-1/2 rounded-full bg-[var(--accent-primary)]" />
@@ -404,6 +416,11 @@ function BalanceMode({
           text={`$${leftLatex} = ${rightLatex}$`}
           className="text-lg font-bold text-[var(--text-primary)]"
         />
+        {lastOp && (
+          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)]/15 px-2.5 py-0.5 text-xs font-extrabold text-[var(--accent-text)]">
+            Zastosowano obustronnie: {lastOp}
+          </span>
+        )}
         <p className="text-xs font-semibold text-[var(--text-secondary)]">
           {tilt === 0
             ? 'Waga w równowadze — obie strony się równają.'
@@ -438,21 +455,52 @@ function BalanceMode({
         </div>
       </div>
 
-      <p aria-live="polite" role="status" className="min-h-5 text-sm font-semibold text-[var(--text-primary)]">
-        {feedback || note || `Pomyłki: ${wrongMoves}`}
+      <p
+        aria-live="polite"
+        role="status"
+        className={`flex min-h-6 items-center gap-1.5 text-sm font-semibold ${
+          finished
+            ? 'text-[var(--success-text)]'
+            : note
+              ? 'text-[var(--danger-text)]'
+              : 'text-[var(--text-primary)]'
+        }`}
+      >
+        {finished ? (
+          <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+        ) : note ? (
+          <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+        ) : null}
+        <span>{feedback || note || `Pomyłki: ${wrongMoves}`}</span>
       </p>
     </section>
   );
 }
 
-function ScalePan({ latex, label }: { latex: string; label: string }) {
+function ScalePan({
+  latex,
+  label,
+  highlighted = false,
+  solved = false,
+}: {
+  latex: string;
+  label: string;
+  highlighted?: boolean;
+  solved?: boolean;
+}) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
       <div className="flex h-2 w-px self-center bg-[var(--border-subtle)]" style={{ height: 24 }} />
       <div
         role="img"
         aria-label={label}
-        className="flex min-h-11 w-full max-w-36 items-center justify-center rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--bg-elevated)] px-2 py-1"
+        className={`flex min-h-11 w-full max-w-36 items-center justify-center rounded-xl border-2 px-2 py-1 transition-colors motion-reduce:transition-none ${
+          solved
+            ? 'border-[var(--success)] bg-[var(--success)]/15'
+            : highlighted
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/14'
+              : 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+        }`}
       >
         <MathText text={`$${latex}$`} className="text-base font-bold text-[var(--text-primary)]" />
       </div>
@@ -639,16 +687,32 @@ function NumberLineMode({
         >
           ▶
         </button>
-        <button
-          type="button"
+        <TactileButton
+          size="md"
           onClick={handleCheckPosition}
           disabled={finished}
-          className="min-h-11 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
         >
           Sprawdź pozycję
-        </button>
-        <p aria-live="polite" role="status" className="min-w-0 flex-1 text-sm font-semibold text-[var(--text-primary)]">
-          {feedback || localFeedback || 'Kliknij punkt na osi albo przesuwaj znacznik strzałkami i zatwierdź.'}
+        </TactileButton>
+        <p
+          aria-live="polite"
+          role="status"
+          className={`flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold ${
+            finished
+              ? 'text-[var(--success-text)]'
+              : localFeedback
+                ? 'text-[var(--danger-text)]'
+                : 'text-[var(--text-primary)]'
+          }`}
+        >
+          {finished ? (
+            <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+          ) : localFeedback ? (
+            <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+          ) : null}
+          <span>
+            {feedback || localFeedback || 'Kliknij punkt na osi albo przesuwaj znacznik strzałkami i zatwierdź.'}
+          </span>
         </p>
       </div>
     </section>
@@ -951,17 +1015,33 @@ function CoordinateGridMode({
         >
           ▼
         </button>
-        <button
-          type="button"
+        <TactileButton
+          size="md"
           onClick={handleCheckPosition}
           disabled={finished}
-          className="min-h-11 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
         >
           Sprawdź pozycję
-        </button>
+        </TactileButton>
       </div>
-      <p aria-live="polite" role="status" className="min-h-5 text-center text-sm font-semibold text-[var(--text-primary)]">
-        {feedback || localFeedback || 'Kliknij punkt kratowy albo przesuwaj znacznik strzałkami i zatwierdź.'}
+      <p
+        aria-live="polite"
+        role="status"
+        className={`flex min-h-6 items-center justify-center gap-1.5 text-center text-sm font-semibold ${
+          finished
+            ? 'text-[var(--success-text)]'
+            : localFeedback
+              ? 'text-[var(--danger-text)]'
+              : 'text-[var(--text-primary)]'
+        }`}
+      >
+        {finished ? (
+          <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+        ) : localFeedback ? (
+          <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+        ) : null}
+        <span>
+          {feedback || localFeedback || 'Kliknij punkt kratowy albo przesuwaj znacznik strzałkami i zatwierdź.'}
+        </span>
       </p>
     </section>
   );

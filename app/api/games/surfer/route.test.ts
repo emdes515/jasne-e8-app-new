@@ -1,0 +1,341 @@
+// app/api/games/surfer/route.test.ts
+// Testy bezpieczeństwa, walidacji, deterministycznego replayu, limitu dziennego,
+// idempotentnego zapisu do ledger + portfela i scalania rekordów PR-07 dla
+// endpointu POST /api/games/surfer.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Firestore } from 'firebase-admin/firestore';
+import { createGameStats, SURFER_GAME_ID } from '../../../../src/types/gameRecords';
+import {
+  computeSurferReward,
+  createSurferHandler,
+  settleSurferSession,
+  startSurferSession,
+  SURFER_DAILY_REWARD_LIMIT,
+  SURFER_SESSION_TTL_MS,
+  SurferApiError,
+} from '../../../../src/lib/surfer/server';
+import {
+  applySurferAction,
+  createSurferSimulation,
+  stepSurferSimulation,
+  type SurferRecordedAction,
+} from '../../../../src/lib/surfer/engine';
+import { SURFER_POOL_VERSION } from '../../../../src/lib/surfer/pool';
+
+function buildRequest(
+  body: unknown,
+  appCheckToken = 'valid-app',
+  idToken = 'valid-user',
+  contentType = 'application/json'
+) {
+  return new Request('http://localhost/api/games/surfer', {
+    method: 'POST',
+    headers: {
+      'Content-Type': contentType,
+      'X-Firebase-AppCheck': appCheckToken,
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+function buildPerfectActions(seed: number): SurferRecordedAction[] {
+  const sim = createSurferSimulation(seed);
+  const actions: SurferRecordedAction[] = [];
+  while (!sim.finished) {
+    const nextGate = sim.gates.find((g) => !g.resolved);
+    const nextObs = sim.obstacles.find((o) => !o.resolved);
+    if (nextObs && nextObs.z - sim.playerZ < 4 && nextObs.z - sim.playerZ > 0.5) {
+      if (nextObs.lanes.includes(sim.lane) && sim.jumpHeight === 0) {
+        actions.push({ tick: sim.tick, action: 'jump' });
+        applySurferAction(sim, 'jump');
+      }
+    } else if (nextGate && sim.lane !== nextGate.correctLane) {
+      const act = (`lane${nextGate.correctLane}`) as 'lane0' | 'lane1' | 'lane2';
+      actions.push({ tick: sim.tick, action: act });
+      applySurferAction(sim, act);
+    }
+    stepSurferSimulation(sim);
+  }
+  return actions;
+}
+
+/** Prosta, transakcyjna atrapa Firestore w pamięci do testów jednostkowych. */
+function createInMemoryFirestore() {
+  const store = new Map<string, Record<string, unknown>>();
+
+  const makeSnap = (path: string) => {
+    const data = store.get(path);
+    return {
+      exists: data !== undefined,
+      data: () => (data ? structuredClone(data) : undefined),
+      get: (field: string) => (data ? structuredClone(data[field]) : undefined),
+    };
+  };
+
+  const makeDocRef = (path: string) => ({
+    path,
+    collection: (sub: string) => ({
+      doc: (id: string) => makeDocRef(`${path}/${sub}/${id}`),
+    }),
+    get: async () => makeSnap(path),
+    create: async (data: Record<string, unknown>) => {
+      if (store.has(path)) throw new Error(`Already exists: ${path}`);
+      store.set(path, structuredClone(data));
+    },
+  });
+
+  const db = {
+    collection: (name: string) => ({
+      doc: (id: string) => makeDocRef(`${name}/${id}`),
+    }),
+    doc: (path: string) => makeDocRef(path),
+    runTransaction: async <T>(
+      fn: (tx: {
+        get: (ref: { path: string }) => Promise<ReturnType<typeof makeSnap>>;
+        getAll: (...refs: Array<{ path: string }>) => Promise<Array<ReturnType<typeof makeSnap>>>;
+        create: (ref: { path: string }, data: Record<string, unknown>) => void;
+        set: (ref: { path: string }, data: Record<string, unknown>, opts?: { merge?: boolean; mergeFields?: string[] }) => void;
+      }) => Promise<T>
+    ): Promise<T> => {
+      const staged: Array<() => void> = [];
+      let wrote = false;
+      const assertReadBeforeWrite = () => {
+        if (wrote) throw new Error('Firestore violation: read after write in transaction');
+      };
+      const tx = {
+        get: async (ref: { path: string }) => {
+          assertReadBeforeWrite();
+          return makeSnap(ref.path);
+        },
+        getAll: async (...refs: Array<{ path: string }>) => {
+          assertReadBeforeWrite();
+          return refs.map((ref) => makeSnap(ref.path));
+        },
+        create: (ref: { path: string }, data: Record<string, unknown>) => {
+          wrote = true;
+          staged.push(() => {
+            if (store.has(ref.path)) throw new Error(`Already exists: ${ref.path}`);
+            store.set(ref.path, structuredClone(data));
+          });
+        },
+        set: (
+          ref: { path: string },
+          data: Record<string, unknown>,
+          opts?: { merge?: boolean; mergeFields?: string[] }
+        ) => {
+          wrote = true;
+          staged.push(() => {
+            const existing = store.get(ref.path) ?? {};
+            if (opts?.merge || opts?.mergeFields) {
+              store.set(ref.path, { ...existing, ...structuredClone(data) });
+            } else {
+              store.set(ref.path, structuredClone(data));
+            }
+          });
+        },
+      };
+      const result = await fn(tx);
+      for (const apply of staged) apply();
+      return result;
+    },
+  };
+
+  return { db: db as unknown as Firestore, store };
+}
+
+test('createSurferHandler weryfikuje Auth, App Check, Content-Type, schemat, rozmiar i limit', async () => {
+  let rateAllowed = true;
+  const calls: string[] = [];
+
+  const handler = createSurferHandler({
+    verifyIdToken: async (token, checkRevoked) => {
+      assert.equal(checkRevoked, true);
+      if (token === 'bad') return null;
+      return {
+        uid: 'student_1',
+        firebase: { sign_in_provider: token === 'anon' ? 'anonymous' : 'password' },
+      };
+    },
+    verifyAppCheck: async (token) => {
+      if (token !== 'valid-app') throw new Error('bad app check');
+    },
+    checkRateLimit: async () => rateAllowed,
+    startSession: async (uid) => {
+      calls.push(`start:${uid}`);
+      return {
+        sessionId: 'srf_12345678',
+        seed: 12345,
+        poolVersion: SURFER_POOL_VERSION,
+        expiresAt: Date.now() + SURFER_SESSION_TTL_MS,
+        dailyRewardCount: 0,
+        dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT,
+        isDailyLimitReached: false,
+      };
+    },
+    finishSession: async (uid, sessionId) => {
+      calls.push(`finish:${uid}:${sessionId}`);
+      return {
+        sessionId,
+        verified: true,
+        score: 1200,
+        bestStreak: 8,
+        scorePercent: 100,
+        correctCount: 12,
+        wrongCount: 0,
+        gatesTotal: 12,
+        obstaclesCleared: 3,
+        xpAwarded: 60,
+        coinsAwarded: 22,
+        dailyRewardCount: 1,
+        dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT,
+        isDailyLimitReached: false,
+        gameStats: createGameStats(),
+      };
+    },
+  });
+
+  // Auth & App Check & Content-Type
+  assert.equal((await handler(buildRequest({ action: 'start' }, 'valid-app', 'bad'))).status, 401);
+  assert.equal((await handler(buildRequest({ action: 'start' }, 'valid-app', 'anon'))).status, 401);
+  assert.equal((await handler(buildRequest({ action: 'start' }, 'invalid-app'))).status, 403);
+  assert.equal((await handler(buildRequest({ action: 'start' }, 'valid-app', 'valid-user', 'text/plain'))).status, 415);
+
+  // Schemat i obce pola
+  assert.equal((await handler(buildRequest({ action: 'start', seed: 1 }))).status, 400);
+  assert.equal((await handler(buildRequest({ action: 'finish', sessionId: 'short', actions: [] }))).status, 400);
+  assert.equal((await handler(buildRequest({ action: 'finish', sessionId: 'srf_12345678', actions: [{ tick: 10, action: 'left' }, { tick: 5, action: 'right' }] }))).status, 400);
+  assert.equal((await handler(buildRequest({ action: 'start', pad: 'x'.repeat(17000) }))).status, 413);
+
+  // Rate limit
+  rateAllowed = false;
+  assert.equal((await handler(buildRequest({ action: 'start' }))).status, 429);
+  assert.deepEqual(calls, []);
+
+  // Poprawny start i finish
+  rateAllowed = true;
+  const startRes = await handler(buildRequest({ action: 'start' }));
+  assert.equal(startRes.status, 200);
+  assert.equal((await startRes.json()).sessionId, 'srf_12345678');
+
+  const finishRes = await handler(
+    buildRequest({
+      action: 'finish',
+      sessionId: 'srf_12345678',
+      actions: [{ tick: 5, action: 'left' }],
+    })
+  );
+  assert.equal(finishRes.status, 200);
+  assert.equal((await finishRes.json()).verified, true);
+  assert.deepEqual(calls, ['start:student_1', 'finish:student_1:srf_12345678']);
+});
+
+test('settleSurferSession transakcyjnie wypłaca XP/monety do ledger+portfela, scala PR-07 gameStats i jest idempotentne', async () => {
+  const { db, store } = createInMemoryFirestore();
+  const t0 = Date.UTC(2026, 11, 3, 12, 0, 0);
+  const started = await startSurferSession(db, 'uid_alice', t0);
+  const actions = buildPerfectActions(started.seed);
+
+  // Zbyt szybkie zakończenie (speed-hack) zostaje odrzucone
+  await assert.rejects(
+    () => settleSurferSession(db, 'uid_alice', started.sessionId, actions, t0 + 1000),
+    (err: unknown) => err instanceof SurferApiError && err.code === 'too_fast' && err.status === 400
+  );
+
+  // Zakończenie po realistycznym czasie 55 s przechodzi i atomowo zapisuje wszystkie kolekcje
+  const tFinish = t0 + 55_000;
+  const settled = await settleSurferSession(db, 'uid_alice', started.sessionId, actions, tFinish);
+
+  assert.equal(settled.verified, true);
+  assert.equal(settled.correctCount, 12);
+  assert.equal(settled.scorePercent, 100);
+  assert.equal(settled.bestStreak, 12);
+  assert.ok(settled.xpAwarded > 0 && settled.coinsAwarded > 0);
+  assert.equal(settled.dailyRewardCount, 1);
+  assert.equal(settled.gameStats.surferBestScore, settled.score);
+  assert.equal(settled.gameStats.surferBestStreak, 12);
+  assert.equal(settled.gameStats.surferVerifiedXp.xp, settled.xpAwarded);
+  assert.equal(settled.gameStats.records[SURFER_GAME_ID]?.playsCount, 1);
+
+  // Portfel i księga ledger zostały zaktualizowane
+  const wallet = store.get('users/uid_alice/private/entitlements');
+  assert.equal(wallet?.coins, settled.coinsAwarded);
+  const ledger = store.get(`users/uid_alice/ledger/surfer_${started.sessionId}`);
+  assert.equal(ledger?.type, 'surfer_reward');
+  assert.equal(ledger?.deltaCoins, settled.coinsAwarded);
+  assert.equal(ledger?.deltaXp, settled.xpAwarded);
+
+  // Powtórne wywołanie z tym samym sessionId jest w 100% idempotentne (zero podwójnej wypłaty!)
+  const repeated = await settleSurferSession(db, 'uid_alice', started.sessionId, actions, tFinish + 2000);
+  assert.equal(repeated.xpAwarded, settled.xpAwarded);
+  assert.equal(repeated.coinsAwarded, settled.coinsAwarded);
+  assert.equal(store.get('users/uid_alice/private/entitlements')?.coins, settled.coinsAwarded);
+  assert.equal(repeated.gameStats.records[SURFER_GAME_ID]?.playsCount, 1);
+  assert.equal(repeated.gameStats.surferVerifiedXp.xp, settled.xpAwarded);
+});
+
+test('settleSurferSession respektuje dzienny limit nagród i nadal scala rekordy bez wypłaty', async () => {
+  const { db, store } = createInMemoryFirestore();
+  const baseTime = Date.UTC(2026, 11, 3, 10, 0, 0);
+  let totalCoins = 0;
+
+  for (let i = 0; i < SURFER_DAILY_REWARD_LIMIT + 1; i += 1) {
+    const startTs = baseTime + i * 120_000;
+    const session = await startSurferSession(db, 'uid_bob', startTs);
+    const actions = buildPerfectActions(session.seed);
+    const res = await settleSurferSession(db, 'uid_bob', session.sessionId, actions, startTs + 55_000);
+
+    if (i < SURFER_DAILY_REWARD_LIMIT) {
+      assert.ok(res.xpAwarded > 0 && res.coinsAwarded > 0);
+      assert.equal(res.isDailyLimitReached, false);
+      totalCoins += res.coinsAwarded;
+    } else {
+      assert.equal(res.xpAwarded, 0);
+      assert.equal(res.coinsAwarded, 0);
+      assert.equal(res.isDailyLimitReached, true);
+      assert.equal(res.gameStats.records[SURFER_GAME_ID]?.playsCount, SURFER_DAILY_REWARD_LIMIT + 1);
+    }
+  }
+
+  assert.equal(store.get('users/uid_bob/private/entitlements')?.coins, totalCoins);
+});
+
+test('settleSurferSession odrzuca wygasłą sesję i obcego użytkownika', async () => {
+  const { db } = createInMemoryFirestore();
+  const t0 = Date.UTC(2026, 11, 3, 14, 0, 0);
+  const started = await startSurferSession(db, 'uid_owner', t0);
+  const actions = buildPerfectActions(started.seed);
+
+  await assert.rejects(
+    () => settleSurferSession(db, 'uid_other', started.sessionId, actions, t0 + 55_000),
+    (err: unknown) => err instanceof SurferApiError && err.status === 404
+  );
+
+  await assert.rejects(
+    () =>
+      settleSurferSession(
+        db,
+        'uid_owner',
+        started.sessionId,
+        actions,
+        t0 + SURFER_SESSION_TTL_MS + 1000
+      ),
+    (err: unknown) => err instanceof SurferApiError && err.code === 'session_expired' && err.status === 410
+  );
+});
+
+test('computeSurferReward nie przyznaje nagród przy 0 trafień lub po limicie', () => {
+  const zero = computeSurferReward({ finished: true, correctCount: 0, bestStreak: 0 }, 0);
+  assert.equal(zero.xpAwarded, 0);
+  assert.equal(zero.coinsAwarded, 0);
+
+  const capped = computeSurferReward(
+    { finished: true, correctCount: 12, bestStreak: 12 },
+    SURFER_DAILY_REWARD_LIMIT
+  );
+  assert.equal(capped.xpAwarded, 0);
+  assert.equal(capped.coinsAwarded, 0);
+  assert.equal(capped.isDailyLimitReached, true);
+});

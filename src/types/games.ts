@@ -6,14 +6,22 @@
 
 import type { SubjectId } from './domain';
 
-/** Identyfikator jednego z 6 wyspecjalizowanych, parametryzowanych silników. */
+/** Identyfikator jednego z 7 silników (flagowy Lumi Math Surfer + 6 mini-silników). */
 export type GameEngineType =
+  | 'lumi_math_surfer' // Gra flagowa (21. pozycja w katalogu)
   | 'memory_match' // Gry #01–#04
   | 'speed_swipe' // Gry #05–#07
   | 'pair_connect' // Gry #08–#11
   | 'step_builder' // Gry #12–#14
   | 'scale_and_axis' // Gry #15–#17
   | 'quick_calculation_grid'; // Gry #18–#20
+
+/** Kontrakt wejścia do widoku gier dla PR-09 (Start, Nauka, Powtórki). */
+export interface GamesHubLaunchIntent {
+  mode?: 'catalog' | 'game' | 'quickRound';
+  gameId?: string;
+  chapterId?: string;
+}
 
 /**
  * Ustrukturyzowana treść kafelka gry — każdy silnik renderuje ją przez
@@ -50,6 +58,22 @@ export interface GameRoundResult {
   completedAt: number;
   xpEarned: number;
   coinsEarned: number;
+  /** Dodatkowe pola dla Lumi Math Surfer (punkty i najdłuższa seria bramek). */
+  surferScore?: number;
+  surferBestStreak?: number;
+  surferGatesCleared?: number;
+  surferGatesTotal?: number;
+  surferMode?: 'verified' | 'practice';
+}
+
+/** Konfiguracja flagowego 3-torowego runnera matematycznego E8 (Lumi Math Surfer). */
+export interface LumiMathSurferConfig {
+  poolVersion: string;
+  totalGates: number;
+  laneCount: 3;
+  baseSpeed: number;
+  maxSpeed: number;
+  minReadTimeMs: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -143,11 +167,14 @@ interface GameDefinitionBase {
   shortDescription: string;
   /** Działy E8 (`math_ch01`..`math_ch07`); wielodziałowe gry mają 2 ID. */
   chapterIds: string[];
+  /** Oznaczenie gry flagowej wyróżnianej w Hero katalogu (Lumi Math Surfer). */
+  featured?: boolean;
 }
 
 /** Dyskryminowany związek definicji gry z jej konfiguracją silnika. */
 export type GameDefinition = GameDefinitionBase &
   (
+    | { engineType: 'lumi_math_surfer'; config: LumiMathSurferConfig }
     | { engineType: 'memory_match'; config: MemoryMatchConfig }
     | { engineType: 'speed_swipe'; config: SpeedSwipeConfig }
     | { engineType: 'pair_connect'; config: PairConnectConfig }

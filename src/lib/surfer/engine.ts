@@ -1,0 +1,634 @@
+// src/lib/surfer/engine.ts
+// Deterministyczny generator bramek E8 oraz symulacja 3 torów ze stałym krokiem
+// (60 Hz) współdzielona 1:1 między klientem (<canvas>) i serwerem (replay weryfikacji).
+// Zero zależności od DOM / Reacta.
+
+import { getComboMultiplier } from '../gamification';
+import type { LumiMathSurferConfig } from '../../types/games';
+import { LUMI_MATH_SURFER_GAME } from '../../data/games/surferGame';
+import {
+  getSurferPoolByVersion,
+  SURFER_POOL_VERSION,
+  type SurferDifficultyTier,
+  type SurferPoolItem,
+} from './pool';
+
+export const SURFER_FIXED_STEP_S = 1 / 60;
+export const SURFER_VISIBLE_DEPTH_M = 52;
+export const SURFER_MAX_ACTIONS = 240;
+export const SURFER_MAX_TICKS = 60 * 120; // maks. 120 s symulacji (bezpieczny limit replayu)
+export const SURFER_JUMP_INITIAL_VY = 5.4;
+export const SURFER_GRAVITY = 17.5;
+export const SURFER_OBSTACLE_CLEAR_HEIGHT = 0.32;
+export const SURFER_JUMP_BUFFER_TICKS = 6; // ~100 ms bufora skoku przed lądowaniem
+export const SURFER_BASE_GATE_POINTS = 100;
+export const SURFER_OBSTACLE_JUMP_BONUS = 25;
+export const SURFER_FINISH_TAIL_TICKS = 36; // 0.6 s po ostatniej bramce
+
+export type SurferLane = 0 | 1 | 2;
+
+export type SurferActionKind =
+  | 'left'
+  | 'right'
+  | 'lane0'
+  | 'lane1'
+  | 'lane2'
+  | 'jump';
+
+export interface SurferRecordedAction {
+  /** Numer stałego kroku symulacji (60 Hz), na którym wykonano akcję. */
+  tick: number;
+  action: SurferActionKind;
+}
+
+export interface SurferGate {
+  index: number;
+  itemId: string;
+  chapterId: string;
+  tier: SurferDifficultyTier;
+  /** Pozycja bramki na torze w metrach. */
+  z: number;
+  /** Pozycja, od której pytanie pojawia się w warstwie DOM (gwarancja czasu odczytu). */
+  revealZ: number;
+  /** Docelowa prędkość na odcinku do tej bramki (m/s). */
+  segmentSpeed: number;
+  prompt: string;
+  promptAria: string;
+  /** Trzy różne odpowiedzi przypisane do torów [0, 1, 2]. */
+  options: [string, string, string];
+  correctLane: SurferLane;
+  hint: string;
+  resolved: boolean;
+  outcome?: 'hit' | 'miss';
+}
+
+export interface SurferObstacle {
+  id: string;
+  z: number;
+  /** Zablokowane tory (1 lub 2 tory — nigdy wszystkie 3; zawsze do przeskoczenia). */
+  lanes: SurferLane[];
+  resolved: boolean;
+  outcome?: 'jumped' | 'dodged' | 'hit';
+}
+
+export type SurferSimEvent =
+  | {
+      type: 'gate_hit';
+      gateIndex: number;
+      pointsGained: number;
+      streak: number;
+      multiplier: number;
+    }
+  | {
+      type: 'gate_miss';
+      gateIndex: number;
+      correctLane: SurferLane;
+      correctAnswer: string;
+      hint: string;
+    }
+  | {
+      type: 'obstacle_jump';
+      obstacleId: string;
+      bonus: number;
+    }
+  | {
+      type: 'obstacle_hit';
+      obstacleId: string;
+      hint: string;
+    }
+  | {
+      type: 'finished';
+    };
+
+export interface SurferSimulationState {
+  seed: number;
+  poolVersion: string;
+  config: LumiMathSurferConfig;
+  tick: number;
+  playerZ: number;
+  speed: number;
+  lane: SurferLane;
+  /** Płynnie interpolowana pozycja wizualna toru (0..2). */
+  visualLane: number;
+  jumpHeight: number;
+  jumpVelocity: number;
+  jumpBufferTicks: number;
+  score: number;
+  streak: number;
+  bestStreak: number;
+  correctCount: number;
+  wrongCount: number;
+  obstaclesCleared: number;
+  obstacleHits: number;
+  gates: SurferGate[];
+  obstacles: SurferObstacle[];
+  /** Indeks ostatnio rozwiązanej bramki lub -1 przed pierwszą. */
+  lastResolvedGateIndex: number;
+  finishedTick: number | null;
+  finished: boolean;
+}
+
+export interface SurferReplaySummary {
+  seed: number;
+  poolVersion: string;
+  score: number;
+  bestStreak: number;
+  scorePercent: number;
+  correctCount: number;
+  wrongCount: number;
+  gatesTotal: number;
+  obstaclesCleared: number;
+  obstacleHits: number;
+  finished: boolean;
+  ticksElapsed: number;
+}
+
+/** Deterministyczny PRNG (mulberry32). */
+export function createSurferRng(seed: number): () => number {
+  let a = (seed >>> 0) || 1;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffledCopy<T>(items: readonly T[], rng: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = out[i];
+    out[i] = out[j];
+    out[j] = tmp;
+  }
+  return out;
+}
+
+/** Zwraca poziom trudności dla danej bramki (szybkie wprowadzenie → rosnąca trudność). */
+export function tierForGateIndex(
+  gateIndex: number,
+  totalGates: number
+): SurferDifficultyTier {
+  const ratio = totalGates <= 1 ? 0 : gateIndex / totalGates;
+  if (ratio < 0.34) return 1;
+  if (ratio < 0.68) return 2;
+  return 3;
+}
+
+/** Zwraca docelową prędkość biegu (m/s) na odcinku do bramki `gateIndex`. */
+export function speedForGateIndex(
+  gateIndex: number,
+  totalGates: number,
+  baseSpeed: number,
+  maxSpeed: number
+): number {
+  if (totalGates <= 1) return baseSpeed;
+  const progress = Math.min(1, Math.max(0, gateIndex / (totalGates - 1)));
+  return Number((baseSpeed + (maxSpeed - baseSpeed) * progress).toFixed(2));
+}
+
+/**
+ * Generuje deterministyczny tor bramek E8 oraz bezpiecznie rozstawionych
+ * przeszkód pomiędzy bramkami. Gwarantuje:
+ * - każda bramka ma 3 unikalne odpowiedzi i dokładnie 1 poprawny tor,
+ * - czas na odczyt i zmianę toru jest zawsze >= `config.minReadTimeMs`,
+ * - żadna przeszkoda nie nachodzi na strefę wyboru przed bramką.
+ */
+export function generateSurferCourse(
+  seed: number,
+  config: LumiMathSurferConfig = LUMI_MATH_SURFER_GAME.config,
+  poolOverride?: readonly SurferPoolItem[]
+): { gates: SurferGate[]; obstacles: SurferObstacle[] } {
+  const pool = poolOverride ?? getSurferPoolByVersion(config.poolVersion);
+  if (!pool || pool.length === 0) {
+    throw new Error(`Nieznana wersja puli Surfera: ${config.poolVersion}`);
+  }
+
+  const rng = createSurferRng(seed);
+  const byTier: Record<SurferDifficultyTier, SurferPoolItem[]> = {
+    1: shuffledCopy(pool.filter((item) => item.tier === 1), rng),
+    2: shuffledCopy(pool.filter((item) => item.tier === 2), rng),
+    3: shuffledCopy(pool.filter((item) => item.tier === 3), rng),
+  };
+  const tierCursor: Record<SurferDifficultyTier, number> = { 1: 0, 2: 0, 3: 0 };
+  const usedIds = new Set<string>();
+
+  const pickItem = (tier: SurferDifficultyTier): SurferPoolItem => {
+    const bucket = byTier[tier];
+    while (tierCursor[tier] < bucket.length) {
+      const candidate = bucket[tierCursor[tier]];
+      tierCursor[tier] += 1;
+      if (!usedIds.has(candidate.id)) {
+        usedIds.add(candidate.id);
+        return candidate;
+      }
+    }
+    const fallback = pool.find((item) => !usedIds.has(item.id)) ?? pool[0];
+    usedIds.add(fallback.id);
+    return fallback;
+  };
+
+  const gates: SurferGate[] = [];
+  const obstacles: SurferObstacle[] = [];
+  const minReadSec = Math.max(2.0, config.minReadTimeMs / 1000);
+
+  let cursorZ = 0;
+
+  for (let i = 0; i < config.totalGates; i += 1) {
+    const tier = tierForGateIndex(i, config.totalGates);
+    const segmentSpeed = speedForGateIndex(
+      i,
+      config.totalGates,
+      config.baseSpeed,
+      config.maxSpeed
+    );
+    const item = pickItem(tier);
+
+    // Gwarancja czasu na odczyt + zmianę toru (minReadSec + bufor oddechowy)
+    const readDistance = Math.ceil(segmentSpeed * (minReadSec + 0.25));
+    const obstacleBufferBeforeGate = Math.ceil(segmentSpeed * (minReadSec * 0.88));
+    const postPreviousBuffer = i === 0 ? 10 : Math.ceil(segmentSpeed * 1.15);
+
+    // Odstęp od poprzedniej bramki gwarantuje czas odczytu i bezpieczną lukę na przeszkodę
+    const gap =
+      i === 0
+        ? Math.max(38, readDistance + 6)
+        : Math.max(readDistance + 12, postPreviousBuffer + obstacleBufferBeforeGate + 6);
+
+    const prevGateZ = cursorZ;
+    const gateZ = prevGateZ + gap;
+    const revealZ = Math.max(prevGateZ + 3, gateZ - readDistance);
+
+    // Losowanie 3 unikalnych odpowiedzi na 3 tory
+    const optionEntries = shuffledCopy(
+      [
+        { text: item.correctAnswer, isCorrect: true },
+        { text: item.distractors[0], isCorrect: false },
+        { text: item.distractors[1], isCorrect: false },
+      ],
+      rng
+    );
+    const correctLane = optionEntries.findIndex((e) => e.isCorrect) as SurferLane;
+    const options: [string, string, string] = [
+      optionEntries[0].text,
+      optionEntries[1].text,
+      optionEntries[2].text,
+    ];
+
+    gates.push({
+      index: i,
+      itemId: item.id,
+      chapterId: item.chapterId,
+      tier,
+      z: gateZ,
+      revealZ,
+      segmentSpeed,
+      prompt: item.prompt,
+      promptAria: item.promptAria,
+      options,
+      correctLane,
+      hint: item.hint,
+      resolved: false,
+    });
+
+    // Przeszkody pojawiają się między bramkami (od odcinka po 1. bramce),
+    // ściśle poza strefą wyboru kolejnej bramki (zawsze >= minReadSec * 0.88 przed bramką).
+    if (i >= 1) {
+      const obstacleZ = prevGateZ + postPreviousBuffer;
+      const safeDistanceToNextGate = gateZ - obstacleZ;
+      if (safeDistanceToNextGate >= obstacleBufferBeforeGate) {
+        // Na poziomie 1–2 blokujemy 1 tor, na poziomie 3 czasem 2 tory (nigdy wszystkie 3)
+        const blockCount = tier === 3 && rng() < 0.45 ? 2 : 1;
+        const allLanes: SurferLane[] = shuffledCopy([0, 1, 2] as const, rng);
+        const blockedLanes = allLanes.slice(0, blockCount).sort() as SurferLane[];
+        obstacles.push({
+          id: `obs_${i}`,
+          z: obstacleZ,
+          lanes: blockedLanes,
+          resolved: false,
+        });
+      }
+    }
+
+    cursorZ = gateZ;
+  }
+
+  return { gates, obstacles };
+}
+
+/** Tworzy świeży stan symulacji dla zadanego ziarna i konfiguracji. */
+export function createSurferSimulation(
+  seed: number,
+  config: LumiMathSurferConfig = LUMI_MATH_SURFER_GAME.config,
+  poolOverride?: readonly SurferPoolItem[]
+): SurferSimulationState {
+  const { gates, obstacles } = generateSurferCourse(seed, config, poolOverride);
+  return {
+    seed: (seed >>> 0) || 1,
+    poolVersion: config.poolVersion,
+    config,
+    tick: 0,
+    playerZ: 0,
+    speed: config.baseSpeed,
+    lane: 1,
+    visualLane: 1,
+    jumpHeight: 0,
+    jumpVelocity: 0,
+    jumpBufferTicks: 0,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    obstaclesCleared: 0,
+    obstacleHits: 0,
+    gates,
+    obstacles,
+    lastResolvedGateIndex: -1,
+    finishedTick: null,
+    finished: false,
+  };
+}
+
+/** Zastosowuje pojedynczą akcję sterowania (lewo/prawo/tor/skok) do stanu. */
+export function applySurferAction(
+  state: SurferSimulationState,
+  action: SurferActionKind
+): void {
+  if (state.finished) return;
+  switch (action) {
+    case 'left':
+      if (state.lane > 0) state.lane = (state.lane - 1) as SurferLane;
+      break;
+    case 'right':
+      if (state.lane < 2) state.lane = (state.lane + 1) as SurferLane;
+      break;
+    case 'lane0':
+      state.lane = 0;
+      break;
+    case 'lane1':
+      state.lane = 1;
+      break;
+    case 'lane2':
+      state.lane = 2;
+      break;
+    case 'jump':
+      if (state.jumpHeight <= 0.001) {
+        state.jumpVelocity = SURFER_JUMP_INITIAL_VY;
+        state.jumpHeight = 0.002;
+        state.jumpBufferTicks = 0;
+      } else {
+        state.jumpBufferTicks = SURFER_JUMP_BUFFER_TICKS;
+      }
+      break;
+  }
+}
+
+/** Zwraca aktualnie aktywną bramkę do wyświetlenia w HUD (pierwszą nierozwiązaną w zasięgu). */
+export function getActiveSurferGate(
+  state: SurferSimulationState
+): SurferGate | null {
+  for (const gate of state.gates) {
+    if (!gate.resolved) {
+      return state.playerZ >= gate.revealZ ? gate : null;
+    }
+  }
+  return null;
+}
+
+/** Zwraca następną nierozwiązaną bramkę (nawet jeśli jeszcze przed `revealZ`). */
+export function getNextUnresolvedGate(
+  state: SurferSimulationState
+): SurferGate | null {
+  for (const gate of state.gates) {
+    if (!gate.resolved) return gate;
+  }
+  return null;
+}
+
+/**
+ * Wykonuje jeden deterministyczny krok symulacji (`SURFER_FIXED_STEP_S = 1/60 s`).
+ * Zwraca tablicę dyskretnych zdarzeń z tego kroku (trafienia, błędy, skoki, koniec).
+ */
+export function stepSurferSimulation(
+  state: SurferSimulationState
+): SurferSimEvent[] {
+  if (state.finished) return [];
+  const events: SurferSimEvent[] = [];
+  const dt = SURFER_FIXED_STEP_S;
+
+  state.tick += 1;
+
+  // Prędkość płynnie dąży do docelowej prędkości bieżącego odcinka
+  const nextGate = getNextUnresolvedGate(state);
+  const targetSpeed = nextGate ? nextGate.segmentSpeed : state.config.maxSpeed;
+  if (state.speed < targetSpeed) {
+    state.speed = Math.min(targetSpeed, state.speed + 2.4 * dt);
+  } else if (state.speed > targetSpeed) {
+    state.speed = Math.max(targetSpeed, state.speed - 2.4 * dt);
+  }
+
+  // Przesunięcie do przodu
+  state.playerZ += state.speed * dt;
+
+  // Interpolacja wizualna pozycji toru (nie wpływa na deterministyczne kolizje)
+  const laneDelta = state.lane - state.visualLane;
+  if (Math.abs(laneDelta) < 0.01) {
+    state.visualLane = state.lane;
+  } else {
+    state.visualLane += laneDelta * Math.min(1, 14 * dt);
+  }
+
+  // Fizyka skoku z buforowaniem wejścia
+  if (state.jumpHeight > 0 || state.jumpVelocity > 0) {
+    state.jumpHeight += state.jumpVelocity * dt;
+    state.jumpVelocity -= SURFER_GRAVITY * dt;
+    if (state.jumpHeight <= 0) {
+      state.jumpHeight = 0;
+      state.jumpVelocity = 0;
+      if (state.jumpBufferTicks > 0) {
+        state.jumpVelocity = SURFER_JUMP_INITIAL_VY;
+        state.jumpHeight = 0.002;
+        state.jumpBufferTicks = 0;
+      }
+    }
+  }
+  if (state.jumpBufferTicks > 0) {
+    state.jumpBufferTicks -= 1;
+  }
+
+  // Rozstrzygnięcie przeszkód (jednorazowo — brak podwójnego zaliczenia)
+  for (const obs of state.obstacles) {
+    if (obs.resolved) continue;
+    if (state.playerZ >= obs.z) {
+      obs.resolved = true;
+      if (obs.lanes.includes(state.lane)) {
+        if (state.jumpHeight >= SURFER_OBSTACLE_CLEAR_HEIGHT) {
+          obs.outcome = 'jumped';
+          state.obstaclesCleared += 1;
+          state.score += SURFER_OBSTACLE_JUMP_BONUS;
+          events.push({
+            type: 'obstacle_jump',
+            obstacleId: obs.id,
+            bonus: SURFER_OBSTACLE_JUMP_BONUS,
+          });
+        } else {
+          obs.outcome = 'hit';
+          state.obstacleHits += 1;
+          state.streak = 0;
+          events.push({
+            type: 'obstacle_hit',
+            obstacleId: obs.id,
+            hint: 'Przeszkoda! Przeskocz (Spacja / ↑) lub zmień tor, żeby utrzymać serię.',
+          });
+        }
+      } else {
+        obs.outcome = 'dodged';
+      }
+    }
+  }
+
+  // Rozstrzygnięcie bramek E8 (jednorazowo — brak podwójnego zaliczenia)
+  for (const gate of state.gates) {
+    if (gate.resolved) continue;
+    if (state.playerZ >= gate.z) {
+      gate.resolved = true;
+      state.lastResolvedGateIndex = gate.index;
+      if (state.lane === gate.correctLane) {
+        gate.outcome = 'hit';
+        state.correctCount += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        const multiplier = getComboMultiplier(state.streak);
+        const pointsGained = Math.round(SURFER_BASE_GATE_POINTS * multiplier);
+        state.score += pointsGained;
+        events.push({
+          type: 'gate_hit',
+          gateIndex: gate.index,
+          pointsGained,
+          streak: state.streak,
+          multiplier,
+        });
+      } else {
+        gate.outcome = 'miss';
+        state.wrongCount += 1;
+        state.streak = 0;
+        events.push({
+          type: 'gate_miss',
+          gateIndex: gate.index,
+          correctLane: gate.correctLane,
+          correctAnswer: gate.options[gate.correctLane],
+          hint: gate.hint,
+        });
+      }
+    }
+  }
+
+  // Zakończenie sesji po przejściu ostatniej bramki (+ krótki finisz)
+  const allResolved =
+    state.gates.length > 0 &&
+    state.lastResolvedGateIndex >= state.gates.length - 1;
+  if (allResolved && state.finishedTick === null) {
+    state.finishedTick = state.tick + SURFER_FINISH_TAIL_TICKS;
+  }
+  if (
+    (state.finishedTick !== null && state.tick >= state.finishedTick) ||
+    state.tick >= SURFER_MAX_TICKS
+  ) {
+    state.finished = true;
+    events.push({ type: 'finished' });
+  }
+
+  return events;
+}
+
+const VALID_ACTIONS = new Set<SurferActionKind>([
+  'left',
+  'right',
+  'lane0',
+  'lane1',
+  'lane2',
+  'jump',
+]);
+
+/** Waliduje tablicę zapisanych akcji gracza (używane przez endpoint serwerowy). */
+export function isValidSurferActionLog(
+  raw: unknown
+): raw is SurferRecordedAction[] {
+  if (!Array.isArray(raw) || raw.length > SURFER_MAX_ACTIONS) return false;
+  let lastTick = 0;
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      return false;
+    }
+    const keys = Object.keys(entry);
+    if (keys.length !== 2) return false;
+    const { tick, action } = entry as Record<string, unknown>;
+    if (
+      typeof tick !== 'number' ||
+      !Number.isSafeInteger(tick) ||
+      tick < lastTick ||
+      tick > SURFER_MAX_TICKS
+    ) {
+      return false;
+    }
+    if (typeof action !== 'string' || !VALID_ACTIONS.has(action as SurferActionKind)) {
+      return false;
+    }
+    lastTick = tick;
+  }
+  return true;
+}
+
+/**
+ * Odtwarza deterministycznie pełną sesję Lumi Math Surfer z ziarna, wersji puli
+ * oraz zapisu akcji (tick → akcja). Zwraca wiarygodne statystyki rundy.
+ */
+export function replaySurferRun(params: {
+  seed: number;
+  poolVersion?: string;
+  actions: readonly SurferRecordedAction[];
+  config?: LumiMathSurferConfig;
+}): SurferReplaySummary {
+  const poolVersion = params.poolVersion ?? SURFER_POOL_VERSION;
+  const config: LumiMathSurferConfig = params.config ?? {
+    ...LUMI_MATH_SURFER_GAME.config,
+    poolVersion,
+  };
+  const state = createSurferSimulation(params.seed, config);
+
+  let actionIdx = 0;
+  while (!state.finished && state.tick < SURFER_MAX_TICKS) {
+    while (
+      actionIdx < params.actions.length &&
+      params.actions[actionIdx].tick === state.tick
+    ) {
+      applySurferAction(state, params.actions[actionIdx].action);
+      actionIdx += 1;
+    }
+    stepSurferSimulation(state);
+  }
+
+  const gatesTotal = state.gates.length;
+  const scorePercent =
+    gatesTotal === 0 ? 0 : Math.round((state.correctCount / gatesTotal) * 100);
+
+  return {
+    seed: state.seed,
+    poolVersion: state.poolVersion,
+    score: state.score,
+    bestStreak: state.bestStreak,
+    scorePercent,
+    correctCount: state.correctCount,
+    wrongCount: state.wrongCount,
+    gatesTotal,
+    obstaclesCleared: state.obstaclesCleared,
+    obstacleHits: state.obstacleHits,
+    finished:
+      state.finished &&
+      state.lastResolvedGateIndex >= Math.max(0, gatesTotal - 1),
+    ticksElapsed: state.tick,
+  };
+}

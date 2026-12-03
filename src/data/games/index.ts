@@ -3,20 +3,28 @@
 // rundy mieszanej (3 losowe mini-gry) + walidacja spójności katalogu.
 
 import type { MathGameDefinition } from '../../types/games';
+import { LUMI_MATH_SURFER_GAME } from './surferGame';
 import { MEMORY_GAMES } from './memoryGames';
 import { SWIPE_PAIR_GAMES } from './swipePairGames';
 import { BUILDER_SCALE_GRID_GAMES } from './builderScaleGridGames';
 
 export type { MathGameDefinition } from '../../types/games';
+export { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
 
-/** Pełny katalog 20 gierek — kolejność zgodna z planem §3.3 (gry #01–#20). */
-export const MATH_GAMES_CATALOG: MathGameDefinition[] = [
+/** 20 krótkich mini-gier w 6 silnikach (pula dla Szybkiej rundy). */
+export const MINI_GAMES_CATALOG: MathGameDefinition[] = [
   ...MEMORY_GAMES,
   ...SWIPE_PAIR_GAMES,
   ...BUILDER_SCALE_GRID_GAMES,
 ];
 
-const EXPECTED_GAME_COUNT = 20;
+/** Pełny katalog 21 gier — flagowy Lumi Math Surfer + 20 mini-gier E8. */
+export const MATH_GAMES_CATALOG: MathGameDefinition[] = [
+  LUMI_MATH_SURFER_GAME,
+  ...MINI_GAMES_CATALOG,
+];
+
+const EXPECTED_GAME_COUNT = 21;
 
 /**
  * Walidacja spójności katalogu: dokładnie 20 gier, unikalne ID, każdy silnik
@@ -41,6 +49,17 @@ export function validateCatalog(
     seenIds.add(game.id);
 
     switch (game.engineType) {
+      case 'lumi_math_surfer':
+        if (!game.config.poolVersion.trim()) {
+          errors.push(`${game.id}: pusta wersja puli Surfera.`);
+        }
+        if (game.config.laneCount !== 3 || game.config.totalGates < 6) {
+          errors.push(`${game.id}: nieprawidłowa liczba torów lub bramek Surfera.`);
+        }
+        if (game.config.minReadTimeMs < 1500) {
+          errors.push(`${game.id}: za krótki minimalny czas odczytu bramek.`);
+        }
+        break;
       case 'memory_match':
         if (game.config.pairs.length === 0) {
           errors.push(`${game.id}: pusta lista par (memory).`);
@@ -89,21 +108,21 @@ function shuffled<T>(items: readonly T[], rng: () => number): T[] {
 }
 
 /**
- * Szybka runda (Miks E8): `count` losowych, unikalnych gier z katalogu.
- * Gdy podano `chapterId`, priorytetowo dobiera gry z tego działu i w razie
- * potrzeby (gdy w dziale jest < `count` gier) dopełnia grami z reszty katalogu.
+ * Szybka runda (Miks E8): `count` losowych, unikalnych mini-gier z 20-gierkowej
+ * puli (z wyłączeniem flagowego Lumi Math Surfera). Gdy podano `chapterId`,
+ * priorytetowo dobiera mini-gry z tego działu i w razie potrzeby dopełnia.
  */
 export function getQuickRoundMix(
   count: number = 3,
   rng: () => number = Math.random,
   chapterId?: string | null
 ): MathGameDefinition[] {
-  const safeCount = Math.max(0, Math.min(count, MATH_GAMES_CATALOG.length));
+  const safeCount = Math.max(0, Math.min(count, MINI_GAMES_CATALOG.length));
   if (!chapterId) {
-    return shuffled(MATH_GAMES_CATALOG, rng).slice(0, safeCount);
+    return shuffled(MINI_GAMES_CATALOG, rng).slice(0, safeCount);
   }
   const inChapter = shuffled(
-    MATH_GAMES_CATALOG.filter((game) => game.chapterIds.includes(chapterId)),
+    MINI_GAMES_CATALOG.filter((game) => game.chapterIds.includes(chapterId)),
     rng
   );
   if (inChapter.length >= safeCount) {
@@ -111,7 +130,7 @@ export function getQuickRoundMix(
   }
   const pickedIds = new Set(inChapter.map((game) => game.id));
   const rest = shuffled(
-    MATH_GAMES_CATALOG.filter((game) => !pickedIds.has(game.id)),
+    MINI_GAMES_CATALOG.filter((game) => !pickedIds.has(game.id)),
     rng
   );
   return [...inChapter, ...rest].slice(0, safeCount);
