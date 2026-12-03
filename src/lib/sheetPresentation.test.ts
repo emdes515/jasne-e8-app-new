@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { RemoteCkeSheet } from '../../types/contentPacks';
+import type { RemoteCkeSheet } from '../types/contentPacks';
 import {
+  formatPolishSheetCount,
   formatPolishTaskCount,
   formatSheetPresentation,
   normalizeSheetSession,
@@ -70,6 +71,19 @@ test('formatSheetPresentation ukrywa techniczne kody TEOMAP/OMAP i tworzy czyste
   assert.equal(englishPres.normalizedSession, 'mock');
 });
 
+test('formatSheetPresentation rozpoznaje sesję z oczyszczonego tytułu bez kodów technicznych', () => {
+  const pres = formatSheetPresentation(
+    makeSheet({
+      id: 'sheet_custom_2024',
+      session: '',
+      title: 'OMAP-100-2406 · Termin dodatkowy',
+      year: 2024,
+    })
+  );
+  assert.equal(pres.normalizedSession, 'additional');
+  assert.equal(pres.sessionSubtitle, 'Czerwiec 2024 · Termin dodatkowy');
+});
+
 test('normalizeSheetSession obsługuje polskie i angielskie warianty z CMS', () => {
   assert.equal(normalizeSheetSession('maj'), 'main');
   assert.equal(normalizeSheetSession('main'), 'main');
@@ -107,13 +121,23 @@ test('sortCkeSheets sortuje deterministycznie: year DESC, sesja main -> addition
   );
 });
 
-test('formatPolishTaskCount poprawnie odmienia liczbę zadań i uwzględnia resolvedTaskCount', () => {
+test('formatPolishTaskCount i formatPolishSheetCount poprawnie odmieniają liczebniki', () => {
   assert.equal(formatPolishTaskCount(1), '1 zadanie');
   assert.equal(formatPolishTaskCount(2), '2 zadania');
   assert.equal(formatPolishTaskCount(4), '4 zadania');
   assert.equal(formatPolishTaskCount(5), '5 zadań');
   assert.equal(formatPolishTaskCount(12), '12 zadań');
   assert.equal(formatPolishTaskCount(22), '22 zadania');
+
+  assert.equal(formatPolishSheetCount(0), '0 arkuszy');
+  assert.equal(formatPolishSheetCount(1), '1 arkusz');
+  assert.equal(formatPolishSheetCount(2), '2 arkusze');
+  assert.equal(formatPolishSheetCount(4), '4 arkusze');
+  assert.equal(formatPolishSheetCount(5), '5 arkuszy');
+  assert.equal(formatPolishSheetCount(12), '12 arkuszy');
+  assert.equal(formatPolishSheetCount(14), '14 arkuszy');
+  assert.equal(formatPolishSheetCount(22), '22 arkusze');
+  assert.equal(formatPolishSheetCount(25), '25 arkuszy');
 
   const pres = formatSheetPresentation(makeSheet({ taskCount: 21 }), 18);
   assert.equal(pres.taskCount, 18);

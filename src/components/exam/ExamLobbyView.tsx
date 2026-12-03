@@ -43,7 +43,7 @@ import {
 } from './TopicMiniExamBuilder';
 import { TaskBankBrowserView } from './TaskBankBrowserView';
 import { buildSubjectTaskPool } from './examFilters';
-import { formatSheetPresentation } from './sheetPresentation';
+import { formatSheetPresentation } from '../../lib/sheetPresentation';
 
 type ExamTab = 'cke' | 'mini' | 'bank';
 

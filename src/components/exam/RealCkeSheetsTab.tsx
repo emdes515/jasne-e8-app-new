@@ -13,7 +13,10 @@ import {
 import type { RemoteCkeSheet } from '../../types/contentPacks';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
-import { formatSheetPresentation } from './sheetPresentation';
+import {
+  formatPolishSheetCount,
+  formatSheetPresentation,
+} from '../../lib/sheetPresentation';
 
 function SheetStat({ value, label }: { value: string; label: string }) {
   return (
@@ -154,7 +157,7 @@ export function RealCkeSheetsTab({
         {sheets.length > 0 && (
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] tabular-nums">
             <Target className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-            <span>{sheets.length} arkuszy</span>
+            <span>{formatPolishSheetCount(sheets.length)}</span>
           </div>
         )}
       </div>

@@ -62,9 +62,15 @@ export interface AttemptGradingSnapshot {
   tasks: Record<string, AttemptGradingTaskState>;
 }
 
+export const OPEN_TASK_GRADING_STORAGE_PREFIX = 'jasne_e8_open_grading_queue_v1:';
+
+export type OpenTaskGradingStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
 export interface OpenTaskGradingQueueOptions {
   concurrency?: number;
   timeoutMs?: number;
+  storage?: OpenTaskGradingStorage | null;
+  storageKeyPrefix?: string;
   evaluateRemote?: (
     request: EvaluateOpenRequest,
     rubric: OpenTaskRubric,
@@ -95,13 +101,54 @@ function defaultEvaluateLocalFallback(
   return aiTutorService.evaluateOpenTaskSync(userAnswer, rubric);
 }
 
-function buildFallbackRubric(task: TaskDefinition): OpenTaskRubric {
+export function buildFallbackOpenTaskRubric(task: TaskDefinition): OpenTaskRubric {
   return (
     task.rubric ?? {
       keywords: [],
       expectedResult: task.correctAnswer || task.explanation || '',
       resultOnly: false,
     }
+  );
+}
+
+function normalizeStorageScope(uid?: string | null): string {
+  const trimmed = uid?.trim();
+  return trimmed ? trimmed : 'guest';
+}
+
+function serializeJobForStorage(job: OpenTaskGradingJob): OpenTaskGradingJob {
+  return {
+    attemptId: job.attemptId,
+    task: job.task,
+    userAnswer: job.userAnswer,
+    pointsMax: job.pointsMax,
+    ...(job.work
+      ? {
+          work: {
+            mode: job.work.mode,
+            strokes: [],
+            photo: null,
+            result: job.work.result,
+          },
+        }
+      : {}),
+  };
+}
+
+function isValidPersistedJob(value: unknown): value is OpenTaskGradingJob {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<OpenTaskGradingJob>;
+  return (
+    typeof candidate.attemptId === 'string' &&
+    candidate.attemptId.length > 0 &&
+    Boolean(candidate.task) &&
+    typeof candidate.task === 'object' &&
+    typeof candidate.task?.id === 'string' &&
+    candidate.task.id.length > 0 &&
+    typeof candidate.userAnswer === 'string' &&
+    typeof candidate.pointsMax === 'number' &&
+    Number.isFinite(candidate.pointsMax) &&
+    candidate.pointsMax > 0
   );
 }
 
@@ -119,19 +166,52 @@ function isValidEvaluation(value: unknown): value is OpenTaskEvaluation {
 export function createOpenTaskGradingQueue(options: OpenTaskGradingQueueOptions = {}) {
   const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
   const timeoutMs = Math.max(50, options.timeoutMs ?? DEFAULT_OPEN_EVAL_TIMEOUT_MS);
+  const storageKeyPrefix = options.storageKeyPrefix ?? OPEN_TASK_GRADING_STORAGE_PREFIX;
   const evaluateRemote = options.evaluateRemote ?? evaluateOpenTaskWithClient;
   const evaluateLocalFallback =
     options.evaluateLocalFallback ?? defaultEvaluateLocalFallback;
 
   const seenKeys = new Set<string>();
   const pendingQueue: OpenTaskGradingJob[] = [];
+  const persistedPendingJobs = new Map<string, OpenTaskGradingJob>();
   const attempts = new Map<string, AttemptGradingSnapshot>();
   const storeListeners = new Set<() => void>();
   const resultListeners = new Set<OpenTaskResultListener>();
   const attemptWaiters = new Map<string, Array<() => void>>();
 
+  let currentScope = 'guest';
   let activeCount = 0;
   let version = 0;
+
+  function resolveStorage(): OpenTaskGradingStorage | null {
+    if (options.storage !== undefined) return options.storage;
+    if (typeof window === 'undefined') return null;
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  function getStorageKey(scope: string): string {
+    return `${storageKeyPrefix}${scope}`;
+  }
+
+  function persistPendingJobs() {
+    const store = resolveStorage();
+    if (!store) return;
+    const key = getStorageKey(currentScope);
+    try {
+      if (persistedPendingJobs.size === 0) {
+        store.removeItem(key);
+      } else {
+        const serialized = Array.from(persistedPendingJobs.values()).map(serializeJobForStorage);
+        store.setItem(key, JSON.stringify(serialized));
+      }
+    } catch {
+      // Niedostępna pamięć lub limit quota nie może blokować oceny w pamięci.
+    }
+  }
 
   function notifyStore() {
     version += 1;
@@ -151,7 +231,7 @@ export function createOpenTaskGradingQueue(options: OpenTaskGradingQueueOptions 
   }
 
   async function evaluateJobWithTimeout(job: OpenTaskGradingJob): Promise<OpenTaskEvaluation> {
-    const rubric = buildFallbackRubric(job.task);
+    const rubric = buildFallbackOpenTaskRubric(job.task);
     if (job.work && job.work.mode !== 'text') {
       return evaluateLocalFallback(job.userAnswer, rubric, job.work);
     }
@@ -220,8 +300,12 @@ export function createOpenTaskGradingQueue(options: OpenTaskGradingQueueOptions 
       xpEarned,
     };
 
+    const key = `${job.attemptId}:${job.task.id}`;
     const current = attempts.get(job.attemptId);
-    if (current) {
+    if (current && seenKeys.has(key)) {
+      if (persistedPendingJobs.delete(key)) {
+        persistPendingJobs();
+      }
       const nextTasks: Record<string, AttemptGradingTaskState> = {
         ...current.tasks,
         [job.task.id]: {
@@ -267,7 +351,7 @@ export function createOpenTaskGradingQueue(options: OpenTaskGradingQueueOptions 
           completeJob(nextJob, evaluation);
         })
         .catch(() => {
-          const rubric = buildFallbackRubric(nextJob.task);
+          const rubric = buildFallbackOpenTaskRubric(nextJob.task);
           completeJob(nextJob, evaluateLocalFallback(nextJob.userAnswer, rubric, nextJob.work));
         })
         .finally(() => {
@@ -308,16 +392,100 @@ export function createOpenTaskGradingQueue(options: OpenTaskGradingQueueOptions 
         tasks: nextTasks,
       });
 
+      persistedPendingJobs.set(key, job);
       pendingQueue.push(job);
       added += 1;
     }
 
     if (added > 0) {
+      persistPendingJobs();
       notifyStore();
       pump();
     }
 
     return added;
+  }
+
+  function setStorageScope(uid: string | null) {
+    currentScope = normalizeStorageScope(uid);
+  }
+
+  function restoreFromStorage(
+    uid: string | null,
+    validAttemptIds?: ReadonlySet<string>
+  ): { restoredCount: number; pendingAttemptIds: Set<string> } {
+    currentScope = normalizeStorageScope(uid);
+    const pendingAttemptIds = new Set<string>();
+
+    for (const [attemptId, snap] of attempts.entries()) {
+      if (snap.pendingCount > 0 && (!validAttemptIds || validAttemptIds.has(attemptId))) {
+        pendingAttemptIds.add(attemptId);
+      }
+    }
+
+    const store = resolveStorage();
+    if (!store) {
+      return { restoredCount: 0, pendingAttemptIds };
+    }
+
+    const storageKey = getStorageKey(currentScope);
+    let raw: string | null = null;
+    try {
+      raw = store.getItem(storageKey);
+    } catch {
+      return { restoredCount: 0, pendingAttemptIds };
+    }
+
+    if (!raw) {
+      return { restoredCount: 0, pendingAttemptIds };
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      try {
+        store.removeItem(storageKey);
+      } catch {
+        // Ignoruj błąd czyszczenia uszkodzonego wpisu
+      }
+      return { restoredCount: 0, pendingAttemptIds };
+    }
+
+    if (!Array.isArray(parsed)) {
+      try {
+        store.removeItem(storageKey);
+      } catch {
+        // Ignoruj błąd czyszczenia niepoprawnego wpisu
+      }
+      return { restoredCount: 0, pendingAttemptIds };
+    }
+
+    const validJobs = parsed
+      .filter(isValidPersistedJob)
+      .filter((job) => !validAttemptIds || validAttemptIds.has(job.attemptId));
+
+    if (validJobs.length === 0) {
+      if (persistedPendingJobs.size === 0) {
+        try {
+          store.removeItem(storageKey);
+        } catch {
+          // Ignoruj błąd czyszczenia przestarzałego wpisu
+        }
+      }
+      return { restoredCount: 0, pendingAttemptIds };
+    }
+
+    const restoredCount = enqueueJobs(validJobs);
+    if (restoredCount === 0 && validJobs.length !== parsed.length) {
+      persistPendingJobs();
+    }
+
+    for (const job of validJobs) {
+      pendingAttemptIds.add(job.attemptId);
+    }
+
+    return { restoredCount, pendingAttemptIds };
   }
 
   function subscribe(listener: () => void): () => void {
@@ -358,17 +526,30 @@ export function createOpenTaskGradingQueue(options: OpenTaskGradingQueueOptions 
     });
   }
 
-  function reset() {
+  function reset(resetOptions?: { clearStorage?: boolean }) {
     seenKeys.clear();
     pendingQueue.length = 0;
+    persistedPendingJobs.clear();
     attempts.clear();
     attemptWaiters.clear();
     activeCount = 0;
+    if (resetOptions?.clearStorage !== false) {
+      const store = resolveStorage();
+      if (store) {
+        try {
+          store.removeItem(getStorageKey(currentScope));
+        } catch {
+          // Ignoruj błąd czyszczenia pamięci lokalnej
+        }
+      }
+    }
     notifyStore();
   }
 
   return {
     enqueueJobs,
+    setStorageScope,
+    restoreFromStorage,
     subscribe,
     subscribeResults,
     getSnapshot,

@@ -1,5 +1,5 @@
-import type { RemoteCkeSheet } from '../../types/contentPacks';
-import type { ExamSession, SubjectId } from '../../types/domain';
+import type { RemoteCkeSheet } from '../types/contentPacks';
+import type { ExamSession, SubjectId } from '../types/domain';
 
 export type NormalizedSheetSession = ExamSession;
 
@@ -144,14 +144,27 @@ export function formatPolishTaskCount(count: number): string {
   return `${safe} zadań`;
 }
 
+export function formatPolishSheetCount(count: number): string {
+  const safe = Math.max(0, Math.round(count));
+  const mod10 = safe % 10;
+  const mod100 = safe % 100;
+  if (safe === 1) return '1 arkusz';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${safe} arkusze`;
+  }
+  return `${safe} arkuszy`;
+}
+
 export function formatSheetPresentation(
   sheet: Pick<
     RemoteCkeSheet,
     'id' | 'subjectId' | 'year' | 'session' | 'durationMinutes' | 'maxPoints' | 'taskCount' | 'taskIds'
-  >,
+  > & { title?: string },
   resolvedTaskCount?: number
 ): SheetPresentation {
-  const normalizedSession = normalizeSheetSession(sheet.session, sheet.id);
+  const cleanedTitleHint = sheet.title ? stripTechnicalSheetCodes(sheet.title) : '';
+  const sessionFallbackHint = cleanedTitleHint ? `${sheet.id} ${cleanedTitleHint}` : sheet.id;
+  const normalizedSession = normalizeSheetSession(sheet.session, sessionFallbackHint);
   const year = Number.isFinite(sheet.year) && sheet.year > 0 ? Math.round(sheet.year) : 0;
   const subjectTitle = SUBJECT_EXAM_TITLES[sheet.subjectId] ?? 'Matematyka E8';
 

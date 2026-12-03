@@ -7,7 +7,7 @@ import {
   isPolishLekturyChapter,
   POLISH_LEKTURY_PASSPORTS,
 } from '../../data/polishLekturyPassports';
-import { sortCkeSheets } from '../../components/exam/sheetPresentation';
+import { sortCkeSheets } from '../../lib/sheetPresentation';
 import {
   mapRemoteTaskToTaskDefinition,
   resolveCkeOriginMeta,
@@ -307,6 +307,7 @@ function buildGeneratedTheory(
 
 class ContentRegistryStore {
   private tasksById: Record<string, TaskDefinition> = { ...ALL_TASKS_BY_ID };
+  private remoteTasksById: Record<string, TaskDefinition> = {};
   private lessonsById: Record<string, LessonDefinition> = Object.fromEntries(
     MATH_LESSONS.map((l) => [l.id, l])
   );
@@ -320,7 +321,9 @@ class ContentRegistryStore {
   private subjectErrors: Partial<Record<SubjectId, string>> = {};
   private version = 0;
   private listeners = new Set<() => void>();
-  private inFlightBySubject: Partial<Record<SubjectId, Promise<void>>> = {};
+  private inFlightBySubject: Partial<
+    Record<SubjectId, { promise: Promise<void>; forceManifest: boolean }>
+  > = {};
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -402,7 +405,7 @@ class ContentRegistryStore {
 
   getResolvedTasksForSheet(sheet: RemoteCkeSheet): TaskDefinition[] {
     return sheet.taskIds
-      .map((id) => this.getTaskById(id))
+      .map((id) => this.remoteTasksById[id])
       .filter((task): task is TaskDefinition => Boolean(task));
   }
 
@@ -539,6 +542,7 @@ class ContentRegistryStore {
 
     for (const remote of pack.tasks) {
       const mapped = mapRemoteTaskToTaskDefinition(remote);
+      this.remoteTasksById[mapped.id] = mapped;
       this.tasksById[mapped.id] = mapped;
       mappedTasks.push(mapped);
 
@@ -611,15 +615,21 @@ class ContentRegistryStore {
 
   private async loadSubject(subjectId: SubjectId, forceManifest: boolean): Promise<void> {
     if (!forceManifest && this.loadedSubjects.has(subjectId)) return;
-    if (this.inFlightBySubject[subjectId]) {
-      return this.inFlightBySubject[subjectId];
+    const existing = this.inFlightBySubject[subjectId];
+    if (existing) {
+      if (!forceManifest || existing.forceManifest) {
+        return existing.promise;
+      }
+      await existing.promise;
+      return this.loadSubject(subjectId, true);
     }
 
     this.loadingSubjects.add(subjectId);
     delete this.subjectErrors[subjectId];
     this.notify();
 
-    const task = (async () => {
+    let task: Promise<void> | undefined;
+    const promise = (async () => {
       try {
         const chapters = SUBJECT_CHAPTERS[subjectId];
         const [chapterPacks, sheetsPack] = await Promise.all([
@@ -666,13 +676,16 @@ class ContentRegistryStore {
           err instanceof Error ? err.message : 'Nie udało się pobrać arkuszy z chmury.';
       } finally {
         this.loadingSubjects.delete(subjectId);
-        delete this.inFlightBySubject[subjectId];
+        if (this.inFlightBySubject[subjectId]?.promise === task) {
+          delete this.inFlightBySubject[subjectId];
+        }
         this.notify();
       }
     })();
 
-    this.inFlightBySubject[subjectId] = task;
-    return task;
+    task = promise;
+    this.inFlightBySubject[subjectId] = { promise, forceManifest };
+    return promise;
   }
 
   async ensureSubjectLoaded(subjectId: SubjectId): Promise<void> {

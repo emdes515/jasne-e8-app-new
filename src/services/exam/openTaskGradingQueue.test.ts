@@ -5,10 +5,13 @@ import type { ExamAttemptRecord, TaskDefinition } from '../../types/domain';
 import type { OpenTaskEvaluation } from '../ai/aiTutorClient';
 import {
   applyAsyncOpenEvaluationToState,
+  buildFallbackOpenTaskRubric,
   createExamAsyncAttemptTracker,
   createOpenTaskGradingQueue,
+  OPEN_TASK_GRADING_STORAGE_PREFIX,
   type GradedOpenTaskResult,
   type OpenTaskGradingJob,
+  type OpenTaskGradingStorage,
 } from './openTaskGradingQueue';
 
 function makeOpenTask(
@@ -300,4 +303,79 @@ test('applyAsyncOpenEvaluationToState aktualizuje scorePercent, mistakeBank i gw
   );
   assert.equal(step3.newlyApplied, false);
   assert.equal(step3.shouldRecordAttemptInCloud, false);
+});
+
+test('kolejka zapisuje oczekujące zadania w localStorage per uid/guest i wznawia je po odświeżeniu', async () => {
+  const backing = new Map<string, string>();
+  const memoryStorage: OpenTaskGradingStorage = {
+    getItem: (key) => backing.get(key) ?? null,
+    setItem: (key, value) => {
+      backing.set(key, value);
+    },
+    removeItem: (key) => {
+      backing.delete(key);
+    },
+  };
+
+  // Pierwsza instancja (przed reloadem): żądanie AI nie zdąży się zakończyć przed odświeżeniem
+  const queueBeforeReload = createOpenTaskGradingQueue({
+    storage: memoryStorage,
+    timeoutMs: 5_000,
+    evaluateRemote: () => new Promise(() => {}),
+  });
+  queueBeforeReload.setStorageScope('user-42');
+  queueBeforeReload.enqueueJobs([
+    {
+      attemptId: 'exam-reload-1',
+      task: makeOpenTask('open-reload-1', 'open_calculation', 2),
+      userAnswer: 'Obliczenia i wynik 30',
+      pointsMax: 2,
+    },
+  ]);
+
+  const storageKey = `${OPEN_TASK_GRADING_STORAGE_PREFIX}user-42`;
+  assert.ok(backing.has(storageKey), 'Zadanie powinno zostać zapisane w storage pod kluczem uid');
+
+  // Symulujemy reload aplikacji: nowa pusta instancja kolejki podpięta pod to samo storage
+  const receivedAfterReload: GradedOpenTaskResult[] = [];
+  const queueAfterReload = createOpenTaskGradingQueue({
+    storage: memoryStorage,
+    timeoutMs: 1_000,
+    evaluateRemote: async () => makeAiEval(2, 'Oceniono po wznowieniu!'),
+  });
+  queueAfterReload.subscribeResults((res) => {
+    receivedAfterReload.push(res);
+  });
+
+  // Inny użytkownik / guest nie widzi kolejki user-42
+  const guestRestore = queueAfterReload.restoreFromStorage(null, new Set(['exam-reload-1']));
+  assert.equal(guestRestore.restoredCount, 0);
+
+  // Wznowienie dla user-42 odtwarza oczekujące zadanie i kończy ocenę
+  const restored = queueAfterReload.restoreFromStorage('user-42', new Set(['exam-reload-1']));
+  assert.equal(restored.restoredCount, 1);
+  assert.equal(restored.pendingAttemptIds.has('exam-reload-1'), true);
+
+  const snapshot = await queueAfterReload.waitForAttempt('exam-reload-1');
+  assert.equal(snapshot?.completedCount, 1);
+  assert.equal(snapshot?.pendingCount, 0);
+  assert.equal(receivedAfterReload.length, 1);
+  assert.equal(receivedAfterReload[0]?.pointsEarned, 2);
+  assert.equal(backing.has(storageKey), false, 'Po zakończeniu oceny klucz w storage powinien zostać wyczyszczony');
+});
+
+test('buildFallbackOpenTaskRubric zwraca rubric zadania albo domyślny fallback z correctAnswer/explanation', () => {
+  const withRubric = makeOpenTask('t-rubric');
+  assert.deepEqual(buildFallbackOpenTaskRubric(withRubric), withRubric.rubric);
+
+  const withoutRubric: TaskDefinition = {
+    ...withRubric,
+    rubric: undefined,
+    correctAnswer: '42',
+  };
+  assert.deepEqual(buildFallbackOpenTaskRubric(withoutRubric), {
+    keywords: [],
+    expectedResult: '42',
+    resultOnly: false,
+  });
 });

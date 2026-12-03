@@ -459,12 +459,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ...current,
         hearts: heartRec.hearts,
         heartRefillAnchorAt: heartRec.heartRefillAnchorAt,
-        examHistory: current.examHistory.map((att) => {
-          if (!att.pendingOpenCount) return att;
-          const rest = { ...att };
-          delete rest.pendingOpenCount;
-          return rest;
-        }),
       }, today);
       current = day.state;
 
@@ -2187,6 +2181,37 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       applyAsyncOpenTaskEvaluation(result);
     });
   }, [applyAsyncOpenTaskEvaluation]);
+
+  useEffect(() => {
+    if (!hydrated || accountLoading) return;
+    const pendingAttempts = stateRef.current.examHistory.filter(
+      (att) => (att.pendingOpenCount ?? 0) > 0
+    );
+    const pendingAttemptIds = new Set(pendingAttempts.map((att) => att.id));
+    const { pendingAttemptIds: activeAttemptIds } =
+      openTaskGradingQueue.restoreFromStorage(gameUid, pendingAttemptIds);
+
+    const hasOrphanedPending = pendingAttempts.some(
+      (att) => !activeAttemptIds.has(att.id)
+    );
+    if (hasOrphanedPending) {
+      const sanitize = (history: ExamAttemptRecord[]) =>
+        history.map((att) => {
+          if (!att.pendingOpenCount || activeAttemptIds.has(att.id)) return att;
+          const rest = { ...att };
+          delete rest.pendingOpenCount;
+          return rest;
+        });
+      stateRef.current = {
+        ...stateRef.current,
+        examHistory: sanitize(stateRef.current.examHistory),
+      };
+      setState((prev) => ({
+        ...prev,
+        examHistory: sanitize(prev.examHistory),
+      }));
+    }
+  }, [hydrated, accountLoading, gameUid]);
 
   const recordGameResult = useCallback(
     (

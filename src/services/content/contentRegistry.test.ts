@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { MATH_MINI_EXAM_TASKS } from '../../data/mathExamMock';
 import { MATH_LESSON_1_1 } from '../../data/mathLessonMock';
+import { ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { POLISH_LEKTURY_PASSPORTS } from '../../data/polishLekturyPassports';
 import type {
   RemoteChapterPack,
@@ -443,6 +444,88 @@ test('refreshSubject wymusza sprawdzenie manifestu (forceManifest=true) i czyśc
     assert.equal(registry.getSubjectError('english'), undefined);
     assert.equal(registry.getCkeSheetsForSubject('english').length, 1);
     assert.ok(forceFlags.includes(true));
+  } finally {
+    sheetMock.mock.restore();
+    chapterMock.mock.restore();
+  }
+});
+
+test('ContentRegistry nie dopuszcza arkusza chmurowego opartego wyłącznie o lokalne mocki ALL_TASKS_BY_ID', async () => {
+  const registry = new ContentRegistry();
+  const localOnlyTaskId = Object.keys(ALL_TASKS_BY_ID)[0];
+  assert.ok(localOnlyTaskId, 'Powinno istnieć lokalne zadanie mockowe');
+
+  const sheetsPack: RemoteCkeSheetsPack = {
+    schemaVersion: 1,
+    packVersion: 1,
+    packId: 'cke_sheets_math',
+    subjectId: 'math',
+    updatedAt: '2026-12-01T12:00:00Z',
+    sheetCount: 1,
+    sheets: [
+      {
+        id: 'sheet-local-mock-only',
+        sheetCode: 'OMAP-100-2505',
+        subjectId: 'math',
+        year: 2025,
+        session: 'maj',
+        title: 'Matematyka 2025',
+        durationMinutes: 100,
+        maxPoints: 25,
+        taskIds: [localOnlyTaskId],
+        taskCount: 1,
+        status: 'published',
+        updatedAt: '2026-12-01T12:00:00Z',
+      },
+    ],
+  };
+
+  const chapterMock = mock.method(contentPackService, 'loadChapterPack', async () => null);
+  const sheetMock = mock.method(contentPackService, 'loadCkeSheetsPack', async () => sheetsPack);
+
+  try {
+    await registry.ensureSubjectLoaded('math');
+    assert.equal(registry.getCkeSheetsForSubject('math').length, 0);
+    assert.equal(registry.getResolvedTasksForSheet(sheetsPack.sheets[0]).length, 0);
+  } finally {
+    sheetMock.mock.restore();
+    chapterMock.mock.restore();
+  }
+});
+
+test('refreshSubject(force=true) wywołany w trakcie trwającego ensureSubjectLoaded ponawia ładowanie z forceManifest=true', async () => {
+  const registry = new ContentRegistry();
+  const seenForceFlags: boolean[] = [];
+  let releaseFirstLoad: () => void = () => {};
+  let callIndex = 0;
+
+  const chapterMock = mock.method(
+    contentPackService,
+    'loadChapterPack',
+    async () => null
+  );
+  const sheetMock = mock.method(
+    contentPackService,
+    'loadCkeSheetsPack',
+    async (_sub: SubjectId, force?: boolean) => {
+      seenForceFlags.push(Boolean(force));
+      callIndex += 1;
+      if (callIndex === 1) {
+        await new Promise<void>((resolve) => {
+          releaseFirstLoad = resolve;
+        });
+      }
+      return null;
+    }
+  );
+
+  try {
+    const firstPromise = registry.ensureSubjectLoaded('polish');
+    const forcePromise = registry.refreshSubject('polish');
+    releaseFirstLoad();
+    await Promise.all([firstPromise, forcePromise]);
+
+    assert.deepEqual(seenForceFlags, [false, true]);
   } finally {
     sheetMock.mock.restore();
     chapterMock.mock.restore();

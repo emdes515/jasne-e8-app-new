@@ -23,6 +23,7 @@ import { getTaskPoints, scoreOpenTaskEvaluation } from './examFilters';
 import { CompositeTaskInput } from '../lesson/CompositeTaskInput';
 import { aiTutorService } from '../../services/ai/aiTutorMock';
 import {
+  buildFallbackOpenTaskRubric,
   openTaskGradingQueue,
   type OpenTaskGradingJob,
 } from '../../services/exam/openTaskGradingQueue';
@@ -156,11 +157,7 @@ export function ExamRunnerView({
           pointsEarned = pointsMax;
         }
       } else if (task.type === 'open') {
-        const rubric = task.rubric ?? {
-          keywords: [],
-          expectedResult: task.correctAnswer || task.explanation || '',
-          resultOnly: false,
-        };
+        const rubric = buildFallbackOpenTaskRubric(task);
         if (!rawAns) {
           // Puste zadanie otwarte oceniamy natychmiast jako 0 pkt (bez wywołania AI).
           const emptyEval = aiTutorService.evaluateOpenTaskSync('', rubric);
