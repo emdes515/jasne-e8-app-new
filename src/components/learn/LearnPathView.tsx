@@ -41,6 +41,7 @@ import {
 } from '../layout/gameNavigation';
 import { useReturnFocus } from '../layout/useReturnFocus';
 import { TactileButton } from '../ui/TactileButton';
+import { GameArtwork, type GameArtworkVariant } from '../games/GameArtwork';
 
 const SUBJECT_NAMES = {
   math: 'Matematyka',
@@ -305,26 +306,35 @@ function SubjectLearnPath({
   return (
     <div className="space-y-7">
       <header className="learn-map-header study-feature relative overflow-hidden p-4 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="mb-1 text-sm font-semibold text-[var(--accent-text)]">
+        <div className="min-w-0">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-[var(--accent-text)]">
               {SUBJECT_NAMES[state.activeSubject]} · Dział{' '}
               {activeChapter?.chapterNumber ?? 1} z {chapters.length}
             </p>
-            <h1 className="page-heading">
-              {activeChapter?.title ?? 'Ścieżka nauki'}
-            </h1>
+            {chapters.length > 1 && (
+              <a
+                href="#learn-all-chapters"
+                className="inline-flex min-h-[36px] items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                Zmień dział
+              </a>
+            )}
           </div>
+          <h1 className="page-heading">
+            {activeChapter?.title ?? 'Ścieżka nauki'}
+          </h1>
           {isMath && (
-            <TactileButton
-              variant="secondary"
-              size="sm"
-              className="sm:hidden shrink-0"
-              onClick={() => setFormulasOpen(true)}
-            >
-              <BookOpen size={16} />
-              Wzory E8
-            </TactileButton>
+            <div className="mt-2.5 sm:hidden">
+              <TactileButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setFormulasOpen(true)}
+              >
+                <BookOpen size={16} />
+                Wzory E8
+              </TactileButton>
+            </div>
           )}
         </div>
 
@@ -642,6 +652,12 @@ function SubjectLearnPath({
                 {activeChapterGames.map((game) => {
                   const meta = ENGINE_META[game.engineType];
                   const Icon = meta.icon;
+                  const artworkVariant: GameArtworkVariant =
+                    game.engineType === 'lumi_math_surfer'
+                      ? 'surfer'
+                      : game.engineType === 'memory_match'
+                        ? 'memory'
+                        : 'blitz';
                   const record = state.gameStats?.records?.[game.id];
                   const triggerId = `learn-game:${activeChapter.chapterId}:${game.id}`;
 
@@ -658,8 +674,11 @@ function SubjectLearnPath({
                             'games'
                           )
                         }
-                        className="flex h-full min-h-[44px] w-full cursor-pointer flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-left transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="flex h-full min-h-[44px] w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
+                        <div className="mb-2.5 h-20 w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                          <GameArtwork variant={artworkVariant} />
+                        </div>
                         <span className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-secondary)]">
                           <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
                             <Icon
@@ -708,7 +727,7 @@ function SubjectLearnPath({
       )}
 
       {/* Lista wszystkich działów */}
-      <section aria-labelledby="all-chapters" className="space-y-3.5">
+      <section id="learn-all-chapters" aria-labelledby="all-chapters" className="scroll-mt-4 space-y-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="all-chapters"

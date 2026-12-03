@@ -192,7 +192,7 @@ export function TopHud() {
               <span
                 className={`text-[11px] font-bold tabular-nums ${
                   state.hearts === 0
-                    ? 'inline text-[var(--danger)]'
+                    ? 'hidden min-[380px]:inline text-[var(--danger)]'
                     : 'hidden sm:inline text-[var(--text-secondary)]'
                 }`}
               >

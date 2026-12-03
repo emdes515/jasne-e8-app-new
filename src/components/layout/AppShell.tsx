@@ -407,7 +407,8 @@ export function AppShell() {
                     )}
                     {activeTab === 'games' && (
                       <div className="space-y-4">
-                        {effectiveGamesLaunch?.sourceTab &&
+                        {!focusMode &&
+                          effectiveGamesLaunch?.sourceTab &&
                           effectiveGamesLaunch.sourceTab !== 'games' && (
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
                               <button

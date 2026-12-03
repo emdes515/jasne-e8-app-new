@@ -1,12 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Crown, Trophy, Check, Coins, MessageCircleQuestion } from 'lucide-react';
+import { Trophy, Check, Coins, MessageCircleQuestion } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import {
-  computeDailyGoalProgress,
-  getRankForXp,
-} from '../../lib/gamification';
+import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
@@ -30,7 +27,6 @@ export function DesktopCompanionPanel({
     dailyTasksChecked: state.dailyTasksChecked,
   });
 
-  const rankInfo = getRankForXp(state.xp);
   const lumiCompanion = getLumiCompanionMessage(state, dailyGoal.percent);
 
   return (
@@ -84,7 +80,7 @@ export function DesktopCompanionPanel({
         </div>
       </div>
 
-      {showProgress && (<>{/* Cel i wyzwania są już widoczne na ekranie Start. */}
+      {showProgress && (
       <div className="p-4 study-panel space-y-3">
         <div>
           <div className="flex items-center justify-between text-xs font-bold mb-1">
@@ -105,25 +101,8 @@ export function DesktopCompanionPanel({
             {dailyGoal.caption}
           </div>
         </div>
-
-        <div className="pt-2 border-t border-[var(--border-subtle)]">
-          <div className="flex items-center justify-between text-xs font-bold mb-1">
-            <span className="flex items-center gap-1 font-display text-[var(--text-primary)]">
-              <Crown className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-              <span>{rankInfo.currentRank.name}</span>
-            </span>
-            <span className="tabular-nums text-[var(--text-secondary)]">
-              {state.xp} XP
-            </span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-[var(--bg-canvas)] overflow-hidden">
-            <div
-              className="h-full bg-[var(--success)] rounded-full transition-all"
-              style={{ width: `${rankInfo.progressPercent}%` }}
-            />
-          </div>
-        </div>
       </div>
+      )}
 
       {/* Compact Daily Challenges */}
       <div className="p-4 study-panel space-y-2.5">
@@ -152,7 +131,7 @@ export function DesktopCompanionPanel({
                 </div>
 
                 {ch.claimed ? (
-                  <div className="text-[11px] font-extrabold text-[var(--success)] flex items-center gap-1">
+                  <div className="text-[11px] font-extrabold text-[var(--success-text)] flex items-center gap-1">
                     <Check className="w-3.5 h-3.5" />
                     <span>Odebrane ✓</span>
                   </div>
@@ -172,7 +151,6 @@ export function DesktopCompanionPanel({
           })}
         </div>
       </div>
-      </>)}
     </aside>
   );
 }

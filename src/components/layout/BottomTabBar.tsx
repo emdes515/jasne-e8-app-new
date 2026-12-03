@@ -57,13 +57,14 @@ export function BottomTabBar({
         {MOBILE_NAV_TABS.map((tab) => {
           const IconComp = tab.icon;
           const isActive = highlightedTab === tab.id;
+          const isCurrentPage = activeTab === tab.id;
 
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => (onSelectTab ? onSelectTab(tab.id) : setActiveTab(tab.id))}
-              aria-current={isActive ? 'page' : undefined}
+              aria-current={isCurrentPage ? 'page' : undefined}
               aria-label={
                 tab.id === 'vault' && mistakeCount > 0
                   ? `${tab.label}, ${formatPolishTasksToReview(mistakeCount)}`
