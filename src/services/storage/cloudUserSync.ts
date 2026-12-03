@@ -10,6 +10,7 @@ import {
 import type { User } from 'firebase/auth';
 import { getDb } from '../../lib/firebase';
 import { detectNewRankUp, getRankForXp, MAX_VAULT_FIFO_SIZE } from '../../lib/gamification';
+import { getBaseXp, normalizeGameStats } from '../../types/gameRecords';
 import type {
   AppState,
   ExamAttemptRecord,
@@ -26,7 +27,8 @@ function lessonSubject(lessonId: string): SubjectId {
 }
 
 function buildUserRootPayload(state: AppState) {
-  const rank = getRankForXp(state.xp).currentRank;
+  const xp = getBaseXp(state);
+  const rank = getRankForXp(xp).currentRank;
   return {
     profile: {
       nickname: (state.nickname || 'Uczeń E8').slice(0, 40),
@@ -40,7 +42,7 @@ function buildUserRootPayload(state: AppState) {
       sfxEnabled: state.sfxEnabled,
     },
     gamificationPublic: {
-      xp: Math.max(0, Math.round(state.xp)),
+      xp: Math.max(0, Math.round(xp)),
       rankId: rank.id,
       streakDays: Math.max(0, Math.round(state.streakDays)),
       bestCombo: Math.max(0, Math.round(state.bestCombo)),
@@ -124,7 +126,6 @@ export async function syncLegalConsentToCloud(
 
       const existingAccount = (snapshot.data()?.account ?? {}) as Record<string, unknown>;
       transaction.set(ref, {
-        ...(snapshot.data() ?? {}),
         account: {
           ...existingAccount,
           createdAt: existingAccount.createdAt ?? serverTimestamp(),
@@ -174,6 +175,7 @@ export async function fetchAndMergeCloudUserState(
     const cloudRoot = userSnap.data() as Record<string, unknown>;
     const cloudProfile = (cloudRoot.profile ?? {}) as Record<string, unknown>;
     const cloudGamif = (cloudRoot.gamificationPublic ?? {}) as Record<string, unknown>;
+    const gameStats = normalizeGameStats(cloudRoot.gameStats);
 
     const mergedCompleted = new Set<string>(local.completedLessonIds);
     const mistakeMap = new Map<string, MistakeBankEntry>(
@@ -225,7 +227,7 @@ export async function fetchAndMergeCloudUserState(
     const cloudSolved =
       typeof cloudGamif.totalTasksSolved === 'number' ? cloudGamif.totalTasksSolved : 0;
 
-    const mergedXp = Math.max(local.xp, cloudXp);
+    const mergedXp = Math.max(getBaseXp(local), cloudXp) + gameStats.surferVerifiedXp.xp;
     const mergedRanks = detectNewRankUp(mergedXp, local.achievedRankIds).updatedAchievedRankIds;
 
     return {
@@ -235,6 +237,7 @@ export async function fetchAndMergeCloudUserState(
           ? cloudProfile.nickname
           : local.nickname,
       xp: mergedXp,
+      gameStats,
       achievedRankIds: Array.from(new Set([...local.achievedRankIds, ...mergedRanks])),
       streakDays: Math.max(local.streakDays, cloudStreak),
       bestCombo: Math.max(local.bestCombo, cloudCombo),

@@ -12,6 +12,24 @@ import {
   syncUserProgressToCloud,
 } from './cloudUserSync';
 import { createInitialAppState } from './localStateRepo';
+import { createGameStats, withGameStats } from '../../types/gameRecords';
+
+test('odczytuje rekordy z profilu i zapisuje bazowe XP osobno od nagród Surfera', async () => {
+  const gameStats = { ...createGameStats(), surferVerifiedXp: { xp: 40 }, revision: 1 };
+  await withFirestore({ 'users/test-student': { gameStats, gamificationPublic: { xp: 120 } } },
+    async ({ reads, writes }) => {
+      const local = withGameStats(createInitialAppState(), { ...gameStats, surferVerifiedXp: { xp: 10 } });
+      const merged = await fetchAndMergeCloudUserState(user, local);
+      assert.ok(merged);
+      assert.equal(merged.xp, 160);
+      assert.equal(merged.gameStats.revision, 1);
+      assert.equal(reads.length, 4);
+      assert.equal(await syncUserProgressToCloud(user, merged), true);
+      const payload = writes.find((write) => write.path === userPath)?.data;
+      assert.equal(payload?.gamificationPublic.xp, 120);
+      assert.equal(payload?.gameStats, undefined);
+    });
+});
 
 const { spyOn } = createRequire(import.meta.url)('bun:test') as {
   spyOn<T, K extends keyof T>(object: T, key: K): {
