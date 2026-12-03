@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import { ExamLobbyOverview } from './ExamLobbyOverview';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
 import {
   openTaskGradingQueue,
@@ -247,6 +248,22 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
               </span>
             </div>
           </div>
+        </motion.section>
+
+        <motion.section variants={STAGGER_ITEM_VARIANTS}>
+          <ExamLobbyOverview
+            taskPool={contentRegistry.getFilteredTasks(state.activeSubject, {})}
+            chapters={chapters}
+            fullSheets={cloudSheets}
+            onChooseMiniExam={() => {
+              setActiveTab('mini');
+              playSound('tap');
+            }}
+            onChooseFullSheet={() => {
+              setActiveTab('cke');
+              playSound('tap');
+            }}
+          />
         </motion.section>
 
         <motion.section
