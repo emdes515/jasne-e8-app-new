@@ -140,7 +140,7 @@ export function LumiMathSurferEngine({
   const finishedRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const themeRef = useRef(state.theme);
+  const subjectRef = useRef(state.activeSubject);
   const colorSchemeRef = useRef(state.loadout.colorScheme);
   const loadoutRef = useRef(state.loadout);
   const reducedMotionRef = useRef(reducedMotion);
@@ -165,8 +165,8 @@ export function LumiMathSurferEngine({
   });
 
   useEffect(() => {
-    themeRef.current = state.theme;
-  }, [state.theme]);
+    subjectRef.current = state.activeSubject;
+  }, [state.activeSubject]);
 
   useEffect(() => {
     colorSchemeRef.current = state.loadout.colorScheme;
@@ -358,7 +358,7 @@ export function LumiMathSurferEngine({
     let width = 360;
     let height = 270;
     const renderOptions = {
-      theme: themeRef.current,
+      subject: subjectRef.current,
       colorScheme: colorSchemeRef.current,
       loadout: loadoutRef.current,
       reducedMotion: reducedMotionRef.current,
@@ -572,7 +572,7 @@ export function LumiMathSurferEngine({
         if (progress.value !== value) progress.value = value;
       }
 
-      renderOptions.theme = themeRef.current;
+      renderOptions.subject = subjectRef.current;
       renderOptions.colorScheme = colorSchemeRef.current;
       renderOptions.loadout = loadoutRef.current;
       renderOptions.reducedMotion = reducedMotionRef.current;

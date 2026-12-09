@@ -1,0 +1,504 @@
+# Renderuje sprite'y Lumi Surfera do public/surfer/.
+# Uruchomienie: blender -b -P scripts/blender/surfer_assets.py
+import math
+import os
+import random
+
+import bpy
+from mathutils import Vector
+
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'surfer'))
+
+
+def rgb(hex_color):
+    def lin(c):
+        c /= 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    h = hex_color.lstrip('#')
+    return tuple(lin(int(h[i:i + 2], 16)) for i in (0, 2, 4)) + (1.0,)
+
+
+MATS = {}
+
+
+def mat(color, rough=0.5, glow=0.0):
+    key = (color, rough, glow)
+    if key not in MATS:
+        m = bpy.data.materials.new(color)
+        m.use_nodes = True
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = rgb(color)
+        b.inputs['Roughness'].default_value = rough
+        b.inputs['Emission Color'].default_value = rgb(color)
+        b.inputs['Emission Strength'].default_value = glow
+        MATS[key] = m
+    return MATS[key]
+
+
+def finish(obj, color, bevel=0.0, smooth=False, **kw):
+    obj.data.materials.append(mat(color, **kw))
+    if bevel:
+        mod = obj.modifiers.new('bevel', 'BEVEL')
+        mod.width = bevel
+        mod.segments = 3
+    if smooth:
+        obj.data.shade_smooth()
+    return obj
+
+
+def box(loc, size, color, bevel=0.06, rot=(0, 0, 0), **kw):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.object
+    o.scale = size
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return finish(o, color, bevel, **kw)
+
+
+def cyl(loc, r, depth, color, verts=32, rot=(0, 0, 0), bevel=0.04, **kw):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=loc, rotation=rot)
+    return finish(bpy.context.object, color, bevel, smooth=verts > 12, **kw)
+
+
+def cone(loc, r1, r2, depth, color, verts=32, rot=(0, 0, 0), **kw):
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r1, radius2=r2, depth=depth, location=loc, rotation=rot)
+    return finish(bpy.context.object, color, 0.03, smooth=verts > 12, **kw)
+
+
+def ball(loc, scale, color, rot=(0, 0, 0), **kw):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, location=loc, rotation=rot)
+    o = bpy.context.object
+    o.scale = scale if isinstance(scale, tuple) else (scale,) * 3
+    return finish(o, color, smooth=True, **kw)
+
+
+def torus(loc, major, minor, color, rot=(0, 0, 0), **kw):
+    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, location=loc, rotation=rot,
+                                     major_segments=48, minor_segments=16)
+    return finish(bpy.context.object, color, smooth=True, **kw)
+
+
+def line(points, radius, color, **kw):
+    curve = bpy.data.curves.new('line', 'CURVE')
+    curve.dimensions = '3D'
+    curve.bevel_depth = radius
+    curve.use_fill_caps = True
+    spline = curve.splines.new('POLY')
+    spline.points.add(len(points) - 1)
+    for p, co in zip(spline.points, points):
+        p.co = (*co, 1)
+    o = bpy.data.objects.new('line', curve)
+    bpy.context.collection.objects.link(o)
+    o.data.materials.append(mat(color, **kw))
+    return o
+
+
+def setup(width, height):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    MATS.clear()
+    s = bpy.context.scene
+    s.render.engine = 'BLENDER_EEVEE'
+    s.render.resolution_x = width
+    s.render.resolution_y = height
+    s.render.film_transparent = True
+    s.render.image_settings.file_format = 'WEBP'
+    s.render.image_settings.color_mode = 'RGBA'
+    s.render.image_settings.quality = 82
+    s.view_settings.view_transform = 'Standard'
+    world = bpy.data.worlds.new('w')
+    s.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes['Background']
+    bg.inputs['Color'].default_value = rgb('#BFD9FF')
+    bg.inputs['Strength'].default_value = 0.55
+    for energy, color, rot in ((2.6, '#FFF1D6', (48, -12, 32)), (0.9, '#9FC4FF', (65, 0, -65))):
+        light = bpy.data.lights.new('sun', 'SUN')
+        light.energy = energy
+        light.color = rgb(color)[:3]
+        light.angle = 0.2
+        o = bpy.data.objects.new('sun', light)
+        o.rotation_euler = [math.radians(a) for a in rot]
+        s.collection.objects.link(o)
+
+
+def camera(loc, rot, **settings):
+    data = bpy.data.cameras.new('cam')
+    for k, v in settings.items():
+        setattr(data, k, v)
+    o = bpy.data.objects.new('cam', data)
+    o.location = loc
+    o.rotation_euler = rot
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.scene.camera = o
+
+
+def render(name):
+    bpy.context.scene.render.filepath = os.path.join(OUT, name + '.webp')
+    bpy.ops.render.render(write_still=True)
+
+
+# --- Dekoracje przy torze (podstawa w z=0, ok. 3 j. szerokości, do 6 j. wysokości) ---
+
+BRIGHT = ['#FF5A6E', '#FFB02E', '#FFE14D', '#3ED598', '#33B5FF', '#8E6CFF', '#FF7AC6']
+
+
+def windows(x, y_front, z0, cols, rows, dx, dz, color='#FFF3B0'):
+    for c in range(cols):
+        for r in range(rows):
+            box((x + (c - (cols - 1) / 2) * dx, y_front, z0 + r * dz), (dx * 0.55, 0.06, dz * 0.55), color,
+                bevel=0.02, glow=0.35)
+
+
+def side_windows(x_face, z0, rows, dz, color='#FFF3B0'):
+    for r in range(rows):
+        for y in (-0.4, 0.4):
+            box((x_face, y, z0 + r * dz), (0.06, 0.42, dz * 0.55), color, bevel=0.02, glow=0.35)
+
+
+def math_cubes():
+    z = 0
+    for i, (s, color) in enumerate(((1.9, '#33B5FF'), (1.5, '#FF5A6E'), (1.15, '#FFB02E'), (0.8, '#3ED598'))):
+        box((0, 0, z + s / 2), (s, s, s), color, bevel=0.12, rot=(0, 0, math.radians((-9, 12, -16, 22)[i])))
+        z += s
+    ball((0, 0, z + 0.3), 0.3, '#FFE14D')
+
+
+def math_cylinder():
+    cyl((0, 0, 1.6), 1.1, 3.2, '#8E6CFF')
+    for z in (0.7, 1.7, 2.7):
+        torus((0, 0, z), 1.12, 0.09, '#FFE14D')
+    cone((0, 0, 4.1), 1.35, 0, 1.8, '#FF5A6E')
+    ball((0, 0, 5.25), 0.28, '#33B5FF')
+
+
+def math_pyramids():
+    cone((0.1, 0, 1.5), 1.6, 0, 3.0, '#FFB02E', verts=4, rot=(0, 0, math.radians(20)))
+    cone((-0.7, -1.0, 0.8), 1.0, 0, 1.6, '#3ED598', verts=4, rot=(0, 0, math.radians(50)))
+    torus((0.1, 0, 4.2), 0.8, 0.28, '#FF7AC6', rot=(math.radians(70), 0, math.radians(20)))
+
+
+def math_pillar():
+    box((0, 0, 0.3), (1.9, 1.9, 0.6), '#FFE14D')
+    cyl((0, 0, 2.0), 0.5, 2.8, '#3ED598', verts=6)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.2, location=(0, 0, 4.4))
+    finish(bpy.context.object, '#33B5FF', 0.04)
+    torus((0, 0, 4.4), 1.55, 0.08, '#FF5A6E', rot=(math.radians(65), math.radians(15), 0))
+
+
+def book(x, y, z, w, d, h, color, angle=0.0):
+    rot = (0, 0, math.radians(angle))
+    c, s = math.cos(rot[2]), math.sin(rot[2])
+
+    def at(lx, ly, lz):
+        return (x + lx * c - ly * s, y + lx * s + ly * c, z + lz)
+
+    box(at(0, 0.04, h / 2), (w - 0.12, d - 0.04, h * 0.72), '#FFF6E0', rot=rot, bevel=0.01)
+    for lz in (h * 0.07, h * 0.93):
+        box(at(0, 0, lz), (w, d, h * 0.14), color, rot=rot, bevel=0.03)
+    box(at(-w / 2 + 0.07, 0, h / 2), (0.14, d, h), color, rot=rot, bevel=0.05)
+    box(at(0, -d / 2 + 0.02, h / 2), (w * 0.35, 0.03, h * 0.2), '#FFE14D', rot=rot, bevel=0.005)
+
+
+def polish_stack():
+    z = 0
+    random.seed(4)
+    for color in ('#FF5A6E', '#33B5FF', '#FFB02E', '#3ED598', '#8E6CFF', '#FF7AC6'):
+        h = random.uniform(0.55, 0.85)
+        book(random.uniform(-0.2, 0.2), 0, z, random.uniform(1.9, 2.5), 1.6, h, color, random.uniform(-18, 18))
+        z += h
+    ball((0, 0, z + 0.28), 0.3, '#FFE14D')
+
+
+def standing_book(x, w, h, color):
+    box((x, 0, h / 2), (w, 1.5, h), color, bevel=0.08)
+    for z in (h * 0.82, h * 0.72, h * 0.16):
+        box((x, -0.77, z), (w * 0.86, 0.05, 0.1), '#FFE14D', bevel=0.01)
+    box((x + w / 2 + 0.01, 0.05, h / 2), (0.03, 1.25, h - 0.2), '#FFF6E0', bevel=0.005)
+
+
+def polish_shelf():
+    x = -1.35
+    for w, h, color in ((0.6, 3.6, '#3ED598'), (0.8, 4.8, '#8E6CFF'), (0.55, 3.0, '#FFB02E'), (0.7, 4.1, '#FF5A6E')):
+        standing_book(x + w / 2, w, h, color)
+        x += w + 0.04
+
+
+def polish_quill():
+    cyl((0, 0, 0.75), 1.15, 1.5, '#33449E', bevel=0.3)
+    cyl((0, 0, 1.75), 0.55, 0.5, '#33449E')
+    torus((0, 0, 2.05), 0.55, 0.12, '#FFE14D')
+    line([(0, 0, 1.8), (0.3, 0, 3.2), (0.9, 0, 5.6)], 0.07, '#8A5A33')
+    # Chorągiewka pióra: dwie płaskie, ostro zakończone połówki wzdłuż stosiny.
+    for side, color in ((-1, '#FF7AC6'), (1, '#FFB3DC')):
+        outline = [(0.0, 2.6), (0.55, 3.1), (0.75, 3.9), (0.6, 4.8), (0.0, 5.75)]
+        verts = [(0.3 + (z - 3.2) * 0.25 + side * w, -0.05, z) for w, z in outline]
+        mesh = bpy.data.meshes.new('feather')
+        mesh.from_pydata(verts, [], [tuple(range(len(verts)))])
+        o = bpy.data.objects.new('feather', mesh)
+        bpy.context.collection.objects.link(o)
+        finish(o, color)
+
+
+def polish_open():
+    box((0, 0, 1.4), (0.9, 0.9, 2.8), '#FFB02E', bevel=0.15)
+    box((0, 0, 3.0), (1.6, 1.6, 0.35), '#FF5A6E')
+    for side in (-1, 1):
+        tilt = (math.radians(12), math.radians(-side * 20), 0)
+        box((side * 0.85, 0, 3.75), (1.75, 1.9, 0.18), '#33B5FF', rot=tilt)
+        box((side * 0.8, -0.03, 3.9), (1.55, 1.75, 0.16), '#FFF6E0', rot=tilt)
+    for i, color in enumerate(('#8E6CFF', '#3ED598', '#FFE14D')):
+        ball((-0.8 + i * 0.8, 0, 5.0 + (i % 2) * 0.4), 0.2, color, glow=0.4)
+
+
+def union_jack(cx, y, cz, w, h):
+    box((cx, y, cz), (w, 0.08, h), '#1F3A93', bevel=0.01)
+    diag = math.atan2(h, w)
+    for a in (diag, -diag):
+        box((cx, y - 0.03, cz), (math.hypot(w, h) * 0.86, 0.06, h * 0.22), '#FFFFFF', bevel=0, rot=(0, a, 0))
+        box((cx, y - 0.045, cz), (math.hypot(w, h) * 0.86, 0.06, h * 0.08), '#E8273C', bevel=0, rot=(0, a, 0))
+    for color, t, dy in (('#FFFFFF', 0.34, -0.06), ('#E8273C', 0.2, -0.075)):
+        box((cx, y + dy, cz), (w, 0.06, h * t), color, bevel=0)
+        box((cx, y + dy - 0.005, cz), (h * t, 0.06, h), color, bevel=0)
+
+
+def english_bigben():
+    box((0, 0, 1.9), (1.5, 1.5, 3.8), '#E7B567')
+    side_windows(0.76, 0.7, 4, 0.8, '#7A5230')
+    windows(0, -0.76, 0.7, 2, 4, 0.55, 0.8, '#7A5230')
+    box((0, 0, 4.35), (1.8, 1.8, 1.1), '#D99A45')
+    face = (math.radians(90), 0, 0)
+    cyl((0, -0.93, 4.35), 0.46, 0.08, '#FFF6E0', rot=face, glow=0.4)
+    torus((0, -0.95, 4.35), 0.46, 0.05, '#5A3A22', rot=face)
+    line([(0, -1.0, 4.72), (0, -1.0, 4.35), (0.24, -1.0, 4.35)], 0.035, '#22304A')
+    cone((0, 0, 5.45), 1.2, 0.0, 1.1, '#2E8C7A', verts=4, rot=(0, 0, math.radians(45)))
+    ball((0, 0, 6.02), 0.1, '#FFE14D', glow=0.5)
+
+
+def english_booth():
+    box((0, 0, 0.12), (1.9, 1.9, 0.24), '#8F1424')
+    box((0, 0, 1.9), (1.65, 1.65, 3.4), '#E8273C', bevel=0.1)
+    windows(0, -0.84, 1.0, 3, 4, 0.42, 0.55, '#BFE9FF')
+    side_windows(0.84, 1.0, 4, 0.55, '#BFE9FF')
+    box((0, -0.85, 3.25), (1.25, 0.06, 0.26), '#FFF6E0', glow=0.4)
+    ball((0, 0, 3.6), (0.95, 0.95, 0.55), '#E8273C')
+
+
+def english_house():
+    box((0, 0, 1.9), (2.4, 1.6, 3.8), '#33B5FF')
+    box((0, 0, 3.95), (2.65, 1.85, 0.3), '#FFF6E0')
+    windows(0, -0.82, 1.75, 3, 3, 0.72, 0.85)
+    side_windows(1.21, 1.75, 3, 0.85)
+    box((-0.55, -0.82, 0.55), (0.65, 0.1, 1.1), '#E8273C')
+    box((0.5, -0.9, 0.75), (1.1, 0.3, 0.9), '#1F3A93')
+    for x in (-0.7, 0.7):
+        box((x, 0.2, 4.45), (0.4, 0.4, 0.7), '#C45B3C')
+
+
+def english_flag():
+    book(0, 0, 0, 2.3, 1.7, 0.7, '#8E6CFF', 8)
+    book(0, 0, 0.7, 2.0, 1.5, 0.6, '#FFB02E', -12)
+    cyl((-1.15, 0, 3.0), 0.09, 5.0, '#D9E2F2')
+    ball((-1.15, 0, 5.6), 0.18, '#FFE14D')
+    union_jack(0.15, 0, 4.7, 2.5, 1.5)
+
+
+THEMES = {
+    'math': [math_cubes, math_cylinder, math_pyramids, math_pillar],
+    'polish': [polish_stack, polish_shelf, polish_quill, polish_open],
+    'english': [english_bigben, english_booth, english_house, english_flag],
+}
+
+
+def render_props():
+    for theme, builders in THEMES.items():
+        for i, build in enumerate(builders):
+            setup(256, 384)
+            build()
+            # Perspektywa z przesuniętym obiektywem: widać front i ściankę od strony toru.
+            view_h, dist, cam_x, cam_z = 6.4, 14.0, 4.2, 2.4
+            camera((cam_x, -dist, cam_z), (math.radians(90), 0, 0), sensor_fit='VERTICAL', sensor_height=32,
+                   lens=32 * dist / view_h, shift_x=-cam_x / view_h, shift_y=(3.0 - cam_z) / view_h)
+            render(f'{theme}-{i}')
+
+
+def render_skylines():
+    for theme, builders in THEMES.items():
+        setup(1024, 256)
+        random.seed(7)
+        for i in range(13):
+            before = set(bpy.data.objects)
+            builders[(i * 3 + i // 4) % 4]()
+            k = random.uniform(0.55, 0.95)
+            offset = Vector((-18 + i * 3.0, random.uniform(-1, 1), 0))
+            for o in set(bpy.data.objects) - before:
+                o.location = o.location * k + offset
+                o.scale = o.scale * k
+        camera((0, -40, 3.6), (math.radians(88), 0, 0), type='ORTHO', ortho_scale=36)
+        bpy.context.scene.camera.location.z = 5.8
+        render(f'{theme}-skyline')
+
+
+# --- Lumi ---
+
+SCHEMES = {
+    'gold_spark': ('#FFC61A', '#FFF3B0', '#33B5FF'),
+    'blue_wave': ('#38BDF8', '#E0F2FE', '#FFC61A'),
+    'emerald_pulse': ('#34D399', '#D1FAE5', '#FF7AC6'),
+    'ice_crystal': ('#9BE2FF', '#FFFFFF', '#A855F7'),
+    'crimson_comet': ('#FB6178', '#FFE4E6', '#FFC61A'),
+}
+INK = '#0F172A'
+BODY_Z = 1.45
+
+
+def body_radius(t):
+    # Profil kropli: t=0 spód, t=1 czubek.
+    return 0.93 * math.sin(math.pi * t) ** 0.62 * (1 - 0.34 * t ** 2)
+
+
+def body_z(t):
+    return BODY_Z - 0.85 + 1.9 * t
+
+
+def front(x, z, lift=0.0):
+    t = (z - body_z(0)) / 1.9
+    r = body_radius(t)
+    return (x, -math.sqrt(max(r * r - x * x, 0.01)) - lift, z)
+
+
+def lathe(color):
+    rings, seg = 40, 48
+    verts, faces = [], []
+    for i in range(rings + 1):
+        t = i / rings
+        r = max(body_radius(t), 0.001)
+        for j in range(seg):
+            a = 2 * math.pi * j / seg
+            verts.append((r * math.cos(a), r * math.sin(a), body_z(t)))
+    for i in range(rings):
+        for j in range(seg):
+            a, b = i * seg + j, i * seg + (j + 1) % seg
+            faces.append((a, b, b + seg, a + seg))
+    mesh = bpy.data.meshes.new('lumi')
+    mesh.from_pydata(verts, [], faces)
+    o = bpy.data.objects.new('lumi', mesh)
+    bpy.context.collection.objects.link(o)
+    return finish(o, color, smooth=True, rough=0.28, glow=0.12)
+
+
+def lumi(scheme, mood):
+    color, core, board = SCHEMES[scheme]
+    lathe(color)
+    ball((0, 0, 0.3), (1.25, 0.62, 0.14), board, rough=0.25)
+    ball((0, 0, 0.4), (0.95, 0.4, 0.06), core, glow=0.2)
+    for side in (-1, 1):
+        lift = 0.35 if mood == 'happy' else 0.0
+        ball((side * 1.08, -0.1, 1.3 + lift), (0.24, 0.17, 0.17), color, rot=(0, math.radians(-side * 20), 0),
+             glow=0.12)
+        ball(front(side * 0.55, 1.15), (0.17, 0.06, 0.1), '#FF6F91', glow=0.3)
+        x = side * 0.3
+        if mood == 'happy':
+            line([front(x + dx, 1.45 + 0.13 * (1 - (dx / 0.16) ** 2), 0.04) for dx in
+                  (-0.16, -0.08, 0, 0.08, 0.16)], 0.045, INK)
+        else:
+            ex, ey, ez = front(x, 1.45)
+            ball((ex, ey, ez), (0.16, 0.09, 0.2), INK, rough=0.15)
+            ball((ex - 0.05, ey - 0.09, ez + 0.07), 0.055, '#FFFFFF', glow=1.0)
+    if mood == 'miss':
+        ball(front(0, 1.05), (0.1, 0.06, 0.12), INK)
+    else:
+        depth = 0.2 if mood == 'happy' else 0.12
+        line([front(dx, 1.1 - depth * (1 - (dx / 0.2) ** 2), 0.04) for dx in (-0.2, -0.1, 0, 0.1, 0.2)],
+             0.045, INK)
+
+
+def crest(scheme):
+    _, core, _ = SCHEMES[scheme]
+    cone((0.02, 0, 2.62), 0.17, 0.0, 0.42, core, rot=(0, math.radians(8), 0), glow=0.4)
+    ball((0, 0, 2.45), 0.18, core, glow=0.4)
+
+
+def crown():
+    cyl((0, 0, 2.36), 0.46, 0.2, '#FFC61A', rough=0.2)
+    for i in range(6):
+        a = 2 * math.pi * i / 6 + math.pi / 6
+        p = (0.4 * math.cos(a), 0.4 * math.sin(a))
+        cone((*p, 2.62), 0.13, 0.0, 0.36, '#FFC61A', rough=0.2)
+        ball((*p, 2.83), 0.06, '#FF5A6E', glow=0.4)
+
+
+def cap():
+    ball((0, 0, 2.18), (0.68, 0.68, 0.4), '#E8273C')
+    ball((0.1, -0.55, 2.18), (0.5, 0.45, 0.07), '#8F1424', rot=(math.radians(8), 0, 0))
+    ball((0, 0, 2.58), 0.08, '#FFFFFF')
+
+
+def headphones():
+    line([(0.86 * math.cos(a), 0, 1.55 + 1.02 * math.sin(a)) for a in
+          (math.pi * i / 16 for i in range(17))], 0.09, '#22304A')
+    for side in (-1, 1):
+        ball((side * 0.88, -0.02, 1.55), (0.2, 0.32, 0.36), '#8E6CFF')
+        ball((side * 1.04, -0.02, 1.55), (0.08, 0.18, 0.2), '#3ED598', glow=0.5)
+
+
+def pixel_glasses():
+    for side in (-1, 1):
+        x, y, _ = front(side * 0.3, 1.46, 0.13)
+        box((x, y, 1.46), (0.46, 0.07, 0.3), INK, bevel=0.01)
+        box((x - 0.1, y - 0.045, 1.52), (0.1, 0.03, 0.08), '#FFFFFF', bevel=0, glow=0.8)
+    box((0, front(0, 1.5, 0.13)[1], 1.52), (0.2, 0.07, 0.07), INK, bevel=0.01)
+
+
+def cyber_goggles():
+    pts = [front(x / 10, 1.46, 0.12) for x in range(-6, 7)]
+    line(pts, 0.17, '#22304A')
+    line([(x, y - 0.13, z) for x, y, z in pts[1:-1]], 0.08, '#37F0E0', glow=0.9)
+
+
+ACCESSORIES = {'master_crown': crown, 'street_cap': cap, 'gaming_headphones': headphones,
+               'pixel_glasses': pixel_glasses, 'cyber_goggles': cyber_goggles}
+YAWS = {'l': -24, 'c': 0, 'r': 24}
+
+
+def lumi_camera():
+    tilt = math.radians(10)
+    dist, target = 12.0, 1.6
+    camera((0, -dist * math.cos(tilt), target + dist * math.sin(tilt)), (math.radians(90) - tilt, 0, 0),
+           type='ORTHO', ortho_scale=3.4)
+
+
+def turn(yaw):
+    root = bpy.data.objects.new('root', None)
+    bpy.context.collection.objects.link(root)
+    for o in list(bpy.context.collection.objects):
+        if o is not root and o.type in {'MESH', 'CURVE'}:
+            o.parent = root
+    root.rotation_euler.z = math.radians(yaw)
+
+
+def render_lumi():
+    for key, yaw in YAWS.items():
+        for scheme in SCHEMES:
+            for mood in ('idle', 'happy', 'miss'):
+                setup(256, 320)
+                lumi(scheme, mood)
+                turn(yaw)
+                lumi_camera()
+                render(f'lumi-{scheme}-{mood}-{key}')
+        # Nakładki: ten sam kadr, a ciało Lumi jako "holdout", żeby zasłaniało to, co z tyłu.
+        layers = dict(ACCESSORIES)
+        layers.update({f'crest-{s}': (lambda s=s: crest(s)) for s in SCHEMES})
+        for name, build in layers.items():
+            setup(256, 320)
+            lathe('#000000').is_holdout = True
+            build()
+            turn(yaw)
+            lumi_camera()
+            render(f'acc-{name}-{key}')
+
+
+os.makedirs(OUT, exist_ok=True)
+render_props()
+render_skylines()
+render_lumi()
+print('SURFER_ASSETS_DONE')

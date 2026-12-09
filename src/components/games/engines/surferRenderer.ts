@@ -1,111 +1,70 @@
 // src/components/games/engines/surferRenderer.ts
 // Wysokowydajny renderer Canvas 2D (60 FPS, budżet <4 ms/klatkę) dla Lumi Math Surfer.
 // - Limit DPR <= 2,
-// - Cache statycznego tła przebudowywany przy zmianie rozmiaru, DPR lub motywu,
+// - Cache statycznego tła przebudowywany przy zmianie rozmiaru, DPR lub przedmiotu,
+// - Grafiki 3D z Blendera (`scripts/blender/surfer_assets.py`) w `public/surfer/`,
 // - Stała pula 24 cząsteczek (zero alokacji w gorącej pętli),
-// - Pełne wsparcie Nocturne Dark / Solar Light oraz trybu prefers-reduced-motion.
+// - Jedna kolorowa wersja dla obu motywów; tryb prefers-reduced-motion zatrzymuje scenerię.
 
-import type { LumiColorSchemeId, LumiLoadout, ThemeMode } from '../../../types/domain';
+import type { LumiColorSchemeId, LumiLoadout, SubjectId } from '../../../types/domain';
 import {
   SURFER_VISIBLE_DEPTH_M,
   type SurferLane,
   type SurferSimulationState,
 } from '../../../lib/surfer/engine';
 
-export interface SurferThemePalette {
-  skyTop: string;
-  skyBottom: string;
-  horizonGlow: string;
-  gridLine: string;
-  trackBg: string;
-  trackEdge: string;
-  laneDivider: string;
-  laneHighlight: string;
-  markerStripe: string;
-  gateFrame: string;
-  gateFill: string;
-  gateActiveFrame: string;
-  gateActiveFill: string;
-  gateText: string;
-  gateActiveText: string;
-  obstacleFill: string;
-  obstacleStripe: string;
-  obstacleGlow: string;
-  success: string;
-  danger: string;
-  accent: string;
-  shadow: string;
-  geometryFace: string;
-  geometryEdge: string;
-  trackNear: string;
-}
-
-const NOCTURNE_PALETTE: SurferThemePalette = {
-  skyTop: '#060A13',
-  skyBottom: '#111C33',
-  horizonGlow: 'rgba(242, 202, 36, 0.20)',
-  gridLine: 'rgba(56, 189, 248, 0.12)',
-  trackBg: '#0D1526',
-  trackEdge: '#38BDF8',
-  laneDivider: 'rgba(148, 163, 184, 0.32)',
-  laneHighlight: 'rgba(242, 202, 36, 0.16)',
-  markerStripe: 'rgba(248, 250, 252, 0.14)',
-  gateFrame: '#33486B',
-  gateFill: 'rgba(25, 36, 61, 0.88)',
-  gateActiveFrame: '#F2CA24',
-  gateActiveFill: 'rgba(242, 202, 36, 0.24)',
-  gateText: '#CBD5E1',
-  gateActiveText: '#FEF08A',
-  obstacleFill: '#BE123C',
-  obstacleStripe: '#FDE047',
-  obstacleGlow: 'rgba(244, 63, 94, 0.35)',
-  success: '#10B981',
-  danger: '#F43F5E',
-  accent: '#F2CA24',
-  shadow: 'rgba(5, 8, 17, 0.55)',
-  geometryFace: '#1C2C47',
-  geometryEdge: '#456385',
-  trackNear: '#172339',
-};
-
-const SOLAR_PALETTE: SurferThemePalette = {
-  skyTop: '#EAE4D3',
-  skyBottom: '#FAF8F2',
-  horizonGlow: 'rgba(236, 196, 42, 0.26)',
-  gridLine: 'rgba(115, 88, 0, 0.10)',
-  trackBg: '#EFECE2',
-  trackEdge: '#9E7C00',
-  laneDivider: 'rgba(71, 85, 105, 0.28)',
-  laneHighlight: 'rgba(236, 196, 42, 0.22)',
-  markerStripe: 'rgba(15, 23, 42, 0.10)',
-  gateFrame: '#B8B09C',
-  gateFill: 'rgba(255, 255, 255, 0.92)',
-  gateActiveFrame: '#9E7C00',
-  gateActiveFill: 'rgba(236, 196, 42, 0.30)',
-  gateText: '#334155',
-  gateActiveText: '#0F172A',
+const PALETTE = {
+  laneDivider: 'rgba(255, 255, 255, 0.75)',
+  laneHighlight: 'rgba(255, 225, 77, 0.32)',
+  markerStripe: 'rgba(255, 255, 255, 0.28)',
+  gateFrame: '#5B4BC4',
+  gateFill: 'rgba(255, 255, 255, 0.95)',
+  gateActiveFrame: '#C98A00',
+  gateActiveFill: '#FFE14D',
+  gateText: '#1E1B4B',
+  gateActiveText: '#1E1B4B',
   obstacleFill: '#BE123C',
   obstacleStripe: '#FEF08A',
-  obstacleGlow: 'rgba(190, 18, 60, 0.24)',
   success: '#047857',
   danger: '#BE123C',
-  accent: '#ECC42A',
-  shadow: 'rgba(15, 23, 42, 0.20)',
-  geometryFace: '#E3D9BD',
-  geometryEdge: '#99835C',
-  trackNear: '#DED7C7',
+  accent: '#FFC61A',
+  shadow: 'rgba(15, 23, 42, 0.30)',
+  geometryFace: '#2E2670',
 };
 
-const LUMI_SCHEME_COLORS: Record<
-  LumiColorSchemeId,
-  { body: string; core: string; edge: string; board: string }
+type SurferPalette = typeof PALETTE;
+
+const SCENES: Record<
+  SubjectId,
+  { sky: [string, string]; ground: [string, string]; road: [string, string]; rail: string }
 > = {
-  gold_spark: { body: '#F2CA24', core: '#FEF9C3', edge: '#9E7C00', board: '#38BDF8' },
-  blue_wave: { body: '#38BDF8', core: '#E0F2FE', edge: '#0369A1', board: '#F2CA24' },
-  emerald_pulse: { body: '#34D399', core: '#D1FAE5', edge: '#065F46', board: '#F2CA24' },
-  ice_crystal: { body: '#7DD3FC', core: '#F0F9FF', edge: '#075985', board: '#A855F7' },
-  crimson_comet: { body: '#FB7185', core: '#FFE4E6', edge: '#9F1239', board: '#F2CA24' },
+  math: { sky: ['#3FA9F5', '#CDEEFF'], ground: ['#9BE56B', '#3FB95A'], road: ['#8B7BE8', '#5546B8'], rail: '#FFE14D' },
+  polish: { sky: ['#8E6CFF', '#FFD6EC'], ground: ['#FFD27A', '#F0954A'], road: ['#4FB7B0', '#23807F'], rail: '#FFF3B0' },
+  english: { sky: ['#2F7BE0', '#BFE3FF'], ground: ['#C9D3E8', '#8E9BBC'], road: ['#58637F', '#2F3852'], rail: '#FF5A6E' },
 };
+
+// Kolory deski i ciała Lumi (smuga + zastępczy kształt, zanim wczyta się grafika).
+const LUMI_SCHEME_COLORS: Record<LumiColorSchemeId, { body: string; board: string }> = {
+  gold_spark: { body: '#FFC61A', board: '#33B5FF' },
+  blue_wave: { body: '#38BDF8', board: '#FFC61A' },
+  emerald_pulse: { body: '#34D399', board: '#FF7AC6' },
+  ice_crystal: { body: '#9BE2FF', board: '#A855F7' },
+  crimson_comet: { body: '#FB6178', board: '#FFC61A' },
+};
+
+const spriteCache = new Map<string, HTMLImageElement>();
+
+/** Zwraca grafikę, gdy jest już wczytana; w przeciwnym razie zleca pobranie. */
+function sprite(name: string): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  let image = spriteCache.get(name);
+  if (!image) {
+    image = new Image();
+    image.src = `/surfer/${name}.webp`;
+    spriteCache.set(name, image);
+  }
+  return image.complete && image.naturalWidth > 0 ? image : null;
+}
 
 interface Particle {
   active: boolean;
@@ -217,21 +176,26 @@ const GATE_FONTS = Array.from({ length: 10 }, (_, index) =>
   `800 ${index + 10}px "Plus Jakarta Sans", system-ui, sans-serif`
 );
 
+const HORIZON = 0.42;
+const BOTTOM = 0.96;
+const TOP_HALF_W = 0.07;
+const BOTTOM_HALF_W = 0.37;
+const SCENERY_SPACING_M = 7;
+const SCENERY_VARIANTS = 4;
+
 function projectDepth(
   relZ: number,
   width: number,
   height: number,
-  point: ProjectedPoint
+  point: ProjectedPoint,
+  minZ = -2
 ): void {
-  const horizonY = height * 0.23;
-  const bottomY = height * 0.96;
-  const clamped = Math.max(-2, Math.min(SURFER_VISIBLE_DEPTH_M, relZ));
+  const horizonY = height * HORIZON;
+  const clamped = Math.max(minZ, Math.min(SURFER_VISIBLE_DEPTH_M, relZ));
   const u = 1 - clamped / SURFER_VISIBLE_DEPTH_M;
   const p = Math.pow(Math.max(0, u), 2.1);
-  const topHalfW = width * 0.13;
-  const bottomHalfW = width * 0.48;
-  point.y = horizonY + (bottomY - horizonY) * p;
-  point.halfWidth = topHalfW + (bottomHalfW - topHalfW) * p;
+  point.y = horizonY + (height * BOTTOM - horizonY) * p;
+  point.halfWidth = width * (TOP_HALF_W + (BOTTOM_HALF_W - TOP_HALF_W) * p);
   point.scale = 0.28 + 0.72 * p;
 }
 
@@ -245,7 +209,7 @@ export class SurferCanvasRenderer {
   private cachedWidth = 0;
   private cachedHeight = 0;
   private cachedDpr = 0;
-  private cachedTheme: ThemeMode | null = null;
+  private cachedKey = '';
   private readonly point: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0 };
   private readonly playerPosition = { x: 0, y: 0 };
 
@@ -253,13 +217,14 @@ export class SurferCanvasRenderer {
     width: number,
     height: number,
     dpr: number,
-    theme: ThemeMode,
-    palette: SurferThemePalette
+    subject: SubjectId
   ): HTMLCanvasElement | null {
     if (typeof document === 'undefined') return null;
+    const skyline = sprite(`${subject}-skyline`);
+    const key = `${subject}:${skyline ? 1 : 0}`;
     if (
       this.bgCache && this.cachedWidth === width && this.cachedHeight === height &&
-      this.cachedDpr === dpr && this.cachedTheme === theme
+      this.cachedDpr === dpr && this.cachedKey === key
     ) return this.bgCache;
 
     const canvas = this.bgCache ?? document.createElement('canvas');
@@ -269,176 +234,116 @@ export class SurferCanvasRenderer {
     if (!ctx) return null;
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
 
-    const horizonY = height * 0.23;
-    const bottomY = height * 0.96;
+    const scene = SCENES[subject];
+    const horizonY = height * HORIZON;
     const center = width / 2;
+    const vertical = (from: number, to: number, [top, bottom]: [string, string]) => {
+      const gradient = ctx.createLinearGradient(0, from, 0, to);
+      gradient.addColorStop(0, top);
+      gradient.addColorStop(1, bottom);
+      return gradient;
+    };
 
-    // Niebo
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
-    skyGrad.addColorStop(0, palette.skyTop);
-    skyGrad.addColorStop(1, palette.skyBottom);
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = vertical(0, horizonY, scene.sky);
+    ctx.fillRect(0, 0, width, horizonY);
 
-    // Subtelne gwiazdki / pyłki światła w niebie (cache'owane w backdropie)
-    ctx.fillStyle = theme === 'light' ? 'rgba(158, 124, 0, 0.16)' : 'rgba(224, 242, 254, 0.35)';
-    for (let s = 0; s < 18; s += 1) {
-      const sx = ((s * 73 + 19) % 97) / 97 * width;
-      const sy = ((s * 41 + 7) % 83) / 83 * (horizonY * 0.9);
-      const sr = (s % 3 === 0 ? 1.8 : 1.1);
+    // Chmurki.
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    for (const [cx, cy, r] of [[0.16, 0.42, 0.05], [0.68, 0.28, 0.065], [0.92, 0.55, 0.04]]) {
       ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      for (const [dx, dy, k] of [[-1.1, 0.25, 0.7], [0, 0, 1], [1.1, 0.3, 0.75]]) {
+        ctx.moveTo(width * (cx + dx * r) + width * r * k, horizonY * cy + width * r * dy);
+        ctx.arc(width * (cx + dx * r), horizonY * cy + width * r * dy, width * r * k, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
 
-    // Poświata na horyzoncie
-    const glowGrad = ctx.createRadialGradient(
-      width / 2,
-      horizonY,
-      4,
-      width / 2,
-      horizonY,
-      width * 0.45
-    );
-    glowGrad.addColorStop(0, palette.horizonGlow);
-    glowGrad.addColorStop(1, 'transparent');
-    ctx.fillStyle = glowGrad;
-    ctx.fillRect(0, 0, width, horizonY * 2.2);
-
-    // Zbieżne linie podłoża i poprzeczne poziomy zagęszczają się przy horyzoncie.
-    ctx.strokeStyle = palette.gridLine;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let column = -8; column <= 8; column += 1) {
-      ctx.moveTo(center + column * width * 0.027, horizonY);
-      ctx.lineTo(center + column * width * 0.18, height);
+    // Daleki plan: panorama lekko przygaszona mgiełką, żeby odsunęła się w głąb.
+    if (skyline) {
+      const skylineW = Math.max(width * 1.5, 520);
+      const skylineH = skylineW / 4;
+      ctx.globalAlpha = 0.62;
+      ctx.drawImage(skyline, center - skylineW / 2, horizonY - skylineH * 0.93, skylineW, skylineH);
+      ctx.globalAlpha = 1;
     }
-    for (let row = 1; row <= 13; row += 1) {
-      const y = horizonY + (height - horizonY) * (row / 13) ** 2.4;
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-    }
-    ctx.stroke();
-    this.drawHorizonGeometry(ctx, width, height, horizonY, palette);
 
-    // Tor i wąskie szyny prowadzące wzrok w głąb sceny.
-    const topHalfW = width * 0.13;
-    const bottomHalfW = width * 0.48;
-    const bottomEdge = bottomHalfW + (bottomHalfW - topHalfW) * (height - bottomY) / (bottomY - horizonY);
-    const trackGradient = ctx.createLinearGradient(0, horizonY, 0, height);
-    trackGradient.addColorStop(0, palette.trackBg);
-    trackGradient.addColorStop(1, palette.trackNear);
-    ctx.fillStyle = trackGradient;
-    ctx.beginPath();
-    ctx.moveTo(center - topHalfW, horizonY);
-    ctx.lineTo(center + topHalfW, horizonY);
-    ctx.lineTo(center + bottomEdge, height);
-    ctx.lineTo(center - bottomEdge, height);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillStyle = vertical(horizonY, height, scene.ground);
+    ctx.fillRect(0, horizonY, width, height - horizonY);
 
-    const rail = ctx.createLinearGradient(0, horizonY, 0, height);
-    rail.addColorStop(0, palette.accent);
-    rail.addColorStop(0.35, palette.trackEdge);
-    rail.addColorStop(1, palette.geometryEdge);
-    ctx.strokeStyle = rail;
-    for (const inset of [1, 0.96]) {
-      ctx.lineWidth = inset === 1 ? 2 : 1;
+    // Tor: przedłużony pod dolną krawędź tą samą linią perspektywy.
+    const topHalfW = width * TOP_HALF_W;
+    const bottomHalfW = width * BOTTOM_HALF_W;
+    const edge = bottomHalfW + (bottomHalfW - topHalfW) * (1 - BOTTOM) / (BOTTOM - HORIZON);
+    const strip = (fromFrac: number, toFrac: number) => {
       ctx.beginPath();
-      ctx.moveTo(center - topHalfW * inset, horizonY);
-      ctx.lineTo(center - bottomEdge * inset, height);
-      ctx.moveTo(center + topHalfW * inset, horizonY);
-      ctx.lineTo(center + bottomEdge * inset, height);
-      ctx.stroke();
-    }
+      ctx.moveTo(center + topHalfW * fromFrac, horizonY);
+      ctx.lineTo(center + topHalfW * toFrac, horizonY);
+      ctx.lineTo(center + edge * toFrac, height);
+      ctx.lineTo(center + edge * fromFrac, height);
+      ctx.closePath();
+      ctx.fill();
+    };
+    ctx.fillStyle = scene.rail;
+    strip(-1.1, 1.1);
+    ctx.fillStyle = vertical(horizonY, height, scene.road);
+    strip(-1, 1);
+    ctx.fillStyle = PALETTE.laneDivider;
+    strip(-0.345, -0.322);
+    strip(0.322, 0.345);
 
-    // Linie podziału 3 torów
-    ctx.strokeStyle = palette.laneDivider;
-    ctx.lineWidth = 1.5;
-    for (const split of [-1 / 3, 1 / 3]) {
-      ctx.beginPath();
-      ctx.moveTo(center + topHalfW * split, horizonY);
-      ctx.lineTo(center + bottomEdge * split, height);
-      ctx.stroke();
-    }
-
-    // Linia horyzontu
-    ctx.strokeStyle = palette.trackEdge;
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    ctx.lineTo(width, horizonY);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
+    // Mgiełka na horyzoncie.
+    const haze = ctx.createLinearGradient(0, horizonY - height * 0.04, 0, horizonY + height * 0.12);
+    haze.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    haze.addColorStop(0.3, 'rgba(255, 255, 255, 0.55)');
+    haze.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, horizonY - height * 0.04, width, height * 0.16);
 
     this.bgCache = canvas;
     this.cachedWidth = width;
     this.cachedHeight = height;
     this.cachedDpr = dpr;
-    this.cachedTheme = theme;
+    this.cachedKey = key;
     return canvas;
   }
 
-  private drawHorizonGeometry(
+  /** Dekoracje po obu stronach toru, od najdalszych; prawa strona to lustrzane odbicie. */
+  private drawScenery(
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
-    horizonY: number,
-    palette: SurferThemePalette
+    travelled: number,
+    subject: SubjectId
   ): void {
-    const unit = Math.min(width * 0.054, height * 0.064);
-    ctx.save();
-    ctx.translate(0, horizonY);
-    ctx.lineWidth = 1.25;
-    ctx.fillStyle = palette.geometryFace;
-    ctx.strokeStyle = palette.geometryEdge;
+    const base = Math.floor(travelled / SCENERY_SPACING_M);
+    const offset = travelled - base * SCENERY_SPACING_M;
+    const count = Math.ceil(SURFER_VISIBLE_DEPTH_M / SCENERY_SPACING_M);
+    const proj = this.point;
 
-    // Stożek i elipsa podstawy.
-    const coneX = width * 0.15;
-    ctx.beginPath();
-    ctx.moveTo(coneX - unit, 0);
-    ctx.lineTo(coneX, -2.7 * unit);
-    ctx.lineTo(coneX + unit, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(coneX, 0, unit, unit * 0.28, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    for (let i = count; i >= 0; i -= 1) {
+      for (let side = 1; side >= 0; side -= 1) {
+        const relZ = i * SCENERY_SPACING_M - offset + side * (SCENERY_SPACING_M / 2);
+        if (relZ > SURFER_VISIBLE_DEPTH_M) continue;
+        const image = sprite(`${subject}-${(base + i + side * 2) % SCENERY_VARIANTS}`);
+        if (!image) continue;
+        projectDepth(relZ, width, height, proj, -SCENERY_SPACING_M);
+        // Na szerokim ekranie wysokość dekoracji ogranicza wysokość sceny, nie jej szerokość.
+        const imageH = proj.halfWidth * 1.9 * Math.min(1, (height * 1.05) / width);
+        const imageW = (imageH * 2) / 3;
 
-    // Graniastosłup i jego widoczne krawędzie.
-    const prismX = width * 0.78;
-    ctx.beginPath();
-    ctx.moveTo(prismX, 0);
-    ctx.lineTo(prismX, -unit * 1.65);
-    ctx.lineTo(prismX + unit * 0.8, -unit * 2.45);
-    ctx.lineTo(prismX + unit * 2.05, -unit * 2.45);
-    ctx.lineTo(prismX + unit * 2.05, -unit * 0.8);
-    ctx.lineTo(prismX + unit * 1.25, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(prismX, -unit * 1.65);
-    ctx.lineTo(prismX + unit * 1.25, -unit * 1.65);
-    ctx.lineTo(prismX + unit * 2.05, -unit * 2.45);
-    ctx.moveTo(prismX + unit * 1.25, -unit * 1.65);
-    ctx.lineTo(prismX + unit * 1.25, 0);
-    ctx.stroke();
-
-    // Osie układu współrzędnych.
-    const axisX = width * 0.31;
-    ctx.beginPath();
-    ctx.moveTo(axisX, -unit * 2.2);
-    ctx.lineTo(axisX, -unit * 0.22);
-    ctx.moveTo(axisX - unit * 0.7, -unit * 0.75);
-    ctx.lineTo(axisX + unit, -unit * 0.75);
-    ctx.moveTo(axisX - unit * 0.35, -unit * 1.2);
-    ctx.lineTo(axisX + unit * 0.6, -unit * 1.85);
-    ctx.stroke();
-    ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (SURFER_VISIBLE_DEPTH_M - relZ) / 8);
+        ctx.translate(width / 2, proj.y);
+        if (side === 1) ctx.scale(-1, 1);
+        ctx.translate(-proj.halfWidth * 1.15 - imageW * 0.42, 0);
+        ctx.fillStyle = PALETTE.shadow;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, imageW * 0.36, imageW * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(image, -imageW / 2, -imageH * 0.97, imageW, imageH);
+        ctx.restore();
+      }
+    }
   }
 
   public getPlayerScreenPosition(
@@ -459,17 +364,16 @@ export class SurferCanvasRenderer {
     state: SurferSimulationState,
     fx: SurferFxState,
     options: {
-      theme: ThemeMode;
+      subject: SubjectId;
       colorScheme: LumiColorSchemeId;
       loadout?: Partial<LumiLoadout>;
       reducedMotion: boolean;
       dpr: number;
     }
   ): void {
-    const palette =
-      options.theme === 'light' ? SOLAR_PALETTE : NOCTURNE_PALETTE;
-    const lumiColors =
-      LUMI_SCHEME_COLORS[options.colorScheme] ?? LUMI_SCHEME_COLORS.gold_spark;
+    const palette = PALETTE;
+    const lumiScheme: LumiColorSchemeId =
+      options.colorScheme in LUMI_SCHEME_COLORS ? options.colorScheme : 'gold_spark';
 
     ctx.save();
     if (!options.reducedMotion && fx.shakeTimer > 0) {
@@ -480,13 +384,15 @@ export class SurferCanvasRenderer {
     }
 
     // 1. Cache statycznego tła
-    const backdrop = this.ensureBackdrop(width, height, options.dpr, options.theme, palette);
+    const backdrop = this.ensureBackdrop(width, height, options.dpr, options.subject);
     if (backdrop) {
       ctx.drawImage(backdrop, 0, 0, width, height);
     } else {
-      ctx.fillStyle = palette.skyTop;
+      ctx.fillStyle = SCENES[options.subject].sky[0];
       ctx.fillRect(0, 0, width, height);
     }
+
+    this.drawScenery(ctx, width, height, options.reducedMotion ? 0 : state.playerZ, options.subject);
 
     // 2. Podświetlenie aktywnego toru Lumi (czytelny kontrast bez koloru: szeroki pas + strzałka)
     this.drawActiveLaneHighlight(ctx, width, height, state.lane, palette);
@@ -513,7 +419,7 @@ export class SurferCanvasRenderer {
         const side = i % 2 === 0 ? -1 : 1;
         const laneFrac = 0.78 + (i % 3) * 0.1;
         const speedY = ((state.tick * 11 + i * 47) % (height * 0.78)) + height * 0.22;
-        const startX = width / 2 + side * (width * 0.2 + (speedY / height) * width * 0.26 * laneFrac);
+        const startX = width / 2 + side * (width * 0.12 + (speedY / height) * width * 0.26 * laneFrac);
         ctx.beginPath();
         ctx.moveTo(startX, speedY);
         ctx.lineTo(startX + side * 6, speedY + 18);
@@ -550,7 +456,7 @@ export class SurferCanvasRenderer {
       width,
       height,
       state,
-      lumiColors,
+      lumiScheme,
       palette,
       fx,
       options.loadout,
@@ -591,12 +497,13 @@ export class SurferCanvasRenderer {
     width: number,
     height: number,
     lane: SurferLane,
-    palette: SurferThemePalette
+    palette: SurferPalette
   ): void {
-    const horizonY = height * 0.23;
-    const bottomY = height * 0.96 + height * 0.06;
-    const topHalfW = width * 0.13;
-    const bottomHalfW = width * 0.48;
+    const horizonY = height * HORIZON;
+    const bottomY = height;
+    const topHalfW = width * TOP_HALF_W;
+    const bottomHalfW =
+      width * (BOTTOM_HALF_W + (BOTTOM_HALF_W - TOP_HALF_W) * (1 - BOTTOM) / (BOTTOM - HORIZON));
     const leftEdgeFrac = -1 + (lane * 2) / 3;
     const rightEdgeFrac = -1 + ((lane + 1) * 2) / 3;
 
@@ -616,7 +523,7 @@ export class SurferCanvasRenderer {
     height: number,
     relZ: number,
     lanes: SurferLane[],
-    palette: SurferThemePalette
+    palette: SurferPalette
   ): void {
     const proj = this.point;
     projectDepth(relZ, width, height, proj);
@@ -659,7 +566,7 @@ export class SurferCanvasRenderer {
     resolved: boolean,
     outcome: 'hit' | 'miss' | undefined,
     correctLane: SurferLane,
-    palette: SurferThemePalette
+    palette: SurferPalette
   ): void {
     const proj = this.point;
     projectDepth(relZ, width, height, proj);
@@ -737,238 +644,83 @@ export class SurferCanvasRenderer {
     width: number,
     height: number,
     state: SurferSimulationState,
-    lumiColors: { body: string; core: string; edge: string; board: string },
-    palette: SurferThemePalette,
+    scheme: LumiColorSchemeId,
+    palette: SurferPalette,
     fx: SurferFxState,
     loadout: Partial<LumiLoadout> | undefined,
     reducedMotion: boolean
   ): void {
+    const colors = LUMI_SCHEME_COLORS[scheme];
     const proj = this.point;
     projectDepth(4, width, height, proj);
     const cx = laneCenterX(reducedMotion ? state.lane : state.visualLane, width, proj.halfWidth);
     const groundY = proj.y;
     const jumpPx = state.jumpHeight * 74;
-    const bobPx = reducedMotion
-      ? 0
-      : state.jumpHeight > 0
-        ? 0
-        : Math.sin(state.tick * 0.22) * 2.5;
-    const lumiY = groundY - jumpPx + bobPx;
-    const tiltRad = reducedMotion
-      ? 0
-      : Math.max(-0.24, Math.min(0.24, (state.lane - state.visualLane) * 0.36));
+    const bobPx = reducedMotion || state.jumpHeight > 0 ? 0 : Math.sin(state.tick * 0.22) * 2.5;
+    const laneDelta = state.lane - state.visualLane;
+    const tiltRad = reducedMotion ? 0 : Math.max(-0.2, Math.min(0.2, laneDelta * 0.3));
+    const spriteH = Math.max(96, Math.min(140, height * 0.31));
+    const spriteW = spriteH * 0.8;
 
     // Cień na torze (maleje przy skoku)
     const shadowScale = Math.max(0.45, 1 - state.jumpHeight * 0.55);
     ctx.fillStyle = palette.shadow;
     ctx.beginPath();
-    ctx.ellipse(cx, groundY + 4, 26 * shadowScale, 7.5 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, groundY + 5, spriteW * 0.38 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.save();
-    ctx.translate(cx, lumiY);
+    ctx.translate(cx, groundY - jumpPx + bobPx);
     ctx.rotate(tiltRad);
-    ctx.scale(1.12, 1.12);
-
-    // Aura żarówki Lumi (silniejsza przy serii >= 3)
-    const auraRadius = state.streak >= 3 ? 34 : 26;
-    ctx.fillStyle = lumiColors.body;
-    ctx.globalAlpha = state.streak >= 3 ? 0.2 : 0.11;
-    ctx.beginPath();
-    ctx.arc(0, -26, auraRadius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
 
     if (!reducedMotion) {
       const trailLength = 22 + state.jumpHeight * 22 + (state.streak >= 3 ? 8 : 0);
-      ctx.fillStyle = state.streak >= 3 ? palette.accent : lumiColors.board;
-      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = state.streak >= 3 ? palette.accent : colors.board;
+      ctx.globalAlpha = 0.55;
       ctx.beginPath();
-      ctx.moveTo(-21, 4);
-      ctx.quadraticCurveTo(-15, trailLength * 0.65, -5, trailLength);
-      ctx.quadraticCurveTo(13, trailLength * 0.58, 21, 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 0.62;
-      ctx.beginPath();
-      ctx.moveTo(-9, 5);
-      ctx.quadraticCurveTo(-4, trailLength * 0.64, -3, trailLength * 0.79);
-      ctx.quadraticCurveTo(7, trailLength * 0.44, 11, 5);
+      ctx.moveTo(-spriteW * 0.34, 3);
+      ctx.quadraticCurveTo(-12, trailLength * 0.7, 0, trailLength);
+      ctx.quadraticCurveTo(12, trailLength * 0.7, spriteW * 0.34, 3);
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 1;
     }
 
-    // Deskolotka Lumi
-    ctx.fillStyle = lumiColors.board;
-    ctx.strokeStyle = lumiColors.edge;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 24, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Jasna krawędź pokładu.
-    ctx.fillStyle = lumiColors.core;
-    ctx.globalAlpha = 0.75;
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 13, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // Szklana bańka przechodzi w szyjkę nad gwintem.
-    ctx.fillStyle = lumiColors.body;
-    ctx.strokeStyle = lumiColors.edge;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(-7, -7);
-    ctx.bezierCurveTo(-7, -15, -17, -16, -17, -28);
-    ctx.bezierCurveTo(-17, -37, -10, -44, 0, -44);
-    ctx.bezierCurveTo(10, -44, 17, -37, 17, -28);
-    ctx.bezierCurveTo(17, -16, 7, -15, 7, -7);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Wewnętrzne światło
-    ctx.fillStyle = lumiColors.core;
-    ctx.globalAlpha = 0.72;
-    ctx.beginPath();
-    ctx.ellipse(-6, -34, 3.2, 5.2, 0.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // Gwint i żarnik.
-    ctx.fillStyle = lumiColors.edge;
-    ctx.beginPath();
-    ctx.roundRect(-8, -9, 16, 9, 2);
-    ctx.fill();
-    ctx.strokeStyle = lumiColors.core;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-5, -5);
-    ctx.lineTo(5, -7);
-    ctx.moveTo(-5, -2);
-    ctx.lineTo(5, -4);
-    ctx.moveTo(-3, -10);
-    ctx.lineTo(-5, -16);
-    ctx.lineTo(-2, -14);
-    ctx.lineTo(2, -16);
-    ctx.lineTo(5, -14);
-    ctx.lineTo(3, -10);
-    ctx.stroke();
-
-    // Policzki Lumi
-    const eyeShift = Math.max(-2.5, Math.min(2.5, (state.lane - state.visualLane) * 5));
-    ctx.fillStyle = '#FB7185';
-    ctx.globalAlpha = 0.45;
-    ctx.beginPath();
-    ctx.ellipse(-10 + eyeShift * 0.7, -23.5, 2.8, 1.7, 0, 0, Math.PI * 2);
-    ctx.ellipse(10 + eyeShift * 0.7, -23.5, 2.8, 1.7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // Mimika oczu i buzi reagująca na trafienie / pomyłkę / skok
-    const isHappyFlash = fx.flashTimer > 0 && fx.flashKind === 'hit';
-    const isMissFlash = fx.flashTimer > 0 && fx.flashKind === 'miss';
-    const isJumping = state.jumpHeight > 0.18;
-
-    if (isHappyFlash) {
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'round';
+    // Aura z wyposażenia i poświata serii.
+    if (state.streak >= 3 || (loadout?.aura && loadout.aura !== 'none')) {
+      ctx.strokeStyle = loadout?.aura === 'plasma_ring' ? '#37F0E0' : palette.accent;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(-5.5 + eyeShift, -26, 2.6, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(5.5 + eyeShift, -26, 2.6, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = '#0F172A';
-      ctx.beginPath();
-      ctx.arc(-5.5 + eyeShift, -27, isJumping ? 2.6 : 2.4, 0, Math.PI * 2);
-      ctx.moveTo(7.9 + eyeShift, -27);
-      ctx.arc(5.5 + eyeShift, -27, isJumping ? 2.6 : 2.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(-6.2 + eyeShift, -28, 0.95, 0, Math.PI * 2);
-      ctx.moveTo(5.7 + eyeShift, -28);
-      ctx.arc(4.8 + eyeShift, -28, 0.95, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Okulary z wyposażenia Lumi
-    if (loadout?.eyewear && loadout.eyewear !== 'none') {
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.strokeStyle = palette.accent;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(-10.5 + eyeShift, -30, 8.5, 5.5, 1.6);
-      ctx.roundRect(2 + eyeShift, -30, 8.5, 5.5, 1.6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-2 + eyeShift, -27.5);
-      ctx.lineTo(2 + eyeShift, -27.5);
+      ctx.ellipse(0, -spriteH * 0.38, spriteW * 0.52, spriteH * 0.42, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Usta
-    ctx.strokeStyle = '#0F172A';
-    ctx.lineWidth = 1.8;
-    ctx.lineCap = 'round';
-    if (isMissFlash) {
-      ctx.beginPath();
-      ctx.arc(eyeShift * 0.5, -22.5, 2.1, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(eyeShift * 0.5, -23.5, isJumping || isHappyFlash ? 4.2 : 3.6, 0.12 * Math.PI, 0.88 * Math.PI);
-      ctx.stroke();
-    }
+    const flash = fx.flashTimer > 0 ? fx.flashKind : 'none';
+    const mood = flash === 'miss' ? 'miss' : flash === 'hit' || state.jumpHeight > 0.18 ? 'happy' : 'idle';
+    const yaw = reducedMotion || Math.abs(laneDelta) < 0.15 ? 'c' : laneDelta < 0 ? 'l' : 'r';
+    // Zlecamy od razu wszystkie ujęcia, żeby pierwsza zmiana toru nie czekała na sieć.
+    for (const m of ['idle', 'happy', 'miss']) for (const y of ['l', 'c', 'r']) sprite(`lumi-${scheme}-${m}-${y}`);
+    const body = sprite(`lumi-${scheme}-${mood}-${yaw}`) ?? sprite(`lumi-${scheme}-idle-c`);
+    const top = -spriteH * 0.877;
 
-    // Nakrycie głowy z wyposażenia Lumi (korona / czapka / opaska)
-    if (loadout?.headgear && loadout.headgear !== 'none') {
-      if (loadout.headgear.includes('crown') || loadout.headgear.includes('korona')) {
-        ctx.fillStyle = '#F2CA24';
-        ctx.strokeStyle = '#9E7C00';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-8, -42);
-        ctx.lineTo(-9, -51);
-        ctx.lineTo(-3, -46);
-        ctx.lineTo(0, -53);
-        ctx.lineTo(3, -46);
-        ctx.lineTo(9, -51);
-        ctx.lineTo(8, -42);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = '#38BDF8';
-        ctx.strokeStyle = '#0369A1';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(0, -41, 11, Math.PI, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillRect(-12, -42, 24, 3);
+    if (body) {
+      ctx.drawImage(body, -spriteW / 2, top, spriteW, spriteH);
+      const headgear = loadout?.headgear ?? 'none';
+      const eyewear = loadout?.eyewear ?? 'none';
+      // Płomyk chowa się pod czapką i koroną, tak jak w `LumiMascot`.
+      const layers = [
+        headgear === 'street_cap' || headgear === 'master_crown' ? 'none' : `crest-${scheme}`,
+        eyewear,
+        headgear,
+      ];
+      for (const layer of layers) {
+        const image = layer === 'none' ? null : sprite(`acc-${layer}-${yaw}`);
+        if (image) ctx.drawImage(image, -spriteW / 2, top, spriteW, spriteH);
       }
-    }
-
-    // Iskierka towarzysząca przy deskolotce (aura)
-    if (loadout?.aura && loadout.aura !== 'none') {
-      const orbBob = reducedMotion ? 0 : Math.sin(state.tick * 0.3) * 3;
-      ctx.fillStyle = palette.accent;
+    } else {
+      ctx.fillStyle = colors.body;
       ctx.beginPath();
-      ctx.arc(24, -18 + orbBob, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(23, -19 + orbBob, 1.4, 0, Math.PI * 2);
+      ctx.arc(0, -spriteH * 0.35, spriteW * 0.3, 0, Math.PI * 2);
       ctx.fill();
     }
 

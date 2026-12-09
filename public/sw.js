@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
 
   if (/^\/(?:app|waitlist\/potwierdz)(?:\/|$)/i.test(url.pathname)) return;
 
-  if (url.pathname.startsWith('/icons/')) {
+  if (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/surfer/')) {
     const cache = openStaticCache();
     const refreshed = cache.then((storage) => fetchAndCache(request, storage, { cache: 'no-cache' }));
     event.waitUntil(refreshed.catch(() => {}));
