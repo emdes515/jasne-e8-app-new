@@ -341,14 +341,16 @@ def render_skylines():
 # --- Lumi ---
 
 SCHEMES = {
-    'gold_spark': ('#FFC61A', '#FFF3B0', '#33B5FF'),
-    'blue_wave': ('#38BDF8', '#E0F2FE', '#FFC61A'),
-    'emerald_pulse': ('#34D399', '#D1FAE5', '#FF7AC6'),
-    'ice_crystal': ('#9BE2FF', '#FFFFFF', '#A855F7'),
-    'crimson_comet': ('#FB6178', '#FFE4E6', '#FFC61A'),
+    'gold_spark': ('#FFC61A', '#FFF3B0'),
+    'blue_wave': ('#38BDF8', '#E0F2FE'),
+    'emerald_pulse': ('#34D399', '#D1FAE5'),
+    'ice_crystal': ('#9BE2FF', '#FFFFFF'),
+    'crimson_comet': ('#FB6178', '#FFE4E6'),
 }
 INK = '#0F172A'
 BODY_Z = 1.45
+# Ciało i dodatki są unoszone o tyle, żeby pod spodem zmieściły się nogi.
+LIFT = 0.45
 
 
 def body_radius(t):
@@ -387,10 +389,8 @@ def lathe(color):
 
 
 def lumi(scheme, mood):
-    color, core, board = SCHEMES[scheme]
+    color, _ = SCHEMES[scheme]
     lathe(color)
-    ball((0, 0, 0.3), (1.25, 0.62, 0.14), board, rough=0.25)
-    ball((0, 0, 0.4), (0.95, 0.4, 0.06), core, glow=0.2)
     for side in (-1, 1):
         lift = 0.35 if mood == 'happy' else 0.0
         ball((side * 1.08, -0.1, 1.3 + lift), (0.24, 0.17, 0.17), color, rot=(0, math.radians(-side * 20), 0),
@@ -413,7 +413,7 @@ def lumi(scheme, mood):
 
 
 def crest(scheme):
-    _, core, _ = SCHEMES[scheme]
+    _, core = SCHEMES[scheme]
     cone((0.02, 0, 2.62), 0.17, 0.0, 0.42, core, rot=(0, math.radians(8), 0), glow=0.4)
     ball((0, 0, 2.45), 0.18, core, glow=0.4)
 
@@ -462,17 +462,19 @@ YAWS = {'l': -24, 'c': 0, 'r': 24}
 
 def lumi_camera():
     tilt = math.radians(10)
-    dist, target = 12.0, 1.6
+    # Punkt styku z ziemią (0,0,0) wypada na 0.954 wysokości kadru.
+    dist, target = 12.0, 1.75
     camera((0, -dist * math.cos(tilt), target + dist * math.sin(tilt)), (math.radians(90) - tilt, 0, 0),
-           type='ORTHO', ortho_scale=3.4)
+           type='ORTHO', ortho_scale=3.8)
 
 
-def turn(yaw):
+def turn(yaw, lift=0.0):
     root = bpy.data.objects.new('root', None)
     bpy.context.collection.objects.link(root)
     for o in list(bpy.context.collection.objects):
-        if o is not root and o.type in {'MESH', 'CURVE'}:
+        if o is not root and o.parent is None and o.type in {'MESH', 'CURVE', 'EMPTY'}:
             o.parent = root
+    root.location.z = lift
     root.rotation_euler.z = math.radians(yaw)
 
 
@@ -482,7 +484,7 @@ def render_lumi():
             for mood in ('idle', 'happy', 'miss'):
                 setup(256, 320)
                 lumi(scheme, mood)
-                turn(yaw)
+                turn(180 - yaw, LIFT)  # tyłem do kamery: Lumi biegnie w głąb toru
                 lumi_camera()
                 render(f'lumi-{scheme}-{mood}-{key}')
         # Nakładki: ten sam kadr, a ciało Lumi jako "holdout", żeby zasłaniało to, co z tyłu.
@@ -492,13 +494,135 @@ def render_lumi():
             setup(256, 320)
             lathe('#000000').is_holdout = True
             build()
-            turn(yaw)
+            turn(180 - yaw, LIFT)  # tyłem do kamery: Lumi biegnie w głąb toru
             lumi_camera()
             render(f'acc-{name}-{key}')
+
+
+# --- Nogi (rysowane pod ciałem, wspólne dla wszystkich kolorów) ---
+
+# Cykl biegu jednej nogi widzianej z przodu: (stopa y, stopa z, kolano y, kolano z, obrót buta w stopniach).
+# y < 0 to w stronę kamery; z stopy to spód podeszwy. Druga noga jest przesunięta o pół cyklu.
+RUN = [
+    (-0.30, 0.00, -0.20, 0.66, 14),   # lądowanie
+    (-0.10, 0.00, -0.14, 0.64, 0),
+    (0.08, 0.00, -0.04, 0.66, 0),
+    (0.28, 0.04, 0.02, 0.68, -18),    # wybicie
+    (0.45, 0.36, -0.02, 0.70, -38),   # pięta w tył
+    (0.12, 0.52, -0.30, 0.86, -8),
+    (-0.38, 0.58, -0.52, 1.02, 30),   # kolano w górę, widać podeszwę
+    (-0.48, 0.28, -0.40, 0.84, 24),
+]
+# Skok: obie nogi podkulone.
+TUCK = (-0.30, 0.46, -0.46, 0.92, 18)
+LEG = '#2B3A63'
+
+
+def sneaker():
+    # Czubek w stronę -y, początek układu na spodzie podeszwy.
+    before = set(bpy.data.objects)
+    box((0, -0.08, 0.075), (0.52, 0.66, 0.15), '#FF7A1A', bevel=0.075)
+    ball((0, -0.04, 0.21), (0.25, 0.30, 0.17), '#FFFFFF', rough=0.3, glow=0.08)
+    ball((0, -0.28, 0.17), (0.21, 0.15, 0.11), '#FFD23F', rough=0.3, glow=0.1)
+    for i, y in enumerate((-0.20, -0.10)):
+        line([(-0.1, y, 0.335 + i * 0.035), (0.1, y, 0.335 + i * 0.035)], 0.025, INK)
+    torus((0, 0.07, 0.35), 0.13, 0.055, '#FFFFFF', glow=0.08)
+    root = bpy.data.objects.new('shoe', None)
+    bpy.context.collection.objects.link(root)
+    for o in set(bpy.data.objects) - before - {root}:
+        o.parent = root
+    return root
+
+
+def leg(side, pose):
+    foot_y, foot_z, knee_y, knee_z, pitch = pose
+    lift = min(foot_z / 0.55, 1.0)
+    hip = (side * 0.30, 0.0, 1.30)
+    knee = (side * (0.34 + 0.12 * lift), knee_y, knee_z)
+    ankle = (side * (0.35 + 0.03 * lift), foot_y + 0.06, foot_z + 0.34)
+    line([hip, knee], 0.17, LEG)
+    line([knee, ankle], 0.145, LEG)
+    ball(hip, 0.17, LEG)
+    ball(knee, 0.175, LEG)
+    shoe = sneaker()
+    shoe.location = (ankle[0], foot_y, foot_z)
+    shoe.rotation_euler = (math.radians(-pitch), 0, math.radians(side * 8))
+    # Kamera ortograficzna nie daje perspektywy: but bliżej widza (po obrocie tyłem: dodatnie y) jest większy.
+    shoe.scale = (1 + 0.22 * foot_y,) * 3
+
+
+def render_legs():
+    frames = {str(f): (RUN[f], RUN[(f + 4) % 8]) for f in range(8)}
+    frames['jump'] = (TUCK, TUCK)
+    for key, yaw in YAWS.items():
+        for frame, poses in frames.items():
+            setup(256, 320)
+            for side, pose in zip((-1, 1), poses):
+                leg(side, pose)
+            turn(180 - yaw)
+            lumi_camera()
+            render(f'legs-{frame}-{key}')
+
+
+# --- Bramki ---
+
+# stan: (łuk, akcent, żarówki, jasność żarówek, tablica, jasność tablicy)
+GATES = {
+    'idle': ('#7C4DFF', '#2F9BFF', '#9FDcFF', 0.35, '#F6F8FF', 0.25),
+    'active': ('#FFB800', '#FF6A13', '#FFF6A0', 1.5, '#FFFBEA', 0.3),
+    'hit': ('#17B85A', '#08774A', '#8CFFB0', 0.55, '#12A862', 0.15),
+    'miss': ('#E8273C', '#8F1424', '#FF96A2', 0.5, '#D61F36', 0.15),
+}
+GATE_TILT = math.radians(6)
+
+
+def gate(state):
+    color, accent, lamp, power, panel, panel_glow = GATES[state]
+    arch = [(1.19 * math.cos(a), 0, 1.95 + 0.84 * math.sin(a)) for a in (math.pi * (1 - i / 32) for i in range(33))]
+    line([(-1.19, 0, 0.2), *arch, (1.19, 0, 0.2)], 0.19, color, rough=0.25, glow=0.12)
+    for side in (-1, 1):
+        box((side * 1.18, 0, 0.15), (0.44, 0.6, 0.3), accent, bevel=0.09)
+        for z in (0.42, 1.93):
+            torus((side * 1.19, 0, z), 0.19, 0.06, accent)
+
+    def bulb(x, z):
+        cyl((x, -0.2, z), 0.12, 0.06, INK, rot=(math.radians(90), 0, 0), bevel=0.015)
+        ball((x, -0.25, z), 0.108 if state == 'active' else 0.09, lamp, rough=0.2, glow=power)
+
+    for side in (-1, 1):
+        for z in (0.68, 1.02, 1.36, 1.70):
+            bulb(side * 1.19, z)
+        bulb(side * 1.17, 2.18)
+        bulb(side * 1.04, 2.46)
+    for x in (-0.4, 0.0, 0.4):
+        bulb(x, 1.95 + 0.84 * math.sqrt(1 - (x / 1.19) ** 2) + 0.06)
+
+    # Tablica na cyfrę: środek na 0.24 wysokości kadru, 0.6 x 0.26 szerokości kadru.
+    y = -0.27
+    z = gate_height() + (0.26 * 3.2 - y * math.sin(GATE_TILT)) / math.cos(GATE_TILT)
+    box((0, y + 0.1, z), (2.02, 0.14, 0.93), accent, bevel=0.06)
+    box((0, y + 0.03, z), (1.92, 0.06, 0.832), panel, bevel=0.025, rough=0.6, glow=panel_glow)
+
+
+def gate_height():
+    # Wysokość punktu celowania, przy której ziemia wypada na 0.94 wysokości kadru.
+    return 0.44 * 3.2 / math.cos(GATE_TILT)
+
+
+def render_gates():
+    for state in GATES:
+        setup(256, 256)
+        gate(state)
+        dist = 12.0
+        camera((0, -dist * math.cos(GATE_TILT), gate_height() + dist * math.sin(GATE_TILT)),
+               (math.radians(90) - GATE_TILT, 0, 0), type='ORTHO', ortho_scale=3.2)
+        render(f'gate-{state}')
 
 
 os.makedirs(OUT, exist_ok=True)
 render_props()
 render_skylines()
 render_lumi()
+render_legs()
+render_gates()
 print('SURFER_ASSETS_DONE')
