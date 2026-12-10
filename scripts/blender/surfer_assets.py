@@ -552,7 +552,12 @@ def leg(side, pose):
 
 
 def render_legs():
-    frames = {str(f): (RUN[f], RUN[(f + 4) % 8]) for f in range(8)}
+    def pose(i):
+        # 16 klatek: co druga to środek między sąsiednimi pozami z RUN.
+        a, b = RUN[i // 2 % 8], RUN[(i + 1) // 2 % 8]
+        return tuple((p + q) / 2 for p, q in zip(a, b))
+
+    frames = {str(f): (pose(f), pose(f + 8)) for f in range(16)}
     frames['jump'] = (TUCK, TUCK)
     for key, yaw in YAWS.items():
         for frame, poses in frames.items():

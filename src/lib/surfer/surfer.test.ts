@@ -245,3 +245,18 @@ test('SURFER_CHAPTER_BONUS_POOL i getSurferPoolForChapter zapewniają >= 12 zada
     assert.equal(getSurferPoolByVersion(`${SURFER_POOL_VERSION}:${chapterId}`)?.length, pool.length);
   }
 });
+
+test('przed bramką czas zwalnia na czas licznika, a „skok” kończy go od razu', () => {
+  const sim = createSurferSimulation(31337);
+  while (sim.holdTicks === 0 && !sim.finished) stepSurferSimulation(sim);
+  assert.equal(sim.gates[0].resolved, false);
+  for (let i = 0; i < 30; i += 1) stepSurferSimulation(sim);
+  assert.ok(sim.speed < 1, 'bieg powinien być zwolniony');
+  assert.ok(sim.holdTicks > 0);
+
+  applySurferAction(sim, 'jump');
+  assert.equal(sim.holdTicks, 0);
+  assert.equal(sim.jumpHeight, 0);
+  for (let i = 0; i < 30; i += 1) stepSurferSimulation(sim);
+  assert.ok(sim.speed > 5, 'po liczniku bieg wraca do tempa');
+});

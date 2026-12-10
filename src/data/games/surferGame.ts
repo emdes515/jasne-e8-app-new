@@ -22,8 +22,8 @@ export const LUMI_MATH_SURFER_GAME: Extract<
     poolVersion: SURFER_POOL_VERSION,
     totalGates: 30,
     laneCount: 3,
-    baseSpeed: 4.8,
-    maxSpeed: 15.6,
+    baseSpeed: 8,
+    maxSpeed: 19,
     minReadTimeMs: 2800,
   },
 };

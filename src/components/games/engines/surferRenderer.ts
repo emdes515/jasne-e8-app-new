@@ -239,8 +239,8 @@ const SCENERY_VARIANTS = 4;
 const LAMP_SPACING_M = 9;
 const BAND_M = 3;
 /** Długość pełnego cyklu biegu (dwa kroki) w metrach: kadencja rośnie z prędkością. */
-const STRIDE_M = 3.2;
-const RUN_FRAMES = 8;
+const STRIDE_M = 4.5;
+const RUN_FRAMES = 16;
 function projectDepth(
   relZ: number,
   width: number,
@@ -290,6 +290,9 @@ export class SurferCanvasRenderer {
   private preloadedScheme = '';
   private crestClip = false;
   private globeR = 1;
+  /** 0..1 — gęstość mgły zwolnionego czasu, narasta i opada płynnie. */
+  private fog = 0;
+  private sideHaze: { width: number; left: CanvasGradient; right: CanvasGradient } | null = null;
   private readonly point: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0, p: 0 };
   private readonly farPoint: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0, p: 0 };
   private readonly playerPosition = { x: 0, y: 0 };
@@ -455,7 +458,9 @@ export class SurferCanvasRenderer {
     for (let i = count; i >= 0; i -= 1) {
       for (let side = 1; side >= 0; side -= 1) {
         const relZ = i * SCENERY_SPACING_M - offset + side * (SCENERY_SPACING_M / 2);
-        if (relZ > SURFER_VISIBLE_DEPTH_M) continue;
+        // Obiekty tuż przy kamerze rozpływają się we mgle.
+        const visibility = Math.min(1, (relZ - 2) / 14);
+        if (relZ > SURFER_VISIBLE_DEPTH_M || visibility <= 0) continue;
         const image = sprite(`${subject}-${(base + i + side * 2) % SCENERY_VARIANTS}`);
         if (!image) continue;
         this.setCrestClip(ctx, relZ > CREST_Z, width, height);
@@ -466,6 +471,7 @@ export class SurferCanvasRenderer {
         const dx = proj.halfWidth * 1.15 + imageW * 0.42;
 
         ctx.save();
+        ctx.globalAlpha = visibility;
         ctx.translate(width / 2, proj.y + this.bendAt(dx, proj.p));
         if (side === 1) ctx.scale(-1, 1);
         ctx.translate(-dx, 0);
@@ -561,6 +567,41 @@ export class SurferCanvasRenderer {
     ctx.restore();
   }
 
+  /** Stała mgiełka przy bokach oraz gęstsza, dryfująca mgła podczas licznika. */
+  private drawFog(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    drift: number
+  ): void {
+    const edge = width * 0.24;
+    if (this.sideHaze?.width !== width) {
+      const make = (from: number, to: number) => {
+        const gradient = ctx.createLinearGradient(from, 0, to, 0);
+        gradient.addColorStop(0, 'rgba(234, 244, 255, 0.7)');
+        gradient.addColorStop(1, 'rgba(234, 244, 255, 0)');
+        return gradient;
+      };
+      this.sideHaze = { width, left: make(0, edge), right: make(width, width - edge) };
+    }
+    const top = height * HORIZON;
+    ctx.fillStyle = this.sideHaze.left;
+    ctx.fillRect(0, top, edge, height - top);
+    ctx.fillStyle = this.sideHaze.right;
+    ctx.fillRect(width - edge, top, edge, height - top);
+
+    if (this.fog < 0.01) return;
+    ctx.globalAlpha = this.fog * 0.3;
+    ctx.fillStyle = '#EAF4FF';
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 4; i += 1) {
+      const x = width * (((i * 0.31 + drift * 0.0006 * (i % 2 ? 1 : -1)) % 1 + 1) % 1);
+      const y = height * (0.52 + i * 0.12);
+      drawGlow(ctx, '255,255,255', x, y, width * 0.45, height * 0.09, this.fog * 0.32);
+    }
+  }
+
   private preload(scheme: LumiColorSchemeId): void {
     if (this.preloadedScheme === scheme) return;
     this.preloadedScheme = scheme;
@@ -638,6 +679,10 @@ export class SurferCanvasRenderer {
     // 3. Dekoracje i latarnie (zza grzbietu globu wyłaniają się przycięte łukiem)
     this.drawScenery(ctx, width, height, travelled, options.subject);
     this.drawLamps(ctx, width, height, travelled, scene.lamp, pulse);
+
+    const fogGoal = state.holdTicks > 0 ? 1 : 0;
+    this.fog = reduced ? fogGoal : this.fog + (fogGoal - this.fog) * 0.08;
+    this.drawFog(ctx, width, height, reduced ? 0 : state.tick);
 
     // 4. Przeszkody i bramki od najdalszych do najbliższych (painter's algorithm)
     // Kurs przechowuje obie tablice w kolejności rosnącego Z.

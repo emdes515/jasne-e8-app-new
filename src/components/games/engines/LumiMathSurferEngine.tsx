@@ -33,6 +33,7 @@ import {
   applySurferAction,
   createSurferSimulation,
   getActiveSurferGate,
+  getNextUnresolvedGate,
   stepSurferSimulation,
   SURFER_FIXED_STEP_S,
   SURFER_MAX_ACTIONS,
@@ -92,6 +93,7 @@ export interface LumiMathSurferEngineProps {
 }
 
 interface SurferHudSnapshot {
+  holding: boolean;
   score: number;
   streak: number;
   bestStreak: number;
@@ -129,6 +131,7 @@ export function LumiMathSurferEngine({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gateProgressRef = useRef<HTMLProgressElement | null>(null);
+  const gateTimerRef = useRef<HTMLSpanElement | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<SurferCanvasRenderer | null>(null);
   const simRef = useRef<SurferSimulationState | null>(null);
@@ -155,6 +158,7 @@ export function LumiMathSurferEngine({
     maxLives: 3,
     speed: config.baseSpeed,
     lane: 1,
+    holding: false,
     gatesResolved: 0,
     gatesTotal: config.totalGates,
     activeGate: null,
@@ -244,6 +248,7 @@ export function LumiMathSurferEngine({
         maxLives: sim.maxLives,
         speed: sim.speed,
         lane: sim.lane,
+        holding: false,
         gatesResolved: 0,
         gatesTotal: sim.gates.length,
         activeGate: getActiveSurferGate(sim),
@@ -394,6 +399,7 @@ export function LumiMathSurferEngine({
     let lastMs = performance.now();
     let lastHudLane: SurferLane = simRef.current?.lane ?? 1;
     let lastHudGateId: string | null = null;
+    let lastHudHolding = false;
 
     const frame = (nowMs: number) => {
       const dt = Math.min(MAX_FRAME_S, Math.max(0, (nowMs - lastMs) / 1000));
@@ -541,7 +547,14 @@ export function LumiMathSurferEngine({
 
           const activeGate = getActiveSurferGate(sim);
           const activeGateId = activeGate?.itemId ?? null;
-          if (hudChanged || sim.lane !== lastHudLane || activeGateId !== lastHudGateId) {
+          const holding = sim.holdTicks > 0;
+          if (
+            hudChanged ||
+            sim.lane !== lastHudLane ||
+            activeGateId !== lastHudGateId ||
+            holding !== lastHudHolding
+          ) {
+            lastHudHolding = holding;
             lastHudLane = sim.lane;
             lastHudGateId = activeGateId;
             setHud((prev) => ({
@@ -551,7 +564,9 @@ export function LumiMathSurferEngine({
               bestStreak: sim.bestStreak,
               lives: sim.lives,
               maxLives: sim.maxLives,
-              speed: sim.speed,
+              // Podczas licznika pokazujemy tempo biegu, nie zwolnione.
+              speed: holding ? (getNextUnresolvedGate(sim)?.segmentSpeed ?? sim.speed) : sim.speed,
+              holding,
               lane: sim.lane,
               gatesResolved: Math.max(0, sim.lastResolvedGateIndex + 1),
               activeGate,
@@ -560,6 +575,12 @@ export function LumiMathSurferEngine({
 
           accumulator -= SURFER_FIXED_STEP_S;
         }
+      }
+
+      const timer = gateTimerRef.current;
+      if (timer) {
+        const seconds = String(Math.ceil(sim.holdTicks * SURFER_FIXED_STEP_S));
+        if (timer.textContent !== seconds) timer.textContent = seconds;
       }
 
       const progress = gateProgressRef.current;
@@ -712,6 +733,13 @@ export function LumiMathSurferEngine({
                 >
                   <MathText text={activeGate.prompt} />
                 </p>
+                <p
+                  role="timer"
+                  hidden={!hud.holding}
+                  className="mt-1 text-center text-xs font-bold tabular-nums text-[var(--accent-text)]"
+                >
+                  Czas: <span ref={gateTimerRef} className="text-base font-extrabold" /> s · „Biegnij” pomija czekanie
+                </p>
                 <div
                   className="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2.5"
                   role="group"
@@ -847,11 +875,11 @@ export function LumiMathSurferEngine({
           size="lg"
           disabled={paused || !hud.ready}
           onClick={() => enqueueAction('jump')}
-          aria-label="Skok nad przeszkodą"
+          aria-label={hud.holding ? 'Biegnij dalej' : 'Skok nad przeszkodą'}
           className="h-14 flex-1 rounded-full px-6"
         >
           <ArrowUp aria-hidden="true" className="h-5 w-5 shrink-0" />
-          <span>Skok</span>
+          <span>{hud.holding ? 'Biegnij' : 'Skok'}</span>
         </TactileButton>
         <TactileButton
           variant="secondary"

@@ -25,6 +25,11 @@ export const SURFER_JUMP_BUFFER_TICKS = 6; // ~100 ms bufora skoku przed lądowa
 export const SURFER_BASE_GATE_POINTS = 100;
 export const SURFER_OBSTACLE_JUMP_BONUS = 25;
 export const SURFER_FINISH_TAIL_TICKS = 36; // 0.6 s po ostatniej bramce
+export const SURFER_HOLD_DISTANCE_M = 14; // tyle przed bramką czas zwalnia i rusza licznik
+export const SURFER_HOLD_SPEED = 0.5; // m/s — Lumi ledwo truchta, dopóki trwa licznik
+const SPEED_CHANGE_MS2 = 30; // szybkie hamowanie i rozpęd wokół bramki
+const RUN_BETWEEN_GATES_S = 7;
+const REVEAL_LEAD_S = 2.5; // pytanie widać już chwilę przed zwolnieniem
 
 export type SurferLane = 0 | 1 | 2;
 
@@ -55,6 +60,8 @@ export interface SurferGate {
   segmentSpeed: number;
   prompt: string;
   promptAria: string;
+  /** Długość licznika czasu na odpowiedź (w krokach 60 Hz). */
+  holdTicks: number;
   /** Trzy różne odpowiedzi przypisane do torów [0, 1, 2]. */
   options: [string, string, string];
   correctLane: SurferLane;
@@ -125,6 +132,10 @@ export interface SurferSimulationState {
   obstacleHits: number;
   gates: SurferGate[];
   obstacles: SurferObstacle[];
+  /** Pozostałe kroki licznika przy bramce; > 0 oznacza zwolniony czas. */
+  holdTicks: number;
+  /** Indeks ostatniej bramki, przy której licznik już ruszył. */
+  heldGateIndex: number;
   /** Indeks ostatnio rozwiązanej bramki lub -1 przed pierwszą. */
   lastResolvedGateIndex: number;
   finishedTick: number | null;
@@ -193,7 +204,7 @@ export function speedForGateIndex(
   return Number((baseSpeed + (maxSpeed - baseSpeed) * eased).toFixed(2));
 }
 
-const INTRO_READ_SECONDS = [10.0, 8.4, 7.0, 5.8, 4.8] as const;
+const INTRO_TIMER_SECONDS = [10.0, 8.4, 7.0, 5.8, 4.8] as const;
 
 /**
  * Generuje deterministyczny tor bramek E8 oraz bezpiecznie rozstawionych
@@ -252,24 +263,29 @@ export function generateSurferCourse(
     );
     const item = pickItem(tier);
 
-    // Gwarancja czasu na odczyt + zmianę toru: na początku ~10 s na zastanowienie, potem coraz szybciej
-    const gateReadSec =
-      i < INTRO_READ_SECONDS.length
-        ? Math.max(minReadSec + 0.25, INTRO_READ_SECONDS[i])
-        : Math.max(minReadSec + 0.25, 4.4 - (i - INTRO_READ_SECONDS.length) * 0.12);
-    const readDistance = Math.ceil(segmentSpeed * gateReadSec);
+    // Licznik przy bramce: na początku ~10 s na zastanowienie, potem coraz krócej
+    const timerSec =
+      i < INTRO_TIMER_SECONDS.length
+        ? Math.max(minReadSec + 0.25, INTRO_TIMER_SECONDS[i])
+        : Math.max(minReadSec + 0.25, 4.4 - (i - INTRO_TIMER_SECONDS.length) * 0.12);
     const obstacleBufferBeforeGate = Math.ceil(segmentSpeed * (minReadSec * 0.88));
     const postPreviousBuffer = i === 0 ? 10 : Math.ceil(segmentSpeed * 1.15);
 
-    // Odstęp od poprzedniej bramki gwarantuje czas odczytu i bezpieczną lukę na przeszkodę
+    // Odstęp od poprzedniej bramki: dłuższy bieg i bezpieczna luka na przeszkodę
     const gap =
       i === 0
-        ? Math.max(46, readDistance + 2)
-        : Math.max(readDistance + 10, postPreviousBuffer + obstacleBufferBeforeGate + 6);
+        ? Math.max(46, Math.ceil(segmentSpeed * 5))
+        : Math.max(
+            Math.ceil(segmentSpeed * RUN_BETWEEN_GATES_S),
+            postPreviousBuffer + obstacleBufferBeforeGate + 6
+          );
 
     const prevGateZ = cursorZ;
     const gateZ = prevGateZ + gap;
-    const revealZ = Math.max(prevGateZ + 3, gateZ - readDistance);
+    const revealZ = Math.max(
+      prevGateZ + 3,
+      gateZ - SURFER_HOLD_DISTANCE_M - Math.ceil(segmentSpeed * REVEAL_LEAD_S)
+    );
 
     // Losowanie 3 unikalnych odpowiedzi na 3 tory
     const optionEntries = shuffledCopy(
@@ -295,6 +311,7 @@ export function generateSurferCourse(
       z: gateZ,
       revealZ,
       segmentSpeed,
+      holdTicks: Math.round(timerSec / SURFER_FIXED_STEP_S),
       prompt: item.prompt,
       promptAria: item.promptAria,
       options,
@@ -358,6 +375,8 @@ export function createSurferSimulation(
     obstacleHits: 0,
     gates,
     obstacles,
+    holdTicks: 0,
+    heldGateIndex: -1,
     lastResolvedGateIndex: -1,
     finishedTick: null,
     finished: false,
@@ -387,6 +406,11 @@ export function applySurferAction(
       state.lane = 2;
       break;
     case 'jump':
+      // Podczas licznika „skok” znaczy: odpowiedź gotowa, biegnij dalej.
+      if (state.holdTicks > 0) {
+        state.holdTicks = 0;
+        break;
+      }
       if (state.jumpHeight <= 0.001) {
         state.jumpVelocity = SURFER_JUMP_INITIAL_VY;
         state.jumpHeight = 0.002;
@@ -437,10 +461,20 @@ export function stepSurferSimulation(
   // Prędkość płynnie dąży do docelowej prędkości bieżącego odcinka
   const nextGate = getNextUnresolvedGate(state);
   const targetSpeed = nextGate ? nextGate.segmentSpeed : state.config.maxSpeed;
-  if (state.speed < targetSpeed) {
-    state.speed = Math.min(targetSpeed, state.speed + 2.4 * dt);
-  } else if (state.speed > targetSpeed) {
-    state.speed = Math.max(targetSpeed, state.speed - 2.4 * dt);
+  if (
+    nextGate &&
+    state.heldGateIndex < nextGate.index &&
+    state.playerZ >= nextGate.z - SURFER_HOLD_DISTANCE_M
+  ) {
+    state.heldGateIndex = nextGate.index;
+    state.holdTicks = nextGate.holdTicks;
+  }
+  const goalSpeed = state.holdTicks > 0 ? SURFER_HOLD_SPEED : targetSpeed;
+  if (state.holdTicks > 0) state.holdTicks -= 1;
+  if (state.speed < goalSpeed) {
+    state.speed = Math.min(goalSpeed, state.speed + SPEED_CHANGE_MS2 * dt);
+  } else if (state.speed > goalSpeed) {
+    state.speed = Math.max(goalSpeed, state.speed - SPEED_CHANGE_MS2 * dt);
   }
 
   // Przesunięcie do przodu
