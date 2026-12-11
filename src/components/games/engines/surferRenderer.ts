@@ -16,10 +16,10 @@ import {
 } from '../../../lib/surfer/engine';
 
 const PALETTE = {
-  laneDivider: 'rgba(255, 255, 255, 0.75)',
-  laneHighlight: 'rgba(255, 225, 77, 0.32)',
-  markerStripe: 'rgba(255, 255, 255, 0.28)',
-  groundBand: 'rgba(24, 16, 72, 0.08)',
+  laneDivider: 'rgba(148, 163, 184, 0.5)',
+  laneHighlight: 'rgba(242, 202, 36, 0.18)',
+  markerStripe: 'rgba(148, 163, 184, 0.18)',
+  groundBand: 'rgba(148, 163, 184, 0.05)',
   gateFrame: '#5B4BC4',
   gateFill: 'rgba(255, 255, 255, 0.95)',
   gateActiveFrame: '#C98A00',
@@ -40,9 +40,9 @@ const SCENES: Record<
   SubjectId,
   { sky: [string, string]; ground: [string, string]; road: [string, string]; rail: string; lamp: string }
 > = {
-  math: { sky: ['#3FA9F5', '#CDEEFF'], ground: ['#9BE56B', '#3FB95A'], road: ['#8B7BE8', '#5546B8'], rail: '#FFE14D', lamp: '255,225,77' },
-  polish: { sky: ['#8E6CFF', '#FFD6EC'], ground: ['#FFD27A', '#F0954A'], road: ['#4FB7B0', '#23807F'], rail: '#FFF3B0', lamp: '255,243,176' },
-  english: { sky: ['#2F7BE0', '#BFE3FF'], ground: ['#C9D3E8', '#8E9BBC'], road: ['#58637F', '#2F3852'], rail: '#FF5A6E', lamp: '255,90,110' },
+  math: { sky: ['#080C16', '#2A3A5E'], ground: ['#19243D', '#0B1120'], road: ['#2E3C5E', '#131C30'], rail: '#F2CA24', lamp: '242,202,36' },
+  polish: { sky: ['#0E0A1C', '#3A2A4D'], ground: ['#2A1F36', '#110C18'], road: ['#3A3354', '#171428'], rail: '#F2CA24', lamp: '242,202,36' },
+  english: { sky: ['#0A1020', '#26365C'], ground: ['#1B2234', '#0C111D'], road: ['#323C56', '#141A28'], rail: '#F43F5E', lamp: '244,63,94' },
 };
 
 // Kolor ciała Lumi (zastępczy kształt) i jego poświaty (r,g,b).
@@ -240,7 +240,9 @@ const LAMP_SPACING_M = 9;
 const BAND_M = 3;
 /** Długość pełnego cyklu biegu (dwa kroki) w metrach: kadencja rośnie z prędkością. */
 const STRIDE_M = 4.5;
-const RUN_FRAMES = 16;
+const RUN_FRAMES = 32;
+/** Minimalna kadencja (cykle/s): w zwolnionym czasie nogi nadal poruszają się płynnie. */
+const MIN_CADENCE_HZ = 0.55;
 function projectDepth(
   relZ: number,
   width: number,
@@ -290,9 +292,11 @@ export class SurferCanvasRenderer {
   private preloadedScheme = '';
   private crestClip = false;
   private globeR = 1;
-  /** 0..1 — gęstość mgły zwolnionego czasu, narasta i opada płynnie. */
+  /** 0..1 — gęstość przyciemnienia przy zwolnionym czasie, narasta i opada płynnie. */
   private fog = 0;
-  private sideHaze: { width: number; left: CanvasGradient; right: CanvasGradient } | null = null;
+  private vignette: { width: number; height: number; gradient: CanvasGradient } | null = null;
+  private runPhase = 0;
+  private runTick = 0;
   private readonly point: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0, p: 0 };
   private readonly farPoint: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0, p: 0 };
   private readonly playerPosition = { x: 0, y: 0 };
@@ -337,7 +341,7 @@ export class SurferCanvasRenderer {
     ctx.fillRect(0, 0, width, height);
 
     // Chmurki.
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
     for (const [cx, cy, r] of [[0.16, 0.42, 0.05], [0.68, 0.28, 0.065], [0.92, 0.55, 0.04]]) {
       ctx.beginPath();
       for (const [dx, dy, k] of [[-1.1, 0.25, 0.7], [0, 0, 1], [1.1, 0.3, 0.75]]) {
@@ -397,18 +401,18 @@ export class SurferCanvasRenderer {
 
     // Atmosfera przy krawędzi globu + jasny obrys grzbietu.
     const atmosphere = ctx.createRadialGradient(center, globeCy, radius * 0.82, center, globeCy, radius);
-    atmosphere.addColorStop(0, 'rgba(255, 255, 255, 0)');
-    atmosphere.addColorStop(1, 'rgba(255, 255, 255, 0.5)');
+    atmosphere.addColorStop(0, 'rgba(56, 189, 248, 0)');
+    atmosphere.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
     ctx.fillStyle = atmosphere;
     ctx.beginPath();
     ctx.arc(center, globeCy, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
     ctx.arc(center, globeCy, radius, Math.PI, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.strokeStyle = 'rgba(247, 215, 76, 0.12)';
     ctx.lineWidth = height * 0.03;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.strokeStyle = 'rgba(247, 215, 76, 0.5)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
@@ -458,7 +462,7 @@ export class SurferCanvasRenderer {
     for (let i = count; i >= 0; i -= 1) {
       for (let side = 1; side >= 0; side -= 1) {
         const relZ = i * SCENERY_SPACING_M - offset + side * (SCENERY_SPACING_M / 2);
-        // Obiekty tuż przy kamerze rozpływają się we mgle.
+        // Obiekty tuż przy kamerze rozpływają się w mroku.
         const visibility = Math.min(1, (relZ - 2) / 14);
         if (relZ > SURFER_VISIBLE_DEPTH_M || visibility <= 0) continue;
         const image = sprite(`${subject}-${(base + i + side * 2) % SCENERY_VARIANTS}`);
@@ -567,39 +571,22 @@ export class SurferCanvasRenderer {
     ctx.restore();
   }
 
-  /** Stała mgiełka przy bokach oraz gęstsza, dryfująca mgła podczas licznika. */
-  private drawFog(
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    drift: number
-  ): void {
-    const edge = width * 0.24;
-    if (this.sideHaze?.width !== width) {
-      const make = (from: number, to: number) => {
-        const gradient = ctx.createLinearGradient(from, 0, to, 0);
-        gradient.addColorStop(0, 'rgba(234, 244, 255, 0.7)');
-        gradient.addColorStop(1, 'rgba(234, 244, 255, 0)');
-        return gradient;
-      };
-      this.sideHaze = { width, left: make(0, edge), right: make(width, width - edge) };
+  /** Przyciemnione rogi ekranu; mocniejsze, gdy przy bramce trwa licznik. */
+  private drawVignette(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+    if (this.vignette?.width !== width || this.vignette.height !== height) {
+      const cy = height * 0.62;
+      const gradient = ctx.createRadialGradient(
+        width / 2, cy, Math.min(width, height) * 0.32, width / 2, cy, Math.hypot(width / 2, cy)
+      );
+      gradient.addColorStop(0, 'rgba(4, 7, 14, 0)');
+      gradient.addColorStop(0.55, 'rgba(4, 7, 14, 0.4)');
+      gradient.addColorStop(1, 'rgba(4, 7, 14, 0.95)');
+      this.vignette = { width, height, gradient };
     }
-    const top = height * HORIZON;
-    ctx.fillStyle = this.sideHaze.left;
-    ctx.fillRect(0, top, edge, height - top);
-    ctx.fillStyle = this.sideHaze.right;
-    ctx.fillRect(width - edge, top, edge, height - top);
-
-    if (this.fog < 0.01) return;
-    ctx.globalAlpha = this.fog * 0.3;
-    ctx.fillStyle = '#EAF4FF';
+    ctx.globalAlpha = 0.6 + 0.4 * this.fog;
+    ctx.fillStyle = this.vignette.gradient;
     ctx.fillRect(0, 0, width, height);
     ctx.globalAlpha = 1;
-    for (let i = 0; i < 4; i += 1) {
-      const x = width * (((i * 0.31 + drift * 0.0006 * (i % 2 ? 1 : -1)) % 1 + 1) % 1);
-      const y = height * (0.52 + i * 0.12);
-      drawGlow(ctx, '255,255,255', x, y, width * 0.45, height * 0.09, this.fog * 0.32);
-    }
   }
 
   private preload(scheme: LumiColorSchemeId): void {
@@ -648,8 +635,11 @@ export class SurferCanvasRenderer {
     this.crestClip = false;
     const scene = SCENES[options.subject];
     const travelled = reduced ? 0 : state.playerZ;
-    // Faza cyklu biegu (0..1) liczona z przebytej drogi — kadencja nadąża za prędkością.
-    const runPhase = reduced ? 0 : (state.playerZ / STRIDE_M) % 1;
+    // Faza cyklu biegu (0..1) narasta z krokami symulacji — kadencja nadąża za prędkością, pauza ją zatrzymuje.
+    const ticks = Math.max(0, state.tick - this.runTick);
+    this.runTick = state.tick;
+    this.runPhase = (this.runPhase + (ticks * Math.max(state.speed / STRIDE_M, MIN_CADENCE_HZ)) / 60) % 1;
+    const runPhase = reduced ? 0 : this.runPhase;
     const pulse = reduced ? 0 : (state.tick / 90) % 1;
     const pulseWave = reduced ? 0 : 0.5 + 0.5 * Math.sin(pulse * Math.PI * 2);
 
@@ -682,8 +672,6 @@ export class SurferCanvasRenderer {
 
     const fogGoal = state.holdTicks > 0 ? 1 : 0;
     this.fog = reduced ? fogGoal : this.fog + (fogGoal - this.fog) * 0.08;
-    this.drawFog(ctx, width, height, reduced ? 0 : state.tick);
-
     // 4. Przeszkody i bramki od najdalszych do najbliższych (painter's algorithm)
     // Kurs przechowuje obie tablice w kolejności rosnącego Z.
     let gateIndex = state.gates.length - 1;
@@ -718,6 +706,8 @@ export class SurferCanvasRenderer {
     this.drawLumi(
       ctx, width, height, state, lumiScheme, palette, fx, options.loadout, reduced, runPhase, pulseWave
     );
+
+    this.drawVignette(ctx, width, height);
 
     // 6. Cząsteczki z puli (bez alokacji)
     for (let i = 0; i < fx.particles.length; i += 1) {

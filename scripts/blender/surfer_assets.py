@@ -22,7 +22,19 @@ def rgb(hex_color):
 MATS = {}
 
 
+# Dekoracje w palecie aplikacji: granat, stal i złoto zamiast jaskrawych barw (Lumi zostaje bez zmian).
+APP_COLORS = {
+    '#FF5A6E': '#8C3A55', '#FFB02E': '#B8922E', '#FFE14D': '#F2CA24', '#3ED598': '#1F6F66',
+    '#33B5FF': '#2B6492', '#8E6CFF': '#3B4874', '#FF7AC6': '#5E517D', '#FFB3DC': '#7F739E',
+    '#FFF6E0': '#C3CDDD', '#FFFFFF': '#C3CDDD', '#E8273C': '#9C2A3E', '#8F1424': '#561220',
+    '#E7B567': '#8F7A52', '#D99A45': '#746038', '#2E8C7A': '#1F544E', '#33449E': '#26315F',
+    '#C45B3C': '#6E4034', '#1F3A93': '#1B2C66', '#BFE9FF': '#F7D74C', '#FFF3B0': '#F7D74C',
+}
+REMAP = {}
+
+
 def mat(color, rough=0.5, glow=0.0):
+    color = REMAP.get(color, color)
     key = (color, rough, glow)
     if key not in MATS:
         m = bpy.data.materials.new(color)
@@ -310,6 +322,7 @@ THEMES = {
 
 
 def render_props():
+    REMAP.update(APP_COLORS)
     for theme, builders in THEMES.items():
         for i, build in enumerate(builders):
             setup(256, 384)
@@ -479,6 +492,7 @@ def turn(yaw, lift=0.0):
 
 
 def render_lumi():
+    REMAP.clear()
     for key, yaw in YAWS.items():
         for scheme in SCHEMES:
             for mood in ('idle', 'happy', 'miss'):
@@ -521,7 +535,7 @@ LEG = '#2B3A63'
 def sneaker():
     # Czubek w stronę -y, początek układu na spodzie podeszwy.
     before = set(bpy.data.objects)
-    box((0, -0.08, 0.075), (0.52, 0.66, 0.15), '#FF7A1A', bevel=0.075)
+    box((0, -0.08, 0.075), (0.52, 0.66, 0.15), '#F2CA24', bevel=0.075)
     ball((0, -0.04, 0.21), (0.25, 0.30, 0.17), '#FFFFFF', rough=0.3, glow=0.08)
     ball((0, -0.28, 0.17), (0.21, 0.15, 0.11), '#FFD23F', rough=0.3, glow=0.1)
     for i, y in enumerate((-0.20, -0.10)):
@@ -553,11 +567,14 @@ def leg(side, pose):
 
 def render_legs():
     def pose(i):
-        # 16 klatek: co druga to środek między sąsiednimi pozami z RUN.
-        a, b = RUN[i // 2 % 8], RUN[(i + 1) // 2 % 8]
-        return tuple((p + q) / 2 for p, q in zip(a, b))
+        # 32 klatki: gładka krzywa Catmulla-Roma przez 8 kluczowych póz z RUN.
+        k, t = divmod(i / 4, 1)
+        p0, p1, p2, p3 = (RUN[(int(k) + n) % 8] for n in (-1, 0, 1, 2))
+        return tuple(
+            0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            for a, b, c, d in zip(p0, p1, p2, p3))
 
-    frames = {str(f): (pose(f), pose(f + 8)) for f in range(16)}
+    frames = {str(f): (pose(f), pose(f + 16)) for f in range(32)}
     frames['jump'] = (TUCK, TUCK)
     for key, yaw in YAWS.items():
         for frame, poses in frames.items():
@@ -573,10 +590,10 @@ def render_legs():
 
 # stan: (łuk, akcent, żarówki, jasność żarówek, tablica, jasność tablicy)
 GATES = {
-    'idle': ('#7C4DFF', '#2F9BFF', '#9FDcFF', 0.35, '#F6F8FF', 0.25),
-    'active': ('#FFB800', '#FF6A13', '#FFF6A0', 1.5, '#FFFBEA', 0.3),
-    'hit': ('#17B85A', '#08774A', '#8CFFB0', 0.55, '#12A862', 0.15),
-    'miss': ('#E8273C', '#8F1424', '#FF96A2', 0.5, '#D61F36', 0.15),
+    'idle': ('#24324E', '#19243D', '#38BDF8', 0.7, '#F8FAFC', 0.25),
+    'active': ('#F2CA24', '#B5920A', '#FFF3B0', 1.5, '#FFFBEA', 0.3),
+    'hit': ('#10B981', '#047857', '#8CFFB0', 0.55, '#10B981', 0.15),
+    'miss': ('#F43F5E', '#BE123C', '#FF96A2', 0.5, '#F43F5E', 0.15),
 }
 GATE_TILT = math.radians(6)
 
