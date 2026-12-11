@@ -14,11 +14,12 @@ import {
   type SurferLane,
   type SurferSimulationState,
 } from '../../../lib/surfer/engine';
+import { easeInOutCubic, easeOutBack, easeRunPhase } from './surferMotion';
 
 const PALETTE = {
-  laneDivider: 'rgba(255, 255, 255, 0.7)',
-  laneHighlight: 'rgba(242, 202, 36, 0.3)',
-  markerStripe: 'rgba(255, 255, 255, 0.25)',
+  laneDivider: 'rgba(110, 76, 34, 0.35)',
+  laneHighlight: 'rgba(255, 255, 255, 0.34)',
+  rulerInk: '#5A3D17',
   groundBand: 'rgba(15, 23, 42, 0.05)',
   gateFrame: '#5B4BC4',
   gateFill: 'rgba(255, 255, 255, 0.95)',
@@ -40,9 +41,9 @@ const SCENES: Record<
   SubjectId,
   { sky: [string, string]; ground: [string, string]; road: [string, string]; rail: string }
 > = {
-  math: { sky: ['#6FA8DC', '#E6F0F8'], ground: ['#E4DCC4', '#C3B896'], road: ['#7E8AA6', '#46526F'], rail: '#F2CA24' },
-  polish: { sky: ['#8FA9D6', '#F6EEE0'], ground: ['#E6D6BC', '#C4AE8B'], road: ['#877E9C', '#4C4564'], rail: '#F2CA24' },
-  english: { sky: ['#82A5CB', '#E3ECF5'], ground: ['#D3D8E1', '#A9B1C0'], road: ['#707A93', '#3B445E'], rail: '#BE123C' },
+  math: { sky: ['#6FA8DC', '#E6F0F8'], ground: ['#B9CBD8', '#8298AE'], road: ['#EFDCAA', '#D8B26C'], rail: '#8A6330' },
+  polish: { sky: ['#8FA9D6', '#F6EEE0'], ground: ['#C3BCD6', '#8E86AC'], road: ['#EFDCAA', '#D8B26C'], rail: '#8A6330' },
+  english: { sky: ['#82A5CB', '#E3ECF5'], ground: ['#D3D8E1', '#A9B1C0'], road: ['#EFDCAA', '#D8B26C'], rail: '#8A6330' },
 };
 
 // Kolor ciała Lumi (zastępczy kształt) i jego poświaty (r,g,b).
@@ -296,6 +297,11 @@ export class SurferCanvasRenderer {
   private vignette: { width: number; height: number; gradient: CanvasGradient } | null = null;
   private runPhase = 0;
   private runTick = 0;
+  private lane = { from: 1, to: 1, age: 1 };
+  private landAge = 1;
+  private wasAirborne = false;
+  private reaction = { miss: false, age: 1 };
+  private lastFlashTimer = 0;
   private readonly point: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0, p: 0 };
   private readonly farPoint: ProjectedPoint = { y: 0, halfWidth: 0, scale: 0, p: 0 };
   private readonly playerPosition = { x: 0, y: 0 };
@@ -596,6 +602,7 @@ export class SurferCanvasRenderer {
     // Faza cyklu biegu (0..1) narasta z krokami symulacji — kadencja nadąża za prędkością, pauza ją zatrzymuje.
     const ticks = Math.max(0, state.tick - this.runTick);
     this.runTick = state.tick;
+    this.updateMotion(state, fx, ticks / 60);
     this.runPhase = (this.runPhase + (ticks * Math.max(state.speed / STRIDE_M, MIN_CADENCE_HZ)) / 60) % 1;
     const runPhase = reduced ? 0 : this.runPhase;
     const pulse = reduced ? 0 : (state.tick / 90) % 1;
@@ -613,16 +620,7 @@ export class SurferCanvasRenderer {
     // 2. Płynące pasy gruntu, podświetlenie toru Lumi i pasy dystansu
     this.drawGroundBands(ctx, width, height, travelled);
     this.drawActiveLaneHighlight(ctx, width, height, state.lane, palette);
-    const proj = this.point;
-    ctx.strokeStyle = palette.markerStripe;
-    ctx.beginPath();
-    for (let d = 6 - (travelled % 6); d < CREST_Z; d += 6) {
-      projectDepth(d, width, height, proj);
-      ctx.moveTo(width / 2 - proj.halfWidth * 0.96, proj.y);
-      ctx.lineTo(width / 2 + proj.halfWidth * 0.96, proj.y);
-    }
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    this.drawRulerMarks(ctx, width, height, travelled);
 
     // 3. Dekoracje (zza grzbietu globu wyłaniają się przycięte łukiem)
     this.drawScenery(ctx, width, height, travelled, options.subject);
@@ -693,6 +691,29 @@ export class SurferCanvasRenderer {
     }
   }
 
+  private updateMotion(state: SurferSimulationState, fx: SurferFxState, dt: number): void {
+    this.lane.age += dt;
+    this.landAge += dt;
+    this.reaction.age += dt;
+    if (state.lane !== this.lane.to) {
+      this.lane = { from: this.laneAt(), to: state.lane, age: 0 };
+    }
+    const airborne = state.jumpHeight > 0;
+    if (this.wasAirborne && !airborne) this.landAge = 0;
+    this.wasAirborne = airborne;
+    // Świeży błysk = nowe trafienie albo pomyłka.
+    if (fx.flashTimer > this.lastFlashTimer && (fx.flashKind === 'hit' || fx.flashKind === 'miss')) {
+      this.reaction = { miss: fx.flashKind === 'miss', age: 0 };
+    }
+    this.lastFlashTimer = fx.flashTimer;
+  }
+
+  /** Pozycja toru z łagodnym startem i hamowaniem (0,22 s). */
+  private laneAt(): number {
+    const { from, to, age } = this.lane;
+    return from + (to - from) * easeInOutCubic(Math.min(1, age / 0.22));
+  }
+
   private drawSpeedLines(
     ctx: CanvasRenderingContext2D,
     width: number,
@@ -728,6 +749,44 @@ export class SurferCanvasRenderer {
     ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.lineCap = 'butt';
+  }
+
+  /** Podziałka linijki na obu krawędziach drogi: kreska co 0,5 m, dłuższa z liczbą co 2,5 m. */
+  private drawRulerMarks(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    travelled: number
+  ): void {
+    const proj = this.point;
+    const cx = width / 2;
+    const first = Math.ceil((travelled - 2) * 2);
+    ctx.fillStyle = PALETTE.rulerInk;
+    ctx.strokeStyle = PALETTE.rulerInk;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.beginPath();
+    for (let mark = first; mark / 2 - travelled < CREST_Z; mark += 1) {
+      projectDepth(mark / 2 - travelled, width, height, proj);
+      const major = mark % 5 === 0;
+      // Daleko drobne kreski zlewałyby się w plamę.
+      if (!major && proj.p < 0.18) continue;
+      const length = proj.halfWidth * (major ? 0.2 : 0.09);
+      for (let side = -1; side <= 1; side += 2) {
+        ctx.moveTo(cx + side * proj.halfWidth, proj.y);
+        ctx.lineTo(cx + side * (proj.halfWidth - length), proj.y);
+      }
+      if (major && proj.p > 0.12) {
+        ctx.font = gateFont(Math.max(7, Math.round(proj.halfWidth * 0.1)));
+        const label = String((((mark / 5) % 100) + 100) % 100);
+        ctx.fillText(label, cx - proj.halfWidth * 0.7, proj.y);
+        ctx.fillText(label, cx + proj.halfWidth * 0.7, proj.y);
+      }
+    }
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 0.75;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   private drawActiveLaneHighlight(
@@ -902,14 +961,32 @@ export class SurferCanvasRenderer {
     const colors = LUMI_SCHEME_COLORS[scheme];
     const proj = this.point;
     projectDepth(PLAYER_Z, width, height, proj);
-    const cx = laneCenterX(reducedMotion ? state.lane : state.visualLane, width, proj.halfWidth);
+    const cx = laneCenterX(reducedMotion ? state.lane : this.laneAt(), width, proj.halfWidth);
     const groundY = proj.y;
     const airborne = state.jumpHeight > 0;
     const jumpPx = state.jumpHeight * 74;
-    // Podskok tułowia przy każdym kroku (dwa na cykl).
-    const bobPx = reducedMotion || airborne ? 0 : -Math.abs(Math.sin(runPhase * Math.PI * 2)) * 3;
-    const laneDelta = state.lane - state.visualLane;
-    const tiltRad = reducedMotion ? 0 : Math.max(-0.2, Math.min(0.2, laneDelta * 0.3));
+    // Tułów płynnie unosi się i opada dwa razy na cykl.
+    const stride = Math.cos(runPhase * Math.PI * 4);
+    const bobPx = reducedMotion || airborne ? 0 : -(1 - stride) * 2.5;
+    const laneT = Math.min(1, this.lane.age / 0.22);
+    const laneDelta = laneT < 0.85 ? this.lane.to - this.lane.from : 0;
+    let tiltRad = reducedMotion ? 0 : Math.sin(Math.PI * laneT) * (this.lane.to - this.lane.from) * 0.14;
+    // Squash & stretch: rozciągnięcie w locie, przysiad po lądowaniu, podskok lub zachwianie po bramce.
+    let stretch = 0;
+    if (!reducedMotion) {
+      if (airborne) stretch = Math.min(0.12, Math.abs(state.jumpVelocity) * 0.022);
+      else if (this.landAge < 0.24) stretch = -0.2 * Math.sin(Math.PI * Math.sqrt(this.landAge / 0.24));
+      else stretch = stride * 0.025 * -1;
+      const t = this.reaction.age / 0.6;
+      if (t < 1) {
+        if (this.reaction.miss) {
+          tiltRad += Math.sin(t * Math.PI * 6) * 0.26 * (1 - t) ** 2;
+          stretch -= 0.14 * Math.sin(Math.PI * t) * (1 - t);
+        } else {
+          stretch += 0.16 * Math.sin(Math.PI * 2 * t) * (1 - t);
+        }
+      }
+    }
     const spriteH = Math.max(96, Math.min(140, height * 0.31));
     const spriteW = spriteH * 0.8;
     const shadowScale = Math.max(0.45, 1 - state.jumpHeight * 0.55);
@@ -944,6 +1021,7 @@ export class SurferCanvasRenderer {
     ctx.save();
     ctx.translate(cx, groundY - jumpPx + bobPx);
     ctx.rotate(tiltRad);
+    ctx.scale(1 - stretch * 0.7, 1 + stretch);
 
     // Aureola za postacią
     drawGlow(
@@ -965,7 +1043,7 @@ export class SurferCanvasRenderer {
     const body = sprite(`lumi-${scheme}-${mood}-${yaw}`) ?? sprite(`lumi-${scheme}-idle-c`);
     // Wszystkie warstwy Lumi stykają się z ziemią w punkcie (0,5; 0,954) grafiki.
     const top = -spriteH * 0.954;
-    const frame = airborne ? 'jump' : reducedMotion ? '0' : String(Math.floor(runPhase * RUN_FRAMES) % RUN_FRAMES);
+    const frame = airborne ? 'jump' : reducedMotion ? '0' : String(Math.floor(easeRunPhase(runPhase) * RUN_FRAMES) % RUN_FRAMES);
     const legs = sprite(`legs-${frame}-${yaw}`) ?? sprite(`legs-${frame}-c`);
 
     if (legs) {
@@ -1009,5 +1087,35 @@ export class SurferCanvasRenderer {
     }
 
     ctx.restore();
+
+    // Znak nad Lumi: wyskakuje z lekkim przestrzeleniem, unosi się i gaśnie.
+    const t = this.reaction.age / 0.8;
+    if (!reducedMotion && t < 1) {
+      const size = spriteW * 0.34 * easeOutBack(Math.min(1, t * 3));
+      ctx.globalAlpha = 1 - t * t * t;
+      ctx.translate(cx, groundY - spriteH * (1.02 + 0.22 * easeInOutCubic(t)));
+      ctx.fillStyle = this.reaction.miss ? palette.danger : palette.success;
+      ctx.beginPath();
+      ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = size * 0.12;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (this.reaction.miss) {
+        ctx.moveTo(-size * 0.16, -size * 0.16);
+        ctx.lineTo(size * 0.16, size * 0.16);
+        ctx.moveTo(size * 0.16, -size * 0.16);
+        ctx.lineTo(-size * 0.16, size * 0.16);
+      } else {
+        ctx.moveTo(-size * 0.22, 0);
+        ctx.lineTo(-size * 0.06, size * 0.17);
+        ctx.lineTo(size * 0.23, -size * 0.16);
+      }
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+      ctx.translate(-cx, -(groundY - spriteH * (1.02 + 0.22 * easeInOutCubic(t))));
+      ctx.globalAlpha = 1;
+    }
   }
 }
