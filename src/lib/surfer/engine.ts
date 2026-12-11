@@ -25,7 +25,8 @@ export const SURFER_JUMP_BUFFER_TICKS = 6; // ~100 ms bufora skoku przed lądowa
 export const SURFER_BASE_GATE_POINTS = 100;
 export const SURFER_OBSTACLE_JUMP_BONUS = 25;
 export const SURFER_FINISH_TAIL_TICKS = 36; // 0.6 s po ostatniej bramce
-export const SURFER_HOLD_DISTANCE_M = 14; // tyle przed bramką czas zwalnia i rusza licznik
+export const SURFER_DUCK_TICKS = 42; // 0,7 s schylenia
+export const SURFER_HOLD_DISTANCE_M = 10; // tyle przed bramką czas zwalnia i rusza licznik
 export const SURFER_HOLD_SPEED = 0.5; // m/s — Lumi ledwo truchta, dopóki trwa licznik
 const SPEED_CHANGE_MS2 = 30; // szybkie hamowanie i rozpęd wokół bramki
 const RUN_BETWEEN_GATES_S = 7;
@@ -39,7 +40,8 @@ export type SurferActionKind =
   | 'lane0'
   | 'lane1'
   | 'lane2'
-  | 'jump';
+  | 'jump'
+  | 'duck';
 
 export interface SurferRecordedAction {
   /** Numer stałego kroku symulacji (60 Hz), na którym wykonano akcję. */
@@ -70,8 +72,18 @@ export interface SurferGate {
   outcome?: 'hit' | 'miss';
 }
 
+/** Stos książek omija się torem, niski ołówek przeskakuje, pod wysokim schyla. */
+export type SurferObstacleKind = 'books' | 'low' | 'high';
+const OBSTACLE_KINDS: SurferObstacleKind[] = ['books', 'low', 'high'];
+const OBSTACLE_HINTS: Record<SurferObstacleKind, string> = {
+  books: 'Stos książek! Zmień tor (← / →).',
+  low: 'Ołówek! Przeskocz go (Spacja / ↑) lub zmień tor.',
+  high: 'Ołówek nad głową! Schyl się (↓) lub zmień tor.',
+};
+
 export interface SurferObstacle {
   id: string;
+  kind: SurferObstacleKind;
   z: number;
   /** Zablokowane tory (1 lub 2 tory — nigdy wszystkie 3; zawsze do przeskoczenia). */
   lanes: SurferLane[];
@@ -97,6 +109,7 @@ export type SurferSimEvent =
   | {
       type: 'obstacle_jump';
       obstacleId: string;
+      kind: SurferObstacleKind;
       bonus: number;
     }
   | {
@@ -121,6 +134,8 @@ export interface SurferSimulationState {
   jumpHeight: number;
   jumpVelocity: number;
   jumpBufferTicks: number;
+  /** Pozostałe kroki schylenia. */
+  duckTicks: number;
   score: number;
   streak: number;
   bestStreak: number;
@@ -323,20 +338,22 @@ export function generateSurferCourse(
     // Przeszkody pojawiają się między bramkami (od odcinka po 1. bramce),
     // ściśle poza strefą wyboru kolejnej bramki (zawsze >= minReadSec * 0.88 przed bramką).
     if (i >= 1) {
-      const obstacleZ = prevGateZ + postPreviousBuffer;
-      const safeDistanceToNextGate = gateZ - obstacleZ;
-      if (safeDistanceToNextGate >= obstacleBufferBeforeGate) {
+      const first = prevGateZ + postPreviousBuffer;
+      // Druga przeszkoda po ~2,2 s, jeśli nadal zostaje czysta strefa przed bramką.
+      [first, first + Math.ceil(segmentSpeed * 2.2)].forEach((obstacleZ, n) => {
+        if (gateZ - obstacleZ < obstacleBufferBeforeGate) return;
         // Na poziomie 1–2 blokujemy 1 tor, na poziomie 3 czasem 2 tory (nigdy wszystkie 3)
         const blockCount = tier === 3 && rng() < 0.45 ? 2 : 1;
         const allLanes: SurferLane[] = shuffledCopy([0, 1, 2] as const, rng);
         const blockedLanes = allLanes.slice(0, blockCount).sort() as SurferLane[];
         obstacles.push({
-          id: `obs_${i}`,
+          id: `obs_${i}_${n}`,
+          kind: OBSTACLE_KINDS[Math.floor(rng() * OBSTACLE_KINDS.length)],
           z: obstacleZ,
           lanes: blockedLanes,
           resolved: false,
         });
-      }
+      });
     }
 
     cursorZ = gateZ;
@@ -364,6 +381,7 @@ export function createSurferSimulation(
     jumpHeight: 0,
     jumpVelocity: 0,
     jumpBufferTicks: 0,
+    duckTicks: 0,
     score: 0,
     streak: 0,
     bestStreak: 0,
@@ -405,12 +423,20 @@ export function applySurferAction(
     case 'lane2':
       state.lane = 2;
       break;
+    case 'duck':
+      if (state.holdTicks > 0) break;
+      // W locie: szybkie opadnięcie i od razu schylenie.
+      if (state.jumpHeight > 0) state.jumpVelocity = -2 * SURFER_JUMP_INITIAL_VY;
+      state.jumpBufferTicks = 0;
+      state.duckTicks = SURFER_DUCK_TICKS;
+      break;
     case 'jump':
       // Podczas licznika „skok” znaczy: odpowiedź gotowa, biegnij dalej.
       if (state.holdTicks > 0) {
         state.holdTicks = 0;
         break;
       }
+      state.duckTicks = 0;
       if (state.jumpHeight <= 0.001) {
         state.jumpVelocity = SURFER_JUMP_INITIAL_VY;
         state.jumpHeight = 0.002;
@@ -512,13 +538,18 @@ export function stepSurferSimulation(
     if (state.playerZ >= obs.z) {
       obs.resolved = true;
       if (obs.lanes.includes(state.lane)) {
-        if (state.jumpHeight >= SURFER_OBSTACLE_CLEAR_HEIGHT) {
+        const airborne = state.jumpHeight >= SURFER_OBSTACLE_CLEAR_HEIGHT;
+        const cleared =
+          (obs.kind === 'low' && airborne) ||
+          (obs.kind === 'high' && state.duckTicks > 0 && !airborne);
+        if (cleared) {
           obs.outcome = 'jumped';
           state.obstaclesCleared += 1;
           state.score += SURFER_OBSTACLE_JUMP_BONUS;
           events.push({
             type: 'obstacle_jump',
             obstacleId: obs.id,
+            kind: obs.kind,
             bonus: SURFER_OBSTACLE_JUMP_BONUS,
           });
         } else {
@@ -529,7 +560,7 @@ export function stepSurferSimulation(
           events.push({
             type: 'obstacle_hit',
             obstacleId: obs.id,
-            hint: 'Przeszkoda! Przeskocz (Spacja / ↑) lub zmień tor, żeby utrzymać serię.',
+            hint: OBSTACLE_HINTS[obs.kind],
           });
         }
       } else {
@@ -537,6 +568,8 @@ export function stepSurferSimulation(
       }
     }
   }
+
+  if (state.duckTicks > 0) state.duckTicks -= 1;
 
   // Rozstrzygnięcie bramek E8 (jednorazowo — brak podwójnego zaliczenia)
   for (const gate of state.gates) {
@@ -604,6 +637,7 @@ const VALID_ACTIONS = new Set<SurferActionKind>([
   'lane1',
   'lane2',
   'jump',
+  'duck',
 ]);
 
 /** Waliduje tablicę zapisanych akcji gracza (używane przez endpoint serwerowy). */

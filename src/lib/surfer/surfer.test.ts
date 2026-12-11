@@ -69,6 +69,8 @@ test('generator bramek gwarantuje 3 różne odpowiedzi, 1 poprawną i czas odczy
       }
     }
 
+    assert.deepEqual([...new Set(obstacles.map((o) => o.kind))].sort(), ['books', 'high', 'low']);
+
     // Anty-kolizja przeszkód z bramkami: nigdy nie blokują 3 torów i zostawiają strefę wyboru
     for (const obs of obstacles) {
       assert.ok(obs.lanes.length >= 1 && obs.lanes.length <= 2, 'Przeszkoda blokuje 1 lub 2 tory');
@@ -116,10 +118,17 @@ test('idealna sekwencja wejścia trafia wszystkie bramki, buduje serię i nie du
     const nextGate = sim.gates.find((g) => !g.resolved);
     const nextObs = sim.obstacles.find((o) => !o.resolved);
 
-    if (nextObs && nextObs.z - sim.playerZ < Math.max(3.2, sim.speed * 0.24) && nextObs.z - sim.playerZ > 0.4) {
-      if (nextObs.lanes.includes(sim.lane) && sim.jumpHeight === 0) {
-        actions.push({ tick: sim.tick, action: 'jump' });
-        applySurferAction(sim, 'jump');
+    if (nextObs && nextObs.z - sim.playerZ < Math.max(3.2, sim.speed * 0.24)) {
+      if (nextObs.lanes.includes(sim.lane)) {
+        const free = ([0, 1, 2] as const).find((lane) => !nextObs.lanes.includes(lane))!;
+        const action =
+          nextObs.kind === 'books' ? (`lane${free}` as const)
+          : nextObs.kind === 'low' ? (sim.jumpHeight === 0 ? 'jump' : null)
+          : sim.duckTicks === 0 ? 'duck' : null;
+        if (action) {
+          actions.push({ tick: sim.tick, action });
+          applySurferAction(sim, action);
+        }
       }
     } else if (nextGate) {
       const targetAction = (`lane${nextGate.correctLane}`) as 'lane0' | 'lane1' | 'lane2';

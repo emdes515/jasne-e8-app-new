@@ -4,7 +4,7 @@
 // Flagowy 3-torowy runner matematyczny E8 (PR-08):
 // - <canvas> 2D + requestAnimationFrame + stały krok symulacji (60 Hz) + limit DPR <= 2,
 // - dostępna warstwa DOM z MathText (pytanie + 3 klikalne karty odpowiedzi dla torów 1–3),
-// - sterowanie: swipe lewo/prawo/góra, tapnięcie toru, widoczne przyciski mobile,
+// - sterowanie: swipe lewo/prawo/góra/dół, tapnięcie toru, widoczne przyciski mobile,
 //   klawiatura (strzałki / A-D / W / Spacja / 1-3 / P-Esc),
 // - auto-pauza przy ukryciu karty i utracie fokusu, pełny cleanup pętli,
 // - wsparcie prefers-reduced-motion, Nocturne Dark / Solar Light oraz
@@ -12,6 +12,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
@@ -334,6 +335,12 @@ export function LumiMathSurferEngine({
           event.preventDefault();
           enqueueAction('jump');
           break;
+        case 'ArrowDown':
+        case 's':
+        case 'S':
+          event.preventDefault();
+          enqueueAction('duck');
+          break;
         case '1':
           event.preventDefault();
           enqueueAction('lane0');
@@ -487,7 +494,7 @@ export function LumiMathSurferEngine({
                 '#F2CA24',
                 reducedMotionRef.current
               );
-              setTransientFeedback('jump', `Przeskok! +${ev.bonus} pkt`, 900);
+              setTransientFeedback('jump', `${ev.kind === 'high' ? 'Unik' : 'Przeskok'}! +${ev.bonus} pkt`, 900);
               hudChanged = true;
             } else if (ev.type === 'obstacle_hit') {
               soundEngine.play('wrong');
@@ -635,8 +642,8 @@ export function LumiMathSurferEngine({
       enqueueAction(dx < 0 ? 'left' : 'right');
       return;
     }
-    if (dy <= -SWIPE_THRESHOLD_PX && Math.abs(dy) > Math.abs(dx)) {
-      enqueueAction('jump');
+    if (Math.abs(dy) >= SWIPE_THRESHOLD_PX && Math.abs(dy) > Math.abs(dx)) {
+      enqueueAction(dy < 0 ? 'jump' : 'duck');
       return;
     }
 
@@ -866,9 +873,20 @@ export function LumiMathSurferEngine({
           disabled={paused || !hud.ready}
           onClick={() => enqueueAction('left')}
           aria-label="Przesuń w lewo"
-          className="h-14 w-16 rounded-full px-0 sm:w-24"
+          className="h-14 w-12 min-w-0 shrink-0 rounded-full px-0 sm:w-24"
         >
-          <ArrowLeft aria-hidden="true" className="h-6 w-6" />
+          <ArrowLeft aria-hidden="true" className="h-6 w-6 shrink-0" />
+        </TactileButton>
+        <TactileButton
+          variant="secondary"
+          size="lg"
+          disabled={paused || !hud.ready || hud.holding}
+          onClick={() => enqueueAction('duck')}
+          aria-label="Schyl się pod przeszkodą"
+          className="h-14 min-w-0 flex-1 rounded-full px-1"
+        >
+          <ArrowDown aria-hidden="true" className="h-5 w-5 shrink-0" />
+          <span>Schyl</span>
         </TactileButton>
         <TactileButton
           variant="primary"
@@ -876,7 +894,7 @@ export function LumiMathSurferEngine({
           disabled={paused || !hud.ready}
           onClick={() => enqueueAction('jump')}
           aria-label={hud.holding ? 'Biegnij dalej' : 'Skok nad przeszkodą'}
-          className="h-14 flex-1 rounded-full px-6"
+          className="h-14 min-w-0 flex-1 rounded-full px-1"
         >
           <ArrowUp aria-hidden="true" className="h-5 w-5 shrink-0" />
           <span>{hud.holding ? 'Biegnij' : 'Skok'}</span>
@@ -887,9 +905,9 @@ export function LumiMathSurferEngine({
           disabled={paused || !hud.ready}
           onClick={() => enqueueAction('right')}
           aria-label="Przesuń w prawo"
-          className="h-14 w-16 rounded-full px-0 sm:w-24"
+          className="h-14 w-12 min-w-0 shrink-0 rounded-full px-0 sm:w-24"
         >
-          <ArrowRight aria-hidden="true" className="h-6 w-6" />
+          <ArrowRight aria-hidden="true" className="h-6 w-6 shrink-0" />
         </TactileButton>
       </div>
 
@@ -898,7 +916,7 @@ export function LumiMathSurferEngine({
           <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
           {hud.mode === 'verified' ? 'Sesja nagradzana (serwer)' : 'Tryb treningowy'}
         </span>
-        <span>Klawiatura: ← / → / A / D · Spacja (skok) · 1–3 (tor)</span>
+        <span>Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)</span>
       </div>
     </div>
   );

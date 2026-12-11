@@ -12,14 +12,15 @@ import type { LumiColorSchemeId, LumiLoadout, SubjectId } from '../../../types/d
 import {
   SURFER_VISIBLE_DEPTH_M,
   type SurferLane,
+  type SurferObstacle,
   type SurferSimulationState,
 } from '../../../lib/surfer/engine';
 import { easeInOutCubic, easeOutBack, easeRunPhase } from './surferMotion';
 
 const PALETTE = {
-  laneDivider: 'rgba(110, 76, 34, 0.35)',
-  laneHighlight: 'rgba(255, 255, 255, 0.34)',
-  rulerInk: '#5A3D17',
+  laneDivider: 'rgba(255, 255, 255, 0.45)',
+  laneHighlight: 'rgba(255, 255, 255, 0.18)',
+  rulerInk: '#F8FAFC',
   groundBand: 'rgba(15, 23, 42, 0.05)',
   gateFrame: '#5B4BC4',
   gateFill: 'rgba(255, 255, 255, 0.95)',
@@ -41,9 +42,9 @@ const SCENES: Record<
   SubjectId,
   { sky: [string, string]; ground: [string, string]; road: [string, string]; rail: string }
 > = {
-  math: { sky: ['#6FA8DC', '#E6F0F8'], ground: ['#B9CBD8', '#8298AE'], road: ['#EFDCAA', '#D8B26C'], rail: '#8A6330' },
-  polish: { sky: ['#8FA9D6', '#F6EEE0'], ground: ['#C3BCD6', '#8E86AC'], road: ['#EFDCAA', '#D8B26C'], rail: '#8A6330' },
-  english: { sky: ['#82A5CB', '#E3ECF5'], ground: ['#D3D8E1', '#A9B1C0'], road: ['#EFDCAA', '#D8B26C'], rail: '#8A6330' },
+  math: { sky: ['#6FA8DC', '#E6F0F8'], ground: ['#E3E8F0', '#B4C0D2'], road: ['#6FB8F2', '#2563B8'], rail: '#F8FAFC' },
+  polish: { sky: ['#8FA9D6', '#F6EEE0'], ground: ['#E8E1EE', '#B9AFCB'], road: ['#6FB8F2', '#2563B8'], rail: '#F8FAFC' },
+  english: { sky: ['#82A5CB', '#E3ECF5'], ground: ['#D3D8E1', '#A9B1C0'], road: ['#6FB8F2', '#2563B8'], rail: '#F8FAFC' },
 };
 
 // Kolor ciała Lumi (zastępczy kształt) i jego poświaty (r,g,b).
@@ -297,6 +298,8 @@ export class SurferCanvasRenderer {
   private vignette: { width: number; height: number; gradient: CanvasGradient } | null = null;
   private runPhase = 0;
   private runTick = 0;
+  /** 0..1 — jak mocno Lumi jest schylona. */
+  private duck = 0;
   private lane = { from: 1, to: 1, age: 1 };
   private landAge = 1;
   private wasAirborne = false;
@@ -556,13 +559,15 @@ export class SurferCanvasRenderer {
   private preload(scheme: LumiColorSchemeId): void {
     if (this.preloadedScheme === scheme) return;
     this.preloadedScheme = scheme;
+    // Najpierw bramki i przeszkody — bez nich widać zastępcze kształty.
+    for (const visual of GATE_VISUALS) sprite(`gate-${visual}`);
+    for (const kind of ['books', 'low', 'high']) sprite(`obs-${kind}`);
     // Zlecamy od razu wszystkie ujęcia, żeby pierwsza zmiana toru nie czekała na sieć.
     for (const y of ['l', 'c', 'r']) {
       for (const m of ['idle', 'happy', 'miss']) sprite(`lumi-${scheme}-${m}-${y}`);
       for (let f = 0; f < RUN_FRAMES; f += 1) sprite(`legs-${f}-${y}`);
       sprite(`legs-jump-${y}`);
     }
-    for (const visual of GATE_VISUALS) sprite(`gate-${visual}`);
   }
 
   public getPlayerScreenPosition(
@@ -631,20 +636,25 @@ export class SurferCanvasRenderer {
     // Kurs przechowuje obie tablice w kolejności rosnącego Z.
     let gateIndex = state.gates.length - 1;
     let obstacleIndex = state.obstacles.length - 1;
+    // Wysoki ołówek tuż przy Lumi rysujemy po niej — przechodzi pod spodem.
+    let overhead: SurferObstacle | null = null;
     while (gateIndex >= 0 || obstacleIndex >= 0) {
       const gate = state.gates[gateIndex];
       const obstacle = state.obstacles[obstacleIndex];
       if (obstacle && (!gate || obstacle.z > gate.z)) {
         obstacleIndex -= 1;
-        const depth = obstacle.z - state.playerZ;
-        if (depth >= -1 && depth <= SURFER_VISIBLE_DEPTH_M) {
+        // Przeszkoda mija Lumi na ekranie dokładnie wtedy, gdy rozstrzyga się kolizja.
+        const depth = obstacle.z - state.playerZ + PLAYER_Z;
+        if (obstacle.kind === 'high' && depth < PLAYER_Z + 2 && depth > PLAYER_Z - 0.6) {
+          overhead = obstacle;
+        } else if (depth >= PLAYER_Z - 0.3 && depth <= SURFER_VISIBLE_DEPTH_M) {
           this.setCrestClip(ctx, depth > CREST_Z, width, height);
-          this.drawObstacle(ctx, width, height, depth, obstacle.lanes, palette);
+          this.drawObstacle(ctx, width, height, depth, obstacle, palette);
         }
       } else {
         gateIndex -= 1;
-        const depth = gate.z - state.playerZ;
-        if (depth >= -1.5 && depth <= SURFER_VISIBLE_DEPTH_M) {
+        const depth = gate.z - state.playerZ + PLAYER_Z;
+        if (depth >= PLAYER_Z - 1.5 && depth <= SURFER_VISIBLE_DEPTH_M) {
           this.setCrestClip(ctx, depth > CREST_Z, width, height);
           this.drawGate(
             ctx, width, height, depth, state.lane, gate.resolved, gate.outcome, gate.correctLane, palette, pulseWave
@@ -661,6 +671,10 @@ export class SurferCanvasRenderer {
     this.drawLumi(
       ctx, width, height, state, lumiScheme, palette, fx, options.loadout, reduced, runPhase, pulseWave
     );
+
+    if (overhead) {
+      this.drawObstacle(ctx, width, height, overhead.z - state.playerZ + PLAYER_Z, overhead, palette);
+    }
 
     this.drawVignette(ctx, width, height);
 
@@ -692,6 +706,7 @@ export class SurferCanvasRenderer {
   }
 
   private updateMotion(state: SurferSimulationState, fx: SurferFxState, dt: number): void {
+    this.duck += ((state.duckTicks > 0 ? 1 : 0) - this.duck) * Math.min(1, dt * 18);
     this.lane.age += dt;
     this.landAge += dt;
     this.reaction.age += dt;
@@ -818,12 +833,35 @@ export class SurferCanvasRenderer {
     width: number,
     height: number,
     relZ: number,
-    lanes: SurferLane[],
+    { kind, lanes }: SurferObstacle,
     palette: SurferPalette
   ): void {
     const proj = this.point;
     projectDepth(relZ, width, height, proj);
     const laneW = (proj.halfWidth * 2) / 3;
+    const image = sprite(`obs-${kind}`);
+    if (image) {
+      // Kadr 3,2 × 4 jednostki, ziemia na 0,94 wysokości.
+      const size = laneW * 0.98;
+      const unit = size / 3.2;
+      const badgeY = proj.y - unit * (kind === 'low' ? 1.5 : kind === 'high' ? 4 : 2.9);
+      const r = Math.max(6, unit * 0.42);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = gateFont(Math.max(9, Math.round(r * 1.5)));
+      for (const lane of lanes) {
+        const cx = laneCenterX(lane, width, proj.halfWidth);
+        ctx.drawImage(image, cx - size / 2, proj.y - size * 1.25 * 0.94, size, size * 1.25);
+        // Znak mówi, co zrobić: skocz, schyl się albo zmień tor.
+        ctx.fillStyle = palette.danger;
+        ctx.beginPath();
+        ctx.arc(cx, badgeY, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(kind === 'low' ? '↑' : kind === 'high' ? '↓' : '↔', cx, badgeY);
+      }
+      return;
+    }
     const barH = Math.max(8, 22 * proj.scale);
     const barW = laneW * 0.78;
 
@@ -1021,7 +1059,8 @@ export class SurferCanvasRenderer {
     ctx.save();
     ctx.translate(cx, groundY - jumpPx + bobPx);
     ctx.rotate(tiltRad);
-    ctx.scale(1 - stretch * 0.7, 1 + stretch);
+    const duck = reducedMotion ? (state.duckTicks > 0 ? 1 : 0) : this.duck;
+    ctx.scale((1 - stretch * 0.7) * (1 + 0.22 * duck), (1 + stretch) * (1 - 0.45 * duck));
 
     // Aureola za postacią
     drawGlow(

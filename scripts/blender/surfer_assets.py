@@ -559,7 +559,7 @@ RUN = [
 ]
 # Skok: obie nogi podkulone.
 TUCK = (-0.30, 0.46, -0.46, 0.92, 18)
-LEG = '#2B3A63'
+LEG = '#1B2547'
 
 
 def sneaker():
@@ -579,20 +579,19 @@ def sneaker():
 
 
 def leg(side, pose):
+    # Kreskówkowa noga „z gumy”: cienka, gładko wygięta rurka i duży, okrągły but.
     foot_y, foot_z, knee_y, knee_z, pitch = pose
     lift = min(foot_z / 0.55, 1.0)
-    hip = (side * 0.30, 0.0, 1.30)
-    knee = (side * (0.34 + 0.12 * lift), knee_y, knee_z)
-    ankle = (side * (0.35 + 0.03 * lift), foot_y + 0.06, foot_z + 0.34)
-    line([hip, knee], 0.17, LEG)
-    line([knee, ankle], 0.145, LEG)
-    ball(hip, 0.17, LEG)
-    ball(knee, 0.175, LEG)
+    hip = Vector((side * 0.28, 0.0, 1.30))
+    bend = Vector((side * (0.44 + 0.18 * lift), knee_y * 1.15, knee_z))
+    ankle = Vector((side * (0.36 + 0.03 * lift), foot_y + 0.06, foot_z + 0.34))
+    curve = [hip * (1 - t) ** 2 + bend * (2 * t * (1 - t)) + ankle * t ** 2 for t in (i / 14 for i in range(15))]
+    line([tuple(v) for v in curve], 0.075, LEG)
     shoe = sneaker()
     shoe.location = (ankle[0], foot_y, foot_z)
     shoe.rotation_euler = (math.radians(-pitch), 0, math.radians(side * 8))
     # Kamera ortograficzna nie daje perspektywy: but bliżej widza (po obrocie tyłem: dodatnie y) jest większy.
-    shoe.scale = (1 + 0.22 * foot_y,) * 3
+    shoe.scale = (1.32 + 0.22 * foot_y,) * 3
 
 
 def render_legs():
@@ -618,41 +617,29 @@ def render_legs():
 
 # --- Bramki ---
 
-# stan: (łuk, akcent, żarówki, jasność żarówek, tablica, jasność tablicy)
+# stan: (ołówki, linijka, tablica, jasność tablicy)
 GATES = {
-    'idle': ('#24324E', '#19243D', '#38BDF8', 0.7, '#F8FAFC', 0.25),
-    'active': ('#F2CA24', '#B5920A', '#FFF3B0', 1.5, '#FFFBEA', 0.3),
-    'hit': ('#10B981', '#047857', '#8CFFB0', 0.55, '#10B981', 0.15),
-    'miss': ('#F43F5E', '#BE123C', '#FF96A2', 0.5, '#F43F5E', 0.15),
+    'idle': ('#24324E', '#F8FAFC', '#F8FAFC', 0.25),
+    'active': ('#F2CA24', '#FFE27A', '#FFFBEA', 0.3),
+    'hit': ('#10B981', '#6EE7B7', '#10B981', 0.15),
+    'miss': ('#F43F5E', '#FDA4AF', '#F43F5E', 0.15),
 }
 GATE_TILT = math.radians(6)
 
 
 def gate(state):
-    color, accent, lamp, power, panel, panel_glow = GATES[state]
-    arch = [(1.19 * math.cos(a), 0, 1.95 + 0.84 * math.sin(a)) for a in (math.pi * (1 - i / 32) for i in range(33))]
-    line([(-1.19, 0, 0.2), *arch, (1.19, 0, 0.2)], 0.19, color, rough=0.25, glow=0.12)
+    color, ruler, panel, panel_glow = GATES[state]
+    # Słupki to ołówki, belka to linijka.
     for side in (-1, 1):
-        box((side * 1.18, 0, 0.15), (0.44, 0.6, 0.3), accent, bevel=0.09)
-        for z in (0.42, 1.93):
-            torus((side * 1.19, 0, z), 0.19, 0.06, accent)
-
-    def bulb(x, z):
-        cyl((x, -0.2, z), 0.12, 0.06, INK, rot=(math.radians(90), 0, 0), bevel=0.015)
-        ball((x, -0.25, z), 0.108 if state == 'active' else 0.09, lamp, rough=0.2, glow=power)
-
-    for side in (-1, 1):
-        for z in (0.68, 1.02, 1.36, 1.70):
-            bulb(side * 1.19, z)
-        bulb(side * 1.17, 2.18)
-        bulb(side * 1.04, 2.46)
-    for x in (-0.4, 0.0, 0.4):
-        bulb(x, 1.95 + 0.84 * math.sqrt(1 - (x / 1.19) ** 2) + 0.06)
-
+        pencil(side * 1.22, 0, 0, 3.05, color, r=0.21)
+    box((0, -0.05, 1.5), (2.5, 0.14, 0.42), ruler, bevel=0.04)
+    for i in range(-11, 12):
+        h = 0.18 if i % 5 == 0 else 0.1
+        box((i * 0.1, -0.13, 1.71 - h / 2), (0.025, 0.02, h), INK, bevel=0)
     # Tablica na cyfrę: środek na 0.24 wysokości kadru, 0.6 x 0.26 szerokości kadru.
     y = -0.27
     z = gate_height() + (0.26 * 3.2 - y * math.sin(GATE_TILT)) / math.cos(GATE_TILT)
-    box((0, y + 0.1, z), (2.02, 0.14, 0.93), accent, bevel=0.06)
+    box((0, y + 0.1, z), (2.02, 0.14, 0.93), '#24324E', bevel=0.06)
     box((0, y + 0.03, z), (1.92, 0.06, 0.832), panel, bevel=0.025, rough=0.6, glow=panel_glow)
 
 
@@ -671,10 +658,45 @@ def render_gates():
         render(f'gate-{state}')
 
 
+# --- Przeszkody (kadr 256x320 = 3.2 x 4 jednostki, ziemia na 0.94 wysokości) ---
+
+
+def obstacle_books():
+    z = 0
+    for w, h, color, angle in ((2.7, 0.55, '#2F7FD6', -6), (2.4, 0.5, '#C2566E', 8), (2.55, 0.55, '#3F9C86', -3),
+                               (2.1, 0.45, '#F2CA24', 12)):
+        book(0, 0, z, w, 1.5, h, color, angle)
+        z += h
+
+
+def obstacle_low():
+    for side in (-1, 1):
+        box((side * 1.2, 0, 0.2), (0.36, 0.5, 0.4), '#E08C9B', bevel=0.08)
+    pencil(-1.55, 0, 0.62, 3.1, '#F2CA24', r=0.25, lean=90)
+
+
+def obstacle_high():
+    for side in (-1, 1):
+        cyl((side * 1.45, 0.1, 1.6), 0.07, 3.2, '#8A97AD')
+        box((side * 1.4, 0.1, 0.08), (0.34, 0.6, 0.16), '#24324E', bevel=0.05)
+    pencil(-1.58, 0, 3.15, 3.16, '#F2CA24', r=0.3, lean=90)
+
+
+def render_obstacles():
+    for name, build in (('books', obstacle_books), ('low', obstacle_low), ('high', obstacle_high)):
+        setup(256, 320)
+        build()
+        dist, target = 12.0, 0.44 * 4.0 / math.cos(GATE_TILT)
+        camera((0, -dist * math.cos(GATE_TILT), target + dist * math.sin(GATE_TILT)),
+               (math.radians(90) - GATE_TILT, 0, 0), type='ORTHO', ortho_scale=4.0)
+        render(f'obs-{name}')
+
+
 os.makedirs(OUT, exist_ok=True)
 render_props()
 render_skylines()
 render_lumi()
 render_legs()
 render_gates()
+render_obstacles()
 print('SURFER_ASSETS_DONE')
