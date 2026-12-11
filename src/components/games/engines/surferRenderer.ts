@@ -16,10 +16,10 @@ import {
 } from '../../../lib/surfer/engine';
 
 const PALETTE = {
-  laneDivider: 'rgba(148, 163, 184, 0.5)',
-  laneHighlight: 'rgba(242, 202, 36, 0.18)',
-  markerStripe: 'rgba(148, 163, 184, 0.18)',
-  groundBand: 'rgba(148, 163, 184, 0.05)',
+  laneDivider: 'rgba(255, 255, 255, 0.7)',
+  laneHighlight: 'rgba(242, 202, 36, 0.3)',
+  markerStripe: 'rgba(255, 255, 255, 0.25)',
+  groundBand: 'rgba(15, 23, 42, 0.05)',
   gateFrame: '#5B4BC4',
   gateFill: 'rgba(255, 255, 255, 0.95)',
   gateActiveFrame: '#C98A00',
@@ -38,11 +38,11 @@ type SurferPalette = typeof PALETTE;
 
 const SCENES: Record<
   SubjectId,
-  { sky: [string, string]; ground: [string, string]; road: [string, string]; rail: string; lamp: string }
+  { sky: [string, string]; ground: [string, string]; road: [string, string]; rail: string }
 > = {
-  math: { sky: ['#080C16', '#2A3A5E'], ground: ['#19243D', '#0B1120'], road: ['#2E3C5E', '#131C30'], rail: '#F2CA24', lamp: '242,202,36' },
-  polish: { sky: ['#0E0A1C', '#3A2A4D'], ground: ['#2A1F36', '#110C18'], road: ['#3A3354', '#171428'], rail: '#F2CA24', lamp: '242,202,36' },
-  english: { sky: ['#0A1020', '#26365C'], ground: ['#1B2234', '#0C111D'], road: ['#323C56', '#141A28'], rail: '#F43F5E', lamp: '244,63,94' },
+  math: { sky: ['#6FA8DC', '#E6F0F8'], ground: ['#E4DCC4', '#C3B896'], road: ['#7E8AA6', '#46526F'], rail: '#F2CA24' },
+  polish: { sky: ['#8FA9D6', '#F6EEE0'], ground: ['#E6D6BC', '#C4AE8B'], road: ['#877E9C', '#4C4564'], rail: '#F2CA24' },
+  english: { sky: ['#82A5CB', '#E3ECF5'], ground: ['#D3D8E1', '#A9B1C0'], road: ['#707A93', '#3B445E'], rail: '#BE123C' },
 };
 
 // Kolor ciała Lumi (zastępczy kształt) i jego poświaty (r,g,b).
@@ -234,9 +234,8 @@ const CREST_Z = 36;
 /** Jak głęboko (w połówkach szerokości toru) obiekt na końcu widoczności tonie za grzbietem. */
 const CREST_SINK = 1.15;
 const PLAYER_Z = 4;
-const SCENERY_SPACING_M = 7;
+const SCENERY_SPACING_M = 13;
 const SCENERY_VARIANTS = 4;
-const LAMP_SPACING_M = 9;
 const BAND_M = 3;
 /** Długość pełnego cyklu biegu (dwa kroki) w metrach: kadencja rośnie z prędkością. */
 const STRIDE_M = 4.5;
@@ -341,7 +340,7 @@ export class SurferCanvasRenderer {
     ctx.fillRect(0, 0, width, height);
 
     // Chmurki.
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
     for (const [cx, cy, r] of [[0.16, 0.42, 0.05], [0.68, 0.28, 0.065], [0.92, 0.55, 0.04]]) {
       ctx.beginPath();
       for (const [dx, dy, k] of [[-1.1, 0.25, 0.7], [0, 0, 1], [1.1, 0.3, 0.75]]) {
@@ -401,18 +400,18 @@ export class SurferCanvasRenderer {
 
     // Atmosfera przy krawędzi globu + jasny obrys grzbietu.
     const atmosphere = ctx.createRadialGradient(center, globeCy, radius * 0.82, center, globeCy, radius);
-    atmosphere.addColorStop(0, 'rgba(56, 189, 248, 0)');
-    atmosphere.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+    atmosphere.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    atmosphere.addColorStop(1, 'rgba(255, 255, 255, 0.4)');
     ctx.fillStyle = atmosphere;
     ctx.beginPath();
     ctx.arc(center, globeCy, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
     ctx.arc(center, globeCy, radius, Math.PI, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(247, 215, 76, 0.12)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
     ctx.lineWidth = height * 0.03;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(247, 215, 76, 0.5)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
@@ -492,47 +491,6 @@ export class SurferCanvasRenderer {
     this.setCrestClip(ctx, false, width, height);
   }
 
-  /** Latarnie wzdłuż krawędzi toru: przesuwające się słupki z pulsującą poświatą. */
-  private drawLamps(
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    travelled: number,
-    rgb: string,
-    pulse: number
-  ): void {
-    const offset = travelled % LAMP_SPACING_M;
-    const proj = this.point;
-    for (let i = Math.ceil(SURFER_VISIBLE_DEPTH_M / LAMP_SPACING_M); i >= 0; i -= 1) {
-      const relZ = i * LAMP_SPACING_M - offset + 2;
-      if (relZ > SURFER_VISIBLE_DEPTH_M || relZ < -2) continue;
-      this.setCrestClip(ctx, relZ > CREST_Z, width, height);
-      projectDepth(relZ, width, height, proj);
-      const postH = proj.halfWidth * 0.55;
-      const lampR = Math.max(1.5, proj.halfWidth * 0.035);
-      ctx.strokeStyle = PALETTE.geometryFace;
-      ctx.lineWidth = Math.max(1, proj.halfWidth * 0.018);
-      ctx.beginPath();
-      for (let side = -1; side <= 1; side += 2) {
-        const x = width / 2 + side * proj.halfWidth * 1.16;
-        ctx.moveTo(x, proj.y);
-        ctx.lineTo(x, proj.y - postH);
-      }
-      ctx.stroke();
-      const flicker = 0.55 + 0.25 * Math.sin(pulse * Math.PI * 2 + (i + Math.floor(travelled / LAMP_SPACING_M)) * 1.7);
-      for (let side = -1; side <= 1; side += 2) {
-        const x = width / 2 + side * proj.halfWidth * 1.16;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(x, proj.y - postH, lampR, 0, Math.PI * 2);
-        ctx.fill();
-        drawGlow(ctx, rgb, x, proj.y - postH, lampR * 7, lampR * 7, flicker);
-        drawGlow(ctx, rgb, x, proj.y, lampR * 6, lampR * 1.6, flicker * 0.5);
-      }
-    }
-    this.setCrestClip(ctx, false, width, height);
-  }
-
   /** Naprzemienne pasy gruntu i toru (wygięte jak łuk globu) — główne źródło wrażenia prędkości. */
   private drawGroundBands(
     ctx: CanvasRenderingContext2D,
@@ -583,7 +541,7 @@ export class SurferCanvasRenderer {
       gradient.addColorStop(1, 'rgba(4, 7, 14, 0.95)');
       this.vignette = { width, height, gradient };
     }
-    ctx.globalAlpha = 0.6 + 0.4 * this.fog;
+    ctx.globalAlpha = 0.3 + 0.45 * this.fog;
     ctx.fillStyle = this.vignette.gradient;
     ctx.fillRect(0, 0, width, height);
     ctx.globalAlpha = 1;
@@ -666,9 +624,8 @@ export class SurferCanvasRenderer {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // 3. Dekoracje i latarnie (zza grzbietu globu wyłaniają się przycięte łukiem)
+    // 3. Dekoracje (zza grzbietu globu wyłaniają się przycięte łukiem)
     this.drawScenery(ctx, width, height, travelled, options.subject);
-    this.drawLamps(ctx, width, height, travelled, scene.lamp, pulse);
 
     const fogGoal = state.holdTicks > 0 ? 1 : 0;
     this.fog = reduced ? fogGoal : this.fog + (fogGoal - this.fog) * 0.08;

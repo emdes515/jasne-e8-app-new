@@ -22,13 +22,10 @@ def rgb(hex_color):
 MATS = {}
 
 
-# Dekoracje w palecie aplikacji: granat, stal i złoto zamiast jaskrawych barw (Lumi zostaje bez zmian).
+# Dekoracje i bramki w przygaszonej, dziennej wersji palety aplikacji (Lumi zostaje bez zmian).
 APP_COLORS = {
-    '#FF5A6E': '#8C3A55', '#FFB02E': '#B8922E', '#FFE14D': '#F2CA24', '#3ED598': '#1F6F66',
-    '#33B5FF': '#2B6492', '#8E6CFF': '#3B4874', '#FF7AC6': '#5E517D', '#FFB3DC': '#7F739E',
-    '#FFF6E0': '#C3CDDD', '#FFFFFF': '#C3CDDD', '#E8273C': '#9C2A3E', '#8F1424': '#561220',
-    '#E7B567': '#8F7A52', '#D99A45': '#746038', '#2E8C7A': '#1F544E', '#33449E': '#26315F',
-    '#C45B3C': '#6E4034', '#1F3A93': '#1B2C66', '#BFE9FF': '#F7D74C', '#FFF3B0': '#F7D74C',
+    '#FF5A6E': '#C2566E', '#FFB02E': '#DDA63C', '#FFE14D': '#F2CA24', '#3ED598': '#3F9C86',
+    '#33B5FF': '#3E7FB5', '#8E6CFF': '#5B6BA0', '#FF7AC6': '#A783B5', '#E8273C': '#B8374C',
 }
 REMAP = {}
 
@@ -167,34 +164,67 @@ def side_windows(x_face, z0, rows, dz, color='#FFF3B0'):
             box((x_face, y, z0 + r * dz), (0.06, 0.42, dz * 0.55), color, bevel=0.02, glow=0.35)
 
 
-def math_cubes():
+def pencil(x, y, z, height, color, r=0.34, lean=0.0):
+    before = set(bpy.data.objects)
+    body = height - r * 3.2
+    cyl((0, 0, r * 1.0), r * 0.96, r * 0.8, '#E08C9B', verts=24)
+    cyl((0, 0, r * 1.6), r * 1.04, r * 0.5, '#C8D0DC', verts=24, rough=0.25)
+    cyl((0, 0, r * 1.85 + body / 2), r, body, color, verts=6)
+    cone((0, 0, r * 1.85 + body + r * 0.8), r, r * 0.3, r * 1.6, '#E8C79A', verts=6)
+    cone((0, 0, r * 1.85 + body + r * 1.85), r * 0.3, 0.0, r * 0.5, '#2B3040', verts=12)
+    root = bpy.data.objects.new('pencil', None)
+    bpy.context.collection.objects.link(root)
+    for o in set(bpy.data.objects) - before - {root}:
+        o.parent = root
+    root.location = (x, y, z)
+    root.rotation_euler.y = math.radians(lean)
+
+
+def math_pencils():
+    cyl((0, 0, 0.9), 1.15, 1.8, '#33B5FF', bevel=0.12)
+    torus((0, 0, 1.8), 1.12, 0.09, '#FFE14D')
+    pencil(-0.55, 0.1, 0.9, 4.1, '#FFE14D', lean=-11)
+    pencil(0.1, 0.3, 0.9, 5.0, '#FF5A6E', lean=2)
+    pencil(0.62, -0.1, 0.9, 3.7, '#3ED598', lean=13)
+
+
+def math_ruler():
+    # Linijka stojąca na sztorc z podziałką od frontu, obok ekierka.
+    box((-0.55, 0.2, 2.8), (1.0, 0.18, 5.6), '#FFE14D', bevel=0.05)
+    for i in range(1, 27):
+        long = i % 5 == 0
+        w = 0.48 if long else 0.24
+        box((-1.05 + w / 2, 0.09, i * 0.2), (w, 0.03, 0.05), '#22304A', bevel=0)
+    mesh = bpy.data.meshes.new('ekierka')
+    outer = [(0.1, 0.0), (1.7, 0.0), (0.1, 3.2)]
+    inner = [(0.45, 0.4), (1.1, 0.4), (0.45, 1.7)]
+    mesh.from_pydata([(x, -0.2, z) for x, z in outer + inner], [],
+                     [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)])
+    o = bpy.data.objects.new('ekierka', mesh)
+    bpy.context.collection.objects.link(o)
+    o.modifiers.new('solid', 'SOLIDIFY').thickness = 0.14
+    finish(o, '#33B5FF')
+
+
+def math_books():
     z = 0
-    for i, (s, color) in enumerate(((1.9, '#33B5FF'), (1.5, '#FF5A6E'), (1.15, '#FFB02E'), (0.8, '#3ED598'))):
-        box((0, 0, z + s / 2), (s, s, s), color, bevel=0.12, rot=(0, 0, math.radians((-9, 12, -16, 22)[i])))
-        z += s
-    ball((0, 0, z + 0.3), 0.3, '#FFE14D')
+    for w, h, color, angle in ((2.5, 0.75, '#33B5FF', -7), (2.2, 0.65, '#FF5A6E', 9), (2.35, 0.7, '#3ED598', -3),
+                               (1.9, 0.6, '#8E6CFF', 14)):
+        book(0, 0, z, w, 1.6, h, color, angle)
+        z += h
+    ball((-0.3, 0, z + 0.42), (0.46, 0.46, 0.42), '#FF5A6E', rough=0.3)
+    line([(-0.3, 0, z + 0.8), (-0.22, 0, z + 1.05)], 0.035, '#6E4B2A')
 
 
-def math_cylinder():
-    cyl((0, 0, 1.6), 1.1, 3.2, '#8E6CFF')
-    for z in (0.7, 1.7, 2.7):
-        torus((0, 0, z), 1.12, 0.09, '#FFE14D')
-    cone((0, 0, 4.1), 1.35, 0, 1.8, '#FF5A6E')
-    ball((0, 0, 5.25), 0.28, '#33B5FF')
-
-
-def math_pyramids():
-    cone((0.1, 0, 1.5), 1.6, 0, 3.0, '#FFB02E', verts=4, rot=(0, 0, math.radians(20)))
-    cone((-0.7, -1.0, 0.8), 1.0, 0, 1.6, '#3ED598', verts=4, rot=(0, 0, math.radians(50)))
-    torus((0.1, 0, 4.2), 0.8, 0.28, '#FF7AC6', rot=(math.radians(70), 0, math.radians(20)))
-
-
-def math_pillar():
-    box((0, 0, 0.3), (1.9, 1.9, 0.6), '#FFE14D')
-    cyl((0, 0, 2.0), 0.5, 2.8, '#3ED598', verts=6)
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.2, location=(0, 0, 4.4))
-    finish(bpy.context.object, '#33B5FF', 0.04)
-    torus((0, 0, 4.4), 1.55, 0.08, '#FF5A6E', rot=(math.radians(65), math.radians(15), 0))
+def math_compass():
+    book(0, 0, 0, 2.4, 1.7, 0.7, '#FFB02E', 6)
+    top = (0, 0, 4.9)
+    for side in (-1, 1):
+        line([top, (side * 0.95, 0, 0.75)], 0.12, '#8A97AD', rough=0.25)
+    cone((-0.95, 0, 0.78), 0.0, 0.12, 0.4, '#2B3040', verts=12)
+    cyl((0.95, 0, 1.05), 0.2, 0.6, '#FFE14D', verts=6, rot=(0, math.radians(-13), 0))
+    ball(top, 0.3, '#FF5A6E')
+    cyl((0, 0, 5.35), 0.13, 0.6, '#8A97AD')
 
 
 def book(x, y, z, w, d, h, color, angle=0.0):
@@ -315,7 +345,7 @@ def english_flag():
 
 
 THEMES = {
-    'math': [math_cubes, math_cylinder, math_pyramids, math_pillar],
+    'math': [math_pencils, math_ruler, math_books, math_compass],
     'polish': [polish_stack, polish_shelf, polish_quill, polish_open],
     'english': [english_bigben, english_booth, english_house, english_flag],
 }
