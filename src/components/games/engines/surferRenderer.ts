@@ -40,11 +40,31 @@ type SurferPalette = typeof PALETTE;
 
 const SCENES: Record<
   SubjectId,
-  { sky: [string, string]; ground: [string, string]; road: [string, string]; rail: string }
+  {
+    sky: [string, string];
+    ground: [string, string];
+    road: [string, string];
+    rail: string;
+    /** Kolor podziałki, pasów toru i podświetlenia aktywnego toru. */
+    ink: string;
+    divider: string;
+    highlight: string;
+  }
 > = {
-  math: { sky: ['#6FA8DC', '#E6F0F8'], ground: ['#E3E8F0', '#B4C0D2'], road: ['#6FB8F2', '#2563B8'], rail: '#F8FAFC' },
-  polish: { sky: ['#8FA9D6', '#F6EEE0'], ground: ['#E8E1EE', '#B9AFCB'], road: ['#6FB8F2', '#2563B8'], rail: '#F8FAFC' },
-  english: { sky: ['#82A5CB', '#E3ECF5'], ground: ['#D3D8E1', '#A9B1C0'], road: ['#6FB8F2', '#2563B8'], rail: '#F8FAFC' },
+  math: {
+    sky: ['#6FA8DC', '#E6F0F8'], ground: ['#E3E8F0', '#B4C0D2'], road: ['#6FB8F2', '#2563B8'], rail: '#F8FAFC',
+    ink: '#F8FAFC', divider: 'rgba(255, 255, 255, 0.45)', highlight: 'rgba(255, 255, 255, 0.18)',
+  },
+  // Polski: kartka w linie z czerwonym marginesem zamiast linijki.
+  polish: {
+    sky: ['#8FA9D6', '#F6EEE0'], ground: ['#E8E1EE', '#B9AFCB'], road: ['#F8EFD8', '#DCC38E'], rail: '#7A2638',
+    ink: '#7A2638', divider: 'rgba(122, 38, 56, 0.45)', highlight: 'rgba(122, 38, 56, 0.13)',
+  },
+  // Angielski: londyńska jezdnia z białymi pasami i czerwonym krawężnikiem.
+  english: {
+    sky: ['#82A5CB', '#E3ECF5'], ground: ['#D3D8E1', '#A9B1C0'], road: ['#4B5A7C', '#1B2236'], rail: '#C8102E',
+    ink: '#FFFFFF', divider: 'rgba(255, 255, 255, 0.55)', highlight: 'rgba(255, 255, 255, 0.14)',
+  },
 };
 
 // Kolor ciała Lumi (zastępczy kształt) i jego poświaty (r,g,b).
@@ -77,6 +97,12 @@ function sprite(name: string): HTMLImageElement | null {
     spriteCache.set(name, image);
   }
   return image.complete && image.naturalWidth > 0 ? image : null;
+}
+
+/** Matematyka zachowuje dawne nazwy plików, pozostałe przedmioty mają własny człon. */
+function subjectSprite(base: string, subject: SubjectId): HTMLImageElement | null {
+  // gate-idle → gate-polish-idle, obs-books → obs-polish-books
+  return sprite(subject === 'math' ? base : base.replace('-', `-${subject}-`));
 }
 
 const glowCache = new Map<string, HTMLCanvasElement>();
@@ -291,6 +317,7 @@ export class SurferCanvasRenderer {
   private cachedDpr = 0;
   private cachedKey = '';
   private preloadedScheme = '';
+  private subject: SubjectId = 'math';
   private crestClip = false;
   private globeR = 1;
   /** 0..1 — gęstość przyciemnienia przy zwolnionym czasie, narasta i opada płynnie. */
@@ -403,7 +430,7 @@ export class SurferCanvasRenderer {
     strip(-1.1, 1.1);
     ctx.fillStyle = vertical(horizonY, height, scene.road);
     strip(-1, 1);
-    ctx.fillStyle = PALETTE.laneDivider;
+    ctx.fillStyle = scene.divider;
     strip(-0.345, -0.322);
     strip(0.322, 0.345);
 
@@ -560,8 +587,10 @@ export class SurferCanvasRenderer {
     if (this.preloadedScheme === scheme) return;
     this.preloadedScheme = scheme;
     // Najpierw bramki i przeszkody — bez nich widać zastępcze kształty.
-    for (const visual of GATE_VISUALS) sprite(`gate-${visual}`);
-    for (const kind of ['books', 'low', 'high']) sprite(`obs-${kind}`);
+    for (const subject of ['math', 'polish', 'english'] as const) {
+      for (const visual of GATE_VISUALS) subjectSprite(`gate-${visual}`, subject);
+      for (const kind of ['books', 'low', 'high']) subjectSprite(`obs-${kind}`, subject);
+    }
     // Zlecamy od razu wszystkie ujęcia, żeby pierwsza zmiana toru nie czekała na sieć.
     for (const y of ['l', 'c', 'r']) {
       for (const m of ['idle', 'happy', 'miss']) sprite(`lumi-${scheme}-${m}-${y}`);
@@ -599,6 +628,7 @@ export class SurferCanvasRenderer {
     const reduced = options.reducedMotion;
     const lumiScheme: LumiColorSchemeId =
       options.colorScheme in LUMI_SCHEME_COLORS ? options.colorScheme : 'gold_spark';
+    this.subject = options.subject;
     this.preload(lumiScheme);
     this.globeR = globeRadius(width, height);
     this.crestClip = false;
@@ -776,8 +806,9 @@ export class SurferCanvasRenderer {
     const proj = this.point;
     const cx = width / 2;
     const first = Math.ceil((travelled - 2) * 2);
-    ctx.fillStyle = PALETTE.rulerInk;
-    ctx.strokeStyle = PALETTE.rulerInk;
+    const ink = SCENES[this.subject].ink;
+    ctx.fillStyle = ink;
+    ctx.strokeStyle = ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.beginPath();
@@ -791,7 +822,8 @@ export class SurferCanvasRenderer {
         ctx.moveTo(cx + side * proj.halfWidth, proj.y);
         ctx.lineTo(cx + side * (proj.halfWidth - length), proj.y);
       }
-      if (major && proj.p > 0.12) {
+      // Liczby na drodze mają sens tylko na linijce (matematyka).
+      if (major && proj.p > 0.12 && this.subject === 'math') {
         ctx.font = gateFont(Math.max(7, Math.round(proj.halfWidth * 0.1)));
         const label = String((((mark / 5) % 100) + 100) % 100);
         ctx.fillText(label, cx - proj.halfWidth * 0.7, proj.y);
@@ -818,7 +850,7 @@ export class SurferCanvasRenderer {
     const leftEdgeFrac = -1 + (lane * 2) / 3;
     const rightEdgeFrac = -1 + ((lane + 1) * 2) / 3;
 
-    ctx.fillStyle = palette.laneHighlight;
+    ctx.fillStyle = SCENES[this.subject].highlight;
     ctx.beginPath();
     ctx.moveTo(width / 2 + topHalfW * leftEdgeFrac, horizonY);
     ctx.lineTo(width / 2 + topHalfW * rightEdgeFrac, horizonY);
@@ -839,7 +871,7 @@ export class SurferCanvasRenderer {
     const proj = this.point;
     projectDepth(relZ, width, height, proj);
     const laneW = (proj.halfWidth * 2) / 3;
-    const image = sprite(`obs-${kind}`);
+    const image = subjectSprite(`obs-${kind}`, this.subject);
     if (image) {
       // Kadr 3,2 × 4 jednostki, ziemia na 0,94 wysokości.
       const size = laneW * 0.98;
@@ -930,7 +962,7 @@ export class SurferCanvasRenderer {
       drawGlow(ctx, GATE_LIGHT[visual], cx, proj.y, size * 0.62, size * 0.16, light * 0.9);
       drawGlow(ctx, GATE_LIGHT[visual], cx, panelY, size * 0.72, size * 0.4, light);
 
-      const image = sprite(`gate-${visual}`);
+      const image = subjectSprite(`gate-${visual}`, this.subject);
       if (!image) {
         this.drawFallbackGate(ctx, proj, cx, lane, visual, palette);
         continue;

@@ -101,6 +101,8 @@ export function getGameConfigForChapter(
 
   switch (game.engineType) {
     case 'lumi_math_surfer':
+      // Gry polska i angielska mają własną pulę ustawioną w definicji — bez działów matematyki.
+      if (game.subjectId !== 'math') return game;
       if (!validChapter) {
         return {
           ...game,

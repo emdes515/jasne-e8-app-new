@@ -838,6 +838,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
   }, [onStageChange, stage]);
 
   const isSurfer = engineType === 'lumi_math_surfer';
+  // Polski i angielski mają własną pulę (wersja `…:polish` / `…:english`) i nie pokazują matematycznej okładki.
+  const isLanguageSurfer =
+    props.engineType === 'lumi_math_surfer' && /:(polish|english)$/.test(props.config.poolVersion);
   const artworkVariant: GameArtworkVariant = isSurfer
     ? 'surfer'
     : engineType === 'memory_match'
@@ -861,7 +864,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
     ? `Zagraj · ${cleanChapterTitle}`
     : 'Zagraj w miks';
 
-  const introHint = isSurfer
+  const introHint = isLanguageSurfer
+    ? 'Wybieraj poprawne odpowiedzi w bramkach na 3 torach i omijaj przeszkody. W grach zachowujesz serca.'
+    : isSurfer
     ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. W grach zachowujesz serca.'
     : engineType === 'memory_match'
       ? 'Odkryj dwie karty i połącz pasujące pary. W grach zachowujesz serca.'
@@ -883,9 +888,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
     >
       {stage === 'intro' && (
         <div className="study-panel overflow-hidden p-4 text-center sm:p-6">
-          <div className="mx-auto mb-3 h-24 w-48 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-            <GameArtwork variant={artworkVariant} />
-          </div>
+          {!isLanguageSurfer && (
+            <div className="mx-auto mb-3 h-24 w-48 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+              <GameArtwork variant={artworkVariant} />
+            </div>
+          )}
           <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
             {name ?? 'Gra matematyczna'}
           </h2>

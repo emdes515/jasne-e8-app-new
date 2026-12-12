@@ -7,7 +7,11 @@ import { getFirebaseAuthClient } from '../firebase';
 import { getAppCheckToken } from '../appCheckClient';
 import { normalizeGameStats } from '../../types/gameRecords';
 import type { SurferRecordedAction } from './engine';
-import type { SurferFinishResponse, SurferStartResponse } from './server';
+import type {
+  SurferFinishResponse,
+  SurferLanguageSubject,
+  SurferStartResponse,
+} from './server';
 
 export interface ActiveVerifiedSurferSession {
   uid: string;
@@ -48,7 +52,9 @@ async function getAuthHeaders(): Promise<{
   }
 }
 
-export async function startVerifiedSurferSession(): Promise<ActiveVerifiedSurferSession | null> {
+export async function startVerifiedSurferSession(
+  subject?: SurferLanguageSubject
+): Promise<ActiveVerifiedSurferSession | null> {
   const credentials = await getAuthHeaders();
   if (!credentials) return null;
 
@@ -56,7 +62,7 @@ export async function startVerifiedSurferSession(): Promise<ActiveVerifiedSurfer
     const response = await fetch('/api/games/surfer', {
       method: 'POST',
       headers: credentials.headers,
-      body: JSON.stringify({ action: 'start' }),
+      body: JSON.stringify(subject ? { action: 'start', subject } : { action: 'start' }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return null;

@@ -26,7 +26,7 @@ export const POST = createSurferHandler(() => {
       checkSharedWaitlistRateLimit('games:surfer', uid, 30, windowSeconds * 1000, {
         failClosed: true,
       }),
-    startSession: (uid) => startSurferSession(db, uid),
+    startSession: (uid, subject) => startSurferSession(db, uid, Date.now(), subject),
     finishSession: (uid, sessionId, actions) =>
       settleSurferSession(db, uid, sessionId, actions),
   };

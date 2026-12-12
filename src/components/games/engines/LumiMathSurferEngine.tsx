@@ -222,7 +222,10 @@ export function LumiMathSurferEngine({
     verifiedSessionRef.current = null;
 
     const init = async () => {
-      const verified = hasStudentAccount ? await startVerifiedSurferSession() : null;
+      const subject = subjectRef.current;
+      const verified = hasStudentAccount
+        ? await startVerifiedSurferSession(subject === 'math' ? undefined : subject)
+        : null;
       if (cancelled) return;
       setPaused(false);
 

@@ -28,6 +28,25 @@ import {
   type SurferRecordedAction,
 } from './engine';
 import { LUMI_MATH_SURFER_GAME } from '../../data/games/surferGame';
+import {
+  SURFER_ENGLISH_CHAPTER,
+  SURFER_ENGLISH_POOL,
+  SURFER_POLISH_CHAPTER,
+  SURFER_POLISH_POOL,
+} from './languagePools';
+
+test('pule polska i angielska przechodzą walidację, mają >= 16 zadań na poziom i są dostępne po wersji', () => {
+  for (const [pool, chapter, subject] of [
+    [SURFER_POLISH_POOL, SURFER_POLISH_CHAPTER, 'polish'],
+    [SURFER_ENGLISH_POOL, SURFER_ENGLISH_CHAPTER, 'english'],
+  ] as const) {
+    assert.deepEqual(validateSurferPool(pool, new Set([chapter])), []);
+    for (const tier of [1, 2, 3]) {
+      assert.ok(pool.filter((item) => item.tier === tier).length >= 16, `${subject}: poziom ${tier}`);
+    }
+    assert.equal(getSurferPoolByVersion(`${SURFER_POOL_VERSION}:${subject}`), pool);
+  }
+});
 
 test('pula pytań E8 Surfera przechodzi pełną walidację spójności i dostępności', () => {
   const errors = validateSurferPool(SURFER_E8_POOL);

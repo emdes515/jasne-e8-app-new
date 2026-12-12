@@ -22,6 +22,7 @@ import {
   GAME_BLITZ_E8,
   GAME_MEMORY_E8,
   LUMI_MATH_SURFER_GAME,
+  SURFER_POOL_VERSION,
   getGameConfigForChapter,
   pickFlagshipGameForChapter,
   resolveGameByIdOrLegacy,
@@ -67,6 +68,19 @@ interface ActiveGameSession {
   launchedFromSource: boolean;
 }
 
+/** Lumi Surfer dla polskiego i angielskiego: ta sama gra, własna pula pytań. */
+function buildLanguageSurfer(subject: 'polish' | 'english'): MathGameDefinition {
+  return {
+    ...LUMI_MATH_SURFER_GAME,
+    subjectId: subject,
+    chapterIds: [],
+    config: {
+      ...LUMI_MATH_SURFER_GAME.config,
+      poolVersion: `${SURFER_POOL_VERSION}:${subject}`,
+    },
+  };
+}
+
 function normalizeChapterId(chapterId?: string | null): string | null {
   return chapterId && VALID_CHAPTER_SET.has(chapterId) ? chapterId : null;
 }
@@ -99,7 +113,10 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
   const [sessionStage, setSessionStage] = useState<'intro' | 'playing' | 'summary' | 'round_feedback'>('intro');
   const sessionRef = useRef<ActiveGameSession | null>(null);
   const appliedLaunchSigRef = useRef<string>('');
-  const playing = state.activeSubject === 'math' && Boolean(session);
+  // Sesja z innego przedmiotu jest ukryta, dopóki uczeń nie wróci do jego widoku.
+  const visibleSession =
+    session && session.baseGame.subjectId === state.activeSubject ? session : null;
+  const playing = Boolean(visibleSession);
 
   useEffect(() => {
     onPlayingChange?.(playing);
@@ -203,7 +220,9 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     // Pojedyncza sesja flagowej gry zapisuje wynik przez `recordGameResult` / `/api/games/surfer`.
   }, []);
 
-  if (state.activeSubject !== 'math') {
+  if (state.activeSubject !== 'math' && !visibleSession) {
+    const subject = state.activeSubject;
+    const label = subject === 'polish' ? 'Język polski' : 'Język angielski';
     return (
       <section
         aria-labelledby="games-subject-gate"
@@ -218,15 +237,20 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             id="games-subject-gate"
             className="mt-3 font-display text-xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-2xl"
           >
-            Gry matematyczne są gotowe
+            Lumi Surfer: {label}
           </h1>
           <p className="mx-auto mt-2 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
-            Gry z języka polskiego i angielskiego dołączą w kolejnym etapie.
-            Przełącz przedmiot na Matematykę jednym kliknięciem.
+            {subject === 'polish'
+              ? 'Biegnij po książkach i piórach, a w bramkach wybieraj poprawną pisownię, część mowy albo lekturę.'
+              : 'Biegnij po walizkach i flagach Londynu, a w bramkach wybieraj poprawne słowo lub formę gramatyczną.'}{' '}
+            Pomyłka resetuje tylko serię.
           </p>
           <div className="mt-5 flex justify-center">
-            <TactileButton onClick={() => setSubject('math')} size="lg">
-              Przełącz na Matematykę
+            <TactileButton
+              onClick={() => openFlagshipGame(buildLanguageSurfer(subject), null, false)}
+              size="lg"
+            >
+              Zagraj
             </TactileButton>
           </div>
         </div>
@@ -234,8 +258,8 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     );
   }
 
-  if (session) {
-    const { configuredGame, chapterId, launchedFromSource } = session;
+  if (visibleSession) {
+    const { configuredGame, chapterId, launchedFromSource } = visibleSession;
     const exitTargetLabel = launchedFromSource && onExitToSource
       ? launch?.sourceTab === 'vault'
         ? 'Wróć do powtórek'
@@ -262,7 +286,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           </button>
         </div>
         <GameHostForDefinition
-          key={`${configuredGame.id}-${session.playKey}`}
+          key={`${configuredGame.id}-${visibleSession.playKey}`}
           game={configuredGame}
           gameId={configuredGame.id}
           chapterId={chapterId ?? undefined}
@@ -274,11 +298,15 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           exitLabel={exitTargetLabel}
           onStageChange={setSessionStage}
           onPrepareRound={handlePrepareRound}
-          chapterSelector={{
-            selectedChapterId: chapterId,
-            onSelectChapter: handleSelectChapter,
-            options: GAME_CHAPTER_OPTIONS,
-          }}
+          chapterSelector={
+            state.activeSubject === 'math'
+              ? {
+                  selectedChapterId: chapterId,
+                  onSelectChapter: handleSelectChapter,
+                  options: GAME_CHAPTER_OPTIONS,
+                }
+              : undefined
+          }
         />
       </div>
     );

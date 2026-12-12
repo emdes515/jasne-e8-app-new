@@ -3,6 +3,7 @@
 import math
 import os
 import random
+import sys
 
 import bpy
 from mathutils import Vector
@@ -617,7 +618,7 @@ def render_legs():
 
 # --- Bramki ---
 
-# stan: (ołówki, linijka, tablica, jasność tablicy)
+# stan: (słupki, belka, tablica, jasność tablicy)
 GATES = {
     'idle': ('#24324E', '#F8FAFC', '#F8FAFC', 0.25),
     'active': ('#F2CA24', '#FFE27A', '#FFFBEA', 0.3),
@@ -625,10 +626,34 @@ GATES = {
     'miss': ('#F43F5E', '#FDA4AF', '#F43F5E', 0.15),
 }
 GATE_TILT = math.radians(6)
+SUBJECTS = ('math', 'polish', 'english')
+# Argumenty po `--` zawężają render, np. `-- gates polish`.
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+LEATHER = ['#7A2638', '#1F4D73', '#2F6B4F']
+GOLD = '#E8C06A'
+PARCHMENT = '#F6E7C8'
+UK_RED, UK_BLUE = '#C8102E', '#1F3A93'
 
 
-def gate(state):
-    color, ruler, panel, panel_glow = GATES[state]
+def want(what):
+    return not ARGS or what in ARGS
+
+
+def want_subject(subject):
+    return not any(a in SUBJECTS for a in ARGS) or subject in ARGS
+
+
+def gate_panel(state):
+    # Tablica na cyfrę: środek na 0.24 wysokości kadru, 0.6 x 0.26 szerokości kadru.
+    panel, glow = GATES[state][2:]
+    y = -0.27
+    z = gate_height() + (0.26 * 3.2 - y * math.sin(GATE_TILT)) / math.cos(GATE_TILT)
+    box((0, y + 0.1, z), (2.02, 0.14, 0.93), '#24324E', bevel=0.06)
+    box((0, y + 0.03, z), (1.92, 0.06, 0.832), panel, bevel=0.025, rough=0.6, glow=glow)
+
+
+def gate_math(state):
+    color, ruler = GATES[state][:2]
     # Słupki to ołówki, belka to linijka.
     for side in (-1, 1):
         pencil(side * 1.22, 0, 0, 3.05, color, r=0.21)
@@ -636,11 +661,41 @@ def gate(state):
     for i in range(-11, 12):
         h = 0.18 if i % 5 == 0 else 0.1
         box((i * 0.1, -0.13, 1.71 - h / 2), (0.025, 0.02, h), INK, bevel=0)
-    # Tablica na cyfrę: środek na 0.24 wysokości kadru, 0.6 x 0.26 szerokości kadru.
-    y = -0.27
-    z = gate_height() + (0.26 * 3.2 - y * math.sin(GATE_TILT)) / math.cos(GATE_TILT)
-    box((0, y + 0.1, z), (2.02, 0.14, 0.93), '#24324E', bevel=0.06)
-    box((0, y + 0.03, z), (1.92, 0.06, 0.832), panel, bevel=0.025, rough=0.6, glow=panel_glow)
+    gate_panel(state)
+
+
+def gate_polish(state):
+    color, scroll = GATES[state][:2]
+    # Słupki to kolumny książek, belka to zwój pergaminu z pieczęcią w kolorze stanu.
+    for side in (-1, 1):
+        z = 0
+        for i in range(5):
+            h = 0.61
+            w = (0.5, 0.58, 0.46, 0.55, 0.48)[i]
+            box((side * 1.22, 0, z + h / 2), (w, 0.5, h), LEATHER[i % 3], bevel=0.05)
+            box((side * 1.22, -0.26, z + h / 2), (w * 0.9, 0.03, 0.08), GOLD, bevel=0.005)
+            z += h
+        ball((side * 1.22, 0, z + 0.14), 0.2, color)
+    cyl((0, -0.05, 1.5), 0.25, 2.5, scroll, rot=(0, math.radians(90), 0), verts=40)
+    for side in (-1, 1):
+        cyl((side * 1.3, -0.05, 1.5), 0.31, 0.12, LEATHER[0], rot=(0, math.radians(90), 0))
+    cyl((0, -0.05, 1.5), 0.28, 0.22, color, rot=(0, math.radians(90), 0))
+    gate_panel(state)
+
+
+def gate_english(state):
+    color = UK_RED if state == 'idle' else GATES[state][0]
+    # Słupki to czerwone latarnie z koroną, belka to flaga Wielkiej Brytanii.
+    for side in (-1, 1):
+        box((side * 1.22, 0, 0.12), (0.62, 0.62, 0.24), '#24324E', bevel=0.05)
+        cyl((side * 1.22, 0, 1.55), 0.17, 2.9, color)
+        cyl((side * 1.22, 0, 2.96), 0.25, 0.14, GOLD)
+        ball((side * 1.22, 0, 3.12), 0.2, GOLD)
+    union_jack(0, -0.05, 1.5, 2.5, 0.78)
+    gate_panel(state)
+
+
+GATE_BUILDERS = {'math': gate_math, 'polish': gate_polish, 'english': gate_english}
 
 
 def gate_height():
@@ -648,14 +703,21 @@ def gate_height():
     return 0.44 * 3.2 / math.cos(GATE_TILT)
 
 
+def sprite_name(base, subject):
+    return base if subject == 'math' else f'{base}-{subject}'
+
+
 def render_gates():
-    for state in GATES:
-        setup(256, 256)
-        gate(state)
-        dist = 12.0
-        camera((0, -dist * math.cos(GATE_TILT), gate_height() + dist * math.sin(GATE_TILT)),
-               (math.radians(90) - GATE_TILT, 0, 0), type='ORTHO', ortho_scale=3.2)
-        render(f'gate-{state}')
+    for subject in SUBJECTS:
+        if not want_subject(subject):
+            continue
+        for state in GATES:
+            setup(256, 256)
+            GATE_BUILDERS[subject](state)
+            dist = 12.0
+            camera((0, -dist * math.cos(GATE_TILT), gate_height() + dist * math.sin(GATE_TILT)),
+                   (math.radians(90) - GATE_TILT, 0, 0), type='ORTHO', ortho_scale=3.2)
+            render(f'{sprite_name("gate", subject)}-{state}')
 
 
 # --- Przeszkody (kadr 256x320 = 3.2 x 4 jednostki, ziemia na 0.94 wysokości) ---
@@ -682,21 +744,103 @@ def obstacle_high():
     pencil(-1.58, 0, 3.15, 3.16, '#F2CA24', r=0.3, lean=90)
 
 
+def obstacle_books_polish():
+    z = 0
+    for w, h, color, angle in ((2.7, 0.55, LEATHER[0], -5), (2.4, 0.5, LEATHER[1], 7), (2.55, 0.55, LEATHER[2], -3),
+                               (2.1, 0.45, '#B8863B', 10)):
+        book(0, 0, z, w, 1.5, h, color, angle)
+        z += h
+    # Kałamarz z piórem na wierzchu.
+    cyl((0.35, -0.1, z + 0.2), 0.3, 0.4, '#1B2547')
+    cyl((0.35, -0.1, z + 0.44), 0.14, 0.1, GOLD)
+    line([(0.35, -0.1, z + 0.45), (0.8, -0.1, z + 1.0)], 0.035, '#8B6B3A')
+    ball((0.62, -0.1, z + 0.78), (0.11, 0.03, 0.42), PARCHMENT, rot=(0, math.radians(30), 0))
+
+
+def obstacle_low_polish():
+    for side in (-1, 1):
+        box((side * 1.25, 0, 0.2), (0.4, 0.55, 0.4), LEATHER[0], bevel=0.08)
+    cyl((0, 0, 0.64), 0.24, 2.9, PARCHMENT, rot=(0, math.radians(90), 0), verts=40)
+    for side in (-1, 1):
+        cyl((side * 1.45, 0, 0.64), 0.3, 0.12, '#B8863B', rot=(0, math.radians(90), 0))
+    cyl((0, 0, 0.64), 0.27, 0.3, '#C2273D', rot=(0, math.radians(90), 0))
+
+
+def obstacle_high_polish():
+    for side in (-1, 1):
+        cyl((side * 1.45, 0.1, 1.6), 0.09, 3.2, '#1B2547')
+        box((side * 1.4, 0.1, 0.08), (0.4, 0.6, 0.16), GOLD, bevel=0.05)
+        ball((side * 1.45, 0.1, 3.25), 0.16, GOLD)
+    # Gigantyczne pióro: stosina, lotka i stalówka.
+    cyl((0, 0, 3.15), 0.06, 3.2, '#8B6B3A', rot=(0, math.radians(90), 0))
+    ball((0.1, 0, 3.15), (1.5, 0.05, 0.3), PARCHMENT)
+    cone((-1.7, 0, 3.15), 0.07, 0.0, 0.3, '#2B3040', verts=12, rot=(0, math.radians(-90), 0))
+
+
+def suitcase(x, z, w, h, color):
+    box((x, 0, z + h / 2), (w, 1.4, h), color, bevel=0.14)
+    for dx in (-w * 0.28, w * 0.28):
+        box((x + dx, -0.72, z + h / 2), (0.14, 0.04, h * 0.98), GOLD, bevel=0.005)
+    box((x, 0, z + h + 0.06), (0.7, 0.12, 0.12), '#2B3040', bevel=0.03)
+
+
+def obstacle_books_english():
+    suitcase(0.1, 0, 2.7, 0.85, UK_RED)
+    suitcase(-0.15, 0.85, 2.4, 0.75, UK_BLUE)
+    suitcase(0.08, 1.6, 2.1, 0.7, '#2E8C7A')
+    union_jack(-0.15, -0.74, 1.22, 0.62, 0.38)
+
+
+def obstacle_low_english():
+    for side in (-1, 1):
+        box((side * 1.2, 0, 0.3), (0.2, 0.7, 0.6), '#8A97AD', bevel=0.04)
+    box((0, 0, 0.62), (3.0, 0.14, 0.42), '#FFFFFF', bevel=0.03)
+    for i in range(-4, 5, 2):
+        box((i * 0.34, -0.08, 0.62), (0.3, 0.04, 0.44), UK_RED, bevel=0.005)
+
+
+def obstacle_high_english():
+    for side in (-1, 1):
+        cyl((side * 1.45, 0.1, 1.6), 0.07, 3.2, UK_RED)
+        box((side * 1.4, 0.1, 0.08), (0.34, 0.6, 0.16), '#24324E', bevel=0.05)
+    line([(-1.45, 0, 3.1), (0, 0, 2.85), (1.45, 0, 3.1)], 0.03, '#2B3040')
+    colors = (UK_RED, '#FFFFFF', UK_BLUE)
+    for i, x in enumerate((-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2)):
+        z = 2.85 + (x / 1.45) ** 2 * 0.25 - 0.28
+        cone((x, 0, z), 0.24, 0.0, 0.5, colors[i % 3], verts=3, rot=(math.pi, 0, math.radians(90)))
+
+
+OBSTACLE_BUILDERS = {
+    'math': (obstacle_books, obstacle_low, obstacle_high),
+    'polish': (obstacle_books_polish, obstacle_low_polish, obstacle_high_polish),
+    'english': (obstacle_books_english, obstacle_low_english, obstacle_high_english),
+}
+
+
 def render_obstacles():
-    for name, build in (('books', obstacle_books), ('low', obstacle_low), ('high', obstacle_high)):
-        setup(256, 320)
-        build()
-        dist, target = 12.0, 0.44 * 4.0 / math.cos(GATE_TILT)
-        camera((0, -dist * math.cos(GATE_TILT), target + dist * math.sin(GATE_TILT)),
-               (math.radians(90) - GATE_TILT, 0, 0), type='ORTHO', ortho_scale=4.0)
-        render(f'obs-{name}')
+    for subject in SUBJECTS:
+        if not want_subject(subject):
+            continue
+        for kind, build in zip(('books', 'low', 'high'), OBSTACLE_BUILDERS[subject]):
+            setup(256, 320)
+            build()
+            dist, target = 12.0, 0.44 * 4.0 / math.cos(GATE_TILT)
+            camera((0, -dist * math.cos(GATE_TILT), target + dist * math.sin(GATE_TILT)),
+                   (math.radians(90) - GATE_TILT, 0, 0), type='ORTHO', ortho_scale=4.0)
+            render(f'{sprite_name("obs", subject)}-{kind}')
 
 
 os.makedirs(OUT, exist_ok=True)
-render_props()
-render_skylines()
-render_lumi()
-render_legs()
-render_gates()
-render_obstacles()
+if want('props'):
+    render_props()
+if want('skylines'):
+    render_skylines()
+if want('lumi'):
+    render_lumi()
+if want('legs'):
+    render_legs()
+if want('gates'):
+    render_gates()
+if want('obstacles'):
+    render_obstacles()
 print('SURFER_ASSETS_DONE')

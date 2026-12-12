@@ -25,6 +25,15 @@ import {
   type SurferReplaySummary,
 } from './engine';
 
+/** Przedmioty z własną pulą pytań (matematyka używa wersji bazowej). */
+export type SurferLanguageSubject = 'polish' | 'english';
+const LANGUAGE_SUBJECTS: readonly string[] = ['polish', 'english'];
+const ALLOWED_POOL_VERSIONS: readonly string[] = [
+  SURFER_POOL_VERSION,
+  `${SURFER_POOL_VERSION}:polish`,
+  `${SURFER_POOL_VERSION}:english`,
+];
+
 export const SURFER_SESSION_TTL_MS = 10 * 60 * 1000;
 export const SURFER_DAILY_REWARD_LIMIT = 4;
 export const SURFER_MIN_ELAPSED_RATIO = 0.65;
@@ -137,11 +146,13 @@ function safeNonNegInt(value: unknown, fallback = 0): number {
 export async function startSurferSession(
   db: Firestore,
   uid: string,
-  now = Date.now()
+  now = Date.now(),
+  subject?: SurferLanguageSubject
 ): Promise<SurferStartResponse> {
   if (!isSafeUid(uid)) {
     throw new SurferApiError('invalid_request', 400, 'Nieprawidłowy identyfikator konta.');
   }
+  const poolVersion = subject ? `${SURFER_POOL_VERSION}:${subject}` : SURFER_POOL_VERSION;
   const sessionId = `srf_${randomBytes(12).toString('hex')}`;
   const seed = randomInt(1, 0x7fffffff);
   const expiresAt = now + SURFER_SESSION_TTL_MS;
@@ -157,7 +168,7 @@ export async function startSurferSession(
   await sessionRef.create({
     uid,
     seed,
-    poolVersion: SURFER_POOL_VERSION,
+    poolVersion,
     createdAt: now,
     expiresAt,
     status: 'active',
@@ -166,7 +177,7 @@ export async function startSurferSession(
   return {
     sessionId,
     seed,
-    poolVersion: SURFER_POOL_VERSION,
+    poolVersion,
     expiresAt,
     dailyRewardCount,
     dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT,
@@ -234,7 +245,7 @@ export async function settleSurferSession(
 
     const seed = safeNonNegInt(session.seed, 0);
     const poolVersion = typeof session.poolVersion === 'string' ? session.poolVersion : '';
-    if (seed <= 0 || poolVersion !== SURFER_POOL_VERSION) {
+    if (seed <= 0 || !ALLOWED_POOL_VERSIONS.includes(poolVersion)) {
       throw new SurferApiError('session_invalid', 409, 'Nieaktualna konfiguracja sesji Surfera.');
     }
 
@@ -336,7 +347,7 @@ export async function settleSurferSession(
 // ---------------------------------------------------------------------------
 
 export type SurferRequestPayload =
-  | { action: 'start' }
+  | { action: 'start'; subject?: SurferLanguageSubject }
   | { action: 'finish'; sessionId: string; actions: SurferRecordedAction[] };
 
 export interface SurferHandlerServices {
@@ -346,7 +357,7 @@ export interface SurferHandlerServices {
   ) => Promise<{ uid: string; firebase: { sign_in_provider: string } } | null>;
   verifyAppCheck: (token: string) => Promise<unknown>;
   checkRateLimit: (uid: string, windowSeconds: number) => Promise<boolean | null>;
-  startSession: (uid: string) => Promise<SurferStartResponse>;
+  startSession: (uid: string, subject?: SurferLanguageSubject) => Promise<SurferStartResponse>;
   finishSession: (
     uid: string,
     sessionId: string,
@@ -389,6 +400,14 @@ async function readSurferRequest(
     const keys = Object.keys(obj);
     if (obj.action === 'start' && keys.length === 1) {
       return { action: 'start' };
+    }
+    if (
+      obj.action === 'start' &&
+      keys.length === 2 &&
+      typeof obj.subject === 'string' &&
+      LANGUAGE_SUBJECTS.includes(obj.subject)
+    ) {
+      return { action: 'start', subject: obj.subject as SurferLanguageSubject };
     }
     if (
       obj.action === 'finish' &&
@@ -460,7 +479,7 @@ export function createSurferHandler(
       if (!allowed) return reply({ error: 'rate_limited' }, 429);
 
       if (payload.action === 'start') {
-        return reply(await deps.startSession(identity.uid), 200);
+        return reply(await deps.startSession(identity.uid, payload.subject), 200);
       }
       return reply(
         await deps.finishSession(identity.uid, payload.sessionId, payload.actions),

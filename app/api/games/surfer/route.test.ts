@@ -42,26 +42,30 @@ function buildRequest(
   });
 }
 
-function buildPerfectActions(seed: number): SurferRecordedAction[] {
-  const sim = createSurferSimulation(seed);
+function buildPerfectActions(
+  seed: number,
+  poolVersion: string = SURFER_POOL_VERSION
+): SurferRecordedAction[] {
+  const sim = createSurferSimulation(seed, { ...LUMI_MATH_SURFER_GAME.config, poolVersion });
   const actions: SurferRecordedAction[] = [];
+  const act = (action: SurferRecordedAction['action']) => {
+    actions.push({ tick: sim.tick, action });
+    applySurferAction(sim, action);
+  };
   while (!sim.finished) {
     const nextGate = sim.gates.find((g) => !g.resolved);
     const nextObs = sim.obstacles.find((o) => !o.resolved);
-    if (
-      nextObs &&
-      nextObs.lanes.includes(sim.lane) &&
-      nextObs.z - sim.playerZ < Math.max(2.6, sim.speed * 0.22) &&
-      nextObs.z - sim.playerZ > 0.3
-    ) {
-      if (sim.jumpHeight === 0) {
-        actions.push({ tick: sim.tick, action: 'jump' });
-        applySurferAction(sim, 'jump');
+    if (nextObs && nextObs.z - sim.playerZ < Math.max(3.2, sim.speed * 0.24)) {
+      // Książki omijamy torem, niski ołówek przeskakujemy, wysoki podchodzimy schylając się.
+      if (nextObs.lanes.includes(sim.lane)) {
+        const free = ([0, 1, 2] as const).find((lane) => !nextObs.lanes.includes(lane))!;
+        if (nextObs.kind === 'books') act(`lane${free}`);
+        else if (nextObs.kind === 'low') {
+          if (sim.jumpHeight === 0) act('jump');
+        } else if (sim.duckTicks === 0) act('duck');
       }
     } else if (nextGate && sim.lane !== nextGate.correctLane) {
-      const act = (`lane${nextGate.correctLane}`) as 'lane0' | 'lane1' | 'lane2';
-      actions.push({ tick: sim.tick, action: act });
-      applySurferAction(sim, act);
+      act(`lane${nextGate.correctLane}` as 'lane0' | 'lane1' | 'lane2');
     }
     stepSurferSimulation(sim);
   }
@@ -344,4 +348,46 @@ test('computeSurferReward nie przyznaje nagród przy 0 trafień lub po limicie',
   assert.equal(capped.xpAwarded, 0);
   assert.equal(capped.coinsAwarded, 0);
   assert.equal(capped.isDailyLimitReached, true);
+});
+
+test('sesja polskiego i angielskiego używa własnej puli i jest rozliczana tak samo jak matematyka', async () => {
+  for (const subject of ['polish', 'english'] as const) {
+    const { db, store } = createInMemoryFirestore();
+    const t0 = Date.UTC(2026, 11, 3, 12, 0, 0);
+    const started = await startSurferSession(db, `uid_${subject}`, t0, subject);
+    assert.equal(started.poolVersion, `${SURFER_POOL_VERSION}:${subject}`);
+    assert.equal(store.get(`users/uid_${subject}/surfer_sessions/${started.sessionId}`)?.poolVersion, started.poolVersion);
+
+    const actions = buildPerfectActions(started.seed, started.poolVersion);
+    const settled = await settleSurferSession(db, `uid_${subject}`, started.sessionId, actions, t0 + 240_000);
+    assert.equal(settled.verified, true);
+    assert.equal(settled.correctCount, LUMI_MATH_SURFER_GAME.config.totalGates);
+  }
+});
+
+test('createSurferHandler przyjmuje start z przedmiotem językowym i odrzuca nieznany', async () => {
+  const subjects: Array<string | undefined> = [];
+  const handler = createSurferHandler({
+    verifyIdToken: async () => ({ uid: 'student_1', firebase: { sign_in_provider: 'password' } }),
+    verifyAppCheck: async () => ({}),
+    checkRateLimit: async () => true,
+    startSession: async (_uid, subject) => {
+      subjects.push(subject);
+      return {
+        sessionId: 'srf_12345678', seed: 1, poolVersion: SURFER_POOL_VERSION, expiresAt: 0,
+        dailyRewardCount: 0, dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT, isDailyLimitReached: false,
+      };
+    },
+    finishSession: async () => { throw new Error('nieużywane'); },
+  });
+  const post = (body: unknown) =>
+    handler(new Request('http://localhost/api/games/surfer', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer t', 'X-Firebase-AppCheck': 'a', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }));
+  assert.equal((await post({ action: 'start', subject: 'polish' })).status, 200);
+  assert.equal((await post({ action: 'start', subject: 'math' })).status, 400);
+  assert.equal((await post({ action: 'start' })).status, 200);
+  assert.deepEqual(subjects, ['polish', undefined]);
 });

@@ -4,6 +4,7 @@
 // wszystkie 7 działów matematyki E8).
 
 import { SURFER_POOL_VERSION } from '../../data/games/surferGame';
+import { SURFER_ENGLISH_POOL, SURFER_POLISH_POOL } from './languagePools';
 
 export { SURFER_POOL_VERSION };
 
@@ -924,7 +925,8 @@ function normalizeAnswerKey(answer: string): string {
  * zbalansowane znaczniki KaTeX `$`, opisy dostępności i pokrycie poziomów 1–3.
  */
 export function validateSurferPool(
-  pool: readonly SurferPoolItem[] = SURFER_E8_POOL
+  pool: readonly SurferPoolItem[] = SURFER_E8_POOL,
+  validChapters: ReadonlySet<string> = VALID_CHAPTER_IDS
 ): string[] {
   const errors: string[] = [];
   const seenIds = new Set<string>();
@@ -938,7 +940,7 @@ export function validateSurferPool(
     }
     seenIds.add(item.id);
 
-    if (!VALID_CHAPTER_IDS.has(item.chapterId)) {
+    if (!validChapters.has(item.chapterId)) {
       errors.push(`${item.id}: nieznany dział ${item.chapterId}`);
     }
     if (!item.prompt.trim() || !hasBalancedDollarDelimiters(item.prompt)) {
@@ -995,6 +997,8 @@ export function getSurferPoolByVersion(
     return SURFER_E8_POOL;
   }
   const prefix = `${SURFER_POOL_VERSION}:`;
+  if (poolVersion === `${prefix}polish`) return SURFER_POLISH_POOL;
+  if (poolVersion === `${prefix}english`) return SURFER_ENGLISH_POOL;
   if (poolVersion.startsWith(prefix)) {
     const chapterId = poolVersion.slice(prefix.length);
     if (VALID_CHAPTER_IDS.has(chapterId)) {
