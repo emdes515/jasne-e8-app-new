@@ -24,7 +24,7 @@ const initializeTheme = `(() => {
     try { return window[storage].getItem(key); } catch { return null; }
   };
   const path = location.pathname.replace(/\\/$/, '') || '/';
-  let theme = 'dark';
+  let theme = 'light';
   if (path === '/pro' || path === '/prywatnosc') {
     const key = 'jasne-waitlist-theme';
     const session = read('sessionStorage', key);
