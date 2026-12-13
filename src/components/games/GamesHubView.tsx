@@ -87,6 +87,12 @@ function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
       return 'surfer';
     case 'memory_match':
       return 'memory';
+    case 'error_hunt':
+      return 'dictation';
+    case 'step_builder':
+      return 'timeline';
+    case 'pair_connect':
+      return 'pairs';
     default:
       return 'blitz';
   }
@@ -274,7 +280,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
   const language = isMath ? null : getLanguageGames(state.activeSubject as 'polish' | 'english');
   const surferGame = language?.surfer ?? LUMI_MATH_SURFER_GAME;
   const secondaryFlagships = language
-    ? [language.memory, language.blitz]
+    ? [language.memory, language.blitz, language.pairs, ...(language.dictation ? [language.dictation] : []), ...(language.timeline ? [language.timeline] : [])]
     : [GAME_MEMORY_E8, GAME_BLITZ_E8];
 
   return (
@@ -348,7 +354,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       </article>
 
       {/* 2. Karty 2 i 3: Memory Matematyczne & Błyskawica E8 */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${secondaryFlagships.length > 2 ? 'lg:grid-cols-3' : ''}`}>
         {secondaryFlagships.map((game) => {
           const record = state.gameStats.records[game.id];
           const hasRecord = Boolean(
@@ -444,6 +450,10 @@ function GameHostForDefinition({ game, ...hostProps }: GameHostForDefinitionProp
           engineType="quick_calculation_grid"
           config={game.config}
         />
+      );
+    case 'error_hunt':
+      return (
+        <GameEngineHost {...hostProps} engineType="error_hunt" config={game.config} />
       );
   }
 }

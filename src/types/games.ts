@@ -31,7 +31,8 @@ export type GameEngineType =
   | 'pair_connect' // Gry #08–#11
   | 'step_builder' // Gry #12–#14
   | 'scale_and_axis' // Gry #15–#17
-  | 'quick_calculation_grid'; // Gry #18–#20
+  | 'quick_calculation_grid' // Gry #18–#20
+  | 'error_hunt'; // Dyktando błędów (język polski)
 
 /** Kontrakt wejścia do widoku gier dla PR-09 (Start, Nauka, Powtórki). */
 export interface GamesHubLaunchIntent {
@@ -134,13 +135,19 @@ export interface PairConnectConfig {
     explanation: string;
   }>;
   checkMode: 'instant' | 'batch';
+  /** Polecenie nad kolumnami, np. „Połącz autora z lekturą”. */
+  prompt?: string;
 }
 
 /** Silnik 4: Step Builder — ponumerowane sloty + wymieszane kafelki kroków. */
 export interface StepBuilderConfig {
   prompt: string;
-  steps: Array<{ id: string; content: GameTileContent }>;
+  steps: Array<{ id: string; content: GameTileContent; /** Rok/epoka pokazywane na osi po rozwiązaniu. */ year?: string }>;
+  /** Tryb osi czasu: pionowa oś z orientacyjnymi latami (od najstarszych do najnowszych). */
+  axis?: { ticks: string[] };
   distractorSteps?: Array<{ id: string; content: GameTileContent }>;
+  /** Opcjonalne podsumowanie poprawnej kolejności (np. lata) pokazywane po rundzie. */
+  explanation?: string;
 }
 
 /** Silnik 5: Interactive Scale & Axis — waga, oś liczbowa lub siatka XY. */
@@ -171,6 +178,20 @@ export interface QuickCalculationGridConfig {
   instantFeedback: boolean;
 }
 
+/** Silnik 7: Error Hunt — tekst z błędami ortograficznymi; uczeń klika błędne wyrazy. */
+export interface ErrorHuntConfig {
+  texts: Array<{
+    id: string;
+    /** Tekst pocięty na wyrazy; `error` mają tylko wyrazy napisane błędnie. */
+    tokens: Array<{
+      id: string;
+      /** Wyraz tak, jak widzi go uczeń (z błędem, ze znakami interpunkcyjnymi). */
+      text: string;
+      error?: { correct: string; rule: string };
+    }>;
+  }>;
+}
+
 // ---------------------------------------------------------------------------
 // Definicja gry w katalogu 20 gierek
 // ---------------------------------------------------------------------------
@@ -198,6 +219,7 @@ export type GameDefinition = GameDefinitionBase &
     | { engineType: 'step_builder'; config: StepBuilderConfig }
     | { engineType: 'scale_and_axis'; config: ScaleAndAxisConfig }
     | { engineType: 'quick_calculation_grid'; config: QuickCalculationGridConfig }
+    | { engineType: 'error_hunt'; config: ErrorHuntConfig }
   );
 
 /** Alias planistyczny — katalog obejmuje wyłącznie gry matematyczne. */

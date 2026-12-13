@@ -15,7 +15,10 @@ import { GAME_MEMORY_E8, buildMemoryConfigForChapter } from './memoryGames';
 import { GAME_BLITZ_E8, buildBlitzConfigForChapter } from './blitzGames';
 import {
   buildLanguageBlitzConfig,
+  buildDictationConfig,
+  buildTimelineConfig,
   buildLanguageMemoryConfig,
+  buildPairsConfig,
   getLanguageGames,
   type LanguageSubject,
 } from './languageGames';
@@ -142,6 +145,14 @@ export function getGameConfigForChapter(
             ? buildBlitzConfigForChapter(validChapter, rng)
             : buildLanguageBlitzConfig(game.subjectId as LanguageSubject, rng),
       };
+    case 'error_hunt':
+      return { ...game, config: buildDictationConfig(rng) };
+    case 'pair_connect':
+      return game.subjectId === 'math'
+        ? game
+        : { ...game, config: buildPairsConfig(game.subjectId as LanguageSubject, rng) };
+    case 'step_builder':
+      return game.subjectId === 'math' ? game : { ...game, config: buildTimelineConfig(rng) };
     default:
       return game;
   }

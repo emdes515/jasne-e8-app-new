@@ -384,6 +384,9 @@ export function PairConnectEngine({
 
   return (
     <div className="px-0.5">
+      {config.prompt && (
+        <p className="mb-3 text-sm font-bold text-[var(--text-primary)]">{config.prompt}</p>
+      )}
       <div ref={containerRef} className="relative">
         <svg
           aria-hidden="true"

@@ -60,6 +60,7 @@ const ENGINE_META: Record<
   memory_match: { label: 'Memory', icon: Brain, minutes: 2 },
   speed_swipe: { label: 'Szybkie decyzje', icon: Zap, minutes: 1 },
   pair_connect: { label: 'Łączenie', icon: Link2, minutes: 2 },
+  error_hunt: { label: 'Dyktando', icon: Zap, minutes: 3 },
   step_builder: { label: 'Ułóż kroki', icon: ListOrdered, minutes: 2 },
   scale_and_axis: { label: 'Waga i oś', icon: Scale, minutes: 2 },
   quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },

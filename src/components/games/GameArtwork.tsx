@@ -6,7 +6,7 @@
 
 import React, { useId } from 'react';
 
-export type GameArtworkVariant = 'surfer' | 'memory' | 'blitz';
+export type GameArtworkVariant = 'surfer' | 'memory' | 'blitz' | 'dictation' | 'timeline' | 'pairs';
 /** Przedmiot z własną okładką (matematyka to wariant domyślny). */
 export type GameArtworkSubject = 'polish' | 'english';
 
@@ -40,6 +40,12 @@ export function GameArtwork({ variant, subject, className = '' }: GameArtworkPro
       return <MemoryArtwork uid={uid} subject={subject} className={className} />;
     case 'blitz':
       return <BlitzArtwork uid={uid} subject={subject} className={className} />;
+    case 'dictation':
+      return <DictationArtwork className={className} />;
+    case 'timeline':
+      return <TimelineArtwork className={className} />;
+    case 'pairs':
+      return <PairsArtwork className={className} />;
   }
 }
 
@@ -743,6 +749,70 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
 
       {/* Lumi w trybie błyskawicy */}
       <LumiCoverMascot mood="hyped" transform="translate(40 130) rotate(-6) scale(1.18)" />
+    </svg>
+  );
+}
+
+function DictationArtwork({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 280 176"
+      aria-hidden="true"
+      focusable="false"
+      className={`block h-auto w-full select-none ${className ?? ''}`}
+    >
+      <rect width="280" height="176" fill="var(--bg-canvas)" />
+      <rect x="40" y="36" width="200" height="104" rx="14" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+      <text x="60" y="76" fontSize="20" fontWeight="700" fill="var(--text-primary)">Na</text>
+      <rect x="88" y="54" width="62" height="30" rx="8" fill="var(--accent-primary)" fillOpacity="0.25" />
+      <text x="96" y="76" fontSize="20" fontWeight="700" fill="var(--text-primary)">stuł</text>
+      <text x="160" y="76" fontSize="20" fontWeight="700" fill="var(--text-primary)">leży</text>
+      <text x="60" y="116" fontSize="20" fontWeight="700" fill="var(--accent-text)">stół ✓</text>
+    </svg>
+  );
+}
+
+function TimelineArtwork({ className }: { className?: string }) {
+  const stops: Array<[number, string]> = [[50, '1580'], [115, '1834'], [180, '1924'], [245, '1943']];
+  return (
+    <svg
+      viewBox="0 0 280 176"
+      aria-hidden="true"
+      focusable="false"
+      className={`block h-auto w-full select-none ${className ?? ''}`}
+    >
+      <rect width="280" height="176" fill="var(--bg-canvas)" />
+      <line x1="30" y1="88" x2="255" y2="88" stroke="var(--border-subtle)" strokeWidth="4" strokeLinecap="round" />
+      {stops.map(([x, year], i) => (
+        <g key={year}>
+          <circle cx={x} cy="88" r="9" fill={i === 1 ? 'var(--accent-primary)' : 'var(--bg-surface)'} stroke="var(--accent-primary)" strokeWidth="3" />
+          <rect x={x - 26} y={i % 2 === 0 ? 40 : 108} width="52" height="28" rx="8" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <text x={x} y={i % 2 === 0 ? 59 : 127} textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-primary)">{year}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function PairsArtwork({ className }: { className?: string }) {
+  const rows: Array<[string, string]> = [['go', 'went'], ['buy', 'bought'], ['see', 'saw']];
+  return (
+    <svg
+      viewBox="0 0 280 176"
+      aria-hidden="true"
+      focusable="false"
+      className={`block h-auto w-full select-none ${className ?? ''}`}
+    >
+      <rect width="280" height="176" fill="var(--bg-canvas)" />
+      {rows.map(([l, r], i) => (
+        <g key={l}>
+          <rect x="30" y={34 + i * 40} width="82" height="30" rx="8" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <text x="71" y={54 + i * 40} textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--text-primary)">{l}</text>
+          <rect x="168" y={34 + i * 40} width="82" height="30" rx="8" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <text x="209" y={54 + i * 40} textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--text-primary)">{r}</text>
+          {i < 2 && <line x1="112" y1={49 + i * 40} x2="168" y2={49 + i * 40} stroke="var(--success)" strokeWidth="3" strokeLinecap="round" />}
+        </g>
+      ))}
     </svg>
   );
 }

@@ -15,6 +15,7 @@ import React, {
 } from 'react';
 import { motion } from 'motion/react';
 import type {
+  ErrorHuntConfig,
   GameEngineType,
   GameRoundResult,
   GameSessionStage,
@@ -48,6 +49,8 @@ import { PairConnectEngine } from './PairConnectEngine';
 import { StepBuilderEngine } from './StepBuilderEngine';
 import { InteractiveScaleAndAxisEngine } from './InteractiveScaleAndAxisEngine';
 import { QuickCalculationGridEngine } from './QuickCalculationGridEngine';
+import { ErrorHuntEngine } from './ErrorHuntEngine';
+import { TimelineAxisEngine } from './TimelineAxisEngine';
 
 // ---------------------------------------------------------------------------
 // Współdzielone czyste funkcje pomocnicze (używane też przez silniki i testy)
@@ -434,6 +437,7 @@ export type GameEngineHostProps = GameEngineHostBaseProps &
     | { engineType: 'step_builder'; config: StepBuilderConfig }
     | { engineType: 'scale_and_axis'; config: ScaleAndAxisConfig }
     | { engineType: 'quick_calculation_grid'; config: QuickCalculationGridConfig }
+    | { engineType: 'error_hunt'; config: ErrorHuntConfig }
   );
 
 const ENGINE_LABELS: Record<GameEngineType, string> = {
@@ -444,6 +448,7 @@ const ENGINE_LABELS: Record<GameEngineType, string> = {
   step_builder: 'Ułóż kroki',
   scale_and_axis: 'Waga i oś',
   quick_calculation_grid: 'Siatka obliczeń',
+  error_hunt: 'Znajdź błędy',
 };
 
 function moveDoneSound(comboAfter: number): void {
@@ -803,7 +808,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
           />
         );
       case 'step_builder':
-        return (
+        return props.config.axis ? (
+          <TimelineAxisEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        ) : (
           <StepBuilderEngine
             config={props.config}
             controller={controller}
@@ -821,6 +832,14 @@ export function GameEngineHost(props: GameEngineHostProps) {
       case 'quick_calculation_grid':
         return (
           <QuickCalculationGridEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
+      case 'error_hunt':
+        return (
+          <ErrorHuntEngine
             config={props.config}
             controller={controller}
             roundKey={roundKey}
@@ -848,7 +867,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
     ? 'surfer'
     : engineType === 'memory_match'
       ? 'memory'
-      : 'blitz';
+      : engineType === 'error_hunt'
+        ? 'dictation'
+        : engineType === 'step_builder'
+          ? 'timeline'
+          : engineType === 'pair_connect'
+            ? 'pairs'
+            : 'blitz';
 
   const chapterOptions = chapterSelector?.options ?? DEFAULT_CHAPTER_OPTIONS;
   const singleChapterOptions = chapterOptions.filter((opt) => opt.id !== null);
@@ -873,7 +898,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
     ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. W grach zachowujesz serca.'
     : engineType === 'memory_match'
       ? 'Odkryj dwie karty i połącz pasujące pary. W grach zachowujesz serca.'
-      : engineType === 'speed_swipe'
+      : engineType === 'pair_connect'
+        ? 'Stuknij element z lewej, potem pasujący z prawej. Pomyłka resetuje tylko serię.'
+      : engineType === 'step_builder'
+        ? 'Ułóż pozycje we właściwej kolejności i sprawdź ją. W grach zachowujesz serca.'
+      : engineType === 'error_hunt'
+        ? 'Kliknij wyrazy napisane błędnie i poznaj regułę. W grach zachowujesz serca.'
+        : engineType === 'speed_swipe'
         ? 'Oceń wyrażenie w locie: przesuń kartę w lewo, w prawo lub w górę. W grach zachowujesz serca.'
         : `${ENGINE_LABELS[engineType]} · w grach zachowujesz serca.`;
 
@@ -1158,6 +1189,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     +{lastReward ? lastReward.xpAwarded : lastResult.xpEarned} XP · +
                     {lastReward?.coinsAwarded ?? lastResult.coinsEarned} monet
                   </p>
+                  {props.engineType === 'step_builder' && props.config.explanation ? (
+                    <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)]">
+                      {props.config.explanation}
+                    </p>
+                  ) : null}
                   {lastReward?.dailyRewardLimit ? (
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {lastReward.isDailyLimitReached
