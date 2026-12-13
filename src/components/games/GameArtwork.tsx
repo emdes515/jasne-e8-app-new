@@ -7,22 +7,39 @@
 import React, { useId } from 'react';
 
 export type GameArtworkVariant = 'surfer' | 'memory' | 'blitz';
+/** Przedmiot z własną okładką (matematyka to wariant domyślny). */
+export type GameArtworkSubject = 'polish' | 'english';
 
 export interface GameArtworkProps {
   variant: GameArtworkVariant;
+  subject?: GameArtworkSubject;
   className?: string;
 }
 
-export function GameArtwork({ variant, className = '' }: GameArtworkProps) {
+const SURFER_PORTALS: Record<'math' | GameArtworkSubject, [string, string, string]> = {
+  math: ['x²', '75%', '√9'],
+  polish: ['ż', 'rz', 'h'],
+  english: ['am', 'is', 'are'],
+};
+const MEMORY_FACES: Record<GameArtworkSubject, [string, string]> = {
+  polish: ['książka', 'rzeczownik'],
+  english: ['dog', 'pies'],
+};
+const BLITZ_CLAIMS: Record<GameArtworkSubject, string> = {
+  polish: 'ogród = ogrud ?',
+  english: 'I am = I is ?',
+};
+
+export function GameArtwork({ variant, subject, className = '' }: GameArtworkProps) {
   const uid = useId().replace(/:/g, '');
 
   switch (variant) {
     case 'surfer':
-      return <SurferArtwork uid={uid} className={className} />;
+      return <SurferArtwork uid={uid} subject={subject} className={className} />;
     case 'memory':
-      return <MemoryArtwork uid={uid} className={className} />;
+      return <MemoryArtwork uid={uid} subject={subject} className={className} />;
     case 'blitz':
-      return <BlitzArtwork uid={uid} className={className} />;
+      return <BlitzArtwork uid={uid} subject={subject} className={className} />;
   }
 }
 
@@ -139,7 +156,9 @@ function LumiCoverMascot({
   );
 }
 
-function SurferArtwork({ uid, className }: { uid: string; className?: string }) {
+type ArtworkInnerProps = { uid: string; subject?: GameArtworkSubject; className?: string };
+
+function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
   const skyGrad = `${uid}-surfer-sky`;
   const trackGrad = `${uid}-surfer-track`;
   const beamGrad = `${uid}-surfer-beam`;
@@ -178,7 +197,27 @@ function SurferArtwork({ uid, className }: { uid: string; className?: string }) 
         strokeWidth="1.5"
       />
 
-      {/* Geometryczne bryły na horyzoncie */}
+      {/* Dekoracje na horyzoncie zależne od przedmiotu */}
+      {subject === 'polish' ? (
+        <>
+          <rect x="22" y="62" width="46" height="16" rx="2" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <rect x="28" y="46" width="36" height="16" rx="2" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <rect x="294" y="42" width="10" height="36" rx="1.5" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <rect x="306" y="50" width="10" height="28" rx="1.5" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <rect x="318" y="46" width="10" height="32" rx="1.5" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+        </>
+      ) : subject === 'english' ? (
+        <>
+          <rect x="28" y="40" width="24" height="38" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <polygon points="26,40 40,22 54,40" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <circle cx="40" cy="52" r="6" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <line x1="300" y1="30" x2="300" y2="78" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <rect x="300" y="32" width="28" height="18" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+          <line x1="300" y1="32" x2="328" y2="50" stroke="var(--danger)" strokeWidth="1.5" />
+          <line x1="300" y1="50" x2="328" y2="32" stroke="var(--danger)" strokeWidth="1.5" />
+        </>
+      ) : (
+        <>
       <polygon
         points="24,78 44,44 64,78"
         fill="var(--bg-surface)"
@@ -204,6 +243,9 @@ function SurferArtwork({ uid, className }: { uid: string; className?: string }) 
         strokeWidth="1"
         strokeDasharray="3 3"
       />
+
+        </>
+      )}
 
       {/* Perspektywa 3-torowej bieżni */}
       <polygon points="118,78 242,78 338,220 22,220" fill={`url(#${trackGrad})`} />
@@ -259,7 +301,7 @@ function SurferArtwork({ uid, className }: { uid: string; className?: string }) 
           fill="var(--text-primary)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
         >
-          x²
+          {SURFER_PORTALS[subject ?? 'math'][0]}
         </text>
       </g>
 
@@ -293,7 +335,7 @@ function SurferArtwork({ uid, className }: { uid: string; className?: string }) 
           fill="var(--success-text)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
         >
-          75%
+          {SURFER_PORTALS[subject ?? 'math'][1]}
         </text>
       </g>
 
@@ -319,7 +361,7 @@ function SurferArtwork({ uid, className }: { uid: string; className?: string }) 
           fill="var(--text-primary)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
         >
-          √9
+          {SURFER_PORTALS[subject ?? 'math'][2]}
         </text>
       </g>
 
@@ -347,7 +389,7 @@ function SurferArtwork({ uid, className }: { uid: string; className?: string }) 
   );
 }
 
-function MemoryArtwork({ uid, className }: { uid: string; className?: string }) {
+function MemoryArtwork({ uid, subject, className }: ArtworkInnerProps) {
   const gridPattern = `${uid}-memory-grid`;
 
   return (
@@ -432,23 +474,39 @@ function MemoryArtwork({ uid, className }: { uid: string; className?: string }) 
           stroke="var(--accent-primary)"
           strokeWidth="2"
         />
-        <polygon
-          points="18,72 25,36 59,36 66,72"
-          fill="var(--accent-primary)"
-          fillOpacity="0.22"
-          stroke="var(--text-primary)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <line
-          x1="25"
-          y1="36"
-          x2="25"
-          y2="72"
-          stroke="var(--accent-text)"
-          strokeWidth="2"
-          strokeDasharray="3 3"
-        />
+        {subject ? (
+          <text
+            x="41"
+            y="60"
+            textAnchor="middle"
+            fontSize="17"
+            fontWeight="800"
+            fill="var(--text-primary)"
+            fontFamily="Plus Jakarta Sans, Inter, sans-serif"
+          >
+            {MEMORY_FACES[subject][0]}
+          </text>
+        ) : (
+          <>
+            <polygon
+              points="18,72 25,36 59,36 66,72"
+              fill="var(--accent-primary)"
+              fillOpacity="0.22"
+              stroke="var(--text-primary)"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <line
+              x1="25"
+              y1="36"
+              x2="25"
+              y2="72"
+              stroke="var(--accent-text)"
+              strokeWidth="2"
+              strokeDasharray="3 3"
+            />
+          </>
+        )}
       </g>
 
       {/* Karta awersu 2: wzór pola trapezu */}
@@ -488,7 +546,7 @@ function MemoryArtwork({ uid, className }: { uid: string; className?: string }) 
           fill="var(--text-primary)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
         >
-          P = ½(a+b)·h
+          {subject ? MEMORY_FACES[subject][1] : 'P = ½(a+b)·h'}
         </text>
         <line
           x1="20"
@@ -507,7 +565,7 @@ function MemoryArtwork({ uid, className }: { uid: string; className?: string }) 
   );
 }
 
-function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
+function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
   const glowId = `${uid}-blitz-glow`;
 
   return (
@@ -579,7 +637,7 @@ function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
           fill="var(--text-primary)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
         >
-          (-2)⁴ = 16 ?
+          {subject ? BLITZ_CLAIMS[subject] : '(-2)⁴ = 16 ?'}
         </text>
         <rect
           x="26"
@@ -600,7 +658,7 @@ function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
           fill="var(--text-secondary)"
           fontFamily="Inter, sans-serif"
         >
-          Fałsz
+          {subject === 'english' ? 'False' : 'Fałsz'}
         </text>
         <rect
           x="82"
@@ -622,7 +680,7 @@ function BlitzArtwork({ uid, className }: { uid: string; className?: string }) {
           fill="var(--success-text)"
           fontFamily="Inter, sans-serif"
         >
-          Prawda
+          {subject === 'english' ? 'True' : 'Prawda'}
         </text>
       </g>
 

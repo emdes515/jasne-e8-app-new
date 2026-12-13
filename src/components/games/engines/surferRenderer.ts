@@ -249,6 +249,60 @@ interface ProjectedPoint {
 
 const LANE_LABELS = ['1', '2', '3'];
 const gateFonts: string[] = [];
+const SUPERSCRIPT: Record<string, string> = {
+  '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻',
+};
+
+/** Odpowiedź z LaTeX-a do zwykłego tekstu rysowalnego na płótnie. shortcut: tylko konstrukcje z puli (frac, sqrt, text, circ, ^). */
+export function plainAnswer(raw: string): string {
+  let s = raw.replace(/\$/g, '');
+  for (let i = 0; i < 4; i += 1) {
+    s = s
+      .replace(/\\text\{([^{}]*)\}/g, '$1')
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
+      .replace(/\\sqrt\{([^{}]*)\}/g, (_, x: string) => (x.length > 1 ? `√(${x})` : `√${x}`));
+  }
+  s = s.replace(/\\circ/g, '°').replace(/\\cdot/g, '·').replace(/\\times/g, '×');
+  s = s.replace(/\^\{?([0-9+-]+)\}?/g, (_, e: string) => [...e].map((c) => SUPERSCRIPT[c] ?? c).join(''));
+  return s.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Mieści tekst w polu: najpierw zmniejsza czcionkę, potem łamie na dwa wiersze; wymiary pola gwarantują czytelność. */
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  maxFont: number
+): void {
+  const min = Math.max(6, maxFont * 0.5);
+  let font = Math.max(min, maxFont);
+  const widest = (lines: string[]) => Math.max(...lines.map((l) => ctx.measureText(l).width));
+  let lines = [text];
+  for (;;) {
+    ctx.font = gateFont(Math.round(font));
+    if (widest(lines) <= w || font <= min) break;
+    font -= 0.5;
+  }
+  if (widest(lines) > w && text.includes(' ')) {
+    const words = text.split(' ');
+    let best = 1;
+    let bestW = Infinity;
+    for (let i = 1; i < words.length; i += 1) {
+      const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+      const pw = widest(pair);
+      if (pw < bestW) { bestW = pw; best = i; }
+    }
+    lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+    font = Math.min(font, h / 2.1);
+    while (font > 5 && (ctx.font = gateFont(Math.round(font)), widest(lines) > w)) font -= 0.5;
+  }
+  const lh = font * 1.05;
+  lines.forEach((l, i) => ctx.fillText(l, cx, cy + (i - (lines.length - 1) / 2) * lh, w));
+}
+
 function gateFont(size: number): string {
   return (gateFonts[size] ??= `800 ${size}px "Plus Jakarta Sans", system-ui, sans-serif`);
 }
@@ -319,12 +373,10 @@ export class SurferCanvasRenderer {
   private preloadedScheme = '';
   private subject: SubjectId = 'math';
   /**
-   * Miejsce paneli odpowiedzi aktywnej bramki (px płótna). Odpowiedzi rysuje warstwa DOM
-   * (MathText), więc renderer tylko mówi, gdzie leżą — odświeżane co klatkę.
+   * Miejsce paneli odpowiedzi aktywnej bramki (px płótna) — pola dotyku dla warstwy DOM, odświeżane co klatkę.
    */
   readonly gateLayout = {
     visible: false,
-    fontSize: 0,
     lanes: [0, 1, 2].map(() => ({ x: 0, y: 0, w: 0, h: 0 })),
   };
   private crestClip = false;
@@ -700,7 +752,7 @@ export class SurferCanvasRenderer {
           this.setCrestClip(ctx, depth > CREST_Z, width, height);
           this.drawGate(
             ctx, width, height, depth, state.lane, gate.resolved, gate.outcome, gate.correctLane, palette, pulseWave,
-            gate === answerGate
+            gate === answerGate ? gate.options : null
           );
         }
       }
@@ -947,7 +999,7 @@ export class SurferCanvasRenderer {
     correctLane: SurferLane,
     palette: SurferPalette,
     pulseWave: number,
-    showsAnswers: boolean
+    answers: readonly string[] | null
   ): void {
     const proj = this.point;
     projectDepth(relZ, width, height, proj);
@@ -982,18 +1034,18 @@ export class SurferCanvasRenderer {
         continue;
       }
       ctx.drawImage(image, cx - size / 2, top, size, size);
-      if (showsAnswers && relZ <= CREST_Z) {
-        // Odpowiedź na tablicy bramki pokazuje warstwa DOM, numer tylko by ją zasłonił.
+      ctx.fillStyle = visual === 'hit' || visual === 'miss' ? '#FFFFFF' : palette.gateText;
+      if (answers && relZ <= CREST_Z) {
+        // Odpowiedź rysowana na tablicy (stoi w miejscu razem z bramką); pole dotyku podaje gateLayout.
         const panel = this.gateLayout.lanes[lane];
         panel.x = cx;
         panel.y = panelY + size * 0.01;
         panel.w = size * 0.66;
         panel.h = size * 0.25;
-        this.gateLayout.fontSize = Math.max(9, Math.min(18, size * 0.15));
         this.gateLayout.visible = true;
+        drawFittedText(ctx, plainAnswer(answers[lane]), panel.x, panel.y, panel.w, panel.h, size * 0.2);
         continue;
       }
-      ctx.fillStyle = visual === 'hit' || visual === 'miss' ? '#FFFFFF' : palette.gateText;
       ctx.font = gateFont(Math.max(7, Math.round(size * 0.19)));
       ctx.fillText(LANE_LABELS[lane], cx, panelY + size * 0.01, size * 0.55);
     }

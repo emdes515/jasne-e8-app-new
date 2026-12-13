@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'jasne-e8-static-';
-const STATIC_CACHE = `${CACHE_PREFIX}v7`;
+const STATIC_CACHE = `${CACHE_PREFIX}v8`;
 const STATIC_DESTINATIONS = new Set(['font', 'image', 'script', 'style']);
 
 self.addEventListener('install', () => {

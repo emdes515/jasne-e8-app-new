@@ -646,7 +646,6 @@ export function LumiMathSurferEngine({
         el.style.top = `${panel.y - panel.h / 2}px`;
         el.style.width = `${panel.w}px`;
         el.style.height = `${panel.h}px`;
-        el.style.fontSize = `${layout.fontSize}px`;
       });
 
       if (!finishedRef.current) {
@@ -785,10 +784,8 @@ export function LumiMathSurferEngine({
               onClick={() => enqueueAction(`lane${laneIdx}` as SurferActionKind)}
               aria-pressed={hud.lane === laneIdx}
               aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${hud.lane === laneIdx ? ' (wybrany)' : ''}`}
-              className="pointer-events-auto invisible absolute flex cursor-pointer items-center justify-center overflow-hidden px-0.5 text-center font-extrabold leading-[1.05] text-[#1E1B4B] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] [&_.katex]:text-[1em]"
-            >
-              <MathText text={option} />
-            </button>
+              className="pointer-events-auto invisible absolute cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
+            />
           ))}
         </div>
 

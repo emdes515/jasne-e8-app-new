@@ -77,6 +77,10 @@ function buildLaunchSignature(launch?: GamesHubLaunchIntent | null): string {
   return `${launch.mode ?? 'catalog'}:${launch.gameId ?? ''}:${launch.chapterId ?? ''}`;
 }
 
+function artworkSubject(subject: string): 'polish' | 'english' | undefined {
+  return subject === 'polish' || subject === 'english' ? subject : undefined;
+}
+
 function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
   switch (game.engineType) {
     case 'lumi_math_surfer':
@@ -338,7 +342,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           </div>
 
           <div className="order-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] md:order-2">
-            <GameArtwork variant="surfer" />
+            <GameArtwork variant="surfer" subject={artworkSubject(state.activeSubject)} />
           </div>
         </button>
       </article>
@@ -365,7 +369,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               >
                 <div className="space-y-3.5">
                   <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-                    <GameArtwork variant={artworkVariantForGame(game)} />
+                    <GameArtwork variant={artworkVariantForGame(game)} subject={artworkSubject(game.subjectId)} />
                   </div>
                   <div className="min-w-0">
                     <h2

@@ -841,6 +841,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
   // Polski i angielski mają własną pulę (wersja `…:polish` / `…:english`) i nie pokazują matematycznej okładki.
   const isLanguageSurfer =
     props.engineType === 'lumi_math_surfer' && /:(polish|english)$/.test(props.config.poolVersion);
+  const languageSubject = /[:_](polish|english)$/.exec(
+    props.engineType === 'lumi_math_surfer' ? props.config.poolVersion : gameId
+  )?.[1] as 'polish' | 'english' | undefined;
   const artworkVariant: GameArtworkVariant = isSurfer
     ? 'surfer'
     : engineType === 'memory_match'
@@ -888,11 +891,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
     >
       {stage === 'intro' && (
         <div className="study-panel overflow-hidden p-4 text-center sm:p-6">
-          {!isLanguageSurfer && (
-            <div className="mx-auto mb-3 h-24 w-48 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-              <GameArtwork variant={artworkVariant} />
-            </div>
-          )}
+          <div className="mx-auto mb-3 h-24 w-48 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <GameArtwork variant={artworkVariant} subject={languageSubject} />
+          </div>
           <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
             {name ?? 'Gra matematyczna'}
           </h2>
