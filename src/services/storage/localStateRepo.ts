@@ -39,7 +39,7 @@ export function createInitialAppState(now: Date = new Date()): AppState {
     activeSubject: 'math',
     preferredSubjects: ['math', 'polish', 'english'],
     dailyGoalMinutes: 10,
-    theme: 'dark',
+    theme: 'light',
     sfxEnabled: true,
 
     coins: 120,
