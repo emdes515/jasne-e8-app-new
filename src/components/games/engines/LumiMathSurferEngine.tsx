@@ -61,6 +61,15 @@ import {
 import type { GameEngineRoundController } from './GameEngineHost';
 
 const MAX_FRAME_S = 0.25;
+const TILE_EXIT_MS = 260;
+const MAX_TILES = 3;
+
+interface FeedbackTile {
+  id: number;
+  kind: 'hit' | 'miss' | 'jump';
+  text: string;
+  leaving: boolean;
+}
 const SWIPE_THRESHOLD_PX = 34;
 
 export interface SurferRunCompletionPayload {
@@ -105,7 +114,6 @@ interface SurferHudSnapshot {
   gatesResolved: number;
   gatesTotal: number;
   activeGate: SurferGate | null;
-  feedback: { kind: 'hit' | 'miss' | 'jump'; text: string } | null;
   mode: 'verified' | 'practice';
   dailyHint: string | null;
   ready: boolean;
@@ -133,6 +141,7 @@ export function LumiMathSurferEngine({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gateProgressRef = useRef<HTMLProgressElement | null>(null);
   const gateTimerRef = useRef<HTMLSpanElement | null>(null);
+  const answerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<SurferCanvasRenderer | null>(null);
   const simRef = useRef<SurferSimulationState | null>(null);
@@ -143,7 +152,9 @@ export function LumiMathSurferEngine({
   const pausedRef = useRef(false);
   const finishedRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
-  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tileTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const tileIdRef = useRef(0);
+  const gateTimerBarRef = useRef<HTMLDivElement | null>(null);
   const subjectRef = useRef(state.activeSubject);
   const colorSchemeRef = useRef(state.loadout.colorScheme);
   const loadoutRef = useRef(state.loadout);
@@ -151,6 +162,7 @@ export function LumiMathSurferEngine({
   const onRecordMistakeRef = useRef(onRecordMistake);
 
   const [paused, setPaused] = useState(false);
+  const [tiles, setTiles] = useState<FeedbackTile[]>([]);
   const [hud, setHud] = useState<SurferHudSnapshot>({
     score: 0,
     streak: 0,
@@ -163,7 +175,6 @@ export function LumiMathSurferEngine({
     gatesResolved: 0,
     gatesTotal: config.totalGates,
     activeGate: null,
-    feedback: null,
     mode: hasStudentAccount ? 'verified' : 'practice',
     dailyHint: null,
     ready: false,
@@ -188,10 +199,20 @@ export function LumiMathSurferEngine({
 
   const setTransientFeedback = useCallback(
     (kind: 'hit' | 'miss' | 'jump', text: string, durationMs = 1500) => {
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-      setHud((prev) => ({ ...prev, feedback: { kind, text } }));
-      feedbackTimerRef.current = setTimeout(() => {
-        setHud((prev) => ({ ...prev, feedback: null }));
+      const id = ++tileIdRef.current;
+      const timers = tileTimersRef.current;
+      const later = (fn: () => void, ms: number) => {
+        const t = setTimeout(() => {
+          timers.delete(t);
+          fn();
+        }, ms);
+        timers.add(t);
+      };
+      // Każdy kafelek żyje własnym cyklem: ease-out wejście, pobyt, ease-in wyjście.
+      setTiles((prev) => [...prev, { id, kind, text, leaving: false }].slice(-MAX_TILES));
+      later(() => {
+        setTiles((prev) => prev.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+        later(() => setTiles((prev) => prev.filter((t) => t.id !== id)), TILE_EXIT_MS);
       }, durationMs);
     },
     []
@@ -256,7 +277,6 @@ export function LumiMathSurferEngine({
         gatesResolved: 0,
         gatesTotal: sim.gates.length,
         activeGate: getActiveSurferGate(sim),
-        feedback: null,
         mode: verified ? 'verified' : 'practice',
         dailyHint,
         ready: true,
@@ -267,10 +287,9 @@ export function LumiMathSurferEngine({
 
     return () => {
       cancelled = true;
-      if (feedbackTimerRef.current) {
-        clearTimeout(feedbackTimerRef.current);
-        feedbackTimerRef.current = null;
-      }
+      tileTimersRef.current.forEach(clearTimeout);
+      tileTimersRef.current.clear();
+      setTiles([]);
     };
   }, [config, controller, hasStudentAccount, roundKey]);
 
@@ -593,6 +612,15 @@ export function LumiMathSurferEngine({
         if (timer.textContent !== seconds) timer.textContent = seconds;
       }
 
+      const timerBar = gateTimerBarRef.current;
+      if (timerBar) {
+        const gate = getActiveSurferGate(sim);
+        const total = gate?.holdTicks ?? 0;
+        const ratio = total > 0 ? Math.max(0, Math.min(1, sim.holdTicks / total)) : 0;
+        timerBar.style.transform = `scaleX(${ratio})`;
+        timerBar.dataset.urgent = ratio < 0.25 ? 'true' : 'false';
+      }
+
       const progress = gateProgressRef.current;
       if (progress) {
         const nextGate = sim.gates[sim.lastResolvedGateIndex + 1];
@@ -608,6 +636,18 @@ export function LumiMathSurferEngine({
       renderOptions.loadout = loadoutRef.current;
       renderOptions.reducedMotion = reducedMotionRef.current;
       renderer.render(ctx, width, height, sim, fx, renderOptions);
+
+      const layout = renderer.gateLayout;
+      answerRefs.current.forEach((el, laneIdx) => {
+        if (!el) return;
+        const panel = layout.lanes[laneIdx];
+        el.style.visibility = layout.visible ? 'visible' : 'hidden';
+        el.style.left = `${panel.x - panel.w / 2}px`;
+        el.style.top = `${panel.y - panel.h / 2}px`;
+        el.style.width = `${panel.w}px`;
+        el.style.height = `${panel.h}px`;
+        el.style.fontSize = `${layout.fontSize}px`;
+      });
 
       if (!finishedRef.current) {
         rafId = requestAnimationFrame(frame);
@@ -729,7 +769,30 @@ export function LumiMathSurferEngine({
           className="block h-[clamp(300px,50dvh,430px)] w-full touch-none select-none sm:h-[clamp(350px,55dvh,480px)]"
         />
 
-        {/* Pływająca kapsuła pytania i 3 torów nad horyzontem sceny */}
+        {/* Odpowiedzi leżą na tablicach bramek: pozycję co klatkę ustawia pętla renderu */}
+        <div
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          role="group"
+          aria-label="Odpowiedzi na bramkach — wybierz tor"
+        >
+          {activeGate?.options.map((option, laneIdx) => (
+            <button
+              key={`${activeGate.itemId}-${laneIdx}`}
+              ref={(el) => {
+                answerRefs.current[laneIdx] = el;
+              }}
+              type="button"
+              onClick={() => enqueueAction(`lane${laneIdx}` as SurferActionKind)}
+              aria-pressed={hud.lane === laneIdx}
+              aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${hud.lane === laneIdx ? ' (wybrany)' : ''}`}
+              className="pointer-events-auto invisible absolute flex cursor-pointer items-center justify-center overflow-hidden px-0.5 text-center font-extrabold leading-[1.05] text-[#1E1B4B] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] [&_.katex]:text-[1em]"
+            >
+              <MathText text={option} />
+            </button>
+          ))}
+        </div>
+
+        {/* Pływająca kapsuła pytania nad horyzontem sceny */}
         <div
           className="pointer-events-auto absolute inset-x-2.5 top-2.5 sm:inset-x-4 sm:top-3.5"
           aria-live="polite"
@@ -751,42 +814,14 @@ export function LumiMathSurferEngine({
                   Czas: <span ref={gateTimerRef} className="text-base font-extrabold" /> s · „Biegnij” pomija czekanie
                 </p>
                 <div
-                  className="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2.5"
-                  role="group"
-                  aria-label="Odpowiedzi na 3 torach — wybierz tor"
+                  hidden={!hud.holding}
+                  role="presentation"
+                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
                 >
-                  {activeGate.options.map((option, laneIdx) => {
-                    const isSelected = hud.lane === laneIdx;
-                    return (
-                      <button
-                        key={`${activeGate.itemId}-${laneIdx}`}
-                        type="button"
-                        onClick={() =>
-                          enqueueAction(`lane${laneIdx}` as SurferActionKind)
-                        }
-                        aria-pressed={isSelected}
-                        aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${isSelected ? ' (wybrany)' : ''}`}
-                        className={`flex min-h-[46px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-1.5 text-center transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:min-h-[50px] ${
-                          isSelected
-                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/95 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
-                        }`}
-                      >
-                        <span
-                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums ${
-                            isSelected
-                              ? 'bg-black/15 text-[var(--on-accent)]'
-                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                          }`}
-                        >
-                          {laneIdx + 1}
-                        </span>
-                        <span className="max-w-full overflow-x-auto text-xs font-extrabold leading-tight sm:text-sm [&_.katex]:text-[0.95em]">
-                          <MathText text={option} />
-                        </span>
-                      </button>
-                    );
-                  })}
+                  <div
+                    ref={gateTimerBarRef}
+                    className="h-full w-full origin-left rounded-full bg-[var(--accent-primary)] data-[urgent=true]:bg-[var(--danger)]"
+                  />
                 </div>
               </>
             ) : (
@@ -816,31 +851,48 @@ export function LumiMathSurferEngine({
           className="absolute inset-x-0 bottom-0 h-1.5 w-full appearance-none overflow-hidden bg-transparent [&::-moz-progress-bar]:bg-[var(--accent-primary)] [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-[var(--accent-primary)]"
         />
 
-        {/* Dyskretny komunikat trafienia / błędu / przeskoku (tekst + ikona obok koloru) */}
-        {hud.feedback && !paused && (
+        {/* Kafelki powiadomień: każdy wjeżdża (ease-out) i wyjeżdża (ease-in) osobno */}
+        {!paused && tiles.length > 0 && (
           <div
             role="status"
             aria-live="polite"
-            className={`pointer-events-none absolute inset-x-3 bottom-4 flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md ${
-              hud.feedback.kind === 'miss'
-                ? 'border-[var(--danger)] bg-[var(--bg-surface)]/95 text-[var(--danger-text)]'
-                : hud.feedback.kind === 'hit'
-                  ? 'border-[var(--success)] bg-[var(--bg-surface)]/95 text-[var(--success-text)]'
-                  : 'border-[var(--accent-primary)] bg-[var(--bg-surface)]/95 text-[var(--accent-text)]'
-            }`}
+            className="pointer-events-none absolute inset-x-3 bottom-4 flex flex-col gap-1.5"
           >
-            {hud.feedback.kind === 'miss' ? (
-              <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
-            ) : hud.feedback.kind === 'hit' ? (
-              <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
-            ) : (
-              <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0" />
-            )}
-            <span className="min-w-0 leading-snug">
-              <MathText text={hud.feedback.text} />
-            </span>
+            {tiles.map((tile) => (
+              <div
+                key={tile.id}
+                className={`${tile.leaving ? 'surfer-tile-out' : 'surfer-tile-in'} flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md ${
+                  tile.kind === 'miss'
+                    ? 'border-[var(--danger)] bg-[var(--bg-surface)]/95 text-[var(--danger-text)]'
+                    : tile.kind === 'hit'
+                      ? 'border-[var(--success)] bg-[var(--bg-surface)]/95 text-[var(--success-text)]'
+                      : 'border-[var(--accent-primary)] bg-[var(--bg-surface)]/95 text-[var(--accent-text)]'
+                }`}
+              >
+                {tile.kind === 'miss' ? (
+                  <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                ) : tile.kind === 'hit' ? (
+                  <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+                ) : (
+                  <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0" />
+                )}
+                <span className="min-w-0 leading-snug">
+                  <MathText text={tile.text} />
+                </span>
+              </div>
+            ))}
           </div>
         )}
+
+        <style>{`
+          @keyframes surfer-tile-in { from { opacity: 0; transform: translateY(16px) scale(0.94); } to { opacity: 1; transform: none; } }
+          @keyframes surfer-tile-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.96); } }
+          .surfer-tile-in { animation: surfer-tile-in 320ms ease-out both; }
+          .surfer-tile-out { animation: surfer-tile-out ${TILE_EXIT_MS}ms ease-in both; }
+          @media (prefers-reduced-motion: reduce) {
+            .surfer-tile-in, .surfer-tile-out { animation-duration: 1ms; }
+          }
+        `}</style>
 
         {/* Nakładka pauzy (po ukryciu karty, utracie fokusu lub kliknięciu pauzy) */}
         {paused && (

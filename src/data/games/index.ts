@@ -13,6 +13,14 @@ import {
 import { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
 import { GAME_MEMORY_E8, buildMemoryConfigForChapter } from './memoryGames';
 import { GAME_BLITZ_E8, buildBlitzConfigForChapter } from './blitzGames';
+import {
+  buildLanguageBlitzConfig,
+  buildLanguageMemoryConfig,
+  getLanguageGames,
+  type LanguageSubject,
+} from './languageGames';
+
+export { getLanguageGames, type LanguageSubject } from './languageGames';
 
 export type { MathGameDefinition } from '../../types/games';
 export { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
@@ -121,12 +129,18 @@ export function getGameConfigForChapter(
     case 'memory_match':
       return {
         ...game,
-        config: buildMemoryConfigForChapter(validChapter, rng),
+        config:
+          game.subjectId === 'math'
+            ? buildMemoryConfigForChapter(validChapter, rng)
+            : buildLanguageMemoryConfig(game.subjectId as LanguageSubject, rng),
       };
     case 'speed_swipe':
       return {
         ...game,
-        config: buildBlitzConfigForChapter(validChapter, rng),
+        config:
+          game.subjectId === 'math'
+            ? buildBlitzConfigForChapter(validChapter, rng)
+            : buildLanguageBlitzConfig(game.subjectId as LanguageSubject, rng),
       };
     default:
       return game;

@@ -22,8 +22,8 @@ import {
   GAME_BLITZ_E8,
   GAME_MEMORY_E8,
   LUMI_MATH_SURFER_GAME,
-  SURFER_POOL_VERSION,
   getGameConfigForChapter,
+  getLanguageGames,
   pickFlagshipGameForChapter,
   resolveGameByIdOrLegacy,
 } from '../../data/games';
@@ -66,19 +66,6 @@ interface ActiveGameSession {
   chapterId: string | null;
   playKey: number;
   launchedFromSource: boolean;
-}
-
-/** Lumi Surfer dla polskiego i angielskiego: ta sama gra, własna pula pytań. */
-function buildLanguageSurfer(subject: 'polish' | 'english'): MathGameDefinition {
-  return {
-    ...LUMI_MATH_SURFER_GAME,
-    subjectId: subject,
-    chapterIds: [],
-    config: {
-      ...LUMI_MATH_SURFER_GAME.config,
-      poolVersion: `${SURFER_POOL_VERSION}:${subject}`,
-    },
-  };
 }
 
 function normalizeChapterId(chapterId?: string | null): string | null {
@@ -220,44 +207,6 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     // Pojedyncza sesja flagowej gry zapisuje wynik przez `recordGameResult` / `/api/games/surfer`.
   }, []);
 
-  if (state.activeSubject !== 'math' && !visibleSession) {
-    const subject = state.activeSubject;
-    const label = subject === 'polish' ? 'Język polski' : 'Język angielski';
-    return (
-      <section
-        aria-labelledby="games-subject-gate"
-        className="w-full max-w-full overflow-x-hidden"
-      >
-        <div className="study-panel p-6 text-center">
-          <Gamepad2
-            aria-hidden="true"
-            className="mx-auto h-10 w-10 text-[var(--accent-text)]"
-          />
-          <h1
-            id="games-subject-gate"
-            className="mt-3 font-display text-xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-2xl"
-          >
-            Lumi Surfer: {label}
-          </h1>
-          <p className="mx-auto mt-2 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
-            {subject === 'polish'
-              ? 'Biegnij po książkach i piórach, a w bramkach wybieraj poprawną pisownię, część mowy albo lekturę.'
-              : 'Biegnij po walizkach i flagach Londynu, a w bramkach wybieraj poprawne słowo lub formę gramatyczną.'}{' '}
-            Pomyłka resetuje tylko serię.
-          </p>
-          <div className="mt-5 flex justify-center">
-            <TactileButton
-              onClick={() => openFlagshipGame(buildLanguageSurfer(subject), null, false)}
-              size="lg"
-            >
-              Zagraj
-            </TactileButton>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   if (visibleSession) {
     const { configuredGame, chapterId, launchedFromSource } = visibleSession;
     const exitTargetLabel = launchedFromSource && onExitToSource
@@ -317,7 +266,12 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
   const surferPlays =
     state.gameStats.records[LUMI_MATH_SURFER_GAME.id]?.playsCount ?? 0;
 
-  const secondaryFlagships = [GAME_MEMORY_E8, GAME_BLITZ_E8] as const;
+  const isMath = state.activeSubject === 'math';
+  const language = isMath ? null : getLanguageGames(state.activeSubject as 'polish' | 'english');
+  const surferGame = language?.surfer ?? LUMI_MATH_SURFER_GAME;
+  const secondaryFlagships = language
+    ? [language.memory, language.blitz]
+    : [GAME_MEMORY_E8, GAME_BLITZ_E8];
 
   return (
     <section
@@ -331,7 +285,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             id="games-hub-title"
             className="page-heading font-display text-[var(--text-primary)]"
           >
-            Gry matematyczne E8
+            {isMath ? 'Gry matematyczne E8' : state.activeSubject === 'polish' ? 'Gry: język polski' : 'Gry: język angielski'}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Bez utraty serc: pomyłka resetuje wyłącznie serię.
@@ -355,7 +309,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       >
         <button
           type="button"
-          onClick={() => openFlagshipGame(LUMI_MATH_SURFER_GAME, null, false)}
+          onClick={() => openFlagshipGame(surferGame, null, false)}
           className="grid w-full cursor-pointer grid-cols-1 items-center gap-4 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:gap-6 sm:p-6 md:grid-cols-[1.2fr_1fr]"
         >
           <div className="order-2 min-w-0 md:order-1">
@@ -363,10 +317,10 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               id="hub-surfer-title"
               className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
             >
-              {LUMI_MATH_SURFER_GAME.name}
+              {surferGame.name}
             </h2>
             <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
-              {LUMI_MATH_SURFER_GAME.shortDescription}
+              {surferGame.shortDescription}
             </p>
             {(surferBestScore > 0 || surferBestStreak > 0 || surferPlays > 0) && (
               <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold tabular-nums text-[var(--text-secondary)]">

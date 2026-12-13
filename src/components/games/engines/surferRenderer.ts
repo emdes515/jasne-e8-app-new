@@ -318,6 +318,15 @@ export class SurferCanvasRenderer {
   private cachedKey = '';
   private preloadedScheme = '';
   private subject: SubjectId = 'math';
+  /**
+   * Miejsce paneli odpowiedzi aktywnej bramki (px płótna). Odpowiedzi rysuje warstwa DOM
+   * (MathText), więc renderer tylko mówi, gdzie leżą — odświeżane co klatkę.
+   */
+  readonly gateLayout = {
+    visible: false,
+    fontSize: 0,
+    lanes: [0, 1, 2].map(() => ({ x: 0, y: 0, w: 0, h: 0 })),
+  };
   private crestClip = false;
   private globeR = 1;
   /** 0..1 — gęstość przyciemnienia przy zwolnionym czasie, narasta i opada płynnie. */
@@ -629,6 +638,9 @@ export class SurferCanvasRenderer {
     const lumiScheme: LumiColorSchemeId =
       options.colorScheme in LUMI_SCHEME_COLORS ? options.colorScheme : 'gold_spark';
     this.subject = options.subject;
+    this.gateLayout.visible = false;
+    const gateToAnswer = state.gates.find((g) => !g.resolved);
+    const answerGate = gateToAnswer && state.playerZ >= gateToAnswer.revealZ ? gateToAnswer : null;
     this.preload(lumiScheme);
     this.globeR = globeRadius(width, height);
     this.crestClip = false;
@@ -687,7 +699,8 @@ export class SurferCanvasRenderer {
         if (depth >= PLAYER_Z - 1.5 && depth <= SURFER_VISIBLE_DEPTH_M) {
           this.setCrestClip(ctx, depth > CREST_Z, width, height);
           this.drawGate(
-            ctx, width, height, depth, state.lane, gate.resolved, gate.outcome, gate.correctLane, palette, pulseWave
+            ctx, width, height, depth, state.lane, gate.resolved, gate.outcome, gate.correctLane, palette, pulseWave,
+            gate === answerGate
           );
         }
       }
@@ -933,7 +946,8 @@ export class SurferCanvasRenderer {
     outcome: 'hit' | 'miss' | undefined,
     correctLane: SurferLane,
     palette: SurferPalette,
-    pulseWave: number
+    pulseWave: number,
+    showsAnswers: boolean
   ): void {
     const proj = this.point;
     projectDepth(relZ, width, height, proj);
@@ -968,6 +982,17 @@ export class SurferCanvasRenderer {
         continue;
       }
       ctx.drawImage(image, cx - size / 2, top, size, size);
+      if (showsAnswers && relZ <= CREST_Z) {
+        // Odpowiedź na tablicy bramki pokazuje warstwa DOM, numer tylko by ją zasłonił.
+        const panel = this.gateLayout.lanes[lane];
+        panel.x = cx;
+        panel.y = panelY + size * 0.01;
+        panel.w = size * 0.66;
+        panel.h = size * 0.25;
+        this.gateLayout.fontSize = Math.max(9, Math.min(18, size * 0.15));
+        this.gateLayout.visible = true;
+        continue;
+      }
       ctx.fillStyle = visual === 'hit' || visual === 'miss' ? '#FFFFFF' : palette.gateText;
       ctx.font = gateFont(Math.max(7, Math.round(size * 0.19)));
       ctx.fillText(LANE_LABELS[lane], cx, panelY + size * 0.01, size * 0.55);
