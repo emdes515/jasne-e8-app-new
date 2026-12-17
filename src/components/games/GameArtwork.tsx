@@ -466,8 +466,11 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
 }
 
 function MemoryArtwork({ uid, subject, className }: ArtworkInnerProps) {
-  const gridPattern = `${uid}-memory-grid`;
+  const skyGrad = `${uid}-memory-sky`;
   const spotlightId = `${uid}-memory-spot`;
+  const cardBackGrad = `${uid}-memory-back`;
+  const cardFrontGrad = `${uid}-memory-front`;
+  const cardMatchGrad = `${uid}-memory-match`;
 
   return (
     <svg
@@ -477,102 +480,138 @@ function MemoryArtwork({ uid, subject, className }: ArtworkInnerProps) {
       className={`block h-auto w-full select-none ${className ?? ''}`}
     >
       <defs>
-        <pattern id={gridPattern} width="20" height="20" patternUnits="userSpaceOnUse">
-          <path
-            d="M 20 0 L 0 0 0 20"
-            fill="none"
-            stroke="var(--border-subtle)"
-            strokeWidth="1"
-            strokeOpacity="0.45"
-          />
-        </pattern>
-        <radialGradient id={spotlightId} cx="0.56" cy="0.46" r="0.58">
-          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.16" />
-          <stop offset="65%" stopColor="var(--success)" stopOpacity="0.06" />
+        <linearGradient id={skyGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--bg-elevated)" />
+          <stop offset="58%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-canvas)" />
+        </linearGradient>
+        <radialGradient id={spotlightId} cx="0.56" cy="0.44" r="0.6">
+          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.2" />
+          <stop offset="60%" stopColor="var(--success)" stopOpacity="0.08" />
           <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={cardBackGrad} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="var(--bg-elevated)" />
+          <stop offset="100%" stopColor="var(--bg-canvas)" />
+        </linearGradient>
+        <linearGradient id={cardFrontGrad} x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" />
+        </linearGradient>
+        <linearGradient id={cardMatchGrad} x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--success)" stopOpacity="0.12" />
+        </linearGradient>
       </defs>
 
-      <rect width="280" height="176" fill="var(--bg-canvas)" />
-      <rect width="280" height="176" fill={`url(#${gridPattern})`} />
+      {/* Miękka scena z łukiem horyzontu i punktowym światłem */}
+      <rect width="280" height="176" fill={`url(#${skyGrad})`} />
       <rect width="280" height="176" fill={`url(#${spotlightId})`} />
+      <path
+        d="M -10 156 Q 140 132 290 156 L 290 176 L -10 176 Z"
+        fill="var(--bg-canvas)"
+        fillOpacity="0.72"
+      />
+      <circle cx="44" cy="20" r="1.4" fill="var(--accent-primary)" fillOpacity="0.5" />
+      <circle cx="248" cy="24" r="1.5" fill="var(--success)" fillOpacity="0.45" />
+      <circle cx="262" cy="116" r="1.2" fill="var(--text-secondary)" fillOpacity="0.35" />
+
+      {/* Miękki cień pod wachlarzem kart */}
+      <ellipse cx="164" cy="150" rx="88" ry="10" fill="var(--border-3d-edge)" fillOpacity="0.55" />
 
       {/* Karta rewersu 3D w tle po lewej */}
-      <g transform="translate(22 24) rotate(-11)">
+      <g transform="translate(26 28) rotate(-12)">
+        <rect x="0" y="5" width="72" height="96" rx="14" fill="var(--border-3d-edge)" />
         <rect
-          x="0"
-          y="4.5"
-          width="74"
-          height="98"
-          rx="11"
-          fill="var(--border-3d-edge)"
-        />
-        <rect
-          width="74"
-          height="98"
-          rx="11"
-          fill="var(--bg-elevated)"
+          width="72"
+          height="96"
+          rx="14"
+          fill={`url(#${cardBackGrad})`}
           stroke="var(--border-subtle)"
-          strokeWidth="2"
-        />
-        <rect
-          x="8"
-          y="8"
-          width="58"
-          height="82"
-          rx="7"
-          fill="none"
-          stroke="var(--border-subtle)"
-          strokeDasharray="3 3"
-          strokeWidth="1.2"
+          strokeWidth="1.8"
         />
         <path
-          d="M 37 32 L 41 44 L 53 48 L 41 52 L 37 64 L 33 52 L 21 48 L 33 44 Z"
+          d="M 14 4.5 H 58"
+          stroke="var(--brand-logo-highlight)"
+          strokeOpacity="0.28"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <rect
+          x="9"
+          y="9"
+          width="54"
+          height="78"
+          rx="10"
+          fill="none"
+          stroke="var(--border-subtle)"
+          strokeOpacity="0.65"
+          strokeWidth="1.2"
+        />
+        <circle cx="36" cy="48" r="15" fill="var(--accent-primary)" fillOpacity="0.12" />
+        <path
+          d="M 36 33 Q 39 44 49 48 Q 39 52 36 63 Q 33 52 23 48 Q 33 44 36 33 Z"
           fill="var(--accent-primary)"
-          fillOpacity="0.88"
+          fillOpacity="0.92"
         />
       </g>
 
-      {/* Łuk dopasowania między parą kart */}
+      {/* Organiczny łuk dopasowania między parą kart */}
       <path
-        d="M 118 40 C 142 15, 174 15, 198 38"
+        d="M 122 36 C 145 11, 178 11, 200 35"
+        fill="none"
+        stroke="var(--success)"
+        strokeOpacity="0.22"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 122 36 C 145 11, 178 11, 200 35"
         fill="none"
         stroke="var(--success)"
         strokeWidth="2.2"
         strokeDasharray="5 4"
         strokeLinecap="round"
       />
-      <circle cx="118" cy="40" r="3.6" fill="var(--success)" />
-      <circle cx="198" cy="38" r="3.6" fill="var(--success)" />
-      <circle cx="158" cy="21" r="2.2" fill="var(--brand-logo-highlight)" />
+      <circle cx="122" cy="36" r="4" fill="var(--success)" />
+      <circle cx="200" cy="35" r="4" fill="var(--success)" />
+      <circle cx="161" cy="17" r="3" fill="var(--brand-logo-highlight)" />
 
-      {/* Karta awersu 1 z głębią 3D */}
-      <g transform="translate(90 36) rotate(-4)">
+      {/* Karta awersu 1 z fazowaną głębią 3D */}
+      <g transform="translate(88 35) rotate(-4.5)">
+        <rect x="0" y="5.5" width="84" height="104" rx="15" fill="var(--accent-primary-edge)" />
         <rect
-          x="0"
-          y="5.5"
-          width="82"
+          width="84"
           height="104"
-          rx="12"
-          fill="var(--accent-primary-edge)"
-        />
-        <rect
-          width="82"
-          height="104"
-          rx="12"
-          fill="var(--bg-surface)"
+          rx="15"
+          fill={`url(#${cardFrontGrad})`}
           stroke="var(--accent-primary)"
           strokeWidth="2.2"
         />
-        <line x1="12" y1="6" x2="70" y2="6" stroke="var(--brand-logo-highlight)" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
+        <path
+          d="M 15 4.5 H 69"
+          stroke="var(--brand-logo-highlight)"
+          strokeOpacity="0.52"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
         {subject ? (
           <>
-            <rect x="17" y="16" width="48" height="16" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)" strokeWidth="1" />
+            <rect
+              x="16"
+              y="16"
+              width="52"
+              height="18"
+              rx="9"
+              fill="var(--bg-elevated)"
+              stroke="var(--border-subtle)"
+              strokeWidth="1.2"
+            />
             <text
-              x="41"
-              y="27"
+              x="42"
+              y="28"
               textAnchor="middle"
-              fontSize="9"
+              fontSize="9.5"
               fontWeight="800"
               fill="var(--text-secondary)"
               fontFamily="Inter, sans-serif"
@@ -580,8 +619,8 @@ function MemoryArtwork({ uid, subject, className }: ArtworkInnerProps) {
               {MEMORY_FACES[subject][1]}
             </text>
             <text
-              x="41"
-              y="66"
+              x="42"
+              y="68"
               textAnchor="middle"
               fontSize="16"
               fontWeight="800"
@@ -590,98 +629,132 @@ function MemoryArtwork({ uid, subject, className }: ArtworkInnerProps) {
             >
               {MEMORY_FACES[subject][0]}
             </text>
+            <path
+              d="M 24 84 Q 42 89 60 84"
+              fill="none"
+              stroke="var(--accent-primary)"
+              strokeOpacity="0.45"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
           </>
         ) : (
           <>
-            <polygon
-              points="18,74 26,35 58,35 66,74"
+            <rect
+              x="14"
+              y="15"
+              width="56"
+              height="74"
+              rx="11"
+              fill="var(--bg-elevated)"
+              fillOpacity="0.55"
+            />
+            <path
+              d="M 21 73 L 28 36 L 56 36 L 63 73 Z"
               fill="var(--accent-primary)"
-              fillOpacity="0.22"
+              fillOpacity="0.24"
               stroke="var(--text-primary)"
-              strokeWidth="2"
+              strokeWidth="2.1"
               strokeLinejoin="round"
             />
             <line
-              x1="26"
-              y1="35"
-              x2="26"
-              y2="74"
+              x1="28"
+              y1="36"
+              x2="28"
+              y2="73"
               stroke="var(--accent-text)"
               strokeWidth="2"
               strokeDasharray="3 3"
+              strokeLinecap="round"
             />
-            <polyline points="26,67 33,67 33,74" fill="none" stroke="var(--accent-text)" strokeWidth="1.4" />
+            <path
+              d="M 28 66 H 35 V 73"
+              fill="none"
+              stroke="var(--accent-text)"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
           </>
         )}
       </g>
 
       {/* Karta awersu 2 z potwierdzonym dopasowaniem */}
-      <g transform="translate(172 38) rotate(5)">
-        <rect
-          x="0"
-          y="5.5"
-          width="84"
-          height="104"
-          rx="12"
-          fill="var(--success-edge)"
-        />
+      <g transform="translate(172 37) rotate(5)">
+        <rect x="0" y="5.5" width="84" height="104" rx="15" fill="var(--success-edge)" />
         <rect
           width="84"
           height="104"
-          rx="12"
+          rx="15"
           fill="var(--bg-surface)"
           stroke="var(--success)"
           strokeWidth="2.2"
         />
-        <circle cx="68" cy="18" r="9" fill="var(--success)" fillOpacity="0.2" />
+        <rect
+          x="2"
+          y="2"
+          width="80"
+          height="100"
+          rx="13"
+          fill={`url(#${cardMatchGrad})`}
+        />
         <path
-          d="M 63.5 18 L 67 21.5 L 73.5 14.5"
+          d="M 15 4.5 H 69"
+          stroke="var(--brand-logo-highlight)"
+          strokeOpacity="0.45"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <circle cx="66" cy="20" r="10" fill="var(--success)" fillOpacity="0.22" />
+        <path
+          d="M 61 20 L 65 23.8 L 71.5 16.5"
           fill="none"
           stroke="var(--success-text)"
-          strokeWidth="2.2"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <text
           x="42"
-          y="55"
+          y="58"
           textAnchor="middle"
-          fontSize="13"
+          fontSize="13.5"
           fontWeight="800"
           fill="var(--text-primary)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
         >
           {subject ? MEMORY_FACES[subject][2] : 'P = ½(a+b)·h'}
         </text>
-        <line
-          x1="20"
-          y1="70"
-          x2="64"
-          y2="70"
-          stroke="var(--border-subtle)"
-          strokeWidth="2"
-          strokeLinecap="round"
+        <rect
+          x="20"
+          y="72"
+          width="44"
+          height="6"
+          rx="3"
+          fill="var(--success)"
+          fillOpacity="0.28"
         />
-        <line
-          x1="28"
-          y1="79"
-          x2="56"
-          y2="79"
+        <path
+          d="M 27 86 Q 42 90 57 86"
+          fill="none"
           stroke="var(--success)"
-          strokeOpacity="0.5"
-          strokeWidth="2"
+          strokeOpacity="0.55"
+          strokeWidth="2.2"
           strokeLinecap="round"
         />
       </g>
 
-      {/* Lumi kibicująca dopasowanej parze */}
-      <LumiCoverMascot mood="happy" transform="translate(50 132) rotate(-6) scale(1.16)" />
+      {/* Lumi kibicująca dopasowanej parze z miękkim cieniem podłoża */}
+      <ellipse cx="48" cy="153" rx="22" ry="5" fill="var(--border-3d-edge)" fillOpacity="0.55" />
+      <LumiCoverMascot mood="happy" transform="translate(49 133) rotate(-6) scale(1.16)" />
     </svg>
   );
 }
 
 function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
+  const skyGrad = `${uid}-blitz-sky`;
   const glowId = `${uid}-blitz-glow`;
+  const cardFaceGrad = `${uid}-blitz-face`;
+  const trueBtnGrad = `${uid}-blitz-true`;
   const tag = subject === 'polish' ? 'PL' : subject === 'english' ? 'EN' : 'E8';
 
   return (
@@ -692,48 +765,98 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
       className={`block h-auto w-full select-none ${className ?? ''}`}
     >
       <defs>
-        <radialGradient id={glowId} cx="0.68" cy="0.32" r="0.65">
+        <linearGradient id={skyGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--bg-elevated)" />
+          <stop offset="62%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-canvas)" />
+        </linearGradient>
+        <radialGradient id={glowId} cx="0.66" cy="0.34" r="0.66">
           <stop offset="0%" stopColor="var(--combo-fire)" stopOpacity="0.24" />
-          <stop offset="55%" stopColor="var(--accent-primary)" stopOpacity="0.08" />
+          <stop offset="55%" stopColor="var(--accent-primary)" stopOpacity="0.1" />
           <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={cardFaceGrad} x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" />
+        </linearGradient>
+        <linearGradient id={trueBtnGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--success)" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="var(--success)" stopOpacity="0.12" />
+        </linearGradient>
       </defs>
 
-      <rect width="280" height="176" fill="var(--bg-canvas)" />
+      <rect width="280" height="176" fill={`url(#${skyGrad})`} />
       <rect width="280" height="176" fill={`url(#${glowId})`} />
 
-      {/* Głębia stosu kart 3D */}
-      <g transform="rotate(-6 134 94)">
-        <rect x="60" y="50" width="148" height="92" rx="14" fill="var(--border-3d-edge)" />
-        <rect x="60" y="46" width="148" height="92" rx="14" fill="var(--bg-elevated)" stroke="var(--border-subtle)" strokeWidth="1.5" />
-      </g>
-      <g transform="rotate(-1.5 140 88)">
-        <rect x="66" y="45" width="148" height="92" rx="14" fill="var(--border-3d-edge)" />
-        <rect x="66" y="41" width="148" height="92" rx="14" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+      {/* Miękki cień pod talią kart */}
+      <ellipse cx="148" cy="148" rx="84" ry="10" fill="var(--border-3d-edge)" fillOpacity="0.58" />
+
+      {/* Płynne łuki pędu za talią kart */}
+      <path
+        d="M 16 74 Q 34 68 50 72"
+        fill="none"
+        stroke="var(--text-secondary)"
+        strokeOpacity="0.4"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 22 86 Q 38 82 52 85"
+        fill="none"
+        stroke="var(--accent-primary)"
+        strokeOpacity="0.5"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+
+      {/* Głębia wachlarza kart 3D */}
+      <g transform="rotate(-7 136 92)">
+        <rect x="64" y="48" width="146" height="92" rx="16" fill="var(--border-3d-edge)" />
+        <rect
+          x="64"
+          y="44"
+          width="146"
+          height="92"
+          rx="16"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-subtle)"
+          strokeWidth="1.6"
+        />
       </g>
 
-      {/* Aktywna karta wychylona w prawo z taktylnymi przyciskami */}
-      <g transform="translate(74 32) rotate(5)">
-        <rect
-          x="0"
-          y="5.5"
-          width="152"
-          height="96"
-          rx="14"
-          fill="var(--accent-primary-edge)"
-        />
+      {/* Aktywna karta wychylona w prawo z taktylnymi przyciskami kapsułowymi */}
+      <g transform="translate(76 32) rotate(4.5)">
+        <rect x="0" y="5.5" width="152" height="98" rx="16" fill="var(--accent-primary-edge)" />
         <rect
           width="152"
-          height="96"
-          rx="14"
-          fill="var(--bg-surface)"
+          height="98"
+          rx="16"
+          fill={`url(#${cardFaceGrad})`}
           stroke="var(--accent-primary)"
           strokeWidth="2.2"
         />
-        <rect x="14" y="10" width="26" height="14" rx="5" fill="var(--bg-elevated)" stroke="var(--border-subtle)" strokeWidth="1" />
+        <path
+          d="M 20 4.5 H 132"
+          stroke="var(--brand-logo-highlight)"
+          strokeOpacity="0.55"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        {/* Pigułka kategorii */}
+        <rect
+          x="14"
+          y="11"
+          width="28"
+          height="15"
+          rx="7.5"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-subtle)"
+          strokeWidth="1.1"
+        />
         <text
-          x="27"
-          y="20"
+          x="28"
+          y="21.5"
           textAnchor="middle"
           fontSize="8.5"
           fontWeight="800"
@@ -742,11 +865,12 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
         >
           {tag}
         </text>
+
         <text
           x="76"
-          y="46"
+          y="47"
           textAnchor="middle"
-          fontSize="18.5"
+          fontSize="18"
           fontWeight="800"
           fill="var(--text-primary)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
@@ -754,21 +878,28 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
           {subject ? BLITZ_CLAIMS[subject] : '(-2)⁴ = 16 ?'}
         </text>
 
-        {/* Przycisk Fałsz 3D */}
-        <rect x="24" y="63" width="46" height="22" rx="7" fill="var(--border-3d-edge)" />
+        {/* Przycisk Fałsz 3D (kapsuła) */}
+        <rect x="20" y="64" width="50" height="23" rx="11.5" fill="var(--border-3d-edge)" />
         <rect
-          x="24"
-          y="60"
-          width="46"
-          height="22"
-          rx="7"
+          x="20"
+          y="60.5"
+          width="50"
+          height="23"
+          rx="11.5"
           fill="var(--bg-elevated)"
           stroke="var(--border-subtle)"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M 30 63.5 H 60"
+          stroke="var(--bg-surface)"
+          strokeOpacity="0.35"
           strokeWidth="1.5"
+          strokeLinecap="round"
         />
         <text
-          x="47"
-          y="74.5"
+          x="45"
+          y="75.5"
           textAnchor="middle"
           fontSize="10"
           fontWeight="700"
@@ -778,22 +909,29 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
           {subject === 'english' ? 'False' : 'Fałsz'}
         </text>
 
-        {/* Przycisk Prawda 3D */}
-        <rect x="82" y="63" width="46" height="22" rx="7" fill="var(--success-edge)" />
+        {/* Przycisk Prawda 3D (aktywna kapsuła) */}
+        <rect x="82" y="64" width="50" height="23" rx="11.5" fill="var(--success-edge)" />
         <rect
           x="82"
-          y="60"
-          width="46"
-          height="22"
-          rx="7"
+          y="60.5"
+          width="50"
+          height="23"
+          rx="11.5"
           fill="var(--bg-surface)"
           stroke="var(--success)"
-          strokeWidth="1.6"
+          strokeWidth="1.8"
         />
-        <rect x="83" y="61" width="44" height="20" rx="6" fill="var(--success)" fillOpacity="0.16" />
+        <rect x="83.5" y="62" width="47" height="20" rx="10" fill={`url(#${trueBtnGrad})`} />
+        <path
+          d="M 92 63.5 H 122"
+          stroke="var(--brand-logo-highlight)"
+          strokeOpacity="0.45"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
         <text
-          x="105"
-          y="74.5"
+          x="107"
+          y="75.5"
           textAnchor="middle"
           fontSize="10"
           fontWeight="800"
@@ -804,44 +942,49 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
         </text>
       </g>
 
-      {/* Zegar pierścieniowy 3D SVG z błyskawicą */}
-      <g transform="translate(226 42)">
-        <circle cx="0" cy="3" r="22" fill="var(--border-3d-edge)" />
+      {/* Zegar pierścieniowy 3D SVG z poświatą i błyskawicą */}
+      <g transform="translate(232 39)">
+        <circle cx="0" cy="0" r="28" fill="var(--combo-fire)" fillOpacity="0.14" />
+        <circle cx="0" cy="3.5" r="21.5" fill="var(--border-3d-edge)" />
         <circle
           cx="0"
           cy="0"
-          r="22"
-          fill="var(--bg-surface)"
+          r="21.5"
+          fill={`url(#${cardFaceGrad})`}
           stroke="var(--border-subtle)"
           strokeWidth="4"
         />
         <circle
           cx="0"
           cy="0"
-          r="22"
+          r="21.5"
           fill="none"
           stroke="var(--combo-fire)"
           strokeWidth="4"
           strokeLinecap="round"
-          strokeDasharray="138"
-          strokeDashoffset="34"
+          strokeDasharray="135"
+          strokeDashoffset="32"
           transform="rotate(-90)"
         />
         <path
-          d="M 2 -11 L -6.5 1 L 0 1 L -2 11.5 L 7.5 -1 L 1 -1 Z"
+          d="M 2 -10.5 L -6.2 1 L 0 1 L -2 11 L 7.2 -1 L 1 -1 Z"
           fill="var(--accent-primary)"
           stroke="var(--accent-primary-edge)"
-          strokeWidth="1"
+          strokeWidth="1.1"
           strokeLinejoin="round"
         />
       </g>
 
-      {/* Smugi wektora decyzji */}
-      <line x1="22" y1="86" x2="46" y2="86" stroke="var(--text-secondary)" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
-      <line x1="28" y1="95" x2="44" y2="95" stroke="var(--text-secondary)" strokeOpacity="0.3" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="232" y1="108" x2="255" y2="108" stroke="var(--accent-primary)" strokeWidth="2.6" strokeLinecap="round" />
+      {/* Zakrzywiony łuk szybkiego przesunięcia */}
       <path
-        d="M 249 102.5 L 256.5 108 L 249 113.5"
+        d="M 228 118 Q 246 112 257 101"
+        fill="none"
+        stroke="var(--accent-primary)"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 250 100 L 258.5 100 L 256.5 108.5"
         fill="none"
         stroke="var(--accent-primary)"
         strokeWidth="2.6"
@@ -850,7 +993,8 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
       />
 
       {/* Lumi w trybie błyskawicy */}
-      <LumiCoverMascot mood="hyped" transform="translate(40 132) rotate(-6) scale(1.16)" />
+      <ellipse cx="42" cy="153" rx="22" ry="5" fill="var(--border-3d-edge)" fillOpacity="0.55" />
+      <LumiCoverMascot mood="hyped" transform="translate(42 133) rotate(-6) scale(1.16)" />
     </svg>
   );
 }
@@ -864,7 +1008,10 @@ function DictationArtwork({
   subject?: GameArtworkSubject;
   className?: string;
 }) {
+  const skyGrad = `${uid}-dict-sky`;
   const spotId = `${uid}-dict-spot`;
+  const sheetGrad = `${uid}-dict-sheet`;
+  const stylusGrad = `${uid}-dict-stylus`;
   const isEnglish = subject === 'english';
   const before = isEnglish ? 'He' : 'Na';
   const wrong = isEnglish ? 'go' : 'stuł';
@@ -879,45 +1026,90 @@ function DictationArtwork({
       className={`block h-auto w-full select-none ${className ?? ''}`}
     >
       <defs>
-        <radialGradient id={spotId} cx="0.48" cy="0.45" r="0.6">
-          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.14" />
-          <stop offset="70%" stopColor="var(--danger)" stopOpacity="0.06" />
+        <linearGradient id={skyGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--bg-elevated)" />
+          <stop offset="65%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-canvas)" />
+        </linearGradient>
+        <radialGradient id={spotId} cx="0.48" cy="0.46" r="0.62">
+          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.16" />
+          <stop offset="65%" stopColor="var(--danger)" stopOpacity="0.06" />
           <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={sheetGrad} x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" />
+        </linearGradient>
+        <linearGradient id={stylusGrad} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="var(--brand-logo-highlight)" />
+          <stop offset="55%" stopColor="var(--accent-primary)" />
+          <stop offset="100%" stopColor="var(--accent-primary-edge)" />
+        </linearGradient>
       </defs>
 
-      <rect width="280" height="176" fill="var(--bg-canvas)" />
+      <rect width="280" height="176" fill={`url(#${skyGrad})`} />
       <rect width="280" height="176" fill={`url(#${spotId})`} />
 
-      {/* Druga kartka w tle dla efektu stosu */}
-      <g transform="rotate(-3.5 140 92)">
-        <rect x="34" y="34" width="206" height="114" rx="14" fill="var(--border-3d-edge)" />
-        <rect x="34" y="30" width="206" height="114" rx="14" fill="var(--bg-elevated)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+      {/* Miękki cień arkusza na scenie */}
+      <ellipse cx="136" cy="151" rx="102" ry="9.5" fill="var(--border-3d-edge)" fillOpacity="0.56" />
+
+      {/* Druga kartka w tle dla głębi stosu */}
+      <g transform="rotate(-3.5 136 90)">
+        <rect x="30" y="31" width="204" height="114" rx="16" fill="var(--border-3d-edge)" />
+        <rect
+          x="30"
+          y="27"
+          width="204"
+          height="114"
+          rx="16"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-subtle)"
+          strokeWidth="1.6"
+        />
       </g>
 
       {/* Główny arkusz korekty 3D */}
       <g>
-        <rect x="34" y="29" width="208" height="118" rx="14" fill="var(--border-3d-edge)" />
+        <rect x="30" y="27" width="206" height="118" rx="16" fill="var(--border-3d-edge)" />
         <rect
-          x="34"
-          y="24"
-          width="208"
+          x="30"
+          y="22"
+          width="206"
           height="118"
-          rx="14"
-          fill="var(--bg-surface)"
+          rx="16"
+          fill={`url(#${sheetGrad})`}
           stroke="var(--border-subtle)"
           strokeWidth="2"
         />
+        <path
+          d="M 48 26.5 H 218"
+          stroke="var(--brand-logo-highlight)"
+          strokeOpacity="0.45"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
 
-        {/* Pasek nagłówka arkusza */}
-        <rect x="35" y="25" width="206" height="22" rx="12" fill="var(--bg-elevated)" />
-        <circle cx="49" cy="36" r="2.6" fill="var(--danger)" fillOpacity="0.7" />
-        <circle cx="58" cy="36" r="2.6" fill="var(--accent-primary)" />
-        <circle cx="67" cy="36" r="2.6" fill="var(--success)" />
-        <rect x="172" y="30" width="58" height="12" rx="6" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1" />
+        {/* Taktylna zakładka wstążki po lewej i pigułka trybu korekty */}
+        <path
+          d="M 48 22 V 42 L 54 37.5 L 60 42 V 22 Z"
+          fill="var(--accent-primary)"
+          stroke="var(--accent-primary-edge)"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <rect
+          x="162"
+          y="30"
+          width="62"
+          height="15"
+          rx="7.5"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-subtle)"
+          strokeWidth="1.1"
+        />
         <text
-          x="201"
-          y="39"
+          x="193"
+          y="40.5"
           textAnchor="middle"
           fontSize="7.5"
           fontWeight="800"
@@ -927,13 +1119,18 @@ function DictationArtwork({
           {isEnglish ? 'EDIT · EN' : 'KOREKTA'}
         </text>
 
-        {/* Delikatne linie tekstu */}
-        <line x1="48" y1="88" x2="226" y2="88" stroke="var(--border-subtle)" strokeOpacity="0.6" strokeWidth="1" />
-        <line x1="48" y1="126" x2="226" y2="126" stroke="var(--border-subtle)" strokeOpacity="0.45" strokeWidth="1" />
+        {/* Subtelne prowadnice wersu */}
+        <path
+          d="M 46 89 H 218"
+          stroke="var(--border-subtle)"
+          strokeOpacity="0.5"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
 
-        {/* Wiersz z zaznaczonym błędem */}
+        {/* Wiersz z zaznaczonym błędem w kapsułce */}
         <text
-          x="52"
+          x="48"
           y="78"
           fontSize="18"
           fontWeight="800"
@@ -944,27 +1141,27 @@ function DictationArtwork({
         </text>
         <g>
           <rect
-            x={isEnglish ? 84 : 83}
-            y="59"
-            width={isEnglish ? 42 : 55}
+            x={isEnglish ? 80 : 79}
+            y="59.5"
+            width={isEnglish ? 44 : 56}
             height="27"
-            rx="8"
+            rx="11"
             fill="var(--danger-edge)"
-            fillOpacity="0.55"
+            fillOpacity="0.48"
           />
           <rect
-            x={isEnglish ? 84 : 83}
+            x={isEnglish ? 80 : 79}
             y="56"
-            width={isEnglish ? 42 : 55}
+            width={isEnglish ? 44 : 56}
             height="27"
-            rx="8"
+            rx="11"
             fill="var(--danger)"
             fillOpacity="0.16"
             stroke="var(--danger)"
             strokeWidth="1.8"
           />
           <text
-            x={isEnglish ? 105 : 110.5}
+            x={isEnglish ? 102 : 107}
             y="75"
             textAnchor="middle"
             fontSize="17.5"
@@ -974,18 +1171,17 @@ function DictationArtwork({
           >
             {wrong}
           </text>
-          <line
-            x1={isEnglish ? 91 : 90}
-            y1="70"
-            x2={isEnglish ? 119 : 131}
-            y2="70"
+          {/* Odręczne przekreślenie łukiem */}
+          <path
+            d={isEnglish ? 'M 87 72 Q 102 66 117 69' : 'M 86 72 Q 107 65 128 69'}
+            fill="none"
             stroke="var(--danger)"
-            strokeWidth="1.8"
+            strokeWidth="2"
             strokeLinecap="round"
           />
         </g>
         <text
-          x={isEnglish ? 136 : 148}
+          x={isEnglish ? 134 : 145}
           y="78"
           fontSize="18"
           fontWeight="800"
@@ -995,38 +1191,53 @@ function DictationArtwork({
           {after}
         </text>
 
-        {/* Strzałka korekty */}
+        {/* Płynna strzałka korekty z poświatą */}
         <path
-          d="M 108 87 Q 108 106 124 111"
+          d="M 103 86 C 103 106, 113 113, 127 113"
           fill="none"
           stroke="var(--success)"
-          strokeWidth="2.2"
+          strokeOpacity="0.22"
+          strokeWidth="6"
           strokeLinecap="round"
         />
         <path
-          d="M 119 106 L 126 111.5 L 119 115.5"
+          d="M 103 86 C 103 106, 113 113, 127 113"
           fill="none"
           stroke="var(--success)"
-          strokeWidth="2.2"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 121 107.5 L 128.5 113 L 121 117.5"
+          fill="none"
+          stroke="var(--success)"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
 
         {/* Pigułka poprawnej formy 3D */}
-        <g transform="translate(131 98)">
-          <rect x="0" y="3.5" width="76" height="26" rx="9" fill="var(--success-edge)" />
+        <g transform="translate(133 98)">
+          <rect x="0" y="4" width="78" height="28" rx="12" fill="var(--success-edge)" />
           <rect
-            width="76"
-            height="26"
-            rx="9"
+            width="78"
+            height="28"
+            rx="12"
             fill="var(--bg-surface)"
             stroke="var(--success)"
             strokeWidth="2"
           />
-          <rect x="1.5" y="1.5" width="73" height="23" rx="7.5" fill="var(--success)" fillOpacity="0.16" />
+          <rect x="1.5" y="1.5" width="75" height="25" rx="10.5" fill="var(--success)" fillOpacity="0.16" />
+          <path
+            d="M 12 4.5 H 66"
+            stroke="var(--brand-logo-highlight)"
+            strokeOpacity="0.45"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
           <text
-            x="38"
-            y="18"
+            x="39"
+            y="19"
             textAnchor="middle"
             fontSize="14.5"
             fontWeight="800"
@@ -1038,24 +1249,64 @@ function DictationArtwork({
         </g>
       </g>
 
-      {/* Ołówek / pióro korektorskie po prawej */}
-      <g transform="translate(248 92) rotate(24)">
-        <rect x="-5" y="-34" width="10" height="52" rx="3" fill="var(--accent-primary)" stroke="var(--accent-primary-edge)" strokeWidth="1.6" />
-        <polygon points="-5,18 5,18 0,30" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.5" strokeLinejoin="round" />
-        <circle cx="0" cy="29" r="1.4" fill="var(--accent-primary-edge)" />
-        <rect x="-5" y="-34" width="10" height="9" rx="2" fill="var(--danger)" stroke="var(--danger-edge)" strokeWidth="1.4" />
+      {/* Zaokrąglony rysik / pióro korektorskie 3D */}
+      <g transform="translate(246 89) rotate(21)">
+        <ellipse cx="3" cy="36" rx="8" ry="3.5" fill="var(--border-3d-edge)" fillOpacity="0.45" />
+        {/* Korpus rysika */}
+        <rect
+          x="-6"
+          y="-32"
+          width="12"
+          height="50"
+          rx="6"
+          fill={`url(#${stylusGrad})`}
+          stroke="var(--accent-primary-edge)"
+          strokeWidth="1.6"
+        />
+        {/* Pierścień i gumka na górze */}
+        <rect
+          x="-6"
+          y="-36"
+          width="12"
+          height="11"
+          rx="5"
+          fill="var(--danger)"
+          stroke="var(--danger-edge)"
+          strokeWidth="1.5"
+        />
+        <rect x="-6.2" y="-26" width="12.4" height="4.5" rx="1.5" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.2" />
+        {/* Błyszcząca faza wzdłuż korpusu */}
+        <line x1="-2.5" y1="-17" x2="-2.5" y2="12" stroke="var(--brand-logo-highlight)" strokeOpacity="0.65" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Stożek końcówki */}
+        <path
+          d="M -5.5 16 Q 0 20 5.5 16 L 1.4 30 Q 0 32.5 -1.4 30 Z"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-3d-edge)"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="0" cy="30" r="1.8" fill="var(--accent-primary-edge)" />
       </g>
     </svg>
   );
 }
 
 function TimelineArtwork({ uid, className }: { uid: string; className?: string }) {
+  const skyGrad = `${uid}-timeline-sky`;
   const glowId = `${uid}-timeline-glow`;
-  const stops: Array<{ x: number; year: string; roman: string; active?: boolean; top: boolean }> = [
-    { x: 46, year: '1580', roman: 'I', top: true },
-    { x: 108, year: '1834', roman: 'II', active: true, top: false },
-    { x: 172, year: '1924', roman: 'III', top: true },
-    { x: 234, year: '1943', roman: 'IV', top: false },
+  const cardGrad = `${uid}-timeline-card`;
+  const stops: Array<{
+    x: number;
+    axisY: number;
+    year: string;
+    roman: string;
+    active?: boolean;
+    top: boolean;
+  }> = [
+    { x: 46, axisY: 88, year: '1580', roman: 'I', top: true },
+    { x: 108, axisY: 84, year: '1834', roman: 'II', active: true, top: false },
+    { x: 172, axisY: 91, year: '1924', roman: 'III', top: true },
+    { x: 234, axisY: 86, year: '1943', roman: 'IV', top: false },
   ];
 
   return (
@@ -1066,59 +1317,114 @@ function TimelineArtwork({ uid, className }: { uid: string; className?: string }
       className={`block h-auto w-full select-none ${className ?? ''}`}
     >
       <defs>
-        <radialGradient id={glowId} cx="0.4" cy="0.52" r="0.55">
-          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.18" />
+        <linearGradient id={skyGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--bg-elevated)" />
+          <stop offset="62%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-canvas)" />
+        </linearGradient>
+        <radialGradient id={glowId} cx="0.38" cy="0.52" r="0.55">
+          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.22" />
+          <stop offset="60%" stopColor="var(--info)" stopOpacity="0.06" />
           <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={cardGrad} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" />
+        </linearGradient>
       </defs>
 
-      <rect width="280" height="176" fill="var(--bg-canvas)" />
+      <rect width="280" height="176" fill={`url(#${skyGrad})`} />
       <rect width="280" height="176" fill={`url(#${glowId})`} />
 
-      {/* Kanał osi czasu 3D */}
-      <rect x="20" y="85.5" width="240" height="8" rx="4" fill="var(--border-3d-edge)" />
-      <rect x="20" y="83" width="240" height="8" rx="4" fill="var(--bg-elevated)" stroke="var(--border-subtle)" strokeWidth="1.4" />
-      {/* Aktywny odcinek postępu na osi */}
-      <rect x="22" y="84.5" width="88" height="5" rx="2.5" fill="var(--accent-primary)" />
+      {/* Delikatne iskry kontekstowe w tle */}
+      <circle cx="24" cy="34" r="1.3" fill="var(--accent-primary)" fillOpacity="0.45" />
+      <circle cx="256" cy="40" r="1.4" fill="var(--info)" fillOpacity="0.4" />
+      <circle cx="144" cy="148" r="1.2" fill="var(--text-secondary)" fillOpacity="0.3" />
+
+      {/* Płynna, lekko falująca wstęga osi czasu 3D */}
+      <path
+        d="M 18 99 C 82 74, 188 106, 260 83"
+        fill="none"
+        stroke="var(--border-3d-edge)"
+        strokeWidth="10"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 18 96 C 82 71, 188 103, 260 80"
+        fill="none"
+        stroke="var(--bg-elevated)"
+        strokeWidth="9.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 18 96 C 82 71, 188 103, 260 80"
+        fill="none"
+        stroke="var(--border-subtle)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+
+      {/* Aktywny odcinek postępu z poświatą */}
+      <path
+        d="M 20 95 C 54 83, 82 81, 108 84"
+        fill="none"
+        stroke="var(--accent-primary)"
+        strokeOpacity="0.24"
+        strokeWidth="11"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 20 95 C 54 83, 82 81, 108 84"
+        fill="none"
+        stroke="var(--accent-primary)"
+        strokeWidth="4.8"
+        strokeLinecap="round"
+      />
 
       {/* Grot kierunku czasu */}
       <path
-        d="M 254 81 L 263 87 L 254 93"
+        d="M 253 75 L 263 80 L 254.5 87"
         fill="none"
         stroke="var(--accent-primary)"
-        strokeWidth="2.4"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {stops.map(({ x, year, roman, active, top }) => {
-        const cardY = top ? 26 : 112;
-        const stemStart = top ? 62 : 98;
-        const stemEnd = top ? 78 : 112;
+      {stops.map(({ x, axisY, year, roman, active, top }) => {
+        const cardY = top ? 22 : 116;
+        const stemStart = top ? 56 : axisY + 9;
+        const stemEnd = top ? axisY - 9 : 116;
+        const ctrlX = top ? x - 7 : x + 7;
+        const ctrlY = (stemStart + stemEnd) / 2;
+
         return (
           <g key={year}>
-            <line
-              x1={x}
-              y1={stemStart}
-              x2={x}
-              y2={stemEnd}
+            {/* Zakrzywiony łącznik między węzłem a kapsułą roku */}
+            <path
+              d={`M ${x} ${stemStart} Q ${ctrlX} ${ctrlY} ${x} ${stemEnd}`}
+              fill="none"
               stroke={active ? 'var(--accent-primary)' : 'var(--border-subtle)'}
               strokeWidth="2.2"
               strokeLinecap="round"
             />
-            {/* Węzeł 3D na osi */}
-            <circle cx={x} cy="89" r="9.5" fill="var(--border-3d-edge)" />
+
+            {/* Poświata i węzeł 3D na osi */}
+            {active && (
+              <circle cx={x} cy={axisY} r="15.5" fill="var(--accent-primary)" fillOpacity="0.2" />
+            )}
+            <circle cx={x} cy={axisY + 2.5} r="9.8" fill="var(--border-3d-edge)" />
             <circle
               cx={x}
-              cy="87"
-              r="9"
+              cy={axisY}
+              r="9.4"
               fill={active ? 'var(--accent-primary)' : 'var(--bg-surface)'}
               stroke={active ? 'var(--accent-primary-edge)' : 'var(--accent-primary)'}
-              strokeWidth="2.6"
+              strokeWidth="2.4"
             />
             <text
               x={x}
-              y="90.5"
+              y={axisY + 3.4}
               textAnchor="middle"
               fontSize="9"
               fontWeight="800"
@@ -1128,28 +1434,35 @@ function TimelineArtwork({ uid, className }: { uid: string; className?: string }
               {roman}
             </text>
 
-            {/* Karta epoki / roku 3D */}
+            {/* Zaokrąglona kapsuła roku 3D */}
             <rect
-              x={x - 27}
-              y={cardY + 4}
-              width="54"
-              height="32"
-              rx="9"
+              x={x - 29}
+              y={cardY + 4.5}
+              width="58"
+              height="34"
+              rx="13"
               fill={active ? 'var(--accent-primary-edge)' : 'var(--border-3d-edge)'}
             />
             <rect
-              x={x - 27}
+              x={x - 29}
               y={cardY}
-              width="54"
-              height="32"
-              rx="9"
-              fill="var(--bg-surface)"
+              width="58"
+              height="34"
+              rx="13"
+              fill={`url(#${cardGrad})`}
               stroke={active ? 'var(--accent-primary)' : 'var(--border-subtle)'}
-              strokeWidth={active ? '2' : '1.6'}
+              strokeWidth={active ? '2.2' : '1.7'}
+            />
+            <path
+              d={`M ${x - 16} ${cardY + 3.8} H ${x + 16}`}
+              stroke="var(--brand-logo-highlight)"
+              strokeOpacity={active ? '0.6' : '0.28'}
+              strokeWidth="1.6"
+              strokeLinecap="round"
             />
             <text
               x={x}
-              y={cardY + 21}
+              y={cardY + 22}
               textAnchor="middle"
               fontSize="14.5"
               fontWeight="800"
@@ -1174,7 +1487,9 @@ function PairsArtwork({
   subject?: GameArtworkSubject;
   className?: string;
 }) {
+  const skyGrad = `${uid}-pairs-sky`;
   const glowId = `${uid}-pairs-glow`;
+  const tileGrad = `${uid}-pairs-tile`;
   const leftItems: [string, string, string] =
     subject === 'polish' ? ['Lalka', 'morze', 'Zemsta'] : ['go', 'buy', 'see'];
   const rightItems: [string, string, string] =
@@ -1194,74 +1509,97 @@ function PairsArtwork({
       className={`block h-auto w-full select-none ${className ?? ''}`}
     >
       <defs>
-        <radialGradient id={glowId} cx="0.5" cy="0.45" r="0.6">
-          <stop offset="0%" stopColor="var(--success)" stopOpacity="0.14" />
+        <linearGradient id={skyGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--bg-elevated)" />
+          <stop offset="60%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-canvas)" />
+        </linearGradient>
+        <radialGradient id={glowId} cx="0.5" cy="0.46" r="0.6">
+          <stop offset="0%" stopColor="var(--success)" stopOpacity="0.16" />
+          <stop offset="55%" stopColor="var(--accent-primary)" stopOpacity="0.08" />
           <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={tileGrad} x1="0" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" />
+        </linearGradient>
       </defs>
 
-      <rect width="280" height="176" fill="var(--bg-canvas)" />
+      <rect width="280" height="176" fill={`url(#${skyGrad})`} />
       <rect width="280" height="176" fill={`url(#${glowId})`} />
 
-      {/* Ramka planszy 3D */}
-      <rect x="16" y="18" width="248" height="144" rx="16" fill="var(--border-3d-edge)" />
-      <rect
-        x="16"
-        y="14"
-        width="248"
-        height="144"
-        rx="16"
-        fill="var(--bg-elevated)"
-        stroke="var(--border-subtle)"
-        strokeWidth="1.6"
-      />
+      {/* Miękkie cienie pod dwiema kolumnami kapsuł (bez ciężkiej ramki pudełka) */}
+      <ellipse cx="66" cy="156" rx="46" ry="7.5" fill="var(--border-3d-edge)" fillOpacity="0.5" />
+      <ellipse cx="214" cy="156" rx="46" ry="7.5" fill="var(--border-3d-edge)" fillOpacity="0.5" />
 
-      {/* Łączniki Beziera między gniazdami */}
+      {/* Organiczne łączniki Beziera z miękką poświatą między gniazdami */}
       {connections.map(({ from, to, solved }) => {
-        const yFrom = 26 + from * 42 + 16;
-        const yTo = 26 + to * 42 + 16;
+        const yFrom = 22 + from * 44 + 17;
+        const yTo = 22 + to * 44 + 17;
+        const pathD = `M 110 ${yFrom} C 138 ${yFrom}, 142 ${yTo}, 170 ${yTo}`;
+        const strokeColor = solved ? 'var(--success)' : 'var(--accent-primary)';
         return (
-          <path
-            key={`${from}-${to}`}
-            d={`M 114 ${yFrom} C 138 ${yFrom}, 142 ${yTo}, 166 ${yTo}`}
-            fill="none"
-            stroke={solved ? 'var(--success)' : 'var(--accent-primary)'}
-            strokeWidth={solved ? '2.8' : '2.4'}
-            strokeDasharray={solved ? undefined : '5 4'}
-            strokeLinecap="round"
-          />
+          <g key={`${from}-${to}`}>
+            <path
+              d={pathD}
+              fill="none"
+              stroke={strokeColor}
+              strokeOpacity="0.2"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
+            <path
+              d={pathD}
+              fill="none"
+              stroke={strokeColor}
+              strokeWidth={solved ? '2.6' : '2.3'}
+              strokeDasharray={solved ? undefined : '5 4'}
+              strokeLinecap="round"
+            />
+          </g>
         );
       })}
 
-      {/* Kafelki 3D lewej i prawej kolumny */}
+      {/* Świetlna iskra na aktywnym łączniku */}
+      <circle cx="140" cy="127" r="3.2" fill="var(--brand-logo-highlight)" />
+
+      {/* Kapsułowe kafelki 3D lewej i prawej kolumny */}
       {leftItems.map((left, i) => {
-        const y = 26 + i * 42;
+        const y = 22 + i * 44;
         const solved = i < 2;
         const edgeColor = solved ? 'var(--success-edge)' : 'var(--accent-primary-edge)';
         const strokeColor = solved ? 'var(--success)' : 'var(--accent-primary)';
         const right = rightItems[i];
-        const pinY = y + 16;
+        const pinY = y + 17;
 
         return (
           <g key={left}>
             {/* Lewy kafelek 3D */}
-            <rect x="28" y={y + 4} width="84" height="32" rx="9" fill={edgeColor} />
+            <rect x="20" y={y + 4.5} width="90" height="34" rx="14" fill={edgeColor} />
             <rect
-              x="28"
+              x="20"
               y={y}
-              width="84"
-              height="32"
-              rx="9"
-              fill="var(--bg-surface)"
+              width="90"
+              height="34"
+              rx="14"
+              fill={`url(#${tileGrad})`}
               stroke={strokeColor}
-              strokeWidth="1.8"
+              strokeWidth="1.9"
             />
-            <circle cx="112" cy={pinY} r="3.4" fill={strokeColor} />
+            <path
+              d={`M 34 ${y + 3.8} H 94`}
+              stroke="var(--brand-logo-highlight)"
+              strokeOpacity="0.4"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="109" cy={pinY} r="4.8" fill="var(--bg-surface)" stroke={strokeColor} strokeWidth="2" />
+            <circle cx="109" cy={pinY} r="2.1" fill={strokeColor} />
             <text
-              x="69"
-              y={y + 21}
+              x="63"
+              y={y + 22}
               textAnchor="middle"
-              fontSize="14.5"
+              fontSize="14"
               fontWeight="800"
               fill="var(--text-primary)"
               fontFamily="Plus Jakarta Sans, Inter, sans-serif"
@@ -1270,23 +1608,31 @@ function PairsArtwork({
             </text>
 
             {/* Prawy kafelek 3D */}
-            <rect x="168" y={y + 4} width="84" height="32" rx="9" fill={edgeColor} />
+            <rect x="170" y={y + 4.5} width="90" height="34" rx="14" fill={edgeColor} />
             <rect
-              x="168"
+              x="170"
               y={y}
-              width="84"
-              height="32"
-              rx="9"
-              fill="var(--bg-surface)"
+              width="90"
+              height="34"
+              rx="14"
+              fill={`url(#${tileGrad})`}
               stroke={strokeColor}
-              strokeWidth="1.8"
+              strokeWidth="1.9"
             />
-            <circle cx="168" cy={pinY} r="3.4" fill={strokeColor} />
+            <path
+              d={`M 186 ${y + 3.8} H 246`}
+              stroke="var(--brand-logo-highlight)"
+              strokeOpacity="0.4"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="171" cy={pinY} r="4.8" fill="var(--bg-surface)" stroke={strokeColor} strokeWidth="2" />
+            <circle cx="171" cy={pinY} r="2.1" fill={strokeColor} />
             <text
-              x="211"
-              y={y + 21}
+              x="217"
+              y={y + 22}
               textAnchor="middle"
-              fontSize="14.5"
+              fontSize="14"
               fontWeight="800"
               fill="var(--text-primary)"
               fontFamily="Plus Jakarta Sans, Inter, sans-serif"

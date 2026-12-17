@@ -417,7 +417,7 @@ export function OnboardingFlow() {
                   : 'Przełącz na motyw Nocturne Dark'
               }
               title={state.theme === 'dark' ? 'Motyw Solar Light' : 'Motyw Nocturne Dark'}
-              className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:text-[var(--text-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {state.theme === 'dark' ? (
                 <Sun className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
@@ -462,7 +462,7 @@ export function OnboardingFlow() {
           {/* Lumi Companion Stage */}
           <aside
             aria-label="Przewodnik Lumi"
-            className="min-w-0 rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-3.5 sm:p-4 lg:p-5"
+            className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4 lg:p-5"
           >
             <div className="flex items-center gap-3 lg:flex-col lg:items-center lg:text-center">
               <motion.div
@@ -552,7 +552,7 @@ export function OnboardingFlow() {
               animate={{ opacity: 1, x: 0 }}
               exit={prefersReduced ? undefined : { opacity: 0, x: -10 }}
               transition={prefersReduced ? { duration: 0 } : SPRING_SNAPPY}
-              className="min-w-0 rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-4 sm:p-6"
+              className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-6"
             >
               {/* STEP 1: Welcome + Interactive Subject Picker */}
               {step === 0 && (
@@ -589,10 +589,10 @@ export function OnboardingFlow() {
                           whileTap={prefersReduced ? undefined : { y: 2 }}
                           transition={SPRING_TACTILE}
                           onClick={() => handleSelectSubject(subject.id)}
-                          className={`flex min-h-[64px] w-full cursor-pointer items-center gap-3 rounded-2xl border-2 border-b-4 px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                          className={`flex min-h-[64px] w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                             active
-                              ? 'border-[var(--accent-primary)] border-b-[var(--accent-primary-edge)] bg-[var(--bg-elevated)]'
-                              : 'border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)]/50 hover:border-[var(--border-control)]'
+                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
                           }`}
                         >
                           <span
@@ -763,14 +763,14 @@ export function OnboardingFlow() {
                           }
                           transition={SPRING_TACTILE}
                           onClick={() => handleAnswerOption(option.id)}
-                          className={`flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl border-2 border-b-4 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                          className={`flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                             isCorrectOption
-                              ? 'border-[var(--success)] border-b-[var(--success-edge)] bg-[var(--success)]/15 text-[var(--text-primary)]'
+                              ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)] shadow-[0_4px_0_0_var(--success-edge)]'
                               : isWrongPicked
-                                ? 'cursor-not-allowed border-[var(--danger)]/60 border-b-[var(--danger-edge)]/60 bg-[var(--danger)]/10 text-[var(--text-secondary)] opacity-75'
+                                ? 'cursor-not-allowed border-[var(--danger)]/60 bg-[var(--danger)]/10 text-[var(--text-secondary)] opacity-75 shadow-[0_3px_0_0_var(--danger-edge)]'
                                 : challengeStatus === 'correct'
-                                  ? 'cursor-default border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)]/40 text-[var(--text-secondary)] opacity-60'
-                                  : 'cursor-pointer border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                                  ? 'cursor-default border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 text-[var(--text-secondary)] opacity-60 shadow-[0_3px_0_0_var(--border-3d-edge)]'
+                                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
                           }`}
                         >
                           <span
@@ -949,10 +949,10 @@ export function OnboardingFlow() {
                           whileTap={prefersReduced ? undefined : { y: 2 }}
                           transition={SPRING_TACTILE}
                           onClick={() => handleSelectGoal(goal.minutes)}
-                          className={`relative flex min-h-[84px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-b-4 px-2 py-2.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:px-3 ${
+                          className={`relative flex min-h-[84px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-2 py-2.5 text-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:px-3 ${
                             active
-                              ? 'border-[var(--accent-primary)] border-b-[var(--accent-primary-edge)] bg-[var(--bg-elevated)]'
-                              : 'border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)]/50 hover:border-[var(--border-control)]'
+                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
                           }`}
                         >
                           {goal.recommended && (

@@ -59,7 +59,7 @@ function SummaryMetricTile({
   label: string;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-2.5 py-3 text-center">
+    <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-3 text-center shadow-[0_4px_0_0_var(--border-3d-edge)]">
       <div className={`mb-1 flex justify-center ${iconClassName}`}>{icon}</div>
       <div className="font-display text-base sm:text-lg font-extrabold text-[var(--text-primary)] leading-tight tabular-nums">
         {value}
@@ -214,7 +214,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
       {/* 1. Tactile 3D Hero Celebration */}
       <motion.div
         variants={STAGGER_ITEM_VARIANTS}
-        className="rounded-2xl sm:rounded-3xl border-2 border-b-[5px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-4 sm:p-7 space-y-5"
+        className="rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-7 space-y-5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
       >
         <header className="flex flex-col-reverse items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <div className="min-w-0 flex-1 space-y-1.5">
@@ -241,7 +241,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
 
           <div
             aria-hidden="true"
-            className="shrink-0 rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-3.5 py-2.5 sm:p-3"
+            className="shrink-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 sm:p-3 shadow-[0_4px_0_0_var(--border-3d-edge)]"
           >
             <LumiMascot mood={lumiMood} loadout={state.loadout} size="md" />
           </div>
@@ -382,7 +382,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="lesson-next-steps"
-        className="rounded-2xl sm:rounded-3xl border-2 border-b-[5px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-3.5"
+        className="rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-3.5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
       >
         <div className="space-y-0.5">
           <h2 id="lesson-next-steps" className="font-display text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
