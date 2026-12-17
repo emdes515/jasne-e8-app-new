@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/living-product-spec` · **Stan** 17 grudnia 2026 r. · **Baza** `origin/main` (`96dcadd`)
+**Gałąź** `feat/wave14-spec-and-qa` · **Stan** 17 grudnia 2026 r. · **Baza** `origin/main` (`2cb25ef`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -26,7 +26,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 ### Przypadki brzegowe
 
-- Gdy Firebase Storage zwraca HTTP 402 lub zabraknie sieci, aplikacja korzysta z zapisanej paczki. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
+- Gdy Firebase Storage zwraca HTTP 402 lub zabraknie sieci, aplikacja korzysta z zapisanej paczki. Paczki pobiera się z Firestore jako pojedynczy dokument `content/packs/{packId}` (1 odczyt na paczkę), więc bieżące treści nie generują błędów 402 na planie Spark. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
 - Gdy filtr mini-arkusza zwraca za mało zadań, uczeń może uruchomić krótszy zestaw. Przy zerze wyników przycisk startu jest nieaktywny.
 - Ponowne przesłanie zakończenia tej samej rozliczonej sesji Surfera zwraca poprzedni wynik bez powtórnej nagrody.
 
@@ -90,6 +90,14 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-19.** „Wymagania E8” pokazują odliczanie, zakres materiału i harmonogram CKE 2027. W aplikacji zapisano egzaminy od godz. 9.00 — 10 maja polski (150 min), 11 maja matematyka (125 min), 12 maja język obcy (110 min). Termin dodatkowy przypada na 9–11 czerwca, wyniki na 6 lipca.
 - **FR-20.** Kalkulator rekrutacyjny sumuje do 100 pkt z egzaminu (procenty z polskiego i matematyki × 0,35, z języka obcego × 0,30) i do 100 pkt ze świadectwa (cztery oceny, wyróżnienie, wolontariat i konkursy).
 
+#### Umiejętności językowe, AI i pierwsze uruchomienie
+
+- **FR-21.** Otwarte odpowiedzi i czat Lumi obsługuje bramka Mistral (`src/lib/mistralAi.ts`): `mistral-small-latest` do oceny i czatu oraz `mistral-ocr-latest` do OCR skanów prac. Ocena uwzględnia przedmiot, rodzaj zadania (`open_calculation`, `open_proof`) i rubrykę. Bez klucza lub sieci aplikacja przechodzi na ocenę offline bez blokowania odpowiedzi.
+- **FR-22.** Lekcje językowe obejmują trzy umiejętności. Reading prezentuje tekst źródłowy z pola `passage` i zadania do niego odniesione. Writing ocenia wypowiedź wg `writingRubric` — online przez AI, offline deterministycznym scorerem rubryki. Listening po angielsku odtwarza nagranie z pola `audioUrl` (pliki MP3 edge-tts w `public/assets/audio/english/`).
+- **FR-23.** Interaktywny onboarding (`OnboardingFlow.tsx`) prowadzi nowego ucznia przez wybór przedmiotu i pierwsze wyzwanie w poniżej 30 sekund; każdy krok można pominąć, a wybór zapamiętuje profil.
+- **FR-24.** `Pass E8 Pro` kosztuje 29 zł/mc i odblokowuje czat Lumi oraz treści Pro. Kod promocyjny ma format `J8-XXXX-XXXX`; wpisany w sklepie profilu aktywuje Pro bez płatności, a błędny format zwraca komunikat bez rozliczenia.
+- **FR-25.** `Gotowość E8` na ekranie Start to mapa opanowania działań z poziomem biegłości na każdy dział. Po zakończonej grze panel „Co dalej?” proponuje kolejny krok: powtórkę błędów, lekcję lub kolejną rundę. „Szybka powtórka 60s” uruchamia zawsze dostępną rundę 5 zadań zamkniętych z aktywnego przedmiotu.
+
 ### Główne obiekty danych
 
 - **Lekcja** należy do działu i przedmiotu. Łączy teorię z zadaniami. Zapisana karta lub próba pozwala wrócić do pracy.
@@ -105,6 +113,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **SC-03.** Katalog pokazuje 3 gry na matematyce, 6 na polskim i 5 na angielskim. Po powrocie do gry na tym samym urządzeniu uczeń widzi wybrany poziom.
 - **SC-04.** Na obu tablicach drugi użytkownik widzi zamaskowany profil piętnastolatka. Trening z wyższym wynikiem nie zastępuje zweryfikowanego rekordu.
 - **SC-05.** Trzy wyniki po 100% dają 100 pkt z egzaminu. Maksymalne oceny i dodatki podnoszą sumę do 200 pkt.
+- **SC-06.** Nowy uczeń przechodzi interaktywny onboarding poniżej 30 sekund. Ekran Start i widok Pro renderują się bez błędów HTTP 402, poziomego przewijania i wyjątków JS.
 
 ## Założenia i granice opisu
 
@@ -112,6 +121,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 - Aplikacja przeglądarkowa jest projektowana najpierw na telefony. Korzysta z Next.js 15, React 19, TypeScript i Tailwind CSS 4. Wdrożenia obsługuje Vercel.
 - Firebase Auth identyfikuje użytkownika. Firestore przechowuje m.in. profile, postępy, sesje i rozliczenia. Serwer korzysta z Firebase Admin SDK.
-- Remote Config udostępnia `contentManifestVersion`. Manifest Firestore `meta/content_manifest` wskazuje paczki działów i arkuszy w Firebase Storage. Klient przechowuje je w IndexedDB i nie pobiera osobnego dokumentu Firestore dla każdego zadania.
+- Remote Config udostępnia `contentManifestVersion`. Manifest Firestore `meta/content_manifest` wskazuje paczki działów i arkuszy. Każdą paczkę pobiera się jako jeden dokument `content/packs/{packId}` (1 odczyt na paczkę), więc treści działają na planie Spark bez błędów 402 ze Storage. Klient przechowuje je w IndexedDB.
+- Otwarte odpowiedzi, OCR i czat Lumi przechodzą przez bramkę Mistral w `src/lib/mistralAi.ts`; nagrania Listening wygenerowano z edge-tts do `public/assets/audio/english/`.
 - Surfer rysuje perspektywę 3D na Canvas 2D. Skrypt `scripts/blender/surfer_assets.py` przygotowuje grafiki WebP w `public/surfer/`. Sesje obsługuje `/api/games/surfer`, statystyki gier `/api/games/records`, a tablice wyników `/api/ranking`.
 - Dostępność konkretnych arkuszy i lekcji zależy od opublikowanych paczek. Harmonogram i przelicznik odzwierciedlają dane w `src/data/e8Requirements.ts`.
