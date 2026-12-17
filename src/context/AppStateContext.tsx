@@ -1122,7 +1122,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       const titleMap: Record<'saved' | 'bank' | 'rescue', string> = {
         saved: 'Powtórka: Zapisane zadania',
-        bank: reviewTaskIds ? 'Powtórka po lekcji' : 'Powtórka: Bank błędów',
+        bank: reviewLessonId ? 'Powtórka po lekcji' : 'Powtórka: Bank błędów',
         rescue: 'Misja Ratunkowa (+1 Serce za 2 poprawne)',
       };
 
@@ -1133,7 +1133,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         sessionId: `sess-${source}-${Date.now()}`,
         source,
         contentId: `practice:${source}`,
-        subjectId: 'math',
+        subjectId: contentRegistry.getTaskById(taskIds[0])?.subjectId ?? cur.activeSubject,
         title: titleMap[source],
         reviewLessonId,
         taskIds,
@@ -1704,7 +1704,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
-      playSound('coin');
+      if (target.rewardCoins > 0) playSound('coin');
       setState((prev) => ({
         ...prev,
         coins: prev.coins + target.rewardCoins,
@@ -2033,7 +2033,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           setRankUpModalRank(rankCheck.newlyUnlockedRank);
           playSound('rankUp');
         }, 700);
-      } else {
+      } else if (rewardRes.coinsAwarded > 0 || dayRec.milestoneBonusCoins > 0) {
         playSound('coin');
       }
 
@@ -2321,7 +2321,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           setRankUpModalRank(rankCheck.newlyUnlockedRank);
           playSound('rankUp');
         }, 450);
-      } else if (xpAwarded > 0 || coinsAwarded > 0) {
+      } else if (coinsAwarded > 0) {
         playSound('coin');
       }
 

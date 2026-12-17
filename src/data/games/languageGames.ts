@@ -1,6 +1,6 @@
 // src/data/games/languageGames.ts
 // Memory i Błyskawica dla języka polskiego i angielskiego (te same silniki co w matematyce)
-// oraz Lumi Surfer z własną pulą pytań. Pule są płaskie: w językach nie ma działów E8.
+// oraz Lumi Surfer z własną pulą pytań i przypisaniem do działów E8.
 
 import type {
   MathGameDefinition,
@@ -441,6 +441,66 @@ export interface LanguageGames {
   timeline: TimelineGame | null;
 }
 
+export const ALL_POLISH_CHAPTER_IDS = [
+  'pol_ch01',
+  'pol_ch02',
+  'pol_ch03',
+  'pol_ch04',
+  'pol_ch05',
+  'pol_ch06',
+  'pol_ch07',
+] as const;
+
+export const ALL_ENGLISH_CHAPTER_IDS = [
+  'eng_ch01',
+  'eng_ch02',
+  'eng_ch03',
+  'eng_ch04',
+  'eng_ch05',
+  'eng_ch06',
+] as const;
+
+/** Mapowanie działów PL/EN na kategorię Memory językowego. */
+export const LANGUAGE_MEMORY_CHAPTER_CATEGORY: Record<string, string> = {
+  pol_ch01: 'pl_mem_reading',
+  pol_ch02: 'pl_mem_reading',
+  pol_ch03: 'pl_mem_reading',
+  pol_ch04: 'pl_mem_idioms',
+  pol_ch05: 'pl_mem_parts',
+  pol_ch07: 'pl_mem_spelling',
+  eng_ch01: 'en_mem_irregular',
+  eng_ch03: 'en_mem_vocab',
+  eng_ch04: 'en_mem_false',
+  eng_ch05: 'en_mem_vocab',
+  eng_ch06: 'en_mem_phrases',
+};
+
+/** Mapowanie działów PL/EN na tryb Dyktanda błędów / Error Hunt. */
+export const ERROR_HUNT_CHAPTER_CATEGORY: Record<string, string> = {
+  pol_ch05: 'pl_hunt_spelling',
+  pol_ch06: 'pl_hunt_punct',
+  pol_ch07: 'pl_hunt_spelling',
+  eng_ch01: 'en_hunt_spelling',
+  eng_ch02: 'en_hunt_spelling',
+  eng_ch04: 'en_hunt_spelling',
+  eng_ch05: 'en_hunt_punct',
+  eng_ch06: 'en_hunt_punct',
+};
+
+export function resolveLanguageGameCategoryForChapter(
+  engineType: MathGameDefinition['engineType'],
+  chapterId?: string | null
+): string | null {
+  if (!chapterId) return null;
+  if (engineType === 'memory_match') {
+    return LANGUAGE_MEMORY_CHAPTER_CATEGORY[chapterId] ?? null;
+  }
+  if (engineType === 'error_hunt') {
+    return ERROR_HUNT_CHAPTER_CATEGORY[chapterId] ?? null;
+  }
+  return null;
+}
+
 /** Osobne identyfikatory Surfera dla języków, żeby wyniki nie mieszały się z matematyką. */
 export const LANGUAGE_SURFER_GAME_ID: Record<LanguageSubject, string> = {
   polish: 'game_lumi_math_surfer_polish',
@@ -454,7 +514,10 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
       id: LANGUAGE_SURFER_GAME_ID[subject],
       subjectId: subject,
       shortDescription: SURFER_DESCRIPTION[subject],
-      chapterIds: [],
+      chapterIds:
+        subject === 'polish'
+          ? [...ALL_POLISH_CHAPTER_IDS]
+          : [...ALL_ENGLISH_CHAPTER_IDS],
       config: {
         ...LUMI_MATH_SURFER_GAME.config,
         poolVersion: `${SURFER_POOL_VERSION}:${subject}`,
@@ -468,7 +531,10 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
         subject === 'polish'
           ? 'Wybierz kategorię (części mowy, ortografia, lektury lub frazeologizmy) i odsłaniaj pary kart.'
           : 'Wybierz kategorię (słówka, fałszywi przyjaciele, czasowniki nieregularne lub wyrażenia) i odsłaniaj pary kart.',
-      chapterIds: [],
+      chapterIds:
+        subject === 'polish'
+          ? ['pol_ch01', 'pol_ch02', 'pol_ch03', 'pol_ch04', 'pol_ch05', 'pol_ch07']
+          : ['eng_ch01', 'eng_ch03', 'eng_ch04', 'eng_ch05', 'eng_ch06'],
       engineType: 'memory_match',
       config: buildLanguageMemoryConfig(subject),
     },
@@ -477,7 +543,10 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
       subjectId: subject,
       name: subject === 'polish' ? 'Błyskawica polska' : 'English Blitz',
       shortDescription: `Szybkie decyzje ${LABEL[subject]} na czas — 10 pytań w 60 sekund.`,
-      chapterIds: [],
+      chapterIds:
+        subject === 'polish'
+          ? ['pol_ch04', 'pol_ch05', 'pol_ch06']
+          : ['eng_ch01', 'eng_ch02', 'eng_ch03'],
       engineType: 'speed_swipe',
       config: buildLanguageBlitzConfig(subject),
     },
@@ -489,7 +558,10 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
         subject === 'polish'
           ? 'Łącz w pary lektury z autorami, frazeologizmy z ich znaczeniem oraz wyrazy z wymianą pisowni.'
           : 'Łącz w pary angielskie słówka z tłumaczeniem, czasowniki nieregularne z ich formami i popularne wyrażenia.',
-      chapterIds: [],
+      chapterIds:
+        subject === 'polish'
+          ? ['pol_ch01', 'pol_ch02', 'pol_ch04']
+          : ['eng_ch01', 'eng_ch03', 'eng_ch04'],
       engineType: 'pair_connect',
       config: buildPairsConfig(subject),
     },
@@ -501,7 +573,10 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
         subject === 'polish'
           ? 'Wybierz tryb (ortografia albo interpunkcja), znajdź błędy w coraz dłuższych tekstach i poznaj reguły — 4 teksty w rundzie.'
           : 'Wybierz tryb (pisownia i gramatyka albo interpunkcja), znajdź błędy typowe dla Polaków w angielskich tekstach i poznaj reguły — 4 teksty w rundzie.',
-      chapterIds: [],
+      chapterIds:
+        subject === 'polish'
+          ? ['pol_ch05', 'pol_ch06', 'pol_ch07']
+          : ['eng_ch01', 'eng_ch02', 'eng_ch04', 'eng_ch05', 'eng_ch06'],
       engineType: 'error_hunt',
       config: buildErrorHuntConfig(subject),
     },
@@ -512,10 +587,23 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
             subjectId: 'polish',
             name: 'Oś czasu',
             shortDescription: 'Ułóż lektury albo epoki literackie w kolejności chronologicznej.',
-            chapterIds: [],
+            chapterIds: ['pol_ch01', 'pol_ch02', 'pol_ch03'],
             engineType: 'step_builder',
             config: buildTimelineConfig(),
           }
         : null,
   };
+}
+
+/** Lista gier językowych w kolejności priorytetowej dla kart działów (Surfer, Memory, Korekta, …). */
+export function getLanguageGamesCatalog(subject: LanguageSubject): MathGameDefinition[] {
+  const games = getLanguageGames(subject);
+  return [
+    games.surfer,
+    games.memory,
+    games.dictation,
+    games.blitz,
+    games.pairs,
+    ...(games.timeline ? [games.timeline] : []),
+  ];
 }

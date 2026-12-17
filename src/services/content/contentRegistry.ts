@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
 import { LANGUAGE_BLITZ_CARDS } from '../../data/games/languageGames';
+import { buildLocalLanguageLessons } from '../../data/localLanguageLessons';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
 import {
@@ -315,7 +316,8 @@ const LOCAL_BLITZ_CARD_IDS: Partial<Record<string, string>> = {
 
 const CLOUD_CONTENT_UNAVAILABLE = 'Paczki treści w chmurze są niedostępne.';
 
-function buildLocalChapterLessons(chapter: ChapterDescriptor): LessonDefinition[] {
+/** Zachowuje treść zadań :check z zapisanych sesji i Banku błędów sprzed rozszerzenia puli. */
+function buildLegacyLocalLessons(chapter: ChapterDescriptor): LessonDefinition[] {
   const { chapterId, chapterNumber, subjectId, title } = chapter;
   if (subjectId === 'math') return [];
 
@@ -366,12 +368,17 @@ function buildLocalChapterLessons(chapter: ChapterDescriptor): LessonDefinition[
   });
 }
 
+const languageChapters = [...SUBJECT_CHAPTERS.polish, ...SUBJECT_CHAPTERS.english];
 const LOCAL_LESSONS_BY_CHAPTER = new Map(
-  [...SUBJECT_CHAPTERS.polish, ...SUBJECT_CHAPTERS.english].map((chapter) =>
-    [chapter.chapterId, buildLocalChapterLessons(chapter)]
+  languageChapters.map((chapter) =>
+    [chapter.chapterId, buildLocalLanguageLessons(chapter)]
   )
 );
-const LOCAL_LANGUAGE_LESSONS = [...LOCAL_LESSONS_BY_CHAPTER.values()].flat();
+// Starsze materiały są dostępne tylko po ID. Dla wspólnych ID pierwszeństwo ma nowa lekcja.
+const LOCAL_LANGUAGE_LESSONS = [
+  ...languageChapters.flatMap(buildLegacyLocalLessons),
+  ...[...LOCAL_LESSONS_BY_CHAPTER.values()].flat(),
+];
 const LOCAL_LESSONS_BY_ID = new Map(LOCAL_LANGUAGE_LESSONS.map((lesson) => [lesson.id, lesson]));
 const LOCAL_TASKS_BY_ID = new Map(LOCAL_LANGUAGE_LESSONS.flatMap((lesson) =>
   lesson.tasks.map((task) => [task.id, task] as const)
@@ -715,7 +722,10 @@ class ContentRegistryStore {
             this.ingestChapterPack(chapter, result.value);
           } else if (subjectId !== 'math' && (result.status === 'rejected' || useLocalLanguageContent)) {
             const { chapterId } = chapter;
-            this.chapterLessonIds[chapterId] ??= LOCAL_LESSONS_BY_CHAPTER.get(chapterId)?.map((lesson) => lesson.id) ?? [];
+            const fallbackLessons = LOCAL_LESSONS_BY_CHAPTER.get(chapterId) ?? [];
+            this.chapterLessonIds[chapterId] ??= fallbackLessons.map((lesson) => lesson.id);
+            // Fallback zadań: Mini-Egzamin i Baza Zadań działają również bez paczek chmurowych
+            this.chapterTasks[chapterId] ??= fallbackLessons.flatMap((lesson) => lesson.tasks);
           }
         });
 

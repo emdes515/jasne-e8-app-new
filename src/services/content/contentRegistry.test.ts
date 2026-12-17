@@ -17,6 +17,56 @@ import { contentRegistry, SUBJECT_CHAPTERS } from './contentRegistry';
 
 const ContentRegistry = contentRegistry.constructor as new () => typeof contentRegistry;
 
+test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych samych 65 zadań PL i EN', async () => {
+  const registry = new ContentRegistry();
+  const chapters = mock.method(contentPackService, 'loadChapterPack', async () => {
+    throw new Error('HTTP 402');
+  });
+  const sheets = mock.method(contentPackService, 'loadCkeSheetsPack', async () => null);
+  const ids = new Set<string>();
+  const answers = new Set<string>();
+  try {
+    for (const subject of ['polish', 'english'] as const) {
+      await registry.ensureSubjectLoaded(subject);
+      for (const { chapterId } of SUBJECT_CHAPTERS[subject]) {
+        const [lesson] = registry.getLessonsForChapter(subject, chapterId);
+        assert.equal(lesson.theory.length, 4);
+        const tasks = registry.getFilteredTasks(subject, { chapterId });
+        assert.equal(tasks.length, 5);
+        assert.deepEqual(tasks, lesson.tasks);
+        for (const task of tasks) {
+          ids.add(task.id);
+          assert.equal(registry.getTaskById(task.id), task);
+          assert.equal(task.subjectId, subject);
+          const key = String(task.correctAnswer);
+          if (task.type === 'true_false_multi') {
+            assert.equal(key.length, task.statements?.length);
+            assert.equal(task.explanation.replace(/[^PF]/g, ''), key);
+          } else {
+            assert.ok(task.options?.some((option) => option.id === key[0]));
+            if (task.type === 'choice_with_reason') {
+              assert.ok(task.reasons?.some((reason) => reason.id === key[1]));
+            } else {
+              assert.equal(task.type, 'abcd');
+              answers.add(key);
+            }
+            assert.ok(task.explanation.startsWith(key + ' —'));
+          }
+        }
+      }
+    }
+    assert.equal(ids.size, 65);
+    assert.deepEqual([...answers].sort(), ['A', 'B', 'C', 'D']);
+    const savedId = 'local:eng_ch01:check';
+    assert.equal(registry.getTaskById(savedId)?.subjectId, 'english');
+    assert.ok(!ids.has(savedId));
+    assert.equal(registry.getLessonById('lesson:e1.1')?.tasks.length, 5);
+  } finally {
+    sheets.mock.restore();
+    chapters.mock.restore();
+  }
+});
+
 function makeTask(
   id: string,
   subjectId: SubjectId,

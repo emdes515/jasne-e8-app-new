@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { MATH_GAMES_CATALOG } from '../../data/games';
+import { SUBJECT_CHAPTERS } from '../../services/content/contentRegistry';
+import { resolveLanguageGameCategoryForChapter } from '../../data/games/languageGames';
 import type { MistakeBankEntry, TaskDefinition } from '../../types/domain';
 import {
   MOBILE_TAB_IDS,
@@ -17,12 +19,34 @@ import {
   formatPolishMistakeCount,
   formatPolishTasksToReview,
   getChapterQuickRoundGames,
+  getGamesLaunchChapter,
   getGamesForChapter,
   getSourceTabReturnLabel,
   resolveMobileActiveTab,
   selectWeakestMathChapterForReview,
   shouldClearGamesLaunch,
 } from './gameNavigation';
+
+test('Gra i szybka runda otwierają przedmiot działu, a katalog i skrót bez działu go nie zmieniają', () => {
+  for (const chapter of Object.values(SUBJECT_CHAPTERS).flat()) {
+    const { chapterId, subjectId } = chapter;
+    for (const mode of ['game', 'quickRound'] as const) {
+      assert.equal(getGamesLaunchChapter({ mode, chapterId }), chapter);
+    }
+    const games = getGamesForChapter(chapterId);
+    assert.ok(games.length > 0);
+    assert.ok(games.every((game) => game.subjectId === subjectId));
+    if (subjectId === 'math') continue;
+    for (const game of games) {
+      if (game.engineType === 'memory_match' || game.engineType === 'error_hunt') {
+        assert.ok(resolveLanguageGameCategoryForChapter(game.engineType, chapterId));
+      }
+    }
+  }
+  assert.equal(getGamesLaunchChapter({ mode: 'catalog', chapterId: 'math_ch01' }), undefined);
+  assert.equal(getGamesLaunchChapter({ mode: 'game', sourceTab: 'start' }), undefined);
+  assert.equal(getGamesLaunchChapter({ mode: 'quickRound', chapterId: 'unknown' }), undefined);
+});
 
 function makeTask(
   id: string,

@@ -996,7 +996,7 @@ export function LumiMathSurferEngine({
           <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[var(--accent-text)]" />
           {hud.mode === 'verified' ? 'Sesja nagradzana (serwer)' : 'Tryb treningowy'}
         </span>
-        <span>Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)</span>
+        <span className="hidden md:block">Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)</span>
       </div>
     </div>
   );

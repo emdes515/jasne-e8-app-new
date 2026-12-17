@@ -20,6 +20,7 @@ import {
   Play,
   RotateCcw,
   Scale,
+  SpellCheck,
   Trophy,
   Zap,
 } from 'lucide-react';
@@ -34,7 +35,7 @@ import type { GameEngineType } from '../../types/games';
 import {
   computeChapterProgress,
   formatPolishGameCount,
-  getChapterQuickRoundGames,
+  getGamesCatalogForSubject,
   getGamesForChapter,
   type ChapterProgressStatus,
   type GamesReturnContext,
@@ -61,7 +62,7 @@ const ENGINE_META: Record<
   memory_match: { label: 'Memory', icon: Brain, minutes: 2 },
   speed_swipe: { label: 'Szybkie decyzje', icon: Zap, minutes: 1 },
   pair_connect: { label: 'Łączenie', icon: Link2, minutes: 2 },
-  error_hunt: { label: 'Dyktando', icon: Zap, minutes: 3 },
+  error_hunt: { label: 'Korekta', icon: SpellCheck, minutes: 2 },
   step_builder: { label: 'Ułóż kroki', icon: ListOrdered, minutes: 2 },
   scale_and_axis: { label: 'Waga i oś', icon: Scale, minutes: 2 },
   quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },
@@ -167,7 +168,10 @@ function SubjectLearnPath({
   const storageKey = `jasne-e8:selected-chapter:${state.activeSubject}`;
 
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(() => {
-    if (isMath && returnContext?.chapterId) {
+    if (
+      returnContext?.chapterId &&
+      chapters.some((ch) => ch.chapterId === returnContext.chapterId)
+    ) {
       return returnContext.chapterId;
     }
     try {
@@ -177,21 +181,19 @@ function SubjectLearnPath({
     }
   });
 
-  const [mathViewMode, setMathViewMode] = useState<'lessons' | 'games'>(() => {
-    if (isMath && returnContext?.learnMode) {
-      return returnContext.learnMode;
-    }
-    return 'lessons';
-  });
+  const [viewMode, setViewMode] = useState<'lessons' | 'games'>(
+    () => returnContext?.learnMode ?? 'lessons'
+  );
 
   useEffect(() => {
-    if (!isMath || !returnContext?.chapterId) return;
+    if (!returnContext?.chapterId) return;
+    if (!chapters.some((ch) => ch.chapterId === returnContext.chapterId)) return;
     try {
       window.localStorage.setItem(storageKey, returnContext.chapterId);
     } catch {
       // localStorage jest opcjonalny
     }
-  }, [isMath, returnContext, storageKey]);
+  }, [chapters, returnContext, storageKey]);
 
   useReturnFocus(returnContext, onReturnContextRestored);
 
@@ -200,8 +202,8 @@ function SubjectLearnPath({
     nextMode?: 'lessons' | 'games'
   ) => {
     setSelectedChapterId(chapterId);
-    if (isMath && nextMode) {
-      setMathViewMode(nextMode);
+    if (nextMode) {
+      setViewMode(nextMode);
     }
     if (typeof window !== 'undefined') {
       try {
@@ -259,14 +261,10 @@ function SubjectLearnPath({
     state.completedLessonIds
   );
 
-  const activeChapterGames =
-    isMath && activeChapter
-      ? getGamesForChapter(activeChapter.chapterId)
-      : [];
-  const activeChapterQuickGames =
-    isMath && activeChapter
-      ? getChapterQuickRoundGames(activeChapter.chapterId, 3)
-      : [];
+  const subjectGamesCatalog = getGamesCatalogForSubject(state.activeSubject);
+  const activeChapterGames = activeChapter
+    ? getGamesForChapter(activeChapter.chapterId, subjectGamesCatalog)
+    : [];
 
   const recommendedId = contentRegistry.getRecommendedLesson(
     state,
@@ -281,18 +279,18 @@ function SubjectLearnPath({
       e.preventDefault();
       const next = current === 'lessons' ? 'games' : 'lessons';
       playSound('tabSwitch');
-      setMathViewMode(next);
+      setViewMode(next);
       const nextEl = document.getElementById(`learn-mode-tab-${next}`);
       nextEl?.focus();
     } else if (e.key === 'Home') {
       e.preventDefault();
       playSound('tabSwitch');
-      setMathViewMode('lessons');
+      setViewMode('lessons');
       document.getElementById('learn-mode-tab-lessons')?.focus();
     } else if (e.key === 'End') {
       e.preventDefault();
       playSound('tabSwitch');
-      setMathViewMode('games');
+      setViewMode('games');
       document.getElementById('learn-mode-tab-games')?.focus();
     }
   };
@@ -354,65 +352,63 @@ function SubjectLearnPath({
           />
         </div>
 
-        {isMath && (
-          <div
-            role="tablist"
-            aria-label="Widok działu Matematyki"
-            className="mt-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5"
+        <div
+          role="tablist"
+          aria-label={`Widok działu: ${SUBJECT_NAMES[state.activeSubject]}`}
+          className="mt-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5"
+        >
+          <button
+            id="learn-mode-tab-lessons"
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'lessons'}
+            aria-controls={
+              viewMode === 'lessons' ? 'learn-panel-lessons' : undefined
+            }
+            tabIndex={viewMode === 'lessons' ? 0 : -1}
+            onClick={() => {
+              playSound('tabSwitch');
+              setViewMode('lessons');
+            }}
+            onKeyDown={(e) => handleModeTabKeyDown(e, 'lessons')}
+            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              viewMode === 'lessons'
+                ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
           >
-            <button
-              id="learn-mode-tab-lessons"
-              type="button"
-              role="tab"
-              aria-selected={mathViewMode === 'lessons'}
-              aria-controls={
-                mathViewMode === 'lessons' ? 'learn-panel-lessons' : undefined
-              }
-              tabIndex={mathViewMode === 'lessons' ? 0 : -1}
-              onClick={() => {
-                playSound('tabSwitch');
-                setMathViewMode('lessons');
-              }}
-              onKeyDown={(e) => handleModeTabKeyDown(e, 'lessons')}
-              className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-                mathViewMode === 'lessons'
-                  ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="tabular-nums">
-                Lekcje{activeProgress.totalCount > 0 ? ` (${activeProgress.totalCount})` : ''}
-              </span>
-            </button>
+            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="tabular-nums">
+              Lekcje{activeProgress.totalCount > 0 ? ` (${activeProgress.totalCount})` : ''}
+            </span>
+          </button>
 
-            <button
-              id="learn-mode-tab-games"
-              type="button"
-              role="tab"
-              aria-selected={mathViewMode === 'games'}
-              aria-controls={
-                mathViewMode === 'games' ? 'learn-panel-games' : undefined
-              }
-              tabIndex={mathViewMode === 'games' ? 0 : -1}
-              onClick={() => {
-                playSound('tabSwitch');
-                setMathViewMode('games');
-              }}
-              onKeyDown={(e) => handleModeTabKeyDown(e, 'games')}
-              className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-                mathViewMode === 'games'
-                  ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="tabular-nums">
-                Gry ({activeChapterGames.length})
-              </span>
-            </button>
-          </div>
-        )}
+          <button
+            id="learn-mode-tab-games"
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'games'}
+            aria-controls={
+              viewMode === 'games' ? 'learn-panel-games' : undefined
+            }
+            tabIndex={viewMode === 'games' ? 0 : -1}
+            onClick={() => {
+              playSound('tabSwitch');
+              setViewMode('games');
+            }}
+            onKeyDown={(e) => handleModeTabKeyDown(e, 'games')}
+            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              viewMode === 'games'
+                ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="tabular-nums">
+              Gry ({activeChapterGames.length})
+            </span>
+          </button>
+        </div>
       </header>
 
       {error && chapterLessons.length === 0 && (
@@ -422,12 +418,12 @@ function SubjectLearnPath({
         </div>
       )}
 
-      {/* Widok lekcji (zawsze dla humanistyki, oraz gdy Matematyka ma wybrany widok „Lekcje”) */}
-      {(!isMath || mathViewMode === 'lessons') && (
+      {/* Widok lekcji wybranego działu */}
+      {viewMode === 'lessons' && (
         <div
-          id={isMath ? 'learn-panel-lessons' : undefined}
-          role={isMath ? 'tabpanel' : undefined}
-          aria-labelledby={isMath ? 'learn-mode-tab-lessons' : undefined}
+          id="learn-panel-lessons"
+          role="tabpanel"
+          aria-labelledby="learn-mode-tab-lessons"
         >
           {loading && chapterLessons.length === 0 ? (
             <div className="study-panel flex items-center gap-3 p-5 text-sm text-[var(--text-secondary)]">
@@ -610,8 +606,8 @@ function SubjectLearnPath({
         </div>
       )}
 
-      {/* Widok gier działu (wyłącznie dla Matematyki po przełączeniu na „Gry”) */}
-      {isMath && mathViewMode === 'games' && activeChapter && (
+      {/* Widok gier dopasowanych do wybranego działu */}
+      {viewMode === 'games' && activeChapter && (
         <section
           id="learn-panel-games"
           role="tabpanel"
@@ -626,10 +622,8 @@ function SubjectLearnPath({
                     Gry dla działu {activeChapter.chapterNumber}
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-                    Wybierz jedną z{' '}
-                    {formatPolishGameCount(activeChapterQuickGames.length)}{' '}
-                    flagowych gier ustawioną na ten dział albo wylosuj grę — bez
-                    utraty serc.
+                    Do wyboru masz {formatPolishGameCount(activeChapterGames.length)}.
+                    Wybierz grę lub wylosuj rundę bez utraty serc.
                   </p>
                 </div>
                 <TactileButton
@@ -662,7 +656,17 @@ function SubjectLearnPath({
                       ? 'surfer'
                       : game.engineType === 'memory_match'
                         ? 'memory'
-                        : 'blitz';
+                        : game.engineType === 'error_hunt'
+                          ? 'dictation'
+                          : game.engineType === 'step_builder'
+                            ? 'timeline'
+                            : game.engineType === 'pair_connect'
+                              ? 'pairs'
+                              : 'blitz';
+                  const artworkSubject =
+                    state.activeSubject === 'polish' || state.activeSubject === 'english'
+                      ? state.activeSubject
+                      : undefined;
                   const record = state.gameStats?.records?.[game.id];
                   const triggerId = `learn-game:${activeChapter.chapterId}:${game.id}`;
 
@@ -682,7 +686,7 @@ function SubjectLearnPath({
                         className="flex h-full min-h-[44px] w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <div className="mb-2.5 h-20 w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-                          <GameArtwork variant={artworkVariant} />
+                          <GameArtwork variant={artworkVariant} subject={artworkSubject} />
                         </div>
                         <span className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-secondary)]">
                           <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
@@ -741,9 +745,7 @@ function SubjectLearnPath({
             Wszystkie działy ({chapters.length})
           </h2>
           <span className="text-xs font-semibold text-[var(--text-secondary)]">
-            {isMath
-              ? 'Wybierz dział albo uruchom dopasowaną grę'
-              : 'Wybierz dział, aby zobaczyć lekcje'}
+            Wybierz dział albo uruchom dopasowaną grę
           </span>
         </div>
 
@@ -762,67 +764,8 @@ function SubjectLearnPath({
               state.completedLessonIds
             );
 
-            if (!isMath) {
-              const details = CHAPTER_DETAILS[chapter.chapterId];
-              return (
-                <button
-                  key={chapter.chapterId}
-                  type="button"
-                  onClick={() => handleSelectChapter(chapter.chapterId)}
-                  aria-pressed={isSelected}
-                  className={`study-panel flex min-h-[26rem] items-start justify-between gap-3 p-5 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-                    isSelected
-                      ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
-                      : 'hover:border-[var(--accent-primary)]'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[var(--accent-text)]">
-                      Dział {chapter.chapterNumber}
-                      {chTasks > 0 ? ` · ${chTasks} zadań` : ''}
-                    </p>
-                    <h3 className="mt-1 text-base font-extrabold text-[var(--text-primary)]">
-                      {chapter.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      {chapter.subtitle}
-                    </p>
-                    {details && (
-                      <div className="mt-4 space-y-3.5">
-                        <p className="text-sm leading-relaxed text-[var(--text-primary)]">
-                          {details.about}
-                        </p>
-                        <div>
-                          <p className="text-xs font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
-                            Czego się nauczysz
-                          </p>
-                          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-[var(--text-primary)]">
-                            {details.topics.map((topic) => (
-                              <li key={topic}>{topic}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="rounded-xl bg-[var(--bg-elevated)] p-3">
-                          <p className="text-xs font-extrabold text-[var(--accent-text)]">Na egzaminie</p>
-                          <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-                            {details.onExam}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <span className="shrink-0 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
-                    {chProgress.totalCount > 0
-                      ? `${chProgress.completedCount} / ${chProgress.totalCount}`
-                      : loading
-                      ? '…'
-                      : 'Brak danych'}
-                  </span>
-                </button>
-              );
-            }
-
-            const chGames = getGamesForChapter(chapter.chapterId);
+            const details = !isMath ? CHAPTER_DETAILS[chapter.chapterId] : undefined;
+            const chGames = getGamesForChapter(chapter.chapterId, subjectGamesCatalog);
             const previewGames = chGames.slice(0, 3);
             const extraGamesCount = Math.max(0, chGames.length - previewGames.length);
             const chapterQuickTriggerId = `learn-chapter-quick:${chapter.chapterId}`;
@@ -830,7 +773,7 @@ function SubjectLearnPath({
             return (
               <article
                 key={chapter.chapterId}
-                className={`study-panel flex flex-col justify-between p-4 transition-colors ${
+                className={`study-panel flex flex-col justify-between p-4 sm:p-5 transition-colors ${
                   isSelected
                     ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
                     : 'hover:border-[var(--accent-primary)]/70'
@@ -859,6 +802,30 @@ function SubjectLearnPath({
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {chapter.subtitle}
                   </p>
+
+                  {details && (
+                    <div className="mt-3.5 space-y-3">
+                      <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+                        {details.about}
+                      </p>
+                      <div>
+                        <p className="text-xs font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
+                          Czego się nauczysz
+                        </p>
+                        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-[var(--text-primary)]">
+                          {details.topics.map((topic) => (
+                            <li key={topic}>{topic}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="rounded-xl bg-[var(--bg-canvas)]/70 p-3">
+                        <p className="text-xs font-extrabold text-[var(--accent-text)]">Na egzaminie</p>
+                        <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                          {details.onExam}
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="mt-3 space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
@@ -903,7 +870,7 @@ function SubjectLearnPath({
                           launchChapterQuickGame(
                             chapter.chapterId,
                             chapterQuickTriggerId,
-                            mathViewMode
+                            viewMode
                           )
                         }
                         className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/12 px-3 text-xs font-extrabold font-display text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-primary)]/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
@@ -926,7 +893,7 @@ function SubjectLearnPath({
                                 game.id,
                                 chapter.chapterId,
                                 gameTriggerId,
-                                mathViewMode
+                                viewMode
                               )
                             }
                             className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"

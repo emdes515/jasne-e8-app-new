@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import { contentRegistry, SUBJECT_CHAPTERS } from '../../services/content/contentRegistry';
+import { contentRegistry } from '../../services/content/contentRegistry';
 import type { NavTabId } from '../../types/domain';
 import { OnboardingFlow, ProductTourModal } from '../onboarding/OnboardingFlow';
 import { CloudAccountModal } from '../auth/CloudAccountModal';
@@ -16,6 +16,7 @@ import { DesktopSidebar } from './DesktopSidebar';
 import { DesktopCompanionPanel } from './DesktopCompanionPanel';
 import {
   canLaunchGames,
+  getGamesLaunchChapter,
   getSourceTabReturnLabel,
   shouldClearGamesLaunch,
   type GamesLaunchIntent,
@@ -63,7 +64,7 @@ export function AppShell() {
   const [globalTutorOpen, setGlobalTutorOpen] = useState(false);
   const [gamesLaunch, setGamesLaunch] = useState<GamesLaunchIntent | null>(null);
   const [gamesReturnContext, setGamesReturnContext] = useState<GamesReturnContext | null>(null);
-  const [pendingReturnContext, setPendingReturnContext] = useState<GamesReturnContext | null>(null);
+  const [activePendingReturnContext, setPendingReturnContext] = useState<GamesReturnContext | null>(null);
   const [splashState, setSplashState] = useState<'checking' | 'pinned' | 'auto' | 'done'>('checking');
   const [splashProgress, setSplashProgress] = useState(18);
   const [lessonTransitionTitle, setLessonTransitionTitle] = useState<string | null>(null);
@@ -82,8 +83,6 @@ export function AppShell() {
   const effectiveGamesSourceTab = launchIsStale
     ? null
     : (gamesReturnContext?.sourceTab ?? gamesLaunch?.sourceTab ?? null);
-  const activePendingReturnContext =
-    state.activeSubject === 'math' ? pendingReturnContext : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -99,18 +98,6 @@ export function AppShell() {
     };
   }, [launchIsStale, gamesLaunch, gamesReturnContext]);
 
-  useEffect(() => {
-    let cancelled = false;
-    if (pendingReturnContext && state.activeSubject !== 'math') {
-      queueMicrotask(() => {
-        if (!cancelled) setPendingReturnContext(null);
-      });
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [pendingReturnContext, state.activeSubject]);
-
   const handleOpenGames = useCallback(
     (
       launch: GamesLaunchIntent,
@@ -119,12 +106,12 @@ export function AppShell() {
       if (!canLaunchGames({ lessonViewStage, examInProgress })) {
         return;
       }
-      // `game` / `quickRound` launches target math games only; the catalog keeps the current subject.
-      if (launch.mode !== 'catalog' && state.activeSubject !== 'math') setSubject('math');
+      const chapter = getGamesLaunchChapter(launch);
+      if (chapter && chapter.subjectId !== state.activeSubject) setSubject(chapter.subjectId);
       const sourceTab = launch.sourceTab;
       setGamesLaunch(launch);
       setGamesReturnContext(
-        sourceTab ? { sourceTab, ...returnContext } : null
+        sourceTab ? { sourceTab, chapterId: launch.chapterId, ...returnContext } : null
       );
       setPendingReturnContext(null);
       setActiveTab('games');
@@ -185,11 +172,7 @@ export function AppShell() {
     setPendingReturnContext(null);
   }, []);
 
-  const launchChapterMeta = effectiveGamesLaunch?.chapterId
-    ? SUBJECT_CHAPTERS.math.find(
-        (chapter) => chapter.chapterId === effectiveGamesLaunch.chapterId
-      )
-    : undefined;
+  const launchChapterMeta = getGamesLaunchChapter(effectiveGamesLaunch);
 
   // Cold-start splash reveal raz na sesję (pomijany przy ?autostart=1 i reduced-motion; wymuszany przy ?splash=1)
   useEffect(() => {
@@ -441,7 +424,6 @@ export function AppShell() {
                     )}
                     {activeTab === 'vault' && (
                       <VaultView
-                        onOpenGames={handleOpenGames}
                         returnContext={
                           activePendingReturnContext?.sourceTab === 'vault'
                             ? activePendingReturnContext

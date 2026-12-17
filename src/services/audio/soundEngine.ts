@@ -14,10 +14,29 @@ export type SoundEvent =
   | 'rankUp'
   | 'timerWarning';
 
+export interface SoundEventOptions {
+  comboCount?: number;
+  /** Liczba monet w nagrodzie — `0` nigdy nie odtwarza dźwięku `coin`. */
+  coins?: number;
+}
+
 export interface ISoundEngine {
-  play(event: SoundEvent, options?: { comboCount?: number }): void;
+  play(event: SoundEvent, options?: SoundEventOptions): void;
   setEnabled(enabled: boolean): void;
   isEnabled(): boolean;
+}
+
+const COIN_MIN_GAP_MS = 600;
+let lastCoinPlayedAt = 0;
+
+/** Zabezpieczenie `coin`: pomija nagrody 0-monetowe i zdublowane wyzwolenia w krótkim odstępie. */
+function isCoinSuppressed(now: number, options?: SoundEventOptions): boolean {
+  if (options?.coins !== undefined && options.coins <= 0) return true;
+  return now - lastCoinPlayedAt < COIN_MIN_GAP_MS;
+}
+
+function markCoinPlayed(now: number): void {
+  lastCoinPlayedAt = now;
 }
 
 /**
@@ -96,10 +115,16 @@ export class ProceduralWebAudioSoundEngine implements ISoundEngine {
     osc.stop(stopTime + 0.01);
   }
 
-  play(event: SoundEvent, options?: { comboCount?: number }): void {
+  play(event: SoundEvent, options?: SoundEventOptions): void {
     if (!this.enabled) return;
 
     try {
+      if (event === 'coin') {
+        const now = Date.now();
+        if (isCoinSuppressed(now, options)) return;
+        markCoinPlayed(now);
+      }
+
       switch (event) {
         case 'tap':
           this.playTone({
@@ -274,14 +299,16 @@ export class WavAssetSoundEngine implements ISoundEngine {
     }
   }
 
-  play(event: SoundEvent, options?: { comboCount?: number }): void {
+  play(event: SoundEvent, options?: SoundEventOptions): void {
     if (!this.enabled) return;
     try {
+      if (event === 'coin' && isCoinSuppressed(Date.now(), options)) return;
       const ctx = this.getContext();
       if (!ctx) return;
       this.preload(ctx);
       const buffer = this.buffers.get(event);
       if (!buffer) { this.fallback.play(event, options); return; }
+      if (event === 'coin') markCoinPlayed(Date.now());
       if (event === 'tap') {
         const now = performance.now();
         if (now - this.lastTap < TAP_MIN_GAP_MS) return;
