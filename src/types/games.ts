@@ -18,6 +18,9 @@ export const ALL_MATH_CHAPTER_IDS = [
 
 export type MathChapterId = (typeof ALL_MATH_CHAPTER_IDS)[number];
 
+/** Poziom trudności gry (parametry: `src/data/games/difficulty.ts`). */
+export type GameDifficulty = 'easy' | 'medium' | 'hard';
+
 export type FlagshipGameId =
   | 'game_lumi_math_surfer'
   | 'game_memory_e8'
@@ -31,7 +34,8 @@ export type GameEngineType =
   | 'pair_connect' // Gry #08–#11
   | 'step_builder' // Gry #12–#14
   | 'scale_and_axis' // Gry #15–#17
-  | 'quick_calculation_grid'; // Gry #18–#20
+  | 'quick_calculation_grid' // Gry #18–#20
+  | 'error_hunt'; // Dyktando błędów (język polski)
 
 /** Kontrakt wejścia do widoku gier dla PR-09 (Start, Nauka, Powtórki). */
 export interface GamesHubLaunchIntent {
@@ -79,18 +83,24 @@ export interface GameRoundResult {
   surferScore?: number;
   surferBestStreak?: number;
   surferGatesCleared?: number;
+  /** Bramki, do których gracz dobiegł (bieg nie ma mety). */
   surferGatesTotal?: number;
   surferMode?: 'verified' | 'practice';
+  /** Poziom trudności rundy (brak = średni). */
+  difficulty?: GameDifficulty;
 }
 
 /** Konfiguracja flagowego 3-torowego runnera matematycznego E8 (Lumi Math Surfer). */
 export interface LumiMathSurferConfig {
   poolVersion: string;
+  /** Twardy limit bramek biegu bez końca (zwykle kończy go wcześniej utrata 3 tarcz). */
   totalGates: number;
   laneCount: 3;
   baseSpeed: number;
   maxSpeed: number;
   minReadTimeMs: number;
+  /** Poziom trudności; zmienia też rozkład poziomów pytań i nagrodę (replay na serwerze). */
+  difficulty?: GameDifficulty;
 }
 
 // ---------------------------------------------------------------------------
@@ -104,9 +114,13 @@ export interface MemoryMatchConfig {
     left: GameTileContent;
     right: GameTileContent;
     hint?: string;
+    /** Pary o tym samym kluczu mają karty pasujące do siebie nawzajem — nie trafiają do jednej rundy. */
+    conflictKey?: string;
   }>;
-  gridPreset: '3x4' | '4x4';
+  gridPreset: '2x4' | '3x4' | '4x4';
   showTimer: boolean;
+  /** Czas (ms) pokazania źle dobranych kart przed zakryciem; domyślnie 750. */
+  mismatchDelayMs?: number;
 }
 
 /** Silnik 2: Speed Swipe — karta pytania + 2 lub 3 duże przyciski decyzji. */
@@ -134,13 +148,21 @@ export interface PairConnectConfig {
     explanation: string;
   }>;
   checkMode: 'instant' | 'batch';
+  /** Polecenie nad kolumnami, np. „Połącz autora z lekturą”. */
+  prompt?: string;
+  /** Zmyłki: kafelki, które do niczego nie pasują (nie wchodzą do `pairs`). */
+  decoys?: Array<{ id: string; side: 'left' | 'right'; content: GameTileContent }>;
 }
 
 /** Silnik 4: Step Builder — ponumerowane sloty + wymieszane kafelki kroków. */
 export interface StepBuilderConfig {
   prompt: string;
-  steps: Array<{ id: string; content: GameTileContent }>;
+  steps: Array<{ id: string; content: GameTileContent; /** Rok/epoka pokazywane na osi po rozwiązaniu. */ year?: string }>;
+  /** Tryb osi czasu: pionowa oś z orientacyjnymi latami (od najstarszych do najnowszych). */
+  axis?: { ticks: string[] };
   distractorSteps?: Array<{ id: string; content: GameTileContent }>;
+  /** Opcjonalne podsumowanie poprawnej kolejności (np. lata) pokazywane po rundzie. */
+  explanation?: string;
 }
 
 /** Silnik 5: Interactive Scale & Axis — waga, oś liczbowa lub siatka XY. */
@@ -171,6 +193,27 @@ export interface QuickCalculationGridConfig {
   instantFeedback: boolean;
 }
 
+/** Silnik 7: Error Hunt — tekst z błędami ortograficznymi; uczeń klika błędne wyrazy. */
+export interface ErrorHuntConfig {
+  /**
+   * `spelling` (domyślnie): uczeń dotyka błędnie napisanego wyrazu.
+   * `punctuation`: uczeń dotyka wyrazu, PO którym brakuje znaku interpunkcyjnego albo stoi on niepotrzebnie.
+   */
+  mode?: 'spelling' | 'punctuation';
+  /** Język tekstów (atrybut `lang` czytnika ekranu); domyślnie polski. */
+  lang?: 'pl' | 'en';
+  texts: Array<{
+    id: string;
+    /** Tekst pocięty na wyrazy; `error` mają tylko wyrazy napisane błędnie. */
+    tokens: Array<{
+      id: string;
+      /** Wyraz tak, jak widzi go uczeń (z błędem, ze znakami interpunkcyjnymi). */
+      text: string;
+      error?: { correct: string; rule: string };
+    }>;
+  }>;
+}
+
 // ---------------------------------------------------------------------------
 // Definicja gry w katalogu 20 gierek
 // ---------------------------------------------------------------------------
@@ -198,6 +241,7 @@ export type GameDefinition = GameDefinitionBase &
     | { engineType: 'step_builder'; config: StepBuilderConfig }
     | { engineType: 'scale_and_axis'; config: ScaleAndAxisConfig }
     | { engineType: 'quick_calculation_grid'; config: QuickCalculationGridConfig }
+    | { engineType: 'error_hunt'; config: ErrorHuntConfig }
   );
 
 /** Alias planistyczny — katalog obejmuje wyłącznie gry matematyczne. */

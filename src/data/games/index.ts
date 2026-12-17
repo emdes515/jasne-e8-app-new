@@ -13,6 +13,29 @@ import {
 import { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
 import { GAME_MEMORY_E8, buildMemoryConfigForChapter } from './memoryGames';
 import { GAME_BLITZ_E8, buildBlitzConfigForChapter } from './blitzGames';
+import {
+  buildLanguageBlitzConfig,
+  buildTimelineConfig,
+  buildLanguageMemoryConfig,
+  buildPairsConfig,
+  getLanguageGames,
+  type LanguageSubject,
+} from './languageGames';
+import { buildErrorHuntConfig } from './errorHuntTexts';
+import {
+  DEFAULT_GAME_DIFFICULTY,
+  surferConfigForDifficulty,
+  type GameDifficulty,
+} from './difficulty';
+
+export * from './difficulty';
+export {
+  getLanguageGames,
+  LANGUAGE_MEMORY_CATEGORIES,
+  isLanguageMemoryCategoryId,
+  type LanguageSubject,
+} from './languageGames';
+export { ERROR_HUNT_CATEGORIES, isErrorHuntCategoryId } from './errorHuntTexts';
 
 export type { MathGameDefinition } from '../../types/games';
 export { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
@@ -94,38 +117,57 @@ export function validateCatalog(
 export function getGameConfigForChapter(
   game: MathGameDefinition,
   chapterId?: string | null,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  difficulty: GameDifficulty = DEFAULT_GAME_DIFFICULTY
 ): MathGameDefinition {
   const validChapter =
     chapterId && VALID_CHAPTER_SET.has(chapterId) ? chapterId : null;
 
   switch (game.engineType) {
-    case 'lumi_math_surfer':
-      if (!validChapter) {
-        return {
-          ...game,
-          chapterIds: [...ALL_MATH_CHAPTER_IDS],
-          config: { ...game.config, poolVersion: SURFER_POOL_VERSION },
-        };
-      }
+    case 'lumi_math_surfer': {
+      // Gry polska i angielska mają własną pulę ustawioną w definicji — bez działów matematyki.
+      const isMath = game.subjectId === 'math';
+      const poolVersion = !isMath
+        ? game.config.poolVersion
+        : validChapter
+          ? `${SURFER_POOL_VERSION}:${validChapter}`
+          : SURFER_POOL_VERSION;
       return {
         ...game,
-        chapterIds: [validChapter],
-        config: {
-          ...game.config,
-          poolVersion: `${SURFER_POOL_VERSION}:${validChapter}`,
-        },
+        chapterIds: !isMath ? game.chapterIds : validChapter ? [validChapter] : [...ALL_MATH_CHAPTER_IDS],
+        config: surferConfigForDifficulty({ ...game.config, poolVersion }, difficulty),
       };
+    }
     case 'memory_match':
       return {
         ...game,
-        config: buildMemoryConfigForChapter(validChapter, rng),
+        config:
+          game.subjectId === 'math'
+            ? buildMemoryConfigForChapter(validChapter, rng, difficulty)
+            : buildLanguageMemoryConfig(game.subjectId as LanguageSubject, chapterId, rng, difficulty),
       };
     case 'speed_swipe':
       return {
         ...game,
-        config: buildBlitzConfigForChapter(validChapter, rng),
+        config:
+          game.subjectId === 'math'
+            ? buildBlitzConfigForChapter(validChapter, rng, difficulty)
+            : buildLanguageBlitzConfig(game.subjectId as LanguageSubject, rng, difficulty),
       };
+    case 'error_hunt':
+      // `chapterId` to tryb gry (id kategorii z ERROR_HUNT_CATEGORIES); `difficulty` wybiera poziomy długości tekstów.
+      return {
+        ...game,
+        config: buildErrorHuntConfig(game.subjectId as LanguageSubject, chapterId, rng, difficulty),
+      };
+    case 'pair_connect':
+      return game.subjectId === 'math'
+        ? game
+        : { ...game, config: buildPairsConfig(game.subjectId as LanguageSubject, rng, difficulty) };
+    case 'step_builder':
+      return game.subjectId === 'math'
+        ? game
+        : { ...game, config: buildTimelineConfig(rng, difficulty) };
     default:
       return game;
   }

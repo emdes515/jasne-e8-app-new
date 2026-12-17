@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, BookmarkCheck, Flame, Gamepad2, Lock, Play, Timer, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, BookmarkCheck, Flame, Gamepad2, Lock, Play, ScrollText, Timer, Trophy } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
@@ -181,8 +181,8 @@ export function StartView({
             type="button"
           >
             <Gamepad2 size={20} />
-            <span>Zagraj w matematykę</span>
-            <small>Gry E8</small>
+            <span>{isMath ? 'Zagraj w matematykę' : state.activeSubject === 'polish' ? 'Zagraj w polski' : 'Zagraj w angielski'}</span>
+            <small>{isMath ? 'Gry E8' : 'Gry'}</small>
             <ArrowRight size={16} />
           </button>
           <button className="study-link" onClick={() => setActiveTab('vault')} type="button">
@@ -210,6 +210,12 @@ export function StartView({
             <Trophy size={20} />
             <span>Ranking E8</span>
             <small>Liga</small>
+            <ArrowRight size={16} />
+          </button>
+          <button className="study-link" onClick={() => setActiveTab('requirements')} type="button">
+            <ScrollText size={20} />
+            <span>Wymagania E8</span>
+            <small>Terminy, lektury</small>
             <ArrowRight size={16} />
           </button>
         </div>

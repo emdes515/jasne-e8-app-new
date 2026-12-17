@@ -23,8 +23,16 @@ import {
   GAME_MEMORY_E8,
   LUMI_MATH_SURFER_GAME,
   getGameConfigForChapter,
+  getLanguageGames,
+  ERROR_HUNT_CATEGORIES,
+  isErrorHuntCategoryId,
+  isLanguageMemoryCategoryId,
+  LANGUAGE_MEMORY_CATEGORIES,
+  loadGameDifficulty,
   pickFlagshipGameForChapter,
   resolveGameByIdOrLegacy,
+  saveGameDifficulty,
+  type GameDifficulty,
 } from '../../data/games';
 import {
   ALL_MATH_CHAPTER_IDS,
@@ -32,6 +40,7 @@ import {
   type GamesHubLaunchIntent,
   type MathGameDefinition,
 } from '../../types/games';
+import type { GameStats } from '../../types/gameRecords';
 import { GameArtwork, type GameArtworkVariant } from './GameArtwork';
 import { TactileButton } from '../ui/TactileButton';
 import { soundEngine } from '../../services/audio/soundEngine';
@@ -63,17 +72,25 @@ interface ActiveGameSession {
   baseGame: MathGameDefinition;
   configuredGame: MathGameDefinition;
   chapterId: string | null;
+  difficulty: GameDifficulty;
   playKey: number;
   launchedFromSource: boolean;
 }
 
 function normalizeChapterId(chapterId?: string | null): string | null {
-  return chapterId && VALID_CHAPTER_SET.has(chapterId) ? chapterId : null;
+  return chapterId &&
+    (VALID_CHAPTER_SET.has(chapterId) || isLanguageMemoryCategoryId(chapterId) || isErrorHuntCategoryId(chapterId))
+    ? chapterId
+    : null;
 }
 
 function buildLaunchSignature(launch?: GamesHubLaunchIntent | null): string {
   if (!launch) return '';
   return `${launch.mode ?? 'catalog'}:${launch.gameId ?? ''}:${launch.chapterId ?? ''}`;
+}
+
+function artworkSubject(subject: string): 'polish' | 'english' | undefined {
+  return subject === 'polish' || subject === 'english' ? subject : undefined;
 }
 
 function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
@@ -82,6 +99,12 @@ function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
       return 'surfer';
     case 'memory_match':
       return 'memory';
+    case 'error_hunt':
+      return 'dictation';
+    case 'step_builder':
+      return 'timeline';
+    case 'pair_connect':
+      return 'pairs';
     default:
       return 'blitz';
   }
@@ -92,6 +115,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     state,
     recordGameResult,
     applyVerifiedGameStats,
+    creditGameRoundChallenge,
     pendingGameRecords,
     setSubject,
   } = useAppState();
@@ -99,7 +123,10 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
   const [sessionStage, setSessionStage] = useState<'intro' | 'playing' | 'summary' | 'round_feedback'>('intro');
   const sessionRef = useRef<ActiveGameSession | null>(null);
   const appliedLaunchSigRef = useRef<string>('');
-  const playing = state.activeSubject === 'math' && Boolean(session);
+  // Sesja z innego przedmiotu jest ukryta, dopóki uczeń nie wróci do jego widoku.
+  const visibleSession =
+    session && session.baseGame.subjectId === state.activeSubject ? session : null;
+  const playing = Boolean(visibleSession);
 
   useEffect(() => {
     onPlayingChange?.(playing);
@@ -118,11 +145,20 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       launchedFromSource = false
     ) => {
       soundEngine.play('tap');
-      const normalizedChapter = normalizeChapterId(chapterId);
+      // Memory z polskiego/angielskiego nie ma miksu: zawsze startuje z pierwszą kategorią.
+      const normalizedChapter =
+        normalizeChapterId(chapterId) ??
+        (baseGame.engineType === 'memory_match' && baseGame.subjectId !== 'math'
+          ? LANGUAGE_MEMORY_CATEGORIES[baseGame.subjectId as 'polish' | 'english'][0].id
+          : baseGame.engineType === 'error_hunt' && baseGame.subjectId !== 'math'
+            ? ERROR_HUNT_CATEGORIES[baseGame.subjectId as 'polish' | 'english'][0].id
+            : null);
+      const difficulty = loadGameDifficulty(baseGame.id);
       setSession({
         baseGame,
-        configuredGame: getGameConfigForChapter(baseGame, normalizedChapter),
+        configuredGame: getGameConfigForChapter(baseGame, normalizedChapter, Math.random, difficulty),
         chapterId: normalizedChapter,
+        difficulty,
         playKey: 0,
         launchedFromSource,
       });
@@ -138,7 +174,20 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       return {
         ...prev,
         chapterId: normalized,
-        configuredGame: getGameConfigForChapter(prev.baseGame, normalized),
+        configuredGame: getGameConfigForChapter(prev.baseGame, normalized, Math.random, prev.difficulty),
+      };
+    });
+  }, []);
+
+  const handleSelectDifficulty = useCallback((difficulty: GameDifficulty) => {
+    soundEngine.play('tap');
+    setSession((prev) => {
+      if (!prev) return prev;
+      saveGameDifficulty(prev.baseGame.id, difficulty);
+      return {
+        ...prev,
+        difficulty,
+        configuredGame: getGameConfigForChapter(prev.baseGame, prev.chapterId, Math.random, difficulty),
       };
     });
   }, []);
@@ -148,7 +197,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       if (!prev) return prev;
       return {
         ...prev,
-        configuredGame: getGameConfigForChapter(prev.baseGame, prev.chapterId),
+        configuredGame: getGameConfigForChapter(prev.baseGame, prev.chapterId, Math.random, prev.difficulty),
       };
     });
   }, []);
@@ -199,43 +248,22 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     [recordGameResult]
   );
 
+  // Zweryfikowana runda Surfera omija recordGameResult, więc wyzwanie dnia zaliczamy tutaj
+  // (raz na rozliczony bieg; applyVerifiedGameStats woła też synchronizacja chmury).
+  const handleVerifiedGameStats = useCallback(
+    async (uid: string, stats: GameStats) => {
+      await applyVerifiedGameStats(uid, stats);
+      creditGameRoundChallenge();
+    },
+    [applyVerifiedGameStats, creditGameRoundChallenge]
+  );
+
   const handleComplete = useCallback(() => {
     // Pojedyncza sesja flagowej gry zapisuje wynik przez `recordGameResult` / `/api/games/surfer`.
   }, []);
 
-  if (state.activeSubject !== 'math') {
-    return (
-      <section
-        aria-labelledby="games-subject-gate"
-        className="w-full max-w-full overflow-x-hidden"
-      >
-        <div className="study-panel p-6 text-center">
-          <Gamepad2
-            aria-hidden="true"
-            className="mx-auto h-10 w-10 text-[var(--accent-text)]"
-          />
-          <h1
-            id="games-subject-gate"
-            className="mt-3 font-display text-xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-2xl"
-          >
-            Gry matematyczne są gotowe
-          </h1>
-          <p className="mx-auto mt-2 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
-            Gry z języka polskiego i angielskiego dołączą w kolejnym etapie.
-            Przełącz przedmiot na Matematykę jednym kliknięciem.
-          </p>
-          <div className="mt-5 flex justify-center">
-            <TactileButton onClick={() => setSubject('math')} size="lg">
-              Przełącz na Matematykę
-            </TactileButton>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (session) {
-    const { configuredGame, chapterId, launchedFromSource } = session;
+  if (visibleSession) {
+    const { configuredGame, chapterId, launchedFromSource } = visibleSession;
     const exitTargetLabel = launchedFromSource && onExitToSource
       ? launch?.sourceTab === 'vault'
         ? 'Wróć do powtórek'
@@ -262,23 +290,48 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           </button>
         </div>
         <GameHostForDefinition
-          key={`${configuredGame.id}-${session.playKey}`}
+          key={`${configuredGame.id}-${visibleSession.playKey}`}
           game={configuredGame}
           gameId={configuredGame.id}
           chapterId={chapterId ?? undefined}
           name={configuredGame.name}
           onComplete={handleComplete}
           recordGameResult={handleRecordGameResult}
-          onVerifiedGameStats={applyVerifiedGameStats}
+          onVerifiedGameStats={handleVerifiedGameStats}
           onExit={exitSession}
           exitLabel={exitTargetLabel}
           onStageChange={setSessionStage}
           onPrepareRound={handlePrepareRound}
-          chapterSelector={{
-            selectedChapterId: chapterId,
-            onSelectChapter: handleSelectChapter,
-            options: GAME_CHAPTER_OPTIONS,
-          }}
+          difficultySelector={{ value: visibleSession.difficulty, onChange: handleSelectDifficulty }}
+          chapterSelector={
+            state.activeSubject === 'math'
+              ? {
+                  selectedChapterId: chapterId,
+                  onSelectChapter: handleSelectChapter,
+                  options: GAME_CHAPTER_OPTIONS,
+                }
+              : configuredGame.engineType === 'memory_match'
+                ? {
+                    selectedChapterId: chapterId,
+                    onSelectChapter: handleSelectChapter,
+                    options: LANGUAGE_MEMORY_CATEGORIES[state.activeSubject as 'polish' | 'english'].map(
+                      ({ id, label }) => ({ id, label })
+                    ),
+                    allowMix: false,
+                    groupLabel: 'Kategoria',
+                  }
+                : configuredGame.engineType === 'error_hunt'
+                  ? {
+                      selectedChapterId: chapterId,
+                      onSelectChapter: handleSelectChapter,
+                      options: ERROR_HUNT_CATEGORIES[state.activeSubject as 'polish' | 'english'].map(
+                        ({ id, label }) => ({ id, label })
+                      ),
+                      allowMix: false,
+                      groupLabel: 'Tryb',
+                    }
+                  : undefined
+          }
         />
       </div>
     );
@@ -286,10 +339,15 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
 
   const surferBestScore = state.gameStats.surferBestScore;
   const surferBestStreak = state.gameStats.surferBestStreak;
-  const surferPlays =
-    state.gameStats.records[LUMI_MATH_SURFER_GAME.id]?.playsCount ?? 0;
 
-  const secondaryFlagships = [GAME_MEMORY_E8, GAME_BLITZ_E8] as const;
+  const isMath = state.activeSubject === 'math';
+  const language = isMath ? null : getLanguageGames(state.activeSubject as 'polish' | 'english');
+  const surferGame = language?.surfer ?? LUMI_MATH_SURFER_GAME;
+  const surferPlays =
+    state.gameStats.records[surferGame.id]?.playsCount ?? 0;
+  const secondaryFlagships = language
+    ? [language.memory, language.blitz, language.pairs, ...(language.dictation ? [language.dictation] : []), ...(language.timeline ? [language.timeline] : [])]
+    : [GAME_MEMORY_E8, GAME_BLITZ_E8];
 
   return (
     <section
@@ -303,7 +361,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             id="games-hub-title"
             className="page-heading font-display text-[var(--text-primary)]"
           >
-            Gry matematyczne E8
+            {isMath ? 'Gry matematyczne E8' : state.activeSubject === 'polish' ? 'Gry: język polski' : 'Gry: język angielski'}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Bez utraty serc: pomyłka resetuje wyłącznie serię.
@@ -327,7 +385,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       >
         <button
           type="button"
-          onClick={() => openFlagshipGame(LUMI_MATH_SURFER_GAME, null, false)}
+          onClick={() => openFlagshipGame(surferGame, null, false)}
           className="grid w-full cursor-pointer grid-cols-1 items-center gap-4 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:gap-6 sm:p-6 md:grid-cols-[1.2fr_1fr]"
         >
           <div className="order-2 min-w-0 md:order-1">
@@ -335,10 +393,10 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               id="hub-surfer-title"
               className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
             >
-              {LUMI_MATH_SURFER_GAME.name}
+              {surferGame.name}
             </h2>
             <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
-              {LUMI_MATH_SURFER_GAME.shortDescription}
+              {surferGame.shortDescription}
             </p>
             {(surferBestScore > 0 || surferBestStreak > 0 || surferPlays > 0) && (
               <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
@@ -356,13 +414,13 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           </div>
 
           <div className="order-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] md:order-2">
-            <GameArtwork variant="surfer" />
+            <GameArtwork variant="surfer" subject={artworkSubject(state.activeSubject)} />
           </div>
         </button>
       </article>
 
       {/* 2. Karty 2 i 3: Memory Matematyczne & Błyskawica E8 */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${secondaryFlagships.length > 2 ? 'lg:grid-cols-3' : ''}`}>
         {secondaryFlagships.map((game) => {
           const record = state.gameStats.records[game.id];
           const hasRecord = Boolean(
@@ -383,7 +441,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               >
                 <div className="space-y-3.5">
                   <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-                    <GameArtwork variant={artworkVariantForGame(game)} />
+                    <GameArtwork variant={artworkVariantForGame(game)} subject={artworkSubject(game.subjectId)} />
                   </div>
                   <div className="min-w-0">
                     <h2
@@ -458,6 +516,10 @@ function GameHostForDefinition({ game, ...hostProps }: GameHostForDefinitionProp
           engineType="quick_calculation_grid"
           config={game.config}
         />
+      );
+    case 'error_hunt':
+      return (
+        <GameEngineHost {...hostProps} engineType="error_hunt" config={game.config} />
       );
   }
 }

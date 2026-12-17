@@ -24,6 +24,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import { CHAPTER_DETAILS } from '../../data/chapterDetails';
 import { getLessonAttempt } from '../../data/mathLessonMock';
 import {
   contentRegistry,
@@ -60,6 +61,7 @@ const ENGINE_META: Record<
   memory_match: { label: 'Memory', icon: Brain, minutes: 2 },
   speed_swipe: { label: 'Szybkie decyzje', icon: Zap, minutes: 1 },
   pair_connect: { label: 'Łączenie', icon: Link2, minutes: 2 },
+  error_hunt: { label: 'Dyktando', icon: Zap, minutes: 3 },
   step_builder: { label: 'Ułóż kroki', icon: ListOrdered, minutes: 2 },
   scale_and_axis: { label: 'Waga i oś', icon: Scale, minutes: 2 },
   quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },
@@ -758,13 +760,14 @@ function SubjectLearnPath({
             );
 
             if (!isMath) {
+              const details = CHAPTER_DETAILS[chapter.chapterId];
               return (
                 <button
                   key={chapter.chapterId}
                   type="button"
                   onClick={() => handleSelectChapter(chapter.chapterId)}
                   aria-pressed={isSelected}
-                  className={`study-panel flex items-start justify-between gap-3 p-4 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`study-panel flex min-h-[26rem] items-start justify-between gap-3 p-5 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     isSelected
                       ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
                       : 'hover:border-[var(--accent-primary)]'
@@ -781,6 +784,29 @@ function SubjectLearnPath({
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {chapter.subtitle}
                     </p>
+                    {details && (
+                      <div className="mt-4 space-y-3.5">
+                        <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+                          {details.about}
+                        </p>
+                        <div>
+                          <p className="text-xs font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
+                            Czego się nauczysz
+                          </p>
+                          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-[var(--text-primary)]">
+                            {details.topics.map((topic) => (
+                              <li key={topic}>{topic}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="rounded-xl bg-[var(--bg-elevated)] p-3">
+                          <p className="text-xs font-extrabold text-[var(--accent-text)]">Na egzaminie</p>
+                          <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                            {details.onExam}
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                   <span className="shrink-0 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
                     {chProgress.totalCount > 0

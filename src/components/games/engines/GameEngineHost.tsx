@@ -15,6 +15,8 @@ import React, {
 } from 'react';
 import { motion } from 'motion/react';
 import type {
+  ErrorHuntConfig,
+  GameDifficulty,
   GameEngineType,
   GameRoundResult,
   GameSessionStage,
@@ -48,6 +50,9 @@ import { PairConnectEngine } from './PairConnectEngine';
 import { StepBuilderEngine } from './StepBuilderEngine';
 import { InteractiveScaleAndAxisEngine } from './InteractiveScaleAndAxisEngine';
 import { QuickCalculationGridEngine } from './QuickCalculationGridEngine';
+import { ErrorHuntEngine } from './ErrorHuntEngine';
+import { TimelineAxisEngine } from './TimelineAxisEngine';
+import { GAME_DIFFICULTIES, GAME_DIFFICULTY_LABELS } from '../../../data/games/difficulty';
 
 // ---------------------------------------------------------------------------
 // Współdzielone czyste funkcje pomocnicze (używane też przez silniki i testy)
@@ -316,12 +321,11 @@ export function computeRoundResult(params: {
   bestCombo: number;
   startedAt: number;
   completedAt: number;
+  /** Liczba zadań w rundzie — nieodpowiedziane liczą się jako błędne. */
+  totalQuestions?: number;
 }): GameRoundResult {
-  const totalMoves = params.correctMoves + params.wrongMoves;
-  const scorePercent =
-    totalMoves === 0
-      ? 100
-      : Math.round((params.correctMoves / totalMoves) * 100);
+  const total = Math.max(params.correctMoves + params.wrongMoves, params.totalQuestions ?? 0);
+  const scorePercent = total === 0 ? 0 : Math.round((params.correctMoves / total) * 100);
   const xpEarned = Math.round(
     params.correctMoves *
       GAME_XP_PER_CORRECT_MOVE *
@@ -376,6 +380,9 @@ export interface GameChapterSelectorProps {
   selectedChapterId: string | null;
   onSelectChapter: (chapterId: string | null) => void;
   options?: readonly GameChapterOption[];
+  /** false: bez opcji miksu — uczeń zawsze wybiera jedną pozycję (Memory z polskiego i angielskiego). */
+  allowMix?: boolean;
+  groupLabel?: string;
 }
 
 const DEFAULT_CHAPTER_OPTIONS: readonly GameChapterOption[] = [
@@ -415,6 +422,11 @@ export interface GameEngineHostBaseProps {
   onPrepareRound?: () => void;
   /** Opcjonalny selektor działu wyświetlany na ekranie `intro`. */
   chapterSelector?: GameChapterSelectorProps;
+  /** Opcjonalny wybór poziomu trudności na ekranie `intro` (brak = stały średni, np. w lekcji). */
+  difficultySelector?: {
+    value: GameDifficulty;
+    onChange: (difficulty: GameDifficulty) => void;
+  };
   /** Etykieta przycisku przejścia do kolejnego kroku (np. w Szybkiej rundzie). */
   nextActionLabel?: string;
   /** Akcja po kliknięciu kolejnego kroku na ekranie podsumowania. */
@@ -434,6 +446,7 @@ export type GameEngineHostProps = GameEngineHostBaseProps &
     | { engineType: 'step_builder'; config: StepBuilderConfig }
     | { engineType: 'scale_and_axis'; config: ScaleAndAxisConfig }
     | { engineType: 'quick_calculation_grid'; config: QuickCalculationGridConfig }
+    | { engineType: 'error_hunt'; config: ErrorHuntConfig }
   );
 
 const ENGINE_LABELS: Record<GameEngineType, string> = {
@@ -444,6 +457,7 @@ const ENGINE_LABELS: Record<GameEngineType, string> = {
   step_builder: 'Ułóż kroki',
   scale_and_axis: 'Waga i oś',
   quick_calculation_grid: 'Siatka obliczeń',
+  error_hunt: 'Znajdź błędy',
 };
 
 function moveDoneSound(comboAfter: number): void {
@@ -509,9 +523,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
     onExit,
     onPrepareRound,
     chapterSelector,
+    difficultySelector,
     nextActionLabel,
     onNextAction,
   } = props;
+  const difficulty = difficultySelector?.value;
   const reducedMotion = useHydrationSafeReducedMotion();
   const [stage, setStage] = useState<GameSessionStage>('intro');
   const [roundKey, setRoundKey] = useState(0);
@@ -534,6 +550,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const surferPayloadRef = useRef<SurferRunCompletionPayload | null>(null);
   const activeRunTokenRef = useRef(0);
+  const progressTotalRef = useRef(0);
+  const progressCompletedRef = useRef(0);
+  const lastWrongSoundAtRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -557,10 +576,17 @@ export function GameEngineHost(props: GameEngineHostProps) {
     const next = statsTrackerRef.current.recordWrong();
     setStats(next);
     setWhyNote(note ?? 'Pudło! Combo startuje od nowa, ale serca zostają.');
-    soundEngine.play('wrong');
+    // Jeden check może zgłosić kilka pomyłek naraz — dźwięk gra najwyżej raz na ~150 ms.
+    const nowMs = Date.now();
+    if (nowMs - lastWrongSoundAtRef.current >= 150) {
+      lastWrongSoundAtRef.current = nowMs;
+      soundEngine.play('wrong');
+    }
   }, []);
 
   const handleProgress = useCallback((completed: number, total: number) => {
+    progressTotalRef.current = total;
+    progressCompletedRef.current = completed;
     setProgress({ completed, total });
   }, []);
 
@@ -588,19 +614,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
         surferGatesCleared: surferPayload.correctCount,
         surferGatesTotal: surferPayload.gatesTotal,
         surferMode: surferPayload.mode,
+        ...(difficulty && { difficulty }),
       };
       setLastResult(baseResult);
       setLastReward(null);
       setSurferSettleNotice(null);
 
-      const isChapterPractice =
-        (chapterSelector?.selectedChapterId ?? chapterId ?? null) !== null;
-
-      if (
-        !isChapterPractice &&
-        surferPayload.mode === 'verified' &&
-        surferPayload.pendingVerification
-      ) {
+      if (surferPayload.mode === 'verified' && surferPayload.pendingVerification) {
         // Rozliczenie przez endpoint Surfera — pomija ogólny zapis rundy, a nagrodę
         // wyświetla dopiero po potwierdzeniu przez serwer.
         setSurferSettling(true);
@@ -659,18 +679,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
           }
         });
       } else {
-        // Tryb treningowy (działowy / gość / offline) — zapisuje rekord treningowy bez XP/monet
+        // Tryb treningowy (gość / offline) — zapisuje rekord treningowy bez XP/monet
         setSurferSettling(false);
         const practiceResult: GameRoundResult = {
           ...baseResult,
           surferMode: 'practice',
         };
         setLastResult(practiceResult);
-        if (isChapterPractice) {
-          setSurferSettleNotice(
-            'Tryb działowy: zapisano rekord i serię (nagrody XP i monet działają w Miksie E8).'
-          );
-        }
         const practiceReward =
           recordGameResult?.(practiceResult, {
             surferPractice: {
@@ -691,16 +706,23 @@ export function GameEngineHost(props: GameEngineHostProps) {
       return;
     }
 
-    const result = computeRoundResult({
-      gameId,
-      engineType,
-      chapterId,
-      correctMoves: current.correctMoves,
-      wrongMoves: current.wrongMoves,
-      bestCombo: current.bestCombo,
-      startedAt: startedAtRef.current,
-      completedAt,
-    });
+    const result: GameRoundResult = {
+      ...computeRoundResult({
+        gameId,
+        engineType,
+        chapterId,
+        correctMoves: current.correctMoves,
+        wrongMoves: current.wrongMoves,
+        bestCombo: current.bestCombo,
+        startedAt: startedAtRef.current,
+        completedAt,
+        // Only an unfinished round (e.g. Blitz timeout) counts missing answers as wrong;
+        // puzzle engines (StepBuilder, Timeline) report one correct move per solved puzzle.
+        totalQuestions:
+          progressCompletedRef.current < progressTotalRef.current ? progressTotalRef.current : 0,
+      }),
+      ...(difficulty && { difficulty }),
+    };
     setLastResult(result);
     const reward = recordGameResult?.(result) ?? null;
     setLastReward(reward);
@@ -714,7 +736,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     );
   }, [
     chapterId,
-    chapterSelector?.selectedChapterId,
+    difficulty,
     engineType,
     gameId,
     onComplete,
@@ -730,6 +752,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
     surferPayloadRef.current = null;
     setStats(statsTrackerRef.current.reset());
     setWhyNote(null);
+    progressTotalRef.current = 0;
+    progressCompletedRef.current = 0;
     setProgress({ completed: 0, total: 0 });
     setLastResult(null);
     setLastReward(null);
@@ -803,7 +827,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
           />
         );
       case 'step_builder':
-        return (
+        return props.config.axis ? (
+          <TimelineAxisEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        ) : (
           <StepBuilderEngine
             config={props.config}
             controller={controller}
@@ -826,6 +856,14 @@ export function GameEngineHost(props: GameEngineHostProps) {
             roundKey={roundKey}
           />
         );
+      case 'error_hunt':
+        return (
+          <ErrorHuntEngine
+            config={props.config}
+            controller={controller}
+            roundKey={roundKey}
+          />
+        );
       default:
         return null;
     }
@@ -838,11 +876,23 @@ export function GameEngineHost(props: GameEngineHostProps) {
   }, [onStageChange, stage]);
 
   const isSurfer = engineType === 'lumi_math_surfer';
+  // Polski i angielski mają własną pulę (wersja `…:polish` / `…:english`) i nie pokazują matematycznej okładki.
+  const isLanguageSurfer =
+    props.engineType === 'lumi_math_surfer' && /:(polish|english)$/.test(props.config.poolVersion);
+  const languageSubject = /[:_](polish|english)$/.exec(
+    props.engineType === 'lumi_math_surfer' ? props.config.poolVersion : gameId
+  )?.[1] as 'polish' | 'english' | undefined;
   const artworkVariant: GameArtworkVariant = isSurfer
     ? 'surfer'
     : engineType === 'memory_match'
       ? 'memory'
-      : 'blitz';
+      : engineType === 'error_hunt'
+        ? 'dictation'
+        : engineType === 'step_builder'
+          ? 'timeline'
+          : engineType === 'pair_connect'
+            ? 'pairs'
+            : 'blitz';
 
   const chapterOptions = chapterSelector?.options ?? DEFAULT_CHAPTER_OPTIONS;
   const singleChapterOptions = chapterOptions.filter((opt) => opt.id !== null);
@@ -850,22 +900,41 @@ export function GameEngineHost(props: GameEngineHostProps) {
     (opt) => opt.id === chapterSelector?.selectedChapterId
   );
   const isSingleChapterSelected = Boolean(selectedChapterOption);
-  const scopeTab: 'mix' | 'chapter' = isSingleChapterSelected
+  const allowMix = chapterSelector?.allowMix !== false;
+  const scopeTab: 'mix' | 'chapter' = isSingleChapterSelected || !allowMix
     ? 'chapter'
     : 'mix';
 
   const cleanChapterTitle = selectedChapterOption
     ? selectedChapterOption.label.replace(/^\d+\.\s*/, '')
     : '';
-  const startCtaLabel = isSingleChapterSelected
-    ? `Zagraj · ${cleanChapterTitle}`
-    : 'Zagraj w miks';
+  const startCtaLabel = !chapterSelector
+    ? 'Zagraj'
+    : isSingleChapterSelected
+      ? `Zagraj · ${cleanChapterTitle}`
+      : allowMix
+        ? 'Zagraj w miks'
+        : 'Zagraj';
 
-  const introHint = isSurfer
-    ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. W grach zachowujesz serca.'
+  const introHint = isLanguageSurfer
+    ? 'Wybieraj poprawne odpowiedzi w bramkach na 3 torach i omijaj przeszkody. Bieg trwa, dopóki nie stracisz 3 tarcz. W grach zachowujesz serca.'
+    : isSurfer
+    ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. Bieg trwa, dopóki nie stracisz 3 tarcz. W grach zachowujesz serca.'
     : engineType === 'memory_match'
       ? 'Odkryj dwie karty i połącz pasujące pary. W grach zachowujesz serca.'
-      : engineType === 'speed_swipe'
+      : engineType === 'pair_connect'
+        ? `Stuknij element z lewej, potem pasujący z prawej.${
+            props.engineType === 'pair_connect' && props.config.decoys?.length
+              ? ' Uwaga: są kafelki bez pary — nie łącz ich.'
+              : ''
+          } Pomyłka resetuje tylko serię.`
+      : engineType === 'step_builder'
+        ? 'Ułóż pozycje we właściwej kolejności i sprawdź ją. W grach zachowujesz serca.'
+      : engineType === 'error_hunt'
+        ? props.engineType === 'error_hunt' && props.config.mode === 'punctuation'
+          ? 'Dotknij wyrazu, po którym brakuje znaku interpunkcyjnego albo stoi on niepotrzebnie, i poznaj regułę. W grach zachowujesz serca.'
+          : 'Kliknij wyrazy napisane błędnie i poznaj regułę. W grach zachowujesz serca.'
+        : engineType === 'speed_swipe'
         ? 'Oceń wyrażenie w locie: przesuń kartę w lewo, w prawo lub w górę. W grach zachowujesz serca.'
         : `${ENGINE_LABELS[engineType]} · w grach zachowujesz serca.`;
 
@@ -884,7 +953,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
       {stage === 'intro' && (
         <div className="study-panel overflow-hidden p-4 text-center sm:p-6">
           <div className="mx-auto mb-3 h-24 w-48 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-            <GameArtwork variant={artworkVariant} />
+            <GameArtwork variant={artworkVariant} subject={languageSubject} />
           </div>
           <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
             {name ?? 'Gra matematyczna'}
@@ -896,8 +965,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
           {chapterSelector && (
             <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-left">
               <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                Zakres pytań
+                {allowMix ? 'Zakres pytań' : (chapterSelector.groupLabel ?? 'Kategoria')}
               </p>
+              {allowMix && (
               <div
                 role="tablist"
                 aria-label="Tryb wyboru zakresu"
@@ -936,12 +1006,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   Jeden dział
                 </button>
               </div>
+              )}
 
               {scopeTab === 'chapter' && (
                 <div
                   role="radiogroup"
-                  aria-label="Wybierz dział"
-                  className="mt-3 grid gap-1.5"
+                  aria-label={allowMix ? 'Wybierz dział' : (chapterSelector.groupLabel ?? 'Wybierz kategorię')}
+                  className={`grid gap-1.5 ${allowMix ? 'mt-3' : ''}`}
                 >
                   {singleChapterOptions.map((option, idx) => {
                     const isActive =
@@ -983,13 +1054,44 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   })}
                 </div>
               )}
+            </div>
+          )}
 
-              {isSurfer && isSingleChapterSelected && (
-                <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Tryb działowy zapisuje rekord i serię. Nagrody XP oraz monet
-                  naliczają się w Miksie E8.
-                </p>
-              )}
+          {difficultySelector && (
+            <div
+              className={`mt-5 text-left ${chapterSelector ? '' : 'border-t border-[var(--border-subtle)] pt-4'}`}
+            >
+              <p
+                id="game-difficulty-label"
+                className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]"
+              >
+                Poziom trudności
+              </p>
+              <div
+                role="radiogroup"
+                aria-labelledby="game-difficulty-label"
+                className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1"
+              >
+                {GAME_DIFFICULTIES.map((level) => {
+                  const isActive = difficultySelector.value === level;
+                  return (
+                    <button
+                      key={level}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
+                      onClick={() => difficultySelector.onChange(level)}
+                      className={`min-h-[44px] min-w-0 cursor-pointer rounded-lg px-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm ${
+                        isActive
+                          ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-sm'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {GAME_DIFFICULTY_LABELS[level]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -1055,7 +1157,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
           {stage === 'round_feedback' && (
             <p className="py-8 text-center font-display text-lg font-extrabold text-[var(--text-primary)]">
-              {isSurfer ? 'Meta osiągnięta!' : 'Runda zakończona!'}
+              {isSurfer ? 'Koniec biegu!' : 'Runda zakończona!'}
             </p>
           )}
 
@@ -1084,12 +1186,10 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     </div>
                     <div>
                       <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                        Bramki
+                        Trafione bramki
                       </span>
                       <span className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]">
-                        {lastResult.surferGatesCleared ?? lastResult.correctMoves}/
-                        {lastResult.surferGatesTotal ??
-                          lastResult.correctMoves + lastResult.wrongMoves}
+                        {lastResult.surferGatesCleared ?? lastResult.correctMoves}
                       </span>
                     </div>
                     <div>
@@ -1150,6 +1250,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     +{lastReward ? lastReward.xpAwarded : lastResult.xpEarned} XP · +
                     {lastReward?.coinsAwarded ?? lastResult.coinsEarned} monet
                   </p>
+                  {props.engineType === 'step_builder' && props.config.explanation ? (
+                    <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)]">
+                      {props.config.explanation}
+                    </p>
+                  ) : null}
                   {lastReward?.dailyRewardLimit ? (
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {lastReward.isDailyLimitReached

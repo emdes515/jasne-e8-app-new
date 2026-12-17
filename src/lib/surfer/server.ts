@@ -16,19 +16,48 @@ import {
   type GameRecordEvent,
   type GameStats,
 } from '../../types/gameRecords';
-import { SURFER_POOL_VERSION } from './pool';
+import { getSurferPoolByVersion, SURFER_POOL_VERSION } from './pool';
+import { LANGUAGE_SURFER_GAME_ID } from '../../data/games/languageGames';
+import {
+  DEFAULT_GAME_DIFFICULTY,
+  GAME_DIFFICULTY_PROFILES,
+  isGameDifficulty,
+  type GameDifficulty,
+} from '../../data/games/difficulty';
 import {
   isValidSurferActionLog,
   replaySurferRun,
   SURFER_FIXED_STEP_S,
+  SURFER_MAX_ACTIONS,
   type SurferRecordedAction,
   type SurferReplaySummary,
 } from './engine';
 
-export const SURFER_SESSION_TTL_MS = 10 * 60 * 1000;
+/** Przedmioty z własną pulą pytań (matematyka używa wersji bazowej). */
+export type SurferLanguageSubject = 'polish' | 'english';
+const LANGUAGE_SUBJECTS: readonly string[] = ['polish', 'english'];
+const MATH_CHAPTER_PATTERN = /^math_ch\d{2}$/;
+/** Sufiks wersji puli: przedmiot językowy albo dział matematyki (`math_ch02`). */
+export type SurferPoolVariant = SurferLanguageSubject | string;
+
+function poolVersionFor(variant?: SurferPoolVariant): string {
+  return variant ? `${SURFER_POOL_VERSION}:${variant}` : SURFER_POOL_VERSION;
+}
+
+/** Rekord językowego Surfera trafia pod osobny identyfikator niż matematyczny. */
+function surferGameIdForPoolVersion(poolVersion: string): string {
+  const prefix = `${SURFER_POOL_VERSION}:`;
+  const variant = poolVersion.startsWith(prefix) ? poolVersion.slice(prefix.length) : '';
+  if (variant === 'polish' || variant === 'english') return LANGUAGE_SURFER_GAME_ID[variant];
+  return SURFER_GAME_ID;
+}
+
+// Bieg bez końca trwa maks. 40 min symulacji (SURFER_MAX_TICKS) + pauzy.
+export const SURFER_SESSION_TTL_MS = 60 * 60 * 1000;
 export const SURFER_DAILY_REWARD_LIMIT = 4;
 export const SURFER_MIN_ELAPSED_RATIO = 0.65;
-const MAX_BODY_BYTES = 16_384;
+// ~33 B na akcję ({"tick":143999,"action":"lane2"},) przy limicie SURFER_MAX_ACTIONS.
+const MAX_BODY_BYTES = SURFER_MAX_ACTIONS * 40 + 1024;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 const SESSION_ID_PATTERN = /^[a-zA-Z0-9_-]{8,80}$/;
 
@@ -36,6 +65,7 @@ export interface SurferStartResponse {
   sessionId: string;
   seed: number;
   poolVersion: string;
+  difficulty: GameDifficulty;
   expiresAt: number;
   dailyRewardCount: number;
   dailyRewardLimit: number;
@@ -85,13 +115,16 @@ export class SurferApiError extends Error {
  */
 export function computeSurferReward(
   replay: Pick<SurferReplaySummary, 'finished' | 'correctCount' | 'bestStreak'>,
-  usedToday: number
+  usedToday: number,
+  difficulty: GameDifficulty = DEFAULT_GAME_DIFFICULTY
 ): {
   xpAwarded: number;
   coinsAwarded: number;
   isDailyLimitReached: boolean;
   nextUsedToday: number;
 } {
+  // Poziom skaluje nagrodę umiarkowanie; pułapy 60 XP / 25 monet i limit dzienny bez zmian.
+  const factor = GAME_DIFFICULTY_PROFILES[difficulty].surferRewardFactor;
   const safeUsed = Number.isSafeInteger(usedToday) && usedToday >= 0 ? usedToday : 0;
   const isDailyLimitReached = safeUsed >= SURFER_DAILY_REWARD_LIMIT;
   if (!replay.finished || replay.correctCount <= 0 || isDailyLimitReached) {
@@ -104,13 +137,13 @@ export function computeSurferReward(
   }
   const xpAwarded = Math.min(
     60,
-    Math.max(10, Math.round(replay.correctCount * 4 + replay.bestStreak * 1.5))
+    Math.max(10, Math.round((replay.correctCount * 4 + replay.bestStreak * 1.5) * factor))
   );
   const coinsAwarded = Math.min(
     25,
     Math.max(
       3,
-      Math.round(replay.correctCount * 1.5 + Math.floor(replay.bestStreak / 3) * 2)
+      Math.round((replay.correctCount * 1.5 + Math.floor(replay.bestStreak / 3) * 2) * factor)
     )
   );
   return {
@@ -137,10 +170,13 @@ function safeNonNegInt(value: unknown, fallback = 0): number {
 export async function startSurferSession(
   db: Firestore,
   uid: string,
-  now = Date.now()
+  now = Date.now(),
+  variant?: SurferPoolVariant,
+  difficulty: GameDifficulty = DEFAULT_GAME_DIFFICULTY
 ): Promise<SurferStartResponse> {
-  if (!isSafeUid(uid)) {
-    throw new SurferApiError('invalid_request', 400, 'Nieprawidłowy identyfikator konta.');
+  const poolVersion = poolVersionFor(variant);
+  if (!isSafeUid(uid) || !getSurferPoolByVersion(poolVersion) || !isGameDifficulty(difficulty)) {
+    throw new SurferApiError('invalid_request', 400, 'Nieprawidłowe dane sesji Surfera.');
   }
   const sessionId = `srf_${randomBytes(12).toString('hex')}`;
   const seed = randomInt(1, 0x7fffffff);
@@ -157,7 +193,8 @@ export async function startSurferSession(
   await sessionRef.create({
     uid,
     seed,
-    poolVersion: SURFER_POOL_VERSION,
+    poolVersion,
+    difficulty,
     createdAt: now,
     expiresAt,
     status: 'active',
@@ -166,7 +203,8 @@ export async function startSurferSession(
   return {
     sessionId,
     seed,
-    poolVersion: SURFER_POOL_VERSION,
+    poolVersion,
+    difficulty,
     expiresAt,
     dailyRewardCount,
     dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT,
@@ -234,11 +272,13 @@ export async function settleSurferSession(
 
     const seed = safeNonNegInt(session.seed, 0);
     const poolVersion = typeof session.poolVersion === 'string' ? session.poolVersion : '';
-    if (seed <= 0 || poolVersion !== SURFER_POOL_VERSION) {
+    // Sesje sprzed poziomów trudności nie mają pola — grały na średnim.
+    const difficulty = session.difficulty ?? DEFAULT_GAME_DIFFICULTY;
+    if (seed <= 0 || !getSurferPoolByVersion(poolVersion) || !isGameDifficulty(difficulty)) {
       throw new SurferApiError('session_invalid', 409, 'Nieaktualna konfiguracja sesji Surfera.');
     }
 
-    const replay = replaySurferRun({ seed, poolVersion, actions });
+    const replay = replaySurferRun({ seed, poolVersion, actions, difficulty });
     if (!replay.finished) {
       throw new SurferApiError('incomplete_run', 400, 'Runda Surfera nie została ukończona.');
     }
@@ -250,13 +290,13 @@ export async function settleSurferSession(
     }
 
     const usedToday = safeNonNegInt(dailySnap.get('count'), 0);
-    const reward = computeSurferReward(replay, usedToday);
+    const reward = computeSurferReward(replay, usedToday, difficulty);
 
     // 2. Transakcyjne scalanie rekordów PR-07 (czyta userRef + receipt przed zapisem)
     const surferEvent: GameRecordEvent = {
       kind: 'surfer_practice',
       roundId: sessionId,
-      gameId: SURFER_GAME_ID,
+      gameId: surferGameIdForPoolVersion(poolVersion),
       scorePercent: replay.scorePercent,
       completedAt: now,
       surferScore: replay.score,
@@ -287,7 +327,7 @@ export async function settleSurferSession(
         deltaCoins: reward.coinsAwarded,
         deltaXp: reward.xpAwarded,
         deltaAiCredits: 0,
-        refId: SURFER_GAME_ID,
+        refId: surferGameIdForPoolVersion(poolVersion),
         idempotencyKey: sessionId,
         createdAt: FieldValue.serverTimestamp(),
       });
@@ -336,7 +376,7 @@ export async function settleSurferSession(
 // ---------------------------------------------------------------------------
 
 export type SurferRequestPayload =
-  | { action: 'start' }
+  | { action: 'start'; variant?: SurferPoolVariant; difficulty?: GameDifficulty }
   | { action: 'finish'; sessionId: string; actions: SurferRecordedAction[] };
 
 export interface SurferHandlerServices {
@@ -346,7 +386,11 @@ export interface SurferHandlerServices {
   ) => Promise<{ uid: string; firebase: { sign_in_provider: string } } | null>;
   verifyAppCheck: (token: string) => Promise<unknown>;
   checkRateLimit: (uid: string, windowSeconds: number) => Promise<boolean | null>;
-  startSession: (uid: string) => Promise<SurferStartResponse>;
+  startSession: (
+    uid: string,
+    variant?: SurferPoolVariant,
+    difficulty?: GameDifficulty
+  ) => Promise<SurferStartResponse>;
   finishSession: (
     uid: string,
     sessionId: string,
@@ -386,9 +430,30 @@ async function readSurferRequest(
     const parsed: unknown = JSON.parse(text + decoder.decode());
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return 400;
     const obj = parsed as Record<string, unknown>;
-    const keys = Object.keys(obj);
-    if (obj.action === 'start' && keys.length === 1) {
-      return { action: 'start' };
+    // `start` może mieć opcjonalne `difficulty` (tylko easy/medium/hard).
+    const isStart = obj.action === 'start';
+    if (isStart && 'difficulty' in obj && !isGameDifficulty(obj.difficulty)) return 400;
+    const start = isStart && isGameDifficulty(obj.difficulty) ? { difficulty: obj.difficulty } : {};
+    const keys = Object.keys(obj).filter((key) => !(isStart && key === 'difficulty'));
+    if (isStart && keys.length === 1) {
+      return { action: 'start', ...start };
+    }
+    if (
+      isStart &&
+      keys.length === 2 &&
+      typeof obj.subject === 'string' &&
+      LANGUAGE_SUBJECTS.includes(obj.subject)
+    ) {
+      return { action: 'start', variant: obj.subject, ...start };
+    }
+    if (
+      isStart &&
+      keys.length === 2 &&
+      typeof obj.chapterId === 'string' &&
+      MATH_CHAPTER_PATTERN.test(obj.chapterId) &&
+      getSurferPoolByVersion(poolVersionFor(obj.chapterId))
+    ) {
+      return { action: 'start', variant: obj.chapterId, ...start };
     }
     if (
       obj.action === 'finish' &&
@@ -460,7 +525,7 @@ export function createSurferHandler(
       if (!allowed) return reply({ error: 'rate_limited' }, 429);
 
       if (payload.action === 'start') {
-        return reply(await deps.startSession(identity.uid), 200);
+        return reply(await deps.startSession(identity.uid, payload.variant, payload.difficulty), 200);
       }
       return reply(
         await deps.finishSession(identity.uid, payload.sessionId, payload.actions),

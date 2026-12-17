@@ -224,20 +224,87 @@ export class ProceduralWebAudioSoundEngine implements ISoundEngine {
 }
 
 /**
- * Phase 2 Adapter Skeleton: maps SoundEvent -> /assets/sfx/${event}.wav with AudioBuffer caching.
+ * Phase 2: plays /assets/sfx/${event}.wav (AudioBuffer cache). Falls back to the
+ * procedural engine for any event whose file is not loaded (yet) or failed to load.
  */
+const SFX_EVENTS: SoundEvent[] = [
+  'tap', 'tabSwitch', 'correct', 'wrong', 'comboUp', 'bookmark',
+  'coin', 'heartLoss', 'heartRestore', 'purchase', 'rankUp', 'timerWarning',
+];
+const SFX_GAIN: Partial<Record<SoundEvent, number>> = { tap: 0.8, tabSwitch: 0.8 };
+const MAX_VOICES = 6;
+const TAP_MIN_GAP_MS = 40;
+
 export class WavAssetSoundEngine implements ISoundEngine {
   private enabled = true;
+  private ctx: AudioContext | null = null;
+  private buffers = new Map<SoundEvent, AudioBuffer>();
+  private loading = false;
+  private active = 0;
+  private lastTap = 0;
+  private fallback = new ProceduralWebAudioSoundEngine();
+
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+    this.fallback.setEnabled(enabled);
   }
   isEnabled(): boolean {
     return this.enabled;
   }
-  play(_event: SoundEvent): void {
+
+  private getContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (Ctor) this.ctx = new Ctor();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  }
+
+  private preload(ctx: AudioContext): void {
+    if (this.loading) return;
+    this.loading = true;
+    for (const ev of SFX_EVENTS) {
+      fetch(`/assets/sfx/${ev}.wav`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((ab) => ctx.decodeAudioData(ab))
+        .then((b) => { this.buffers.set(ev, b); })
+        .catch(() => {}); // stays on procedural fallback for this event
+    }
+  }
+
+  play(event: SoundEvent, options?: { comboCount?: number }): void {
     if (!this.enabled) return;
-    // Phase 2 implementation loads /assets/sfx/${_event}.wav
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+      this.preload(ctx);
+      const buffer = this.buffers.get(event);
+      if (!buffer) { this.fallback.play(event, options); return; }
+      if (event === 'tap') {
+        const now = performance.now();
+        if (now - this.lastTap < TAP_MIN_GAP_MS) return;
+        this.lastTap = now;
+      }
+      if (this.active >= MAX_VOICES) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      if (event === 'correct') {
+        const steps = Math.min(8, Math.max(0, (options?.comboCount ?? 1) - 1));
+        src.playbackRate.value = Math.pow(2, steps / 12);
+      }
+      const gain = ctx.createGain();
+      gain.gain.value = SFX_GAIN[event] ?? 1;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      this.active++;
+      src.onended = () => { this.active--; };
+      src.start();
+    } catch {
+      // Never crash on Web Audio restrictions
+    }
   }
 }
 
-export const soundEngine: ISoundEngine = new ProceduralWebAudioSoundEngine();
+export const soundEngine: ISoundEngine = new WavAssetSoundEngine();

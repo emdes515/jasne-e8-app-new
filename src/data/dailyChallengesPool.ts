@@ -62,8 +62,8 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
   {
     id: 'ch_complete_game_round',
     kind: 'complete_game_round',
-    title: 'Ukończ Szybką Rundę (3 mini-gry)',
-    description: 'Zagraj pełny 3-growy miks w sekcji Gry — bez utraty serc.',
+    title: 'Ukończ rundę w grze',
+    description: 'Zagraj w dowolną grę w sekcji Gry i dograj rundę do końca.',
     target: 1,
     rewardCoins: 15,
   },

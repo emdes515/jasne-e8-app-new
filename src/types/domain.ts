@@ -11,6 +11,7 @@ export type NavTabId =
   | 'vault'
   | 'exam'
   | 'ranking'
+  | 'requirements'
   | 'profile';
 
 export type ThemeMode = 'dark' | 'light';

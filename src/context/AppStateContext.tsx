@@ -33,7 +33,7 @@ import type { GameRoundResult } from '../types/games';
 import {
   createGameStats,
   getBaseXp,
-  SURFER_GAME_ID,
+  isSurferGameId,
   withGameStats,
   type GameRecordEvent,
   type GameStats,
@@ -150,6 +150,17 @@ function parkActiveLesson(state: AppState, resumedId?: string) {
   if (active?.source === 'lesson') parked[active.contentId] = active;
   if (resumedId) delete parked[resumedId];
   return parked;
+}
+
+function creditGameRoundChallengeState(prev: AppState): AppState {
+  return {
+    ...prev,
+    dailyChallenges: prev.dailyChallenges.map((ch) =>
+      ch.kind === 'complete_game_round'
+        ? { ...ch, current: Math.min(ch.target, ch.current + 1) }
+        : ch
+    ),
+  };
 }
 
 function updateStudyDay(state: AppState, today: string) {
@@ -354,6 +365,8 @@ interface AppStateContextValue {
   };
   pendingGameRecords: number;
   applyVerifiedGameStats: (uid: string, stats: GameStats) => Promise<void>;
+  /** Zalicza wyzwanie dnia `complete_game_round` po rundzie rozliczonej przez serwer (Surfer). */
+  creditGameRoundChallenge: () => void;
 
   // Cloud Sync
   cloudSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
@@ -2240,7 +2253,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return { xpAwarded: 0, coinsAwarded: 0, dailyRewardCount: usedToday, dailyRewardLimit: DAILY_GAME_REWARD_LIMIT, isDailyLimitReached };
       }
       recordedGameResults.current.add(result);
-      const isSurfer = result.gameId === SURFER_GAME_ID;
+      const isSurfer = isSurferGameId(result.gameId);
       const practice = options?.surferPractice;
       if (isCurrentGameAccount() && (!isSurfer || practice)) {
         const common = {
@@ -2262,6 +2275,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }
       }
       if (isSurfer) {
+        setState(creditGameRoundChallengeState);
         return { xpAwarded: 0, coinsAwarded: 0, dailyRewardCount: usedToday, dailyRewardLimit: DAILY_GAME_REWARD_LIMIT, isDailyLimitReached };
       }
       let xpAwarded = 0;
@@ -2298,21 +2312,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         playSound('coin');
       }
 
-      const shouldCreditChallenge = options?.isQuickRoundComplete === true;
-
       setState((prev) => ({
-        ...prev,
+        ...creditGameRoundChallengeState(prev),
         xp: prev.xp + xpAwarded,
         coins: prev.coins + coinsAwarded,
         achievedRankIds: rankCheck.updatedAchievedRankIds,
         rewardLedger: updatedLedger,
-        dailyChallenges: shouldCreditChallenge
-          ? prev.dailyChallenges.map((ch) =>
-              ch.kind === 'complete_game_round'
-                ? { ...ch, current: Math.min(ch.target, ch.current + 1) }
-                : ch
-            )
-          : prev.dailyChallenges,
       }));
 
       return {
@@ -2325,6 +2330,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     },
     [gameStats.surferVerifiedXp.xp, gameUid, isCurrentGameAccount, playSound, pushToast, refreshGameRecords, syncGameRecords]
   );
+
+  const creditGameRoundChallenge = useCallback(() => {
+    setState(creditGameRoundChallengeState);
+  }, []);
 
   const resetAllLocalProgress = useCallback(() => {
     openTaskGradingQueue.reset();
@@ -2419,6 +2428,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       recordGameResult,
       pendingGameRecords,
       applyVerifiedGameStats,
+      creditGameRoundChallenge,
       cloudSyncStatus,
       lastCloudSyncAt,
       syncNow,
@@ -2480,6 +2490,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       recordGameResult,
       pendingGameRecords,
       applyVerifiedGameStats,
+      creditGameRoundChallenge,
       cloudSyncStatus,
       lastCloudSyncAt,
       syncNow,

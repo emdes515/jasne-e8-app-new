@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "shot": "node scripts/shot.mjs",
-    "clean": "next clean"
+    "clean": "next clean",
+    "sfx": "node scripts/generate-sfx.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

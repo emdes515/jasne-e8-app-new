@@ -4,6 +4,9 @@
 // wszystkie 7 działów matematyki E8).
 
 import { SURFER_POOL_VERSION } from '../../data/games/surferGame';
+import { answerValueKey } from '../../data/games/shuffle';
+import { SURFER_ENGLISH_POOL, SURFER_POLISH_POOL } from './languagePools';
+import { SURFER_EXTRA_POOL } from './poolExtra';
 
 export { SURFER_POOL_VERSION };
 
@@ -557,6 +560,9 @@ export const SURFER_E8_POOL: readonly SurferPoolItem[] = [
     distractors: ['$8\\text{ km}$', '$4\\text{ km}$'],
     hint: '$15\\text{ min}$ to $\\frac{1}{4}$ godziny, więc $24 : 4 = 6\\text{ km}$.',
   },
+
+  // --- Rozszerzenie puli (poolExtra.ts) ---
+  ...SURFER_EXTRA_POOL,
 ];
 
 export const SURFER_CHAPTER_BONUS_POOL: readonly SurferPoolItem[] = [
@@ -915,16 +921,13 @@ function hasBalancedDollarDelimiters(text: string): boolean {
   return (text.match(/\$/g)?.length ?? 0) % 2 === 0;
 }
 
-function normalizeAnswerKey(answer: string): string {
-  return answer.replace(/\s+/g, '').toLowerCase();
-}
-
 /**
  * Waliduje spójność puli pytań Surfera: unikalne ID, 3 różne odpowiedzi,
  * zbalansowane znaczniki KaTeX `$`, opisy dostępności i pokrycie poziomów 1–3.
  */
 export function validateSurferPool(
-  pool: readonly SurferPoolItem[] = SURFER_E8_POOL
+  pool: readonly SurferPoolItem[] = SURFER_E8_POOL,
+  validChapters: ReadonlySet<string> = VALID_CHAPTER_IDS
 ): string[] {
   const errors: string[] = [];
   const seenIds = new Set<string>();
@@ -938,7 +941,7 @@ export function validateSurferPool(
     }
     seenIds.add(item.id);
 
-    if (!VALID_CHAPTER_IDS.has(item.chapterId)) {
+    if (!validChapters.has(item.chapterId)) {
       errors.push(`${item.id}: nieznany dział ${item.chapterId}`);
     }
     if (!item.prompt.trim() || !hasBalancedDollarDelimiters(item.prompt)) {
@@ -957,10 +960,11 @@ export function validateSurferPool(
       if (!ans.trim() || !hasBalancedDollarDelimiters(ans)) {
         errors.push(`${item.id}: niepoprawna odpowiedź "${ans}".`);
       }
-      normalized.add(normalizeAnswerKey(ans));
+      normalized.add(answerValueKey(ans));
     }
+    // Równoważne zapisy (0,5 i ½, 25% i ¼) to dwie poprawne bramki — też odrzucamy.
     if (normalized.size !== 3) {
-      errors.push(`${item.id}: odpowiedzi nie są parami różne.`);
+      errors.push(`${item.id}: odpowiedzi nie są parami różne (także co do wartości).`);
     }
 
     tierCounts[item.tier] += 1;
@@ -995,6 +999,8 @@ export function getSurferPoolByVersion(
     return SURFER_E8_POOL;
   }
   const prefix = `${SURFER_POOL_VERSION}:`;
+  if (poolVersion === `${prefix}polish`) return SURFER_POLISH_POOL;
+  if (poolVersion === `${prefix}english`) return SURFER_ENGLISH_POOL;
   if (poolVersion.startsWith(prefix)) {
     const chapterId = poolVersion.slice(prefix.length);
     if (VALID_CHAPTER_IDS.has(chapterId)) {

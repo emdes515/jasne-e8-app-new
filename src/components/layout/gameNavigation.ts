@@ -1,6 +1,6 @@
 // src/components/layout/gameNavigation.ts
 // Kontrakt nawigacji kontekstowej gier (PR-09 ↔ PR-08), dobór najsłabszego
-// działu matematycznego dla Powtórek, postęp działów i obsługa 5 zakładek mobile.
+// działu matematycznego dla Powtórek, postęp działów i obsługa 6 zakładek mobile.
 
 import { MATH_GAMES_CATALOG } from '../../data/games';
 import {
@@ -17,12 +17,13 @@ import type {
 } from '../../types/domain';
 import type { MathGameDefinition } from '../../types/games';
 
-/** Dokładnie 5 zakładek w mobilnym pasku dolnym (bez `games` i `ranking`). */
+/** Dokładnie 6 zakładek w mobilnym pasku dolnym (bez `games`, który otwiera się kontekstowo). */
 export const MOBILE_TAB_IDS = [
   'start',
   'learn',
   'vault',
   'exam',
+  'ranking',
   'profile',
 ] as const;
 
@@ -103,10 +104,9 @@ export function isMobileNavTab(
 }
 
 /**
- * Wyznacza zakładkę podświetloną w 5-kolumnowym dolnym pasku mobilnym.
+ * Wyznacza zakładkę podświetloną w 6-kolumnowym dolnym pasku mobilnym.
  * Gdy użytkownik otworzył widok `games` z zakładki mobilnej (`start`, `learn`,
- * `vault`, itp.), podświetla zakładkę źródłową. Dla widoku `ranking` (do którego
- * na mobile wchodzi się ze Startu) podświetla `'start'`.
+ * `vault`, itp.), podświetla zakładkę źródłową. `ranking` ma własną zakładkę.
  */
 export function resolveMobileActiveTab(
   activeTab: NavTabId,
@@ -115,9 +115,8 @@ export function resolveMobileActiveTab(
   if (isMobileNavTab(activeTab)) {
     return activeTab;
   }
-  if (activeTab === 'ranking') {
-    return 'start';
-  }
+  // Mobile nie ma osobnego przycisku dla wymagań — podświetlamy Egzamin.
+  if (activeTab === 'requirements') return 'exam';
   if (activeTab === 'games' && isMobileNavTab(gamesSourceTab)) {
     return gamesSourceTab;
   }
@@ -137,18 +136,15 @@ export function canLaunchGames(guard: {
 
 /**
  * Zwraca `true`, gdy zapisany kontekst otwarcia gier jest nieaktualny
- * i należy go wyczyścić (np. po opuszczeniu gier, zmianie przedmiotu z Matematyki
- * albo wejściu w lekcję/egzamin).
+ * i należy go wyczyścić (np. po opuszczeniu gier albo wejściu w lekcję/egzamin).
  */
 export function shouldClearGamesLaunch(params: {
   activeTab: NavTabId;
-  activeSubject: SubjectId;
   lessonViewStage: LessonViewStage;
   examInProgress: boolean;
 }): boolean {
   return (
     params.activeTab !== 'games' ||
-    params.activeSubject !== 'math' ||
     params.lessonViewStage !== 'none' ||
     params.examInProgress
   );

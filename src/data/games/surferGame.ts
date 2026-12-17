@@ -14,16 +14,17 @@ export const LUMI_MATH_SURFER_GAME: Extract<
   subjectId: 'math',
   name: 'Lumi Surfer',
   shortDescription:
-    'Nieskończony bieg po 3 torach — 10 s na start, rosnące tempo i prawdziwe zadania E8.',
+    'Bieg bez końca po 3 torach — biegniesz, dopóki masz tarcze. Rosnące tempo i prawdziwe zadania E8.',
   chapterIds: [...ALL_MATH_CHAPTER_IDS],
   featured: true,
   engineType: 'lumi_math_surfer',
   config: {
     poolVersion: SURFER_POOL_VERSION,
-    totalGates: 30,
+    // Bieg trwa do utraty 3 tarcz; to tylko twardy limit bramek dla replayu na serwerze.
+    totalGates: 200,
     laneCount: 3,
-    baseSpeed: 4.8,
-    maxSpeed: 15.6,
+    baseSpeed: 8,
+    maxSpeed: 19,
     minReadTimeMs: 2800,
   },
 };

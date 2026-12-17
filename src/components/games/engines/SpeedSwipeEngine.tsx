@@ -179,10 +179,12 @@ export function SpeedSwipeEngine({
               ? card.rightChoice
               : (card.middleChoice ?? '');
         onRecordMistake?.({
-          prompt: card.formula ? `${card.prompt} (${card.formula})` : card.prompt,
-          chosenLabel,
-          correctLabel,
-          note: card.trapNote,
+          prompt: card.formula
+            ? `${card.prompt} (${ensureMathDelimiters(card.formula, true)})`
+            : card.prompt,
+          chosenLabel: ensureMathDelimiters(chosenLabel),
+          correctLabel: ensureMathDelimiters(correctLabel),
+          note: ensureMathDelimiters(card.trapNote),
         });
         controller.onMoveWrong(card.trapNote);
         setStreak(0);

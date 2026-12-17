@@ -7,7 +7,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, CircleDot, X } from 'lucide-react';
-import type { PairConnectConfig } from '../../../types/games';
+import type { GameTileContent, PairConnectConfig } from '../../../types/games';
 import type { GameEngineRoundController } from './GameEngineHost';
 import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
 import { TactileButton } from '../../ui/TactileButton';
@@ -103,6 +103,11 @@ interface LineCoords {
   y2: number;
 }
 
+interface PairTile {
+  id: string;
+  content: GameTileContent;
+}
+
 const WRONG_FLASH_MS = 900;
 
 export function PairConnectEngine({
@@ -111,9 +116,25 @@ export function PairConnectEngine({
   roundKey = 0,
 }: PairConnectEngineProps) {
   const reducedMotion = useHydrationSafeReducedMotion();
-  const rightOrder = useMemo(
-    () => shuffled(config.pairs, mulberry32(roundKey * 689287499 + 7)),
-    [config.pairs, roundKey]
+  const decoys = config.decoys ?? [];
+  // Zmyłki trafiają do kolumn wymieszane z parami; bez nich lewa kolumna zachowuje kolejność.
+  const leftTiles = useMemo(() => {
+    const base: PairTile[] = config.pairs.map((p) => ({ id: p.id, content: p.left }));
+    const extra: PairTile[] = (config.decoys ?? []).filter((d) => d.side === 'left');
+    return extra.length
+      ? shuffled([...base, ...extra], mulberry32(roundKey * 374761393 + 3))
+      : base;
+  }, [config.pairs, config.decoys, roundKey]);
+  const rightTiles = useMemo(
+    () =>
+      shuffled(
+        [
+          ...config.pairs.map((p): PairTile => ({ id: p.id, content: p.right })),
+          ...(config.decoys ?? []).filter((d) => d.side === 'right'),
+        ],
+        mulberry32(roundKey * 689287499 + 7)
+      ),
+    [config.pairs, config.decoys, roundKey]
   );
 
   const [connections, setConnections] = useState<PairConnection[]>([]);
@@ -217,9 +238,12 @@ export function PairConnectEngine({
           lockConnection({ leftId, rightId }, next);
         } else {
           const leftPair = config.pairs.find((p) => p.id === leftId);
+          const hitDecoy = decoys.some((d) => d.id === leftId || d.id === rightId);
           flashWrong(
             [`left:${leftId}`, `right:${rightId}`],
-            leftPair?.explanation ?? 'To nie jest pasująca para.',
+            hitDecoy
+              ? 'To zmyłka — jeden z wybranych kafelków do niczego tu nie pasuje.'
+              : (leftPair?.explanation ?? 'To nie jest pasująca para.'),
             () => undefined
           );
         }
@@ -232,7 +256,7 @@ export function PairConnectEngine({
       setSelectedLeftId(null);
       setSelectedRightId(null);
     },
-    [config.checkMode, config.pairs, connections, flashWrong, lockConnection]
+    [config.checkMode, config.pairs, connections, decoys, flashWrong, lockConnection]
   );
 
   const handleTileClick = useCallback(
@@ -307,7 +331,7 @@ export function PairConnectEngine({
   }, [config.pairs, connections, controller, finishIfComplete, flashWrong]);
 
   const renderTile = (
-    pair: PairConnectConfig['pairs'][number],
+    pair: PairTile,
     column: 'left' | 'right',
     position: number,
     connectionIndex: number | null
@@ -321,7 +345,7 @@ export function PairConnectEngine({
       column === 'left'
         ? leftTileRefs.current
         : rightTileRefs.current;
-    const tileContent = column === 'left' ? pair.left : pair.right;
+    const tileContent = pair.content;
     const tileAriaText = getTileAriaText(tileContent);
 
     return (
@@ -384,6 +408,9 @@ export function PairConnectEngine({
 
   return (
     <div className="px-0.5">
+      {config.prompt && (
+        <p className="mb-3 text-sm font-bold text-[var(--text-primary)]">{config.prompt}</p>
+      )}
       <div ref={containerRef} className="relative">
         <svg
           aria-hidden="true"
@@ -405,12 +432,12 @@ export function PairConnectEngine({
         </svg>
         <div className="grid grid-cols-2 gap-2">
           <ul className="flex flex-col gap-2" aria-label="Kolumna lewa">
-            {config.pairs.map((pair, idx) =>
+            {leftTiles.map((pair, idx) =>
               renderTile(pair, 'left', idx, connectionIndexFor(pair.id, 'left'))
             )}
           </ul>
           <ul className="flex flex-col gap-2" aria-label="Kolumna prawa">
-            {rightOrder.map((pair, idx) =>
+            {rightTiles.map((pair, idx) =>
               renderTile(pair, 'right', idx, connectionIndexFor(pair.id, 'right'))
             )}
           </ul>
@@ -420,6 +447,7 @@ export function PairConnectEngine({
       {config.checkMode === 'instant' ? (
         <p className="mt-3 text-center text-xs text-[var(--text-secondary)]">
           Dotknij kafelek z lewej, a następnie pasujący z prawej (lub odwrotnie).
+          {decoys.length > 0 && ' Uwaga: część kafelków nie pasuje do niczego — nie łącz ich.'}
         </p>
       ) : (
         <div className="mt-3 flex justify-center">

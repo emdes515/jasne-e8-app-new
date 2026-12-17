@@ -20,6 +20,7 @@ import { MathText } from '../../ui/MathText';
 // ---------------------------------------------------------------------------
 
 export const MEMORY_GRID_PRESETS = {
+  '2x4': { cols: 4, pairs: 4 },
   '3x4': { cols: 3, pairs: 6 },
   '4x4': { cols: 4, pairs: 8 },
 } as const;
@@ -72,6 +73,8 @@ export interface MemoryMatchEngineProps {
   roundKey?: number;
 }
 
+const MEMORY_PEEK_MS = 2000;
+
 export function MemoryMatchEngine({
   config,
   controller,
@@ -92,30 +95,52 @@ export function MemoryMatchEngine({
   const [moves, setMoves] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
-  const lockRef = useRef(false);
+  // Na starcie wszystkie karty są odkryte przez PEEK_MS, potem się zakrywają i zaczyna gra.
+  const [peeking, setPeeking] = useState(true);
+  const [prevDeckSeed, setPrevDeckSeed] = useState(deckSeed);
+  const lockRef = useRef(true);
   const mismatchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Lustrzane kopie stanu do synchronicznej obsługi szybkich kliknięć.
+  const flippedKeysRef = useRef<string[]>([]);
+  const matchedPairIdsRef = useRef<Set<string>>(new Set());
+
+  if (prevDeckSeed !== deckSeed) {
+    setPrevDeckSeed(deckSeed);
+    setPeeking(true);
+  }
 
   useEffect(() => () => {
     if (mismatchTimerRef.current !== null) clearTimeout(mismatchTimerRef.current);
   }, []);
 
   useEffect(() => {
-    if (!config.showTimer) return;
+    lockRef.current = true;
+    const timer = setTimeout(() => {
+      lockRef.current = false;
+      setPeeking(false);
+    }, MEMORY_PEEK_MS);
+    return () => clearTimeout(timer);
+  }, [deckSeed]);
+
+  useEffect(() => {
+    if (!config.showTimer || peeking) return;
     const startedAt = Date.now();
     const interval = setInterval(() => {
       setElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
     }, 1000);
     return () => clearInterval(interval);
-  }, [config.showTimer, deckSeed]);
+  }, [config.showTimer, deckSeed, peeking]);
 
   const handleCardClick = useCallback(
     (card: MemoryCard) => {
       if (lockRef.current) return;
-      if (matchedPairIds.has(card.pairId)) return;
-      if (flippedKeys.includes(card.key)) return;
-      if (flippedKeys.length >= 2) return;
+      if (matchedPairIdsRef.current.has(card.pairId)) return;
+      const currentFlipped = flippedKeysRef.current;
+      if (currentFlipped.includes(card.key)) return;
+      if (currentFlipped.length >= 2) return;
 
-      const nextFlipped = [...flippedKeys, card.key];
+      const nextFlipped = [...currentFlipped, card.key];
+      flippedKeysRef.current = nextFlipped;
       setFlippedKeys(nextFlipped);
       setHint(null);
 
@@ -126,9 +151,11 @@ export function MemoryMatchEngine({
       const outcome = resolveMemoryFlip(first, card);
 
       if (outcome === 'match') {
-        const nextMatched = new Set(matchedPairIds);
+        const nextMatched = new Set(matchedPairIdsRef.current);
         nextMatched.add(card.pairId);
+        matchedPairIdsRef.current = nextMatched;
         setMatchedPairIds(nextMatched);
+        flippedKeysRef.current = [];
         setFlippedKeys([]);
         controller.onMoveCorrect();
         controller.onProgress(nextMatched.size, totalPairs);
@@ -136,26 +163,20 @@ export function MemoryMatchEngine({
       } else if (outcome === 'mismatch') {
         lockRef.current = true;
         setMismatchKeys(nextFlipped);
-        const note = config.pairs.find((pair) => pair.id === first?.pairId)?.hint
-          ?? 'Zapamiętaj położenie kart i spróbuj ponownie.';
+        // Neutralna podpowiedź: nie zdradzamy poprawnej pary, bo karty zaraz się zakryją.
+        const note = 'Zapamiętaj położenie kart i spróbuj ponownie.';
         setHint(note);
         controller.onMoveWrong(note);
         mismatchTimerRef.current = setTimeout(() => {
+          flippedKeysRef.current = [];
           setFlippedKeys([]);
           setMismatchKeys([]);
           lockRef.current = false;
           mismatchTimerRef.current = null;
-        }, 750);
+        }, config.mismatchDelayMs ?? 750);
       }
     },
-    [
-      controller,
-      deck,
-      flippedKeys,
-      matchedPairIds,
-      config.pairs,
-      totalPairs,
-    ]
+    [config.mismatchDelayMs, controller, deck, totalPairs]
   );
 
   return (
@@ -181,6 +202,11 @@ export function MemoryMatchEngine({
           ))}
         </div>
       </div>
+      {peeking && (
+        <p role="status" className="mb-2 text-center text-sm font-bold text-[var(--accent-text)]">
+          Zapamiętaj karty — za chwilę zostaną zakryte.
+        </p>
+      )}
       <ul
         className={`grid gap-2.5 sm:gap-3 ${
           preset.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'
@@ -188,7 +214,7 @@ export function MemoryMatchEngine({
       >
         {deck.map((card, index) => {
           const isMatched = matchedPairIds.has(card.pairId);
-          const isFaceUp = isMatched || flippedKeys.includes(card.key);
+          const isFaceUp = peeking || isMatched || flippedKeys.includes(card.key);
           const isMismatch = mismatchKeys.includes(card.key);
           const cardAriaText = getTileAriaText(card.content);
           return (
