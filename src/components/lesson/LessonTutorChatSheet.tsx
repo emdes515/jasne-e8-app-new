@@ -2,8 +2,10 @@
 
 // src/components/lesson/LessonTutorChatSheet.tsx
 // Czat z Lumi dla lekcji (`theory` / `tasks`) oraz trybu ogólnego (`general`).
-// Konta z Pass E8 Pro wysyłają pytanie do BFF `/api/ai/lesson-chat`; konta darmowe
-// i goście widzą statyczną wskazówkę oraz spokojną kartę Pass E8 Pro.
+// Konta z Pass E8 Pro i zalogowane konta darmowe (dzienny limit 3 pytań) wysyłają
+// pytanie do BFF `/api/ai/lesson-chat`; po wyczerpaniu limitu serwer zwraca
+// 403 `pro_required` i czat płynnie przechodzi na kartę Pass E8 Pro. Goście
+// i konta anonimowe widzą statyczną wskazówkę oraz kartę Pass E8 Pro.
 
 import React, { useId, useRef, useState } from 'react';
 import { BookOpen, LockKeyhole, LogIn, MessageCircleQuestion, RotateCcw, Send, Sparkles } from 'lucide-react';
@@ -18,6 +20,7 @@ import {
   LESSON_CHAT_MAX_QUESTION_LENGTH,
   LESSON_CHAT_MIN_QUESTION_LENGTH,
   buildLessonChatRequest,
+  formatLessonChatFreeBadge,
   getLessonChatStarterPrompts,
   getLessonChatSubjectLabel,
   type LessonChatAccess,
@@ -54,11 +57,15 @@ interface ChatMessage {
 function AccessNotice({
   access,
   freeHint,
+  freeDailyExhausted,
 }: {
   access: LessonChatAccess;
   freeHint: string;
+  /** Dzienny limit darmowych pytań wyczerpany (lokalnie albo po 403 od serwera). */
+  freeDailyExhausted: boolean;
 }) {
   const isGuest = access === 'sign_in';
+  const freeUsedUp = !isGuest && freeDailyExhausted;
   return (
     <div className="space-y-3.5">
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
@@ -86,12 +93,18 @@ function AccessNotice({
           </span>
           <div className="min-w-0">
             <p className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-              {isGuest ? 'Zaloguj się, żeby rozmawiać z Lumi' : 'Pełny czat z Lumi w Pass E8 Pro'}
+              {isGuest
+                ? 'Zaloguj się, żeby rozmawiać z Lumi'
+                : freeUsedUp
+                  ? 'Darmowe pytania na dziś się skończyły'
+                  : 'Pełny czat z Lumi w Pass E8 Pro'}
             </p>
             <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
               {isGuest
                 ? 'Konto zapisuje postępy i odblokowuje wskazówki dopasowane do Twojego kroku. Bez konta korzystasz z darmowej wskazówki powyżej.'
-                : 'Lumi odpowie na pytanie o konkretny krok lekcji, zadanie, wzór albo pułapkę CKE — bez wychodzenia z materiału. Wskazówka statyczna powyżej zostaje zawsze bezpłatna.'}
+                : freeUsedUp
+                  ? 'Wykorzystałeś dziś wszystkie darmowe pytania do Lumi. Pass E8 Pro odblokowuje pełny czat bez dziennego limitu — wskazówka statyczna powyżej zostaje zawsze bezpłatna.'
+                  : 'Lumi odpowie na pytanie o konkretny krok lekcji, zadanie, wzór albo pułapkę CKE — bez wychodzenia z materiału. Wskazówka statyczna powyżej zostaje zawsze bezpłatna.'}
             </p>
           </div>
         </div>
@@ -141,6 +154,8 @@ function LessonTutorConversation({
   uid,
   access,
   checking,
+  hasProPass,
+  dailyFreeChecksRemaining,
   freeHint,
 }: LessonTutorChatSheetProps) {
   const inputId = useId();
@@ -154,9 +169,16 @@ function LessonTutorConversation({
   const [error, setError] = useState<string | null>(null);
   const [failedRequest, setFailedRequest] = useState<LessonChatRequest | null>(null);
   const [serverUpgrade, setServerUpgrade] = useState(false);
+  // Optymistyczne odjęcie wykorzystanego darmowego pytania po udanej odpowiedzi,
+  // żeby licznik na plakietce był uczciwy w obrębie jednej rozmowy.
+  const [extraUsed, setExtraUsed] = useState(0);
   const nextMessageId = useRef(0);
 
   const canChat = uid !== null && access === 'pro_chat' && !serverUpgrade;
+  const freeChecksRemaining =
+    hasProPass || dailyFreeChecksRemaining === null
+      ? null
+      : Math.max(0, dailyFreeChecksRemaining - extraUsed);
   const trimmedLength = question.trim().length;
   const tooShort = trimmedLength > 0 && trimmedLength < LESSON_CHAT_MIN_QUESTION_LENGTH;
   const submitDisabled =
@@ -189,6 +211,7 @@ function LessonTutorConversation({
 
     if (result.status === 'ok') {
       setFailedRequest(null);
+      setExtraUsed((count) => count + 1);
       pushMessage('lumi', result.answer);
     } else if (result.status === 'upgrade_required') {
       setFailedRequest(null);
@@ -295,7 +318,11 @@ function LessonTutorConversation({
             Sprawdzamy dostęp do czatu Lumi…
           </p>
         ) : !canChat ? (
-          <AccessNotice access={access} freeHint={freeHint} />
+          <AccessNotice
+            access={access}
+            freeHint={freeHint}
+            freeDailyExhausted={!hasProPass && (access === 'upgrade' || serverUpgrade)}
+          />
         ) : (
           <>
             <div
@@ -368,6 +395,12 @@ function LessonTutorConversation({
                 </p>
               )}
             </div>
+
+            {freeChecksRemaining !== null && (
+              <p className="px-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                {formatLessonChatFreeBadge(freeChecksRemaining)}
+              </p>
+            )}
 
             <form onSubmit={submit} className="space-y-2">
               <label

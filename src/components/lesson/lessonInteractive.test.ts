@@ -11,6 +11,7 @@ import {
   selectLessonMiniGame,
 } from '../../data/lessonMiniGames';
 import {
+  LESSON_CHAT_FREE_DAILY_AI_CHECKS,
   LESSON_CHAT_MAX_ANSWER_LENGTH,
   LESSON_CHAT_MAX_HISTORY_MESSAGES,
   LESSON_CHAT_MAX_QUESTION_LENGTH,
@@ -18,10 +19,13 @@ import {
   buildLessonChatRequest,
   buildLessonTaskContext,
   classifyLessonChatHttpError,
+  formatLessonChatFreeBadge,
   getLessonChatStarterPrompts,
   isLessonChatResponse,
   isPassE8ProClaim,
   isPassE8ProEntitlement,
+  lessonChatWarsawDay,
+  readDailyFreeChecksUsed,
   resolveLessonChatAccess,
   shouldShowGlobalLumiTutor,
 } from '../../lib/lessonChat';
@@ -210,14 +214,49 @@ test('rozpoznaje poprawną odpowiedź Lumi i odrzuca błędne kształty', () => 
   assert.equal(isLessonChatResponse(null), false);
 });
 
-test('konto bez Pass E8 Pro dostaje kartę ulepszenia, gość — zachętę do logowania', () => {
+test('zalogowane konto bez Pro czatuje w dziennym limicie, gość — zachęta do logowania', () => {
   assert.equal(
     resolveLessonChatAccess({ hasStudentAccount: true, hasProPass: true }),
     'pro_chat'
   );
+  // Darmowe codzienne pytania: licznik znany i poniżej limitu.
+  assert.equal(
+    resolveLessonChatAccess({
+      hasStudentAccount: true,
+      hasProPass: false,
+      dailyFreeChecksUsed: 0,
+    }),
+    'pro_chat'
+  );
+  assert.equal(
+    resolveLessonChatAccess({
+      hasStudentAccount: true,
+      hasProPass: false,
+      dailyFreeChecksUsed: LESSON_CHAT_FREE_DAILY_AI_CHECKS - 1,
+    }),
+    'pro_chat'
+  );
+  // Limit wyczerpany — karta Pass E8 Pro.
+  assert.equal(
+    resolveLessonChatAccess({
+      hasStudentAccount: true,
+      hasProPass: false,
+      dailyFreeChecksUsed: LESSON_CHAT_FREE_DAILY_AI_CHECKS,
+    }),
+    'upgrade'
+  );
+  // Nieznany stan przed odczytem uprawnień — czat optymistycznie, limit pilnuje serwer.
   assert.equal(
     resolveLessonChatAccess({ hasStudentAccount: true, hasProPass: false }),
-    'upgrade'
+    'pro_chat'
+  );
+  assert.equal(
+    resolveLessonChatAccess({
+      hasStudentAccount: true,
+      hasProPass: false,
+      dailyFreeChecksUsed: null,
+    }),
+    'pro_chat'
   );
   assert.equal(
     resolveLessonChatAccess({ hasStudentAccount: false, hasProPass: false }),
@@ -227,6 +266,44 @@ test('konto bez Pass E8 Pro dostaje kartę ulepszenia, gość — zachętę do l
   assert.equal(
     resolveLessonChatAccess({ hasStudentAccount: false, hasProPass: true }),
     'sign_in'
+  );
+});
+
+test('czyta dzienny licznik darmowych sprawdzeń z dokumentu entitlements', () => {
+  const now = 1_700_000_000_000;
+  const day = lessonChatWarsawDay(now);
+  assert.equal(
+    readDailyFreeChecksUsed({ aiQuota: { dailyFreeUsed: 2, dailyFreeDay: day } }, now),
+    2
+  );
+  // Licznik z innego dnia (albo bez dnia) nie liczy się do dzisiejszego limitu.
+  assert.equal(
+    readDailyFreeChecksUsed({ aiQuota: { dailyFreeUsed: 5, dailyFreeDay: '2020-01-01' } }, now),
+    0
+  );
+  assert.equal(readDailyFreeChecksUsed({ aiQuota: { dailyFreeDay: day } }, now), 0);
+  assert.equal(readDailyFreeChecksUsed({}, now), 0);
+  // Nieczytelny dokument albo licznik — stan nieznany.
+  assert.equal(readDailyFreeChecksUsed(null, now), null);
+  assert.equal(readDailyFreeChecksUsed({ aiQuota: 'x' }, now), null);
+  assert.equal(
+    readDailyFreeChecksUsed({ aiQuota: { dailyFreeUsed: -1, dailyFreeDay: day } }, now),
+    null
+  );
+});
+
+test('plakietka dziennego limitu podaje pozostałe pytania i opcję Pro', () => {
+  assert.equal(
+    formatLessonChatFreeBadge(LESSON_CHAT_FREE_DAILY_AI_CHECKS),
+    `Darmowe pytania dziś: ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} · Pass E8 Pro bez limitu`
+  );
+  assert.equal(
+    formatLessonChatFreeBadge(1),
+    `Darmowe pytania dziś: 1 z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} · Pass E8 Pro bez limitu`
+  );
+  assert.equal(
+    formatLessonChatFreeBadge(0),
+    `Darmowe pytania dziś: 0 z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} · Pass E8 Pro bez limitu`
   );
 });
 
