@@ -64,6 +64,18 @@ const MAX_FRAME_S = 0.25;
 const TILE_EXIT_MS = 260;
 const MAX_TILES = 3;
 
+/** Poprawna polska odmiana: 1 bramka, 2–4 bramki (ale 12–14 bramek), 0 / 5+ bramek. */
+function formatGatesCount(count: number): string {
+  const abs = Math.abs(count);
+  if (abs === 1) return '1 bramka';
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} bramki`;
+  }
+  return `${count} bramek`;
+}
+
 interface FeedbackTile {
   id: number;
   kind: 'hit' | 'miss' | 'jump';
@@ -761,7 +773,7 @@ export function LumiMathSurferEngine({
 
         <div className="flex min-w-0 items-center gap-2">
           <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-2 text-sm font-bold leading-none tabular-nums text-[var(--text-primary)] shadow-md sm:px-4 sm:text-base">
-            {hud.gatesResolved} bramek
+            {formatGatesCount(hud.gatesResolved)}
             {state.gameStats.surferBestScore > 0 && ` · rekord ${state.gameStats.surferBestScore}`} · {speedFactor}×
           </span>
           <button

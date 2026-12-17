@@ -5,12 +5,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
   ChevronUp,
+  CloudOff,
   Coins,
   FileText,
   History,
   ListChecks,
   Loader2,
   Play,
+  RefreshCw,
   RotateCcw,
   Search,
 } from 'lucide-react';
@@ -353,11 +355,34 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                   </TactileButton>
                 </div>
               )}
+              {!sheetsLoading && sheetsError && subjectTasks.length > 0 && (
+                <div
+                  role="status"
+                  className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left"
+                >
+                  <div className="flex items-center justify-center sm:justify-start gap-2.5 min-w-0">
+                    <CloudOff className="w-4 h-4 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+                    <p className="text-xs font-semibold text-[var(--text-secondary)] leading-snug">
+                      Arkusze z chmury są chwilowo niedostępne — możesz ćwiczyć lokalnie
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void refreshSheets()}
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Odśwież</span>
+                  </button>
+                </div>
+              )}
               <RealCkeSheetsTab
                 subjectLabel={subjectName}
                 sheets={cloudSheets}
                 loading={sheetsLoading}
-                error={sheetsError}
+                // Gdy są lokalne zadania, własny spokojny pasek niżej zastępuje
+                // wielki czerwony komunikat o błędzie pobierania arkuszy.
+                error={subjectTasks.length > 0 ? undefined : sheetsError}
                 getResolvedTaskCount={(sheet) =>
                   contentRegistry.getResolvedTasksForSheet(sheet).length
                 }

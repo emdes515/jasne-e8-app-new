@@ -41,7 +41,9 @@ export function GlobalLumiTutorHost({
   if (
     !shouldShowGlobalLumiTutor({ focusMode, isDirectGameSession }) ||
     activeTab === 'games' ||
-    activeTab === 'requirements'
+    activeTab === 'requirements' ||
+    activeTab === 'exam' ||
+    activeTab === 'vault'
   ) {
     return null;
   }
