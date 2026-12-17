@@ -289,10 +289,11 @@ export function LumiMathSurferEngine({
 
     void init();
 
+    const tileTimers = tileTimersRef.current;
     return () => {
       cancelled = true;
-      tileTimersRef.current.forEach(clearTimeout);
-      tileTimersRef.current.clear();
+      tileTimers.forEach(clearTimeout);
+      tileTimers.clear();
       setTiles([]);
     };
   }, [config, controller, hasStudentAccount, roundKey]);
