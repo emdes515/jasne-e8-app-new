@@ -1,6 +1,6 @@
 // src/data/mathLessonMock.ts
 
-import type { AppState, LessonDefinition, SubjectId } from '../types/domain';
+import type { AppState, LessonDefinition, SubjectId, TaskDefinition } from '../types/domain';
 import { MATH_LESSON_1_2, MATH_LESSON_1_3 } from './mathExtraLessons';
 
 export interface ChapterNodeMeta {
@@ -27,9 +27,8 @@ export const MATH_LESSON_1_1: LessonDefinition = {
   id: 'lesson:1.1',
   nodeNumber: '1.1',
   subjectId: 'math',
-  // Numeracja jak w SUBJECT_CHAPTERS.math: dział 2 = potęgi i pierwiastki (dział 1 = ułamki i procenty).
-  chapterNumber: 2,
-  chapterTitle: 'Potęgi, pierwiastki i notacja wykładnicza',
+  chapterNumber: 1,
+  chapterTitle: 'Liczby, ułamki, procenty i zadania tekstowe',
   title: 'Potęgi i pierwiastki w zadaniach E8',
   subtitle: 'Teoria i 5 zadań',
   rewardCoins: 20,
@@ -110,6 +109,9 @@ export const MATH_LESSON_1_1: LessonDefinition = {
     {
       id: 'math_l1_t1',
       subjectId: 'math',
+      chapterId: 'math_ch01',
+      origin: { kind: 'jasne_original' },
+      maxPoints: 1,
       type: 'abcd',
       topicTag: 'Działania na potęgach',
       prompt: 'Wartość wyrażenia $\\frac{3^8 \\cdot 3^4}{3^{10}}$ wynosi:',
@@ -131,6 +133,9 @@ export const MATH_LESSON_1_1: LessonDefinition = {
     {
       id: 'math_l1_t2',
       subjectId: 'math',
+      chapterId: 'math_ch01',
+      origin: { kind: 'jasne_original' },
+      maxPoints: 1,
       type: 'true_false',
       topicTag: 'Własności pierwiastków',
       prompt:
@@ -151,6 +156,9 @@ export const MATH_LESSON_1_1: LessonDefinition = {
     {
       id: 'math_l1_t3',
       subjectId: 'math',
+      chapterId: 'math_ch01',
+      origin: { kind: 'jasne_original' },
+      maxPoints: 1,
       type: 'abcd',
       topicTag: 'Wyłączanie czynnika przed pierwiastek',
       prompt: 'Liczba $\\sqrt{50}$ jest równa:',
@@ -171,6 +179,9 @@ export const MATH_LESSON_1_1: LessonDefinition = {
     {
       id: 'math_l1_t4',
       subjectId: 'math',
+      chapterId: 'math_ch01',
+      origin: { kind: 'jasne_original' },
+      maxPoints: 1,
       type: 'numeric',
       topicTag: 'Kolejność działań z potęgami',
       prompt: 'Oblicz wartość wyrażenia $2^4 + \\sqrt{81} - 5^2$. Wpisz wynik liczbowy:',
@@ -185,8 +196,12 @@ export const MATH_LESSON_1_1: LessonDefinition = {
     {
       id: 'math_l1_t5',
       subjectId: 'math',
+      chapterId: 'math_ch01',
+      origin: { kind: 'jasne_cke_variant' },
+      maxPoints: 2,
       type: 'open',
-      topicTag: 'Zadanie otwarte CKE (2 pkt)',
+      openKind: 'open_calculation',
+      topicTag: 'Pole kwadratu i objętość sześcianu',
       prompt:
         'Kwadrat ma pole równe $49\\text{ cm}^2$, a sześcian ma objętość równą $27\\text{ cm}^3$. Oblicz sumę długości boku tego kwadratu i krawędzi tego sześcianu. Zapisz obliczenia.',
       correctAnswer: '10',
@@ -205,6 +220,99 @@ export const MATH_LESSON_1_1: LessonDefinition = {
     },
   ],
 };
+
+// Osobna powtórka obejmuje siedem typów zadań i zachowuje pięć zadań w lekcji 1.1.
+export const MATH_CKE_EXAMPLES: TaskDefinition[] = [
+  MATH_LESSON_1_1.tasks[0],
+  {
+    id: 'math_l1_pf',
+    subjectId: 'math',
+    chapterId: 'math_ch01',
+    origin: { kind: 'jasne_cke_variant' },
+    type: 'true_false_multi',
+    maxPoints: 1,
+    topicTag: 'Działania na potęgach',
+    prompt: 'Oceń prawdziwość podanych równości.',
+    statements: [
+      { id: '1', text: '$2^3 \\cdot 2^4 = 2^7$' },
+      { id: '2', text: '$(2^3)^4 = 2^7$' },
+    ],
+    correctAnswer: 'PF',
+    explanation: 'W iloczynie dodajemy wykładniki, więc $3+4=7$. Przy potęgowaniu potęgi mnożymy je, więc $3\\cdot4=12$.',
+    hints: [
+      'Zwróć uwagę na nawias w drugiej równości.',
+      'Zapisz obie lewe strony jako iloczyny dwójek.',
+      'Policz czynniki w każdym iloczynie i porównaj ich liczbę z wykładnikiem po prawej stronie.',
+    ],
+  },
+  {
+    id: 'math_l1_dual',
+    subjectId: 'math',
+    chapterId: 'math_ch01',
+    origin: { kind: 'jasne_cke_variant' },
+    type: 'dual_choice',
+    maxPoints: 1,
+    topicTag: 'Stopień pierwiastka',
+    prompt: 'Uzupełnij oba zdania. Pierwiastek kwadratowy z $64$ wynosi ___. Pierwiastek sześcienny z $64$ wynosi ___.',
+    options: [{ id: 'A', label: '$8$' }, { id: 'B', label: '$32$' }],
+    reasons: [{ id: 'C', label: '$6$' }, { id: 'D', label: '$4$' }],
+    correctAnswer: 'AD',
+    explanation: 'Ponieważ $8^2=64$ i $4^3=64$, otrzymujemy kolejno $8$ oraz $4$.',
+    hints: [
+      'Sprawdź, jaki stopień ma każdy pierwiastek.',
+      'W pierwszej luce szukasz liczby, której kwadrat wynosi 64.',
+      'Dla drugiej luki podnieś każdą proponowaną liczbę do trzeciej potęgi.',
+    ],
+  },
+  {
+    id: 'math_l1_reason',
+    subjectId: 'math',
+    chapterId: 'math_ch01',
+    origin: { kind: 'jasne_cke_variant' },
+    type: 'choice_with_reason',
+    maxPoints: 1,
+    topicTag: 'Szacowanie pierwiastków',
+    prompt: 'Czy $\\sqrt{70}$ jest większy od $8$? Wybierz odpowiedź i jej uzasadnienie.',
+    options: [{ id: 'A', label: 'Tak' }, { id: 'B', label: 'Nie' }],
+    reasons: [
+      { id: '1', label: '$70 < 9^2$.' },
+      { id: '2', label: '$70 > 8^2$.' },
+      { id: '3', label: '$70 > 8$.' },
+    ],
+    correctAnswer: 'A2',
+    explanation: 'Obie liczby są dodatnie. Ponieważ $70>8^2=64$, to $\\sqrt{70}>8$.',
+    hints: [
+      'Obie porównywane liczby są dodatnie.',
+      'Porównaj ich kwadraty.',
+      'Wskaż nierówność, która rozstrzyga porównanie właśnie z ósemką.',
+    ],
+  },
+  MATH_LESSON_1_1.tasks[3],
+  MATH_LESSON_1_1.tasks[4],
+  {
+    id: 'math_l1_proof',
+    subjectId: 'math',
+    chapterId: 'math_ch01',
+    origin: { kind: 'jasne_cke_variant' },
+    type: 'open',
+    openKind: 'open_proof',
+    maxPoints: 2,
+    topicTag: 'Podzielność sumy potęg',
+    prompt: 'Wykaż, że liczba $2^{10}+2^{11}$ jest podzielna przez $3$. Zapisz uzasadnienie.',
+    correctAnswer: '2^10 + 2^11 = 2^10 · (1 + 2) = 3 · 2^10',
+    rubric: {
+      keywords: ['2^10', '1 + 2', '3', 'wielokrotność', 'podzielna'],
+      expectedResult: '2^10 + 2^11 = 2^10 · (1 + 2) = 3 · 2^10',
+      resultOnly: false,
+    },
+    explanation: 'Wyłączamy wspólny czynnik. Mamy $2^{10}+2^{11}=2^{10}(1+2)=3\\cdot 2^{10}$. Ponieważ $2^{10}$ jest liczbą całkowitą, suma jest wielokrotnością trójki.',
+    hints: [
+      'Poszukaj wspólnego czynnika obu składników.',
+      'Zapisz większą potęgę jako iloczyn mniejszej potęgi i dwójki.',
+      'Wyłącz wspólną potęgę przed nawias. Co wynika z wartości wyrażenia w nawiasie?',
+    ],
+  },
+];
 
 export const MATH_LESSONS = [MATH_LESSON_1_1, MATH_LESSON_1_2, MATH_LESSON_1_3];
 

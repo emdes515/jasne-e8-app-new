@@ -2,11 +2,13 @@
 
 import { TaskDefinition } from '../types/domain';
 import { CKE_MATH_TASKS } from './ckeMathSheets';
-import { MATH_LESSONS } from './mathLessonMock';
+import { MATH_CKE_EXAMPLES, MATH_LESSONS } from './mathLessonMock';
 
 export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   {
     id: 'math_exam_t1',
+    origin: { kind: 'jasne_cke_variant' },
+    maxPoints: 1,
     subjectId: 'math',
     chapterId: 'math_ch01',
     type: 'abcd',
@@ -29,6 +31,8 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   },
   {
     id: 'math_exam_t2',
+    origin: { kind: 'jasne_original' },
+    maxPoints: 1,
     subjectId: 'math',
     chapterId: 'math_ch05',
     type: 'true_false',
@@ -49,6 +53,8 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   },
   {
     id: 'math_exam_t3',
+    origin: { kind: 'jasne_cke_variant' },
+    maxPoints: 1,
     subjectId: 'math',
     chapterId: 'math_ch03',
     type: 'abcd',
@@ -70,6 +76,8 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   },
   {
     id: 'math_exam_t4',
+    origin: { kind: 'jasne_original' },
+    maxPoints: 1,
     subjectId: 'math',
     chapterId: 'math_ch04',
     type: 'numeric',
@@ -87,10 +95,13 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
   },
   {
     id: 'math_exam_t5',
+    origin: { kind: 'jasne_cke_variant' },
+    maxPoints: 2,
     subjectId: 'math',
     chapterId: 'math_ch01',
     type: 'open',
-    topicTag: 'Zadanie otwarte CKE (2 pkt)',
+    openKind: 'open_calculation',
+    topicTag: 'Obliczanie reszty z zakupów',
     prompt:
       'Kasia kupiła $3$ zeszyty po $4{,}50\\text{ zł}$ i długopis za $6{,}50\\text{ zł}$. Zapłaciła banknotem $50\\text{ zł}$. Ile reszty otrzymała? Zapisz obliczenia.',
     correctAnswer: '30',
@@ -110,6 +121,7 @@ export const MATH_MINI_EXAM_TASKS: TaskDefinition[] = [
 ];
 
 export const ALL_TASKS_BY_ID: Record<string, TaskDefinition> = [
+  ...MATH_CKE_EXAMPLES,
   ...MATH_LESSONS.flatMap((lesson) => lesson.tasks),
   ...MATH_MINI_EXAM_TASKS,
   ...CKE_MATH_TASKS,

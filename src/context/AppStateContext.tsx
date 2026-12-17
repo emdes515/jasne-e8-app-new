@@ -87,6 +87,8 @@ import {
   syncUserProgressToCloud,
 } from '../services/storage/cloudUserSync';
 
+// QA_UNLOCK_ALL_TASKS — tymczasowy tryb testowy. Wartość „false” przywraca zwykłe zasady.
+export const QA_UNLOCK_ALL_TASKS = process.env.NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS !== 'false';
 const MICRO_LESSON_LIMIT = 6;
 const EMPTY_GAME_STATS = createGameStats();
 
@@ -106,7 +108,7 @@ function selectMicroLessonTaskIds(
   tasks: Array<{ id: string }>,
   state: AppState
 ): string[] {
-  if (tasks.length <= MICRO_LESSON_LIMIT) {
+  if (QA_UNLOCK_ALL_TASKS || tasks.length <= MICRO_LESSON_LIMIT) {
     return tasks.map((t) => t.id);
   }
   const mistakeIds = new Set(state.mistakeBank.map((m) => m.taskId));
@@ -133,14 +135,18 @@ function buildCloudSyncSignature(state: AppState): string {
   ]);
 }
 
-function isStarterFreeLesson(lessonId: string): boolean {
+export function isLessonFreeToOpen(lessonId: string): boolean {
   return (
+    QA_UNLOCK_ALL_TASKS ||
     lessonId === MATH_LESSON_1_1.id ||
     lessonId === 'lesson:p1.1' ||
     lessonId === 'lesson:e1.1'
   );
 }
 
+function isSessionBlockedByHearts(hearts: number): boolean {
+  return !QA_UNLOCK_ALL_TASKS && hearts <= 0;
+}
 
 function parkActiveLesson(state: AppState, resumedId?: string) {
   const parked = { ...state.pausedLessons };
@@ -474,6 +480,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         heartRefillAnchorAt: heartRec.heartRefillAnchorAt,
       }, today);
       current = day.state;
+      if (QA_UNLOCK_ALL_TASKS && current.activeSession?.interruptedByZeroHearts) {
+        current = {
+          ...current,
+          activeSession: { ...current.activeSession, interruptedByZeroHearts: false },
+        };
+      }
 
       setState(withGameStats(current, EMPTY_GAME_STATS));
       setHydrated(true);
@@ -916,8 +928,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
 
   const canOpenLesson = useCallback((lessonId: string) => {
+    if (isLessonFreeToOpen(lessonId)) return true;
     const currentUser = getFirebaseAuthClient()?.currentUser;
-    return isStarterFreeLesson(lessonId) || Boolean(currentUser && !currentUser.isAnonymous);
+    return Boolean(currentUser && !currentUser.isAnonymous);
   }, []);
 
   const openLessonTheory = useCallback((lessonId?: string, review = false) => {
@@ -980,7 +993,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setLessonAccountRequest({ lessonId: lesson.id, action: 'tasks' });
       return false;
     }
-    if (!isStarterFreeLesson(lesson.id) && current.hearts <= 0) {
+    if (!isLessonFreeToOpen(lesson.id) && isSessionBlockedByHearts(current.hearts)) {
       playSound('wrong');
       setRescueModalOpen(true);
       return false;
@@ -1048,7 +1061,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     ): boolean => {
       const cur = stateRef.current;
 
-      if (source !== 'rescue' && cur.hearts <= 0) {
+      if (source !== 'rescue' && isSessionBlockedByHearts(cur.hearts)) {
         playSound('wrong');
         setRescueModalOpen(true);
         return false;
@@ -1309,9 +1322,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      const isFirstLesson = session.source === 'lesson' && isStarterFreeLesson(session.contentId);
+      const isFreeLesson = session.source === 'lesson' && isLessonFreeToOpen(session.contentId);
       const zeroHeartsReached =
-        !isFirstLesson && params.outcome === 'wrong' && nextHearts <= 0 && session.source !== 'rescue';
+        !isFreeLesson && params.outcome === 'wrong' && isSessionBlockedByHearts(nextHearts) && session.source !== 'rescue';
 
       // Accuracy stats (excluding practice sessions, per Section 6.3.2)
       let addPointsEarned = 0;
@@ -1418,7 +1431,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     playSound('tap');
 
     // If hearts ran out mid-session, stay in interrupted view
-    if (session.interruptedByZeroHearts && cur.hearts <= 0) {
+    if (session.interruptedByZeroHearts && isSessionBlockedByHearts(cur.hearts)) {
       return;
     }
 
@@ -1575,7 +1588,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const resumeActiveTasks = useCallback(() => {
     const { activeSession, hearts } = stateRef.current;
-    if (!activeSession || hearts <= 0) return;
+    if (!activeSession || isSessionBlockedByHearts(hearts)) return;
     if (activeSession.source === 'lesson') {
       startLessonTasks(activeSession.contentId);
       return;
@@ -2363,7 +2376,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const visibleLessonId = requestedLessonStage === 'theory' ? selectedLessonId :
     requestedLessonStage === 'tasks' ? state.activeSession?.reviewLessonId ??
       (state.activeSession?.source === 'lesson' ? state.activeSession.contentId : undefined) : undefined;
-  const lessonViewStage = visibleLessonId && !isStarterFreeLesson(visibleLessonId) && !hasStudentAccount
+  const lessonViewStage = visibleLessonId && !isLessonFreeToOpen(visibleLessonId) && !hasStudentAccount
     ? 'none' : requestedLessonStage;
   const lessonAccountRequired = lessonAccountRequest !== null;
   const pendingGameRecords = gameUid && gameRecordView?.uid === gameUid ? gameRecordView.pending : 0;
@@ -2371,7 +2384,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AppStateContextValue>(
     () => ({
       hydrated,
-      state: withGameStats(state, gameStats),
+      // QA_UNLOCK_ALL_TASKS — Bento wyłącza przycisk przy zerze serc. Zmieniamy
+      // wyłącznie widok teorii, bez zapisu dodatkowego serca w stanie użytkownika.
+      state: withGameStats(
+        QA_UNLOCK_ALL_TASKS && lessonViewStage === 'theory' && state.hearts === 0
+          ? { ...state, hearts: 1 }
+          : state,
+        gameStats
+      ),
       activeTab,
       setActiveTab,
       profileSection,
