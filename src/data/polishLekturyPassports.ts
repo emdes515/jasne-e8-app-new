@@ -512,7 +512,8 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           '**Powrót do Soplicowa:** Młody Tadeusz Soplica wraca ze szkół do rodzinnego dworku Sędziego, gdzie poznaje Zosię oraz zalotną Telimenę.',
           '**Spór o zamek:** Sędzia Soplica i Hrabia (podburzany przez mściwego Gerwazego) walczą o stary zamek Horeszków. Gerwazy organizuje zajazd na Soplicowo.',
           '**Tajemnica księdza Robaka:** Pokorny bernardyn i emisariusz niepodległościowy to w rzeczywistości Jacek Soplica, który przed laty w gniewie zastrzelił Stolnika Horeszkę.',
-          '**Odkupienie i finał (1812):** Podczas bitwy z Moskalami ksiądz Robak ratuje Gerwazego i Tadeusza, przed śmiercią uzyskuje przebaczenie wroga. Wiosną 1812 r. przybywają wojska polskie, a Tadeusz i Zosia biorą ślub przy dźwiękach poloneza.',
+          '**Odkupienie i finał (1812):** Podczas bitwy z Moskalami ksiądz Robak ratuje Gerwazego i Tadeusza. Przed śmiercią dowiaduje się od Gerwazego, że Stolnik mu przebaczył. Wiosną 1812 r. przybywają wojska polskie. Tadeusz i Zosia świętują zaręczyny, a finałową ucztę wieńczy polonez.',
+          '**Zakres obowiązkowy na E8:** księgi I, II, IV, X, XI i XII. W wypracowaniu możesz odwołać się do całego utworu.',
         ],
       },
       {
