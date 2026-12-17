@@ -44,6 +44,11 @@ import {
   saveGameDifficulty,
   type GameDifficulty,
 } from '../../data/games';
+import { resolveLanguageGameCategoryForChapter } from '../../data/games/languageGames';
+import {
+  getGamesCatalogForSubject,
+  getGamesForChapter,
+} from '../layout/gameNavigation';
 import {
   ALL_MATH_CHAPTER_IDS,
   type GameEngineType,
@@ -168,8 +173,13 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       launchedFromSource = false
     ) => {
       soundEngine.play('tap');
-      // Memory z polskiego/angielskiego nie ma miksu: zawsze startuje z pierwszą kategorią.
+      const mappedLanguageCategory =
+        baseGame.subjectId !== 'math'
+          ? resolveLanguageGameCategoryForChapter(baseGame.engineType, chapterId)
+          : null;
+      // Memory i Dyktando błędów z polskiego/angielskiego nie mają miksu: startują z kategorią działu lub pierwszą.
       const normalizedChapter =
+        mappedLanguageCategory ??
         normalizeChapterId(chapterId) ??
         (baseGame.engineType === 'memory_match' && baseGame.subjectId !== 'math'
           ? LANGUAGE_MEMORY_CATEGORIES[baseGame.subjectId as 'polish' | 'english'][0].id
@@ -228,26 +238,50 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
   // Obsługa intencji wejścia ze Startu / Nauki / Powtórek (`catalog` | `game` | `quickRound`)
   useEffect(() => {
     const sig = buildLaunchSignature(launch);
-    if (!sig || sig === appliedLaunchSigRef.current) return;
-    if (state.activeSubject !== 'math') return;
-    appliedLaunchSigRef.current = sig;
+    if (!sig) {
+      appliedLaunchSigRef.current = '';
+      return;
+    }
+    if (sig === appliedLaunchSigRef.current) return;
 
-    queueMicrotask(() => {
-      const targetChapter = normalizeChapterId(launch?.chapterId);
-      if (launch?.mode === 'game' && launch.gameId) {
-        const target = resolveGameByIdOrLegacy(launch.gameId);
-        if (target) {
-          openFlagshipGame(target, targetChapter, true);
+    const subjectCatalog = getGamesCatalogForSubject(state.activeSubject);
+    if (launch?.mode === 'game' && launch.gameId) {
+      const target =
+        subjectCatalog.find((game) => game.id === launch.gameId) ??
+        (state.activeSubject === 'math'
+          ? resolveGameByIdOrLegacy(launch.gameId)
+          : undefined);
+      if (!target) return;
+      appliedLaunchSigRef.current = sig;
+      queueMicrotask(() => {
+        openFlagshipGame(target, launch.chapterId ?? null, true);
+      });
+      return;
+    }
+
+    if (launch?.mode === 'quickRound') {
+      appliedLaunchSigRef.current = sig;
+      queueMicrotask(() => {
+        if (state.activeSubject === 'math') {
+          const targetChapter = normalizeChapterId(launch.chapterId);
+          const chosen = pickFlagshipGameForChapter(targetChapter);
+          const base =
+            resolveGameByIdOrLegacy(chosen.id) ?? LUMI_MATH_SURFER_GAME;
+          openFlagshipGame(base, targetChapter, true);
           return;
         }
-      }
-      if (launch?.mode === 'quickRound') {
-        const chosen = pickFlagshipGameForChapter(targetChapter);
-        const base =
-          resolveGameByIdOrLegacy(chosen.id) ?? LUMI_MATH_SURFER_GAME;
-        openFlagshipGame(base, targetChapter, true);
-      }
-    });
+        const chapterPool = launch.chapterId
+          ? getGamesForChapter(launch.chapterId, subjectCatalog)
+          : subjectCatalog;
+        const candidates = chapterPool.length > 0 ? chapterPool : subjectCatalog;
+        const chosen =
+          candidates[Math.floor(Math.random() * candidates.length)] ??
+          candidates[0];
+        if (chosen) {
+          openFlagshipGame(chosen, launch.chapterId ?? null, true);
+        }
+      });
+    }
   }, [launch, openFlagshipGame, state.activeSubject]);
 
   const exitSession = useCallback(() => {

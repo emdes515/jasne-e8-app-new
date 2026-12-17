@@ -3,6 +3,7 @@
 // działu matematycznego dla Powtórek, postęp działów i obsługa 6 zakładek mobile.
 
 import { MATH_GAMES_CATALOG } from '../../data/games';
+import { getLanguageGamesCatalog } from '../../data/games/languageGames';
 import {
   contentRegistry,
   SUBJECT_CHAPTERS,
@@ -150,13 +151,27 @@ export function shouldClearGamesLaunch(params: {
   );
 }
 
+/** Zwraca pełny katalog gier przypisanych do danego przedmiotu. */
+export function getGamesCatalogForSubject(
+  subjectId: SubjectId
+): MathGameDefinition[] {
+  if (subjectId === 'math') return MATH_GAMES_CATALOG;
+  return getLanguageGamesCatalog(subjectId);
+}
+
+export const ALL_GAMES_CATALOG: readonly MathGameDefinition[] = [
+  ...MATH_GAMES_CATALOG,
+  ...getLanguageGamesCatalog('polish'),
+  ...getLanguageGamesCatalog('english'),
+];
+
 /**
  * Zwraca wyłącznie gry przypisane do danego działu przez `chapterIds`.
  * Nigdy nie podmienia ani nie dopisuje gier z innych działów.
  */
 export function getGamesForChapter(
   chapterId: string,
-  catalog: readonly MathGameDefinition[] = MATH_GAMES_CATALOG
+  catalog: readonly MathGameDefinition[] = ALL_GAMES_CATALOG
 ): MathGameDefinition[] {
   return catalog.filter((game) => game.chapterIds.includes(chapterId));
 }
@@ -168,7 +183,7 @@ export function getGamesForChapter(
 export function getChapterQuickRoundGames(
   chapterId: string,
   maxCount = 3,
-  catalog: readonly MathGameDefinition[] = MATH_GAMES_CATALOG
+  catalog: readonly MathGameDefinition[] = ALL_GAMES_CATALOG
 ): MathGameDefinition[] {
   const limit = Math.max(0, maxCount);
   return getGamesForChapter(chapterId, catalog).slice(0, limit);
