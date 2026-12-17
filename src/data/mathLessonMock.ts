@@ -290,6 +290,37 @@ export const MATH_CKE_EXAMPLES: TaskDefinition[] = [
   MATH_LESSON_1_1.tasks[3],
   MATH_LESSON_1_1.tasks[4],
   {
+    id: 'math_l1_steporder',
+    subjectId: 'math',
+    chapterId: 'math_ch01',
+    origin: { kind: 'jasne_original' },
+    maxPoints: 1,
+    type: 'abcd',
+    topicTag: 'Procenty — podwyżka i obniżka',
+    specializedMode: 'step_order',
+    prompt:
+      'Cena kurtki wynosi $200\\text{ zł}$. Najpierw podniesiono ją o $10\\%$, a potem obniżono wynik o $10\\%$. Ile teraz kosztuje kurtka?',
+    options: [
+      { id: 'A', label: '$198\\text{ zł}$' },
+      { id: 'B', label: '$200\\text{ zł}$' },
+      { id: 'C', label: '$220\\text{ zł}$' },
+      { id: 'D', label: '$180\\text{ zł}$' },
+    ],
+    correctAnswer: 'A',
+    explanationSteps: [
+      'Zamień podwyżkę na mnożnik 1,10.',
+      'Zamień obniżkę na mnożnik 0,90.',
+      'Pomnóż cenę przez oba mnożniki po kolei.',
+    ],
+    explanation:
+      'Podwyżka: 200 · 1,10 = 220 zł. Obniżka: 220 · 0,90 = 198 zł. Podwyżka i obniżka o ten sam procent NIE wracają do ceny wyjściowej, bo 10% liczymy z różnych kwot.',
+    hints: [
+      'Zamień każdy procent na mnożnik zamiast liczyć kwotę podwyżki osobno.',
+      'Podwyżka o 10% to mnożenie przez 1,10; obniżka o 10% to mnożenie przez 0,90.',
+      'Oblicz 200 · 1,10, a wynik pomnóż jeszcze przez 0,90.',
+    ],
+  },
+  {
     id: 'math_l1_proof',
     subjectId: 'math',
     chapterId: 'math_ch01',

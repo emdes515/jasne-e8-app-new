@@ -143,7 +143,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   function startRemoteSheet(sheet: RemoteCkeSheet) {
     const resolved = contentRegistry.getResolvedTasksForSheet(sheet);
     if (resolved.length === 0) {
-      pushToast('Ten arkusz nie ma jeszcze zadań w pamięci urządzenia.', 'warning');
+      pushToast('Ten arkusz nie ma jeszcze zadań na urządzeniu.', 'warning');
       return;
     }
     const presentation = formatSheetPresentation(sheet, resolved.length);
@@ -256,8 +256,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           <div className="text-center sm:text-left min-w-0">
             <h1 className="page-heading">Egzamin</h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
-              Prawdziwe arkusze CKE, mini-arkusz z wybranego działu i baza zadań z filtrami —
-              bez utraty serc i bez podpowiedzi.
+              Prawdziwe arkusze CKE, mini-arkusz z wybranego działu i baza zadań z filtrami.
+              Ćwiczysz bez utraty serc i bez podpowiedzi.
             </p>
           </div>
         </motion.section>
@@ -328,10 +328,10 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                 <div className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)]/40 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
                   <div className="min-w-0 space-y-1">
                     <h3 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
-                      Zacznij od razu z lokalnej puli ({subjectName})
+                      Zadania są już na twoim urządzeniu ({subjectName})
                     </h3>
                     <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                      Arkusze z chmury są chwilowo niedostępne, ale w pamięci urządzenia czekają gotowe zadania E8.
+                      Arkusze z chmury chwilowo nie działają, ale gotowe zadania E8 czekają na miejscu.
                     </p>
                   </div>
                   <TactileButton
@@ -363,7 +363,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                   <div className="flex items-center justify-center sm:justify-start gap-2.5 min-w-0">
                     <CloudOff className="w-4 h-4 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
                     <p className="text-xs font-semibold text-[var(--text-secondary)] leading-snug">
-                      Arkusze z chmury są chwilowo niedostępne — możesz ćwiczyć lokalnie
+                      Arkusze z chmury chwilowo nie działają. Możesz ćwiczyć na urządzeniu
                     </p>
                   </div>
                   <button
@@ -423,7 +423,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
 
           {state.examHistory.length === 0 ? (
             <p className="text-xs text-[var(--text-secondary)] py-2">
-              Wynik pojawi się tutaj po oddaniu pierwszego arkusza.
+              Po pierwszym podejściu zobaczysz tu swój wynik.
             </p>
           ) : (
             <div className="space-y-2">

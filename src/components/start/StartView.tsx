@@ -177,15 +177,15 @@ export function StartView({
     ? {
         cta: 'Wznów lekcję',
         title: lesson.title,
-        subtitle: 'Masz rozpoczętą lekcję — dokończ ją od miejsca, w którym skończyłeś.',
+        subtitle: 'Dokończ lekcję od miejsca, w którym przerwałeś.',
         icon: Play,
         onAction: handleResumeOrOpenRecommendedLesson,
       }
     : state.mistakeBank.length > 0
       ? {
           cta: `Powtórz błędy (${state.mistakeBank.length})`,
-          title: 'Szybka poprawa zadań z Banku błędów',
-          subtitle: 'Zamień wcześniejsze potknięcia w pewne punkty przed E8.',
+          title: 'Stare błędy czekają na poprawkę',
+          subtitle: 'Dwie dobre odpowiedzi z rzędu zamykają błąd w Banku.',
           icon: RotateCcw,
           onAction: handleOpenMistakes,
         }
@@ -549,7 +549,7 @@ export function StartView({
                   <button
                     type="button"
                     title={chapter.title}
-                    aria-label={`${chapter.title} — ${statusLabel}${
+                    aria-label={`${chapter.title}, ${statusLabel}${
                       nextLesson
                         ? `. Otwórz: ${nextLesson.title}`
                         : '. Przejdź do działu'

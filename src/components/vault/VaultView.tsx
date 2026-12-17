@@ -323,8 +323,8 @@ export function VaultView({
             </strong>
             {reviewCandidates.length > 0 && (
               <>
-                . Zacznij od najnowszych dostępnych zadań. Dwie poprawne odpowiedzi
-                z rzędu usuwają zadanie z Banku
+                . Zacznij od najnowszych. Dwie dobre odpowiedzi z rzędu
+                i zadanie znika z Banku
               </>
             )}
             .
@@ -396,7 +396,7 @@ export function VaultView({
               id="vault-quick-drill-heading"
               className="text-base font-extrabold font-display text-[var(--text-primary)]"
             >
-              Szybka powtórka 60s
+              Szybka powtórka (60 s)
             </h2>
             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
               {subjectFilter === 'all' ? 'Wszystkie przedmioty' : SUBJECT_META[subjectFilter].name}
@@ -408,10 +408,10 @@ export function VaultView({
                 <strong className="font-bold text-[var(--text-primary)]">
                   {formatQuickDrillTaskCount(Math.min(QUICK_DRILL_SIZE, quickDrillPool.length))}
                 </strong>{' '}
-                z działów aktywnego przedmiotu — krótka rozgrzewka zanim wrócisz do nauki.
+                z działów wybranego przedmiotu. Krótka rozgrzewka, zanim wrócisz do nauki.
               </>
             ) : (
-              'Pula zadań wczytuje się lub jest chwilowo niedostępna — spróbuj ponownie za chwilę.'
+              'Zadania się jeszcze wczytują. Spróbuj za chwilę.'
             )}
           </p>
         </div>
@@ -442,8 +442,7 @@ export function VaultView({
                     Trening z zapisanych zadań
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Uruchamia sesję wyłącznie z unikalnych zapisanych zadań (50%
-                    bazowego XP).
+                    Trenujesz wyłącznie na zapisanych zadaniach (50% zwykłego XP).
                   </p>
                 </div>
                 <TactileButton
@@ -509,8 +508,8 @@ export function VaultView({
                   Nic tu jeszcze nie ma
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-sm mx-auto">
-                  Podczas rozwiązywania lekcji lub Mini-Arkusza kliknij przycisk
-                  „Zapisz do powtórki”, aby przypiąć trudniejsze zadania!
+                  Gdy trafisz na trudne zadanie w lekcji albo mini-arkuszu,
+                  kliknij „Zapisz do powtórki”. Wrócisz do niego tutaj.
                 </p>
               </div>
               <TactileButton
@@ -522,7 +521,7 @@ export function VaultView({
                 }}
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Zapisz pierwsze zadanie w lekcji</span>
+                <span>Otwórz lekcję</span>
               </TactileButton>
             </div>
           )}
@@ -540,11 +539,11 @@ export function VaultView({
               <div className="p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
-                    Opanuj swoje błędy (2 poprawne z rzędu = usunięcie z Banku!)
+                    Opanuj swoje błędy (2 dobre odpowiedzi z rzędu)
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Błąd w trakcie powtórki zeruje licznik opanowania danego
-                    zadania do 0/2.
+                    Dwa trafienia z rzędu usuwają błąd z Banku. Jedno potknięcie
+                    cofa licznik danego zadania do 0/2.
                   </p>
                 </div>
                 <TactileButton
@@ -619,7 +618,7 @@ export function VaultView({
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-sm mx-auto">
                   Nie masz żadnych zaległych błędów. Każde potknięcie w lekcji
-                  lub Mini-Arkuszu trafi tutaj automatycznie, żebyś mógł je
+                  albo mini-arkuszu trafi tu automatycznie, żebyś mógł je
                   spokojnie przećwiczyć.
                 </p>
               </div>
