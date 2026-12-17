@@ -31,6 +31,7 @@ import type {
 } from '../../../types/games';
 import type { GameStats } from '../../../types/gameRecords';
 import { getComboMultiplier } from '../../../lib/gamification';
+import { useAppState } from '../../../context/AppStateContext';
 import { soundEngine } from '../../../services/audio/soundEngine';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
@@ -591,6 +592,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
     onNextAction,
   } = props;
   const difficulty = difficultySelector?.value;
+  // Rekord gry sprzed rundy — snapshot stanem w `startRound`, bo zapis wyniku
+  // podnosi `bestScore` natychmiast, a plakietka porównuje wynik ze stanem
+  // sprzed rundy. Stan (nie ref), żeby odczyt w podsumowaniu był czysty.
+  const gameRecords = useAppState().state.gameStats.records;
+  const [prevBestPercent, setPrevBestPercent] = useState(0);
   const pickerId = React.useId();
   const reducedMotion = useHydrationSafeReducedMotion();
   const [stage, setStage] = useState<GameSessionStage>('intro');
@@ -808,6 +814,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
   const startRound = useCallback(() => {
     onPrepareRound?.();
+    setPrevBestPercent(gameRecords[gameId]?.bestScore ?? 0);
     activeRunTokenRef.current += 1;
     startedAtRef.current = Date.now();
     surferPayloadRef.current = null;
@@ -825,7 +832,18 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setRoundKey((k) => k + 1);
     setStage('playing');
     soundEngine.play('tap');
-  }, [onPrepareRound]);
+  }, [gameId, gameRecords, onPrepareRound]);
+
+  const nextDifficulty =
+    difficulty && difficulty !== 'hard'
+      ? GAME_DIFFICULTIES[GAME_DIFFICULTIES.indexOf(difficulty) + 1]
+      : null;
+
+  const handleNextLevel = useCallback(() => {
+    if (!difficultySelector || !nextDifficulty) return;
+    difficultySelector.onChange(nextDifficulty);
+    startRound();
+  }, [difficultySelector, nextDifficulty, startRound]);
 
   const controller = useMemo<GameEngineRoundController>(
     () => ({
@@ -839,6 +857,10 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
   const { correctMoves, wrongMoves, combo } = stats;
   const comboMultiplier = getComboMultiplier(combo);
+  const isNewRecord =
+    lastResult !== null &&
+    lastResult.scorePercent > 0 &&
+    lastResult.scorePercent > prevBestPercent;
   const progressFraction =
     progress.total > 0 ? progress.completed / progress.total : 0;
   const liveScorePercent =
@@ -1194,6 +1216,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
           {stage === 'summary' && lastResult && (
             <div className="study-panel p-6 text-center">
+              {isNewRecord && (
+                <p role="status" className="mb-3">
+                  <span className="inline-flex items-center rounded-full bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--on-accent)]">
+                    Nowy rekord!
+                  </span>
+                </p>
+              )}
               {isSurfer ? (
                 <>
                   <motion.p
@@ -1336,36 +1365,51 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   )}
                 </div>
               )}
-              <div className="mt-5 flex flex-col gap-2">
-                {onNextAction ? (
-                  <TactileButton
-                    size="lg"
-                    fullWidth
-                    onClick={() => {
-                      soundEngine.play('tap');
-                      onNextAction();
-                    }}
-                  >
-                    {nextActionLabel ?? 'Następna gra'}
-                  </TactileButton>
-                ) : (
-                  <TactileButton size="lg" fullWidth onClick={startRound}>
-                    Zagraj ponownie
-                  </TactileButton>
-                )}
-                {onExit && (
-                  <TactileButton
-                    variant="secondary"
-                    size="lg"
-                    fullWidth
-                    onClick={() => {
-                      soundEngine.play('tap');
-                      onExit();
-                    }}
-                  >
-                    {exitLabel ?? 'Wróć do gier'}
-                  </TactileButton>
-                )}
+              <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  Co dalej?
+                </p>
+                <div className="flex flex-col gap-2">
+                  {difficultySelector && nextDifficulty && (
+                    <TactileButton
+                      variant="secondary"
+                      size="lg"
+                      fullWidth
+                      onClick={handleNextLevel}
+                    >
+                      Wyższy poziom · {GAME_DIFFICULTY_LABELS[nextDifficulty]}
+                    </TactileButton>
+                  )}
+                  {onNextAction ? (
+                    <TactileButton
+                      size="lg"
+                      fullWidth
+                      onClick={() => {
+                        soundEngine.play('tap');
+                        onNextAction();
+                      }}
+                    >
+                      {nextActionLabel ?? 'Następna gra'}
+                    </TactileButton>
+                  ) : (
+                    <TactileButton size="lg" fullWidth onClick={startRound}>
+                      Zagraj ponownie
+                    </TactileButton>
+                  )}
+                  {onExit && (
+                    <TactileButton
+                      variant="secondary"
+                      size="lg"
+                      fullWidth
+                      onClick={() => {
+                        soundEngine.play('tap');
+                        onExit();
+                      }}
+                    >
+                      {exitLabel ?? 'Wróć do gier'}
+                    </TactileButton>
+                  )}
+                </div>
               </div>
             </div>
           )}
