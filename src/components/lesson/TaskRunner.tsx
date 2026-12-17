@@ -14,7 +14,8 @@ import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
 import { CompositeTaskInput, isCompositeAnswerComplete } from './CompositeTaskInput';
 import { loadLessonDraftPhoto, saveLessonDraftPhoto } from '../../services/storage/lessonDraftPhoto';
-import { evaluateOpenTaskWithClient, type OpenTaskEvaluation } from '../../services/ai/aiTutorClient';
+import { evaluateOpenTaskOffline, evaluateOpenTaskWithClient, type OpenTaskEvaluation } from '../../services/ai/aiTutorClient';
+import { fetchRuntimeRemoteConfig, type FeatureFlags } from '../../lib/remoteConfig';
 import { AI_ANALYSIS_UI_DURATION_MS } from '../../services/ai/aiTutorMock';
 import { TaskEvalOutcome } from '../../types/domain';
 import {
@@ -34,6 +35,7 @@ import { BottomSheet } from '../ui/BottomSheet';
 import { AnswerOptionCard } from './AnswerOptionCard';
 import { SmartMathKeyboard } from './SmartMathKeyboard';
 import { OpenTaskAiBox } from './OpenTaskAiBox';
+import { fileToCompressedDataUrl } from './OpenWorkPhoto';
 import { TaskResult } from './TaskResult';
 import { EMPTY_OPEN_WORK, evaluateVisualWork, getOpenAnswer, hasNumericExpectedResult, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
 
@@ -90,6 +92,15 @@ function TaskRunnerQuestion() {
   const [isAiEvaluating, setIsAiEvaluating] = useState<boolean>(false);
   const [aiEvaluation, setAiEvaluation] =
     useState<OpenTaskEvaluation | null>(null);
+  const [remoteFlags, setRemoteFlags] = useState<FeatureFlags | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchRuntimeRemoteConfig().then((config) => {
+      if (active) setRemoteFlags(config.featureFlags);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const [checkedFeedback, setCheckedFeedback] = useState<{
     outcome: TaskEvalOutcome;
@@ -296,19 +307,42 @@ function TaskRunnerQuestion() {
     playSound('tap');
     setIsAiEvaluating(true);
 
+    const baseRequest = {
+      subjectId: currentTask.subjectId,
+      prompt: currentTask.prompt,
+      expectedResult: rubric.expectedResult,
+      explanationSteps: currentTask.explanationSteps ?? [],
+      openKind: currentTask.openKind,
+      writingRubric: currentTask.writingRubric,
+    };
+    const aiSuspended = remoteFlags !== null && !remoteFlags.aiTutorEnabled;
+    const photoEvalAllowed = remoteFlags === null || remoteFlags.aiPhotoEvalEnabled;
+    const evaluateVisually = () => evaluateVisualWork(answer, rubric.expectedResult, rubric.resultOnly);
+
+    const evaluation = (async (): Promise<OpenTaskEvaluation> => {
+      if (aiSuspended) {
+        return openWork.mode === 'text'
+          ? evaluateOpenTaskOffline({ ...baseRequest, studentAnswer: answer }, rubric)
+          : evaluateVisually();
+      }
+      if (openWork.mode === 'photo') {
+        if (!photoEvalAllowed) return evaluateVisually();
+        const imageBase64 = openWork.photo
+          ? await fileToCompressedDataUrl(openWork.photo)
+          : null;
+        if (!imageBase64) return evaluateVisually();
+        return evaluateOpenTaskWithClient(
+          { ...baseRequest, studentAnswer: answer, imageBase64 },
+          rubric,
+          { timeoutMs: 15_000 },
+        );
+      }
+      return evaluateOpenTaskWithClient({ ...baseRequest, studentAnswer: answer }, rubric);
+    })();
+
     const uiDelay = prefersReduced ? 400 : AI_ANALYSIS_UI_DURATION_MS;
     const [evalRes] = await Promise.all([
-      openWork.mode === 'text'
-        ? evaluateOpenTaskWithClient({
-            subjectId: currentTask.subjectId,
-            prompt: currentTask.prompt,
-            studentAnswer: answer,
-            expectedResult: rubric.expectedResult,
-            explanationSteps: currentTask.explanationSteps ?? [],
-            openKind: currentTask.openKind,
-            writingRubric: currentTask.writingRubric,
-          }, rubric)
-        : Promise.resolve(evaluateVisualWork(answer, rubric.expectedResult, rubric.resultOnly)),
+      evaluation,
       new Promise<void>((resolve) => window.setTimeout(resolve, uiDelay)),
     ]);
     if (version !== evaluationVersion.current) return;
@@ -691,6 +725,17 @@ function TaskRunnerQuestion() {
                     subjectId={currentTask.subjectId}
                     loadout={state.loadout}
                   />
+                )}
+
+                {currentTask.type === 'open' && remoteFlags && !remoteFlags.aiTutorEnabled && (
+                  <p role="note" className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+                    Tryb AI jest chwilowo wstrzymany — sprawdzanie lokalne
+                  </p>
+                )}
+                {currentTask.type === 'open' && remoteFlags && !remoteFlags.aiPhotoEvalEnabled && openWork.mode === 'photo' && (
+                  <p role="note" className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+                    Sprawdzanie zdjęcia przez AI jest chwilowo wyłączone — ocenimy Twój wynik lokalnie, bez wysyłania zdjęcia.
+                  </p>
                 )}
 
                 {/* Primary Check Button for Closed & Numeric Tasks */}

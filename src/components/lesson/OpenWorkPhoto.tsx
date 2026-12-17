@@ -5,6 +5,34 @@ import { Camera, ImagePlus, Trash2 } from 'lucide-react';
 import { TactileButton } from '../ui/TactileButton';
 
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+const MAX_IMAGE_DIMENSION = 1280;
+const JPEG_QUALITY = 0.72;
+
+/**
+ * Kompresuje zdjęcie do data URL JPEG ograniczonego do 1280 px,
+ * tak by przesłanie do oceny AI mieściło się w limicie żądania.
+ */
+export async function fileToCompressedDataUrl(file: File): Promise<string | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+    return dataUrl.startsWith('data:image/jpeg;base64,') ? dataUrl : null;
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 export function PhotoPreview({ file }: { file: File }) {
   const imageRef = useRef<HTMLImageElement>(null);
