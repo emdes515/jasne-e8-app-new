@@ -642,14 +642,21 @@ export function LumiMathSurferEngine({
       renderer.render(ctx, width, height, sim, fx, renderOptions);
 
       const layout = renderer.gateLayout;
+      const canvasHeight = height;
+      const canvasWidth = width;
       answerRefs.current.forEach((el, laneIdx) => {
         if (!el) return;
         const panel = layout.lanes[laneIdx];
+        // Większe, wygodniejsze pole dotyku niż sama tablica bramki, ale zawsze w granicach płótna.
+        const hitW = Math.max(16, Math.min(canvasWidth, panel.w + 6));
+        const hitH = Math.max(40, Math.min(canvasHeight, panel.h + 14));
+        const left = Math.max(0, Math.min(canvasWidth - hitW, panel.x - hitW / 2));
+        const top = Math.max(0, Math.min(canvasHeight - hitH, panel.y - hitH / 2));
         el.style.visibility = layout.visible ? 'visible' : 'hidden';
-        el.style.left = `${panel.x - panel.w / 2}px`;
-        el.style.top = `${panel.y - panel.h / 2}px`;
-        el.style.width = `${panel.w}px`;
-        el.style.height = `${panel.h}px`;
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+        el.style.width = `${hitW}px`;
+        el.style.height = `${hitH}px`;
       });
 
       if (!finishedRef.current) {
@@ -722,14 +729,14 @@ export function LumiMathSurferEngine({
       aria-label="Plansza Lumi Surfer"
     >
       {/* Lekki, pływający HUD arcade (pigułki bez ciężkich ramek) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <div className="flex items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3.5 py-1.5 shadow-sm">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 px-0.5">
+        <div className="flex items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-2 shadow-md sm:px-4">
           <div className="flex items-center gap-1" aria-label={`Tarcze biegu: ${hud.lives} z ${hud.maxLives}`}>
             {Array.from({ length: hud.maxLives }, (_, idx) => (
               <ShieldCheck
                 key={idx}
                 aria-hidden="true"
-                className={`h-4 w-4 transition-all ${
+                className={`h-[18px] w-[18px] transition-all sm:h-5 sm:w-5 ${
                   idx < hud.lives
                     ? 'scale-100 text-[var(--accent-text)]'
                     : 'scale-90 text-[var(--text-secondary)]/30'
@@ -737,22 +744,22 @@ export function LumiMathSurferEngine({
               />
             ))}
           </div>
-          <span className="h-4 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
-          <span className="font-display text-base font-extrabold tabular-nums text-[var(--text-primary)]">
+          <span className="h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+          <span className="font-display text-lg font-extrabold tabular-nums leading-none text-[var(--text-primary)] sm:text-xl">
             {hud.score} <span className="text-xs font-bold text-[var(--text-secondary)]">pkt</span>
           </span>
           {hud.streak > 0 && (
             <>
-              <span className="h-4 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
-              <span className="font-display text-sm font-extrabold tabular-nums text-[var(--accent-text)]">
+              <span className="h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+              <span className="font-display text-base font-extrabold tabular-nums leading-none text-[var(--accent-text)]">
                 {hud.streak >= 3 ? '🔥 ' : ''}×{multiplier.toFixed(1)}
               </span>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--text-secondary)] shadow-sm">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-2 text-sm font-bold leading-none tabular-nums text-[var(--text-primary)] shadow-md sm:px-4 sm:text-base">
             {hud.gatesResolved} bramek
             {state.gameStats.surferBestScore > 0 && ` · rekord ${state.gameStats.surferBestScore}`} · {speedFactor}×
           </span>
@@ -760,25 +767,25 @@ export function LumiMathSurferEngine({
             type="button"
             onClick={() => togglePause()}
             aria-label={paused ? 'Wznów grę' : 'Wstrzymaj grę'}
-            className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-md transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
           >
             {paused ? (
-              <Play aria-hidden="true" className="h-4 w-4" />
+              <Play aria-hidden="true" className="h-5 w-5" />
             ) : (
-              <Pause aria-hidden="true" className="h-4 w-4" />
+              <Pause aria-hidden="true" className="h-5 w-5" />
             )}
           </button>
         </div>
       </div>
 
       {/* Płynna, zaokrąglona scena gry (pływająca kapsuła pytania nad 3D torem) */}
-      <div className="relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-xl">
+      <div className="relative w-full overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-xl">
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
           aria-label="Tor 3-pasmowy Lumi Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
-          className="block h-[clamp(300px,50dvh,430px)] w-full touch-none select-none sm:h-[clamp(350px,55dvh,480px)]"
+          className="block h-[clamp(380px,62dvh,540px)] w-full touch-none select-none sm:h-[clamp(440px,68dvh,640px)] lg:h-[clamp(480px,72dvh,680px)]"
         />
 
         {/* Odpowiedzi leżą na tablicach bramek: pozycję co klatkę ustawia pętla renderu */}
@@ -811,14 +818,14 @@ export function LumiMathSurferEngine({
 
         {/* Pływająca kapsuła pytania nad horyzontem sceny */}
         <div
-          className="pointer-events-auto absolute inset-x-2.5 top-2.5 sm:inset-x-4 sm:top-3.5"
+          className="pointer-events-auto absolute inset-x-2 top-2 sm:inset-x-4 sm:top-3.5"
           aria-live="polite"
         >
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/88 p-2.5 shadow-lg backdrop-blur-md sm:p-3.5">
+          <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-3 shadow-xl backdrop-blur-md sm:p-4">
             {activeGate ? (
               <>
                 <p
-                  className="text-center font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base"
+                  className="text-center font-display text-base font-extrabold leading-snug text-[var(--text-primary)] lg:text-lg"
                   aria-label={activeGate.promptAria}
                 >
                   <MathText text={activeGate.prompt} />
@@ -826,14 +833,14 @@ export function LumiMathSurferEngine({
                 <p
                   role="timer"
                   hidden={!hud.holding}
-                  className="mt-1 text-center text-xs font-bold tabular-nums text-[var(--accent-text)]"
+                  className="mt-1 text-center text-sm font-bold tabular-nums text-[var(--accent-text)]"
                 >
-                  Czas: <span ref={gateTimerRef} className="text-base font-extrabold" /> s · „Biegnij” pomija czekanie
+                  Czas: <span ref={gateTimerRef} className="text-lg font-extrabold" /> s · „Biegnij” pomija czekanie
                 </p>
                 <div
                   hidden={!hud.holding}
                   role="presentation"
-                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
+                  className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
                 >
                   <div
                     ref={gateTimerBarRef}
@@ -842,14 +849,14 @@ export function LumiMathSurferEngine({
                 </div>
               </>
             ) : (
-              <div className="flex min-h-[60px] flex-col items-center justify-center text-center">
-                <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              <div className="flex min-h-[64px] flex-col items-center justify-center text-center">
+                <p className="font-display text-base font-bold text-[var(--text-primary)]">
                   {hud.ready
                     ? 'Rozpędzamy się — następna bramka tuż przed Tobą!'
                     : 'Rozgrzewam tor dla Lumi…'}
                 </p>
                 {hud.dailyHint && (
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
                     {hud.dailyHint}
                   </p>
                 )}
@@ -878,7 +885,7 @@ export function LumiMathSurferEngine({
             {tiles.map((tile) => (
               <div
                 key={tile.id}
-                className={`${tile.leaving ? 'surfer-tile-out' : 'surfer-tile-in'} flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md ${
+                className={`${tile.leaving ? 'surfer-tile-out' : 'surfer-tile-in'} flex items-center gap-2 rounded-2xl border-2 px-3.5 py-2.5 text-sm font-bold shadow-xl backdrop-blur-md ${
                   tile.kind === 'miss'
                     ? 'border-[var(--danger)] bg-[var(--bg-surface)]/95 text-[var(--danger-text)]'
                     : tile.kind === 'hit'
@@ -887,11 +894,11 @@ export function LumiMathSurferEngine({
                 }`}
               >
                 {tile.kind === 'miss' ? (
-                  <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <XCircle aria-hidden="true" className="h-5 w-5 shrink-0" />
                 ) : tile.kind === 'hit' ? (
-                  <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <CheckCircle2 aria-hidden="true" className="h-5 w-5 shrink-0" />
                 ) : (
-                  <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <Sparkles aria-hidden="true" className="h-5 w-5 shrink-0" />
                 )}
                 <span className="min-w-0 leading-snug">
                   <MathText text={tile.text} />
@@ -983,9 +990,9 @@ export function LumiMathSurferEngine({
         </TactileButton>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
         <span className="inline-flex items-center gap-1">
-          <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+          <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[var(--accent-text)]" />
           {hud.mode === 'verified' ? 'Sesja nagradzana (serwer)' : 'Tryb treningowy'}
         </span>
         <span>Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)</span>
