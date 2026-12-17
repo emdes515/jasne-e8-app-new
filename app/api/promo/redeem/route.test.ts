@@ -14,7 +14,7 @@ import {
   redeemPromoCode,
   type PromoRedeemDependencies,
   type VerifiedIdentity,
-} from './route';
+} from '../../../../src/lib/promoRedeem';
 
 const VALID_CODE = 'J8-2FK9-M4XP';
 
