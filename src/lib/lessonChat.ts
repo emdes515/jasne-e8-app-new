@@ -131,6 +131,12 @@ export interface LessonChatAccessInput {
   hasStudentAccount: boolean;
   /** Dostęp ustalony z dokumentu uprawnień lub claimów konta. */
   hasProPass: boolean;
+  /**
+   * Liczba wykorzystanych dziś darmowych sprawdzeń AI. `undefined` — stan nieznany
+   * (przed odczytem uprawnień), `null` — dokument nieczytelny. Ostateczny limit
+   * pilnuje serwer `/api/ai/lesson-chat` (403 `pro_required` po wyczerpaniu).
+   */
+  dailyFreeChecksUsed?: number | null;
 }
 
 const SUBJECT_LABELS: Record<LessonChatSubjectId, string> = {
@@ -782,12 +788,59 @@ export function classifyLessonChatHttpError(
 /**
  * Decyduje, co pokazać po dotknięciu „Zapytaj Lumi”:
  * pełny czat Pro, kartę Pass E8 Pro albo łagodną zachętę do logowania.
+ *
+ * Zalogowany użytkownik bez Pass E8 Pro korzysta z dziennego limitu darmowych
+ * sprawdzeń (`LESSON_CHAT_FREE_DAILY_AI_CHECKS`): dopóki licznik nie jest znany
+ * albo zostały wolne pytania, dostaje pełny czat — serwer BFF i tak ostatecznie
+ * rozstrzyga i po wyczerpaniu limitu zwraca 403 `pro_required`.
  */
 export function resolveLessonChatAccess({
   hasStudentAccount,
   hasProPass,
+  dailyFreeChecksUsed,
 }: LessonChatAccessInput): LessonChatAccess {
   if (hasStudentAccount && hasProPass) return 'pro_chat';
   if (!hasStudentAccount) return 'sign_in';
-  return 'upgrade';
+  if (dailyFreeChecksUsed === undefined || dailyFreeChecksUsed === null) return 'pro_chat';
+  return dailyFreeChecksUsed < LESSON_CHAT_FREE_DAILY_AI_CHECKS ? 'pro_chat' : 'upgrade';
+}
+
+const warsawDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' });
+
+/**
+ * Bieżący dzień w strefie `Europe/Warsaw` w formacie `YYYY-MM-DD` — ten sam klucz,
+ * którym serwer BFF znacznikuje `aiQuota.dailyFreeDay`.
+ */
+export function lessonChatWarsawDay(nowMs: number = Date.now()): string {
+  return warsawDay.format(nowMs);
+}
+
+/**
+ * Odczytuje liczbę wykorzystanych dziś darmowych sprawdzeń AI z dokumentu
+ * `users/{uid}/private/entitlements` (reguła serwera: licznik `dailyFreeUsed`
+ * jest ważny wyłącznie w dniu `dailyFreeDay`). Zwraca `null`, gdy dokument jest
+ * nieczytelny, `0`, gdy licznik nie istnieje albo dotyczy innego dnia.
+ */
+export function readDailyFreeChecksUsed(data: unknown, nowMs: number = Date.now()): number | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const quota = (data as Record<string, unknown>).aiQuota;
+  if (quota === undefined) return 0;
+  if (!quota || typeof quota !== 'object' || Array.isArray(quota)) return null;
+  const record = quota as Record<string, unknown>;
+  if (record.dailyFreeDay !== lessonChatWarsawDay(nowMs)) return 0;
+  const used = record.dailyFreeUsed;
+  if (used === undefined) return 0;
+  if (typeof used !== 'number' || !Number.isSafeInteger(used) || used < 0) return null;
+  return used;
+}
+
+/**
+ * Subtelna, uczciwa informacja o dziennym limicie darmowych pytań do Lumi
+ * dla zalogowanego użytkownika bez Pass E8 Pro.
+ */
+export function formatLessonChatFreeBadge(
+  remaining: number,
+  limit: number = LESSON_CHAT_FREE_DAILY_AI_CHECKS
+): string {
+  return `Darmowe pytania dziś: ${remaining} z ${limit} · Pass E8 Pro bez limitu`;
 }
