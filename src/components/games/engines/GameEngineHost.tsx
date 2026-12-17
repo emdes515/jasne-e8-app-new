@@ -30,7 +30,7 @@ import type {
   StepBuilderConfig,
 } from '../../../types/games';
 import type { GameStats } from '../../../types/gameRecords';
-import { getComboMultiplier } from '../../../lib/gamification';
+import { getComboMultiplier, STREAK_SHIELD_PRICE } from '../../../lib/gamification';
 import { useAppState } from '../../../context/AppStateContext';
 import { soundEngine } from '../../../services/audio/soundEngine';
 import { MathText } from '../../ui/MathText';
@@ -40,10 +40,13 @@ import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeRedu
 import {
   Check,
   ChevronDown,
+  Coins,
   Flame,
   Gamepad2,
   Layers,
   Play,
+  ShieldCheck,
+  ShoppingBag,
   Shuffle,
   Trophy,
 } from 'lucide-react';
@@ -561,13 +564,12 @@ function PickerOption({
 }) {
   return (
     <label
-      className={`relative flex min-h-11 min-w-0 cursor-pointer items-center rounded-xl border border-b-[3px] font-bold select-none
+      className={`relative flex min-h-11 min-w-0 cursor-pointer items-center rounded-xl border font-bold select-none
         has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)]
-        motion-safe:transition-colors motion-safe:duration-100 motion-safe:active:translate-y-0.5
-        motion-safe:active:min-h-[42px] motion-safe:active:border-b motion-safe:active:mb-0.5 ${className} ${
+        motion-safe:transition-all motion-safe:duration-100 motion-safe:active:translate-y-0.5 ${className} ${
         selected
-          ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
-          : 'border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-control)]'
+          ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] motion-safe:active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
       }`}
     >
       <input
@@ -605,7 +607,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
   // Rekord gry sprzed rundy — snapshot stanem w `startRound`, bo zapis wyniku
   // podnosi `bestScore` natychmiast, a plakietka porównuje wynik ze stanem
   // sprzed rundy. Stan (nie ref), żeby odczyt w podsumowaniu był czysty.
-  const gameStats = useAppState().state.gameStats;
+  const { state: appState, setActiveTab } = useAppState();
+  const gameStats = appState.gameStats;
   const gameRecords = gameStats.records;
   const [prevBestPercent, setPrevBestPercent] = useState(0);
   const pickerId = React.useId();
@@ -1062,7 +1065,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
           initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
-          className="overflow-hidden rounded-3xl border-2 border-b-[6px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-6"
+          className="overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_5px_0_0_var(--border-3d-edge)] sm:p-6"
         >
           {/* Lively Arcade Hero Header */}
           <div className="flex flex-col items-center gap-3 text-center sm:grid sm:grid-cols-[1fr_216px] sm:items-center sm:gap-5 sm:text-left">
@@ -1070,7 +1073,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
               initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={reducedMotion ? { duration: 0 } : SPRING_TACTILE}
-              className="order-1 w-full max-w-[204px] overflow-hidden rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:order-2 sm:max-w-none"
+              className="order-1 w-full max-w-[204px] overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[0_4px_0_0_var(--border-3d-edge)] sm:order-2 sm:max-w-none"
             >
               <GameArtwork variant={artworkVariant} subject={languageSubject} />
             </motion.div>
@@ -1181,7 +1184,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                               layoutId={`${pickerId}-difficulty-pill`}
                               transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
                               aria-hidden="true"
-                              className="absolute inset-0 rounded-xl border border-b-[3px] border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]"
+                              className="absolute inset-0 rounded-xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
                             />
                           )}
                           <span className="relative z-10 flex items-center gap-1 font-display text-xs font-extrabold sm:text-sm">
@@ -1240,7 +1243,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                           soundEngine.play('tap');
                           setScopeExpanded((prev) => !prev);
                         }}
-                        className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-3 py-2 text-left transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-safe:active:translate-y-[1px]"
+                        className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]"
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
                           <span className="grid size-7 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/16 text-[var(--accent-text)]">
@@ -1569,6 +1572,68 @@ export function GameEngineHost(props: GameEngineHostProps) {
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Co dalej?
                 </p>
+                {(() => {
+                  const earnedCoins = lastReward?.coinsAwarded ?? lastResult.coinsEarned ?? 0;
+                  const currentCoins = appState.coins;
+                  const missingForShield = Math.max(0, STREAK_SHIELD_PRICE - currentCoins);
+                  const shieldProgressPercent = Math.min(
+                    100,
+                    Math.round((currentCoins / STREAK_SHIELD_PRICE) * 100)
+                  );
+                  return (
+                    <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-left shadow-[0_3px_0_0_var(--border-3d-edge)]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold text-[var(--text-primary)]">
+                          <ShieldCheck
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-[var(--accent-text)]"
+                          />
+                          <span>Tarcza Serii ({STREAK_SHIELD_PRICE} monet)</span>
+                          {earnedCoins > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/15 px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[var(--accent-text)]">
+                              +{earnedCoins} z rundy
+                            </span>
+                          )}
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-extrabold tabular-nums text-[var(--accent-text)]">
+                          <Coins aria-hidden="true" className="size-3.5 shrink-0" />
+                          {currentCoins} / {STREAK_SHIELD_PRICE}
+                        </span>
+                      </div>
+
+                      <div
+                        aria-hidden="true"
+                        className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]"
+                      >
+                        <div
+                          className="h-full rounded-full bg-[var(--accent-primary)] transition-[width] duration-300"
+                          style={{ width: `${shieldProgressPercent}%` }}
+                        />
+                      </div>
+
+                      <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                          {currentCoins >= STREAK_SHIELD_PRICE
+                            ? `Masz już wystarczająco monet na Tarczę Serii (${STREAK_SHIELD_PRICE} monet) lub kosmetyki w Sklepie Lumi.`
+                            : earnedCoins > 0
+                              ? `+${earnedCoins} monet przybliża Cię do celu — brakuje ${missingForShield} monet do Tarczy Serii. W Sklepie Lumi czekają też akcesoria Lumi.`
+                              : `Brakuje ${missingForShield} monet do Tarczy Serii — sprawdź też kosmetyki i akcesoria w Sklepie Lumi.`}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.play('tap');
+                            setActiveTab('profile', 'shop');
+                          }}
+                          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        >
+                          <ShoppingBag aria-hidden="true" className="size-3.5 shrink-0" />
+                          <span>Sklep Lumi</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
                 <div className="flex flex-col gap-2">
                   {difficultySelector && nextDifficulty && (
                     <TactileButton

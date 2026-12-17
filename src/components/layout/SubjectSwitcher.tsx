@@ -100,7 +100,7 @@ export function SubjectSwitcher() {
           setSheetOpen(true);
         }}
         aria-label={`Zmień przedmiot (obecnie ${currentMeta.name})`}
-        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] border-b-[3px] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-[1px] active:border-b-2 transition-all cursor-pointer shrink-0"
+        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] transition-all cursor-pointer shrink-0"
       >
         <SubjectBadgeSvg
           subject={state.activeSubject}
@@ -165,10 +165,10 @@ export function SubjectSwitcher() {
                   type="button"
                   onClick={() => handleSelectSubject(subId)}
                   aria-pressed={isSelected}
-                  className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-b-4 flex items-center justify-between gap-3 transition-all cursor-pointer active:translate-y-[2px] ${
+                  className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 flex items-center justify-between gap-3 transition-all cursor-pointer active:translate-y-[2px] ${
                     isSelected
-                      ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
-                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)]'
+                      ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_4px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)]'
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">

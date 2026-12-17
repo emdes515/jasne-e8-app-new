@@ -5,7 +5,7 @@
 // - Nagłówek z pigułką realnych statystyk i rekordów z `state.gameStats`,
 // - Karta Spotlight dla Lumi Surfera (3D powierzchnia, ramka ilustracji SVG, odznaki rekordu, główne CTA),
 // - Taktylna 2-kolumnowa siatka pozostałych gier (Memory, Błyskawica E8, Pary, Dyktando/Error Hunt, Oś czasu)
-//   z głębią `border-b-4`, etykietami trybów, rekordami i płynnym wciśnięciem,
+//   z głębią 3D (`box-shadow`), etykietami trybów, rekordami i płynnym wciśnięciem,
 // - Pełna zgodność z kontraktami `GamesHubLaunchIntent` i `state.gameStats`.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -13,10 +13,13 @@ import {
   Brain,
   Clock,
   CloudOff,
+  Coins,
   Flame,
   Gamepad2,
   Link2,
   Play,
+  ShieldCheck,
+  ShoppingBag,
   SpellCheck,
   Trophy,
   Zap,
@@ -142,6 +145,7 @@ function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
 export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesHubViewProps) {
   const {
     state,
+    setActiveTab,
     recordGameResult,
     applyVerifiedGameStats,
     creditGameRoundChallenge,
@@ -442,7 +446,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
         <div className="flex flex-wrap items-center gap-2">
           <div
             aria-label="Podsumowanie wyników w grach"
-            className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-extrabold tabular-nums text-[var(--text-primary)]"
+            className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-extrabold tabular-nums text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
           >
             <span className="inline-flex items-center gap-1.5">
               <Trophy aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
@@ -482,10 +486,59 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
         </div>
       </header>
 
+      {/* Pasek korzyści z gier + szybki skrót do Sklepu Lumi */}
+      <div
+        aria-label="Co zyskujesz z gier?"
+        className="flex flex-col gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3"
+      >
+        <div className="min-w-0 space-y-1.5">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+            Co zyskujesz z gier?
+          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-bold text-[var(--text-primary)]">
+            <span className="inline-flex items-center gap-1.5">
+              <Coins aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
+              <span>Monety → Tarcza Serii &amp; Sklep Lumi</span>
+            </span>
+            <span aria-hidden="true" className="hidden text-[var(--border-subtle)] sm:inline">
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Zap aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
+              <span>XP → Liga E8</span>
+            </span>
+            <span aria-hidden="true" className="hidden text-[var(--border-subtle)] sm:inline">
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--success-text)]">
+              <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+              <span>0 utraty serc</span>
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.play('tap');
+            setActiveTab('profile', 'shop');
+          }}
+          aria-label={`Otwórz Sklep Lumi (${state.coins} monet)`}
+          className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all duration-150 hover:brightness-[1.03] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto"
+        >
+          <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span>Sklep Lumi</span>
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--on-accent)]/14 px-2 py-0.5 text-[11px] font-black">
+            <Coins aria-hidden="true" className="h-3 w-3 shrink-0" />
+            {state.coins}
+          </span>
+        </button>
+      </div>
+
       {/* 1. Karta Spotlight: Lumi Surfer */}
       <article
         aria-labelledby="hub-surfer-title"
-        className="group relative overflow-hidden rounded-3xl border-2 border-b-[6px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] motion-reduce:active:translate-y-0"
+        className="group relative overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_5px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_2px_0_0_var(--border-3d-edge)] motion-reduce:active:translate-y-0"
       >
         <div className="grid w-full grid-cols-1 items-center gap-4 p-4 sm:gap-6 sm:p-6 md:grid-cols-[1.15fr_1fr]">
           <div className="order-2 min-w-0 md:order-1">
@@ -521,7 +574,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               <button
                 type="button"
                 onClick={() => openFlagshipGame(surferGame, null, false)}
-                className="after:absolute after:inset-0 inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 border-b-4 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] transition-transform duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:min-w-[200px]"
+                className="after:absolute after:inset-0 inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:min-w-[200px]"
               >
                 <Play aria-hidden="true" className="h-4 w-4 fill-current" />
                 Zagraj
@@ -534,7 +587,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             </div>
           </div>
 
-          <div className="order-1 overflow-hidden rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)] md:order-2">
+          <div className="order-1 overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[0_3px_0_0_var(--border-3d-edge)] md:order-2">
             <GameArtwork variant="surfer" subject={artworkSubject(state.activeSubject)} />
           </div>
         </div>
@@ -566,10 +619,10 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               <article
                 key={game.id}
                 aria-labelledby={titleId}
-                className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-4 shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] motion-reduce:active:translate-y-0 sm:p-5"
+                className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:active:translate-y-0 sm:p-5"
               >
                 <div className="min-w-0 space-y-3.5">
-                  <div className="overflow-hidden rounded-xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)]">
+                  <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[0_3px_0_0_var(--border-3d-edge)]">
                     <GameArtwork
                       variant={artworkVariantForGame(game)}
                       subject={artworkSubject(game.subjectId)}
@@ -617,7 +670,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
                 <button
                   type="button"
                   onClick={() => openFlagshipGame(game, null, false)}
-                  className="after:absolute after:inset-0 mt-4 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-b-4 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] transition-transform duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                  className="after:absolute after:inset-0 mt-4 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
                 >
                   <Play aria-hidden="true" className="h-4 w-4 fill-current" />
                   Graj
