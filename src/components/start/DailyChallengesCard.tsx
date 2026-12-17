@@ -181,13 +181,16 @@ export function DailyChallengesCard() {
                       Odebrane
                     </span>
                   ) : isCompleted ? (
-                    <button
-                      type="button"
+                    <TactileButton
+                      variant="primary"
+                      size="sm"
                       onClick={() => claimDailyChallenge(ch.challengeId)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] cursor-pointer active:translate-y-px"
+                      aria-label={`Odbierz ${ch.rewardCoins} monet`}
+                      className="shrink-0"
                     >
+                      <Coins className="w-3.5 h-3.5" aria-hidden="true" />
                       +{ch.rewardCoins}
-                    </button>
+                    </TactileButton>
                   ) : (
                     <span className="inline-flex items-center gap-0.5 text-[var(--accent-text)]">
                       <Coins className="w-3 h-3" aria-hidden="true" />

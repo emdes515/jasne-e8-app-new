@@ -15,9 +15,9 @@ import {
   Timer,
   Trophy,
 } from 'lucide-react';
-import { useAppState } from '../../context/AppStateContext';
+import { isLessonFreeToOpen, useAppState } from '../../context/AppStateContext';
 import { LANGUAGE_SURFER_GAME_ID } from '../../data/games/languageGames';
-import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
+import { getLessonAttempt } from '../../data/mathLessonMock';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import { getWarsawPlayerDay } from '../../lib/playerDay';
@@ -31,6 +31,7 @@ import { JasneLogo } from '../brand/JasneLogo';
 import { TactileButton } from '../ui/TactileButton';
 import { DailyChallengesCard } from './DailyChallengesCard';
 import { StartStreakPanel } from './StartStreakPanel';
+import { resumeOrOpenLesson } from './resumeOrOpenLesson';
 import { ExamCountdownCard } from '../exam/ExamCountdownCard';
 
 export interface StartViewProps {
@@ -66,11 +67,7 @@ export function StartView({
   const goal = computeDailyGoalProgress(state);
   const isMath = state.activeSubject === 'math';
   const lesson = contentRegistry.getRecommendedLesson(state, state.activeSubject);
-  const isStarter =
-    lesson.id === MATH_LESSON_1_1.id ||
-    lesson.id === 'lesson:p1.1' ||
-    lesson.id === 'lesson:e1.1';
-  const requiresAccount = !isStarter && !hasStudentAccount;
+  const requiresAccount = !isLessonFreeToOpen(lesson.id) && !hasStudentAccount;
   const hasPausedTasks = Boolean(getLessonAttempt(state, lesson.id));
   const hasPausedTheory = Boolean(state.theoryCards?.[lesson.id]);
   const [playWelcome] = useState(() => {
@@ -95,9 +92,15 @@ export function StartView({
   const subjectShortLabel = SUBJECT_SHORT_LABEL[state.activeSubject];
 
   const handleResumeOrOpenRecommendedLesson = () => {
-    if (state.hearts <= 0 && !isStarter) openLessonTheory(lesson.id, completed);
-    else if (hasPausedTasks && !hasPausedTheory) startLessonTasks(lesson.id);
-    else openLessonTheory(lesson.id, completed);
+    resumeOrOpenLesson({
+      lessonId: lesson.id,
+      hearts: state.hearts,
+      hasPausedTasks,
+      hasPausedTheory,
+      lessonCompleted: completed,
+      openLessonTheory,
+      startLessonTasks,
+    });
   };
 
   const handleOpenMathGames = () => {
