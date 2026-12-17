@@ -738,274 +738,296 @@ export function LumiMathSurferEngine({
   return (
     <div
       ref={boardRef}
-      className="flex w-full min-w-0 flex-col gap-3"
+      className="flex w-full min-w-0 flex-col gap-1.5 sm:gap-2"
       aria-label="Plansza Lumi Surfer"
     >
-      {/* Lekki, pływający HUD arcade (pigułki bez ciężkich ramek) */}
-      <div className="flex w-full flex-wrap items-center justify-between gap-2 px-0.5">
-        <div className="flex items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-2 shadow-md sm:px-4">
-          <div className="flex items-center gap-1" aria-label={`Tarcze biegu: ${hud.lives} z ${hud.maxLives}`}>
-            {Array.from({ length: hud.maxLives }, (_, idx) => (
-              <ShieldCheck
-                key={idx}
-                aria-hidden="true"
-                className={`h-[18px] w-[18px] transition-all sm:h-5 sm:w-5 ${
-                  idx < hud.lives
-                    ? 'scale-100 text-[var(--accent-text)]'
-                    : 'scale-90 text-[var(--text-secondary)]/30'
-                }`}
+      {/* Zintegrowana konsola arcade: pełnoekranowa scena + wbudowany HUD + dolny pad sterowania */}
+      <div className="relative w-full min-w-0 overflow-hidden rounded-[24px] border-2 border-b-[5px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)] shadow-[0_6px_0_0_var(--border-3d-edge)] sm:rounded-[28px]">
+        <div className="relative w-full overflow-hidden">
+          <canvas
+            ref={canvasRef}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            aria-label="Tor 3-pasmowy Lumi Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
+            className="block h-[clamp(340px,54dvh,480px)] w-full touch-none select-none sm:h-[clamp(420px,62dvh,580px)] lg:h-[clamp(460px,66dvh,640px)]"
+          />
+
+          {/* Odpowiedzi leżą na tablicach bramek: pozycję co klatkę ustawia pętla renderu */}
+          <div
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+            role="group"
+            aria-label="Odpowiedzi na bramkach — wybierz tor"
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+          >
+            {activeGate?.options.map((option, laneIdx) => (
+              <button
+                key={`${activeGate.itemId}-${laneIdx}`}
+                ref={(el) => {
+                  answerRefs.current[laneIdx] = el;
+                }}
+                type="button"
+                onClick={(event) => {
+                  // Click po swipie z tego przycisku pomijamy; klawiatura (detail 0) zawsze wybiera tor.
+                  const afterSwipe = swipedOnAnswerRef.current && event.detail > 0;
+                  swipedOnAnswerRef.current = false;
+                  if (!afterSwipe) enqueueAction(`lane${laneIdx}` as SurferActionKind);
+                }}
+                aria-pressed={hud.lane === laneIdx}
+                aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${hud.lane === laneIdx ? ' (wybrany)' : ''}`}
+                className="pointer-events-auto invisible absolute cursor-pointer touch-none select-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
               />
             ))}
           </div>
-          <span className="h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
-          <span className="font-display text-lg font-extrabold tabular-nums leading-none text-[var(--text-primary)] sm:text-xl">
-            {hud.score} <span className="text-xs font-bold text-[var(--text-secondary)]">pkt</span>
-          </span>
-          {hud.streak > 0 && (
-            <>
-              <span className="h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
-              <span className="font-display text-base font-extrabold tabular-nums leading-none text-[var(--accent-text)]">
-                {hud.streak >= 3 ? '🔥 ' : ''}×{multiplier.toFixed(1)}
-              </span>
-            </>
+
+          {/* Wbudowany górny HUD arcade + kapsuła pytania w strefie nieba */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-1.5 p-2 sm:gap-2 sm:p-3">
+            <div className="pointer-events-auto flex w-full min-w-0 flex-nowrap items-center justify-between gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)]/90 bg-[var(--bg-surface)]/92 px-2 py-1.5 shadow-md backdrop-blur-md sm:gap-2.5 sm:px-3.5">
+                <div className="flex shrink-0 items-center gap-0.5 sm:gap-1" aria-label={`Tarcze biegu: ${hud.lives} z ${hud.maxLives}`}>
+                  {Array.from({ length: hud.maxLives }, (_, idx) => (
+                    <ShieldCheck
+                      key={idx}
+                      aria-hidden="true"
+                      className={`h-3.5 w-3.5 transition-all sm:h-[18px] sm:w-[18px] ${
+                        idx < hud.lives
+                          ? 'scale-100 text-[var(--accent-text)]'
+                          : 'scale-90 text-[var(--text-secondary)]/30'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="h-3.5 w-px shrink-0 bg-[var(--border-subtle)] sm:h-4" aria-hidden="true" />
+                <span className="font-display shrink-0 text-sm font-extrabold tabular-nums leading-none text-[var(--text-primary)] sm:text-base">
+                  {hud.score}
+                  <span className="hidden text-[10px] font-bold text-[var(--text-secondary)] min-[360px]:inline sm:text-xs"> pkt</span>
+                </span>
+                {hud.streak > 0 && (
+                  <>
+                    <span className="h-3.5 w-px shrink-0 bg-[var(--border-subtle)] sm:h-4" aria-hidden="true" />
+                    <span className="font-display shrink-0 text-xs font-extrabold tabular-nums leading-none text-[var(--accent-text)] sm:text-sm">
+                      <span className="hidden min-[360px]:inline">{hud.streak >= 3 ? '🔥 ' : ''}</span>×{multiplier.toFixed(1)}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <div className="flex min-w-0 shrink-0 items-center gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-[var(--border-subtle)]/90 bg-[var(--bg-surface)]/92 px-2 py-1.5 text-[11px] font-extrabold leading-none tabular-nums text-[var(--text-primary)] shadow-md backdrop-blur-md sm:gap-1.5 sm:px-3.5 sm:text-xs">
+                  <span className="truncate">{formatGatesCount(hud.gatesResolved)}</span>
+                  {state.gameStats.surferBestScore > 0 && (
+                    <span className="hidden text-[var(--text-secondary)] sm:inline">
+                      · rekord {state.gameStats.surferBestScore}
+                    </span>
+                  )}
+                  <span aria-hidden="true" className="text-[var(--border-subtle)]">·</span>
+                  <span className="shrink-0 text-[var(--accent-text)]">{speedFactor}×</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => togglePause()}
+                  aria-label={paused ? 'Wznów grę' : 'Wstrzymaj grę'}
+                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-subtle)]/90 bg-[var(--bg-surface)]/95 text-[var(--text-primary)] shadow-md backdrop-blur-md transition-colors hover:border-[var(--accent-primary)] motion-safe:active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                >
+                  {paused ? (
+                    <Play aria-hidden="true" className="h-5 w-5" />
+                  ) : (
+                    <Pause aria-hidden="true" className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="pointer-events-auto" aria-live="polite">
+              <div className="rounded-2xl border border-[var(--border-subtle)]/90 bg-[var(--bg-surface)]/92 px-3 py-2 shadow-lg backdrop-blur-md sm:px-4 sm:py-2.5">
+                {activeGate ? (
+                  <>
+                    <p
+                      className="text-center font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base lg:text-lg"
+                      aria-label={activeGate.promptAria}
+                    >
+                      <MathText text={activeGate.prompt} />
+                    </p>
+                    <p
+                      role="timer"
+                      hidden={!hud.holding}
+                      className="mt-1 text-center text-xs font-bold tabular-nums text-[var(--accent-text)] sm:text-sm"
+                    >
+                      Czas: <span ref={gateTimerRef} className="text-base font-extrabold sm:text-lg" /> s · „Biegnij” pomija czekanie
+                    </p>
+                    <div
+                      hidden={!hud.holding}
+                      role="presentation"
+                      className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
+                    >
+                      <div
+                        ref={gateTimerBarRef}
+                        className="h-full w-full origin-left rounded-full bg-[var(--accent-primary)] data-[urgent=true]:bg-[var(--danger)]"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex min-h-[44px] flex-col items-center justify-center text-center sm:min-h-[52px]">
+                    <p className="font-display text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                      {hud.ready
+                        ? 'Rozpędzamy się — następna bramka tuż przed Tobą!'
+                        : 'Rozgrzewam tor dla Lumi…'}
+                    </p>
+                    {hud.dailyHint && (
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)] sm:text-sm">
+                        {hud.dailyHint}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Cienka świetlista linia zbliżania się bramki na dole areny */}
+          <progress
+            ref={gateProgressRef}
+            id="surfer-gate-distance"
+            aria-label="Zbliżanie do bramki"
+            max={100}
+            value={0}
+            className="absolute inset-x-0 bottom-0 h-1.5 w-full appearance-none overflow-hidden bg-transparent [&::-moz-progress-bar]:bg-[var(--accent-primary)] [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-[var(--accent-primary)]"
+          />
+
+          {/* Kafelki powiadomień: każdy wjeżdża (ease-out) i wyjeżdża (ease-in) osobno */}
+          {!paused && tiles.length > 0 && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-none absolute inset-x-2.5 bottom-3 flex flex-col gap-1.5 sm:inset-x-4"
+            >
+              {tiles.map((tile) => (
+                <div
+                  key={tile.id}
+                  className={`${tile.leaving ? 'surfer-tile-out' : 'surfer-tile-in'} flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-xs font-bold shadow-xl backdrop-blur-md sm:px-3.5 sm:py-2.5 sm:text-sm ${
+                    tile.kind === 'miss'
+                      ? 'border-[var(--danger)] bg-[var(--bg-surface)]/95 text-[var(--danger-text)]'
+                      : tile.kind === 'hit'
+                        ? 'border-[var(--success)] bg-[var(--bg-surface)]/95 text-[var(--success-text)]'
+                        : 'border-[var(--accent-primary)] bg-[var(--bg-surface)]/95 text-[var(--accent-text)]'
+                  }`}
+                >
+                  {tile.kind === 'miss' ? (
+                    <XCircle aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                  ) : tile.kind === 'hit' ? (
+                    <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                  ) : (
+                    <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                  )}
+                  <span className="min-w-0 leading-snug">
+                    <MathText text={tile.text} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <style>{`
+            @keyframes surfer-tile-in { from { opacity: 0; transform: translateY(16px) scale(0.94); } to { opacity: 1; transform: none; } }
+            @keyframes surfer-tile-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.96); } }
+            .surfer-tile-in { animation: surfer-tile-in 320ms ease-out both; }
+            .surfer-tile-out { animation: surfer-tile-out ${TILE_EXIT_MS}ms ease-in both; }
+            @media (prefers-reduced-motion: reduce) {
+              .surfer-tile-in, .surfer-tile-out { animation-duration: 1ms; }
+            }
+          `}</style>
+
+          {/* Nakładka pauzy (po ukryciu karty, utracie fokusu lub kliknięciu pauzy) */}
+          {paused && (
+            <div
+              role="dialog"
+              aria-modal="false"
+              aria-label="Gra wstrzymana"
+              className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)]/88 p-4 text-center backdrop-blur-sm"
+            >
+              <p className="font-display text-xl font-extrabold text-[var(--text-primary)]">
+                Pauza
+              </p>
+              <p className="max-w-xs text-xs text-[var(--text-secondary)]">
+                Tor został zatrzymany. Wróć do biegu, gdy będziesz gotowy — serca nauki są bezpieczne.
+              </p>
+              <TactileButton size="md" onClick={() => togglePause(false)}>
+                <Play aria-hidden="true" className="h-4 w-4" />
+                Wznów bieg
+              </TactileButton>
+            </div>
           )}
         </div>
 
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-2 text-sm font-bold leading-none tabular-nums text-[var(--text-primary)] shadow-md sm:px-4 sm:text-base">
-            {formatGatesCount(hud.gatesResolved)}
-            {state.gameStats.surferBestScore > 0 && ` · rekord ${state.gameStats.surferBestScore}`} · {speedFactor}×
-          </span>
-          <button
-            type="button"
-            onClick={() => togglePause()}
-            aria-label={paused ? 'Wznów grę' : 'Wstrzymaj grę'}
-            className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-md transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
-          >
-            {paused ? (
-              <Play aria-hidden="true" className="h-5 w-5" />
-            ) : (
-              <Pause aria-hidden="true" className="h-5 w-5" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Płynna, zaokrąglona scena gry (pływająca kapsuła pytania nad 3D torem) */}
-      <div className="relative w-full overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-xl">
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          aria-label="Tor 3-pasmowy Lumi Surfer. Dotknij toru albo przesuń palcem w lewo, w prawo lub w górę, aby skoczyć."
-          className="block h-[clamp(380px,62dvh,540px)] w-full touch-none select-none sm:h-[clamp(440px,68dvh,640px)] lg:h-[clamp(480px,72dvh,680px)]"
-        />
-
-        {/* Odpowiedzi leżą na tablicach bramek: pozycję co klatkę ustawia pętla renderu */}
+        {/* Zintegrowany dolny pokład sterowania arcade (część konsoli gry) */}
         <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
+          className="flex w-full min-w-0 items-center justify-between gap-2 border-t-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5"
           role="group"
-          aria-label="Odpowiedzi na bramkach — wybierz tor"
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
+          aria-label="Sterowanie Lumi"
         >
-          {activeGate?.options.map((option, laneIdx) => (
+          <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 p-1">
             <button
-              key={`${activeGate.itemId}-${laneIdx}`}
-              ref={(el) => {
-                answerRefs.current[laneIdx] = el;
-              }}
               type="button"
-              onClick={(event) => {
-                // Click po swipie z tego przycisku pomijamy; klawiatura (detail 0) zawsze wybiera tor.
-                const afterSwipe = swipedOnAnswerRef.current && event.detail > 0;
-                swipedOnAnswerRef.current = false;
-                if (!afterSwipe) enqueueAction(`lane${laneIdx}` as SurferActionKind);
-              }}
-              aria-pressed={hud.lane === laneIdx}
-              aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${hud.lane === laneIdx ? ' (wybrany)' : ''}`}
-              className="pointer-events-auto invisible absolute cursor-pointer touch-none select-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
-            />
-          ))}
-        </div>
+              disabled={paused || !hud.ready}
+              onClick={() => enqueueAction('left')}
+              aria-label="Przesuń w lewo"
+              className="flex h-12 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl border border-b-[3px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:w-14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            >
+              <ArrowLeft aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+            </button>
 
-        {/* Pływająca kapsuła pytania nad horyzontem sceny */}
-        <div
-          className="pointer-events-auto absolute inset-x-2 top-2 sm:inset-x-4 sm:top-3.5"
-          aria-live="polite"
-        >
-          <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-3 shadow-xl backdrop-blur-md sm:p-4">
-            {activeGate ? (
-              <>
-                <p
-                  className="text-center font-display text-base font-extrabold leading-snug text-[var(--text-primary)] lg:text-lg"
-                  aria-label={activeGate.promptAria}
-                >
-                  <MathText text={activeGate.prompt} />
-                </p>
-                <p
-                  role="timer"
-                  hidden={!hud.holding}
-                  className="mt-1 text-center text-sm font-bold tabular-nums text-[var(--accent-text)]"
-                >
-                  Czas: <span ref={gateTimerRef} className="text-lg font-extrabold" /> s · „Biegnij” pomija czekanie
-                </p>
-                <div
-                  hidden={!hud.holding}
-                  role="presentation"
-                  className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
-                >
-                  <div
-                    ref={gateTimerBarRef}
-                    className="h-full w-full origin-left rounded-full bg-[var(--accent-primary)] data-[urgent=true]:bg-[var(--danger)]"
-                  />
-                </div>
-              </>
-            ) : (
-              <div className="flex min-h-[64px] flex-col items-center justify-center text-center">
-                <p className="font-display text-base font-bold text-[var(--text-primary)]">
-                  {hud.ready
-                    ? 'Rozpędzamy się — następna bramka tuż przed Tobą!'
-                    : 'Rozgrzewam tor dla Lumi…'}
-                </p>
-                {hud.dailyHint && (
-                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-                    {hud.dailyHint}
-                  </p>
-                )}
-              </div>
-            )}
+            <div className="hidden items-center gap-1 px-1 min-[375px]:flex" aria-hidden="true">
+              {([0, 1, 2] as const).map((laneIdx) => (
+                <span
+                  key={laneIdx}
+                  className={`h-2 rounded-full transition-all ${
+                    hud.lane === laneIdx
+                      ? 'w-2.5 bg-[var(--accent-primary)]'
+                      : 'w-1.5 bg-[var(--border-subtle)]'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={paused || !hud.ready}
+              onClick={() => enqueueAction('right')}
+              aria-label="Przesuń w prawo"
+              className="flex h-12 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl border border-b-[3px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:w-14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            >
+              <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+            </button>
+          </div>
+
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              disabled={paused || !hud.ready || hud.holding}
+              onClick={() => enqueueAction('duck')}
+              aria-label="Schyl się pod przeszkodą"
+              className="inline-flex h-12 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-2 font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            >
+              <ArrowDown aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+              <span className="truncate">Schyl</span>
+            </button>
+            <button
+              type="button"
+              disabled={paused || !hud.ready}
+              onClick={() => enqueueAction('jump')}
+              aria-label={hud.holding ? 'Biegnij dalej' : 'Skok nad przeszkodą'}
+              className="inline-flex h-12 min-h-[44px] min-w-0 flex-[1.3] cursor-pointer touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 border-b-4 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            >
+              <ArrowUp aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+              <span className="truncate">{hud.holding ? 'Biegnij' : 'Skok'}</span>
+            </button>
           </div>
         </div>
-
-        {/* Cienka świetlista linia zbliżania się bramki na dole areny */}
-        <progress
-          ref={gateProgressRef}
-          id="surfer-gate-distance"
-          aria-label="Zbliżanie do bramki"
-          max={100}
-          value={0}
-          className="absolute inset-x-0 bottom-0 h-1.5 w-full appearance-none overflow-hidden bg-transparent [&::-moz-progress-bar]:bg-[var(--accent-primary)] [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-[var(--accent-primary)]"
-        />
-
-        {/* Kafelki powiadomień: każdy wjeżdża (ease-out) i wyjeżdża (ease-in) osobno */}
-        {!paused && tiles.length > 0 && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="pointer-events-none absolute inset-x-3 bottom-4 flex flex-col gap-1.5"
-          >
-            {tiles.map((tile) => (
-              <div
-                key={tile.id}
-                className={`${tile.leaving ? 'surfer-tile-out' : 'surfer-tile-in'} flex items-center gap-2 rounded-2xl border-2 px-3.5 py-2.5 text-sm font-bold shadow-xl backdrop-blur-md ${
-                  tile.kind === 'miss'
-                    ? 'border-[var(--danger)] bg-[var(--bg-surface)]/95 text-[var(--danger-text)]'
-                    : tile.kind === 'hit'
-                      ? 'border-[var(--success)] bg-[var(--bg-surface)]/95 text-[var(--success-text)]'
-                      : 'border-[var(--accent-primary)] bg-[var(--bg-surface)]/95 text-[var(--accent-text)]'
-                }`}
-              >
-                {tile.kind === 'miss' ? (
-                  <XCircle aria-hidden="true" className="h-5 w-5 shrink-0" />
-                ) : tile.kind === 'hit' ? (
-                  <CheckCircle2 aria-hidden="true" className="h-5 w-5 shrink-0" />
-                ) : (
-                  <Sparkles aria-hidden="true" className="h-5 w-5 shrink-0" />
-                )}
-                <span className="min-w-0 leading-snug">
-                  <MathText text={tile.text} />
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <style>{`
-          @keyframes surfer-tile-in { from { opacity: 0; transform: translateY(16px) scale(0.94); } to { opacity: 1; transform: none; } }
-          @keyframes surfer-tile-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.96); } }
-          .surfer-tile-in { animation: surfer-tile-in 320ms ease-out both; }
-          .surfer-tile-out { animation: surfer-tile-out ${TILE_EXIT_MS}ms ease-in both; }
-          @media (prefers-reduced-motion: reduce) {
-            .surfer-tile-in, .surfer-tile-out { animation-duration: 1ms; }
-          }
-        `}</style>
-
-        {/* Nakładka pauzy (po ukryciu karty, utracie fokusu lub kliknięciu pauzy) */}
-        {paused && (
-          <div
-            role="dialog"
-            aria-modal="false"
-            aria-label="Gra wstrzymana"
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)]/88 p-4 text-center backdrop-blur-sm"
-          >
-            <p className="font-display text-xl font-extrabold text-[var(--text-primary)]">
-              Pauza
-            </p>
-            <p className="max-w-xs text-xs text-[var(--text-secondary)]">
-              Tor został zatrzymany. Wróć do biegu, gdy będziesz gotowy — serca nauki są bezpieczne.
-            </p>
-            <TactileButton size="md" onClick={() => togglePause(false)}>
-              <Play aria-hidden="true" className="h-4 w-4" />
-              Wznów bieg
-            </TactileButton>
-          </div>
-        )}
       </div>
 
-      {/* Ergonomiczny dok sterowania gamepada na mobile (zaokrąglone przyciski, wyróżniony SKOK) */}
-      <div
-        className="mx-auto flex w-full max-w-md items-center justify-center gap-3"
-        role="group"
-        aria-label="Sterowanie Lumi"
-      >
-        <TactileButton
-          variant="secondary"
-          size="md"
-          disabled={paused || !hud.ready}
-          onClick={() => enqueueAction('left')}
-          aria-label="Przesuń w lewo"
-          className="h-14 w-12 min-w-0 shrink-0 rounded-full px-0 sm:w-24"
-        >
-          <ArrowLeft aria-hidden="true" className="h-6 w-6 shrink-0" />
-        </TactileButton>
-        <TactileButton
-          variant="secondary"
-          size="lg"
-          disabled={paused || !hud.ready || hud.holding}
-          onClick={() => enqueueAction('duck')}
-          aria-label="Schyl się pod przeszkodą"
-          className="h-14 min-w-0 flex-1 rounded-full px-1"
-        >
-          <ArrowDown aria-hidden="true" className="h-5 w-5 shrink-0" />
-          <span>Schyl</span>
-        </TactileButton>
-        <TactileButton
-          variant="primary"
-          size="lg"
-          disabled={paused || !hud.ready}
-          onClick={() => enqueueAction('jump')}
-          aria-label={hud.holding ? 'Biegnij dalej' : 'Skok nad przeszkodą'}
-          className="h-14 min-w-0 flex-1 rounded-full px-1"
-        >
-          <ArrowUp aria-hidden="true" className="h-5 w-5 shrink-0" />
-          <span>{hud.holding ? 'Biegnij' : 'Skok'}</span>
-        </TactileButton>
-        <TactileButton
-          variant="secondary"
-          size="md"
-          disabled={paused || !hud.ready}
-          onClick={() => enqueueAction('right')}
-          aria-label="Przesuń w prawo"
-          className="h-14 w-12 min-w-0 shrink-0 rounded-full px-0 sm:w-24"
-        >
-          <ArrowRight aria-hidden="true" className="h-6 w-6 shrink-0" />
-        </TactileButton>
-      </div>
-
-      <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+      <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-secondary)] sm:text-xs">
         <span className="inline-flex items-center gap-1">
-          <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[var(--accent-text)]" />
+          <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)] sm:h-4 sm:w-4" />
           {hud.mode === 'verified' ? 'Sesja nagradzana (serwer)' : 'Tryb treningowy'}
         </span>
         <span className="hidden md:block">Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)</span>
