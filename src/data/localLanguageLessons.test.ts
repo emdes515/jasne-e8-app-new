@@ -35,7 +35,7 @@ test('13 działów PL/EN ma po co najmniej 5 lokalnych zadań zapasowych', () =>
     );
   }
   assert.equal(Object.keys(LOCAL_LANGUAGE_FALLBACK_TASKS).length, EXPECTED_CHAPTERS.length);
-  assert.equal(allTasks().length, 76);
+  assert.equal(allTasks().length, 78);
 });
 
 test('każde zadanie ma unikalne ID, origin jasne_original i niepuste wskazówki', () => {
@@ -124,7 +124,7 @@ test('zadania czytania mają niepusty fragment, a pisemne rubrykę — w każdym
   const passageTasks = allTasks().filter(([, task]) => task.passage);
   const writingTasks = allTasks().filter(([, task]) => task.writingRubric);
 
-  assert.equal(passageTasks.length, 4, 'oczekiwano 4 zadań czytania ze fragmentem');
+  assert.equal(passageTasks.length, 5, 'oczekiwano 5 zadań czytania ze fragmentem');
   assert.equal(writingTasks.length, 4, 'oczekiwano 4 zadań pisemnych z rubryką');
 
   for (const [, task] of passageTasks) {
@@ -175,5 +175,40 @@ test('zadania słuchania mają nagranie i transkrypcję — po jednym w 3 dział
       audioTasks.some(([c]) => c === chapterId),
       `${chapterId}: brak zadania ze słuchaniem`
     );
+  }
+});
+
+test('zadania specjalistyczne mają spójny kontekst (text_evidence, dialogue_reply, glossary)', () => {
+  const specialized = allTasks().filter(([, task]) => task.specializedMode);
+
+  assert.equal(specialized.length, 2, 'oczekiwano 2 zadań z trybem specjalistycznym');
+
+  const textEvidence = specialized.filter(([, task]) => task.specializedMode === 'text_evidence');
+  assert.equal(textEvidence.length, 1);
+  for (const [, task] of textEvidence) {
+    assert.equal(task.subjectId, 'polish', 'text_evidence jest trybem polskim');
+    assert.ok(task.passage, `${task.id}: text_evidence bez fragmentu`);
+    assert.ok((task.options ?? []).length >= 2, `${task.id}: text_evidence bez opcji`);
+    assert.ok(
+      (task.options ?? []).some((option) => option.id === task.correctAnswer),
+      `${task.id}: poprawne zdanie-dowód spoza opcji`
+    );
+  }
+
+  const dialogueReply = specialized.filter(([, task]) => task.specializedMode === 'dialogue_reply');
+  assert.equal(dialogueReply.length, 1);
+  for (const [, task] of dialogueReply) {
+    assert.equal(task.subjectId, 'english', 'dialogue_reply jest trybem angielskim');
+    assert.ok(
+      (task.dialogueContext ?? []).length >= 2,
+      `${task.id}: rozmowa ma mieć co najmniej 2 wypowiedzi`
+    );
+    assert.ok(
+      (task.glossary ?? []).length >= 2,
+      `${task.id}: słówka z kontekstu mają mieć co najmniej 2 pozycje`
+    );
+    for (const entry of task.glossary ?? []) {
+      assert.ok(entry.term.trim() && entry.pl.trim(), `${task.id}: puste słówko w słowniku`);
+    }
   }
 });

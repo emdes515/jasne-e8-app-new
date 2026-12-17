@@ -208,6 +208,26 @@ export interface TaskStatement {
   text: string;
 }
 
+/**
+ * Tryb specjalistycznego renderowania zadania w TaskRunnerze:
+ * - `step_order` — matematyka: wizualna sekwencja kroków (Krok 1 → 2 → 3),
+ * - `text_evidence` — polski: klikalne zdania fragmentu jako dowody,
+ * - `dialogue_reply` — angielski: rozmowa w dymkach czatu nad odpowiedziami.
+ */
+export type TaskSpecializedMode = 'step_order' | 'text_evidence' | 'dialogue_reply';
+
+/** Jedna wypowiedź w rozmowie (tryb `dialogue_reply`). */
+export interface TaskDialogueLine {
+  speaker: string;
+  line: string;
+}
+
+/** Słówko z kontekstu do Tap-to-Translate. */
+export interface TaskGlossaryEntry {
+  term: string;
+  pl: string;
+}
+
 export interface TaskDefinition {
   id: string;
   subjectId: SubjectId;
@@ -231,6 +251,12 @@ export interface TaskDefinition {
   audioTranscript?: string;
   /** Kryteria oceny pracy pisemnej (zadanie otwarte językowe). */
   writingRubric?: WritingRubric;
+  /** Tryb specjalistycznego renderowania w TaskRunnerze (dopełnia standardowe typy zadań). */
+  specializedMode?: TaskSpecializedMode;
+  /** Rozmowa w dymkach czatu nad odpowiedziami (tryb `dialogue_reply`). */
+  dialogueContext?: TaskDialogueLine[];
+  /** Słówka z kontekstu Tap-to-Translate — chipy z tłumaczeniem PL po tapnięciu. */
+  glossary?: TaskGlossaryEntry[];
   explanation: string;
   explanationSteps?: string[];
   ckeTrapNote?: string;

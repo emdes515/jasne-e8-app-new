@@ -2,7 +2,10 @@ import type {
   LessonDefinition,
   SubjectId,
   TaskDefinition,
+  TaskDialogueLine,
+  TaskGlossaryEntry,
   TaskPassage,
+  TaskSpecializedMode,
   WritingRubric,
 } from '../types/domain';
 import { mapRemoteTaskToTaskDefinition } from '../types/contentPacks';
@@ -39,6 +42,12 @@ interface LocalTaskSeed {
   audioTranscript?: string;
   /** Kryteria oceny pracy pisemnej (tylko zadania otwarte). */
   writingRubric?: WritingRubric;
+  /** Tryb specjalistyczny renderowania w TaskRunnerze (wave 23b). */
+  specializedMode?: TaskSpecializedMode;
+  /** Rozmowa w dymkach czatu (tryb `dialogue_reply`). */
+  dialogueContext?: TaskDialogueLine[];
+  /** Słówka z kontekstu Tap-to-Translate. */
+  glossary?: TaskGlossaryEntry[];
 }
 
 const HINT_TITLES = ['Jak podejść do zadania', 'Na co uważać', 'Zanim zatwierdzisz'] as const;
@@ -88,13 +97,21 @@ function buildChapterTasks(chapterId: string, seeds: LocalTaskSeed[]): TaskDefin
       audioUrl: seed.audioUrl,
       audioTranscript: seed.audioTranscript,
     };
-    if (seed.kind !== 'open') return { ...task, passage: seed.passage, ...audioFields };
+    const specializedFields = {
+      specializedMode: seed.specializedMode,
+      dialogueContext: seed.dialogueContext,
+      glossary: seed.glossary,
+    };
+    if (seed.kind !== 'open') {
+      return { ...task, passage: seed.passage, ...audioFields, ...specializedFields };
+    }
     // Zadania otwarte językowe: bez matematycznego `openKind`, z rubryką pisemną.
     return {
       ...task,
       openKind: undefined,
       writingRubric: seed.writingRubric,
       ...audioFields,
+      ...specializedFields,
     };
   });
 }
@@ -389,6 +406,38 @@ const POL_CH02: LocalTaskSeed[] = [
       'Odrzuć tytuły z romantyzmu.',
     ],
     difficulty: 1,
+  },
+  {
+    tag: 'pan_tadeusz_dowod',
+    prompt: 'Przeczytaj fragment. Które zdanie z tekstu dowodzi, że Hrabia sprzeciwia się naprawie muru?',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:pol_ch02:06',
+      title: 'Zajazd w Soplicowie',
+      text:
+        'Hrabia od wczesnego rana obchodził zamek z notatnikiem w dłoni. Gdy murarze Rejenta przystąpili do naprawy muru granicznego, Hrabia rozkazał swojej służbie zatrzymać robotę. Woźny Protazy biegł między oboma dworami, próbując pogodzić skłóconych sąsiadów. Tymczasem w Soplicowie szykowano już obiad dla całej rodziny i gości.',
+      source: 'na podstawie „Pana Tadeusza” Adama Mickiewicza',
+    },
+    options: [
+      ['A', 'Hrabia od wczesnego rana obchodził zamek z notatnikiem w dłoni.'],
+      ['B', 'Gdy murarze Rejenta przystąpili do naprawy muru granicznego, Hrabia rozkazał swojej służbie zatrzymać robotę.'],
+      ['C', 'Woźny Protazy biegł między oboma dworami, próbując pogodzić skłóconych sąsiadów.'],
+      ['D', 'Tymczasem w Soplicowie szykowano już obiad dla całej rodziny i gości.'],
+    ],
+    correctAnswer: 'B',
+    specializedMode: 'text_evidence',
+    steps: [
+      'Szukasz zdania, które pokazuje czyn Hrabiego wymierzony w naprawę muru.',
+      'Rozkaz zatrzymania roboty to bezpośredni sprzeciw wobec naprawy.',
+      'Pozostałe zdania to tło: obchód zamku, próby pojednania i przygotowania do obiadu.',
+    ],
+    finalAnswer: 'B — Hrabia rozkazał służbie zatrzymać robotę murarzy.',
+    hints: [
+      'Szukaj zdania o czynie Hrabiego, a nie o poczynaniach innych postaci.',
+      'Które zdanie mówi wprost o zatrzymaniu pracy murarzy?',
+      'Odrzuć zdania opisujące tło wydarzeń — obchód zamku, Protazego i obiad.',
+    ],
+    difficulty: 2,
   },
 ];
 
@@ -1455,6 +1504,40 @@ const ENG_CH03: LocalTaskSeed[] = [
       'Odrzuć pomieszczenia, w których nie trzymamy ubrań.',
     ],
     difficulty: 1,
+  },
+  {
+    tag: 'czat_plany',
+    prompt: 'Read the chat. What does Mia suggest at the end of the conversation?',
+    kind: 'single_choice',
+    specializedMode: 'dialogue_reply',
+    dialogueContext: [
+      { speaker: 'Mia', line: 'Hey! Are you coming to the science fair on Friday?' },
+      { speaker: 'You', line: "I'd love to, but I have a maths test on Saturday morning." },
+      { speaker: 'Mia', line: "Fair enough. What about meeting after the test and grabbing a smoothie?" },
+    ],
+    glossary: [
+      { term: 'science fair', pl: 'targ naukowy' },
+      { term: 'fair enough', pl: 'w porządku, rozumiem' },
+      { term: 'grab a smoothie', pl: 'skoczyć po smoothie' },
+    ],
+    options: [
+      ['A', 'She invites You to her place after school.'],
+      ['B', 'She suggests meeting for a smoothie after the maths test.'],
+      ['C', 'She offers to help You prepare for the maths test.'],
+      ['D', 'She cancels the science fair because of the test.'],
+    ],
+    correctAnswer: 'B',
+    steps: [
+      'Mia akceptuje tłumaczenie („fair enough”) i proponuje alternatywę.',
+      '„What about meeting after the test and grabbing a smoothie?” to propozycja spotkania po sprawdzianie.',
+    ],
+    finalAnswer: 'B — Mia proponuje spotkanie na smoothie po teście z matematyki.',
+    hints: [
+      'Skup się na ostatniej wypowiedzi Mii — tam jest propozycja.',
+      '„What about…?” to sposób proponowania planu.',
+      'Odrzuć odpowiedzi o odwołaniu targów i pomocy w nauce — Mia tego nie mówi.',
+    ],
+    difficulty: 2,
   },
 ];
 
