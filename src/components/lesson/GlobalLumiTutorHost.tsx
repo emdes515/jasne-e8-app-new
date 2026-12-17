@@ -35,10 +35,14 @@ export function GlobalLumiTutorHost({
   onOpen,
   onClose,
 }: GlobalLumiTutorHostProps) {
-  const { state, playSound } = useAppState();
+  const { state, activeTab, playSound } = useAppState();
   const tutorAccess = useLessonChatAccess();
 
-  if (!shouldShowGlobalLumiTutor({ focusMode, isDirectGameSession })) {
+  if (
+    !shouldShowGlobalLumiTutor({ focusMode, isDirectGameSession }) ||
+    activeTab === 'games' ||
+    activeTab === 'requirements'
+  ) {
     return null;
   }
 
@@ -58,15 +62,21 @@ export function GlobalLumiTutorHost({
             onOpen();
           }}
           aria-haspopup="dialog"
-          aria-label={`Zapytaj Lumi — tryb ogólny E8 (${subjectLabel})`}
-          className="pointer-events-auto flex min-h-[48px] min-w-[48px] cursor-pointer items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1 pl-1.5 pr-3.5 text-left shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] ring-1 ring-[var(--accent-primary)]/25 transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          aria-label="Zapytaj Lumi"
+          className="pointer-events-auto flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] ring-1 ring-[var(--accent-primary)]/25 transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:h-auto lg:w-auto lg:min-h-[48px] lg:min-w-[48px] lg:justify-start lg:gap-2 lg:py-1 lg:pl-1.5 lg:pr-3.5 lg:text-left"
         >
-          <LumiMascot size="xs" tutorScholarCap decorative mood="supportive" />
-          <span className="flex min-w-0 flex-col">
-            <span className="text-xs sm:text-sm font-extrabold font-display leading-tight text-[var(--text-primary)]">
+          <LumiMascot
+            size="xs"
+            tutorScholarCap
+            decorative
+            mood="supportive"
+            className="scale-90 lg:scale-100"
+          />
+          <span className="hidden lg:flex min-w-0 flex-col">
+            <span className="text-sm font-extrabold font-display leading-tight text-[var(--text-primary)]">
               Zapytaj Lumi
             </span>
-            <span className="hidden min-[360px]:block text-[10px] leading-tight text-[var(--text-secondary)]">
+            <span className="text-[10px] leading-tight text-[var(--text-secondary)]">
               {subjectLabel} · E8
             </span>
           </span>

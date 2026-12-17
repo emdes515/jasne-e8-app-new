@@ -205,28 +205,30 @@ export function RequirementsView() {
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
             Wszystko o egzaminie ósmoklasisty w jednym miejscu: terminy, co trzeba umieć, lektury, zasady na sali i punkty do liceum.
           </p>
-          <div className="pt-2 flex flex-wrap gap-2" aria-live="polite">
+          <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-2" aria-live="polite">
             {countdown ? (
-              [
-                [countdown.days, 'dni'],
-                [countdown.hours, 'godz.'],
-                [countdown.minutes, 'min'],
-              ].map(([value, unit]) => (
-                <div key={unit} className="rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-center min-w-16">
-                  <div className="text-lg font-extrabold font-display tabular-nums text-[var(--text-primary)]">{value}</div>
-                  <div className="text-[10px] font-bold uppercase text-[var(--text-secondary)]">{unit}</div>
-                </div>
-              ))
+              <div className="grid grid-cols-3 gap-2 sm:w-auto">
+                {[
+                  [countdown.days, 'dni'],
+                  [countdown.hours, 'godz.'],
+                  [countdown.minutes, 'min'],
+                ].map(([value, unit]) => (
+                  <div key={unit} className="rounded-xl bg-[var(--bg-elevated)] px-2 sm:px-3 py-1.5 text-center sm:min-w-16">
+                    <div className="text-lg font-extrabold font-display tabular-nums text-[var(--text-primary)]">{value}</div>
+                    <div className="text-[10px] font-bold uppercase text-[var(--text-secondary)]">{unit}</div>
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="h-12" />
             )}
-            <p className="self-center text-xs text-[var(--text-secondary)]">do egzaminu z polskiego</p>
+            <p className="text-xs text-[var(--text-secondary)]">do egzaminu z polskiego</p>
           </div>
         </div>
         <LumiMascot mood="focused" size="md" decorative className="hidden sm:block shrink-0" />
       </header>
 
-      <nav aria-label="Sekcje przewodnika" className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+      <nav aria-label="Sekcje przewodnika" className="flex flex-wrap gap-1.5">
         {SECTIONS.map((section) => (
           <a
             key={section.id}

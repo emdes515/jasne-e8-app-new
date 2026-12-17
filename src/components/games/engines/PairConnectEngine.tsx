@@ -116,7 +116,7 @@ export function PairConnectEngine({
   roundKey = 0,
 }: PairConnectEngineProps) {
   const reducedMotion = useHydrationSafeReducedMotion();
-  const decoys = config.decoys ?? [];
+  const decoys = useMemo(() => config.decoys ?? [], [config.decoys]);
   // Zmyłki trafiają do kolumn wymieszane z parami; bez nich lewa kolumna zachowuje kolejność.
   const leftTiles = useMemo(() => {
     const base: PairTile[] = config.pairs.map((p) => ({ id: p.id, content: p.left }));
