@@ -193,7 +193,7 @@ export function ExamCountdownCard({ variant, examDateIso, onOpenExam }: ExamCoun
           </span>
           <div className="min-w-0 pb-0.5">
             <p className="font-display text-base font-extrabold text-[var(--text-primary)]">
-              {countdown.days} {dayLabel(countdown.days)}
+              {dayLabel(countdown.days)}
             </p>
             <p className="text-xs font-semibold text-[var(--text-secondary)]">
               {countdown.hours > 0

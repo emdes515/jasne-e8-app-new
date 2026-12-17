@@ -10,9 +10,11 @@ import {
   History,
   ListChecks,
   Loader2,
+  Play,
+  RotateCcw,
   Search,
-  ShieldCheck,
 } from 'lucide-react';
+import { TactileButton } from '../ui/TactileButton';
 import { useAppState } from '../../context/AppStateContext';
 import { ExamLobbyOverview } from './ExamLobbyOverview';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
@@ -108,7 +110,7 @@ function attemptLabel(record: ExamAttemptRecord): string {
 }
 
 export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: boolean) => void }) {
-  const { state, playSound, pushToast } = useAppState();
+  const { state, setSubject, playSound, pushToast } = useAppState();
   useOpenTaskGradingVersion();
   const {
     sheets: cloudSheets,
@@ -246,21 +248,15 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
       >
         <motion.section
           variants={STAGGER_ITEM_VARIANTS}
-          className="study-panel p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5"
+          className="study-panel p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4"
         >
           <LumiMascot mood="focused" loadout={state.loadout} size="md" />
           <div className="text-center sm:text-left min-w-0">
             <h1 className="page-heading">Egzamin</h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
-              Prawdziwe arkusze CKE, mini-arkusz z wybranego działu i baza zadań z filtrami.
-              Egzamin nie zużywa serc, a podpowiedzi są wyłączone.
+              Prawdziwe arkusze CKE, mini-arkusz z wybranego działu i baza zadań z filtrami —
+              bez utraty serc i bez podpowiedzi.
             </p>
-            <div className="mt-2.5 flex flex-wrap justify-center sm:justify-start gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
-                <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-                Prawdziwe arkusze CKE
-              </span>
-            </div>
           </div>
         </motion.section>
 
@@ -325,17 +321,50 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           aria-labelledby={`exam-tab-${activeTab}`}
         >
           {activeTab === 'cke' && (
-            <RealCkeSheetsTab
-              subjectLabel={subjectName}
-              sheets={cloudSheets}
-              loading={sheetsLoading}
-              error={sheetsError}
-              getResolvedTaskCount={(sheet) =>
-                contentRegistry.getResolvedTasksForSheet(sheet).length
-              }
-              onStart={startRemoteSheet}
-              onRefresh={refreshSheets}
-            />
+            <div className="space-y-4">
+              {!sheetsLoading && cloudSheets.length === 0 && subjectTasks.length > 0 && (
+                <div className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)]/40 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
+                      Zacznij od razu z lokalnej puli ({subjectName})
+                    </h3>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                      Arkusze z chmury są chwilowo niedostępne, ale w pamięci urządzenia czekają gotowe zadania E8.
+                    </p>
+                  </div>
+                  <TactileButton
+                    variant="primary"
+                    size="md"
+                    className="shrink-0 w-full sm:w-auto"
+                    onClick={() => {
+                      const quickTasks = subjectTasks.slice(0, 5);
+                      startTaskSet(
+                        quickTasks,
+                        `Szybki zestaw (${quickTasks.length} ${quickTasks.length === 1 ? 'zadanie' : quickTasks.length < 5 ? 'zadania' : 'zadań'}) · ${subjectName}`
+                      );
+                    }}
+                  >
+                    <Play className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {subjectTasks.length >= 5
+                        ? 'Rozwiąż 5 zadań'
+                        : `Rozwiąż ${subjectTasks.length} ${subjectTasks.length === 1 ? 'zadanie' : 'zadania'}`}
+                    </span>
+                  </TactileButton>
+                </div>
+              )}
+              <RealCkeSheetsTab
+                subjectLabel={subjectName}
+                sheets={cloudSheets}
+                loading={sheetsLoading}
+                error={sheetsError}
+                getResolvedTaskCount={(sheet) =>
+                  contentRegistry.getResolvedTasksForSheet(sheet).length
+                }
+                onStart={startRemoteSheet}
+                onRefresh={refreshSheets}
+              />
+            </div>
           )}
 
           {activeTab === 'mini' && (
@@ -446,16 +475,39 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                     </button>
 
                     {isExpanded && (
-                      <div className="px-3.5 pb-3.5 pt-0 text-xs text-[var(--text-secondary)] space-y-1">
-                        <p>
-                          Dzień nauki: {att.playerDay}
-                          {durationLabel ? ` • ${durationLabel}` : ''}
-                        </p>
-                        <p>
-                          Punkty CKE: {att.pointsEarned}/{att.pointsMax} • Zdobyte
-                          nagrody: +{att.xpEarned} XP
-                          {att.coinsEarned > 0 ? ` i +${att.coinsEarned} monet` : ''}.
-                        </p>
+                      <div className="px-3.5 pb-3.5 pt-0 text-xs text-[var(--text-secondary)] space-y-2.5">
+                        <div className="space-y-1">
+                          <p>
+                            Dzień nauki: {att.playerDay}
+                            {durationLabel ? ` • ${durationLabel}` : ''}
+                          </p>
+                          <p>
+                            Punkty CKE: {att.pointsEarned}/{att.pointsMax} • Zdobyte
+                            nagrody: +{att.xpEarned} XP
+                            {att.coinsEarned > 0 ? ` i +${att.coinsEarned} monet` : ''}.
+                          </p>
+                        </div>
+                        <div>
+                          <TactileButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              playSound('tap');
+                              if (att.subjectId !== state.activeSubject) {
+                                setSubject(att.subjectId);
+                              }
+                              setActiveTab('mini');
+                              if (typeof document !== 'undefined') {
+                                document
+                                  .getElementById('exam-tab-mini')
+                                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }
+                            }}
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Powtórz dział</span>
+                          </TactileButton>
+                        </div>
                       </div>
                     )}
                   </div>
