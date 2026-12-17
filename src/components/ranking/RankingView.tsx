@@ -175,7 +175,7 @@ export function RankingView() {
     return () => controller.abort();
   }, [authLoading, accountUser, reloadKey]);
 
-  const cloudPlayers = payload?.players ?? [];
+  const cloudPlayers = useMemo(() => payload?.players ?? [], [payload]);
   const isCloudMode = cloudPlayers.length > 0;
   const isRankingLoading = payload === null;
   // Gość przy włączonej chmurze nie trafia do tablicy — zachęcamy do konta.

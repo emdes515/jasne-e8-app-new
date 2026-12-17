@@ -3,11 +3,13 @@
 import { Check, Flame, Play } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAppState } from '../../context/AppStateContext';
-import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
+import { getLessonAttempt } from '../../data/mathLessonMock';
+import { getRankForXp } from '../../lib/gamification';
 import { diffPlayerDays } from '../../lib/playerDay';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
 import { TactileButton } from '../ui/TactileButton';
+import { resumeOrOpenLesson } from './resumeOrOpenLesson';
 
 const WEEKDAYS = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'] as const;
 const WEEKDAY_NAMES = [
@@ -43,19 +45,25 @@ export function StartStreakPanel() {
     : null;
 
   const lesson = contentRegistry.getRecommendedLesson(state, state.activeSubject);
-  const isStarter =
-    lesson.id === MATH_LESSON_1_1.id ||
-    lesson.id === 'lesson:p1.1' ||
-    lesson.id === 'lesson:e1.1';
   const hasPausedTasks = Boolean(getLessonAttempt(state, lesson.id));
   const hasPausedTheory = Boolean(state.theoryCards?.[lesson.id]);
   const lessonCompleted = state.completedLessonIds.includes(lesson.id);
 
   const handleDeepLinkLesson = () => {
-    if (state.hearts <= 0 && !isStarter) openLessonTheory(lesson.id, lessonCompleted);
-    else if (hasPausedTasks && !hasPausedTheory) startLessonTasks(lesson.id);
-    else openLessonTheory(lesson.id, lessonCompleted);
+    resumeOrOpenLesson({
+      lessonId: lesson.id,
+      hearts: state.hearts,
+      hasPausedTasks,
+      hasPausedTheory,
+      lessonCompleted,
+      openLessonTheory,
+      startLessonTasks,
+    });
   };
+
+  const { nextRank, xpToNext } = getRankForXp(state.xp);
+  const isStreakAtRisk = !todayDone && days > 0 && lastCompletedDiff === 1;
+  const isRankClose = nextRank !== null && xpToNext > 0 && xpToNext <= 100;
 
   const completedInWeekCount = WEEKDAYS.reduce((acc, _, index) => {
     const daysAgo = todayIdx - index;
@@ -108,6 +116,15 @@ export function StartStreakPanel() {
                 ? 'Dziś zaliczone. Wróć jutro, żeby przedłużyć serię.'
                 : 'Ukończ dziś lekcję lub miniarkusz, żeby zaliczyć dzień.'}
             </p>
+            {isStreakAtRisk ? (
+              <p className="mt-1 text-xs font-bold text-[var(--accent-text)]">
+                Jeszcze 1 krok, żeby utrzymać serię {days} dni.
+              </p>
+            ) : isRankClose && nextRank ? (
+              <p className="mt-1 text-xs font-bold text-[var(--accent-text)]">
+                Następna ranga ({nextRank.name}) za {xpToNext} XP.
+              </p>
+            ) : null}
           </div>
         </div>
 
