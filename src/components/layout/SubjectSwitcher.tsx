@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Calculator, BookType, Globe, ChevronDown, Check } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { SubjectId } from '../../types/domain';
-import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
+import { SubjectBadgeSvg, SubjectFlagSvg } from '../brand/SubjectBadgeSvg';
 import { BottomSheet } from '../ui/BottomSheet';
 import { TactileButton } from '../ui/TactileButton';
 
@@ -172,10 +172,13 @@ export function SubjectSwitcher() {
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <SubjectBadgeSvg subject={subId} size={44} />
+                    <SubjectBadgeSvg subject={subId} size={46} />
                     <div className="min-w-0">
-                      <div className="text-sm font-extrabold font-display text-[var(--text-primary)] truncate">
-                        {meta.name}
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm font-extrabold font-display text-[var(--text-primary)] truncate">
+                          {meta.name}
+                        </span>
+                        <SubjectFlagSvg subject={subId} width={20} height={14} />
                       </div>
                       <div className="text-xs font-medium text-[var(--text-secondary)] truncate">
                         {meta.statusLabel}

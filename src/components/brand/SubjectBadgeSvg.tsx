@@ -128,8 +128,74 @@ export function SubjectBadgeSvg({
       />
 
       {subject === 'math' && <MathEmblem />}
-      {subject === 'polish' && <PolishEmblem />}
-      {subject === 'english' && <EnglishEmblem />}
+      {subject === 'polish' && <PolishEmblem clipId={`pl-flag-${uid}`} />}
+      {subject === 'english' && <EnglishEmblem clipId={`en-flag-${uid}`} />}
+    </svg>
+  );
+}
+
+export interface SubjectFlagSvgProps {
+  subject: SubjectId;
+  width?: number;
+  height?: number;
+  className?: string;
+}
+
+/**
+ * Kompaktowa, wektorowa flaga SVG (biało-czerwona / Union Jack) do przełącznika przedmiotów.
+ * Bezpieczna w motywach Nocturne Dark i Solar Light.
+ */
+export function SubjectFlagSvg({
+  subject,
+  width = 22,
+  height = 15,
+  className = '',
+}: SubjectFlagSvgProps) {
+  const uid = useId().replace(/:/g, '');
+  if (subject === 'math') return null;
+
+  const clipId = `subject-inline-flag-${subject}-${uid}`;
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 24 16"
+      fill="none"
+      aria-hidden="true"
+      className={`shrink-0 rounded-[3px] select-none ${className}`}
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="0.75" y="0.75" width="22.5" height="14.5" rx="2.75" />
+        </clipPath>
+      </defs>
+
+      {subject === 'polish' ? (
+        <g clipPath={`url(#${clipId})`}>
+          <rect x="0" y="0" width="24" height="8" fill="#FFFFFF" />
+          <rect x="0" y="8" width="24" height="8" fill="#DC143C" />
+        </g>
+      ) : (
+        <g clipPath={`url(#${clipId})`}>
+          <rect x="0" y="0" width="24" height="16" fill="#012169" />
+          <path d="M -2 -1.5 L 26 17.5 M 26 -1.5 L -2 17.5" stroke="#FFFFFF" strokeWidth="4.2" />
+          <path d="M -2 -1.5 L 26 17.5 M 26 -1.5 L -2 17.5" stroke="#C8102E" strokeWidth="1.8" />
+          <path d="M 12 0 V 16 M 0 8 H 24" stroke="#FFFFFF" strokeWidth="5.2" />
+          <path d="M 12 0 V 16 M 0 8 H 24" stroke="#C8102E" strokeWidth="3" />
+        </g>
+      )}
+
+      <rect
+        x="0.75"
+        y="0.75"
+        width="22.5"
+        height="14.5"
+        rx="2.75"
+        stroke="#0F172A"
+        strokeOpacity="0.65"
+        strokeWidth="1.2"
+      />
     </svg>
   );
 }
@@ -214,121 +280,151 @@ function MathEmblem() {
   );
 }
 
-function PolishEmblem() {
+function PolishEmblem({ clipId }: { clipId: string }) {
   return (
     <g>
-      {/* Okładka otwartej księgi (cień 3D) */}
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="27" y="10" width="27" height="19.5" rx="4.5" />
+        </clipPath>
+      </defs>
+
+      {/* Motyw humanistyczny: otwarta księga 3D (ekstruzja dolna) */}
       <path
-        d="M 13 22 C 19 19 27 19.5 32 23 C 37 19.5 45 19 51 22 V 42.5 C 45 40 37 40.5 32 43.5 C 27 40.5 19 40 13 42.5 Z"
-        fill="var(--danger-edge)"
-        transform="translate(0, 2.5)"
+        d="M 11.5 25 C 16.5 22.5 23 23 27.5 26 C 32 23 38.5 22.5 43.5 25 V 43 C 38.5 40.8 32 41.2 27.5 43.8 C 23 41.2 16.5 40.8 11.5 43 Z"
+        fill="#0F172A"
+        transform="translate(0, 2.2)"
       />
-      {/* Strony księgi */}
+      {/* Strony księgi (czytelny kremowy papier w Nocturne i Solar) */}
       <path
-        d="M 13 21.5 C 19 18.5 27 19 32 22.5 C 37 19 45 18.5 51 21.5 V 41.5 C 45 39 37 39.5 32 42.5 C 27 39.5 19 39 13 41.5 Z"
-        fill="var(--bg-surface)"
-        stroke="var(--border-3d-edge)"
+        d="M 11.5 25 C 16.5 22.5 23 23 27.5 26 C 32 23 38.5 22.5 43.5 25 V 43 C 38.5 40.8 32 41.2 27.5 43.8 C 23 41.2 16.5 40.8 11.5 43 Z"
+        fill="#FFFDF7"
+        stroke="#0F172A"
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      {/* Grzbiet księgi + wersy tekstu */}
+      {/* Grzbiet księgi + zakładka humanistyczna */}
       <path
-        d="M 32 22.5 V 42.5"
+        d="M 27.5 26 V 43.5"
         stroke="var(--danger-edge)"
         strokeWidth="2"
         strokeLinecap="round"
       />
       <path
-        d="M 17.5 26.5 C 21 25.5 25 25.7 28 27"
-        stroke="var(--text-secondary)"
-        strokeOpacity="0.65"
+        d="M 25.5 42.5 V 48 L 27.5 46.2 L 29.5 48 V 42.5 Z"
+        fill="var(--accent-primary)"
+        stroke="#0F172A"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {/* Czytelne wersy tekstu na stronach */}
+      <path
+        d="M 15.5 30.5 C 18.2 29.6 21.5 29.8 24 30.8"
+        stroke="#475569"
         strokeWidth="2"
         strokeLinecap="round"
       />
       <path
-        d="M 17.5 31.8 C 21 30.8 25 31 28 32.3"
-        stroke="var(--text-secondary)"
-        strokeOpacity="0.65"
+        d="M 15.5 35.5 C 18.2 34.6 21.5 34.8 24 35.8"
+        stroke="#475569"
         strokeWidth="2"
         strokeLinecap="round"
       />
       <path
-        d="M 36 27 C 39 25.7 43 25.5 46.5 26.5"
-        stroke="var(--text-secondary)"
-        strokeOpacity="0.65"
+        d="M 31 35.8 C 33.5 34.8 36.8 34.6 39.5 35.5"
+        stroke="#475569"
         strokeWidth="2"
         strokeLinecap="round"
       />
 
-      {/* Złote pióro do pisania nachylone po prawej */}
-      <path
-        d="M 35 34.5 L 48.5 12 C 51.5 14 51.8 19.5 48 25.2 C 44.8 29.8 40 32.8 35 34.5 Z"
-        fill="var(--accent-primary)"
-        stroke="var(--accent-primary-edge)"
-        strokeWidth="2"
-        strokeLinejoin="round"
+      {/* Wektorowa tarcza 3D biało-czerwonej flagi Polski */}
+      <rect
+        x="27"
+        y="12"
+        width="27"
+        height="19.5"
+        rx="4.5"
+        fill="#0F172A"
       />
-      <path
-        d="M 35 34.5 L 45.5 17.5"
-        stroke="var(--accent-primary-edge)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="27" y="10" width="27" height="10" fill="#FFFFFF" />
+        <rect x="27" y="19.75" width="27" height="10" fill="#DC143C" />
+      </g>
+      <rect
+        x="27"
+        y="10"
+        width="27"
+        height="19.5"
+        rx="4.5"
+        stroke="#0F172A"
+        strokeWidth="2.1"
       />
-      <circle cx="33.5" cy="36" r="1.8" fill="var(--accent-primary)" />
     </g>
   );
 }
 
-function EnglishEmblem() {
+function EnglishEmblem({ clipId }: { clipId: string }) {
   return (
     <g>
-      {/* Dymek dialogowy 3D (podstawa) */}
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="26" y="10" width="28" height="20" rx="4.5" />
+        </clipPath>
+      </defs>
+
+      {/* Dymek dialogowy 3D (ekstruzja dolna) */}
       <path
-        d="M 14 26.5 C 14 18.2 22 13 32 13 C 42 13 50 18.2 50 26.5 C 50 34.8 42 40 32 40 C 28.8 40 25.8 39.4 23.2 38.4 L 16 43.2 L 17.8 35.4 C 15.4 33 14 29.9 14 26.5 Z"
-        fill="var(--success-edge)"
-        transform="translate(0, 2.4)"
+        d="M 11.5 32.5 C 11.5 26.2 18.2 22 27 22 C 35.8 22 42.5 26.2 42.5 32.5 C 42.5 38.8 35.8 43 27 43 C 24.4 43 22 42.5 19.8 41.7 L 13.5 45.8 L 15.2 39.4 C 12.9 37.6 11.5 35.2 11.5 32.5 Z"
+        fill="#0F172A"
+        transform="translate(0, 2.2)"
       />
       {/* Główny dymek dialogowy */}
       <path
-        d="M 14 26 C 14 17.7 22 12.5 32 12.5 C 42 12.5 50 17.7 50 26 C 50 34.3 42 39.5 32 39.5 C 28.8 39.5 25.8 38.9 23.2 37.9 L 16 42.7 L 17.8 34.9 C 15.4 32.5 14 29.4 14 26 Z"
-        fill="var(--bg-surface)"
-        stroke="var(--border-3d-edge)"
+        d="M 11.5 32.5 C 11.5 26.2 18.2 22 27 22 C 35.8 22 42.5 26.2 42.5 32.5 C 42.5 38.8 35.8 43 27 43 C 24.4 43 22 42.5 19.8 41.7 L 13.5 45.8 L 15.2 39.4 C 12.9 37.6 11.5 35.2 11.5 32.5 Z"
+        fill="#F8FAFC"
+        stroke="#0F172A"
         strokeWidth="2"
         strokeLinejoin="round"
       />
+      {/* Trzy wyraźne punkty konwersacji poniżej linii flagi */}
+      <circle cx="19.5" cy="35" r="2" fill="#012169" />
+      <circle cx="25.5" cy="35" r="2" fill="#012169" />
+      <circle cx="31.5" cy="35" r="2" fill="#C8102E" />
 
-      {/* Globus w centrum dymka */}
-      <circle
-        cx="32"
-        cy="26"
-        r="9.2"
-        fill="var(--info)"
-        fillOpacity="0.18"
-        stroke="var(--info)"
+      {/* Wektorowa tarcza 3D flagi Wielkiej Brytanii (Union Jack) */}
+      <rect
+        x="26"
+        y="12.2"
+        width="28"
+        height="20"
+        rx="4.5"
+        fill="#0F172A"
+      />
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="26" y="10" width="28" height="20" fill="#012169" />
+        <path
+          d="M 24 8.5 L 56 31.5 M 56 8.5 L 24 31.5"
+          stroke="#FFFFFF"
+          strokeWidth="5.4"
+          strokeLinecap="butt"
+        />
+        <path
+          d="M 24 8.5 L 56 31.5 M 56 8.5 L 24 31.5"
+          stroke="#C8102E"
+          strokeWidth="2.3"
+          strokeLinecap="butt"
+        />
+        <path d="M 40 10 V 30 M 26 20 H 54" stroke="#FFFFFF" strokeWidth="6.4" />
+        <path d="M 40 10 V 30 M 26 20 H 54" stroke="#C8102E" strokeWidth="3.8" />
+      </g>
+      <rect
+        x="26"
+        y="10"
+        width="28"
+        height="20"
+        rx="4.5"
+        stroke="#0F172A"
         strokeWidth="2.1"
-      />
-      <ellipse
-        cx="32"
-        cy="26"
-        rx="4.3"
-        ry="9.2"
-        stroke="var(--info)"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M 23 26 H 41"
-        stroke="var(--info)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-
-      {/* Złota gwiazdka akcentu na rogu dymka */}
-      <path
-        d="M 46.5 10.5 L 48.1 13.7 L 51.6 14.2 L 49 16.7 L 49.6 20.2 L 46.5 18.5 L 43.4 20.2 L 44 16.7 L 41.4 14.2 L 44.9 13.7 Z"
-        fill="var(--accent-primary)"
-        stroke="var(--accent-primary-edge)"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
       />
     </g>
   );

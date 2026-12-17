@@ -7,7 +7,6 @@ import { useAppState } from '../../context/AppStateContext';
 import { NavTabId } from '../../types/domain';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
 import {
-  formatPolishTasksToReview,
   isMobileNavTab,
   resolveMobileActiveTab,
 } from './gameNavigation';
@@ -28,14 +27,14 @@ export const NAV_TABS: Array<{
 ];
 
 /**
- * Mobile utrzymuje 6 przycisków (`grid-cols-6`): Start, Nauka, Powtórki, Egzamin,
- * Ranking, Profil. Przy 320 px kolumna ma ~48 px (cel ≥ 44 px), a etykiety mają
- * 10 px. Gry otwierają się kontekstowo ze Startu, Nauki i Powtórek.
+ * Mobile utrzymuje 5 przestronnych zakładek (`grid-cols-5`): Start, Nauka, Gry,
+ * Egzamin, Profil. Powtórki, Ranking i Wymagania E8 pozostają dostępne z poziomu
+ * ekranu Start, Profilu oraz paska bocznego na desktopie.
  */
 export const MOBILE_NAV_TABS = NAV_TABS.filter((tab) => isMobileNavTab(tab.id));
 
 interface BottomTabBarProps {
-  /** Zakładka źródłowa, z której otwarto widok `games` (do podświetlenia na mobile). */
+  /** Zakładka źródłowa przekazana z AppShell (do obsługi powrotu z gier). */
   gamesSourceTab?: NavTabId | null;
   onSelectTab?: (tabId: NavTabId) => void;
 }
@@ -44,16 +43,15 @@ export function BottomTabBar({
   gamesSourceTab = null,
   onSelectTab,
 }: BottomTabBarProps = {}) {
-  const { state, activeTab, setActiveTab } = useAppState();
-  const mistakeCount = state.mistakeBank.length;
+  const { activeTab, setActiveTab } = useAppState();
   const highlightedTab = resolveMobileActiveTab(activeTab, gamesSourceTab);
 
   return (
     <nav
       aria-label="Główna nawigacja dolna"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-1 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
     >
-      <div className="grid grid-cols-6 gap-0.5 max-w-md mx-auto">
+      <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
         {MOBILE_NAV_TABS.map((tab) => {
           const IconComp = tab.icon;
           const isActive = highlightedTab === tab.id;
@@ -65,26 +63,21 @@ export function BottomTabBar({
               type="button"
               onClick={() => (onSelectTab ? onSelectTab(tab.id) : setActiveTab(tab.id))}
               aria-current={isCurrentPage ? 'page' : undefined}
-              aria-label={
-                tab.id === 'vault' && mistakeCount > 0
-                  ? `${tab.label}, ${formatPolishTasksToReview(mistakeCount)}`
-                  : undefined
-              }
-              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {isActive && (
                 <motion.span
                   layoutId="bottom-nav-capsule"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]/12"
+                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]/14 border border-[var(--accent-primary)]/25"
                 />
               )}
 
               <motion.div
                 key={isActive ? `${tab.id}-active` : `${tab.id}-idle`}
                 initial={isActive ? { scale: 1 } : false}
-                animate={isActive ? { scale: [1, 1.18, 1] } : { scale: 1 }}
-                transition={{ duration: 0.24 }}
+                animate={isActive ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+                transition={{ duration: 0.22 }}
                 className="relative z-10 flex items-center justify-center"
               >
                 <IconComp
@@ -94,18 +87,10 @@ export function BottomTabBar({
                       : 'text-[var(--text-secondary)]'
                   }`}
                 />
-                {tab.id === 'vault' && mistakeCount > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--danger)] text-[var(--on-danger)] text-[10px] font-extrabold flex items-center justify-center tabular-nums"
-                  >
-                    {mistakeCount}
-                  </span>
-                )}
               </motion.div>
 
               <span
-                className={`relative z-10 text-[10px] min-[390px]:text-[11px] font-extrabold font-display mt-0.5 whitespace-nowrap ${
+                className={`relative z-10 text-[11px] min-[390px]:text-xs font-extrabold font-display mt-0.5 whitespace-nowrap leading-tight ${
                   isActive
                     ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)]'

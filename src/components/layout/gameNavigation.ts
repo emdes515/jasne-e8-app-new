@@ -1,6 +1,6 @@
 // src/components/layout/gameNavigation.ts
 // Kontrakt nawigacji kontekstowej gier (PR-09 ↔ PR-08), dobór najsłabszego
-// działu matematycznego dla Powtórek, postęp działów i obsługa 6 zakładek mobile.
+// działu matematycznego dla Powtórek, postęp działów i obsługa 5 zakładek mobile.
 
 import { MATH_GAMES_CATALOG } from '../../data/games';
 import { getLanguageGamesCatalog } from '../../data/games/languageGames';
@@ -18,13 +18,12 @@ import type {
 } from '../../types/domain';
 import type { MathGameDefinition } from '../../types/games';
 
-/** Dokładnie 6 zakładek w mobilnym pasku dolnym (bez `games`, który otwiera się kontekstowo). */
+/** Dokładnie 5 zakładek w mobilnym pasku dolnym: Start, Nauka, Gry, Egzamin, Profil. */
 export const MOBILE_TAB_IDS = [
   'start',
   'learn',
-  'vault',
+  'games',
   'exam',
-  'ranking',
   'profile',
 ] as const;
 
@@ -105,22 +104,21 @@ export function isMobileNavTab(
 }
 
 /**
- * Wyznacza zakładkę podświetloną w 6-kolumnowym dolnym pasku mobilnym.
- * Gdy użytkownik otworzył widok `games` z zakładki mobilnej (`start`, `learn`,
- * `vault`, itp.), podświetla zakładkę źródłową. `ranking` ma własną zakładkę.
+ * Wyznacza zakładkę podświetloną w 5-kolumnowym dolnym pasku mobilnym.
+ * `games` ma własną zakładkę mobilną; `requirements` podświetla `exam`,
+ * a widoki poboczne (`vault`, `ranking`) otwierane ze Startu/Profilu nie
+ * podświetlają przypadkowej zakładki.
  */
 export function resolveMobileActiveTab(
   activeTab: NavTabId,
   gamesSourceTab?: NavTabId | null
 ): MobileNavTabId | null {
+  void gamesSourceTab;
   if (isMobileNavTab(activeTab)) {
     return activeTab;
   }
   // Mobile nie ma osobnego przycisku dla wymagań — podświetlamy Egzamin.
   if (activeTab === 'requirements') return 'exam';
-  if (activeTab === 'games' && isMobileNavTab(gamesSourceTab)) {
-    return gamesSourceTab;
-  }
   return null;
 }
 
