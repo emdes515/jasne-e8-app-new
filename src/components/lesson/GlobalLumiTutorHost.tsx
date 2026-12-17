@@ -43,7 +43,9 @@ export function GlobalLumiTutorHost({
     activeTab === 'games' ||
     activeTab === 'requirements' ||
     activeTab === 'exam' ||
-    activeTab === 'vault'
+    activeTab === 'vault' ||
+    // `profile`: FAB nachodzi na kartę `Pass E8 Pro` (Wave 16B, 390x844).
+    activeTab === 'profile'
   ) {
     return null;
   }
@@ -64,6 +66,7 @@ export function GlobalLumiTutorHost({
             onOpen();
           }}
           aria-haspopup="dialog"
+          aria-expanded={open}
           aria-label="Zapytaj Lumi"
           className="pointer-events-auto flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] ring-1 ring-[var(--accent-primary)]/25 transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:h-auto lg:w-auto lg:min-h-[48px] lg:min-w-[48px] lg:justify-start lg:gap-2 lg:py-1 lg:pl-1.5 lg:pr-3.5 lg:text-left"
         >
