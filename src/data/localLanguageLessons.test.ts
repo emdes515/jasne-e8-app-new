@@ -35,7 +35,7 @@ test('13 działów PL/EN ma po co najmniej 5 lokalnych zadań zapasowych', () =>
     );
   }
   assert.equal(Object.keys(LOCAL_LANGUAGE_FALLBACK_TASKS).length, EXPECTED_CHAPTERS.length);
-  assert.equal(allTasks().length, 73);
+  assert.equal(allTasks().length, 76);
 });
 
 test('każde zadanie ma unikalne ID, origin jasne_original i niepuste wskazówki', () => {
@@ -147,6 +147,33 @@ test('zadania czytania mają niepusty fragment, a pisemne rubrykę — w każdym
     assert.ok(
       writingTasks.some(([c]) => c === chapterId),
       `${chapterId}: brak zadania pisemnego z rubryką`
+    );
+  }
+});
+
+test('zadania słuchania mają nagranie i transkrypcję — po jednym w 3 działach EN', () => {
+  const LISTENING_CHAPTERS = ['eng_ch01', 'eng_ch02', 'eng_ch05'] as const;
+
+  const audioTasks = allTasks().filter(([, task]) => task.audioUrl);
+  assert.equal(audioTasks.length, 3, 'oczekiwano 3 zadań ze słuchaniem');
+
+  for (const [, task] of audioTasks) {
+    assert.match(
+      task.audioUrl!,
+      /^\/assets\/audio\/english\/eng-listen-0\d\.mp3$/,
+      `${task.id}: niewłaściwa ścieżka nagrania`
+    );
+    assert.ok(
+      task.audioTranscript && task.audioTranscript.trim().length >= 100,
+      `${task.id}: transkrypcja zbyt krótka lub brak`
+    );
+    assert.ok(!task.passage, `${task.id}: zadanie słuchania nie powinno mieć fragmentu czytania`);
+  }
+
+  for (const chapterId of LISTENING_CHAPTERS) {
+    assert.ok(
+      audioTasks.some(([c]) => c === chapterId),
+      `${chapterId}: brak zadania ze słuchaniem`
     );
   }
 });

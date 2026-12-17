@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createContentPackService, DEFAULT_MANIFEST_TTL_MS } from './contentPackService';
+import {
+  createContentPackService,
+  DEFAULT_MANIFEST_TTL_MS,
+  __resetStoragePacksShortCircuitForTests,
+  type FirestorePackSnapshot,
+} from './contentPackService';
 import { clearAllPackCache } from './packCache';
 import {
   mapRemoteTaskToTaskDefinition,
@@ -141,9 +146,9 @@ test('syncContentManifest pobiera manifest z Firestore raz i omija Firestore prz
   assert.equal(firestoreReads, 2);
 });
 
-test('loadChapterPack cache’uje paczkę działu po sha256 i pobiera ponownie po zmianie hasha', async () => {
+test('loadChapterPack czyta paczkę z Firestore (1 dokument), cache’uje po wersji i nie dotyka Storage', async () => {
   await clearAllPackCache();
-  let storageDownloads = 0;
+  let firestorePackReads = 0;
   let currentHash = 'hash_v2';
 
   const service = createContentPackService({
@@ -155,9 +160,12 @@ test('loadChapterPack cache’uje paczkę działu po sha256 i pobiera ponownie p
         math_ch01: { ...SAMPLE_MANIFEST.packs.math_ch01, sha256: currentHash },
       },
     }),
+    fetchPackFromFirestore: async (packId): Promise<FirestorePackSnapshot> => {
+      firestorePackReads += 1;
+      return { data: { ...SAMPLE_PACK, packId }, contentManifestVersion: 2 };
+    },
     fetchPackJson: async () => {
-      storageDownloads += 1;
-      return SAMPLE_PACK as never;
+      throw new Error('Firebase Storage nie powinien być odpytywany (HTTP 402).');
     },
   });
 
@@ -165,11 +173,71 @@ test('loadChapterPack cache’uje paczkę działu po sha256 i pobiera ponownie p
   const p2 = await service.loadChapterPack('math_ch01');
   assert.equal(p1?.taskCount, 1);
   assert.equal(p2?.tasks[0]?.id, 'jsn_m_ch01_l02_103');
-  assert.equal(storageDownloads, 1);
+  // 1 read Firestore przy pierwszym wejściu, 0 przy powrocie (cache po wersji)
+  assert.equal(firestorePackReads, 1);
 
   currentHash = 'hash_v3';
   await service.loadChapterPack('math_ch01', true);
-  assert.equal(storageDownloads, 2);
+  assert.equal(firestorePackReads, 2);
+});
+
+test('loadChapterPack pomija przestarzały dokument Firestore i nie dotyka Storage bez flagi', async () => {
+  await clearAllPackCache();
+  let storageDownloads = 0;
+
+  const service = createContentPackService({
+    getRemoteManifestVersion: async () => 2,
+    fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+    fetchPackFromFirestore: async () => ({
+      data: SAMPLE_PACK,
+      contentManifestVersion: 1, // starszy niż manifest (2) -> pomijamy
+    }),
+    fetchPackJson: async () => {
+      storageDownloads += 1;
+      return SAMPLE_PACK as never;
+    },
+  });
+
+  // Brak flagi Storage + brak aktualnej paczki w Firestore + pusty cache -> błąd, 0 requestów Storage
+  await assert.rejects(service.loadChapterPack('math_ch01'), /niedostępna/);
+  assert.equal(storageDownloads, 0);
+});
+
+test('loadChapterPack: HTTP 402 z Storage wyłącza Storage do końca sesji (zero spamu 402)', async () => {
+  await clearAllPackCache();
+  __resetStoragePacksShortCircuitForTests();
+  const previousFlag = process.env.NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS;
+  process.env.NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS = 'true';
+  try {
+    let storageDownloads = 0;
+    const service = createContentPackService({
+      getRemoteManifestVersion: async () => 2,
+      fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+      fetchPackFromFirestore: async () => null,
+      fetchPackJson: async () => {
+        storageDownloads += 1;
+        const err = new Error('Paczka treści w chmurze jest niedostępna (HTTP 402).');
+        (err as Error & { status?: number }).status = 402;
+        throw err;
+      },
+    });
+
+    // Pierwsza próba: 1 request Storage (402), brak cache -> błąd
+    await assert.rejects(service.loadChapterPack('math_ch01'), /HTTP 402/);
+    assert.equal(storageDownloads, 1);
+
+    // Kolejne próby: Storage już nieodpytywany (short-circuit), bez kolejnych 402
+    await assert.rejects(service.loadChapterPack('math_ch01'), /niedostępna/);
+    await assert.rejects(service.loadChapterPack('math_ch01', true), /niedostępna/);
+    assert.equal(storageDownloads, 1);
+  } finally {
+    if (previousFlag === undefined) {
+      delete process.env.NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS;
+    } else {
+      process.env.NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS = previousFlag;
+    }
+    __resetStoragePacksShortCircuitForTests();
+  }
 });
 
 test('loadCkeSheetsPack ładuje paczkę arkuszy CKE dla przedmiotu', async () => {
@@ -177,6 +245,7 @@ test('loadCkeSheetsPack ładuje paczkę arkuszy CKE dla przedmiotu', async () =>
   const service = createContentPackService({
     getRemoteManifestVersion: async () => 2,
     fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+    fetchPackFromFirestore: async () => ({ data: SAMPLE_SHEETS, contentManifestVersion: 2 }),
     fetchPackJson: async () => SAMPLE_SHEETS as never,
   });
 
@@ -347,6 +416,7 @@ test('syncContentManifest deduplikuje równoległe wywołania force i wraca do c
       await new Promise((resolve) => setTimeout(resolve, 10));
       return online ? SAMPLE_MANIFEST : null;
     },
+    fetchPackFromFirestore: async () => (online ? { data: SAMPLE_SHEETS } : null),
     fetchPackJson: async () => {
       if (!online) throw new Error('Offline');
       return SAMPLE_SHEETS as never;

@@ -27,6 +27,7 @@ import { formatHeartCountdown } from '../../lib/lumiCopy';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 import { TaskVisualBox } from '../ui/TaskVisualBox';
+import { AudioPromptPlayer } from '../ui/AudioPromptPlayer';
 import { TactileButton } from '../ui/TactileButton';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 import { BottomSheet } from '../ui/BottomSheet';
@@ -600,6 +601,13 @@ function TaskRunnerQuestion() {
                         </div>
                       )}
                     </div>
+                  )}
+                  {currentTask.audioUrl && (
+                    <AudioPromptPlayer
+                      src={currentTask.audioUrl}
+                      title="Nagranie • Listening"
+                      transcript={currentTask.audioTranscript}
+                    />
                   )}
                   <div className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-relaxed">
                     <MathText text={currentTask.prompt} />

@@ -19,6 +19,8 @@ import {
   Lock,
   ShieldCheck,
   Trophy,
+  BookOpen,
+  Ticket,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAppState } from '../../context/AppStateContext';
@@ -51,6 +53,12 @@ import { CloudAccountModal, useCloudAuthUser } from '../auth/CloudAccountModal';
 import { StudyReminderSettings } from '../reminders/StudyReminderSettings';
 import { fetchShopCatalog } from '../../services/content/shopCatalogService';
 import { MascotDressingRoom } from './MascotDressingRoom';
+
+const PROMO_CODE_PATTERN = /^J8-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+type PromoRedeemStatus =
+  | { kind: 'idle' | 'loading' }
+  | { kind: 'success' | 'error' | 'info'; message: string };
 
 export function ProfileShopView() {
   const router = useRouter();
@@ -88,6 +96,70 @@ export function ProfileShopView() {
   const [resetConfirmWord, setResetConfirmWord] = useState('');
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const { user: cloudUser } = useCloudAuthUser();
+
+  // Pass E8 Pro promo code redemption (format J8-XXXX-XXXX)
+  const [promoCodeInput, setPromoCodeInput] = useState('');
+  const [promoStatus, setPromoStatus] = useState<PromoRedeemStatus>({
+    kind: 'idle',
+  });
+
+  const handleRedeemPromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = promoCodeInput.trim().toUpperCase();
+    if (!PROMO_CODE_PATTERN.test(code)) {
+      setPromoStatus({
+        kind: 'error',
+        message:
+          'Kod ma format J8-XXXX-XXXX — sprawdź litery, cyfry i myślniki.',
+      });
+      return;
+    }
+    setPromoStatus({ kind: 'loading' });
+    try {
+      const res = await fetch('/api/promo/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        message?: string;
+        error?: string;
+      } | null;
+      if (res.ok) {
+        setPromoStatus({
+          kind: 'success',
+          message:
+            data?.message ??
+            'Kod aktywny! Świetnie — Pass E8 Pro czeka na Ciebie.',
+        });
+        setPromoCodeInput('');
+        return;
+      }
+      if (data?.error) {
+        setPromoStatus({ kind: 'error', message: data.error });
+        return;
+      }
+      if (res.status === 404 || res.status === 501) {
+        setPromoStatus({
+          kind: 'info',
+          message:
+            'Wymiana kodów ruszy razem z premierą Pass E8 Pro — spróbuj wtedy jeszcze raz.',
+        });
+        return;
+      }
+      setPromoStatus({
+        kind: 'error',
+        message:
+          'Nie udało się sprawdzić kodu. Spróbuj ponownie za chwilę.',
+      });
+    } catch {
+      setPromoStatus({
+        kind: 'error',
+        message:
+          'Brak połączenia z internetem — sprawdź kod, gdy sieć wróci.',
+      });
+    }
+  };
 
   const rankInfo = getRankForXp(state.xp);
 
@@ -342,6 +414,200 @@ export function ProfileShopView() {
                   {cloudUser ? 'Zarządzaj kontem' : 'Przejdź do konta'}
                 </TactileButton>
               </div>
+            </motion.section>
+
+            {/* Pass E8 Pro: Free vs Pro + promo code redemption */}
+            <motion.section
+              variants={STAGGER_ITEM_VARIANTS}
+              aria-label="Pass E8 Pro"
+              className="study-panel p-5 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-base font-extrabold font-display text-[var(--text-primary)] flex items-center gap-2">
+                    <Crown
+                      className="w-5 h-5 text-[var(--accent-text)] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>Pass E8 Pro</span>
+                  </h2>
+                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                    Pełne wsparcie Lumi na czas przygotowań do Egzaminu
+                    Ósmoklasisty
+                  </p>
+                </div>
+                <div className="text-right shrink-0 pt-0.5">
+                  <div className="text-lg font-extrabold font-display text-[var(--accent-text)] tabular-nums leading-none">
+                    29 zł
+                    <span className="text-xs font-bold text-[var(--text-secondary)]">
+                      /mc
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Free vs Pro comparison */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-canvas)]/60 border-2 border-dashed border-[var(--border-subtle)] space-y-2">
+                  <div className="text-xs font-extrabold font-display text-[var(--text-primary)] flex items-center gap-1.5">
+                    <BookOpen
+                      className="w-4 h-4 text-[var(--info-text)] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>Free — 0 zł</span>
+                  </div>
+                  <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
+                    <li className="flex gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--info-text)]"
+                        aria-hidden="true"
+                      />
+                      <span>3 przedmioty: matematyka, polski, angielski</span>
+                    </li>
+                    <li className="flex gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--info-text)]"
+                        aria-hidden="true"
+                      />
+                      <span>Lekcje Bento i zadania z Banku błędów</span>
+                    </li>
+                    <li className="flex gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--info-text)]"
+                        aria-hidden="true"
+                      />
+                      <span>Gry 3D w ramach powtórek</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--accent-primary)] space-y-2">
+                  <div className="text-xs font-extrabold font-display text-[var(--text-primary)] flex items-center gap-1.5">
+                    <Crown
+                      className="w-4 h-4 text-[var(--accent-text)] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>Pro — 29 zł/mc</span>
+                  </div>
+                  <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
+                    <li className="flex gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Nielimitowany Lumi AI Tutor — pomoc krok po kroku 24/7
+                      </span>
+                    </li>
+                    <li className="flex gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
+                        aria-hidden="true"
+                      />
+                      <span>OCR zdjęć pisma odręcznego</span>
+                    </li>
+                    <li className="flex gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Pełne sprawdzanie wypracowań wg kryteriów CKE
+                      </span>
+                    </li>
+                    <li className="flex gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
+                        aria-hidden="true"
+                      />
+                      <span>Brak limitów serc i prób</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <TactileButton
+                variant="primary"
+                size="md"
+                fullWidth
+                onClick={() => {
+                  playSound('tap');
+                  router.push('/pro');
+                }}
+              >
+                <Crown className="w-4 h-4" />
+                <span>Poznaj Pass E8 Pro</span>
+              </TactileButton>
+
+              {/* Promo code redemption */}
+              <form
+                onSubmit={handleRedeemPromo}
+                className="space-y-2 pt-1 border-t border-[var(--border-subtle)]"
+              >
+                <label
+                  htmlFor="promo-code-input"
+                  className="flex items-center gap-1.5 text-sm font-extrabold font-display text-[var(--text-primary)]"
+                >
+                  <Ticket
+                    className="w-4 h-4 text-[var(--accent-text)]"
+                    aria-hidden="true"
+                  />
+                  <span>Mam kod J8-XXXX-XXXX</span>
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="promo-code-input"
+                    type="text"
+                    inputMode="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    maxLength={14}
+                    value={promoCodeInput}
+                    onChange={(e) => {
+                      setPromoCodeInput(e.target.value.toUpperCase());
+                      setPromoStatus({ kind: 'idle' });
+                    }}
+                    placeholder="J8-2FK9-M4XP"
+                    className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-extrabold font-display uppercase tracking-wide text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] placeholder:font-bold placeholder:normal-case"
+                  />
+                  <TactileButton
+                    type="submit"
+                    variant="secondary"
+                    size="sm"
+                    disabled={promoStatus.kind === 'loading'}
+                  >
+                    <span>
+                      {promoStatus.kind === 'loading'
+                        ? 'Sprawdzam…'
+                        : 'Aktywuj kod'}
+                    </span>
+                  </TactileButton>
+                </div>
+                {promoStatus.kind === 'success' && (
+                  <p
+                    role="status"
+                    className="text-xs font-bold text-[var(--success-text)]"
+                  >
+                    {promoStatus.message}
+                  </p>
+                )}
+                {promoStatus.kind === 'info' && (
+                  <p
+                    role="status"
+                    className="text-xs font-bold text-[var(--info-text)]"
+                  >
+                    {promoStatus.message}
+                  </p>
+                )}
+                {promoStatus.kind === 'error' && (
+                  <p
+                    role="status"
+                    className="text-xs font-bold text-[var(--danger-text)]"
+                  >
+                    {promoStatus.message}
+                  </p>
+                )}
+              </form>
             </motion.section>
 
             {/* Quick Starter Color Switcher */}
