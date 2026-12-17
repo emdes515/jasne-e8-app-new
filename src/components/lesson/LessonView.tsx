@@ -14,8 +14,13 @@ import { LessonSummaryModal } from './LessonSummaryModal';
 import { LessonTutorBubble } from './LessonTutorBubble';
 import { LessonTutorChatSheet } from './LessonTutorChatSheet';
 import { useLessonChatAccess } from './useLessonChatAccess';
+import type { OpenGamesHandler } from '../layout/gameNavigation';
 
-export function LessonView() {
+export interface LessonViewProps {
+  onOpenGames?: OpenGamesHandler;
+}
+
+export function LessonView({ onOpenGames }: LessonViewProps = {}) {
   const {
     state,
     lessonViewStage,
@@ -130,7 +135,7 @@ export function LessonView() {
   }
 
   if (lessonViewStage === 'summary' && lastSessionSummary) {
-    return <LessonSummaryModal summary={lastSessionSummary} />;
+    return <LessonSummaryModal summary={lastSessionSummary} onOpenGames={onOpenGames} />;
   }
 
   return null;
