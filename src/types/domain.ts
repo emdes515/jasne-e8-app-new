@@ -225,6 +225,10 @@ export interface TaskDefinition {
   rubric?: OpenTaskRubric;
   /** Fragment do czytania ze zrozumieniem (zadania językowe). */
   passage?: TaskPassage;
+  /** Ścieżka do nagrania audio (zadania słuchania, np. `/assets/audio/english/eng-listen-01.mp3`). */
+  audioUrl?: string;
+  /** Transkrypcja nagrania (opcjonalna, odkrywana przez ucznia po odsłuchaniu). */
+  audioTranscript?: string;
   /** Kryteria oceny pracy pisemnej (zadanie otwarte językowe). */
   writingRubric?: WritingRubric;
   explanation: string;
