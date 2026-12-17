@@ -264,8 +264,8 @@ export const LESSON_MINI_GAMES: Record<string, LessonMiniGame> = {
       {
         id: 'ch07_p2',
         left: text('Mediana'),
-        right: text('środkowa wartość uporządkowanego zbioru'),
-        explanation: 'Najpierw porządkujesz dane, potem bierzesz wartość ze środka.',
+        right: text('wartość środkowa lub średnia dwóch środkowych'),
+        explanation: 'Uporządkuj dane rosnąco. Przy nieparzystej liczbie wartości wybierz środkową, a przy parzystej oblicz średnią arytmetyczną dwóch środkowych wartości.',
       },
       {
         id: 'ch07_p3',

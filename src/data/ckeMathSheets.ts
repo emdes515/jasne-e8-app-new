@@ -87,10 +87,10 @@ const TASKS_2023: TaskDefinition[] = [
     id: 'cke-e8-math-2023-main-t2',
     type: 'abcd',
     chapterId: 'math_ch01',
-    topicTag: 'Podzielność, NWD i potęgi',
+    topicTag: 'Wspólny mianownik i potęgi',
     maxPoints: 1,
     prompt:
-      'Hasło do pliku ma postać dwóch liczb dwucyfrowych oddzielonych literą $T$. Pierwsza liczba to sześcian liczby $4$, a druga to najmniejsza wspólna wielokrotność liczb $15$ i $25$. Jakie jest hasło do pliku?',
+      'Hasło do pliku ma postać dwóch liczb dwucyfrowych oddzielonych literą $T$. Pierwsza liczba hasła to sześcian liczby $4$, a druga to najmniejszy wspólny mianownik ułamków $\\frac{1}{15}$ i $\\frac{1}{25}$. Jakie jest hasło do pliku?',
     options: [
       { id: 'A', label: '$24T45$' },
       { id: 'B', label: '$24T75$' },
@@ -99,10 +99,10 @@ const TASKS_2023: TaskDefinition[] = [
     ],
     correctAnswer: 'D',
     explanation:
-      'Sześcian liczby $4$ to $64$. Najmniejsza wspólna wielokrotność $15$ i $25$ to $75$, więc hasło ma postać $64T75$.',
+      'Sześcian liczby $4$ to $64$. Najmniejszym wspólnym mianownikiem jest $\\operatorname{NWW}(15,25)=75$, bo $\\frac{1}{15}=\\frac{5}{75}$ i $\\frac{1}{25}=\\frac{3}{75}$. Hasło to $64T75$.',
     hints: [
       'Policz $4^3$.',
-      'Rozłóż $15$ i $25$ na czynniki pierwsze.',
+      'Poszukaj najmniejszej dodatniej liczby podzielnej przez oba mianowniki.',
       'Połącz obie liczby literą $T$.',
     ],
   }),

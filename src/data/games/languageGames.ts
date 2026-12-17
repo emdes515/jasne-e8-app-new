@@ -82,7 +82,7 @@ export const LANGUAGE_MEMORY_CATEGORIES: Record<LanguageSubject, LanguageMemoryC
       label: 'Lektury i autorzy',
       pairs: [
         pair('pl_p6', 'Pan Tadeusz', 'Adam Mickiewicz', 'Epopeja narodowa Mickiewicza.'),
-        pair('pl_p7', 'Lalka', 'Bolesław Prus', 'Powieść o Stanisławie Wokulskim.'),
+        pair('pl_p7', 'Lalka (materiał dodatkowy)', 'Bolesław Prus', 'Powieść o Stanisławie Wokulskim spoza listy lektur obowiązkowych na E8.'),
         pair('pl_p8', 'Zemsta', 'Aleksander Fredro', 'Komedia o sporze Cześnika z Rejentem.'),
         pair('pl_p9', 'Kamienie na szaniec', 'Aleksander Kamiński', 'Książka o harcerzach z Szarych Szeregów.'),
         pair('pl_p22', 'Quo vadis', 'Henryk Sienkiewicz', 'Powieść o czasach cesarza Nerona.'),
@@ -204,7 +204,7 @@ export const LANGUAGE_BLITZ_CARDS: Record<LanguageSubject, BlitzCard[]> = {
 };
 
 // Oś czasu: pozycje w poprawnej kolejności chronologicznej [nazwa, autor lub przykład, data].
-// Daty wydania i granice epok wymagają przeglądu polonisty (najmniej pewne: Artysta, Szkoła latania).
+// Daty wydania i granice epok wymagają przeglądu polonisty, zwłaszcza w przypadku „Szkoły latania”.
 type TimelineItem = [name: string, note: string, when: string];
 const WORKS = {
   treny: ['Treny', 'Jan Kochanowski', '1580'],
@@ -218,7 +218,7 @@ const WORKS = {
   hobbit: ['Hobbit', 'J.R.R. Tolkien', '1937'],
   kamienie: ['Kamienie na szaniec', 'Aleksander Kamiński', '1943'],
   ksiaze: ['Mały Książę', 'Antoine de Saint-Exupéry', '1943'],
-  artysta: ['Artysta', 'Sławomir Mrożek', '1957'],
+  artysta: ['Artysta', 'Sławomir Mrożek', '1983'],
   latania: ['Szkoła latania', 'Janusz Christa', '1972'],
 } satisfies Record<string, TimelineItem>;
 const EPOCHS = {

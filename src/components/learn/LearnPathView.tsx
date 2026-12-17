@@ -23,9 +23,9 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { useAppState } from '../../context/AppStateContext';
+import { isLessonFreeToOpen, QA_UNLOCK_ALL_TASKS, useAppState } from '../../context/AppStateContext';
 import { CHAPTER_DETAILS } from '../../data/chapterDetails';
-import { getLessonAttempt } from '../../data/mathLessonMock';
+import { getLessonAttempt, MATH_CKE_EXAMPLES, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import {
   contentRegistry,
   useSubjectContent,
@@ -67,14 +67,6 @@ const ENGINE_META: Record<
   quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },
   lumi_math_surfer: { label: '3-torowy runner', icon: Zap, minutes: 2 },
 };
-
-function isStarterLesson(lessonId: string): boolean {
-  return (
-    lessonId === 'lesson:1.1' ||
-    lessonId === 'lesson:p1.1' ||
-    lessonId === 'lesson:e1.1'
-  );
-}
 
 function ChapterStatusBadge({
   status,
@@ -469,8 +461,8 @@ function SubjectLearnPath({
                       state.mistakeBank.some((entry) => entry.taskId === task.id)
                     )
                     .map((task) => task.id);
-                const lockedByGuest =
-                  !isStarterLesson(lesson.id) && !hasStudentAccount;
+                // QA_UNLOCK_ALL_TASKS — ścieżka i sesja stosują tę samą regułę dostępu.
+                const lockedByGuest = !isLessonFreeToOpen(lesson.id) && !hasStudentAccount;
                 const current =
                   !done && !lockedByGuest && lesson.id === recommendedId;
 
@@ -576,6 +568,17 @@ function SubjectLearnPath({
                               >
                                 <Play size={16} />{' '}
                                 {done ? 'Rozwiąż ponownie' : 'Rozwiąż zadania'}
+                              </TactileButton>
+                            )}
+                            {QA_UNLOCK_ALL_TASKS && lesson.id === MATH_LESSON_1_1.id && (
+                              <TactileButton
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => startPracticeSession(
+                                  'bank', 'math', MATH_CKE_EXAMPLES.map((task) => task.id)
+                                )}
+                              >
+                                <Play size={16} /> Przećwicz 7 typów zadań
                               </TactileButton>
                             )}
                             {done && reviewIds.length > 0 && (

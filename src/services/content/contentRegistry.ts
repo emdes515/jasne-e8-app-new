@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
+import { LANGUAGE_BLITZ_CARDS } from '../../data/games/languageGames';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
 import {
@@ -305,6 +306,77 @@ function buildGeneratedTheory(
   return cards;
 }
 
+const LOCAL_BLITZ_CARD_IDS: Partial<Record<string, string>> = {
+  pol_ch06: 'pl_b11',
+  eng_ch01: 'en_b1',
+  eng_ch02: 'en_b5',
+  eng_ch03: 'en_b8',
+};
+
+const CLOUD_CONTENT_UNAVAILABLE = 'Paczki treści w chmurze są niedostępne.';
+
+function buildLocalChapterLessons(chapter: ChapterDescriptor): LessonDefinition[] {
+  const { chapterId, chapterNumber, subjectId, title } = chapter;
+  if (subjectId === 'math') return [];
+
+  const passports = POLISH_LEKTURY_PASSPORTS.filter((passport) => passport.chapterId === chapterId);
+  const materials = passports.length > 0
+    ? passports
+    : [{ id: chapterId, title, theory: CHAPTER_BENTO_GUIDES[chapterId] ?? [] }];
+  const blitz = LANGUAGE_BLITZ_CARDS[subjectId].find((card) => card.id === LOCAL_BLITZ_CARD_IDS[chapterId]);
+
+  return materials.flatMap((material, index) => {
+    const trap = material.theory.find((card) => card.id === 'trap')?.trap;
+    if (!trap) return [];
+
+    const nodeNumber = `${chapterNumber}.${index + 1}`;
+    const starterId = subjectId === 'polish' ? 'lesson:p1.1' : 'lesson:e1.1';
+    const task: TaskDefinition = {
+      id: `local:${material.id}:check`,
+      subjectId,
+      chapterId,
+      type: 'abcd',
+      topicTag: material.title,
+      prompt: blitz?.prompt ?? 'Wybierz trafniejsze sformułowanie.',
+      options: [
+        { id: 'A', label: blitz?.leftChoice ?? trap.wrongMath },
+        { id: 'B', label: blitz?.rightChoice ?? trap.rightMath },
+      ],
+      correctAnswer: blitz?.correctSide === 'left' ? 'A' : 'B',
+      explanation: blitz?.trapNote ?? trap.rightNote,
+      hints: [
+        'Przypomnij sobie przykład z lekcji.',
+        'Zwróć uwagę, czym różnią się odpowiedzi.',
+        'Porównaj obie odpowiedzi z zasadą omawianą w lekcji.',
+      ],
+    };
+
+    return [{
+      id: nodeNumber === '1.1' ? starterId : `local:${material.id}`,
+      nodeNumber,
+      subjectId,
+      chapterNumber,
+      chapterTitle: title,
+      title: material.title,
+      subtitle: `${CLOUD_CONTENT_UNAVAILABLE} Trening lokalny z 1 zadaniem.`,
+      rewardCoins: 0,
+      theory: material.theory,
+      tasks: [task],
+    }];
+  });
+}
+
+const LOCAL_LESSONS_BY_CHAPTER = new Map(
+  [...SUBJECT_CHAPTERS.polish, ...SUBJECT_CHAPTERS.english].map((chapter) =>
+    [chapter.chapterId, buildLocalChapterLessons(chapter)]
+  )
+);
+const LOCAL_LANGUAGE_LESSONS = [...LOCAL_LESSONS_BY_CHAPTER.values()].flat();
+const LOCAL_LESSONS_BY_ID = new Map(LOCAL_LANGUAGE_LESSONS.map((lesson) => [lesson.id, lesson]));
+const LOCAL_TASKS_BY_ID = new Map(LOCAL_LANGUAGE_LESSONS.flatMap((lesson) =>
+  lesson.tasks.map((task) => [task.id, task] as const)
+));
+
 class ContentRegistryStore {
   private tasksById: Record<string, TaskDefinition> = { ...ALL_TASKS_BY_ID };
   private remoteTasksById: Record<string, TaskDefinition> = {};
@@ -342,19 +414,17 @@ class ContentRegistryStore {
   }
 
   getTaskById(taskId: string): TaskDefinition | undefined {
-    return this.tasksById[taskId] ?? ALL_TASKS_BY_ID[taskId];
+    return this.tasksById[taskId] ?? ALL_TASKS_BY_ID[taskId] ?? LOCAL_TASKS_BY_ID.get(taskId);
   }
 
   getLessonById(lessonId: string): LessonDefinition | undefined {
-    return this.lessonsById[lessonId] ?? findMathLesson(lessonId);
+    return this.lessonsById[lessonId] ?? findMathLesson(lessonId) ?? LOCAL_LESSONS_BY_ID.get(lessonId);
   }
 
   getLessonsForChapter(subjectId: SubjectId, chapterId: string): LessonDefinition[] {
     const ids = this.chapterLessonIds[chapterId] ?? [];
     if (ids.length > 0) {
-      return ids
-        .map((id) => this.lessonsById[id])
-        .filter((l): l is LessonDefinition => Boolean(l));
+      return ids.flatMap((id) => this.getLessonById(id) ?? []);
     }
     if (subjectId === 'math' && chapterId === 'math_ch01') {
       return MATH_LESSONS;
@@ -632,24 +702,24 @@ class ContentRegistryStore {
     const promise = (async () => {
       try {
         const chapters = SUBJECT_CHAPTERS[subjectId];
-        const [chapterPacks, sheetsPack] = await Promise.all([
-          Promise.all(
-            chapters.map(async (ch) => ({
-              chapter: ch,
-              pack: await contentPackService.loadChapterPack(ch.chapterId, forceManifest),
-            }))
-          ),
+        const [sheets, ...chapterPacks] = await Promise.allSettled([
           contentPackService.loadCkeSheetsPack(subjectId, forceManifest),
-        ]);
+          ...chapters.map((chapter) => contentPackService.loadChapterPack(chapter.chapterId, forceManifest)),
+        ] as const);
+        const anyChapterLoaded = chapterPacks.some((result) => result.status === 'fulfilled' && result.value);
+        const useLocalLanguageContent = subjectId !== 'math' && !anyChapterLoaded;
 
-        let anyChapterLoaded = false;
-        for (const { chapter, pack } of chapterPacks) {
-          if (pack) {
-            anyChapterLoaded = true;
-            this.ingestChapterPack(chapter, pack);
+        chapterPacks.forEach((result, index) => {
+          const chapter = chapters[index];
+          if (result.status === 'fulfilled' && result.value) {
+            this.ingestChapterPack(chapter, result.value);
+          } else if (subjectId !== 'math' && (result.status === 'rejected' || useLocalLanguageContent)) {
+            const { chapterId } = chapter;
+            this.chapterLessonIds[chapterId] ??= LOCAL_LESSONS_BY_CHAPTER.get(chapterId)?.map((lesson) => lesson.id) ?? [];
           }
-        }
+        });
 
+        const sheetsPack = sheets.status === 'fulfilled' ? sheets.value : null;
         if (sheetsPack) {
           const publishedWithTasks = sheetsPack.sheets.filter(
             (sheet) =>
@@ -659,7 +729,15 @@ class ContentRegistryStore {
           this.ckeSheetsBySubject[subjectId] = sortCkeSheets(publishedWithTasks);
         }
 
-        if (
+        const failure = [...chapterPacks, sheets].find((result) => result.status === 'rejected');
+        if (failure) {
+          this.subjectErrors[subjectId] = failure.reason instanceof Error
+            ? failure.reason.message
+            : CLOUD_CONTENT_UNAVAILABLE;
+        } else if (useLocalLanguageContent) {
+          console.warn(CLOUD_CONTENT_UNAVAILABLE, { subjectId });
+          this.subjectErrors[subjectId] = CLOUD_CONTENT_UNAVAILABLE;
+        } else if (
           !anyChapterLoaded &&
           !sheetsPack &&
           typeof navigator !== 'undefined' &&
