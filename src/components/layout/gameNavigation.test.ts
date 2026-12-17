@@ -1,6 +1,6 @@
 // src/components/layout/gameNavigation.test.ts
-// Testy logiki nawigacji gier (PR-09): 6 zakładek mobilnych, podświetlenie
-// zakładki źródłowej, czyszczenie kontekstu, postęp działów oraz dobór
+// Testy logiki nawigacji gier (PR-09): 5 zakładek mobilnych, podświetlenie
+// aktywnej zakładki, czyszczenie kontekstu, postęp działów oraz dobór
 // najsłabszego działu matematycznego dla Powtórek.
 
 import assert from 'node:assert/strict';
@@ -81,32 +81,30 @@ function makeMistake(
   };
 }
 
-test('MOBILE_TAB_IDS zawiera dokładnie 6 zakładek: Start, Nauka, Powtórki, Egzamin, Ranking, Profil', () => {
-  assert.deepEqual(MOBILE_TAB_IDS, ['start', 'learn', 'vault', 'exam', 'ranking', 'profile']);
-  assert.equal(MOBILE_TAB_IDS.length, 6);
+test('MOBILE_TAB_IDS zawiera dokładnie 5 zakładek: Start, Nauka, Gry, Egzamin, Profil', () => {
+  assert.deepEqual(MOBILE_TAB_IDS, ['start', 'learn', 'games', 'exam', 'profile']);
+  assert.equal(MOBILE_TAB_IDS.length, 5);
 });
 
-test('resolveMobileActiveTab podświetla zakładkę źródłową podczas otwartego widoku gier', () => {
+test('resolveMobileActiveTab obsługuje 5 zakładek mobilnych oraz widoki pomocnicze', () => {
   assert.equal(resolveMobileActiveTab('start'), 'start');
   assert.equal(resolveMobileActiveTab('learn'), 'learn');
-  assert.equal(resolveMobileActiveTab('vault'), 'vault');
+  assert.equal(resolveMobileActiveTab('games'), 'games');
   assert.equal(resolveMobileActiveTab('exam'), 'exam');
-  assert.equal(resolveMobileActiveTab('ranking'), 'ranking');
   assert.equal(resolveMobileActiveTab('profile'), 'profile');
 
-  // Otwarcie gier z zakładki mobilnej podświetla źródło
-  assert.equal(resolveMobileActiveTab('games', 'start'), 'start');
-  assert.equal(resolveMobileActiveTab('games', 'learn'), 'learn');
-  assert.equal(resolveMobileActiveTab('games', 'vault'), 'vault');
+  // Gry mają własną zakładkę na mobile niezależnie od źródła wejścia
+  assert.equal(resolveMobileActiveTab('games', 'start'), 'games');
+  assert.equal(resolveMobileActiveTab('games', 'learn'), 'games');
+  assert.equal(resolveMobileActiveTab('games', 'vault'), 'games');
+  assert.equal(resolveMobileActiveTab('games', 'games'), 'games');
+  assert.equal(resolveMobileActiveTab('games', null), 'games');
 
-  // Otwarcie gier z pulpitu (lub brak źródła) nie podświetla przypadkowej zakładki
-  assert.equal(resolveMobileActiveTab('games', 'games'), null);
-  assert.equal(resolveMobileActiveTab('games', null), null);
-
-  // Ranking ma własną zakładkę — źródło gier go nie przesłania
-  assert.equal(resolveMobileActiveTab('ranking', 'start'), 'ranking');
-  assert.equal(resolveMobileActiveTab('ranking', null), 'ranking');
+  // Widoki poboczne otwierane ze Startu/Profilu/Egzaminu
   assert.equal(resolveMobileActiveTab('requirements'), 'exam');
+  assert.equal(resolveMobileActiveTab('vault'), null);
+  assert.equal(resolveMobileActiveTab('ranking'), null);
+  assert.equal(resolveMobileActiveTab('ranking', 'start'), null);
 });
 
 test('canLaunchGames i shouldClearGamesLaunch chronią lekcję oraz egzamin i czyszczą nieaktualny kontekst', () => {
