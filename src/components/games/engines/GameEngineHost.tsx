@@ -35,7 +35,7 @@ import { soundEngine } from '../../../services/audio/soundEngine';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
-import { Check } from 'lucide-react';
+import { Check, Shuffle } from 'lucide-react';
 import { GameArtwork, type GameArtworkVariant } from '../GameArtwork';
 import {
   LumiMathSurferEngine,
@@ -52,7 +52,12 @@ import { InteractiveScaleAndAxisEngine } from './InteractiveScaleAndAxisEngine';
 import { QuickCalculationGridEngine } from './QuickCalculationGridEngine';
 import { ErrorHuntEngine } from './ErrorHuntEngine';
 import { TimelineAxisEngine } from './TimelineAxisEngine';
-import { GAME_DIFFICULTIES, GAME_DIFFICULTY_LABELS } from '../../../data/games/difficulty';
+import {
+  GAME_DIFFICULTIES,
+  GAME_DIFFICULTY_LABELS,
+  GAME_DIFFICULTY_PROFILES,
+  memoryPresetFor,
+} from '../../../data/games/difficulty';
 
 // ---------------------------------------------------------------------------
 // Współdzielone czyste funkcje pomocnicze (używane też przez silniki i testy)
@@ -511,6 +516,64 @@ export function createRoundStatsTracker() {
   };
 }
 
+function difficultyHint(engine: GameEngineType, level: GameDifficulty) {
+  const profile = GAME_DIFFICULTY_PROFILES[level];
+  switch (engine) {
+    case 'speed_swipe':
+      return `${profile.blitzSeconds} s`;
+    case 'memory_match': {
+      // W krótszych kategoriach językowych plansza może mieć mniej par.
+      const { pairCount } = memoryPresetFor(level, 8);
+      return pairCount === 4 ? '4 pary' : `do ${pairCount} par`;
+    }
+    case 'pair_connect':
+      return profile.pairsCount === 4 ? '4 pary' : `${profile.pairsCount} par`;
+    case 'step_builder':
+      return { easy: '4 pozycje', medium: '4–5 pozycji', hard: 'Bez dat' }[level];
+    case 'error_hunt':
+      return { easy: '14 błędów', medium: '18 błędów', hard: '22 błędy' }[level];
+    case 'lumi_math_surfer':
+      return { easy: 'Wolno', medium: 'Żwawo', hard: 'Szybko' }[level];
+    default:
+      return { easy: 'Na start', medium: 'Trening', hard: 'Wyzwanie' }[level];
+  }
+}
+
+function PickerOption({
+  name, selected, onSelect, className, children,
+}: {
+  name: string;
+  selected: boolean;
+  onSelect: () => void;
+  className: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label
+      className={`relative flex min-h-11 min-w-0 cursor-pointer items-center rounded-xl border border-b-[3px] font-bold select-none
+        has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)]
+        motion-safe:transition-colors motion-safe:duration-100 motion-safe:active:translate-y-0.5
+        motion-safe:active:min-h-[42px] motion-safe:active:border-b motion-safe:active:mb-0.5 ${className} ${
+        selected
+          ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
+          : 'border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-control)]'
+      }`}
+    >
+      <input
+        type="radio"
+        name={name}
+        checked={selected}
+        onChange={onSelect}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.currentTarget.click();
+        }}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      />
+      {children}
+    </label>
+  );
+}
+
 export function GameEngineHost(props: GameEngineHostProps) {
   const {
     gameId,
@@ -528,6 +591,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     onNextAction,
   } = props;
   const difficulty = difficultySelector?.value;
+  const pickerId = React.useId();
   const reducedMotion = useHydrationSafeReducedMotion();
   const [stage, setStage] = useState<GameSessionStage>('intro');
   const [roundKey, setRoundKey] = useState(0);
@@ -901,9 +965,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
   );
   const isSingleChapterSelected = Boolean(selectedChapterOption);
   const allowMix = chapterSelector?.allowMix !== false;
-  const scopeTab: 'mix' | 'chapter' = isSingleChapterSelected || !allowMix
-    ? 'chapter'
-    : 'mix';
+  const mixLabel = chapterOptions.find((option) => option.id === null)?.label
+    ?? 'Miks E8 (wszystkie działy)';
 
   const cleanChapterTitle = selectedChapterOption
     ? selectedChapterOption.label.replace(/^\d+\.\s*/, '')
@@ -943,7 +1006,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
       ? isSurfer || engineType === 'memory_match'
         ? 'max-w-3xl'
         : 'max-w-xl'
-      : 'max-w-lg';
+      : stage === 'intro' && chapterSelector
+        ? 'max-w-2xl'
+        : 'max-w-lg';
 
   return (
     <section
@@ -963,97 +1028,65 @@ export function GameEngineHost(props: GameEngineHostProps) {
           </p>
 
           {chapterSelector && (
-            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-left">
+            <div
+              role={allowMix ? 'group' : undefined}
+              aria-label={allowMix ? 'Tryb wyboru zakresu' : undefined}
+              className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-left"
+            >
               <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 {allowMix ? 'Zakres pytań' : (chapterSelector.groupLabel ?? 'Kategoria')}
               </p>
-              {allowMix && (
               <div
-                role="tablist"
-                aria-label="Tryb wyboru zakresu"
-                className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1"
+                role="radiogroup"
+                aria-label={allowMix ? 'Wybierz dział' : (chapterSelector.groupLabel ?? 'Wybierz kategorię')}
+                className={`grid grid-cols-2 gap-2 ${singleChapterOptions.length > 3 ? 'sm:grid-cols-4' : ''}`}
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={scopeTab === 'mix'}
-                  onClick={() => {
-                    chapterSelector.onSelectChapter(null);
-                  }}
-                  className={`min-h-[42px] cursor-pointer rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm ${
-                    scopeTab === 'mix'
-                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  Miks E8 (wszystkie)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={scopeTab === 'chapter'}
-                  onClick={() => {
-                    if (!selectedChapterOption && singleChapterOptions[0]) {
-                      chapterSelector.onSelectChapter(singleChapterOptions[0].id);
-                    }
-                  }}
-                  className={`min-h-[42px] cursor-pointer rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm ${
-                    scopeTab === 'chapter'
-                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  Jeden dział
-                </button>
-              </div>
-              )}
-
-              {scopeTab === 'chapter' && (
-                <div
-                  role="radiogroup"
-                  aria-label={allowMix ? 'Wybierz dział' : (chapterSelector.groupLabel ?? 'Wybierz kategorię')}
-                  className={`grid gap-1.5 ${allowMix ? 'mt-3' : ''}`}
-                >
-                  {singleChapterOptions.map((option, idx) => {
-                    const isActive =
-                      chapterSelector.selectedChapterId === option.id;
-                    const labelText = option.label.replace(/^\d+\.\s*/, '');
-                    return (
-                      <button
-                        key={option.id ?? idx}
-                        type="button"
-                        role="radio"
-                        aria-checked={isActive}
-                        onClick={() => chapterSelector.onSelectChapter(option.id)}
-                        className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
-                          isActive
-                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 font-bold text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-medium text-[var(--text-secondary)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                {allowMix && (
+                  <PickerOption
+                    name={`${pickerId}-chapter`}
+                    selected={!isSingleChapterSelected}
+                    onSelect={() => chapterSelector.onSelectChapter(null)}
+                    className="col-span-full justify-center gap-2 px-2 py-2 text-xs sm:text-sm"
+                  >
+                    <Shuffle aria-hidden="true" size={16} strokeWidth={2.5} />
+                    <span>{mixLabel}</span>
+                    {!isSingleChapterSelected && <Check aria-hidden="true" size={16} strokeWidth={3} />}
+                  </PickerOption>
+                )}
+                {singleChapterOptions.map((option, idx) => {
+                  const selected = chapterSelector.selectedChapterId === option.id;
+                  const number = option.label.match(/^(\d+)\.\s*/)?.[1] ?? idx + 1;
+                  return (
+                    <PickerOption
+                      key={option.id}
+                      name={`${pickerId}-chapter`}
+                      selected={selected}
+                      onSelect={() => chapterSelector.onSelectChapter(option.id)}
+                      className="gap-1.5 px-1.5 py-1.5 text-xs leading-tight sm:gap-2 sm:px-2"
+                    >
+                      <span
+                        className={`relative grid size-5 shrink-0 place-items-center rounded-md tabular-nums sm:size-6 ${
+                          selected
+                            ? 'bg-[var(--on-accent)] text-[var(--accent-primary)]'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                         }`}
                       >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold tabular-nums ${
-                              isActive
-                                ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                            }`}
-                          >
-                            {idx + 1}
-                          </span>
-                          <span className="truncate">{labelText}</span>
-                        </span>
-                        {isActive && (
+                        {number}
+                        {selected && (
                           <Check
                             aria-hidden="true"
-                            className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
+                            strokeWidth={4}
+                            className="absolute -right-1 -bottom-1 size-3 rounded-full bg-[var(--on-accent)] p-px"
                           />
                         )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                      </span>
+                      <span className="min-w-0 text-balance [overflow-wrap:anywhere]">
+                        {option.label.replace(/^\d+\.\s*/, '')}
+                      </span>
+                    </PickerOption>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -1070,25 +1103,26 @@ export function GameEngineHost(props: GameEngineHostProps) {
               <div
                 role="radiogroup"
                 aria-labelledby="game-difficulty-label"
-                className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1"
+                className="grid grid-cols-3 gap-1.5 sm:gap-2"
               >
                 {GAME_DIFFICULTIES.map((level) => {
-                  const isActive = difficultySelector.value === level;
+                  const selected = difficultySelector.value === level;
                   return (
-                    <button
+                    <PickerOption
                       key={level}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      onClick={() => difficultySelector.onChange(level)}
-                      className={`min-h-[44px] min-w-0 cursor-pointer rounded-lg px-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm ${
-                        isActive
-                          ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-sm'
-                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      }`}
+                      name={`${pickerId}-difficulty`}
+                      selected={selected}
+                      onSelect={() => difficultySelector.onChange(level)}
+                      className="flex-col justify-center gap-0.5 px-0.5 py-2 text-center"
                     >
-                      {GAME_DIFFICULTY_LABELS[level]}
-                    </button>
+                      <span className="flex items-center gap-0.5 font-display text-xs font-extrabold sm:text-sm">
+                        {selected && <Check aria-hidden="true" size={13} strokeWidth={3} />}
+                        {GAME_DIFFICULTY_LABELS[level]}
+                      </span>
+                      <span className={`text-[11px] leading-tight font-medium tabular-nums sm:text-xs ${selected ? '' : 'text-[var(--text-secondary)]'}`}>
+                        {difficultyHint(engineType, level)}
+                      </span>
+                    </PickerOption>
                   );
                 })}
               </div>

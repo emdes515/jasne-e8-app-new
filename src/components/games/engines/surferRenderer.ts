@@ -1049,10 +1049,10 @@ export class SurferCanvasRenderer {
         const panel = this.gateLayout.lanes[lane];
         panel.x = cx;
         panel.y = panelY + size * 0.01;
-        panel.w = size * 0.66;
-        panel.h = size * 0.25;
+        panel.w = size * 0.74;
+        panel.h = size * 0.28;
         this.gateLayout.visible = true;
-        drawFittedText(ctx, plainAnswer(answers[lane]), panel.x, panel.y, panel.w, panel.h, size * 0.2);
+        drawFittedText(ctx, plainAnswer(answers[lane]), panel.x, panel.y, panel.w, panel.h, size * 0.26);
         continue;
       }
       ctx.font = gateFont(Math.max(7, Math.round(size * 0.19)));
@@ -1075,7 +1075,7 @@ export class SurferCanvasRenderer {
     const gateW = laneW * 0.83;
     const thickness = Math.max(2, 6 * proj.scale);
     // Z odpowiedzią belka jest wyższa, żeby tekst był czytelny jak na tablicy grafiki.
-    const lintel = Math.max(answer ? 24 : 13, (answer ? 34 : 23) * proj.scale);
+    const lintel = Math.max(answer ? 28 : 13, (answer ? 40 : 23) * proj.scale);
     const r = Math.max(4, 10 * proj.scale);
     const x = cx - gateW / 2;
     const y = proj.y - gateH;
@@ -1104,7 +1104,7 @@ export class SurferCanvasRenderer {
       const panel = this.gateLayout.lanes[lane];
       panel.x = cx;
       panel.y = y + lintel * 0.5;
-      panel.w = gateW - 4;
+      panel.w = gateW - 2;
       panel.h = lintel;
       this.gateLayout.visible = true;
       drawFittedText(ctx, plainAnswer(answer), panel.x, panel.y, panel.w, panel.h, lintel * 0.62);
