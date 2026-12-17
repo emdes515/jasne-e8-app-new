@@ -11,7 +11,15 @@ const trueFalse = [
 type MathTask = Omit<TaskDefinition, 'subjectId'>;
 
 function mathTasks(lesson: string, tasks: MathTask[]): TaskDefinition[] {
-  return tasks.map((task) => ({ ...task, id: 'lesson:' + lesson + ':' + task.id, subjectId: 'math' }));
+  return tasks.map((task) => ({
+    chapterId: 'math_ch01',
+    origin: { kind: 'jasne_original' },
+    maxPoints: task.type === 'open' ? 2 : 1,
+    openKind: task.type === 'open' ? 'open_calculation' : undefined,
+    ...task,
+    id: 'lesson:' + lesson + ':' + task.id,
+    subjectId: 'math',
+  }));
 }
 
 export const MATH_LESSON_1_2: LessonDefinition = {
@@ -112,9 +120,9 @@ export const MATH_LESSON_1_3: LessonDefinition = {
       title: 'Dwie obniżki jednej ceny',
       subtitle: 'Buty kosztowały 250 zł. Cenę obniżono najpierw o 20%, a potem o 10%.',
       steps: [
-        { stepNumber: 1, title: 'Policz cenę po pierwszej obniżce', content: 'Po obniżce o 20% płacisz 80% ceny.', equations: ['250\\cdot 0{,}8=200\\,\\mathrm{zł}'] },
+        { stepNumber: 1, title: 'Policz cenę po pierwszej obniżce', content: 'Po obniżce o 20% płacisz 80% ceny.', equations: ['250\\cdot 0{,}8=200\\,\\text{zł}'] },
         { stepNumber: 2, title: 'Zmień podstawę', content: 'Druga obniżka to 10% z 200 zł.' },
-        { stepNumber: 3, title: 'Policz cenę końcową', content: 'Od ceny po pierwszej obniżce odejmij kolejne 10%. Łącznie cena spadła o 70 zł, czyli o 28%.', equations: ['200\\cdot 0{,}9=180\\,\\mathrm{zł}'] },
+        { stepNumber: 3, title: 'Policz cenę końcową', content: 'Od ceny po pierwszej obniżce odejmij kolejne 10%. Łącznie cena spadła o 70 zł, czyli o 28%.', equations: ['200\\cdot 0{,}9=180\\,\\text{zł}'] },
       ],
     },
     {

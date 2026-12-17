@@ -1,6 +1,10 @@
 // src/data/dailyChallengesPool.ts
 
-import { DailyChallengeDefinition } from '../types/domain';
+import type {
+  DailyChallengeDefinition,
+  DailyChallengeProgress,
+  SubjectId,
+} from '../types/domain';
 
 export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
   {
@@ -17,7 +21,7 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
     title: 'Codzienny Sprint: 5 poprawnych z rzędu',
     description: 'Osiągnij serię 5 poprawnych odpowiedzi bez błędu (Combo x2.0).',
     target: 5,
-    rewardCoins: 15,
+    rewardCoins: 20,
   },
   {
     id: 'ch_save_task',
@@ -25,7 +29,7 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
     title: 'Zapisz 1 zadanie do powtórki',
     description: 'Użyj ikony zakładki przy trudniejszym zadaniu.',
     target: 1,
-    rewardCoins: 15,
+    rewardCoins: 10,
   },
   {
     id: 'ch_open_task_ai',
@@ -33,7 +37,7 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
     title: 'Rozwiąż 1 zadanie otwarte z AI Tutorem',
     description: 'Napisz obliczenia i odbierz ocenę CKE (co najmniej 1/2 pkt).',
     target: 1,
-    rewardCoins: 15,
+    rewardCoins: 20,
   },
   {
     id: 'ch_complete_exam',
@@ -41,7 +45,7 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
     title: 'Ukończ Mini-Arkusz E8',
     description: 'Sprawdź się w 5-zadaniowym arkuszu bez utraty serc.',
     target: 1,
-    rewardCoins: 15,
+    rewardCoins: 20,
   },
   {
     id: 'ch_exam_80',
@@ -49,7 +53,7 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
     title: 'Osiągnij ≥ 80% w Mini-Arkuszu',
     description: 'Zdobądź co najmniej 80% punktów w arkuszu testowym.',
     target: 1,
-    rewardCoins: 15,
+    rewardCoins: 25,
   },
   {
     id: 'ch_practice_3',
@@ -65,6 +69,48 @@ export const DAILY_CHALLENGES_POOL: DailyChallengeDefinition[] = [
     title: 'Ukończ rundę w grze',
     description: 'Zagraj w dowolną grę w sekcji Gry i dograj rundę do końca.',
     target: 1,
+    rewardCoins: 10,
+  },
+  {
+    id: 'ch_surfer_round',
+    kind: 'complete_game_round',
+    title: 'Zagraj rundę w Lumi Surferze',
+    description: 'Przebiegnij rundę w Surferze dla aktualnego przedmiotu.',
+    target: 1,
     rewardCoins: 15,
   },
 ];
+
+const SURFER_CHALLENGE_BY_SUBJECT: Record<
+  SubjectId,
+  { title: string; description: string }
+> = {
+  math: {
+    title: 'Zagraj rundę w Surferze (Matma)',
+    description: 'Przebiegnij rundę w Lumi Surferze i zalicz matematyczne bramki E8.',
+  },
+  polish: {
+    title: 'Zagraj rundę w Surferze (Polski)',
+    description: 'Przebiegnij rundę po lekturach, ortografii i częściach mowy w Surferze.',
+  },
+  english: {
+    title: 'Zagraj rundę w Surferze (Angielski)',
+    description: 'Przebiegnij rundę ze słownictwem i gramatyką w angielskim Surferze.',
+  },
+};
+
+/**
+ * Zwraca treść wyzwania dopasowaną do aktywnego przedmiotu (dla Surfera).
+ */
+export function getSubjectAwareChallengeCopy(
+  challenge: Pick<DailyChallengeProgress, 'challengeId' | 'title' | 'description'>,
+  activeSubject: SubjectId
+): { title: string; description: string } {
+  if (challenge.challengeId === 'ch_surfer_round') {
+    return SURFER_CHALLENGE_BY_SUBJECT[activeSubject];
+  }
+  return {
+    title: challenge.title,
+    description: challenge.description,
+  };
+}

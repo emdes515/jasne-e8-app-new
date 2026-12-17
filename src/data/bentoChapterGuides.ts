@@ -466,8 +466,8 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
         },
         {
           name: 'Prawdopodobieństwo klasyczne',
-          latex: 'P(A) = \\frac{|A|}{|\\Omega|} = \\frac{\\text{liczba zdarzeń sprzyjających}}{\\text{liczba wszystkich zdarzeń}}',
-          whenToUse: 'W zadaniach z rzutem kostką, monetą lub losowaniem kul z pudełka.',
+          latex: 'P(A) = \\frac{|A|}{|\\Omega|} = \\frac{\\text{liczba wyników sprzyjających}}{\\text{liczba wszystkich wyników}}',
+          whenToUse: 'Gdy możliwych wyników jest skończenie wiele i wszystkie zdarzenia elementarne są jednakowo prawdopodobne, np. przy rzucie symetryczną kostką.',
         },
         {
           name: 'Przelicznik na diagramie kołowym',

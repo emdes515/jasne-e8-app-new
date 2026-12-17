@@ -129,9 +129,11 @@ function decodeFsMap(fields: Record<string, unknown>): Record<string, unknown> {
 }
 
 async function defaultFetchPackJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const res = await fetch(url).catch((cause: unknown) => {
+    throw new Error('Nie udało się połączyć z chmurą po paczkę treści.', { cause });
+  });
   if (!res.ok) {
-    throw new Error(`Nie udało się pobrać paczki treści (${res.status})`);
+    throw new Error(`Paczka treści w chmurze jest niedostępna (HTTP ${res.status}).`);
   }
   return (await res.json()) as T;
 }
@@ -241,6 +243,11 @@ export function createContentPackService(
       });
       return data;
     } catch (err) {
+      console.warn('Paczka treści w chmurze jest niedostępna.', {
+        packId,
+        reason: err instanceof Error ? err.message : undefined,
+        usingCachedPack: Boolean(cached),
+      });
       if (cached) {
         return cached.data;
       }

@@ -35,8 +35,8 @@ const RULES: Record<string, string> = {
   '#poze': 'Po „że” nie stawiamy przecinka: zdanie podrzędne zaczyna się od „że”.',
   // Angielski: interpunkcja
   '#apos': 'W skróconych formach apostrof zastępuje brakującą literę: don\'t = do not, I\'m = I am.',
-  '#poss': 'Przynależność zapisujemy z apostrofem i „s”: Tom\'s bike = rower Toma.',
-  '#plural': 'W liczbie mnogiej nie ma apostrofu: pencils, nie pencil\'s.',
+  '#poss': 'Przynależność w liczbie pojedynczej oznaczamy końcówką „\'s” (Tom\'s bike). W regularnej liczbie mnogiej dodajemy sam apostrof po końcowym „s” (students\' books).',
+  '#plural': 'Samą liczbę mnogą tworzymy bez apostrofu (pencils). Apostrof po „s” oznacza przynależność (students\' books).',
   '#its': '„its” (bez apostrofu) = jego/jej, a „it\'s” = it is.',
   '#elist': 'Elementy wyliczenia oddzielamy przecinkami (przed „and” zwykle go nie ma).',
   '#eq': 'Pytanie kończymy znakiem zapytania.',

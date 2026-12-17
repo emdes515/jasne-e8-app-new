@@ -1,13 +1,29 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, BookmarkCheck, Flame, Gamepad2, Lock, Play, ScrollText, Timer, Trophy } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  BookmarkCheck,
+  CheckCircle2,
+  Flame,
+  Gamepad2,
+  Lock,
+  Play,
+  RotateCcw,
+  ScrollText,
+  Timer,
+  Trophy,
+} from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import { LANGUAGE_SURFER_GAME_ID } from '../../data/games/languageGames';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
-import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
-import { fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
+import { getWarsawPlayerDay } from '../../lib/playerDay';
+import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
+import { fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
+import { SURFER_GAME_ID } from '../../types/gameRecords';
 import type { GamesReturnContext, OpenGamesHandler } from '../layout/gameNavigation';
 import { useReturnFocus } from '../layout/useReturnFocus';
 import { LumiMascot } from '../mascot/LumiMascot';
@@ -23,12 +39,27 @@ export interface StartViewProps {
   onReturnContextRestored?: () => void;
 }
 
+const SUBJECT_SHORT_LABEL = {
+  math: 'Matma',
+  polish: 'Polski',
+  english: 'Angielski',
+} as const;
+
 export function StartView({
   onOpenGames,
   returnContext,
   onReturnContextRestored,
 }: StartViewProps = {}) {
-  const { state, hasStudentAccount, setActiveTab, openLessonTheory, startLessonTasks, setFormulasOpen, playSound } = useAppState();
+  const {
+    state,
+    hasStudentAccount,
+    setActiveTab,
+    openLessonTheory,
+    startLessonTasks,
+    startPracticeSession,
+    setFormulasOpen,
+    playSound,
+  } = useAppState();
   useSubjectContent(state.activeSubject);
 
   useReturnFocus(returnContext, onReturnContextRestored);
@@ -58,8 +89,16 @@ export function StartView({
     ? Math.round((state.accuracyPointsEarned / state.accuracyPointsPossible) * 100)
     : null;
 
-  const lessonAction = (hasPausedTasks || hasPausedTheory) ? 'Wznów lekcję' : completed ? 'Powtórz materiał' : 'Otwórz lekcję';
+  const lessonInProgress = hasPausedTasks || hasPausedTheory;
+  const lessonAction = lessonInProgress ? 'Wznów lekcję' : completed ? 'Powtórz materiał' : 'Otwórz lekcję';
   const lumiBanner = getLumiCompanionMessage(state, goal.percent);
+  const subjectShortLabel = SUBJECT_SHORT_LABEL[state.activeSubject];
+
+  const handleResumeOrOpenRecommendedLesson = () => {
+    if (state.hearts <= 0 && !isStarter) openLessonTheory(lesson.id, completed);
+    else if (hasPausedTasks && !hasPausedTheory) startLessonTasks(lesson.id);
+    else openLessonTheory(lesson.id, completed);
+  };
 
   const handleOpenMathGames = () => {
     playSound('tap');
@@ -72,6 +111,77 @@ export function StartView({
     }
     setActiveTab('games');
   };
+
+  const handleOpenSurferRound = () => {
+    playSound('tap');
+    const surferGameId =
+      state.activeSubject === 'math'
+        ? SURFER_GAME_ID
+        : LANGUAGE_SURFER_GAME_ID[state.activeSubject];
+    if (onOpenGames) {
+      onOpenGames(
+        { mode: 'game', gameId: surferGameId, sourceTab: 'start' },
+        { returnFocusId: 'start-next-step-cta' }
+      );
+      return;
+    }
+    setActiveTab('games');
+  };
+
+  const handleOpenMistakes = () => {
+    playSound('tap');
+    const started = startPracticeSession('bank', 'all');
+    if (!started && state.hearts > 0) {
+      setActiveTab('vault');
+    }
+  };
+
+  const nextStep = lessonInProgress
+    ? {
+        cta: 'Wznów lekcję',
+        title: lesson.title,
+        subtitle: 'Masz rozpoczętą lekcję — dokończ ją od miejsca, w którym skończyłeś.',
+        icon: Play,
+        onAction: handleResumeOrOpenRecommendedLesson,
+      }
+    : state.mistakeBank.length > 0
+      ? {
+          cta: `Powtórz błędy (${state.mistakeBank.length})`,
+          title: 'Szybka poprawa zadań z Banku błędów',
+          subtitle: 'Zamień wcześniejsze potknięcia w pewne punkty przed E8.',
+          icon: RotateCcw,
+          onAction: handleOpenMistakes,
+        }
+      : {
+          cta: 'Zagraj rundę w Surferze',
+          title: `Surfer E8 · ${subjectShortLabel}`,
+          subtitle: `Krótka rozgrzewka (${subjectShortLabel}) bez utraty serc.`,
+          icon: Gamepad2,
+          onAction: handleOpenSurferRound,
+        };
+
+  const NextStepIcon = nextStep.icon;
+
+  const rewardedGamesToday = Object.keys(state.rewardLedger).filter((key) =>
+    key.startsWith(`${state.currentPlayerDay}:game_reward:`)
+  ).length;
+  const gamesPlayedTodayCount = Object.values(state.gameStats.records).filter(
+    (rec) =>
+      rec.lastPlayedAt !== null &&
+      getWarsawPlayerDay(new Date(rec.lastPlayedAt)) === state.currentPlayerDay
+  ).length;
+  const gameChallengeProgress = state.dailyChallenges.reduce(
+    (max, ch) => (ch.kind === 'complete_game_round' ? Math.max(max, ch.current) : max),
+    0
+  );
+  const gamesToday = Math.max(
+    rewardedGamesToday,
+    gamesPlayedTodayCount,
+    gameChallengeProgress
+  );
+  const challengesDoneToday = state.dailyChallenges.filter(
+    (ch) => ch.current >= ch.target || ch.claimed
+  ).length;
 
   return (
     <div className="space-y-5 lg:space-y-4">
@@ -100,6 +210,68 @@ export function StartView({
           />
         </div>
       </header>
+
+      {/* Guided learning flow: Następny krok + podsumowanie dnia */}
+      <section
+        aria-labelledby="start-next-step-heading"
+        className="study-panel space-y-3 p-4 sm:px-5 sm:py-4"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3 min-w-0">
+            <span
+              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
+              aria-hidden="true"
+            >
+              <NextStepIcon size={19} />
+            </span>
+            <div className="min-w-0">
+              <p
+                id="start-next-step-heading"
+                className="text-xs font-extrabold font-display text-[var(--accent-text)]"
+              >
+                Następny krok
+              </p>
+              <p className="mt-0.5 text-sm sm:text-base font-extrabold text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                {nextStep.title}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {nextStep.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <TactileButton
+            id="start-next-step-cta"
+            variant="primary"
+            size="sm"
+            onClick={nextStep.onAction}
+            className="w-full sm:w-auto shrink-0"
+          >
+            <NextStepIcon size={15} aria-hidden="true" />
+            <span>{nextStep.cta}</span>
+          </TactileButton>
+        </div>
+
+        <div
+          role="region"
+          aria-label="Podsumowanie dzisiejszej aktywności"
+          className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs font-bold tabular-nums"
+        >
+          <span className="mr-0.5 text-[var(--text-secondary)]">Dziś:</span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)]">
+            <Gamepad2 size={13} className="text-[var(--accent-text)]" aria-hidden="true" />
+            Gry: {gamesToday}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)]">
+            <CheckCircle2 size={13} className="text-[var(--success-text)]" aria-hidden="true" />
+            Zadania: {state.dailyTasksChecked}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)]">
+            <Trophy size={13} className="text-[var(--accent-text)]" aria-hidden="true" />
+            Wyzwania: {challengesDoneToday}/{state.dailyChallenges.length}
+          </span>
+        </div>
+      </section>
 
       {liveOps?.bannerEnabled && (liveOps.bannerTitlePl || liveOps.bannerBodyPl) && (
         <section
@@ -142,11 +314,7 @@ export function StartView({
             {requiresAccount ? 'Do tej lekcji potrzebne jest bezpłatne konto ucznia.' : lesson.subtitle}
           </p>
           <TactileButton
-            onClick={() => {
-              if (state.hearts <= 0 && !isStarter) openLessonTheory(lesson.id, completed);
-              else if (hasPausedTasks && !hasPausedTheory) startLessonTasks(lesson.id);
-              else openLessonTheory(lesson.id, completed);
-            }}
+            onClick={handleResumeOrOpenRecommendedLesson}
             className="w-full sm:w-auto"
           >
             {requiresAccount ? <Lock size={17} aria-hidden="true" /> : <Play size={17} />}
@@ -221,9 +389,7 @@ export function StartView({
         </div>
       </section>
 
-      <div className="min-[1440px]:hidden">
-        <DailyChallengesCard />
-      </div>
+      <DailyChallengesCard />
     </div>
   );
 }
