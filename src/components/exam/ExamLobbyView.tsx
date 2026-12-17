@@ -505,7 +505,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                             }}
                           >
                             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Powtórz dział</span>
+                            <span>Wybierz dział do powtórki</span>
                           </TactileButton>
                         </div>
                       </div>

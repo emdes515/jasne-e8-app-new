@@ -35,7 +35,6 @@ import type { GameEngineType } from '../../types/games';
 import {
   computeChapterProgress,
   formatPolishGameCount,
-  getChapterQuickRoundGames,
   getGamesCatalogForSubject,
   getGamesForChapter,
   type ChapterProgressStatus,
@@ -265,9 +264,6 @@ function SubjectLearnPath({
   const subjectGamesCatalog = getGamesCatalogForSubject(state.activeSubject);
   const activeChapterGames = activeChapter
     ? getGamesForChapter(activeChapter.chapterId, subjectGamesCatalog)
-    : [];
-  const activeChapterQuickGames = activeChapter
-    ? getChapterQuickRoundGames(activeChapter.chapterId, 3, subjectGamesCatalog)
     : [];
 
   const recommendedId = contentRegistry.getRecommendedLesson(
@@ -626,10 +622,8 @@ function SubjectLearnPath({
                     Gry dla działu {activeChapter.chapterNumber}
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-                    Wybierz jedną z{' '}
-                    {formatPolishGameCount(activeChapterQuickGames.length)}{' '}
-                    flagowych gier ustawioną na ten dział albo wylosuj grę — bez
-                    utraty serc.
+                    Do wyboru masz {formatPolishGameCount(activeChapterGames.length)}.
+                    Wybierz grę lub wylosuj rundę bez utraty serc.
                   </p>
                 </div>
                 <TactileButton

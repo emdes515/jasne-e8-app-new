@@ -717,9 +717,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
             setLastResult(verifiedResult);
             setLastReward(verifiedReward);
             await onVerifiedGameStats?.(uid, settlement.gameStats);
-            if (settlement.xpAwarded > 0 || settlement.coinsAwarded > 0) {
-              soundEngine.play('coin');
-            }
+            soundEngine.play('coin', { coins: settlement.coinsAwarded });
             onComplete(verifiedResult, verifiedReward);
           } else {
             // Brak połączenia / błąd weryfikacji — bezpieczny fallback do rekordu treningowego
@@ -790,7 +788,6 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setLastResult(result);
     const reward = recordGameResult?.(result) ?? null;
     setLastReward(reward);
-    soundEngine.play('coin');
     onComplete(result, reward);
     setStage('round_feedback');
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);

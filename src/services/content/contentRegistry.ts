@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { CHAPTER_BENTO_GUIDES } from '../../data/bentoChapterGuides';
+import { LANGUAGE_BLITZ_CARDS } from '../../data/games/languageGames';
 import { buildLocalLanguageLessons } from '../../data/localLanguageLessons';
 import { MATH_MINI_EXAM_TASKS, ALL_TASKS_BY_ID } from '../../data/mathExamMock';
 import { findMathLesson, MATH_LESSONS } from '../../data/mathLessonMock';
@@ -306,13 +307,78 @@ function buildGeneratedTheory(
   return cards;
 }
 
+const LOCAL_BLITZ_CARD_IDS: Partial<Record<string, string>> = {
+  pol_ch06: 'pl_b11',
+  eng_ch01: 'en_b1',
+  eng_ch02: 'en_b5',
+  eng_ch03: 'en_b8',
+};
+
 const CLOUD_CONTENT_UNAVAILABLE = 'Paczki treści w chmurze są niedostępne.';
+
+/** Zachowuje treść zadań :check z zapisanych sesji i Banku błędów sprzed rozszerzenia puli. */
+function buildLegacyLocalLessons(chapter: ChapterDescriptor): LessonDefinition[] {
+  const { chapterId, chapterNumber, subjectId, title } = chapter;
+  if (subjectId === 'math') return [];
+
+  const passports = POLISH_LEKTURY_PASSPORTS.filter((passport) => passport.chapterId === chapterId);
+  const materials = passports.length > 0
+    ? passports
+    : [{ id: chapterId, title, theory: CHAPTER_BENTO_GUIDES[chapterId] ?? [] }];
+  const blitz = LANGUAGE_BLITZ_CARDS[subjectId].find((card) => card.id === LOCAL_BLITZ_CARD_IDS[chapterId]);
+
+  return materials.flatMap((material, index) => {
+    const trap = material.theory.find((card) => card.id === 'trap')?.trap;
+    if (!trap) return [];
+
+    const nodeNumber = `${chapterNumber}.${index + 1}`;
+    const starterId = subjectId === 'polish' ? 'lesson:p1.1' : 'lesson:e1.1';
+    const task: TaskDefinition = {
+      id: `local:${material.id}:check`,
+      subjectId,
+      chapterId,
+      type: 'abcd',
+      topicTag: material.title,
+      prompt: blitz?.prompt ?? 'Wybierz trafniejsze sformułowanie.',
+      options: [
+        { id: 'A', label: blitz?.leftChoice ?? trap.wrongMath },
+        { id: 'B', label: blitz?.rightChoice ?? trap.rightMath },
+      ],
+      correctAnswer: blitz?.correctSide === 'left' ? 'A' : 'B',
+      explanation: blitz?.trapNote ?? trap.rightNote,
+      hints: [
+        'Przypomnij sobie przykład z lekcji.',
+        'Zwróć uwagę, czym różnią się odpowiedzi.',
+        'Porównaj obie odpowiedzi z zasadą omawianą w lekcji.',
+      ],
+    };
+
+    return [{
+      id: nodeNumber === '1.1' ? starterId : `local:${material.id}`,
+      nodeNumber,
+      subjectId,
+      chapterNumber,
+      chapterTitle: title,
+      title: material.title,
+      subtitle: `${CLOUD_CONTENT_UNAVAILABLE} Trening lokalny z 1 zadaniem.`,
+      rewardCoins: 0,
+      theory: material.theory,
+      tasks: [task],
+    }];
+  });
+}
+
+const languageChapters = [...SUBJECT_CHAPTERS.polish, ...SUBJECT_CHAPTERS.english];
 const LOCAL_LESSONS_BY_CHAPTER = new Map(
-  [...SUBJECT_CHAPTERS.polish, ...SUBJECT_CHAPTERS.english].map((chapter) =>
+  languageChapters.map((chapter) =>
     [chapter.chapterId, buildLocalLanguageLessons(chapter)]
   )
 );
-const LOCAL_LANGUAGE_LESSONS = [...LOCAL_LESSONS_BY_CHAPTER.values()].flat();
+// Starsze materiały są dostępne tylko po ID. Dla wspólnych ID pierwszeństwo ma nowa lekcja.
+const LOCAL_LANGUAGE_LESSONS = [
+  ...languageChapters.flatMap(buildLegacyLocalLessons),
+  ...[...LOCAL_LESSONS_BY_CHAPTER.values()].flat(),
+];
 const LOCAL_LESSONS_BY_ID = new Map(LOCAL_LANGUAGE_LESSONS.map((lesson) => [lesson.id, lesson]));
 const LOCAL_TASKS_BY_ID = new Map(LOCAL_LANGUAGE_LESSONS.flatMap((lesson) =>
   lesson.tasks.map((task) => [task.id, task] as const)

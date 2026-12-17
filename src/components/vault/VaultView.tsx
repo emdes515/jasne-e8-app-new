@@ -14,10 +14,7 @@ import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
 import { SubjectId } from '../../types/domain';
 import { MAX_FREE_RESCUE_PER_DAY, MAX_HEARTS } from '../../lib/gamification';
-import type {
-  GamesReturnContext,
-  OpenGamesHandler,
-} from '../layout/gameNavigation';
+import type { GamesReturnContext } from '../layout/gameNavigation';
 import {
   SPRING_SNAPPY,
   STAGGER_CONTAINER_VARIANTS,
@@ -32,13 +29,11 @@ import { TactileButton } from '../ui/TactileButton';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 
 export interface VaultViewProps {
-  onOpenGames?: OpenGamesHandler;
   returnContext?: GamesReturnContext | null;
   onReturnContextRestored?: () => void;
 }
 
 export function VaultView({
-  onOpenGames,
   returnContext,
   onReturnContextRestored,
 }: VaultViewProps = {}) {
@@ -78,7 +73,9 @@ export function VaultView({
 
   // Sesja „Popraw 3 błędy”: najświeższe błędy z aktywnego filtra przedmiotu
   const REVIEW_BATCH_SIZE = 3;
-  const reviewCandidates = filteredBank.slice(0, REVIEW_BATCH_SIZE);
+  const reviewCandidates = filteredBank
+    .filter((entry) => contentRegistry.getTaskById(entry.taskId))
+    .slice(0, REVIEW_BATCH_SIZE);
   const reviewTaskIds = reviewCandidates.map((entry) => entry.taskId);
   const reviewMasterySum = reviewCandidates.reduce(
     (sum, entry) => sum + entry.correctStreak,
@@ -263,7 +260,7 @@ export function VaultView({
               className="text-base font-extrabold font-display text-[var(--text-primary)]"
             >
               {reviewCandidates.length === 0
-                ? 'Bank błędów jest czysty'
+                ? filteredBank.length ? 'Zadania są chwilowo niedostępne' : 'Bank błędów jest czysty'
                 : reviewCandidates.length === 1
                   ? 'Popraw 1 błąd'
                   : `Popraw ${reviewCandidates.length} błędy`}
@@ -280,9 +277,8 @@ export function VaultView({
             </strong>
             {reviewCandidates.length > 0 && (
               <>
-                . Uruchamiamy sesję z {reviewCandidates.length} najświeższych — każde poprawne
-                rozwiązanie zwiększa opanowanie zadania 0/2 → 2/2, a dwa trafienia z rzędu
-                usuwają je z Banku
+                . Zacznij od najnowszych dostępnych zadań. Dwie poprawne odpowiedzi
+                z rzędu usuwają zadanie z Banku
               </>
             )}
             .

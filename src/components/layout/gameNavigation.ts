@@ -151,19 +151,28 @@ export function shouldClearGamesLaunch(params: {
   );
 }
 
+const gameChapters = Object.values(SUBJECT_CHAPTERS).flat();
+
+/** Katalog i skróty bez działu zachowują przedmiot wybrany przez ucznia. */
+export function getGamesLaunchChapter(launch: GamesLaunchIntent | null) {
+  if (!launch?.chapterId || launch.mode === 'catalog') return undefined;
+  return gameChapters.find((chapter) => chapter.chapterId === launch.chapterId);
+}
+
+const subjectCatalogs = {
+  math: MATH_GAMES_CATALOG,
+  polish: getLanguageGamesCatalog('polish'),
+  english: getLanguageGamesCatalog('english'),
+};
+
 /** Zwraca pełny katalog gier przypisanych do danego przedmiotu. */
 export function getGamesCatalogForSubject(
   subjectId: SubjectId
 ): MathGameDefinition[] {
-  if (subjectId === 'math') return MATH_GAMES_CATALOG;
-  return getLanguageGamesCatalog(subjectId);
+  return subjectCatalogs[subjectId];
 }
 
-export const ALL_GAMES_CATALOG: readonly MathGameDefinition[] = [
-  ...MATH_GAMES_CATALOG,
-  ...getLanguageGamesCatalog('polish'),
-  ...getLanguageGamesCatalog('english'),
-];
+export const ALL_GAMES_CATALOG: readonly MathGameDefinition[] = Object.values(subjectCatalogs).flat();
 
 /**
  * Zwraca wyłącznie gry przypisane do danego działu przez `chapterIds`.
