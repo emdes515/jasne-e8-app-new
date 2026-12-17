@@ -17,7 +17,7 @@ import { contentRegistry, SUBJECT_CHAPTERS } from './contentRegistry';
 
 const ContentRegistry = contentRegistry.constructor as new () => typeof contentRegistry;
 
-test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych samych 65 zadań PL i EN', async () => {
+test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych samych 73 zadań PL i EN', async () => {
   const registry = new ContentRegistry();
   const chapters = mock.method(contentPackService, 'loadChapterPack', async () => {
     throw new Error('HTTP 402');
@@ -32,12 +32,16 @@ test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych sam
         const [lesson] = registry.getLessonsForChapter(subject, chapterId);
         assert.equal(lesson.theory.length, 4);
         const tasks = registry.getFilteredTasks(subject, { chapterId });
-        assert.equal(tasks.length, 5);
+        assert.ok(tasks.length >= 5, `${chapterId}: co najmniej 5 zadań, znaleziono ${tasks.length}`);
         assert.deepEqual(tasks, lesson.tasks);
         for (const task of tasks) {
           ids.add(task.id);
           assert.equal(registry.getTaskById(task.id), task);
           assert.equal(task.subjectId, subject);
+          if (task.type === 'open') {
+            assert.ok(task.writingRubric, `${task.id}: zadanie otwarte bez rubryki pisemnej`);
+            continue;
+          }
           const key = String(task.correctAnswer);
           if (task.type === 'true_false_multi') {
             assert.equal(key.length, task.statements?.length);
@@ -55,7 +59,7 @@ test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych sam
         }
       }
     }
-    assert.equal(ids.size, 65);
+    assert.equal(ids.size, 73);
     assert.deepEqual([...answers].sort(), ['A', 'B', 'C', 'D']);
     const savedId = 'local:eng_ch01:check';
     assert.equal(registry.getTaskById(savedId)?.subjectId, 'english');

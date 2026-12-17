@@ -1,5 +1,5 @@
 import { getFirebaseAuthClient } from '../../lib/firebase';
-import type { OpenTaskKind, OpenTaskRubric, SubjectId } from '../../types/domain';
+import type { OpenTaskKind, OpenTaskRubric, SubjectId, WritingRubric } from '../../types/domain';
 import type { AiTutorEvaluationResult } from '../../types/repositories';
 import { aiTutorService } from './aiTutorMock';
 
@@ -12,6 +12,7 @@ export interface EvaluateOpenRequest {
   expectedResult: string;
   explanationSteps: string[];
   openKind?: OpenTaskKind;
+  writingRubric?: WritingRubric;
 }
 
 export interface EvaluateOpenOptions {
@@ -44,7 +45,11 @@ export async function evaluateOpenTaskWithClient(
   rubric: OpenTaskRubric,
   options?: EvaluateOpenOptions,
 ): Promise<OpenTaskEvaluation> {
-  const evaluateLocally = () => aiTutorService.evaluateOpenTaskSync(request.studentAnswer, rubric);
+  const evaluateLocally = () =>
+    aiTutorService.evaluateOpenTaskSync(request.studentAnswer, rubric, {
+      subjectId: request.subjectId,
+      writingRubric: request.writingRubric,
+    });
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return evaluateLocally();
   }
