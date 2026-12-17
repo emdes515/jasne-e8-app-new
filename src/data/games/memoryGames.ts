@@ -8,7 +8,8 @@ import {
   type MathGameDefinition,
   type MemoryMatchConfig,
 } from '../../types/games';
-import { createSeededRng, shuffleItems } from './shuffle';
+import { createSeededRng, shuffleItems, takeWithoutConflicts } from './shuffle';
+import { GAME_DIFFICULTY_PROFILES, memoryPresetFor, type GameDifficulty } from './difficulty';
 
 type MemoryPair = MemoryMatchConfig['pairs'][number];
 
@@ -78,6 +79,8 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
       left: { kind: 'math', value: '$\\sqrt{169}$', ariaLabel: 'pierwiastek ze 169' },
       right: { kind: 'math', value: '$13$', ariaLabel: 'trzynaście' },
       hint: '13 · 13 = 169.',
+      // W Miksie „przyprostokątne 5 i 12” też pasowałyby do karty 13.
+      conflictKey: 'value-13',
     },
     {
       id: 'ch02_p3',
@@ -90,6 +93,8 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
       left: { kind: 'math', value: '$5^0$', ariaLabel: 'pięć do zera' },
       right: { kind: 'math', value: '$1$', ariaLabel: 'jeden' },
       hint: 'Każda niezerowa liczba do potęgi 0 wynosi 1.',
+      // W Miksie „zdarzenie pewne” też pasowałoby do karty 1.
+      conflictKey: 'value-1',
     },
     {
       id: 'ch02_p5',
@@ -144,9 +149,9 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
     {
       id: 'ch03_p5',
-      left: { kind: 'math', value: '$3x - 6 = 9$', ariaLabel: 'równanie trzy x minus sześć równa się dziewięć' },
-      right: { kind: 'math', value: '$x = 5$', ariaLabel: 'x równe pięć' },
-      hint: '3x = 15, więc x = 5.',
+      left: { kind: 'math', value: '$3x - 6 = 15$', ariaLabel: 'równanie trzy x minus sześć równa się piętnaście' },
+      right: { kind: 'math', value: '$x = 7$', ariaLabel: 'x równe siedem' },
+      hint: '3x = 21, więc x = 7.',
     },
     {
       id: 'ch03_p6',
@@ -156,9 +161,9 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
     {
       id: 'ch03_p7',
-      left: { kind: 'math', value: '$\\frac{x}{4} = 3$', ariaLabel: 'x przez cztery równa się trzy' },
-      right: { kind: 'math', value: '$x = 12$', ariaLabel: 'x równe dwanaście' },
-      hint: 'Mnożymy obie strony przez 4: x = 12.',
+      left: { kind: 'math', value: '$\\frac{x}{3} = 9$', ariaLabel: 'x przez trzy równa się dziewięć' },
+      right: { kind: 'math', value: '$x = 27$', ariaLabel: 'x równe dwadzieścia siedem' },
+      hint: 'Mnożymy obie strony przez 3: x = 27.',
     },
     {
       id: 'ch03_p8',
@@ -168,63 +173,55 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
   ],
 
+  // Bez ogólnych wzorów (P = a·h/2, a² + b² = c²): pasowałyby też do każdego innego trójkąta w dziale.
   math_ch04: [
     {
       id: 'ch04_p1',
-      left: {
-        kind: 'svg',
-        value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="8,40 40,40 24,8" fill="var(--accent-primary)" fill-opacity="0.25" stroke="var(--text-secondary)" stroke-width="2"/><line x1="24" y1="8" x2="24" y2="40" stroke="var(--accent-primary)" stroke-width="2" stroke-dasharray="4 3"/></svg>',
-        ariaLabel: 'trójkąt z zaznaczoną wysokością h i podstawą a',
-      },
-      right: { kind: 'math', value: '$P=\\frac{a\\cdot h}{2}$', ariaLabel: 'pole trójkąta' },
-      hint: 'Pole trójkąta: połowa podstawy razy wysokość.',
+      left: { kind: 'math', value: 'Pole trójkąta: $a = 9$, $h = 4$', ariaLabel: 'pole trójkąta o podstawie 9 i wysokości 4' },
+      right: { kind: 'math', value: '$P = 18$', ariaLabel: 'pole równe 18' },
+      hint: 'P = a · h / 2 = 9 · 4 / 2 = 18.',
     },
     {
       id: 'ch04_p2',
-      left: {
-        kind: 'svg',
-        value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="10,38 10,12 38,38" fill="var(--accent-primary)" fill-opacity="0.25" stroke="var(--text-secondary)" stroke-width="2"/><rect x="10" y="32" width="6" height="6" fill="none" stroke="var(--accent-primary)" stroke-width="2"/></svg>',
-        ariaLabel: 'trójkąt prostokątny z zaznaczonym kątem prostym',
-      },
-      right: { kind: 'math', value: '$a^2+b^2=c^2$', ariaLabel: 'twierdzenie Pitagorasa' },
-      hint: 'Suma kwadratów przyprostokątnych równa się kwadratowi przeciwprostokątnej.',
+      left: { kind: 'math', value: 'Trójkąt o bokach $2, 3, 6$', ariaLabel: 'trójkąt o bokach 2, 3 i 6' },
+      right: { kind: 'text', value: 'Nie istnieje', ariaLabel: 'taki trójkąt nie istnieje' },
+      hint: 'Najdłuższy bok musi być krótszy od sumy dwóch pozostałych, a 2 + 3 < 6.',
     },
     {
       id: 'ch04_p3',
       left: {
         kind: 'svg',
         value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="24,8 40,38 8,38" fill="var(--info)" fill-opacity="0.2" stroke="var(--text-secondary)" stroke-width="2"/><circle cx="24" cy="18" r="2" fill="var(--accent-primary)"/></svg>',
-        ariaLabel: 'trójkąt równoboczny o boku a',
+          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="24,8 40,38 8,38" fill="var(--info)" fill-opacity="0.2" stroke="var(--text-secondary)" stroke-width="2"/><line x1="24" y1="8" x2="24" y2="38" stroke="var(--accent-primary)" stroke-width="2" stroke-dasharray="4 3"/></svg>',
+        ariaLabel: 'trójkąt równoboczny o boku a z zaznaczoną wysokością',
       },
       right: { kind: 'math', value: '$h=\\frac{a\\sqrt{3}}{2}$', ariaLabel: 'wysokość trójkąta równobocznego' },
       hint: 'Wysokość trójkąta równobocznego o boku a to a√3 / 2.',
     },
     {
       id: 'ch04_p4',
-      left: { kind: 'text', value: 'Kąty przyległe', ariaLabel: 'kąty przyległe' },
-      right: { kind: 'math', value: '$\\alpha+\\beta=180^\\circ$', ariaLabel: 'suma sto osiemdziesiąt stopni' },
-      hint: 'Kąty przyległe tworzą razem kąt półpełny (180°).',
+      left: { kind: 'math', value: 'Kąt przyległy do $40^\\circ$', ariaLabel: 'kąt przyległy do kąta 40 stopni' },
+      right: { kind: 'math', value: '$140^\\circ$', ariaLabel: 'sto czterdzieści stopni' },
+      hint: 'Kąty przyległe dają razem 180°: 180° − 40° = 140°.',
     },
     {
       id: 'ch04_p5',
-      left: { kind: 'text', value: 'Kąty wierzchołkowe', ariaLabel: 'kąty wierzchołkowe' },
-      right: { kind: 'math', value: '$\\alpha=\\beta$', ariaLabel: 'kąty są równe' },
-      hint: 'Kąty wierzchołkowe powstałe z przecięcia dwóch prostych są równe.',
+      left: { kind: 'math', value: 'Trzeci kąt: $50^\\circ$ i $60^\\circ$', ariaLabel: 'trzeci kąt trójkąta, gdy dwa mają 50 i 60 stopni' },
+      right: { kind: 'math', value: '$70^\\circ$', ariaLabel: 'siedemdziesiąt stopni' },
+      hint: 'Suma kątów trójkąta to 180°: 180° − 50° − 60° = 70°.',
     },
     {
       id: 'ch04_p6',
-      left: { kind: 'math', value: 'Trójkąt $3, 4, c$', ariaLabel: 'trójkąt prostokątny o przyprostokątnych 3 i 4' },
+      left: { kind: 'math', value: 'Przyprostokątne $3$ i $4$', ariaLabel: 'trójkąt prostokątny o przyprostokątnych 3 i 4' },
       right: { kind: 'math', value: '$c = 5$', ariaLabel: 'przeciwprostokątna równa 5' },
       hint: 'Klasyczna trójka pitagorejska: 3² + 4² = 25 = 5².',
     },
     {
       id: 'ch04_p7',
-      left: { kind: 'math', value: 'Trójkąt $5, 12, c$', ariaLabel: 'trójkąt prostokątny o przyprostokątnych 5 i 12' },
+      left: { kind: 'math', value: 'Przyprostokątne $5$ i $12$', ariaLabel: 'trójkąt prostokątny o przyprostokątnych 5 i 12' },
       right: { kind: 'math', value: '$c = 13$', ariaLabel: 'przeciwprostokątna równa 13' },
       hint: '5² + 12² = 25 + 144 = 169 = 13².',
+      conflictKey: 'value-13',
     },
     {
       id: 'ch04_p8',
@@ -234,28 +231,20 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
   ],
 
+  // Pola na liczbach, nie ogólne wzory: kwadrat jest też rombem, równoległobokiem i trapezem,
+  // więc wzór „P = a·h” czy „P = e·f/2” pasowałby do kilku figur naraz.
   math_ch05: [
     {
       id: 'ch05_p1',
-      left: {
-        kind: 'svg',
-        value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="10,38 14,14 44,14 40,38" fill="var(--accent-primary)" fill-opacity="0.25" stroke="var(--text-secondary)" stroke-width="2"/><line x1="14" y1="14" x2="44" y2="14" stroke="var(--accent-primary)" stroke-width="3"/></svg>',
-        ariaLabel: 'trapez z zaznaczonymi podstawami a i b',
-      },
-      right: { kind: 'math', value: '$P=\\frac{(a+b)\\cdot h}{2}$', ariaLabel: 'pole trapezu' },
-      hint: 'Pole trapezu: średnia arytmetyczna podstaw razy wysokość.',
+      left: { kind: 'math', value: 'Trapez: $a = 6$, $b = 4$, $h = 3$', ariaLabel: 'trapez o podstawach 6 i 4 oraz wysokości 3' },
+      right: { kind: 'math', value: '$P = 15$', ariaLabel: 'pole równe 15' },
+      hint: 'P = (a + b) · h / 2 = (6 + 4) · 3 / 2 = 15.',
     },
     {
       id: 'ch05_p2',
-      left: {
-        kind: 'svg',
-        value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="24,6 42,24 24,42 6,24" fill="var(--accent-primary)" fill-opacity="0.25" stroke="var(--text-secondary)" stroke-width="2"/><line x1="6" y1="24" x2="42" y2="24" stroke="var(--accent-primary)" stroke-width="2"/><line x1="24" y1="6" x2="24" y2="42" stroke="var(--accent-primary)" stroke-width="2"/></svg>',
-        ariaLabel: 'romb z przekątnymi e i f',
-      },
-      right: { kind: 'math', value: '$P=\\frac{e\\cdot f}{2}$', ariaLabel: 'pole rombu z przekątnych' },
-      hint: 'Pole rombu: połowa iloczynu długości przekątnych.',
+      left: { kind: 'math', value: 'Romb o przekątnych $6$ i $10$', ariaLabel: 'romb o przekątnych 6 i 10' },
+      right: { kind: 'math', value: '$P = 30$', ariaLabel: 'pole równe 30' },
+      hint: 'Pole rombu to połowa iloczynu przekątnych: 6 · 10 / 2 = 30.',
     },
     {
       id: 'ch05_p3',
@@ -270,14 +259,9 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
     {
       id: 'ch05_p4',
-      left: {
-        kind: 'svg',
-        value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="12,38 8,12 36,10 40,36" fill="var(--accent-primary)" fill-opacity="0.25" stroke="var(--text-secondary)" stroke-width="2"/><line x1="12" y1="38" x2="40" y2="36" stroke="var(--accent-primary)" stroke-width="3"/></svg>',
-        ariaLabel: 'równoległobok z podstawą a',
-      },
-      right: { kind: 'math', value: '$P=a\\cdot h$', ariaLabel: 'pole równoległoboku' },
-      hint: 'Pole równoległoboku to iloczyn boku i wysokości opuszczonej na ten bok.',
+      left: { kind: 'math', value: 'Równoległobok: $a = 7$, $h = 4$', ariaLabel: 'równoległobok o boku 7 i wysokości 4 opuszczonej na ten bok' },
+      right: { kind: 'math', value: '$P = 28$', ariaLabel: 'pole równe 28' },
+      hint: 'Pole równoległoboku to bok razy wysokość opuszczona na ten bok: 7 · 4 = 28.',
     },
     {
       id: 'ch05_p5',
@@ -293,9 +277,9 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
     {
       id: 'ch05_p7',
-      left: { kind: 'math', value: 'Odcinek $(0,0)$ do $(3,4)$', ariaLabel: 'długość odcinka od początku układu do 3 i 4' },
-      right: { kind: 'math', value: '$d = 5$', ariaLabel: 'długość równa 5' },
-      hint: '√(3² + 4²) = √25 = 5.',
+      left: { kind: 'math', value: 'Odcinek $(0,0)$ do $(6,8)$', ariaLabel: 'długość odcinka od początku układu do 6 i 8' },
+      right: { kind: 'math', value: '$d = 10$', ariaLabel: 'długość równa 10' },
+      hint: '√(6² + 8²) = √100 = 10.',
     },
     {
       id: 'ch05_p8',
@@ -305,15 +289,12 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
   ],
 
+  // Sam rysunek sześcianu pasowałby do V = a³, 6a², a√3 i 12 krawędzi — rysunek zostaje tylko
+  // przy przekątnej, którą wyróżnia.
   math_ch06: [
     {
       id: 'ch06_p1',
-      left: {
-        kind: 'svg',
-        value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><rect x="10" y="16" width="20" height="20" fill="var(--accent-primary)" fill-opacity="0.22" stroke="var(--text-secondary)" stroke-width="2"/><polygon points="10,16 18,8 38,8 30,16" fill="var(--accent-primary)" fill-opacity="0.35" stroke="var(--text-secondary)" stroke-width="2"/><polygon points="30,16 38,8 38,28 30,36" fill="var(--accent-primary)" fill-opacity="0.15" stroke="var(--text-secondary)" stroke-width="2"/></svg>',
-        ariaLabel: 'sześcian o krawędzi a',
-      },
+      left: { kind: 'text', value: 'Objętość sześcianu', ariaLabel: 'objętość sześcianu o krawędzi a' },
       right: { kind: 'math', value: '$V = a^3$', ariaLabel: 'objętość sześcianu' },
       hint: 'Objętość sześcianu to sześcian długości jego krawędzi.',
     },
@@ -333,8 +314,8 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
       left: {
         kind: 'svg',
         value:
-          '<svg viewBox="0 0 48 48" width="48" height="48"><polygon points="14,12 34,12 38,34 10,34" fill="var(--accent-primary)" fill-opacity="0.18" stroke="var(--text-secondary)" stroke-width="2"/><line x1="14" y1="12" x2="38" y2="34" stroke="var(--accent-primary)" stroke-width="2.5"/></svg>',
-        ariaLabel: 'przekątna sześcianu',
+          '<svg viewBox="0 0 48 48" width="48" height="48"><rect x="10" y="16" width="20" height="20" fill="var(--accent-primary)" fill-opacity="0.18" stroke="var(--text-secondary)" stroke-width="2"/><polygon points="10,16 18,8 38,8 30,16" fill="var(--accent-primary)" fill-opacity="0.28" stroke="var(--text-secondary)" stroke-width="2"/><polygon points="30,16 38,8 38,28 30,36" fill="var(--accent-primary)" fill-opacity="0.12" stroke="var(--text-secondary)" stroke-width="2"/><line x1="10" y1="36" x2="38" y2="8" stroke="var(--accent-primary)" stroke-width="2.5"/></svg>',
+        ariaLabel: 'sześcian o krawędzi a z zaznaczoną przekątną sześcianu',
       },
       right: { kind: 'math', value: '$D = a\\sqrt{3}$', ariaLabel: 'przekątna sześcianu a pierwiastek z trzech' },
       hint: 'Przekątna sześcianu ma długość a√3 (ściany ma a√2).',
@@ -386,9 +367,10 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
     {
       id: 'ch07_p3',
-      left: { kind: 'text', value: 'Parzyste oczka na kostce', ariaLabel: 'prawdopodobieństwo parzystej liczby oczek na kostce' },
-      right: { kind: 'math', value: '$\\frac{1}{2}$', ariaLabel: 'jedna druga' },
-      hint: 'Są 3 parzyste wyniki (2, 4, 6) spośród 6 możliwych.',
+      // Nie „parzyste oczka” (½): pasowałoby też do karty 50% przy orle.
+      left: { kind: 'text', value: 'Szóstka na kostce', ariaLabel: 'prawdopodobieństwo wyrzucenia szóstki na kostce' },
+      right: { kind: 'math', value: '$\\frac{1}{6}$', ariaLabel: 'jedna szósta' },
+      hint: 'Jeden sprzyjający wynik (6) spośród 6 możliwych.',
     },
     {
       id: 'ch07_p4',
@@ -407,6 +389,7 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
       left: { kind: 'text', value: 'Zdarzenie pewne', ariaLabel: 'prawdopodobieństwo zdarzenia pewnego' },
       right: { kind: 'math', value: '$P(A) = 1$', ariaLabel: 'prawdopodobieństwo równe jeden' },
       hint: 'Zdarzenie pewne zachodzi zawsze, więc jego szansa to 1.',
+      conflictKey: 'value-1',
     },
     {
       id: 'ch07_p7',
@@ -433,27 +416,42 @@ function isMathChapterId(value: string | null | undefined): value is MathChapter
  */
 export function buildMemoryConfigForChapter(
   chapterId?: string | null,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  difficulty: GameDifficulty = 'medium'
 ): MemoryMatchConfig {
+  const { gridPreset, pairCount } = memoryPresetFor(difficulty, 8);
+  const mismatchDelayMs = GAME_DIFFICULTY_PROFILES[difficulty].memoryMismatchMs;
   if (isMathChapterId(chapterId)) {
-    const pairs = shuffleItems(MEMORY_PAIRS_BY_CHAPTER[chapterId], rng).slice(0, 6);
+    const pairs = takeWithoutConflicts(shuffleItems(MEMORY_PAIRS_BY_CHAPTER[chapterId], rng), pairCount);
     return {
-      gridPreset: '3x4',
+      gridPreset,
       showTimer: true,
+      mismatchDelayMs,
       pairs,
     };
   }
 
-  const chosenChapters = shuffleItems(ALL_MATH_CHAPTER_IDS, rng).slice(0, 6);
-  const mixPairs: MemoryPair[] = chosenChapters.map((ch) => {
+  const used = new Set<string>();
+  const chosenChapters = shuffleItems(ALL_MATH_CHAPTER_IDS, rng).slice(0, pairCount);
+  const mixPairs: MemoryPair[] = chosenChapters.flatMap((ch) => {
     const pool = MEMORY_PAIRS_BY_CHAPTER[ch];
-    const index = Math.floor(rng() * pool.length);
-    return pool[index];
+    const start = Math.floor(rng() * pool.length);
+    // Od wylosowanej pary w kolejności — pierwsza, która nie koliduje z już wybranymi.
+    const rotated = pool.map((_, k) => pool[(start + k) % pool.length]);
+    return takeWithoutConflicts(rotated, 1, used);
   });
+  // 4×4 potrzebuje 8 par, a działów jest 7 — dobieramy resztę z całej puli.
+  if (mixPairs.length < pairCount) {
+    const rest = ALL_MATH_CHAPTER_IDS.flatMap((ch) => MEMORY_PAIRS_BY_CHAPTER[ch]).filter(
+      (pair) => !mixPairs.includes(pair)
+    );
+    mixPairs.push(...takeWithoutConflicts(shuffleItems(rest, rng), pairCount - mixPairs.length, used));
+  }
 
   return {
-    gridPreset: '3x4',
+    gridPreset,
     showTimer: true,
+    mismatchDelayMs,
     pairs: mixPairs,
   };
 }

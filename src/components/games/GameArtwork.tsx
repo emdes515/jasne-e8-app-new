@@ -41,11 +41,11 @@ export function GameArtwork({ variant, subject, className = '' }: GameArtworkPro
     case 'blitz':
       return <BlitzArtwork uid={uid} subject={subject} className={className} />;
     case 'dictation':
-      return <DictationArtwork className={className} />;
+      return <DictationArtwork subject={subject} className={className} />;
     case 'timeline':
       return <TimelineArtwork className={className} />;
     case 'pairs':
-      return <PairsArtwork className={className} />;
+      return <PairsArtwork subject={subject} className={className} />;
   }
 }
 
@@ -753,7 +753,25 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
   );
 }
 
-function DictationArtwork({ className }: { className?: string }) {
+function DictationArtwork({ subject, className }: { subject?: GameArtworkSubject; className?: string }) {
+  if (subject === 'english') {
+    return (
+      <svg
+        viewBox="0 0 280 176"
+        aria-hidden="true"
+        focusable="false"
+        className={`block h-auto w-full select-none ${className ?? ''}`}
+      >
+        <rect width="280" height="176" fill="var(--bg-canvas)" />
+        <rect x="40" y="36" width="200" height="104" rx="14" fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth="1.5" />
+        <text x="60" y="76" fontSize="20" fontWeight="700" fill="var(--text-primary)">He</text>
+        <rect x="92" y="54" width="46" height="30" rx="8" fill="var(--accent-primary)" fillOpacity="0.25" />
+        <text x="100" y="76" fontSize="20" fontWeight="700" fill="var(--text-primary)">go</text>
+        <text x="148" y="76" fontSize="20" fontWeight="700" fill="var(--text-primary)">home</text>
+        <text x="60" y="116" fontSize="20" fontWeight="700" fill="var(--accent-text)">goes ✓</text>
+      </svg>
+    );
+  }
   return (
     <svg
       viewBox="0 0 280 176"
@@ -794,8 +812,11 @@ function TimelineArtwork({ className }: { className?: string }) {
   );
 }
 
-function PairsArtwork({ className }: { className?: string }) {
-  const rows: Array<[string, string]> = [['go', 'went'], ['buy', 'bought'], ['see', 'saw']];
+function PairsArtwork({ subject, className }: { subject?: GameArtworkSubject; className?: string }) {
+  const rows: Array<[string, string]> =
+    subject === 'polish'
+      ? [['Lalka', 'Prus'], ['morze', 'morski'], ['Zemsta', 'Fredro']]
+      : [['go', 'went'], ['buy', 'bought'], ['see', 'saw']];
   return (
     <svg
       viewBox="0 0 280 176"

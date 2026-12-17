@@ -24,8 +24,15 @@ import {
   LUMI_MATH_SURFER_GAME,
   getGameConfigForChapter,
   getLanguageGames,
+  ERROR_HUNT_CATEGORIES,
+  isErrorHuntCategoryId,
+  isLanguageMemoryCategoryId,
+  LANGUAGE_MEMORY_CATEGORIES,
+  loadGameDifficulty,
   pickFlagshipGameForChapter,
   resolveGameByIdOrLegacy,
+  saveGameDifficulty,
+  type GameDifficulty,
 } from '../../data/games';
 import {
   ALL_MATH_CHAPTER_IDS,
@@ -33,6 +40,7 @@ import {
   type GamesHubLaunchIntent,
   type MathGameDefinition,
 } from '../../types/games';
+import type { GameStats } from '../../types/gameRecords';
 import { GameArtwork, type GameArtworkVariant } from './GameArtwork';
 import { TactileButton } from '../ui/TactileButton';
 import { soundEngine } from '../../services/audio/soundEngine';
@@ -64,12 +72,16 @@ interface ActiveGameSession {
   baseGame: MathGameDefinition;
   configuredGame: MathGameDefinition;
   chapterId: string | null;
+  difficulty: GameDifficulty;
   playKey: number;
   launchedFromSource: boolean;
 }
 
 function normalizeChapterId(chapterId?: string | null): string | null {
-  return chapterId && VALID_CHAPTER_SET.has(chapterId) ? chapterId : null;
+  return chapterId &&
+    (VALID_CHAPTER_SET.has(chapterId) || isLanguageMemoryCategoryId(chapterId) || isErrorHuntCategoryId(chapterId))
+    ? chapterId
+    : null;
 }
 
 function buildLaunchSignature(launch?: GamesHubLaunchIntent | null): string {
@@ -103,6 +115,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     state,
     recordGameResult,
     applyVerifiedGameStats,
+    creditGameRoundChallenge,
     pendingGameRecords,
     setSubject,
   } = useAppState();
@@ -132,11 +145,20 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       launchedFromSource = false
     ) => {
       soundEngine.play('tap');
-      const normalizedChapter = normalizeChapterId(chapterId);
+      // Memory z polskiego/angielskiego nie ma miksu: zawsze startuje z pierwszą kategorią.
+      const normalizedChapter =
+        normalizeChapterId(chapterId) ??
+        (baseGame.engineType === 'memory_match' && baseGame.subjectId !== 'math'
+          ? LANGUAGE_MEMORY_CATEGORIES[baseGame.subjectId as 'polish' | 'english'][0].id
+          : baseGame.engineType === 'error_hunt' && baseGame.subjectId !== 'math'
+            ? ERROR_HUNT_CATEGORIES[baseGame.subjectId as 'polish' | 'english'][0].id
+            : null);
+      const difficulty = loadGameDifficulty(baseGame.id);
       setSession({
         baseGame,
-        configuredGame: getGameConfigForChapter(baseGame, normalizedChapter),
+        configuredGame: getGameConfigForChapter(baseGame, normalizedChapter, Math.random, difficulty),
         chapterId: normalizedChapter,
+        difficulty,
         playKey: 0,
         launchedFromSource,
       });
@@ -152,7 +174,20 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       return {
         ...prev,
         chapterId: normalized,
-        configuredGame: getGameConfigForChapter(prev.baseGame, normalized),
+        configuredGame: getGameConfigForChapter(prev.baseGame, normalized, Math.random, prev.difficulty),
+      };
+    });
+  }, []);
+
+  const handleSelectDifficulty = useCallback((difficulty: GameDifficulty) => {
+    soundEngine.play('tap');
+    setSession((prev) => {
+      if (!prev) return prev;
+      saveGameDifficulty(prev.baseGame.id, difficulty);
+      return {
+        ...prev,
+        difficulty,
+        configuredGame: getGameConfigForChapter(prev.baseGame, prev.chapterId, Math.random, difficulty),
       };
     });
   }, []);
@@ -162,7 +197,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       if (!prev) return prev;
       return {
         ...prev,
-        configuredGame: getGameConfigForChapter(prev.baseGame, prev.chapterId),
+        configuredGame: getGameConfigForChapter(prev.baseGame, prev.chapterId, Math.random, prev.difficulty),
       };
     });
   }, []);
@@ -213,6 +248,16 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     [recordGameResult]
   );
 
+  // Zweryfikowana runda Surfera omija recordGameResult, więc wyzwanie dnia zaliczamy tutaj
+  // (raz na rozliczony bieg; applyVerifiedGameStats woła też synchronizacja chmury).
+  const handleVerifiedGameStats = useCallback(
+    async (uid: string, stats: GameStats) => {
+      await applyVerifiedGameStats(uid, stats);
+      creditGameRoundChallenge();
+    },
+    [applyVerifiedGameStats, creditGameRoundChallenge]
+  );
+
   const handleComplete = useCallback(() => {
     // Pojedyncza sesja flagowej gry zapisuje wynik przez `recordGameResult` / `/api/games/surfer`.
   }, []);
@@ -252,11 +297,12 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           name={configuredGame.name}
           onComplete={handleComplete}
           recordGameResult={handleRecordGameResult}
-          onVerifiedGameStats={applyVerifiedGameStats}
+          onVerifiedGameStats={handleVerifiedGameStats}
           onExit={exitSession}
           exitLabel={exitTargetLabel}
           onStageChange={setSessionStage}
           onPrepareRound={handlePrepareRound}
+          difficultySelector={{ value: visibleSession.difficulty, onChange: handleSelectDifficulty }}
           chapterSelector={
             state.activeSubject === 'math'
               ? {
@@ -264,7 +310,27 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
                   onSelectChapter: handleSelectChapter,
                   options: GAME_CHAPTER_OPTIONS,
                 }
-              : undefined
+              : configuredGame.engineType === 'memory_match'
+                ? {
+                    selectedChapterId: chapterId,
+                    onSelectChapter: handleSelectChapter,
+                    options: LANGUAGE_MEMORY_CATEGORIES[state.activeSubject as 'polish' | 'english'].map(
+                      ({ id, label }) => ({ id, label })
+                    ),
+                    allowMix: false,
+                    groupLabel: 'Kategoria',
+                  }
+                : configuredGame.engineType === 'error_hunt'
+                  ? {
+                      selectedChapterId: chapterId,
+                      onSelectChapter: handleSelectChapter,
+                      options: ERROR_HUNT_CATEGORIES[state.activeSubject as 'polish' | 'english'].map(
+                        ({ id, label }) => ({ id, label })
+                      ),
+                      allowMix: false,
+                      groupLabel: 'Tryb',
+                    }
+                  : undefined
           }
         />
       </div>
@@ -273,12 +339,12 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
 
   const surferBestScore = state.gameStats.surferBestScore;
   const surferBestStreak = state.gameStats.surferBestStreak;
-  const surferPlays =
-    state.gameStats.records[LUMI_MATH_SURFER_GAME.id]?.playsCount ?? 0;
 
   const isMath = state.activeSubject === 'math';
   const language = isMath ? null : getLanguageGames(state.activeSubject as 'polish' | 'english');
   const surferGame = language?.surfer ?? LUMI_MATH_SURFER_GAME;
+  const surferPlays =
+    state.gameStats.records[surferGame.id]?.playsCount ?? 0;
   const secondaryFlagships = language
     ? [language.memory, language.blitz, language.pairs, ...(language.dictation ? [language.dictation] : []), ...(language.timeline ? [language.timeline] : [])]
     : [GAME_MEMORY_E8, GAME_BLITZ_E8];

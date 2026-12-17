@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
 import { getFirebaseAdminApp } from '../../../src/lib/firebaseAdmin';
 
 export const runtime = 'nodejs';
@@ -12,7 +13,30 @@ export interface PublicRankingPlayerDto {
   bestCombo: number;
   rankId: string | null;
   avatarLoadout: Record<string, string> | null;
+  /** Wiersz zalogowanego wywołującego (bez ujawniania uid). */
+  isMe?: boolean;
 }
+
+export interface PublicSurferEntryDto {
+  id: string;
+  nickname: string;
+  /** Najlepszy wynik z rozliczonej przez serwer sesji Surfera. */
+  score: number;
+  bestStreak: number;
+  avatarLoadout: Record<string, string> | null;
+  isMe?: boolean;
+}
+
+const SURFER_CANDIDATES = 30;
+const SURFER_BOARD_SIZE = 20;
+const SURFER_CACHE_MS = 60_000;
+
+interface SurferRow extends Omit<PublicSurferEntryDto, 'id' | 'isMe'> {
+  uid: string;
+}
+
+// shortcut: cache per instancja serwera (60 s), bo każdy wiersz to osobne zapytanie; przy większym ruchu przenieść do dokumentu leaderboard.
+let surferCache: { at: number; rows: SurferRow[] } | null = null;
 
 const LOADOUT_KEYS = [
   'colorScheme',
@@ -55,15 +79,79 @@ function sanitizeAvatarLoadout(value: unknown): Record<string, string> | null {
   return Object.keys(sanitized).length > 0 ? sanitized : null;
 }
 
+/** Najlepszy wynik rozliczony przez serwer (settlement.score) — gameStats.surferBestScore może pochodzić z treningu. */
+async function readVerifiedSurferBest(
+  userRef: DocumentReference
+): Promise<{ score: number; bestStreak: number } | null> {
+  const snap = await userRef
+    .collection('surfer_sessions')
+    .orderBy('settlement.score', 'desc')
+    .limit(1)
+    .get();
+  const settlement = asRecord(snap.docs[0]?.data()?.settlement);
+  const score = asFiniteNumber(settlement?.score, 0);
+  if (!settlement || settlement.verified !== true || score <= 0) return null;
+  return { score, bestStreak: asFiniteNumber(settlement.bestStreak, 0) };
+}
+
+async function loadSurferRows(db: Firestore): Promise<SurferRow[]> {
+  if (surferCache && Date.now() - surferCache.at < SURFER_CACHE_MS) return surferCache.rows;
+
+  const snapshot = await db
+    .collection('users')
+    .orderBy('gameStats.surferBestScore', 'desc')
+    .limit(SURFER_CANDIDATES)
+    .get();
+
+  const rows = (
+    await Promise.all(
+      snapshot.docs
+        .filter((doc) => asRecord(doc.data()?.account)?.isAnonymous !== true)
+        .map(async (doc): Promise<SurferRow | null> => {
+          const best = await readVerifiedSurferBest(doc.ref);
+          if (!best) return null;
+          const profile = asRecord(doc.data()?.profile);
+          return {
+            uid: doc.id,
+            nickname: asNonEmptyString(profile?.nickname) ?? 'Uczeń E8',
+            score: best.score,
+            bestStreak: best.bestStreak,
+            avatarLoadout: sanitizeAvatarLoadout(profile?.avatarLoadout),
+          };
+        })
+    )
+  )
+    .filter((row): row is SurferRow => row !== null)
+    .sort((a, b) => b.score - a.score || b.bestStreak - a.bestStreak)
+    .slice(0, SURFER_BOARD_SIZE);
+
+  surferCache = { at: Date.now(), rows };
+  return rows;
+}
+
+/** uid zalogowanego (nieanonimowego) ucznia z nagłówka Bearer albo null. */
+async function readCallerUid(request: Request, app: NonNullable<ReturnType<typeof getFirebaseAdminApp>>) {
+  const token = request.headers.get('Authorization')?.match(/^Bearer ([^\s]{1,8192})$/i)?.[1];
+  if (!token) return null;
+  try {
+    const { getAuth } = await import('firebase-admin/auth');
+    const identity = await getAuth(app).verifyIdToken(token);
+    return identity.firebase.sign_in_provider === 'anonymous' ? null : identity.uid;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Publiczny ranking top 20 uczniów z Firestore.
+ * Publiczny ranking top 20 uczniów (XP) i rekordów Lumi Surfer z Firestore.
  * Zwraca wyłącznie bezpieczne pola publiczne lub pusty fallback przy braku Admin SDK / błędzie.
+ * Opcjonalny nagłówek Bearer oznacza wiersze wywołującego (`isMe`) bez ujawniania uid.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const app = getFirebaseAdminApp();
   if (!app) {
     return NextResponse.json(
-      { players: [], source: 'fallback' as const },
+      { players: [], surfer: [], me: null, source: 'fallback' as const },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -78,6 +166,8 @@ export async function GET() {
       .orderBy('gamificationPublic.xp', 'desc')
       .limit(40)
       .get();
+
+    const callerUid = await readCallerUid(request, app);
 
     const players: PublicRankingPlayerDto[] = snapshot.docs
       .filter((doc) => {
@@ -98,16 +188,34 @@ export async function GET() {
           bestCombo: asFiniteNumber(gamification?.bestCombo, 0),
           rankId: asNonEmptyString(gamification?.rankId),
           avatarLoadout: sanitizeAvatarLoadout(profile?.avatarLoadout),
+          ...(callerUid && doc.id === callerUid && { isMe: true }),
         };
       });
 
+    // Tablica Surfera nie może zepsuć rankingu XP.
+    const surferRows = await loadSurferRows(db).catch(() => []);
+    const surfer: PublicSurferEntryDto[] = surferRows.map(({ uid, ...row }, index) => ({
+      id: `surfer-${index + 1}`,
+      ...row,
+      ...(callerUid && uid === callerUid && { isMe: true }),
+    }));
+    const myBest =
+      callerUid && !surfer.some((entry) => entry.isMe)
+        ? await readVerifiedSurferBest(db.collection('users').doc(callerUid)).catch(() => null)
+        : null;
+
     return NextResponse.json(
-      { players, source: 'firestore' as const },
+      {
+        players,
+        surfer,
+        me: callerUid ? { surferBestScore: myBest?.score ?? null } : null,
+        source: 'firestore' as const,
+      },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch {
     return NextResponse.json(
-      { players: [], source: 'fallback' as const },
+      { players: [], surfer: [], me: null, source: 'fallback' as const },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }

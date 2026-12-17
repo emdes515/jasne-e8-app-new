@@ -3,7 +3,6 @@
 // oraz Lumi Surfer z własną pulą pytań. Pule są płaskie: w językach nie ma działów E8.
 
 import type {
-  ErrorHuntConfig,
   MathGameDefinition,
   MemoryMatchConfig,
   PairConnectConfig,
@@ -12,7 +11,9 @@ import type {
 } from '../../types/games';
 import type { SubjectId } from '../../types/domain';
 import { LUMI_MATH_SURFER_GAME, SURFER_POOL_VERSION } from './surferGame';
-import { shuffleItems } from './shuffle';
+import { shuffleItems, takeWithoutConflicts } from './shuffle';
+import { buildErrorHuntConfig } from './errorHuntTexts';
+import { GAME_DIFFICULTY_PROFILES, memoryPresetFor, type GameDifficulty } from './difficulty';
 
 export type LanguageSubject = Exclude<SubjectId, 'math'>;
 
@@ -41,41 +42,139 @@ const tf = (
   trapNote: string
 ): BlitzCard => ({ id, prompt, leftChoice, rightChoice, correctSide, trapNote });
 
-export const LANGUAGE_MEMORY_PAIRS: Record<LanguageSubject, MemoryPair[]> = {
+export interface LanguageMemoryCategory {
+  id: string;
+  label: string;
+  pairs: MemoryPair[];
+}
+
+/** Memory języków nie ma miksu: uczeń wybiera kategorię, a runda losuje 6 par z jednej z nich. */
+export const LANGUAGE_MEMORY_CATEGORIES: Record<LanguageSubject, LanguageMemoryCategory[]> = {
   polish: [
-    pair('pl_p1', 'książka', 'rzeczownik', 'Odpowiada na pytanie „co to jest?”.'),
-    pair('pl_p2', 'biegać', 'czasownik', 'Nazywa czynność: co robi?'),
-    pair('pl_p3', 'szybki', 'przymiotnik', 'Opisuje cechę: jaki?'),
-    pair('pl_p4', 'stół', 'stoły', 'Wymiana ó : o — dlatego piszemy „ó”.'),
-    pair('pl_p5', 'morze', 'morski', 'Wymiana rz : r — dlatego piszemy „rz”.'),
-    pair('pl_p6', 'Pan Tadeusz', 'Adam Mickiewicz', 'Epopeja narodowa Mickiewicza.'),
-    pair('pl_p7', 'Lalka', 'Bolesław Prus', 'Powieść o Stanisławie Wokulskim.'),
-    pair('pl_p8', 'Zemsta', 'Aleksander Fredro', 'Komedia o sporze Cześnika z Rejentem.'),
-    pair('pl_p9', 'Kamienie na szaniec', 'Aleksander Kamiński', 'Książka o harcerzach z Szarych Szeregów.'),
-    pair('pl_p10', 'mieć węża w kieszeni', 'być skąpym', 'Związek frazeologiczny: ktoś nie chce wydawać pieniędzy.'),
-    pair('pl_p11', 'rzucać słowa na wiatr', 'mówić bez pokrycia', 'Obiecywać coś i nie dotrzymywać słowa.'),
-    pair('pl_p12', 'łapać byka za rogi', 'działać odważnie', 'Podejmować się trudnej sprawy bez wahania.'),
+    {
+      id: 'pl_mem_parts',
+      label: 'Części mowy',
+      pairs: [
+        pair('pl_p1', 'książka', 'rzeczownik', 'Odpowiada na pytanie „co to jest?”.'),
+        pair('pl_p2', 'biegać', 'czasownik', 'Nazywa czynność: co robi?'),
+        pair('pl_p3', 'szybki', 'przymiotnik', 'Opisuje cechę: jaki?'),
+        pair('pl_p13', 'pięć', 'liczebnik', 'Odpowiada na pytanie: ile?'),
+        pair('pl_p14', 'my', 'zaimek', 'Zastępuje rzeczownik, np. my, oni, ten.'),
+        pair('pl_p15', 'szybko', 'przysłówek', 'Odpowiada na pytanie: jak? i się nie odmienia.'),
+        pair('pl_p16', 'na', 'przyimek', 'Łączy się z rzeczownikiem: na stole.'),
+      ],
+    },
+    {
+      id: 'pl_mem_spelling',
+      label: 'Ortografia',
+      pairs: [
+        pair('pl_p4', 'stół', 'stoły', 'Wymiana ó : o — dlatego piszemy „ó”.'),
+        pair('pl_p5', 'morze', 'morski', 'Wymiana rz : r — dlatego piszemy „rz”.'),
+        pair('pl_p17', 'mróz', 'mrozy', 'Wymiana ó : o — dlatego piszemy „ó”.'),
+        pair('pl_p18', 'książka', 'księga', 'Wymiana ż : g — dlatego piszemy „ż”.'),
+        pair('pl_p19', 'ważny', 'waga', 'Wymiana ż : g — dlatego piszemy „ż”.'),
+        pair('pl_p20', 'mucha', 'muszka', 'Wymiana ch : sz — dlatego piszemy „ch”.'),
+        pair('pl_p21', 'wieczór', 'wieczory', 'Wymiana ó : o — dlatego piszemy „ó”.'),
+      ],
+    },
+    {
+      id: 'pl_mem_reading',
+      label: 'Lektury i autorzy',
+      pairs: [
+        pair('pl_p6', 'Pan Tadeusz', 'Adam Mickiewicz', 'Epopeja narodowa Mickiewicza.'),
+        pair('pl_p7', 'Lalka', 'Bolesław Prus', 'Powieść o Stanisławie Wokulskim.'),
+        pair('pl_p8', 'Zemsta', 'Aleksander Fredro', 'Komedia o sporze Cześnika z Rejentem.'),
+        pair('pl_p9', 'Kamienie na szaniec', 'Aleksander Kamiński', 'Książka o harcerzach z Szarych Szeregów.'),
+        pair('pl_p22', 'Quo vadis', 'Henryk Sienkiewicz', 'Powieść o czasach cesarza Nerona.'),
+        pair('pl_p23', 'Syzyfowe prace', 'Stefan Żeromski', 'Powieść o Marcinie Borowiczu w zaborze rosyjskim.'),
+        pair('pl_p24', 'Mały Książę', 'Antoine de Saint-Exupéry', 'Baśń filozoficzna o przyjaźni i odpowiedzialności.'),
+      ],
+    },
+    {
+      id: 'pl_mem_idioms',
+      label: 'Frazeologizmy',
+      pairs: [
+        pair('pl_p10', 'mieć węża w kieszeni', 'być skąpym', 'Związek frazeologiczny: ktoś nie chce wydawać pieniędzy.'),
+        pair('pl_p11', 'rzucać słowa na wiatr', 'mówić bez pokrycia', 'Obiecywać coś i nie dotrzymywać słowa.'),
+        pair('pl_p12', 'łapać byka za rogi', 'działać odważnie', 'Podejmować się trudnej sprawy bez wahania.'),
+        pair('pl_p25', 'wpaść jak śliwka w kompot', 'trafić w kłopot', 'Znaleźć się w niezręcznej, kłopotliwej sytuacji.'),
+        pair('pl_p26', 'mieć gołębie serce', 'być łagodnym', 'Być dobrym, delikatnym człowiekiem.'),
+        pair('pl_p27', 'chodzić z głową w chmurach', 'być roztargnionym', 'Marzyć i nie zwracać uwagi na rzeczywistość.'),
+        pair('pl_p28', 'kupować kota w worku', 'ryzykować zakup', 'Kupować coś, czego wcześniej nie obejrzało się dokładnie.'),
+      ],
+    },
   ],
   english: [
-    pair('en_p1', 'library', 'biblioteka', 'Uwaga: to nie jest „librarian” ani „księgarnia”.'),
-    pair('en_p2', 'borrow', 'pożyczyć od kogoś', 'I borrow a pen from you.'),
-    pair('en_p3', 'lend', 'pożyczyć komuś', 'I lend a pen to you.'),
-    pair('en_p4', 'actually', 'w rzeczywistości', 'Fałszywy przyjaciel: nie znaczy „aktualnie”.'),
-    pair('en_p5', 'eventually', 'w końcu', 'Fałszywy przyjaciel: nie znaczy „ewentualnie”.'),
-    pair('en_p6', 'sensible', 'rozsądny', 'Fałszywy przyjaciel: nie znaczy „wrażliwy” (to „sensitive”).'),
-    pair('en_p7', 'go', 'went', 'Czasownik nieregularny: go – went – gone.'),
-    pair('en_p8', 'buy', 'bought', 'Czasownik nieregularny: buy – bought – bought.'),
-    pair('en_p9', 'write', 'wrote', 'Czasownik nieregularny: write – wrote – written.'),
-    pair('en_p10', 'cheap', 'expensive', 'Antonimy: tani – drogi.'),
-    pair('en_p11', 'interested', 'in', 'I am interested in music.'),
-    pair('en_p12', 'look for', 'szukać', 'Look at = patrzeć na, look for = szukać.'),
+    {
+      id: 'en_mem_vocab',
+      label: 'Słówka',
+      pairs: [
+        pair('en_p1', 'library', 'biblioteka', 'Uwaga: to nie jest „librarian” ani „księgarnia”.'),
+        pair('en_p2', 'borrow', 'pożyczyć od kogoś', 'I borrow a pen from you.'),
+        pair('en_p3', 'lend', 'pożyczyć komuś', 'I lend a pen to you.'),
+        pair('en_p10', 'cheap', 'expensive', 'Antonimy: tani – drogi.'),
+        pair('en_p13', 'luggage', 'bagaż', 'Rzeczownik niepoliczalny: nie mówimy „luggages”.'),
+        pair('en_p14', 'neighbour', 'sąsiad', 'My neighbour is very friendly.'),
+        pair('en_p15', 'weather', 'pogoda', 'Nie myl z „whether” (czy).'),
+      ],
+    },
+    {
+      id: 'en_mem_false',
+      label: 'Fałszywi przyjaciele',
+      pairs: [
+        pair('en_p4', 'actually', 'w rzeczywistości', 'Fałszywy przyjaciel: nie znaczy „aktualnie”.'),
+        pair('en_p5', 'eventually', 'w końcu', 'Fałszywy przyjaciel: nie znaczy „ewentualnie”.'),
+        pair('en_p6', 'sensible', 'rozsądny', 'Fałszywy przyjaciel: nie znaczy „wrażliwy” (to „sensitive”).'),
+        pair('en_p16', 'sympathetic', 'współczujący', 'Fałszywy przyjaciel: nie znaczy „sympatyczny” (to „nice”).'),
+        pair('en_p17', 'lecture', 'wykład', 'Fałszywy przyjaciel: nie znaczy „lektura” (to „reading”).'),
+        pair('en_p18', 'pension', 'emerytura', 'Fałszywy przyjaciel: nie znaczy „pensjonat” (to „guesthouse”).'),
+        pair('en_p19', 'fabric', 'tkanina', 'Fałszywy przyjaciel: nie znaczy „fabryka” (to „factory”).'),
+      ],
+    },
+    {
+      id: 'en_mem_irregular',
+      label: 'Czasowniki nieregularne',
+      pairs: [
+        pair('en_p7', 'go', 'went', 'Czasownik nieregularny: go – went – gone.'),
+        pair('en_p8', 'buy', 'bought', 'Czasownik nieregularny: buy – bought – bought.'),
+        pair('en_p9', 'write', 'wrote', 'Czasownik nieregularny: write – wrote – written.'),
+        pair('en_p20', 'see', 'saw', 'Czasownik nieregularny: see – saw – seen.'),
+        pair('en_p21', 'eat', 'ate', 'Czasownik nieregularny: eat – ate – eaten.'),
+        pair('en_p22', 'take', 'took', 'Czasownik nieregularny: take – took – taken.'),
+        pair('en_p23', 'bring', 'brought', 'Czasownik nieregularny: bring – brought – brought.'),
+      ],
+    },
+    {
+      id: 'en_mem_phrases',
+      label: 'Wyrażenia i przyimki',
+      pairs: [
+        pair('en_p11', 'interested', 'in', 'I am interested in music.'),
+        pair('en_p12', 'look for', 'szukać', 'Look at = patrzeć na, look for = szukać.'),
+        pair('en_p24', 'good', 'at', 'I am good at maths.'),
+        pair('en_p25', 'depend', 'on', 'It depends on the weather.'),
+        pair('en_p26', 'give up', 'poddać się', 'Never give up!'),
+        pair('en_p27', 'look after', 'opiekować się', 'I look after my little brother.'),
+        pair('en_p28', 'get up', 'wstawać', 'I get up at seven.'),
+      ],
+    },
   ],
 };
+
+export const getLanguageMemoryCategory = (
+  subject: LanguageSubject,
+  categoryId?: string | null
+): LanguageMemoryCategory => {
+  const list = LANGUAGE_MEMORY_CATEGORIES[subject];
+  return list.find((c) => c.id === categoryId) ?? list[0];
+};
+
+export const isLanguageMemoryCategoryId = (id: string): boolean =>
+  Object.values(LANGUAGE_MEMORY_CATEGORIES).some((list) => list.some((c) => c.id === id));
 
 export const LANGUAGE_BLITZ_CARDS: Record<LanguageSubject, BlitzCard[]> = {
   polish: [
     tf('pl_b1', 'Czy „pół godziny” piszemy rozdzielnie?', 'Tak', 'Nie', 'left', 'Pół + rzeczownik w dopełniaczu piszemy rozdzielnie: pół godziny.'),
-    tf('pl_b2', 'Jak piszemy „nie” z czasownikami?', 'Łącznie', 'Osobno', 'right', 'Z czasownikami „nie” piszemy osobno: nie biegnę.'),
+    tf('pl_b2', 'Jak piszemy „nie” z czasownikami?', 'Łącznie', 'Osobno', 'right', 'Z czasownikami „nie” piszemy osobno: nie biegnę (wyjątki to m.in. nienawidzić, niepokoić).'),
     tf('pl_b3', 'Wyraz „ładny” odpowiada na pytanie:', 'jaki?', 'co robi?', 'left', 'Przymiotniki pytają o cechę: jaki?'),
     tf('pl_b4', 'Czy w wyrazie „morze” piszemy „rz”?', 'Tak', 'Nie', 'left', 'Morze – morski: rz wymienia się na r.'),
     tf('pl_b5', 'Czy w wyrazie „bóg” piszemy „ó”?', 'Tak', 'Nie', 'left', 'Bóg – bogowie: ó wymienia się na o.'),
@@ -103,66 +202,6 @@ export const LANGUAGE_BLITZ_CARDS: Record<LanguageSubject, BlitzCard[]> = {
     tf('en_b12', 'I … to the cinema yesterday.', 'went', 'goed', 'left', 'go – went – gone.'),
   ],
 };
-
-// Dyktando błędów: błędny wyraz zapisujemy jako [błędnie|poprawnie|reguła], interpunkcja za nawiasem
-// zostaje przy wyrazie. Każdy tekst ma dokładnie 3 błędy. Wymaga przeglądu polonisty.
-const DICTATION_TEXTS: string[] = [
-  'Na [stuł|stół|Wymiana ó : o (stoły), więc piszemy „ó”.] w kuchni leżał świeży [chlep|chleb|Chleb – chleba: w pokrewnym wyrazie słychać „b”.]. Mama [niemogła|nie mogła|„Nie” z czasownikami piszemy osobno.] się doczekać obiadu.',
-  'Latem kąpaliśmy się w [możu|morzu|Wymiana rz : r (morski), więc piszemy „rz”.]. Na brzegu siedziała [rzaba|żaba|„Ż” w wyrazie „żaba” jest niewymienne – trzeba je zapamiętać.], więc [wogóle|w ogóle|Wyrażenie „w ogóle” piszemy rozdzielnie.] nie baliśmy się wchodzić do wody.',
-  'Mój [pżyjaciel|przyjaciel|Po p, b, t, d, k, g, ch, w, j piszemy „rz”.] ma nową [chulajnogę|hulajnogę|Wyraz „hulajnoga” piszemy przez „h” – trzeba go zapamiętać.]. Jazda na niej jest [nie bezpieczna|niebezpieczna|Z przymiotnikami „nie” piszemy łącznie: niebezpieczna.], jeśli nie ma się kasku.',
-  'We [wżeśniu|wrześniu|Po w piszemy „rz”: wrzesień.] wracamy do szkoły. Na lekcji siedzę na [kżeśle|krześle|Po k piszemy „rz”: krzesło.], a po szkole kupuję [ogurki|ogórki|„Ó” w wyrazie „ogórek” jest niewymienne – trzeba je zapamiętać.] na kolację.',
-  'Dziadek miał stary [wuz|wóz|Wymiana ó : o (wozy), więc piszemy „ó”.] i [niemiał|nie miał|„Nie” z czasownikami piszemy osobno.] samochodu. Opowiadał, że [na prawdę|naprawdę|Przysłówek „naprawdę” piszemy łącznie.] lubił te podróże.',
-  'Przed szkołą stał [huligan|chuligan|Wyraz „chuligan” piszemy przez „ch” – trzeba go zapamiętać.]. Straszył dzieci, ale [wogóle|w ogóle|Wyrażenie „w ogóle” piszemy rozdzielnie.] nie zwracałem na niego uwagi, bo [nielubię|nie lubię|„Nie” z czasownikami piszemy osobno.] kłótni.',
-  'Do [sznórka|sznurka|Wyraz pokrewny: sznur, więc piszemy „u”.] przywiązałem klucz. Pogoda była [nie ładna|nieładna|Z przymiotnikami „nie” piszemy łącznie: nieładna.], ale [żeczywiście|rzeczywiście|Wyraz pokrewny: rzecz, więc piszemy „rz”.] dopisał nam humor.',
-  'Mój brat [niechce|nie chce|„Nie” z czasownikami piszemy osobno.] jeść [nie smacznej|niesmacznej|Z przymiotnikami „nie” piszemy łącznie: niesmaczny.] zupy, więc dostał [kanapke|kanapkę|Biernik (co?): kanapkę – końcówka „-ę”.].',
-  'Idę z [koleżankom|koleżanką|Narzędnik (z kim?): z koleżanką – końcówka „-ą”.] do biblioteki. Pożyczę [książke|książkę|Biernik (co?): książkę – końcówka „-ę”.], bo [niemam|nie mam|„Nie” z czasownikami piszemy osobno.] co czytać.',
-  'W lesie rosły [gżyby|grzyby|Po g piszemy „rz”: grzyb.]. Na liściu siedział [hrząszcz|chrząszcz|Wyraz „chrząszcz” piszemy przez „ch” – trzeba go zapamiętać.]. Zatrzymaliśmy się, [dla tego|dlatego|„Dlatego” piszemy łącznie.] wróciliśmy późno.',
-  'Wczoraj [wruciłem|wróciłem|Wymiana ó : o (wracać), więc piszemy „ó”.] ze szkoły i zjadłem [nie smaczny|niesmaczny|Z przymiotnikami „nie” piszemy łącznie: niesmaczny.] obiad. [Na prawdę|Naprawdę|Przysłówek „naprawdę” piszemy łącznie.] byłem głodny.',
-  'W zoo zobaczyłem [rzółwia|żółwia|Wyraz „żółw” piszemy przez „ż” – trzeba go zapamiętać.]. Pani [niepowiedziała|nie powiedziała|„Nie” z czasownikami piszemy osobno.], jak długo żyje, ale [na prawdę|naprawdę|Przysłówek „naprawdę” piszemy łącznie.] bardzo mnie to zaciekawiło.',
-];
-
-const ERROR_MARK = /\[([^\]|]+)\|([^\]|]+)\|([^\]]+)\](\S*)|\S+/g;
-
-/** Zamienia zapis z nawiasami na tokeny; wyrazy bez nawiasu są poprawne. */
-export function parseDictationText(id: string, markup: string): ErrorHuntConfig['texts'][number] {
-  const tokens = [...markup.matchAll(ERROR_MARK)].map((m, i) => {
-    const tokenId = `${id}_${i}`;
-    if (m[1] === undefined) return { id: tokenId, text: m[0] };
-    const tail = m[4] ?? '';
-    return { id: tokenId, text: m[1] + tail, error: { correct: m[2] + tail, rule: m[3] } };
-  });
-  return { id, tokens };
-}
-
-// Poziomy długości: 2 – ok. 40 słów i 4 błędy, 3 – ok. 70 słów i 5 błędów, 4 – ok. 95 słów i 6 błędów.
-const DICTATION_TIER2: string[] = [
-  'W sobotę pojechaliśmy całą klasą do lasu. Nauczycielka [niepozwoliła|nie pozwoliła|„Nie” z czasownikami piszemy osobno.] nam oddalać się od grupy. Po drodze zbieraliśmy grzyby i oglądaliśmy [hrząszcze|chrząszcze|Wyraz „chrząszcz” piszemy przez „ch” – trzeba go zapamiętać.]. Pogoda była [nie ładna|nieładna|Z przymiotnikami „nie” piszemy łącznie: nieładna.], ale [wogóle|w ogóle|Wyrażenie „w ogóle” piszemy rozdzielnie.] nam to nie przeszkadzało.',
-  'We [wżeśniu|wrześniu|Po w piszemy „rz”: wrzesień.] zaczęliśmy nowy rok szkolny. Siedzę teraz na [kżeśle|krześle|Po k piszemy „rz”: krzesło.] w pierwszej ławce, bo nauczycielka [niechce|nie chce|„Nie” z czasownikami piszemy osobno.], żebym rozmawiał z kolegami. Na przerwach gramy w piłkę, a po lekcjach [wogóle|w ogóle|Wyrażenie „w ogóle” piszemy rozdzielnie.] nie mam czasu na nudę.',
-  'Babcia upiekła pyszny [chlep|chleb|Chleb – chleba: w pokrewnym wyrazie słychać „b”.]. Postawiła go na [stuł|stół|Wymiana ó : o (stoły), więc piszemy „ó”.] obok [ogurków|ogórków|„Ó” w wyrazie „ogórek” jest niewymienne – trzeba je zapamiętać.] i pomidorów. Dziadek [niezdążył|nie zdążył|„Nie” z czasownikami piszemy osobno.] jeszcze wrócić z pola, więc zjedliśmy kolację bez niego i zostawiliśmy mu największy kawałek.',
-];
-const DICTATION_TIER3: string[] = [
-  'Wczoraj po lekcjach poszedłem z [koleżankom|koleżanką|Narzędnik (z kim?): z koleżanką – końcówka „-ą”.] do biblioteki. Chciałem pożyczyć [książke|książkę|Biernik (co?): książkę – końcówka „-ę”.] o zwierzętach, bo [niemam|nie mam|„Nie” z czasownikami piszemy osobno.] w domu nic ciekawego do czytania. Pani bibliotekarka pokazała nam grubą encyklopedię, w której opisano nawet [rzółwie|żółwie|Wyraz „żółw” piszemy przez „ż” – trzeba go zapamiętać.] i węże. Lektura była tak ciekawa, że [wogóle|w ogóle|Wyrażenie „w ogóle” piszemy rozdzielnie.] nie zauważyłem, kiedy zrobiło się późno. Wracałem do domu szybko, ale byłem bardzo szczęśliwy.',
-  'Latem pojechaliśmy z rodzicami nad Bałtyk. Codziennie kąpaliśmy się w [możu|morzu|Wymiana rz : r (morski), więc piszemy „rz”.] i budowaliśmy zamki z piasku. Tata kupił nam [nie smaczne|niesmaczne|Z przymiotnikami „nie” piszemy łącznie: niesmaczny.] lody, więc mama [niechciała|nie chciała|„Nie” z czasownikami piszemy osobno.] ich jeść. Wieczorem siadaliśmy na plaży i oglądaliśmy [zachud|zachód|Wymiana ó : o (zachody), więc piszemy „ó”.] słońca. Pamiętam, że [na prawdę|naprawdę|Przysłówek „naprawdę” piszemy łącznie.] nie chciałem wracać do domu.',
-  'Na dużej przerwie w szkolnej szatni panował wielki [chałas|hałas|Wyraz „hałas” piszemy przez „h” – trzeba go zapamiętać.]. Jakiś [huligan|chuligan|Wyraz „chuligan” piszemy przez „ch” – trzeba go zapamiętać.] schował plecak mojego kolegi, a cała klasa zaczęła go szukać. Nauczyciel [niewiedział|nie wiedział|„Nie” z czasownikami piszemy osobno.], kto to zrobił. Dopiero po chwili [wruciła|wróciła|Wymiana ó : o (wracać), więc piszemy „ó”.] cisza, a plecak znalazł się na korytarzu. Wszyscy byli [nie zadowoleni|niezadowoleni|Z przymiotnikami „nie” piszemy łącznie: niezadowolony.] z takiego żartu.',
-];
-const DICTATION_TIER4: string[] = [
-  'Moja babcia mieszka na wsi i co roku jeździmy do niej na wakacje. Rano budzi mnie zapach świeżego [chlepa|chleba|Chleb – chleba: w pokrewnym wyrazie słychać „b”.], który babcia piecze w starym piecu. Po śniadaniu idę z dziadkiem do lasu na [gżyby|grzyby|Po g piszemy „rz”: grzyb.]. Dziadek zawsze powtarza, że [niewolno|nie wolno|Wyrażenie „nie wolno” piszemy osobno.] zrywać nieznanych grzybów ani deptać mrówek. Wieczorem siedzimy na ławce przed domem i słuchamy [rzab|żab|„Ż” w wyrazie „żaba” jest niewymienne – trzeba je zapamiętać.] z pobliskiego stawu. [Wogóle|W ogóle|Wyrażenie „w ogóle” piszemy rozdzielnie.] nie chce mi się wracać do miasta, [dla tego|dlatego|„Dlatego” piszemy łącznie.] już teraz czekam na kolejne lato.',
-  'W zeszłym [wżeśniu|wrześniu|Po w piszemy „rz”: wrzesień.] pojechaliśmy całą klasą na wycieczkę do Krakowa. Mój [pżyjaciel|przyjaciel|Po p, b, t, d, k, g, ch, w, j piszemy „rz”.] Michał [niemógł|nie mógł|„Nie” z czasownikami piszemy osobno.] z nami jechać, bo zachorował, więc zwiedzaliśmy bez niego. Przewodnik opowiedział nam legendę o smoku wawelskim i pokazał jaskinię, w której podobno mieszkał. Potem obejrzeliśmy [zachud|zachód|Wymiana ó : o (zachody), więc piszemy „ó”.] słońca nad Wisłą, a wieczorem zjedliśmy [nie smaczną|niesmaczną|Z przymiotnikami „nie” piszemy łącznie: niesmaczny.] kolację w schronisku. Mimo to [na prawdę|naprawdę|Przysłówek „naprawdę” piszemy łącznie.] było wspaniale i wszyscy chcą tam kiedyś wrócić.',
-  'Na naszym osiedlu otwarto nowy park. Są w nim ścieżki rowerowe, plac zabaw i duży [stuł|stół|Wymiana ó : o (stoły), więc piszemy „ó”.] do gry w szachy. Wczoraj przyszedł tam jakiś [huligan|chuligan|Wyraz „chuligan” piszemy przez „ch” – trzeba go zapamiętać.] i zaczął rzucać kamieniami w kaczki na stawie. Na szczęście zauważył go pan woźny, który [niepozwolił|nie pozwolił|„Nie” z czasownikami piszemy osobno.] mu dalej psuć zabawy. Dzieci [wruciły|wróciły|Wymiana ó : o (wracać), więc piszemy „ó”.] na plac zabaw i znowu zaczęły się śmiać. [Żeczywiście|Rzeczywiście|Wyraz pokrewny: rzecz, więc piszemy „rz”.] park jest teraz najładniejszym miejscem w okolicy, [dla tego|dlatego|„Dlatego” piszemy łącznie.] chodzę tam codziennie.',
-];
-
-/** Poziomy 1–4: coraz dłuższe teksty (3, 4, 5 i 6 błędów). */
-export const DICTATION_TIERS: ErrorHuntConfig['texts'][] = [
-  DICTATION_TEXTS,
-  DICTATION_TIER2,
-  DICTATION_TIER3,
-  DICTATION_TIER4,
-].map((tier, ti) => tier.map((markup, i) => parseDictationText(`pl_d${ti + 1}_${i + 1}`, markup)));
-
-/** Runda: po jednym losowym tekście z każdego poziomu, od najkrótszego do najdłuższego. */
-export function buildDictationConfig(rng: () => number = Math.random): ErrorHuntConfig {
-  return { texts: DICTATION_TIERS.map((tier) => shuffleItems(tier, rng)[0]) };
-}
 
 // Oś czasu: pozycje w poprawnej kolejności chronologicznej [nazwa, autor lub przykład, data].
 // Daty wydania i granice epok wymagają przeglądu polonisty (najmniej pewne: Artysta, Szkoła latania).
@@ -217,8 +256,14 @@ export const TIMELINE_POOL: StepBuilderConfig[] = TIMELINE_PUZZLES.map(({ prompt
   explanation: `Poprawna kolejność: ${items.map(([name, , when]) => `${name} (${when})`).join(' → ')}.`,
 }));
 
-export function buildTimelineConfig(rng: () => number = Math.random): StepBuilderConfig {
-  return shuffleItems(TIMELINE_POOL, rng)[0];
+export function buildTimelineConfig(
+  rng: () => number = Math.random,
+  difficulty: GameDifficulty = 'medium'
+): StepBuilderConfig {
+  const { timelineItems, timelineTicks } = GAME_DIFFICULTY_PROFILES[difficulty];
+  const puzzle = shuffleItems(TIMELINE_POOL.filter((p) => timelineItems(p.steps.length)), rng)[0];
+  // Trudny: bez orientacyjnych lat na osi (silnik osi nadal działa, bo `axis` istnieje).
+  return timelineTicks ? puzzle : { ...puzzle, axis: { ticks: [] } };
 }
 
 // Dopasuj pary: runda to jedna kategoria (etykiety w obrębie kategorii są unikalne,
@@ -319,42 +364,57 @@ export const LANGUAGE_PAIR_CATEGORIES: Record<LanguageSubject, PairCategory[]> =
 
 export function buildPairsConfig(
   subject: LanguageSubject,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  difficulty: GameDifficulty = 'medium'
 ): PairConnectConfig {
+  const { pairsCount, pairsCheckMode } = GAME_DIFFICULTY_PROFILES[difficulty];
   const categories = LANGUAGE_PAIR_CATEGORIES[subject];
   const ci = Math.min(categories.length - 1, Math.floor(rng() * categories.length));
+  const rows = shuffleItems(categories[ci].rows, rng);
+  const rest = rows.slice(pairsCount);
+  // Zmyłki: lewa i prawa strona z dwóch niewylosowanych wierszy — ich partnera nie ma na planszy.
+  const decoys: NonNullable<PairConnectConfig['decoys']> = [];
+  if (rest[0]) decoys.push({ id: `${subject}_pc${ci}_decoy_l`, side: 'left', content: t(rest[0][0]) });
+  if (rest[1]) decoys.push({ id: `${subject}_pc${ci}_decoy_r`, side: 'right', content: t(rest[1][1]) });
   return {
-    checkMode: 'instant',
+    checkMode: pairsCheckMode,
     prompt: categories[ci].prompt,
-    pairs: shuffleItems(categories[ci].rows, rng)
-      .slice(0, 6)
-      .map(([left, right, explanation], i) => ({
-        id: `${subject}_pc${ci}_${i}_${left}`,
-        left: t(left),
-        right: t(right),
-        explanation,
-      })),
+    decoys,
+    pairs: rows.slice(0, pairsCount).map(([left, right, explanation], i) => ({
+      id: `${subject}_pc${ci}_${i}_${left}`,
+      left: t(left),
+      right: t(right),
+      explanation,
+    })),
   };
 }
 
 export function buildLanguageMemoryConfig(
   subject: LanguageSubject,
-  rng: () => number = Math.random
+  categoryId?: string | null,
+  rng: () => number = Math.random,
+  difficulty: GameDifficulty = 'medium'
 ): MemoryMatchConfig {
+  const { pairs } = getLanguageMemoryCategory(subject, categoryId);
+  // Kategorie mają po 7 par, więc trudny zostaje przy 3×4, ale z krótszym podglądem kart.
+  const { gridPreset, pairCount } = memoryPresetFor(difficulty, pairs.length);
   return {
-    gridPreset: '3x4',
+    gridPreset,
     showTimer: true,
-    pairs: shuffleItems(LANGUAGE_MEMORY_PAIRS[subject], rng).slice(0, 6),
+    mismatchDelayMs: GAME_DIFFICULTY_PROFILES[difficulty].memoryMismatchMs,
+    pairs: takeWithoutConflicts(shuffleItems(pairs, rng), pairCount),
   };
 }
 
 export function buildLanguageBlitzConfig(
   subject: LanguageSubject,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  difficulty: GameDifficulty = 'medium'
 ): SpeedSwipeConfig {
+  const { blitzCards, blitzSeconds } = GAME_DIFFICULTY_PROFILES[difficulty];
   return {
-    secondsLimit: 60,
-    cards: shuffleItems(LANGUAGE_BLITZ_CARDS[subject], rng).slice(0, 10),
+    secondsLimit: blitzSeconds,
+    cards: shuffleItems(LANGUAGE_BLITZ_CARDS[subject], rng).slice(0, blitzCards),
   };
 }
 
@@ -365,9 +425,9 @@ const LABEL: Record<LanguageSubject, string> = {
 
 const SURFER_DESCRIPTION: Record<LanguageSubject, string> = {
   polish:
-    'Biegnij po książkach i piórach, a w bramkach wybieraj poprawną pisownię, część mowy albo lekturę.',
+    'Bieg bez końca po książkach i piórach — w bramkach wybieraj poprawną pisownię, część mowy albo lekturę.',
   english:
-    'Biegnij po walizkach i flagach Londynu, a w bramkach wybieraj poprawne słowo lub formę gramatyczną.',
+    'Bieg bez końca po walizkach i flagach Londynu — w bramkach wybieraj poprawne słowo lub formę gramatyczną.',
 };
 
 export interface LanguageGames {
@@ -375,16 +435,23 @@ export interface LanguageGames {
   memory: MemoryGame;
   blitz: BlitzGame;
   pairs: PairsGame;
-  /** Tylko polski: Dyktando błędów. */
-  dictation: DictationGame | null;
+  /** Dyktando błędów (PL) / Error Hunt (EN): tryby ortografia–gramatyka i interpunkcja. */
+  dictation: DictationGame;
   /** Tylko polski: Oś czasu lektur i epok. */
   timeline: TimelineGame | null;
 }
+
+/** Osobne identyfikatory Surfera dla języków, żeby wyniki nie mieszały się z matematyką. */
+export const LANGUAGE_SURFER_GAME_ID: Record<LanguageSubject, string> = {
+  polish: 'game_lumi_math_surfer_polish',
+  english: 'game_lumi_math_surfer_english',
+};
 
 export function getLanguageGames(subject: LanguageSubject): LanguageGames {
   return {
     surfer: {
       ...LUMI_MATH_SURFER_GAME,
+      id: LANGUAGE_SURFER_GAME_ID[subject],
       subjectId: subject,
       shortDescription: SURFER_DESCRIPTION[subject],
       chapterIds: [],
@@ -397,7 +464,10 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
       id: `game_memory_${subject}`,
       subjectId: subject,
       name: subject === 'polish' ? 'Memory polonisty' : 'English Memory',
-      shortDescription: `Odsłaniaj pary kart i łącz pojęcia, słówka oraz formy ${LABEL[subject]}.`,
+      shortDescription:
+        subject === 'polish'
+          ? 'Wybierz kategorię (części mowy, ortografia, lektury lub frazeologizmy) i odsłaniaj pary kart.'
+          : 'Wybierz kategorię (słówka, fałszywi przyjaciele, czasowniki nieregularne lub wyrażenia) i odsłaniaj pary kart.',
       chapterIds: [],
       engineType: 'memory_match',
       config: buildLanguageMemoryConfig(subject),
@@ -415,23 +485,26 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
       id: `game_pairs_${subject}`,
       subjectId: subject,
       name: subject === 'polish' ? 'Pary polonisty' : 'English Pairs',
-      shortDescription: `Łącz w pary lektury, frazeologizmy, słówka i formy ${LABEL[subject]}.`,
+      shortDescription:
+        subject === 'polish'
+          ? 'Łącz w pary lektury z autorami, frazeologizmy z ich znaczeniem oraz wyrazy z wymianą pisowni.'
+          : 'Łącz w pary angielskie słówka z tłumaczeniem, czasowniki nieregularne z ich formami i popularne wyrażenia.',
       chapterIds: [],
       engineType: 'pair_connect',
       config: buildPairsConfig(subject),
     },
-    dictation:
-      subject === 'polish'
-        ? {
-            id: 'game_dictation_polish',
-            subjectId: 'polish',
-            name: 'Dyktando błędów',
-            shortDescription: 'Znajdź błędy ortograficzne w tekstach, które z każdym kolejnym robią się dłuższe, i poznaj reguły — 4 teksty, 18 błędów.',
-            chapterIds: [],
-            engineType: 'error_hunt',
-            config: buildDictationConfig(),
-          }
-        : null,
+    dictation: {
+      id: `game_dictation_${subject}`,
+      subjectId: subject,
+      name: subject === 'polish' ? 'Dyktando błędów' : 'Error Hunt',
+      shortDescription:
+        subject === 'polish'
+          ? 'Wybierz tryb (ortografia albo interpunkcja), znajdź błędy w coraz dłuższych tekstach i poznaj reguły — 4 teksty w rundzie.'
+          : 'Wybierz tryb (pisownia i gramatyka albo interpunkcja), znajdź błędy typowe dla Polaków w angielskich tekstach i poznaj reguły — 4 teksty w rundzie.',
+      chapterIds: [],
+      engineType: 'error_hunt',
+      config: buildErrorHuntConfig(subject),
+    },
     timeline:
       subject === 'polish'
         ? {

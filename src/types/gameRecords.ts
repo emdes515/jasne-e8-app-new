@@ -1,7 +1,17 @@
 import { MATH_GAMES_CATALOG } from '../data/games';
+import { getLanguageGames, LANGUAGE_SURFER_GAME_ID } from '../data/games/languageGames';
 import { LESSON_MINI_GAMES } from '../data/lessonMiniGames';
 
 export const SURFER_GAME_ID = 'game_lumi_math_surfer';
+/** Wszystkie identyfikatory Surfera: matematyka oraz osobne warianty językowe. */
+export const SURFER_GAME_IDS: readonly string[] = [
+  SURFER_GAME_ID,
+  ...Object.values(LANGUAGE_SURFER_GAME_ID),
+];
+
+export function isSurferGameId(gameId: string): boolean {
+  return SURFER_GAME_IDS.includes(gameId);
+}
 export const MAX_GAME_RECORD_BATCH = 10;
 const MAX_PLAYS = 1_000_000;
 const MAX_SURFER_SCORE = 10_000_000;
@@ -34,11 +44,26 @@ export const LEGACY_CATALOG_GAME_IDS = [
   'game_grid_prob_stat',
 ] as const;
 
+const languageGameIds = [getLanguageGames('polish'), getLanguageGames('english')].flatMap((games) =>
+  [
+    games.surfer.id,
+    games.memory.id,
+    games.blitz.id,
+    games.pairs.id,
+    games.dictation?.id,
+    games.timeline?.id,
+  ].filter((id): id is string => Boolean(id))
+);
 const catalogIds = new Set([
   ...MATH_GAMES_CATALOG.map(({ id }) => id).filter((id) => id !== SURFER_GAME_ID),
   ...LEGACY_CATALOG_GAME_IDS,
 ]);
-const gameIds = new Set([...catalogIds, ...Object.values(LESSON_MINI_GAMES).map(({ id }) => id)]);
+const gameIds = new Set([
+  ...catalogIds,
+  ...Object.values(LESSON_MINI_GAMES).map(({ id }) => id),
+  ...languageGameIds,
+]);
+const surferGameIds = new Set([SURFER_GAME_ID, ...Object.values(LANGUAGE_SURFER_GAME_ID)]);
 
 export interface GameRecord {
   bestScore: number;
@@ -92,7 +117,7 @@ export function normalizeGameStats(raw: unknown): GameStats {
   const stats = createGameStats();
   if (!isMap(raw)) return stats;
   if (isMap(raw.records)) {
-    for (const id of [...gameIds, SURFER_GAME_ID]) {
+    for (const id of [...gameIds, ...surferGameIds]) {
       const record = raw.records[id];
       if (!isMap(record) || !isInteger(record.bestScore, 0, 100)) continue;
       stats.records[id] = {
@@ -149,7 +174,7 @@ export function isGameRecordEvent(value: unknown): value is GameRecordEvent {
     return false;
   }
   if (kind === 'round') return fieldCount === 5 && gameIds.has(gameId);
-  return kind === 'surfer_practice' && fieldCount === 7 && gameId === SURFER_GAME_ID &&
+  return kind === 'surfer_practice' && fieldCount === 7 && isSurferGameId(gameId) &&
     isInteger(value.surferScore, 0, MAX_SURFER_SCORE) && isInteger(value.surferStreak, 0, MAX_SURFER_STREAK);
 }
 

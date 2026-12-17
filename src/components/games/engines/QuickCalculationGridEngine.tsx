@@ -267,7 +267,8 @@ function QuickGridInner({
       wrongMovesRef.current += evaluation.wrongIds.length;
       setWrongMoves(wrongMovesRef.current);
       const wrongMessage = `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'} — poprawione. Znaleziono ${Math.min(evaluation.correctIds.length, expectedCount)} z ${expectedCount}.`;
-      controller?.onMoveWrong(wrongMessage);
+      // Host liczy jeden błąd na każde wywołanie — raportuj każdą pomyłkę, jak `wrongMovesRef` wyżej.
+      for (let i = 0; i < evaluation.wrongIds.length; i += 1) controller?.onMoveWrong(wrongMessage);
       // W trybie zbiorczym pomyłki zostają odznaczone, trafienia zablokowane.
       setSelectedIds((prev) => {
         const next = new Set(prev);

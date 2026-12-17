@@ -7,6 +7,7 @@ import { getFirebaseAuthClient } from '../firebase';
 import { getAppCheckToken } from '../appCheckClient';
 import { normalizeGameStats } from '../../types/gameRecords';
 import type { SurferRecordedAction } from './engine';
+import type { GameDifficulty } from '../../types/games';
 import type {
   SurferFinishResponse,
   SurferLanguageSubject,
@@ -53,7 +54,8 @@ async function getAuthHeaders(): Promise<{
 }
 
 export async function startVerifiedSurferSession(
-  subject?: SurferLanguageSubject
+  pool?: { subject: SurferLanguageSubject } | { chapterId: string },
+  difficulty?: GameDifficulty
 ): Promise<ActiveVerifiedSurferSession | null> {
   const credentials = await getAuthHeaders();
   if (!credentials) return null;
@@ -62,7 +64,7 @@ export async function startVerifiedSurferSession(
     const response = await fetch('/api/games/surfer', {
       method: 'POST',
       headers: credentials.headers,
-      body: JSON.stringify(subject ? { action: 'start', subject } : { action: 'start' }),
+      body: JSON.stringify({ action: 'start', ...pool, ...(difficulty && { difficulty }) }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return null;

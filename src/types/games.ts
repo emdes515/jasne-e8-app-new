@@ -18,6 +18,9 @@ export const ALL_MATH_CHAPTER_IDS = [
 
 export type MathChapterId = (typeof ALL_MATH_CHAPTER_IDS)[number];
 
+/** Poziom trudności gry (parametry: `src/data/games/difficulty.ts`). */
+export type GameDifficulty = 'easy' | 'medium' | 'hard';
+
 export type FlagshipGameId =
   | 'game_lumi_math_surfer'
   | 'game_memory_e8'
@@ -80,18 +83,24 @@ export interface GameRoundResult {
   surferScore?: number;
   surferBestStreak?: number;
   surferGatesCleared?: number;
+  /** Bramki, do których gracz dobiegł (bieg nie ma mety). */
   surferGatesTotal?: number;
   surferMode?: 'verified' | 'practice';
+  /** Poziom trudności rundy (brak = średni). */
+  difficulty?: GameDifficulty;
 }
 
 /** Konfiguracja flagowego 3-torowego runnera matematycznego E8 (Lumi Math Surfer). */
 export interface LumiMathSurferConfig {
   poolVersion: string;
+  /** Twardy limit bramek biegu bez końca (zwykle kończy go wcześniej utrata 3 tarcz). */
   totalGates: number;
   laneCount: 3;
   baseSpeed: number;
   maxSpeed: number;
   minReadTimeMs: number;
+  /** Poziom trudności; zmienia też rozkład poziomów pytań i nagrodę (replay na serwerze). */
+  difficulty?: GameDifficulty;
 }
 
 // ---------------------------------------------------------------------------
@@ -105,9 +114,13 @@ export interface MemoryMatchConfig {
     left: GameTileContent;
     right: GameTileContent;
     hint?: string;
+    /** Pary o tym samym kluczu mają karty pasujące do siebie nawzajem — nie trafiają do jednej rundy. */
+    conflictKey?: string;
   }>;
-  gridPreset: '3x4' | '4x4';
+  gridPreset: '2x4' | '3x4' | '4x4';
   showTimer: boolean;
+  /** Czas (ms) pokazania źle dobranych kart przed zakryciem; domyślnie 750. */
+  mismatchDelayMs?: number;
 }
 
 /** Silnik 2: Speed Swipe — karta pytania + 2 lub 3 duże przyciski decyzji. */
@@ -137,6 +150,8 @@ export interface PairConnectConfig {
   checkMode: 'instant' | 'batch';
   /** Polecenie nad kolumnami, np. „Połącz autora z lekturą”. */
   prompt?: string;
+  /** Zmyłki: kafelki, które do niczego nie pasują (nie wchodzą do `pairs`). */
+  decoys?: Array<{ id: string; side: 'left' | 'right'; content: GameTileContent }>;
 }
 
 /** Silnik 4: Step Builder — ponumerowane sloty + wymieszane kafelki kroków. */
@@ -180,6 +195,13 @@ export interface QuickCalculationGridConfig {
 
 /** Silnik 7: Error Hunt — tekst z błędami ortograficznymi; uczeń klika błędne wyrazy. */
 export interface ErrorHuntConfig {
+  /**
+   * `spelling` (domyślnie): uczeń dotyka błędnie napisanego wyrazu.
+   * `punctuation`: uczeń dotyka wyrazu, PO którym brakuje znaku interpunkcyjnego albo stoi on niepotrzebnie.
+   */
+  mode?: 'spelling' | 'punctuation';
+  /** Język tekstów (atrybut `lang` czytnika ekranu); domyślnie polski. */
+  lang?: 'pl' | 'en';
   texts: Array<{
     id: string;
     /** Tekst pocięty na wyrazy; `error` mają tylko wyrazy napisane błędnie. */

@@ -27,8 +27,9 @@ export const MATH_LESSON_1_1: LessonDefinition = {
   id: 'lesson:1.1',
   nodeNumber: '1.1',
   subjectId: 'math',
-  chapterNumber: 1,
-  chapterTitle: 'Liczby, Potęgi i Pierwiastki',
+  // Numeracja jak w SUBJECT_CHAPTERS.math: dział 2 = potęgi i pierwiastki (dział 1 = ułamki i procenty).
+  chapterNumber: 2,
+  chapterTitle: 'Potęgi, pierwiastki i notacja wykładnicza',
   title: 'Potęgi i pierwiastki w zadaniach E8',
   subtitle: 'Teoria i 5 zadań',
   rewardCoins: 20,

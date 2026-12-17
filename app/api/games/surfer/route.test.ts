@@ -20,10 +20,12 @@ import {
   applySurferAction,
   createSurferSimulation,
   stepSurferSimulation,
+  SURFER_MAX_ACTIONS,
   type SurferRecordedAction,
 } from '../../../../src/lib/surfer/engine';
 import { SURFER_POOL_VERSION } from '../../../../src/lib/surfer/pool';
 import { LUMI_MATH_SURFER_GAME } from '../../../../src/data/games/surferGame';
+import { surferConfigForDifficulty, type GameDifficulty } from '../../../../src/data/games/difficulty';
 
 function buildRequest(
   body: unknown,
@@ -42,11 +44,19 @@ function buildRequest(
   });
 }
 
+/** Liczba bramek, które bot trafia przed celowym wyborem złych torów (koniec biegu po 3 tarczach). */
+const PERFECT_GATES = 12;
+
 function buildPerfectActions(
   seed: number,
-  poolVersion: string = SURFER_POOL_VERSION
+  poolVersion: string = SURFER_POOL_VERSION,
+  perfectGates = PERFECT_GATES,
+  difficulty: GameDifficulty = 'medium'
 ): SurferRecordedAction[] {
-  const sim = createSurferSimulation(seed, { ...LUMI_MATH_SURFER_GAME.config, poolVersion });
+  const sim = createSurferSimulation(
+    seed,
+    surferConfigForDifficulty({ ...LUMI_MATH_SURFER_GAME.config, poolVersion }, difficulty)
+  );
   const actions: SurferRecordedAction[] = [];
   const act = (action: SurferRecordedAction['action']) => {
     actions.push({ tick: sim.tick, action });
@@ -64,8 +74,10 @@ function buildPerfectActions(
           if (sim.jumpHeight === 0) act('jump');
         } else if (sim.duckTicks === 0) act('duck');
       }
-    } else if (nextGate && sim.lane !== nextGate.correctLane) {
-      act(`lane${nextGate.correctLane}` as 'lane0' | 'lane1' | 'lane2');
+    } else if (nextGate) {
+      // Bieg nie ma mety: po `perfectGates` bramkach bot celowo wybiera zły tor.
+      const lane = nextGate.index < perfectGates ? nextGate.correctLane : (nextGate.correctLane + 1) % 3;
+      if (sim.lane !== lane) act(`lane${lane}` as 'lane0' | 'lane1' | 'lane2');
     }
     stepSurferSimulation(sim);
   }
@@ -179,6 +191,7 @@ test('createSurferHandler weryfikuje Auth, App Check, Content-Type, schemat, roz
         sessionId: 'srf_12345678',
         seed: 12345,
         poolVersion: SURFER_POOL_VERSION,
+        difficulty: 'medium',
         expiresAt: Date.now() + SURFER_SESSION_TTL_MS,
         dailyRewardCount: 0,
         dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT,
@@ -216,8 +229,11 @@ test('createSurferHandler weryfikuje Auth, App Check, Content-Type, schemat, roz
   // Schemat i obce pola
   assert.equal((await handler(buildRequest({ action: 'start', seed: 1 }))).status, 400);
   assert.equal((await handler(buildRequest({ action: 'finish', sessionId: 'short', actions: [] }))).status, 400);
+  // Za długi zapis akcji (bieg bez końca ma twardy limit) jest odrzucany przed replayem
+  const tooManyActions = Array.from({ length: SURFER_MAX_ACTIONS + 1 }, (_, i) => ({ tick: i, action: 'jump' }));
+  assert.equal((await handler(buildRequest({ action: 'finish', sessionId: 'srf_12345678', actions: tooManyActions }))).status, 400);
   assert.equal((await handler(buildRequest({ action: 'finish', sessionId: 'srf_12345678', actions: [{ tick: 10, action: 'left' }, { tick: 5, action: 'right' }] }))).status, 400);
-  assert.equal((await handler(buildRequest({ action: 'start', pad: 'x'.repeat(17000) }))).status, 413);
+  assert.equal((await handler(buildRequest({ action: 'start', pad: 'x'.repeat(200_000) }))).status, 413);
 
   // Rate limit
   rateAllowed = false;
@@ -259,13 +275,15 @@ test('settleSurferSession transakcyjnie wypłaca XP/monety do ledger+portfela, s
   const settled = await settleSurferSession(db, 'uid_alice', started.sessionId, actions, tFinish);
 
   assert.equal(settled.verified, true);
-  assert.equal(settled.correctCount, LUMI_MATH_SURFER_GAME.config.totalGates);
-  assert.equal(settled.scorePercent, 100);
-  assert.equal(settled.bestStreak, LUMI_MATH_SURFER_GAME.config.totalGates);
+  assert.equal(settled.correctCount, PERFECT_GATES);
+  assert.ok(settled.wrongCount >= 1);
+  assert.equal(settled.gatesTotal, settled.correctCount + settled.wrongCount);
+  assert.equal(settled.scorePercent, Math.round((PERFECT_GATES / settled.gatesTotal) * 100));
+  assert.equal(settled.bestStreak, PERFECT_GATES);
   assert.ok(settled.xpAwarded > 0 && settled.coinsAwarded > 0);
   assert.equal(settled.dailyRewardCount, 1);
   assert.equal(settled.gameStats.surferBestScore, settled.score);
-  assert.equal(settled.gameStats.surferBestStreak, LUMI_MATH_SURFER_GAME.config.totalGates);
+  assert.equal(settled.gameStats.surferBestStreak, PERFECT_GATES);
   assert.equal(settled.gameStats.surferVerifiedXp.xp, settled.xpAwarded);
   assert.equal(settled.gameStats.records[SURFER_GAME_ID]?.playsCount, 1);
 
@@ -351,7 +369,7 @@ test('computeSurferReward nie przyznaje nagród przy 0 trafień lub po limicie',
 });
 
 test('sesja polskiego i angielskiego używa własnej puli i jest rozliczana tak samo jak matematyka', async () => {
-  for (const subject of ['polish', 'english'] as const) {
+  for (const subject of ['polish', 'english', 'math_ch02'] as const) {
     const { db, store } = createInMemoryFirestore();
     const t0 = Date.UTC(2026, 11, 3, 12, 0, 0);
     const started = await startSurferSession(db, `uid_${subject}`, t0, subject);
@@ -361,8 +379,19 @@ test('sesja polskiego i angielskiego używa własnej puli i jest rozliczana tak 
     const actions = buildPerfectActions(started.seed, started.poolVersion);
     const settled = await settleSurferSession(db, `uid_${subject}`, started.sessionId, actions, t0 + 240_000);
     assert.equal(settled.verified, true);
-    assert.equal(settled.correctCount, LUMI_MATH_SURFER_GAME.config.totalGates);
+    assert.equal(settled.correctCount, PERFECT_GATES);
   }
+});
+
+test('bieg do twardego limitu bramek: serwer odtwarza go w całości, a nagroda pozostaje ograniczona', async () => {
+  const { db } = createInMemoryFirestore();
+  const t0 = Date.UTC(2026, 11, 3, 12, 0, 0);
+  const started = await startSurferSession(db, 'uid_marathon', t0);
+  const actions = buildPerfectActions(started.seed, started.poolVersion, Infinity);
+  const settled = await settleSurferSession(db, 'uid_marathon', started.sessionId, actions, t0 + 40 * 60_000);
+  assert.equal(settled.correctCount, LUMI_MATH_SURFER_GAME.config.totalGates);
+  assert.equal(settled.scorePercent, 100);
+  assert.ok(settled.xpAwarded <= 60 && settled.coinsAwarded <= 25, 'nagroda za bieg nie rośnie bez końca');
 });
 
 test('createSurferHandler przyjmuje start z przedmiotem językowym i odrzuca nieznany', async () => {
@@ -374,7 +403,7 @@ test('createSurferHandler przyjmuje start z przedmiotem językowym i odrzuca nie
     startSession: async (_uid, subject) => {
       subjects.push(subject);
       return {
-        sessionId: 'srf_12345678', seed: 1, poolVersion: SURFER_POOL_VERSION, expiresAt: 0,
+        sessionId: 'srf_12345678', seed: 1, poolVersion: SURFER_POOL_VERSION, difficulty: 'medium', expiresAt: 0,
         dailyRewardCount: 0, dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT, isDailyLimitReached: false,
       };
     },
@@ -389,5 +418,78 @@ test('createSurferHandler przyjmuje start z przedmiotem językowym i odrzuca nie
   assert.equal((await post({ action: 'start', subject: 'polish' })).status, 200);
   assert.equal((await post({ action: 'start', subject: 'math' })).status, 400);
   assert.equal((await post({ action: 'start' })).status, 200);
-  assert.deepEqual(subjects, ['polish', undefined]);
+  assert.equal((await post({ action: 'start', chapterId: 'math_ch02' })).status, 200);
+  assert.equal((await post({ action: 'start', chapterId: 'math_ch99' })).status, 400);
+  assert.equal((await post({ action: 'start', chapterId: 'polish' })).status, 400);
+  assert.deepEqual(subjects, ['polish', undefined, 'math_ch02']);
+});
+
+test('poziom trudności: walidacja przy starcie, zapis w sesji i replay na tym samym poziomie', async () => {
+  const starts: Array<[string | undefined, string | undefined]> = [];
+  const handler = createSurferHandler({
+    verifyIdToken: async () => ({ uid: 'student_1', firebase: { sign_in_provider: 'password' } }),
+    verifyAppCheck: async () => ({}),
+    checkRateLimit: async () => true,
+    startSession: async (_uid, variant, difficulty) => {
+      starts.push([variant, difficulty]);
+      return {
+        sessionId: 'srf_12345678', seed: 1, poolVersion: SURFER_POOL_VERSION, difficulty: difficulty ?? 'medium',
+        expiresAt: 0, dailyRewardCount: 0, dailyRewardLimit: SURFER_DAILY_REWARD_LIMIT, isDailyLimitReached: false,
+      };
+    },
+    finishSession: async () => { throw new Error('nieużywane'); },
+  });
+  const post = (body: unknown) => handler(buildRequest(body));
+  assert.equal((await post({ action: 'start', difficulty: 'hard' })).status, 200);
+  assert.equal((await post({ action: 'start', subject: 'english', difficulty: 'easy' })).status, 200);
+  assert.equal((await post({ action: 'start', chapterId: 'math_ch02', difficulty: 'medium' })).status, 200);
+  for (const bad of ['insane', 'HARD', '', 3, null, ['hard']]) {
+    assert.equal((await post({ action: 'start', difficulty: bad })).status, 400, String(bad));
+  }
+  assert.equal((await post({ action: 'start', subject: 'polish', chapterId: 'math_ch02', difficulty: 'hard' })).status, 400);
+  assert.equal((await post({ action: 'finish', sessionId: 'srf_12345678', actions: [], difficulty: 'hard' })).status, 400);
+  assert.deepEqual(starts, [[undefined, 'hard'], ['english', 'easy'], ['math_ch02', 'medium']]);
+
+  const { db, store } = createInMemoryFirestore();
+  const t0 = Date.UTC(2026, 11, 3, 12, 0, 0);
+  await assert.rejects(
+    () => startSurferSession(db, 'uid_x', t0, undefined, 'insane' as GameDifficulty),
+    (err: unknown) => err instanceof SurferApiError && err.code === 'invalid_request'
+  );
+
+  // Sesja „trudna”: serwer odtwarza tor trudny, więc zapis akcji z klienta daje te same trafienia.
+  const hard = await startSurferSession(db, 'uid_hard', t0, undefined, 'hard');
+  assert.equal(hard.difficulty, 'hard');
+  assert.equal(store.get(`users/uid_hard/surfer_sessions/${hard.sessionId}`)?.difficulty, 'hard');
+  const hardActions = buildPerfectActions(hard.seed, hard.poolVersion, PERFECT_GATES, 'hard');
+  const settledHard = await settleSurferSession(db, 'uid_hard', hard.sessionId, hardActions, t0 + 240_000);
+  assert.equal(settledHard.correctCount, PERFECT_GATES);
+  assert.equal(settledHard.bestStreak, PERFECT_GATES);
+
+  // Sesja sprzed poziomów (bez pola) rozlicza się jak średni; niepoprawna wartość w sesji jest odrzucana.
+  const legacy = await startSurferSession(db, 'uid_legacy', t0);
+  delete store.get(`users/uid_legacy/surfer_sessions/${legacy.sessionId}`)!.difficulty;
+  const settledLegacy = await settleSurferSession(
+    db, 'uid_legacy', legacy.sessionId, buildPerfectActions(legacy.seed), t0 + 240_000
+  );
+  assert.equal(settledLegacy.correctCount, PERFECT_GATES);
+
+  const tampered = await startSurferSession(db, 'uid_bad', t0);
+  store.get(`users/uid_bad/surfer_sessions/${tampered.sessionId}`)!.difficulty = 'insane';
+  await assert.rejects(
+    () => settleSurferSession(db, 'uid_bad', tampered.sessionId, buildPerfectActions(tampered.seed), t0 + 240_000),
+    (err: unknown) => err instanceof SurferApiError && err.code === 'session_invalid'
+  );
+});
+
+test('nagroda Surfera rośnie umiarkowanie z poziomem, ale pułapy zostają', () => {
+  const run = { finished: true, correctCount: 6, bestStreak: 6 };
+  const [easy, medium, hard] = (['easy', 'medium', 'hard'] as const).map((d) => computeSurferReward(run, 0, d));
+  assert.ok(easy.xpAwarded < medium.xpAwarded && medium.xpAwarded < hard.xpAwarded);
+  assert.ok(easy.coinsAwarded <= medium.coinsAwarded && medium.coinsAwarded < hard.coinsAwarded);
+  assert.deepEqual(computeSurferReward(run, 0), medium, 'domyślnie średni');
+  const big = computeSurferReward({ finished: true, correctCount: 200, bestStreak: 200 }, 0, 'hard');
+  assert.equal(big.xpAwarded, 60);
+  assert.equal(big.coinsAwarded, 25);
+  assert.equal(computeSurferReward(run, SURFER_DAILY_REWARD_LIMIT, 'hard').xpAwarded, 0);
 });

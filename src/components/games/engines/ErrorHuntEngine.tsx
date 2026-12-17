@@ -1,8 +1,9 @@
 'use client';
 
 // src/components/games/engines/ErrorHuntEngine.tsx
-// Dyktando błędów: krótki tekst z błędami ortograficznymi, uczeń klika błędne wyrazy
-// i od razu widzi poprawkę z regułą. Pomyłka (klik w poprawny wyraz) resetuje tylko combo.
+// Dyktando błędów / Error Hunt: krótki tekst z błędami, uczeń dotyka błędnych wyrazów
+// i od razu widzi poprawkę z regułą. Tryb `punctuation`: dotyka wyrazu, PO którym brakuje znaku
+// interpunkcyjnego albo stoi on niepotrzebnie (cały wyraz to duży, 44 px cel dotyku). Pomyłka (klik w poprawny wyraz) resetuje tylko combo.
 // Bez limitu czasu (tryb „bez presji”). Wyrazy to zwykłe przyciski: Tab + Enter/Spacja.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -41,6 +42,7 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
   const totalFoundRef = useRef(0);
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const totalErrors = countErrors(config.texts);
+  const punct = config.mode === 'punctuation';
 
   const text = config.texts[textIndex];
   const errorsInText = text ? text.tokens.filter((t) => t.error).length : 0;
@@ -65,10 +67,12 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
         return;
       }
       setFlashId(token.id);
-      controller.onMoveWrong(`„${token.text}” jest napisane poprawnie. Szukaj dalej.`);
+      controller.onMoveWrong(punct
+          ? `Po „${token.text}” interpunkcja jest poprawna. Szukaj dalej.`
+          : `„${token.text}” jest napisane poprawnie. Szukaj dalej.`);
       flashTimerRef.current = setTimeout(() => setFlashId(null), WRONG_FLASH_MS);
     },
-    [controller, flashId, found, text, totalErrors]
+    [controller, flashId, found, punct, text, totalErrors]
   );
 
   const handleNext = useCallback(() => {
@@ -89,7 +93,7 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
       <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
         Tekst {textIndex + 1} z {config.texts.length} · znaleziono {found.size} z {errorsInText} błędów
       </p>
-      <p className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-lg leading-10 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]">
+      <p lang={config.lang} className={`rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-lg text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] ${punct ? 'leading-[3rem]' : 'leading-10'}`}>
         {text.tokens.map((token) => {
           const isFound = found.has(token.id);
           return (
@@ -98,8 +102,14 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
                 type="button"
                 disabled={isFound}
                 onClick={() => handleWord(token)}
-                aria-label={isFound && token.error ? `${token.error.correct}, poprawiono błąd` : undefined}
-                className={`rounded-md px-1 py-0.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] ${
+                aria-label={
+                  isFound && token.error
+                    ? `${token.error.correct}, poprawiono ${punct ? 'interpunkcję' : 'błąd'}`
+                    : punct
+                      ? `${token.text}, sprawdź interpunkcję po tym wyrazie`
+                      : undefined
+                }
+                className={`rounded-md transition-colors ${punct ? 'inline-flex min-h-11 min-w-8 items-center justify-center px-1.5' : 'px-1 py-0.5'} motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] ${
                   isFound
                     ? 'bg-[var(--accent-primary)] font-bold text-[var(--on-accent)]'
                     : flashId === token.id
@@ -123,7 +133,9 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
             . {lastHit.rule}
           </>
         ) : (
-          'Kliknij wyrazy, które są napisane błędnie.'
+          punct
+          ? 'Dotknij wyrazu, po którym brakuje znaku interpunkcyjnego albo stoi on niepotrzebnie.'
+          : 'Kliknij wyrazy, które są napisane błędnie.'
         )}
       </div>
       {textDone && (

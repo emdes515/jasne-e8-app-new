@@ -112,7 +112,6 @@ interface SurferHudSnapshot {
   speed: number;
   lane: SurferLane;
   gatesResolved: number;
-  gatesTotal: number;
   activeGate: SurferGate | null;
   mode: 'verified' | 'practice';
   dailyHint: string | null;
@@ -152,6 +151,8 @@ export function LumiMathSurferEngine({
   const pausedRef = useRef(false);
   const finishedRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  /** Swipe zaczęty na przycisku odpowiedzi — następujący po nim „click” nie wybiera toru. */
+  const swipedOnAnswerRef = useRef(false);
   const tileTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const tileIdRef = useRef(0);
   const gateTimerBarRef = useRef<HTMLDivElement | null>(null);
@@ -173,7 +174,6 @@ export function LumiMathSurferEngine({
     lane: 1,
     holding: false,
     gatesResolved: 0,
-    gatesTotal: config.totalGates,
     activeGate: null,
     mode: hasStudentAccount ? 'verified' : 'practice',
     dailyHint: null,
@@ -244,8 +244,13 @@ export function LumiMathSurferEngine({
 
     const init = async () => {
       const subject = subjectRef.current;
+      // Tryb „Jeden dział” ma pulę `e8-surfer-v1:math_chXX` — serwer musi grać tą samą pulą.
+      const chapterId = /:(math_ch\d{2})$/.exec(config.poolVersion)?.[1];
       const verified = hasStudentAccount
-        ? await startVerifiedSurferSession(subject === 'math' ? undefined : subject)
+        ? await startVerifiedSurferSession(
+            subject !== 'math' ? { subject } : chapterId ? { chapterId } : undefined,
+            config.difficulty
+          )
         : null;
       if (cancelled) return;
       setPaused(false);
@@ -275,7 +280,6 @@ export function LumiMathSurferEngine({
         lane: sim.lane,
         holding: false,
         gatesResolved: 0,
-        gatesTotal: sim.gates.length,
         activeGate: getActiveSurferGate(sim),
         mode: verified ? 'verified' : 'practice',
         dailyHint,
@@ -446,10 +450,10 @@ export function LumiMathSurferEngine({
           // Przetworzenie zatrzaskowych wejść przed krokiem (identyczna kolejność jak replay)
           while (pendingInputRef.current.length > 0) {
             const act = pendingInputRef.current.shift()!;
+            // Past the action cap the server can't replay inputs, so ignore them to stay in sync.
+            if (actionsRef.current.length >= SURFER_MAX_ACTIONS) continue;
             applySurferAction(sim, act);
-            if (actionsRef.current.length < SURFER_MAX_ACTIONS) {
-              actionsRef.current.push({ tick: sim.tick, action: act });
-            }
+            actionsRef.current.push({ tick: sim.tick, action: act });
           }
 
           stepSurferSimulation(sim, events);
@@ -552,7 +556,7 @@ export function LumiMathSurferEngine({
                   scorePercent,
                   correctCount: sim.correctCount,
                   wrongCount: sim.wrongCount,
-                  gatesTotal: sim.gates.length,
+                  gatesTotal: resolvedCount,
                   obstaclesCleared: sim.obstaclesCleared,
                   verifiedUid: verified.uid,
                   pendingVerification,
@@ -565,7 +569,7 @@ export function LumiMathSurferEngine({
                   scorePercent,
                   correctCount: sim.correctCount,
                   wrongCount: sim.wrongCount,
-                  gatesTotal: sim.gates.length,
+                  gatesTotal: resolvedCount,
                   obstaclesCleared: sim.obstaclesCleared,
                 });
               }
@@ -661,10 +665,12 @@ export function LumiMathSurferEngine({
     };
   }, [controller, hud.ready, onSurferComplete, setTransientFeedback]);
 
-  // Obsługa gestów Pointer Events (swipe + tapnięcie toru) wyłącznie na aktywnej planszy
-  const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  // Obsługa gestów Pointer Events (swipe + tapnięcie toru) na płótnie i na przyciskach odpowiedzi
+  const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (pausedRef.current || finishedRef.current) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // Bez przechwytu na przyciskach — inaczej tapnięcie (click) nie trafiłoby do przycisku.
+    if (event.target === canvasRef.current) event.currentTarget.setPointerCapture(event.pointerId);
+    swipedOnAnswerRef.current = false;
     pointerStartRef.current = {
       x: event.clientX,
       y: event.clientY,
@@ -672,22 +678,28 @@ export function LumiMathSurferEngine({
     };
   };
 
-  const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerUp = (event: React.PointerEvent<HTMLElement>) => {
     const start = pointerStartRef.current;
     pointerStartRef.current = null;
     if (!start || pausedRef.current || finishedRef.current) return;
 
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
+    const onCanvas = event.target === canvasRef.current;
 
     if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
+      swipedOnAnswerRef.current = !onCanvas;
       enqueueAction(dx < 0 ? 'left' : 'right');
       return;
     }
     if (Math.abs(dy) >= SWIPE_THRESHOLD_PX && Math.abs(dy) > Math.abs(dx)) {
+      swipedOnAnswerRef.current = !onCanvas;
       enqueueAction(dy < 0 ? 'jump' : 'duck');
       return;
     }
+
+    // Tapnięcie w przycisk odpowiedzi obsługuje jego onClick (działa też z klawiatury)
+    if (!onCanvas) return;
 
     // Tapnięcie bezpośrednio w lewy / środkowy / prawy tor
     const rect = event.currentTarget.getBoundingClientRect();
@@ -741,7 +753,8 @@ export function LumiMathSurferEngine({
 
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--text-secondary)] shadow-sm">
-            {hud.gatesResolved} bramek · {speedFactor}×
+            {hud.gatesResolved} bramek
+            {state.gameStats.surferBestScore > 0 && ` · rekord ${state.gameStats.surferBestScore}`} · {speedFactor}×
           </span>
           <button
             type="button"
@@ -773,6 +786,8 @@ export function LumiMathSurferEngine({
           className="pointer-events-none absolute inset-0 overflow-hidden"
           role="group"
           aria-label="Odpowiedzi na bramkach — wybierz tor"
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
         >
           {activeGate?.options.map((option, laneIdx) => (
             <button
@@ -781,10 +796,15 @@ export function LumiMathSurferEngine({
                 answerRefs.current[laneIdx] = el;
               }}
               type="button"
-              onClick={() => enqueueAction(`lane${laneIdx}` as SurferActionKind)}
+              onClick={(event) => {
+                // Click po swipie z tego przycisku pomijamy; klawiatura (detail 0) zawsze wybiera tor.
+                const afterSwipe = swipedOnAnswerRef.current && event.detail > 0;
+                swipedOnAnswerRef.current = false;
+                if (!afterSwipe) enqueueAction(`lane${laneIdx}` as SurferActionKind);
+              }}
               aria-pressed={hud.lane === laneIdx}
               aria-label={`Tor ${laneIdx + 1}: ${option.replace(/\$/g, '')}${hud.lane === laneIdx ? ' (wybrany)' : ''}`}
-              className="pointer-events-auto invisible absolute cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
+              className="pointer-events-auto invisible absolute cursor-pointer touch-none select-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
             />
           ))}
         </div>

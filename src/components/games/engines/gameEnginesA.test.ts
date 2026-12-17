@@ -183,7 +183,14 @@ test('computeRoundResult: scorePercent, XP z mnożnikiem combo i monety', () => 
   assert.equal(perfect.durationMs, 30_000);
 });
 
-test('computeRoundResult: zero ruchów daje 100% bez XP oraz nieujemny czas', () => {
+test('computeRoundResult: nieodpowiedziane zadania liczą się jako błędne', () => {
+  const base = { gameId: 'g', engineType: 'speed_swipe' as const, bestCombo: 1, startedAt: 0, completedAt: 60_000 };
+  assert.equal(computeRoundResult({ ...base, correctMoves: 0, wrongMoves: 0, totalQuestions: 10 }).scorePercent, 0);
+  assert.equal(computeRoundResult({ ...base, correctMoves: 1, wrongMoves: 0, totalQuestions: 10 }).scorePercent, 10);
+  assert.equal(computeRoundResult({ ...base, correctMoves: 8, wrongMoves: 2, totalQuestions: 10 }).scorePercent, 80);
+});
+
+test('computeRoundResult: zero ruchów daje 0% bez XP oraz nieujemny czas', () => {
   const result = computeRoundResult({
     gameId: 'g',
     engineType: 'speed_swipe',
@@ -193,7 +200,7 @@ test('computeRoundResult: zero ruchów daje 100% bez XP oraz nieujemny czas', ()
     startedAt: 500,
     completedAt: 400,
   });
-  assert.equal(result.scorePercent, 100);
+  assert.equal(result.scorePercent, 0);
   assert.equal(result.xpEarned, 0);
   assert.equal(result.coinsEarned, 0);
   assert.equal(result.durationMs, 0);

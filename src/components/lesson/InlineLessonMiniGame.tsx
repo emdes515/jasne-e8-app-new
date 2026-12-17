@@ -5,7 +5,7 @@
 // puste przejście do zadań: uczeń łączy pary dopasowane do działu lekcji,
 // bez utraty serc i bez presji czasu.
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Gamepad2, RotateCcw } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { GameRoundResult } from '../../types/games';
@@ -26,12 +26,14 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
   const { recordGameResult, playSound } = useAppState();
   const preset = useMemo(() => selectLessonMiniGame(lesson), [lesson]);
   const [status, setStatus] = useState<MiniGameStatus>('idle');
+  const completedRef = useRef(false);
 
   if (!preset) return null;
 
   const handleComplete = (result: GameRoundResult) => {
     recordGameResult(result);
-    setStatus('done');
+    // Zostajemy w 'playing': host sam pokazuje podsumowanie, a „done” ustawia dopiero onExit.
+    completedRef.current = true;
     onFinished?.(result);
   };
 
@@ -44,7 +46,8 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
         engineType={preset.engineType}
         config={preset.config}
         onComplete={handleComplete}
-        onExit={() => setStatus('done')}
+        exitLabel="Dalej"
+        onExit={() => setStatus(completedRef.current ? 'done' : 'idle')}
       />
     );
   }

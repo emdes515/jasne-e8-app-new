@@ -259,10 +259,19 @@ export function plainAnswer(raw: string): string {
   for (let i = 0; i < 4; i += 1) {
     s = s
       .replace(/\\text\{([^{}]*)\}/g, '$1')
-      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
+      .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
       .replace(/\\sqrt\{([^{}]*)\}/g, (_, x: string) => (x.length > 1 ? `√(${x})` : `√${x}`));
   }
-  s = s.replace(/\\circ/g, '°').replace(/\\cdot/g, '·').replace(/\\times/g, '×');
+  s = s.replace(/\^?\{?\\circ\}?/g, '°').replace(/\\cdot/g, '·').replace(/\\times/g, '×');
+  s = s
+    .replace(/\\%/g, '%')
+    .replace(/\\[,;:! ]/g, ' ')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\(?:leq?|leqslant)\b/g, '≤')
+    .replace(/\\(?:geq?|geqslant)\b/g, '≥')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\div\b/g, ':')
+    .replace(/\\approx\b/g, '≈');
   s = s.replace(/\^\{?([0-9+-]+)\}?/g, (_, e: string) => [...e].map((c) => SUPERSCRIPT[c] ?? c).join(''));
   return s.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
 }
@@ -1030,7 +1039,7 @@ export class SurferCanvasRenderer {
 
       const image = subjectSprite(`gate-${visual}`, this.subject);
       if (!image) {
-        this.drawFallbackGate(ctx, proj, cx, lane, visual, palette);
+        this.drawFallbackGate(ctx, proj, cx, lane, visual, palette, answers && relZ <= CREST_Z ? answers[lane] : null);
         continue;
       }
       ctx.drawImage(image, cx - size / 2, top, size, size);
@@ -1058,13 +1067,15 @@ export class SurferCanvasRenderer {
     cx: number,
     lane: number,
     visual: GateVisual,
-    palette: SurferPalette
+    palette: SurferPalette,
+    answer: string | null
   ): void {
     const laneW = (proj.halfWidth * 2) / 3;
     const gateH = Math.max(20, 72 * proj.scale);
     const gateW = laneW * 0.83;
     const thickness = Math.max(2, 6 * proj.scale);
-    const lintel = Math.max(13, 23 * proj.scale);
+    // Z odpowiedzią belka jest wyższa, żeby tekst był czytelny jak na tablicy grafiki.
+    const lintel = Math.max(answer ? 24 : 13, (answer ? 34 : 23) * proj.scale);
     const r = Math.max(4, 10 * proj.scale);
     const x = cx - gateW / 2;
     const y = proj.y - gateH;
@@ -1088,6 +1099,17 @@ export class SurferCanvasRenderer {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = visual === 'hit' || visual === 'miss' ? '#FFFFFF' : palette.gateText;
+    if (answer) {
+      // Ta sama tablica dotyku co przy grafice — przyciski odpowiedzi trafiają w belkę.
+      const panel = this.gateLayout.lanes[lane];
+      panel.x = cx;
+      panel.y = y + lintel * 0.5;
+      panel.w = gateW - 4;
+      panel.h = lintel;
+      this.gateLayout.visible = true;
+      drawFittedText(ctx, plainAnswer(answer), panel.x, panel.y, panel.w, panel.h, lintel * 0.62);
+      return;
+    }
     ctx.font = gateFont(Math.max(10, Math.round(16 * proj.scale)));
     ctx.fillText(LANE_LABELS[lane], cx, y + lintel * 0.53, gateW - 2);
   }

@@ -68,3 +68,46 @@ test('akceptuje zarówno nowe flagowe ID gier, jak i wycofane ID z V1', () => {
     );
   }
 });
+
+test('akceptuje rekordy rund gier językowych (polski i angielski)', () => {
+  const languageIds = [
+    'game_memory_polish',
+    'game_blitz_polish',
+    'game_pairs_polish',
+    'game_dictation_polish',
+    'game_timeline_polish',
+    'game_memory_english',
+    'game_blitz_english',
+    'game_pairs_english',
+    'game_dictation_english',
+  ];
+  for (const id of languageIds) {
+    assert.ok(
+      isGameRecordEvent({
+        kind: 'round',
+        roundId: `r-${id}`,
+        gameId: id,
+        scorePercent: 80,
+        completedAt: 1000,
+      }),
+      `Oczekiwano akceptacji rundy dla ${id}`
+    );
+  }
+});
+
+test('akceptuje osobne ID Surfera dla matematyki oraz języków', () => {
+  for (const id of ['game_lumi_math_surfer', 'game_lumi_math_surfer_polish', 'game_lumi_math_surfer_english']) {
+    assert.ok(
+      isGameRecordEvent({
+        kind: 'surfer_practice',
+        roundId: `s-${id}`,
+        gameId: id,
+        scorePercent: 90,
+        completedAt: 1000,
+        surferScore: 1234,
+        surferStreak: 5,
+      }),
+      `Oczekiwano akceptacji Surfera dla ${id}`
+    );
+  }
+});

@@ -9,6 +9,7 @@ import {
   type SpeedSwipeConfig,
 } from '../../types/games';
 import { createSeededRng, shuffleItems } from './shuffle';
+import { GAME_DIFFICULTY_PROFILES, type GameDifficulty } from './difficulty';
 
 type BlitzCard = SpeedSwipeConfig['cards'][number];
 
@@ -403,11 +404,11 @@ export const BLITZ_CARDS_BY_CHAPTER: Record<MathChapterId, BlitzCard[]> = {
     },
     {
       id: 'b_ch05_5',
-      prompt: 'Czy w trapezie równoramiennym przekątne mają równą długość?',
+      prompt: 'Czy w trapezie równoramiennym kąty przy tej samej podstawie są równe?',
       leftChoice: 'Tak',
       rightChoice: 'Nie',
       correctSide: 'left',
-      trapNote: 'Oś symetrii trapezu równoramiennego wymusza równość jego przekątnych.',
+      trapNote: 'Równe ramiona dają równe kąty przy każdej podstawie — to cecha trapezu równoramiennego.',
     },
     {
       id: 'b_ch05_6',
@@ -630,12 +631,15 @@ function isMathChapterId(value: string | null | undefined): value is MathChapter
  */
 export function buildBlitzConfigForChapter(
   chapterId?: string | null,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  difficulty: GameDifficulty = 'medium'
 ): SpeedSwipeConfig {
+  const { blitzCards, blitzSeconds } = GAME_DIFFICULTY_PROFILES[difficulty];
   if (isMathChapterId(chapterId)) {
     return {
-      secondsLimit: 60,
-      cards: shuffleItems(BLITZ_CARDS_BY_CHAPTER[chapterId], rng).slice(0, 10),
+      secondsLimit: blitzSeconds,
+      // Dział ma 10 kart — na trudnym runda jest krótsza w czasie, nie dłuższa.
+      cards: shuffleItems(BLITZ_CARDS_BY_CHAPTER[chapterId], rng).slice(0, blitzCards),
     };
   }
 
@@ -657,10 +661,10 @@ export function buildBlitzConfigForChapter(
     ),
     rng
   );
-  picked.push(...remainingPool.slice(0, 10 - picked.length));
+  picked.push(...remainingPool.slice(0, blitzCards - picked.length));
 
   return {
-    secondsLimit: 60,
+    secondsLimit: blitzSeconds,
     cards: shuffleItems(picked, rng),
   };
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { getGameConfigForChapter, getLanguageGames } from './index';
+import { getGameConfigForChapter, getLanguageGames, LANGUAGE_MEMORY_CATEGORIES } from './index';
 
 for (const subject of ['polish', 'english'] as const) {
   test(`gry językowe (${subject}): memory 6 par, błyskawica 10 kart, unikalne ID`, () => {
@@ -22,40 +22,28 @@ for (const subject of ['polish', 'english'] as const) {
   });
 }
 
-test('dyktando błędów: 4 teksty od najkrótszego, 3–6 błędów, poprawka różni się od błędu, tylko polski', () => {
-  const polish = getLanguageGames('polish');
-  assert.equal(getLanguageGames('english').dictation, null);
-  assert.ok(polish.dictation);
-  const d = getGameConfigForChapter(polish.dictation!);
-  assert.equal(d.engineType, 'error_hunt');
-  if (d.engineType !== 'error_hunt') return;
-  assert.equal(d.config.texts.length, 4);
-  const ids = d.config.texts.flatMap((t) => t.tokens.map((k) => k.id));
-  assert.equal(new Set(ids).size, ids.length);
-  d.config.texts.forEach((t, i) => {
-    const errs = t.tokens.filter((k) => k.error);
-    assert.equal(errs.length, 3 + i, t.id);
-    if (i > 0) assert.ok(t.tokens.length > d.config.texts[i - 1].tokens.length, `${t.id} krótszy od poprzedniego`);
-    for (const k of errs) {
-      assert.notEqual(k.text, k.error!.correct);
-      assert.ok(k.error!.rule.length > 10);
+for (const subject of ['polish', 'english'] as const) {
+  test(`memory (${subject}): kategorie bez miksu, każda ≥6 par, runda tylko z wybranej`, () => {
+    const cats = LANGUAGE_MEMORY_CATEGORIES[subject];
+    assert.ok(cats.length >= 3);
+    const allIds = cats.flatMap((c) => c.pairs.map((p) => p.id));
+    assert.equal(new Set(allIds).size, allIds.length);
+    const memory = getLanguageGames(subject).memory;
+    for (const cat of cats) {
+      assert.ok(cat.pairs.length >= 6, cat.id);
+      const sides = cat.pairs.flatMap((p) => [JSON.stringify(p.left), JSON.stringify(p.right)]);
+      assert.equal(new Set(sides).size, sides.length, `${cat.id}: powtórzona karta`);
+      const g = getGameConfigForChapter(memory, cat.id);
+      assert.equal(g.engineType, 'memory_match');
+      if (g.engineType !== 'memory_match') continue;
+      assert.equal(g.config.pairs.length, 6);
+      const own = new Set(cat.pairs.map((p) => p.id));
+      assert.ok(g.config.pairs.every((p) => own.has(p.id)), `${cat.id}: obca para w rundzie`);
     }
   });
-});
+}
 
-test('dyktando błędów: w każdym poziomie puli długość i liczba błędów się zgadzają', async () => {
-  const { DICTATION_TIERS } = await import('./languageGames');
-  DICTATION_TIERS.forEach((tier, ti) => {
-    assert.ok(tier.length >= 3);
-    for (const t of tier) {
-      assert.equal(t.tokens.filter((k) => k.error).length, 3 + ti, t.id);
-      if (ti > 0) {
-        const minPrev = Math.max(...DICTATION_TIERS[ti - 1].map((p) => p.tokens.length));
-        assert.ok(t.tokens.length > minPrev * 0.9, `${t.id} za krótki dla poziomu ${ti + 1}`);
-      }
-    }
-  });
-});
+// Dyktando błędów / Error Hunt: testy w errorHuntTexts.test.ts.
 
 for (const subject of ['polish', 'english'] as const) {
   test(`dopasuj pary (${subject}): 6 par jednej kategorii, unikalne etykiety i ID, wyjaśnienia`, () => {
@@ -70,6 +58,17 @@ for (const subject of ['polish', 'english'] as const) {
     assert.equal(new Set(g.config.pairs.map((p) => val(p.right))).size, 6);
     for (const p of g.config.pairs) assert.ok(p.explanation.length > 5);
   });
+
+  test(`dopasuj pary (${subject}): zmyłki po obu stronach nie pasują do żadnej pary`, () => {
+    const g = getGameConfigForChapter(getLanguageGames(subject).pairs);
+    if (g.engineType !== 'pair_connect') return;
+    const decoys = g.config.decoys ?? [];
+    assert.deepEqual(decoys.map((d) => d.side).sort(), ['left', 'right']);
+    const shown = new Set(g.config.pairs.flatMap((p) => [p.id, p.left.value, p.right.value]));
+    for (const d of decoys) {
+      assert.ok(!shown.has(d.id) && !shown.has(d.content.value), d.id);
+    }
+  });
 }
 
 test('pule dopasuj pary: w każdej kategorii etykiety lewe i prawe są unikalne', async () => {
@@ -80,6 +79,16 @@ test('pule dopasuj pary: w każdej kategorii etykiety lewe i prawe są unikalne'
       assert.equal(new Set(c.rows.map((r) => r[0])).size, c.rows.length, c.prompt);
       assert.equal(new Set(c.rows.map((r) => r[1])).size, c.rows.length, c.prompt);
     }
+  }
+});
+
+test('oś czasu: w układance nie ma dwóch pozycji z tą samą datą, a lata lektur rosną', async () => {
+  const { TIMELINE_POOL } = await import('./languageGames');
+  for (const p of TIMELINE_POOL) {
+    const years = p.steps.map((s) => s.year!);
+    assert.equal(new Set(years).size, years.length, p.explanation);
+    if (years.every((y) => /^\d{4}$/.test(y)))
+      years.slice(1).forEach((y, i) => assert.ok(Number(y) > Number(years[i]), p.explanation));
   }
 });
 

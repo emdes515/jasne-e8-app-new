@@ -1,5 +1,5 @@
 // src/components/layout/gameNavigation.test.ts
-// Testy logiki nawigacji gier (PR-09): 5 zakładek mobilnych, podświetlenie
+// Testy logiki nawigacji gier (PR-09): 6 zakładek mobilnych, podświetlenie
 // zakładki źródłowej, czyszczenie kontekstu, postęp działów oraz dobór
 // najsłabszego działu matematycznego dla Powtórek.
 
@@ -57,9 +57,9 @@ function makeMistake(
   };
 }
 
-test('MOBILE_TAB_IDS zawiera dokładnie 5 zakładek: Start, Nauka, Powtórki, Egzamin, Profil', () => {
-  assert.deepEqual(MOBILE_TAB_IDS, ['start', 'learn', 'vault', 'exam', 'profile']);
-  assert.equal(MOBILE_TAB_IDS.length, 5);
+test('MOBILE_TAB_IDS zawiera dokładnie 6 zakładek: Start, Nauka, Powtórki, Egzamin, Ranking, Profil', () => {
+  assert.deepEqual(MOBILE_TAB_IDS, ['start', 'learn', 'vault', 'exam', 'ranking', 'profile']);
+  assert.equal(MOBILE_TAB_IDS.length, 6);
 });
 
 test('resolveMobileActiveTab podświetla zakładkę źródłową podczas otwartego widoku gier', () => {
@@ -67,6 +67,7 @@ test('resolveMobileActiveTab podświetla zakładkę źródłową podczas otwarte
   assert.equal(resolveMobileActiveTab('learn'), 'learn');
   assert.equal(resolveMobileActiveTab('vault'), 'vault');
   assert.equal(resolveMobileActiveTab('exam'), 'exam');
+  assert.equal(resolveMobileActiveTab('ranking'), 'ranking');
   assert.equal(resolveMobileActiveTab('profile'), 'profile');
 
   // Otwarcie gier z zakładki mobilnej podświetla źródło
@@ -78,10 +79,10 @@ test('resolveMobileActiveTab podświetla zakładkę źródłową podczas otwarte
   assert.equal(resolveMobileActiveTab('games', 'games'), null);
   assert.equal(resolveMobileActiveTab('games', null), null);
 
-  // Ranking otwiera się na mobile ze Startu — podświetla zakładkę Start
-  assert.equal(resolveMobileActiveTab('ranking'), 'start');
-  assert.equal(resolveMobileActiveTab('ranking', 'start'), 'start');
-  assert.equal(resolveMobileActiveTab('ranking', null), 'start');
+  // Ranking ma własną zakładkę — źródło gier go nie przesłania
+  assert.equal(resolveMobileActiveTab('ranking', 'start'), 'ranking');
+  assert.equal(resolveMobileActiveTab('ranking', null), 'ranking');
+  assert.equal(resolveMobileActiveTab('requirements'), 'exam');
 });
 
 test('canLaunchGames i shouldClearGamesLaunch chronią lekcję oraz egzamin i czyszczą nieaktualny kontekst', () => {
@@ -93,7 +94,6 @@ test('canLaunchGames i shouldClearGamesLaunch chronią lekcję oraz egzamin i cz
   assert.equal(
     shouldClearGamesLaunch({
       activeTab: 'games',
-      activeSubject: 'math',
       lessonViewStage: 'none',
       examInProgress: false,
     }),
@@ -103,26 +103,6 @@ test('canLaunchGames i shouldClearGamesLaunch chronią lekcję oraz egzamin i cz
   assert.equal(
     shouldClearGamesLaunch({
       activeTab: 'learn',
-      activeSubject: 'math',
-      lessonViewStage: 'none',
-      examInProgress: false,
-    }),
-    true
-  );
-  // Zmiana przedmiotu na język polski/angielski czyści kontekst
-  assert.equal(
-    shouldClearGamesLaunch({
-      activeTab: 'games',
-      activeSubject: 'polish',
-      lessonViewStage: 'none',
-      examInProgress: false,
-    }),
-    true
-  );
-  assert.equal(
-    shouldClearGamesLaunch({
-      activeTab: 'games',
-      activeSubject: 'english',
       lessonViewStage: 'none',
       examInProgress: false,
     }),
@@ -132,7 +112,6 @@ test('canLaunchGames i shouldClearGamesLaunch chronią lekcję oraz egzamin i cz
   assert.equal(
     shouldClearGamesLaunch({
       activeTab: 'games',
-      activeSubject: 'math',
       lessonViewStage: 'tasks',
       examInProgress: false,
     }),
@@ -141,7 +120,6 @@ test('canLaunchGames i shouldClearGamesLaunch chronią lekcję oraz egzamin i cz
   assert.equal(
     shouldClearGamesLaunch({
       activeTab: 'games',
-      activeSubject: 'math',
       lessonViewStage: 'none',
       examInProgress: true,
     }),

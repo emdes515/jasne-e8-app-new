@@ -29,6 +29,7 @@ import { LessonView } from '../lesson/LessonView';
 import { VaultView } from '../vault/VaultView';
 import { ExamLobbyView } from '../exam/ExamLobbyView';
 import { RankingView } from '../ranking/RankingView';
+import { RequirementsView } from '../requirements/RequirementsView';
 import { ProfileShopView } from '../profile/ProfileShopView';
 import { FormulasBottomSheet } from '../formulas/FormulasBottomSheet';
 import { RescueMissionModal } from '../vault/RescueMissionModal';
@@ -47,7 +48,6 @@ export function AppShell() {
     state,
     activeTab,
     setActiveTab,
-    setSubject,
     lessonViewStage,
     selectedLessonId,
     secondsToNextHeart,
@@ -55,6 +55,7 @@ export function AppShell() {
     lessonAccountRequired,
     dismissLessonAccount,
     continueAfterSignIn,
+    setSubject,
   } = useAppState();
   const prefersReduced = useReducedMotion();
   const [examInProgress, setExamInProgress] = useState(false);
@@ -74,7 +75,6 @@ export function AppShell() {
 
   const launchIsStale = shouldClearGamesLaunch({
     activeTab,
-    activeSubject: state.activeSubject,
     lessonViewStage,
     examInProgress,
   });
@@ -119,9 +119,8 @@ export function AppShell() {
       if (!canLaunchGames({ lessonViewStage, examInProgress })) {
         return;
       }
-      if (state.activeSubject !== 'math') {
-        setSubject('math');
-      }
+      // `game` / `quickRound` launches target math games only; the catalog keeps the current subject.
+      if (launch.mode !== 'catalog' && state.activeSubject !== 'math') setSubject('math');
       const sourceTab = launch.sourceTab;
       setGamesLaunch(launch);
       setGamesReturnContext(
@@ -453,6 +452,7 @@ export function AppShell() {
                     )}
                     {activeTab === 'exam' && <ExamLobbyView onRunningChange={setExamInProgress} />}
                     {activeTab === 'ranking' && <RankingView />}
+                    {activeTab === 'requirements' && <RequirementsView />}
                     {activeTab === 'profile' && <ProfileShopView />}
                   </>
                 )}
