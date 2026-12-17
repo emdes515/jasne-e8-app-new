@@ -33,6 +33,31 @@ export interface FirestorePackSnapshot<T = unknown> {
  */
 let storagePacksDisabledBy402 = false;
 
+/**
+ * Short-circuit sesyjny: po pierwszym `permission-denied` (403) odczyty paczek
+ * z Firestore są pomijane do końca sesji — sesje gościa/offline spadają czysto
+ * do danych lokalnych zamiast spamować konsolę błędami 403.
+ */
+let firestorePacksDisabledBy403 = false;
+
+function isPermissionDeniedError(err: unknown): boolean {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (code === 'permission-denied' || code === 'ERR_PERMISSION_DENIED') return true;
+  if ((err as { status?: unknown } | null)?.status === 403) return true;
+  return (
+    err instanceof Error &&
+    /permission-denied|Missing or insufficient permissions/i.test(err.message)
+  );
+}
+
+function noteFirestorePackDenied(): void {
+  if (firestorePacksDisabledBy403) return;
+  firestorePacksDisabledBy403 = true;
+  console.warn(
+    'Firestore paczek treści zwrócił permission-denied (403) — pomijam odczyty paczek do końca sesji.'
+  );
+}
+
 const SUBJECT_CHAPTER_IDS: Record<SubjectId, readonly string[]> = {
   math: [
     'math_ch01',
@@ -175,6 +200,8 @@ function decodeFsPackSnapshot(raw: unknown): FirestorePackSnapshot | null {
 async function defaultFetchPackFromFirestore(
   packId: string
 ): Promise<FirestorePackSnapshot | null> {
+  if (firestorePacksDisabledBy403) return null;
+
   const db = getDb();
   if (db) {
     try {
@@ -182,7 +209,11 @@ async function defaultFetchPackFromFirestore(
       if (snap.exists()) {
         return decodeFsPackSnapshot(snap.data());
       }
-    } catch {
+    } catch (err) {
+      if (isPermissionDeniedError(err)) {
+        noteFirestorePackDenied();
+        return null;
+      }
       // Spróbuj fallbacku REST poniżej
     }
   }
@@ -192,6 +223,10 @@ async function defaultFetchPackFromFirestore(
     const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
     const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/content/packs/${packId}`;
     const res = await fetch(url);
+    if (res.status === 403) {
+      noteFirestorePackDenied();
+      return null;
+    }
     if (!res.ok) return null;
     const raw = (await res.json()) as { fields?: Record<string, unknown> };
     return raw.fields ? decodeFsPackSnapshot(decodeFsMap(raw.fields)) : null;
@@ -332,7 +367,13 @@ export function createContentPackService(
     }
 
     // 2) Firestore: 1 dokument na paczkę (`content/packs/{packId}`), potem cache => 0 readów.
-    const fsPack = await deps.fetchPackFromFirestore(packId).catch(() => null);
+    //    Po pierwszym 403 (permission-denied) Firestore paczek jest pomijany do końca sesji.
+    const fsPack = firestorePacksDisabledBy403
+      ? null
+      : await deps.fetchPackFromFirestore(packId).catch((err: unknown) => {
+          if (isPermissionDeniedError(err)) noteFirestorePackDenied();
+          return null;
+        });
     if (fsPack && isPlausiblePack(fsPack.data) && !isStaleFirestorePack(fsPack, manifest)) {
       const data = fsPack.data as T;
       await setCachedPack({
@@ -431,6 +472,11 @@ export function createContentPackService(
 /** Wyłącznie do testów: czyści sesyjny short-circuit po HTTP 402. */
 export function __resetStoragePacksShortCircuitForTests(): void {
   storagePacksDisabledBy402 = false;
+}
+
+/** Wyłącznie do testów: czyści sesyjny short-circuit po 403 (permission-denied). */
+export function __resetFirestorePacksShortCircuitForTests(): void {
+  firestorePacksDisabledBy403 = false;
 }
 
 export const contentPackService = createContentPackService();
