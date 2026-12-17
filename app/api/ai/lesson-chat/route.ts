@@ -7,6 +7,11 @@ import {
   type LessonChatModel,
 } from '../../../../src/lib/aiLessonChat';
 import { getFirebaseAdminApp, getFirebaseAdminFirestore } from '../../../../src/lib/firebaseAdmin';
+import {
+  chatWithMistral,
+  isMistralConfigured,
+  MistralApiError,
+} from '../../../../src/lib/mistralAi';
 import { checkSharedWaitlistRateLimit } from '../../../../src/lib/waitlistRateLimit';
 
 export const runtime = 'nodejs';
@@ -97,6 +102,34 @@ function getVertexModel(): LessonChatModel | null {
   };
 }
 
+function getMistralLessonChatModel(): LessonChatModel | null {
+  if (!isMistralConfigured()) return null;
+  return async (input, signal, stage = 'theory') => {
+    try {
+      return await chatWithMistral({
+        systemPrompt: getLessonChatSystemInstruction(stage),
+        messages: [{ role: 'user', content: input }],
+        signal,
+        maxTokens: LESSON_CHAT_MAX_OUTPUT_TOKENS,
+        temperature: 0.3,
+      });
+    } catch (error) {
+      if (
+        error instanceof MistralApiError &&
+        error.status !== undefined &&
+        [401, 403, 404].includes(error.status)
+      ) {
+        throw new LessonChatError('ai_unavailable');
+      }
+      throw new LessonChatError('ai_failed');
+    }
+  };
+}
+
+function getLessonChatModel(): LessonChatModel | null {
+  return getVertexModel() ?? getMistralLessonChatModel();
+}
+
 export const POST = createLessonChatHandler({
   getServices: () => {
     const app = getFirebaseAdminApp();
@@ -115,5 +148,5 @@ export const POST = createLessonChatHandler({
   },
   checkRateLimit: (uid) =>
     checkSharedWaitlistRateLimit('ai:lesson-chat', uid, 12, 10 * 60_000, { failClosed: true }),
-  getModel: getVertexModel,
+  getModel: getLessonChatModel,
 });

@@ -304,6 +304,8 @@ function TaskRunnerQuestion() {
             studentAnswer: answer,
             expectedResult: rubric.expectedResult,
             explanationSteps: currentTask.explanationSteps ?? [],
+            openKind: currentTask.openKind,
+            writingRubric: currentTask.writingRubric,
           }, rubric)
         : Promise.resolve(evaluateVisualWork(answer, rubric.expectedResult, rubric.resultOnly)),
       new Promise<void>((resolve) => window.setTimeout(resolve, uiDelay)),
@@ -584,6 +586,21 @@ function TaskRunnerQuestion() {
               >
                 {/* Topic Kicker & Question Prompt */}
                 <div>
+                  {currentTask.passage && (
+                    <div className="mb-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                      <div className="text-xs font-extrabold uppercase tracking-wide font-display text-[var(--text-secondary)]">
+                        {currentTask.passage.title}
+                      </div>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]">
+                        {currentTask.passage.text}
+                      </p>
+                      {currentTask.passage.source && (
+                        <div className="mt-2 text-xs text-[var(--text-secondary)]">
+                          Źródło: {currentTask.passage.source}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-relaxed">
                     <MathText text={currentTask.prompt} />
                   </div>

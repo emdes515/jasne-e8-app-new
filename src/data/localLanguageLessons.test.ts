@@ -35,7 +35,7 @@ test('13 działów PL/EN ma po co najmniej 5 lokalnych zadań zapasowych', () =>
     );
   }
   assert.equal(Object.keys(LOCAL_LANGUAGE_FALLBACK_TASKS).length, EXPECTED_CHAPTERS.length);
-  assert.equal(allTasks().length, 65);
+  assert.equal(allTasks().length, 73);
 });
 
 test('każde zadanie ma unikalne ID, origin jasne_original i niepuste wskazówki', () => {
@@ -94,8 +94,59 @@ test('odpowiedzi i opcje są poprawne dla typu zadania', () => {
         reasonIds.includes(match[1]),
         `${task.id}: część uzasadnienia spoza listy uzasadnień`
       );
+    } else if (task.type === 'open') {
+      assert.ok(task.writingRubric, `${task.id}: zadanie otwarte bez writingRubric`);
+      assert.ok(
+        task.writingRubric.criteria.length >= 3,
+        `${task.id}: rubryka pisemna ma mieć co najmniej 3 kryteria`
+      );
+      assert.ok(
+        task.writingRubric.criteria.every((c) => c.trim().length > 0),
+        `${task.id}: puste kryterium w rubryce`
+      );
+      assert.ok(task.writingRubric.minWords > 0, `${task.id}: minWords musi być dodatnie`);
+      if (task.writingRubric.maxWords !== undefined) {
+        assert.ok(
+          task.writingRubric.minWords <= task.writingRubric.maxWords,
+          `${task.id}: minWords > maxWords`
+        );
+      }
+      assert.ok(!task.openKind, `${task.id}: zadanie językowe nie może mieć matematycznego openKind`);
     } else {
       assert.fail(`${task.id}: nieoczekiwany typ zadania ${task.type}`);
     }
+  }
+});
+
+test('zadania czytania mają niepusty fragment, a pisemne rubrykę — w każdym z 4 działów', () => {
+  const READING_WRITING_CHAPTERS = ['pol_ch01', 'pol_ch07', 'eng_ch05', 'eng_ch06'] as const;
+
+  const passageTasks = allTasks().filter(([, task]) => task.passage);
+  const writingTasks = allTasks().filter(([, task]) => task.writingRubric);
+
+  assert.equal(passageTasks.length, 4, 'oczekiwano 4 zadań czytania ze fragmentem');
+  assert.equal(writingTasks.length, 4, 'oczekiwano 4 zadań pisemnych z rubryką');
+
+  for (const [, task] of passageTasks) {
+    assert.ok(task.passage!.text.trim().length >= 200, `${task.id}: fragment czytania zbyt krótki`);
+    assert.ok(task.passage!.title.trim().length > 0, `${task.id}: fragment bez tytułu`);
+    assert.equal(task.type, 'abcd', `${task.id}: zadanie czytania ma być zamknięte (abcd)`);
+    assert.ok(!task.writingRubric, `${task.id}: zadanie czytania nie może mieć rubryki pisemnej`);
+  }
+
+  for (const [, task] of writingTasks) {
+    assert.equal(task.type, 'open', `${task.id}: zadanie pisemne ma być typu open`);
+    assert.ok(!task.passage, `${task.id}: zadanie pisemne nie powinno mieć fragmentu czytania`);
+  }
+
+  for (const chapterId of READING_WRITING_CHAPTERS) {
+    assert.ok(
+      passageTasks.some(([c]) => c === chapterId),
+      `${chapterId}: brak zadania czytania ze fragmentem`
+    );
+    assert.ok(
+      writingTasks.some(([c]) => c === chapterId),
+      `${chapterId}: brak zadania pisemnego z rubryką`
+    );
   }
 });

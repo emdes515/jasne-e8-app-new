@@ -1,7 +1,9 @@
 // src/services/ai/aiTutorMock.ts
 
-import { OpenTaskRubric } from '../../types/domain';
+import { OpenEvalContext, OpenTaskRubric, WritingRubric } from '../../types/domain';
 import { AiTutorEvaluationResult, IAiTutorService } from '../../types/repositories';
+
+export type { OpenEvalContext };
 
 export const MOCK_AI_LATENCY_MS = 700;
 /** Docelowy czas animacji analizy AI w UI zadań otwartych (5 s — zbliżony do realnego modelu). */
@@ -113,8 +115,157 @@ function isSingleNumberOnlyResponse(tokens: string[]): {
 
 /**
  * Deterministic evaluation of an open task strictly following Master Spec Section 7.6 & AC-A1..AC-A5.
+ *
+ * For language tasks (`subjectId !== 'math'` or an explicit `writingRubric`) the answer is scored
+ * with a deterministic writing rubric scorer instead of the mathematical result/keywords check.
  */
 export function evaluateOpenTaskDeterministic(
+  userAnswer: string,
+  rubric: OpenTaskRubric,
+  context?: OpenEvalContext
+): AiTutorEvaluationResult {
+  if (context?.writingRubric || (context?.subjectId && context.subjectId !== 'math')) {
+    return scoreWritingAnswer(userAnswer, rubric, context.writingRubric);
+  }
+  return evaluateMathOpenTask(userAnswer, rubric);
+}
+
+function scoreWritingAnswer(
+  userAnswer: string,
+  rubric: OpenTaskRubric,
+  writingRubric?: WritingRubric
+): AiTutorEvaluationResult {
+  const trimmed = userAnswer.trim();
+  if (!trimmed) {
+    return {
+      score: 0,
+      maxScore: 2,
+      feedback: 'Odpowiedź jest pusta — napisz pracę zgodnie z poleceniem.',
+      matchedKeywords: [],
+      expectedResultFound: false,
+      isSimulatedPhase1: true,
+      label: 'Sprawdzanie offline',
+    };
+  }
+
+  const minWords = writingRubric?.minWords ?? 50;
+  const maxWords = writingRubric?.maxWords;
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+  const paragraphs = trimmed
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const lowered = trimmed.toLowerCase();
+  const greetingFound = WRITING_GREETING_MARKERS.some((m) => lowered.includes(m));
+  const closingFound = WRITING_CLOSING_MARKERS.some((m) => lowered.includes(m));
+  const { tokens } = normalizeForAiTutor(userAnswer);
+  const argumentMarkersFound = WRITING_ARGUMENT_MARKERS.filter((m) =>
+    tokens.includes(m)
+  );
+
+  const matchedRubricKeywords = rubric.keywords.filter((kw) => containsWholeToken(tokens, kw));
+  const lengthOk = wordCount >= minWords && (maxWords === undefined || wordCount <= maxWords);
+  const sentenceCount = (trimmed.match(/[.!?]+/g) ?? []).length;
+  const structureOk =
+    (greetingFound && closingFound) || paragraphs.length >= 2 || sentenceCount >= 3;
+  const argumentsOk = argumentMarkersFound.length >= 2;
+
+  if (wordCount < Math.max(10, Math.round(minWords * 0.6))) {
+    return {
+      score: 0,
+      maxScore: 2,
+      feedback: `Praca jest zbyt krótka (${wordCount} słów, min. ${minWords}) — rozwiń treść zgodnie z poleceniem.`,
+      matchedKeywords: matchedRubricKeywords,
+      expectedResultFound: false,
+      isSimulatedPhase1: true,
+      label: 'Sprawdzanie offline',
+    };
+  }
+
+  const positives: string[] = [];
+  if (lengthOk) positives.push(`długość OK (${wordCount} słów)`);
+  if (greetingFound) positives.push('zwrot powitalny');
+  if (closingFound) positives.push('zwrot kończący');
+  if (paragraphs.length >= 2) positives.push(`${paragraphs.length} akapity`);
+  else if (sentenceCount >= 3) positives.push(`${sentenceCount} zdania`);
+  if (argumentsOk) positives.push('argumenty z łącznikami');
+
+  if (lengthOk && structureOk && argumentsOk) {
+    return {
+      score: 2,
+      maxScore: 2,
+      feedback: `Sprawdzanie offline (bez AI): praca spełnia kryteria — ${positives.join(', ')}. Porównaj ją jeszcze z wzorem i sprawdź błędy językowe.`,
+      matchedKeywords: [...matchedRubricKeywords, ...argumentMarkersFound],
+      expectedResultFound: false,
+      isSimulatedPhase1: true,
+      label: 'Sprawdzanie offline',
+    };
+  }
+
+  const missing: string[] = [];
+  if (!lengthOk) missing.push(`długość (${wordCount}/${minWords} słów)`);
+  if (!structureOk) missing.push('struktura (powitanie i zakończenie lub 2+ akapity)');
+  if (!argumentsOk) missing.push('wyraźne argumenty z łącznikami (np. „ponieważ”, „uważam”)');
+
+  const score = wordCount >= Math.round(minWords * 0.6) && (structureOk || argumentsOk) ? 1 : 0;
+  return {
+    score: score as 0 | 1,
+    maxScore: 2,
+    feedback: `Sprawdzanie offline (bez AI): do poprawy — ${missing.join(', ')}. Pełna ocena merytoryczna wymaga nauczyciela lub AI online.`,
+    matchedKeywords: [...matchedRubricKeywords, ...argumentMarkersFound],
+    expectedResultFound: false,
+    isSimulatedPhase1: true,
+    label: 'Sprawdzanie offline',
+  };
+}
+
+const WRITING_GREETING_MARKERS = [
+  'cześć',
+  'cześć!',
+  'dzień dobry',
+  'szanowni',
+  'drogi',
+  'droga',
+  'hej',
+  'witaj',
+  'dear',
+  'hi',
+  'hello',
+];
+
+const WRITING_CLOSING_MARKERS = [
+  'pozdrawiam',
+  'do zobaczenia',
+  'do usłyszenia',
+  'z poważaniem',
+  'z wyrazami szacunku',
+  'best regards',
+  'regards',
+  'see you',
+  'bye',
+];
+
+const WRITING_ARGUMENT_MARKERS = [
+  'poniewaz',
+  'dlatego',
+  'przede wszystkim',
+  'uwazam',
+  'moim zdaniem',
+  'wedlug mnie',
+  'na przyklad',
+  'po pierwsze',
+  'because',
+  'i think',
+  'in my opinion',
+  'for example',
+  'that is why',
+  'moreover',
+  'firstly',
+];
+
+function evaluateMathOpenTask(
   userAnswer: string,
   rubric: OpenTaskRubric
 ): AiTutorEvaluationResult {
@@ -239,18 +390,20 @@ export function evaluateOpenTaskDeterministic(
 export class MockAiTutorService implements IAiTutorService {
   evaluateOpenTaskSync(
     userAnswer: string,
-    rubric: OpenTaskRubric
+    rubric: OpenTaskRubric,
+    context?: OpenEvalContext
   ): AiTutorEvaluationResult {
-    return evaluateOpenTaskDeterministic(userAnswer, rubric);
+    return evaluateOpenTaskDeterministic(userAnswer, rubric, context);
   }
 
   async evaluateOpenTask(
     userAnswer: string,
     rubric: OpenTaskRubric,
-    latencyMs: number = MOCK_AI_LATENCY_MS
+    latencyMs: number = MOCK_AI_LATENCY_MS,
+    context?: OpenEvalContext
   ): Promise<AiTutorEvaluationResult> {
     await new Promise((resolve) => setTimeout(resolve, latencyMs));
-    return evaluateOpenTaskDeterministic(userAnswer, rubric);
+    return evaluateOpenTaskDeterministic(userAnswer, rubric, context);
   }
 }
 
