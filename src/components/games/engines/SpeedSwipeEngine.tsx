@@ -11,6 +11,7 @@ import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, Flame, XCircle } from 'lucide-react';
 import type { SpeedSwipeConfig } from '../../../types/games';
 import { getComboMultiplier } from '../../../lib/gamification';
+import { soundEngine } from '../../../services/audio/soundEngine';
 import type { GameEngineRoundController } from './GameEngineHost';
 import { GameTile } from './GameEngineHost';
 import { MathText } from '../../ui/MathText';
@@ -88,6 +89,8 @@ export interface SpeedSwipeEngineProps {
 
 const WRONG_FEEDBACK_MS = 1400;
 const CORRECT_FEEDBACK_MS = 350;
+/** Próg niskiego czasu rundy — poniżej niego (raz na rundę) gra dźwięk `timerWarning`. */
+const TIMER_WARNING_SEC = 15;
 const CARD_DEPARTURE = {
   left: { x: -110, y: 0, rotate: -9, opacity: 0 },
   right: { x: 110, y: 0, rotate: 9, opacity: 0 },
@@ -115,6 +118,7 @@ export function SpeedSwipeEngine({
   const indexRef = useRef(0);
   const inputLockedRef = useRef(false);
   const finishedRef = useRef(false);
+  const timerWarningPlayedRef = useRef(false);
 
   const card = config.cards[index];
 
@@ -227,12 +231,21 @@ export function SpeedSwipeEngine({
     }
     const endAt = Date.now() + config.secondsLimit * 1000;
     endAtRef.current = endAt;
+    timerWarningPlayedRef.current = false;
 
     const interval = setInterval(() => {
       if (endAtRef.current === null || finishedRef.current) return;
       const msLeft = endAtRef.current - Date.now();
       const secLeft = Math.max(0, Math.ceil(msLeft / 1000));
       setRemainingSec(secLeft);
+      if (
+        !timerWarningPlayedRef.current &&
+        secLeft <= TIMER_WARNING_SEC &&
+        secLeft > 0
+      ) {
+        timerWarningPlayedRef.current = true;
+        soundEngine.play('timerWarning');
+      }
       if (msLeft <= 0) {
         clearInterval(interval);
         if (!finishedRef.current) {
