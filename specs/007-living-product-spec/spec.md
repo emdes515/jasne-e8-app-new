@@ -26,7 +26,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 ### Przypadki brzegowe
 
-- Gdy Firebase Storage zwraca HTTP 402 lub zabraknie sieci, aplikacja korzysta z zapisanej paczki. Dla niedostępnych działów językowych ma też lokalne lekcje z jednym ćwiczeniem. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
+- Gdy Firebase Storage zwraca HTTP 402 lub zabraknie sieci, aplikacja korzysta z zapisanej paczki. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
 - Gdy filtr mini-arkusza zwraca za mało zadań, uczeń może uruchomić krótszy zestaw. Przy zerze wyników przycisk startu jest nieaktywny.
 - Ponowne przesłanie zakończenia tej samej rozliczonej sesji Surfera zwraca poprzedni wynik bez powtórnej nagrody.
 
@@ -56,7 +56,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 #### Nauka
 
 - **FR-06.** Teoria Bento obejmuje cztery karty. Na matematyce są to „Esencja”, „Wzory”, „Przykład” i „Pułapka E8”. Na językach nazwy zależą od materiału, np. lektura ma streszczenie, bohaterów i motywy, argument oraz pułapkę.
-- **FR-07.** Na ostatniej karcie poza trybem powtórki aplikacja osadza minigrę, jeśli dział ma przypisaną rozgrzewkę. Obecne zestawy par dotyczą matematyki.
+- **FR-07.** Na ostatniej karcie poza trybem powtórki aplikacja osadza minigrę, jeśli dział ma przypisaną rozgrzewkę. Obecne zestawy par dotyczą matematyki. Działy językowe mają własne gry działowe w Nauce i katalogu Gier (Memory, Blitz, Error Hunt, Pary, Oś czasu oraz Surfer z pulą pytań językowych). Uruchomienie gry zapamiętuje przedmiot i dział, a powrót przywraca widok źródłowy, wybrany dział i fokus klawiatury.
 - **FR-08.** Uczeń może skorzystać z gotowych wskazówek. Czat z Lumi (AI Tutor) wymaga konta ucznia i Pass E8 Pro. Uwzględnia kontekst teorii lub zadania. Odblokowanie QA nie przyznaje Pro.
 
 #### Gry
@@ -72,9 +72,9 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 | Pary (Pairs) | `pair_connect` | Łączy widoczne elementy, np. słowo i tłumaczenie. | Polski, angielski |
 | Oś czasu (Timeline) | `step_builder` | Porządkuje lektury lub epoki chronologicznie. | Polski |
 
-- **FR-10.** Gra zapamiętuje lokalnie poziom łatwy, średni (domyślny) lub trudny. Zależnie od gry zmienia się tempo, liczba elementów, czas lub dostępność podpowiedzi. Blitz daje odpowiednio 80, 60 lub 45 sekund.
+- **FR-10.** Gra zapamiętuje lokalnie poziom łatwy, średni (domyślny) lub trudny. Zależnie od gry zmienia się tempo, liczba elementów, czas lub dostępność podpowiedzi. Blitz daje odpowiednio 80, 60 lub 45 sekund i gra sygnał `timerWarning` raz na rundę, gdy zostanie 15 sekund.
 - **FR-11.** Surfer ma trzy tory. Gracz zaczyna z trzema tarczami, a co pięć trafień z rzędu odzyskuje jedną do limitu trzech. Utrata ostatniej kończy rundę. Gość lub gracz offline trenuje bez nagród serwerowych.
-- **FR-12.** Serwer odtwarza bieg z zapisu akcji, wartości początkowej generatora, wersji puli i poziomu trudności. Wylicza wynik, aktualizuje rekordy i rozlicza XP oraz monety z uwzględnieniem dziennego limitu.
+- **FR-12.** Serwer odtwarza bieg z zapisu akcji, wartości początkowej generatora, wersji puli i poziomu trudności. Wylicza wynik, aktualizuje rekordy i rozlicza XP oraz monety z uwzględnieniem dziennego limitu. Dźwięk monet gra tylko przy rzeczywistej nagrodzie, a powtórzone wyzwolenia w ciągu 600 ms scalają się w jeden.
 
 #### Start i regularność nauki
 
@@ -84,7 +84,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 #### Egzamin, Ranking i Wymagania E8
 
-- **FR-16.** Zakładka „Arkusze” udostępnia opublikowane arkusze CKE z co najmniej jednym dostępnym zadaniem. Mini-arkusz pozwala wybrać dział, źródło i wariant 5 zadań na 15 minut lub 8 na 25 minut. Baza zadań filtruje po źródle, dziale i roczniku.
+- **FR-16.** Zakładka „Arkusze” udostępnia opublikowane arkusze CKE z co najmniej jednym dostępnym zadaniem. Mini-arkusz pozwala wybrać dział, źródło i wariant 5 zadań na 15 minut lub 8 na 25 minut. Baza zadań filtruje po źródle, dziale i roczniku oraz pokazuje kartę „Popraw 3 błędy” wg aktywnego przedmiotu — uruchamia sesję z Banku błędów (do 3 zadań) z chipami opanowania 0/2 → 2/2.
 - **FR-17.** Liga XP w trybie online porządkuje graczy według XP. Widok demonstracyjny używa przykładowych graczy i punktów E8. Tablica Surfera korzysta z wyników rozliczonych przez serwer. Sam rekord treningowy nie wystarcza do publikacji.
 - **FR-18.** Na obu tablicach profil gracza poniżej 16 lat lub z wyłączoną widocznością (`leaderboardOptIn=false`) ma dla innych nazwę „Uczeń E8” i ukryte wyposażenie awatara. Właściciel widzi swoje dane.
 - **FR-19.** „Wymagania E8” pokazują odliczanie, zakres materiału i harmonogram CKE 2027. W aplikacji zapisano egzaminy od godz. 9.00 — 10 maja polski (150 min), 11 maja matematyka (125 min), 12 maja język obcy (110 min). Termin dodatkowy przypada na 9–11 czerwca, wyniki na 6 lipca.
@@ -100,7 +100,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 ### Mierzalne wyniki
 
-- **SC-01.** W QA na urządzeniu bez zapisanych paczek przy HTTP 402 ze Storage uczeń może otworzyć ćwiczenia w 7 działach polskiego i 6 angielskiego.
+- **SC-01.** W QA na urządzeniu bez zapisanych paczek przy HTTP 402 ze Storage uczeń może otworzyć ćwiczenia w 7 działach polskiego i 6 angielskiego — 65 lokalnych zadań po 5 na dział.
 - **SC-02.** W QA uczeń bez serc może rozpocząć lekcję z ponad 6 zadaniami i przejść do ostatniego. Po wyłączeniu QA ten sam zestaw przy dostępnych sercach daje najwyżej 6 zadań w mikrolekcji.
 - **SC-03.** Katalog pokazuje 3 gry na matematyce, 6 na polskim i 5 na angielskim. Po powrocie do gry na tym samym urządzeniu uczeń widzi wybrany poziom.
 - **SC-04.** Na obu tablicach drugi użytkownik widzi zamaskowany profil piętnastolatka. Trening z wyższym wynikiem nie zastępuje zweryfikowanego rekordu.
