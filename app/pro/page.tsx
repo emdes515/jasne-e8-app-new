@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
-import { ArrowDown, ArrowRight, BookOpen, Check, Headphones, Heart, Lightbulb, ShieldCheck, Target } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, Check, Headphones, Heart, Lightbulb, ScanLine, ShieldCheck, Target } from 'lucide-react';
 import { LumiMascot } from '../../src/components/mascot/LumiMascot';
 import { FreeAccountAction, WaitlistPageFooter, WaitlistPageHeader, WaitlistThemeSync } from './FreeAccountAction';
 import { ShareGuardianInfoButton } from './ShareGuardianInfoButton';
@@ -10,20 +10,21 @@ import styles from './pro.module.css';
 export const metadata: Metadata = {
   title: 'Porównanie planów | JASNE E8',
   description:
-    'Przygotowanie do Egzaminu Ósmoklasisty (E8): matematyka, język polski, język angielski, AI Tutor i arkusze E8 dostępne od premiery. Zobacz darmowe konto i Pass E8 Pro.',
+    'Przygotowanie do Egzaminu Ósmoklasisty (E8): matematyka, język polski, język angielski, Lumi AI Tutor i arkusze CKE. Darmowe konto lub Pass E8 Pro 29 zł/mc.',
 };
 
 const freeFeatures = [
-  'Lekcje i zadania z matematyki, języka polskiego i języka angielskiego',
-  'Zapisane zadania i powtórki z Banku błędów',
-  'Odzyskiwanie serc w Misji ratunkowej',
+  'Trzy przedmioty: matematyka, język polski i język angielski',
+  'Lekcje Bento i zadania z Bankiem błędów',
+  'Gry 3D w ramach powtórek',
   'Start bez podawania karty płatniczej',
 ];
 
 const proFeatures = [
-  { icon: Heart, title: 'Nielimitowane próby w sesji', detail: 'Rozwiązywanie zadań bez limitu serc.' },
-  { icon: Lightbulb, title: 'AI Tutor krok po kroku', detail: 'Wskazówki i omówienie toku rozwiązania przy trudniejszych zadaniach.' },
-  { icon: Headphones, title: 'Pełne arkusze E8 i nagrania audio', detail: 'Całe zestawy egzaminacyjne, w tym zadania ze słuchu z języka angielskiego.' },
+  { icon: Heart, title: 'Brak limitów', detail: 'Rozwiązujesz zadania bez serc i bez limitu prób.' },
+  { icon: Lightbulb, title: 'Lumi AI Tutor 24/7', detail: 'Nielimitowane rozmowy: wskazówki i omówienie rozwiązania krok po kroku, o każdej porze.' },
+  { icon: ScanLine, title: 'OCR zdjęć pisma odręcznego', detail: 'Zrób zdjęcie własnego rozwiązania — Mistral OCR odczyta pismo i sprawdzi odpowiedź.' },
+  { icon: Headphones, title: 'Czytanie, pisanie i słuchanie EN', detail: 'Pełne arkusze CKE z nagraniami do słuchania i pełnym sprawdzaniem wypracowań.' },
   { icon: Target, title: 'Powtórki dopasowane do błędów', detail: 'Zestawy zadań z tematów, które wymagają utrwalenia przed egzaminem.' },
 ];
 
@@ -39,8 +40,10 @@ export default function ProPage() {
             <div className={styles.heroCopy}>
               <h1 id="pro-title">Przygotuj się do <em>egzaminu ósmoklasisty</em></h1>
               <p>
-                Od premiery możesz ćwiczyć matematykę, język polski i język angielski. Pass E8 Pro obejmuje też
-                pełne arkusze, nagrania audio i pomoc AI Tutora krok po kroku.
+                Od premiery ćwiczysz matematykę, język polski i język angielski
+                z lekcjami Bento i grami 3D. Pass E8 Pro (29 zł/mc) dodaje
+                Lumi AI Tutora 24/7, OCR zdjęć pisma odręcznego i pełne
+                sprawdzanie wypracowań CKE.
               </p>
               <a href="#plany" className={styles.jump}>Porównaj plany <ArrowDown size={17} aria-hidden="true" /></a>
             </div>
@@ -71,7 +74,7 @@ export default function ProPage() {
                   <span className={styles.status}>50% zniżki z listy startowej</span>
                 </div>
                 <h3>Pass E8 Pro</h3>
-                <p className={styles.cardSubtitle}>Wszystko z bezpłatnego konta oraz dodatkowe funkcje</p>
+                <p className={styles.cardSubtitle}>Wszystko z bezpłatnego konta oraz dodatkowe funkcje — <strong>29 zł/mc</strong></p>
                 <ul className={styles.features}>
                   {proFeatures.map(({ icon: Icon, title, detail }) => (
                     <li key={title}>
@@ -81,8 +84,9 @@ export default function ProPage() {
                   ))}
                 </ul>
                 <p className={styles.note}>
-                  Po potwierdzonym zapisie otrzymasz indywidualny kod (J8-XXXX-XXXX). Od premiery daje 50%
-                  zniżki na pierwsze 2 miesiące.
+                  29 zł miesięcznie, bez umowy. Po potwierdzonym zapisie
+                  otrzymasz indywidualny kod (J8-XXXX-XXXX) — od premiery daje
+                  50% zniżki na pierwsze 2 miesiące.
                 </p>
                 <Link href="/#rezerwacja" className={`${styles.jump} mt-3`}>
                   Zarezerwuj -50% na liście startowej <ArrowRight size={17} aria-hidden="true" />
