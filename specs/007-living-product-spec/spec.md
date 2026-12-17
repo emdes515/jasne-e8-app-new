@@ -1,0 +1,117 @@
+# JASNE E8 — specyfikacja aplikacji ucznia
+
+**Gałąź** `feat/living-product-spec` · **Stan** 17 grudnia 2026 r. · **Baza** `origin/main` (`96dcadd`)
+
+Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
+
+## Scenariusze użytkownika i testy
+
+### 1. Uczeń wraca do nauki (P1)
+
+1. Uczeń wybiera przedmiot, otwiera lekcję i przerywa ją na karcie teorii. Po powrocie „Następny krok” na ekranie Start pozwala wznowić lekcję.
+2. Po przejściu przez cztery karty uczeń rozwiązuje zadania. W lekcji matematyki z rozgrzewką może wcześniej połączyć pary bez utraty serc.
+3. Jeżeli nie ma rozpoczętej rekomendowanej lekcji, uczeń z błędami otrzymuje skrót do powtórki. Przy pustym Banku błędów widzi propozycję rundy Surfera.
+
+### 2. Uczeń sprawdza przygotowanie do egzaminu (P1)
+
+1. Uczeń wybiera przedmiot i otwiera dostępny arkusz CKE. Po oddaniu pracy sprawdza podsumowanie i wynik w historii.
+2. Aby przećwiczyć jeden dział, ustawia długość i źródło zadań w mini-arkuszu. Przed startem widzi rzeczywistą liczbę zadań, punkty i czas.
+3. W Bazie zadań wybiera „Tylko prawdziwe CKE” oraz rocznik. Może rozwiązać pojedyncze zadanie z wyników.
+
+### 3. Uczeń porównuje rekordy (P2)
+
+1. Gość rozgrywa trening Surfera. Zalogowany uczeń online rozpoczyna sesję serwerową i kończy bieg.
+2. Uczeń porównuje potwierdzony rekord z wynikami innych graczy. Po przełączeniu na Ligę XP widzi klasyfikację według doświadczenia.
+3. Właściciel prywatnego profilu rozpoznaje własny wpis. Inny odbiorca widzi wynik z zamaskowaną tożsamością.
+
+### Przypadki brzegowe
+
+- Gdy Firebase Storage zwraca HTTP 402 lub zabraknie sieci, aplikacja korzysta z zapisanej paczki. Dla niedostępnych działów językowych ma też lokalne lekcje z jednym ćwiczeniem. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
+- Gdy filtr mini-arkusza zwraca za mało zadań, uczeń może uruchomić krótszy zestaw. Przy zerze wyników przycisk startu jest nieaktywny.
+- Ponowne przesłanie zakończenia tej samej rozliczonej sesji Surfera zwraca poprzedni wynik bez powtórnej nagrody.
+
+## Wymagania
+
+### Wymagania funkcjonalne
+
+#### Przedmioty, zadania i dostęp
+
+- **FR-01.** Aktywny przedmiot określa ścieżkę Nauki, katalog Gier i pulę Egzaminu. Matematyka (`math`) ma 7 działów, język polski (`polish`) 7, a język angielski (`english`) 6.
+- **FR-02.** Paczki obsługują siedem typów zadań CKE. Matematyka zawiera przykłady wszystkich siedmiu.
+
+| Typ w paczce | Odpowiedź ucznia |
+| --- | --- |
+| `single_choice` | Wybór jednej opcji |
+| `true_false_multi` | Ocena prawdziwości kilku zdań |
+| `dual_choice` | Dwa powiązane wybory |
+| `choice_with_reason` | Wybór odpowiedzi i uzasadnienia |
+| `numeric_input` | Wpisanie liczby |
+| `open_calculation` | Zapis obliczeń i wyniku |
+| `open_proof` | Przedstawienie rozumowania lub dowodu |
+
+- **FR-03.** Pole `origin.kind` rozróżnia oryginał CKE (`cke_official`), wariant JASNE (`jasne_cke_variant`) i zadanie autorskie (`jasne_original`). Odznaka arkusza wymaga oryginału z ustalonym rokiem i sesją.
+- **FR-04.** Tryb QA jest domyślnie aktywny. Tylko `NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS=false` go wyłącza. W QA ścieżka Nauki otwiera wszystkie lekcje, sesja obejmuje pełną listę zadań, a brak serc jej nie blokuje.
+- **FR-05.** Po wyłączeniu QA gość ma dostęp do pierwszej lekcji każdego przedmiotu. Mikrolekcja obejmuje do 6 zadań, w pierwszej kolejności z Banku błędów. Przy zerze serc sesje kolejnych lekcji są zablokowane.
+
+#### Nauka
+
+- **FR-06.** Teoria Bento obejmuje cztery karty. Na matematyce są to „Esencja”, „Wzory”, „Przykład” i „Pułapka E8”. Na językach nazwy zależą od materiału, np. lektura ma streszczenie, bohaterów i motywy, argument oraz pułapkę.
+- **FR-07.** Na ostatniej karcie poza trybem powtórki aplikacja osadza minigrę, jeśli dział ma przypisaną rozgrzewkę. Obecne zestawy par dotyczą matematyki.
+- **FR-08.** Uczeń może skorzystać z gotowych wskazówek. Czat z Lumi (AI Tutor) wymaga konta ucznia i Pass E8 Pro. Uwzględnia kontekst teorii lub zadania. Odblokowanie QA nie przyznaje Pro.
+
+#### Gry
+
+- **FR-09.** Gry dostępne w katalogu korzystają z sześciu silników. Wybór zależy od przedmiotu.
+
+| Gra | Silnik | Zadanie gracza | Przedmioty |
+| --- | --- | --- | --- |
+| Lumi Surfer 3D | `lumi_math_surfer` | Zmienia tor, wybiera bramkę z odpowiedzią i omija przeszkody. | Wszystkie trzy |
+| Memory | `memory_match` | Odsłania pasujące karty. | Wszystkie trzy |
+| Blitz | `speed_swipe` | Wybiera odpowiedzi pod presją czasu. | Wszystkie trzy |
+| Error Hunt | `error_hunt` | Wskazuje błędy w tekście i poznaje reguły. | Polski, angielski |
+| Pary (Pairs) | `pair_connect` | Łączy widoczne elementy, np. słowo i tłumaczenie. | Polski, angielski |
+| Oś czasu (Timeline) | `step_builder` | Porządkuje lektury lub epoki chronologicznie. | Polski |
+
+- **FR-10.** Gra zapamiętuje lokalnie poziom łatwy, średni (domyślny) lub trudny. Zależnie od gry zmienia się tempo, liczba elementów, czas lub dostępność podpowiedzi. Blitz daje odpowiednio 80, 60 lub 45 sekund.
+- **FR-11.** Surfer ma trzy tory. Gracz zaczyna z trzema tarczami, a co pięć trafień z rzędu odzyskuje jedną do limitu trzech. Utrata ostatniej kończy rundę. Gość lub gracz offline trenuje bez nagród serwerowych.
+- **FR-12.** Serwer odtwarza bieg z zapisu akcji, wartości początkowej generatora, wersji puli i poziomu trudności. Wylicza wynik, aktualizuje rekordy i rozlicza XP oraz monety z uwzględnieniem dziennego limitu.
+
+#### Start i regularność nauki
+
+- **FR-13.** Kalendarz 3D pokazuje siedem dni bieżącego tygodnia (Pn–Nd), dzisiejszy dzień i postęp serii. „Następny krok” stosuje kolejność ze scenariusza 1. Podsumowanie dnia zlicza gry, sprawdzone zadania i ukończone wyzwania.
+- **FR-14.** Na każdy dzień gracza aplikacja wybiera trzy różne wyzwania z puli. Karta pokazuje postęp, cel i nagrodę w monetach.
+- **FR-15.** Tarcza Serii kosztuje 450 monet. Uczeń może mieć dwie. Jeśli zapas pokrywa całą przerwę, aplikacja zużywa po jednej za opuszczony dzień. W przeciwnym razie zeruje serię i zachowuje tarcze.
+
+#### Egzamin, Ranking i Wymagania E8
+
+- **FR-16.** Zakładka „Arkusze” udostępnia opublikowane arkusze CKE z co najmniej jednym dostępnym zadaniem. Mini-arkusz pozwala wybrać dział, źródło i wariant 5 zadań na 15 minut lub 8 na 25 minut. Baza zadań filtruje po źródle, dziale i roczniku.
+- **FR-17.** Liga XP w trybie online porządkuje graczy według XP. Widok demonstracyjny używa przykładowych graczy i punktów E8. Tablica Surfera korzysta z wyników rozliczonych przez serwer. Sam rekord treningowy nie wystarcza do publikacji.
+- **FR-18.** Na obu tablicach profil gracza poniżej 16 lat lub z wyłączoną widocznością (`leaderboardOptIn=false`) ma dla innych nazwę „Uczeń E8” i ukryte wyposażenie awatara. Właściciel widzi swoje dane.
+- **FR-19.** „Wymagania E8” pokazują odliczanie, zakres materiału i harmonogram CKE 2027. W aplikacji zapisano egzaminy od godz. 9.00 — 10 maja polski (150 min), 11 maja matematyka (125 min), 12 maja język obcy (110 min). Termin dodatkowy przypada na 9–11 czerwca, wyniki na 6 lipca.
+- **FR-20.** Kalkulator rekrutacyjny sumuje do 100 pkt z egzaminu (procenty z polskiego i matematyki × 0,35, z języka obcego × 0,30) i do 100 pkt ze świadectwa (cztery oceny, wyróżnienie, wolontariat i konkursy).
+
+### Główne obiekty danych
+
+- **Lekcja** należy do działu i przedmiotu. Łączy teorię z zadaniami. Zapisana karta lub próba pozwala wrócić do pracy.
+- **Arkusz** wskazuje zadania po identyfikatorach. Próba ucznia przechowuje tryb, przedmiot i wynik.
+- **Sesja Surfera** łączy gracza z parametrami biegu i rozliczeniem. Statystyki gier obejmują również treningi.
+
+## Kryteria sukcesu
+
+### Mierzalne wyniki
+
+- **SC-01.** W QA na urządzeniu bez zapisanych paczek przy HTTP 402 ze Storage uczeń może otworzyć ćwiczenia w 7 działach polskiego i 6 angielskiego.
+- **SC-02.** W QA uczeń bez serc może rozpocząć lekcję z ponad 6 zadaniami i przejść do ostatniego. Po wyłączeniu QA ten sam zestaw przy dostępnych sercach daje najwyżej 6 zadań w mikrolekcji.
+- **SC-03.** Katalog pokazuje 3 gry na matematyce, 6 na polskim i 5 na angielskim. Po powrocie do gry na tym samym urządzeniu uczeń widzi wybrany poziom.
+- **SC-04.** Na obu tablicach drugi użytkownik widzi zamaskowany profil piętnastolatka. Trening z wyższym wynikiem nie zastępuje zweryfikowanego rekordu.
+- **SC-05.** Trzy wyniki po 100% dają 100 pkt z egzaminu. Maksymalne oceny i dodatki podnoszą sumę do 200 pkt.
+
+## Założenia i granice opisu
+
+### Architektura i infrastruktura
+
+- Aplikacja przeglądarkowa jest projektowana najpierw na telefony. Korzysta z Next.js 15, React 19, TypeScript i Tailwind CSS 4. Wdrożenia obsługuje Vercel.
+- Firebase Auth identyfikuje użytkownika. Firestore przechowuje m.in. profile, postępy, sesje i rozliczenia. Serwer korzysta z Firebase Admin SDK.
+- Remote Config udostępnia `contentManifestVersion`. Manifest Firestore `meta/content_manifest` wskazuje paczki działów i arkuszy w Firebase Storage. Klient przechowuje je w IndexedDB i nie pobiera osobnego dokumentu Firestore dla każdego zadania.
+- Surfer rysuje perspektywę 3D na Canvas 2D. Skrypt `scripts/blender/surfer_assets.py` przygotowuje grafiki WebP w `public/surfer/`. Sesje obsługuje `/api/games/surfer`, statystyki gier `/api/games/records`, a tablice wyników `/api/ranking`.
+- Dostępność konkretnych arkuszy i lekcji zależy od opublikowanych paczek. Harmonogram i przelicznik odzwierciedlają dane w `src/data/e8Requirements.ts`.
