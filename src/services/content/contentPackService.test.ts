@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createContentPackService,
   DEFAULT_MANIFEST_TTL_MS,
+  __resetFirestorePacksShortCircuitForTests,
   __resetStoragePacksShortCircuitForTests,
   type FirestorePackSnapshot,
 } from './contentPackService';
@@ -237,6 +238,72 @@ test('loadChapterPack: HTTP 402 z Storage wyłącza Storage do końca sesji (zer
       process.env.NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS = previousFlag;
     }
     __resetStoragePacksShortCircuitForTests();
+  }
+});
+
+test('loadChapterPack: 403 (permission-denied) z Firestore wyłącza odczyty paczek do końca sesji', async () => {
+  await clearAllPackCache();
+  __resetFirestorePacksShortCircuitForTests();
+  try {
+    let deniedReads = 0;
+    const deniedService = createContentPackService({
+      getRemoteManifestVersion: async () => 2,
+      fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+      fetchPackFromFirestore: async () => {
+        deniedReads += 1;
+        const err = new Error('Missing or insufficient permissions.');
+        (err as Error & { code?: string }).code = 'permission-denied';
+        throw err;
+      },
+    });
+
+    // Pierwsza próba: odczyt Firestore kończy się 403, brak cache -> błąd
+    await assert.rejects(deniedService.loadChapterPack('math_ch01'), /niedostępna/);
+    assert.equal(deniedReads, 1);
+
+    // Nowa instancja usługi w tej samej sesji: Firestore paczek już nieodpytywany
+    let secondReads = 0;
+    const secondService = createContentPackService({
+      getRemoteManifestVersion: async () => 2,
+      fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+      fetchPackFromFirestore: async () => {
+        secondReads += 1;
+        return { data: SAMPLE_PACK, contentManifestVersion: 2 };
+      },
+    });
+    await assert.rejects(secondService.loadChapterPack('math_ch01'), /niedostępna/);
+    await assert.rejects(secondService.loadChapterPack('math_ch01', true), /niedostępna/);
+    assert.equal(secondReads, 0);
+  } finally {
+    __resetFirestorePacksShortCircuitForTests();
+  }
+});
+
+test('defaultFetchPackFromFirestore: REST 403 wyłącza Firestore paczek do końca sesji', async () => {
+  await clearAllPackCache();
+  __resetFirestorePacksShortCircuitForTests();
+  const previousFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  (globalThis as { fetch: unknown }).fetch = (async () => {
+    fetchCalls += 1;
+    return new Response('forbidden', { status: 403 });
+  }) as typeof fetch;
+  try {
+    // Bez nadpisania fetchPackFromFirestore: getDb() zwraca null -> fallback REST
+    const service = createContentPackService({
+      getRemoteManifestVersion: async () => 2,
+      fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+    });
+
+    await assert.rejects(service.loadChapterPack('math_ch01'), /niedostępna/);
+    assert.equal(fetchCalls, 1);
+
+    // Kolejne próby (także force) nie dotykają REST — zero spamu 403
+    await assert.rejects(service.loadChapterPack('math_ch01', true), /niedostępna/);
+    assert.equal(fetchCalls, 1);
+  } finally {
+    (globalThis as { fetch: unknown }).fetch = previousFetch;
+    __resetFirestorePacksShortCircuitForTests();
   }
 });
 
