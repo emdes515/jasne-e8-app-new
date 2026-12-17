@@ -18,6 +18,20 @@ import {
 const DEFAULT_PROJECT_ID = 'jasne-e8-app';
 export const DEFAULT_MANIFEST_TTL_MS = 12 * 60 * 60 * 1000; // 12 godzin bez Remote Config
 const MANIFEST_SYNC_META_PACK_ID = '__content_manifest_sync_meta__';
+const STORAGE_PACKS_ENV_FLAG = 'NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS';
+
+/** Snapshot paczki z dokumentu Firestore `content/packs/{packId}` (1 read na paczkę). */
+export interface FirestorePackSnapshot<T = unknown> {
+  data: T;
+  packVersion?: number;
+  contentManifestVersion?: number;
+}
+
+/**
+ * Short-circuit sesyjny: po pierwszym HTTP 402 (limit planu Spark) Storage nie
+ * jest więcej pytany — darmowe wdrożenia nie spamują konsoli błędami 402.
+ */
+let storagePacksDisabledBy402 = false;
 
 const SUBJECT_CHAPTER_IDS: Record<SubjectId, readonly string[]> = {
   math: [
@@ -51,7 +65,9 @@ const SUBJECT_CHAPTER_IDS: Record<SubjectId, readonly string[]> = {
 export interface ContentPackDependencies {
   getRemoteManifestVersion: () => Promise<number | null>;
   fetchManifestFromFirestore: () => Promise<ContentManifest | null>;
+  fetchPackFromFirestore: (packId: string) => Promise<FirestorePackSnapshot | null>;
   fetchPackJson: <T>(url: string) => Promise<T>;
+  isStoragePacksEnabled: () => boolean;
   now: () => number;
   manifestTtlMs: number;
 }
@@ -128,14 +144,91 @@ function decodeFsMap(fields: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
+function asPositiveNumber(val: unknown): number | undefined {
+  const num = typeof val === 'number' ? val : Number(val);
+  return Number.isFinite(num) && num > 0 ? num : undefined;
+}
+
+function isPlausiblePack(data: unknown): boolean {
+  if (!data || typeof data !== 'object') return false;
+  const rec = data as Record<string, unknown>;
+  return Array.isArray(rec.tasks) || Array.isArray(rec.sheets) || typeof rec.packId === 'string';
+}
+
+/** Akceptuje zarówno dokument-opakowanie `{ data, packVersion }`, jak i samą paczkę w polach dokumentu. */
+function decodeFsPackSnapshot(raw: unknown): FirestorePackSnapshot | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const rec = raw as Record<string, unknown>;
+  const candidate =
+    rec.data && typeof rec.data === 'object' && !Array.isArray(rec.data) ? rec.data : rec;
+  if (!isPlausiblePack(candidate)) return null;
+  const candidateRec = candidate as Record<string, unknown>;
+  return {
+    data: candidate,
+    packVersion: asPositiveNumber(rec.packVersion ?? candidateRec.packVersion),
+    contentManifestVersion: asPositiveNumber(
+      rec.contentManifestVersion ?? candidateRec.contentManifestVersion
+    ),
+  };
+}
+
+async function defaultFetchPackFromFirestore(
+  packId: string
+): Promise<FirestorePackSnapshot | null> {
+  const db = getDb();
+  if (db) {
+    try {
+      const snap = await getDoc(doc(db, 'content', 'packs', packId));
+      if (snap.exists()) {
+        return decodeFsPackSnapshot(snap.data());
+      }
+    } catch {
+      // Spróbuj fallbacku REST poniżej
+    }
+  }
+
+  // Fallback REST (publiczny odczyt zgodnie z firestore.rules: allow read: if true)
+  try {
+    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
+    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/content/packs/${packId}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const raw = (await res.json()) as { fields?: Record<string, unknown> };
+    return raw.fields ? decodeFsPackSnapshot(decodeFsMap(raw.fields)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function defaultIsStoragePacksEnabled(): boolean {
+  if (storagePacksDisabledBy402) return false;
+  return process.env[STORAGE_PACKS_ENV_FLAG] === 'true';
+}
+
 async function defaultFetchPackJson<T>(url: string): Promise<T> {
   const res = await fetch(url).catch((cause: unknown) => {
     throw new Error('Nie udało się połączyć z chmurą po paczkę treści.', { cause });
   });
   if (!res.ok) {
-    throw new Error(`Paczka treści w chmurze jest niedostępna (HTTP ${res.status}).`);
+    const err = new Error(`Paczka treści w chmurze jest niedostępna (HTTP ${res.status}).`);
+    (err as Error & { status?: number }).status = res.status;
+    throw err;
   }
   return (await res.json()) as T;
+}
+
+function isPaymentRequiredError(err: unknown): boolean {
+  if ((err as { status?: unknown } | null)?.status === 402) return true;
+  return err instanceof Error && /HTTP 402\b/.test(err.message);
+}
+
+/** Dokument Firestore starszy niż manifest => pomijamy go, by nie cache'ować nieaktualnej paczki. */
+function isStaleFirestorePack(
+  snapshot: FirestorePackSnapshot,
+  manifest: ContentManifest | null | undefined
+): boolean {
+  if (!manifest || typeof snapshot.contentManifestVersion !== 'number') return false;
+  return snapshot.contentManifestVersion < manifest.contentManifestVersion;
 }
 
 export function createContentPackService(
@@ -146,7 +239,10 @@ export function createContentPackService(
       overrides.getRemoteManifestVersion ?? defaultGetRemoteManifestVersion,
     fetchManifestFromFirestore:
       overrides.fetchManifestFromFirestore ?? defaultFetchManifestFromFirestore,
+    fetchPackFromFirestore:
+      overrides.fetchPackFromFirestore ?? defaultFetchPackFromFirestore,
     fetchPackJson: overrides.fetchPackJson ?? defaultFetchPackJson,
+    isStoragePacksEnabled: overrides.isStoragePacksEnabled ?? defaultIsStoragePacksEnabled,
     now: overrides.now ?? (() => Date.now()),
     manifestTtlMs: overrides.manifestTtlMs ?? DEFAULT_MANIFEST_TTL_MS,
   };
@@ -226,15 +322,19 @@ export function createContentPackService(
 
   async function loadPackByEntry<T>(
     packId: string,
-    entry: ContentPackEntry
+    entry: ContentPackEntry,
+    manifest?: ContentManifest | null
   ): Promise<T> {
+    // 1) Cache lokalny (IndexedDB / pamięć) — dopasowanie po wersji (sha256) => 0 readów.
     const cached = await getCachedPack<T>(packId);
     if (cached && cached.sha256 === entry.sha256) {
       return cached.data;
     }
 
-    try {
-      const data = await deps.fetchPackJson<T>(entry.url);
+    // 2) Firestore: 1 dokument na paczkę (`content/packs/{packId}`), potem cache => 0 readów.
+    const fsPack = await deps.fetchPackFromFirestore(packId).catch(() => null);
+    if (fsPack && isPlausiblePack(fsPack.data) && !isStaleFirestorePack(fsPack, manifest)) {
+      const data = fsPack.data as T;
       await setCachedPack({
         packId,
         sha256: entry.sha256,
@@ -242,17 +342,39 @@ export function createContentPackService(
         data,
       });
       return data;
-    } catch (err) {
-      console.warn('Paczka treści w chmurze jest niedostępna.', {
-        packId,
-        reason: err instanceof Error ? err.message : undefined,
-        usingCachedPack: Boolean(cached),
-      });
-      if (cached) {
-        return cached.data;
-      }
-      throw err;
     }
+
+    // 3) Storage wyłącznie po wyraźnym włączeniu flagą; HTTP 402 wyłącza go do końca sesji.
+    if (deps.isStoragePacksEnabled()) {
+      try {
+        const data = await deps.fetchPackJson<T>(entry.url);
+        await setCachedPack({
+          packId,
+          sha256: entry.sha256,
+          cachedAt: deps.now(),
+          data,
+        });
+        return data;
+      } catch (err) {
+        if (isPaymentRequiredError(err)) {
+          storagePacksDisabledBy402 = true;
+        }
+        console.warn('Paczka treści w chmurze jest niedostępna.', {
+          packId,
+          reason: err instanceof Error ? err.message : undefined,
+          usingCachedPack: Boolean(cached),
+        });
+        if (cached) {
+          return cached.data;
+        }
+        throw err;
+      }
+    }
+
+    if (cached) {
+      return cached.data;
+    }
+    throw new Error(`Paczka treści "${packId}" jest niedostępna (brak w Firestore i cache).`);
   }
 
   async function loadChapterPack(
@@ -262,7 +384,7 @@ export function createContentPackService(
     const manifest = await syncContentManifest(forceManifest);
     const entry = manifest?.packs?.[chapterId];
     if (!entry) return null;
-    return loadPackByEntry<RemoteChapterPack>(chapterId, entry);
+    return loadPackByEntry<RemoteChapterPack>(chapterId, entry, manifest);
   }
 
   async function loadCkeSheetsPack(
@@ -273,7 +395,7 @@ export function createContentPackService(
     const manifest = await syncContentManifest(forceManifest);
     const entry = manifest?.packs?.[packId];
     if (!entry) return null;
-    return loadPackByEntry<RemoteCkeSheetsPack>(packId, entry);
+    return loadPackByEntry<RemoteCkeSheetsPack>(packId, entry, manifest);
   }
 
   async function prefetchSubjectPacks(subjectId: SubjectId): Promise<number> {
@@ -287,7 +409,7 @@ export function createContentPackService(
         const entry = manifest.packs[id];
         if (!entry) return;
         try {
-          await loadPackByEntry(id, entry);
+          await loadPackByEntry(id, entry, manifest);
           loaded += 1;
         } catch {
           // Prefetch w tle nie przerywa pracy
@@ -304,6 +426,11 @@ export function createContentPackService(
     prefetchSubjectPacks,
     clearCache: clearAllPackCache,
   };
+}
+
+/** Wyłącznie do testów: czyści sesyjny short-circuit po HTTP 402. */
+export function __resetStoragePacksShortCircuitForTests(): void {
+  storagePacksDisabledBy402 = false;
 }
 
 export const contentPackService = createContentPackService();
