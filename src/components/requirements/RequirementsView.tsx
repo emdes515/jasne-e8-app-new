@@ -12,6 +12,7 @@ import {
   GlassWater,
   GraduationCap,
   IdCard,
+  Lightbulb,
   ListChecks,
   PenLine,
   Ruler,
@@ -340,8 +341,9 @@ export function RequirementsView() {
 
           <ul className="space-y-1.5">
             {subject.tips.map((tip) => (
-              <li key={tip} className="rounded-xl bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)]">
-                💡 {tip}
+              <li key={tip} className="flex items-start gap-2 rounded-xl bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)]">
+                <Lightbulb className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[var(--accent)]" aria-hidden="true" />
+                <span>{tip}</span>
               </li>
             ))}
           </ul>

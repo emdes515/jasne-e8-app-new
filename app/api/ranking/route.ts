@@ -27,12 +27,13 @@ export interface PublicSurferEntryDto {
   isMe?: boolean;
 }
 
-const SURFER_CANDIDATES = 30;
+const SURFER_CANDIDATES = 60;
 const SURFER_BOARD_SIZE = 20;
 const SURFER_CACHE_MS = 60_000;
 
 interface SurferRow extends Omit<PublicSurferEntryDto, 'id' | 'isMe'> {
   uid: string;
+  privateProfile: boolean;
 }
 
 // shortcut: cache per instancja serwera (60 s), bo każdy wiersz to osobne zapytanie; przy większym ruchu przenieść do dokumentu leaderboard.
@@ -79,6 +80,12 @@ function sanitizeAvatarLoadout(value: unknown): Record<string, string> | null {
   return Object.keys(sanitized).length > 0 ? sanitized : null;
 }
 
+function isRankingProfilePrivate(account: Record<string, unknown> | null, profile: Record<string, unknown> | null) {
+  return account?.isUnder16 === true || profile?.ageGroup === 'under16' || profile?.leaderboardOptIn === false;
+}
+
+const maskedIdentity = { nickname: 'Uczeń E8', avatarLoadout: null } as const;
+
 /** Najlepszy wynik rozliczony przez serwer (settlement.score) — gameStats.surferBestScore może pochodzić z treningu. */
 async function readVerifiedSurferBest(
   userRef: DocumentReference
@@ -110,9 +117,11 @@ async function loadSurferRows(db: Firestore): Promise<SurferRow[]> {
         .map(async (doc): Promise<SurferRow | null> => {
           const best = await readVerifiedSurferBest(doc.ref);
           if (!best) return null;
-          const profile = asRecord(doc.data()?.profile);
+          const data = doc.data();
+          const profile = asRecord(data.profile);
           return {
             uid: doc.id,
+            privateProfile: isRankingProfilePrivate(asRecord(data.account), profile),
             nickname: asNonEmptyString(profile?.nickname) ?? 'Uczeń E8',
             score: best.score,
             bestStreak: best.bestStreak,
@@ -188,15 +197,17 @@ export async function GET(request: Request) {
           bestCombo: asFiniteNumber(gamification?.bestCombo, 0),
           rankId: asNonEmptyString(gamification?.rankId),
           avatarLoadout: sanitizeAvatarLoadout(profile?.avatarLoadout),
+          ...(callerUid !== doc.id && isRankingProfilePrivate(asRecord(data.account), profile) && maskedIdentity),
           ...(callerUid && doc.id === callerUid && { isMe: true }),
         };
       });
 
     // Tablica Surfera nie może zepsuć rankingu XP.
     const surferRows = await loadSurferRows(db).catch(() => []);
-    const surfer: PublicSurferEntryDto[] = surferRows.map(({ uid, ...row }, index) => ({
+    const surfer: PublicSurferEntryDto[] = surferRows.map(({ uid, privateProfile, ...row }, index) => ({
       id: `surfer-${index + 1}`,
       ...row,
+      ...(callerUid !== uid && privateProfile && maskedIdentity),
       ...(callerUid && uid === callerUid && { isMe: true }),
     }));
     const myBest =

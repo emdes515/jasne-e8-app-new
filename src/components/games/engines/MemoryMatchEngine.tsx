@@ -97,18 +97,23 @@ export function MemoryMatchEngine({
   const [elapsedSec, setElapsedSec] = useState(0);
   // Na starcie wszystkie karty są odkryte przez PEEK_MS, potem się zakrywają i zaczyna gra.
   const [peeking, setPeeking] = useState(true);
+  const [prevDeckSeed, setPrevDeckSeed] = useState(deckSeed);
   const lockRef = useRef(true);
   const mismatchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Lustrzane kopie stanu do synchronicznej obsługi szybkich kliknięć.
   const flippedKeysRef = useRef<string[]>([]);
   const matchedPairIdsRef = useRef<Set<string>>(new Set());
 
+  if (prevDeckSeed !== deckSeed) {
+    setPrevDeckSeed(deckSeed);
+    setPeeking(true);
+  }
+
   useEffect(() => () => {
     if (mismatchTimerRef.current !== null) clearTimeout(mismatchTimerRef.current);
   }, []);
 
   useEffect(() => {
-    setPeeking(true);
     lockRef.current = true;
     const timer = setTimeout(() => {
       lockRef.current = false;
