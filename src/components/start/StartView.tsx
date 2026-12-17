@@ -6,12 +6,14 @@ import {
   BookOpen,
   BookmarkCheck,
   CheckCircle2,
+  Circle,
   Flame,
   Gamepad2,
   Lock,
   Play,
   RotateCcw,
   ScrollText,
+  Target,
   Timer,
   Trophy,
 } from 'lucide-react';
@@ -23,8 +25,13 @@ import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import { getWarsawPlayerDay } from '../../lib/playerDay';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
 import { fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
+import type { LessonDefinition } from '../../types/domain';
 import { SURFER_GAME_ID } from '../../types/gameRecords';
-import type { GamesReturnContext, OpenGamesHandler } from '../layout/gameNavigation';
+import {
+  computeChapterProgress,
+  type GamesReturnContext,
+  type OpenGamesHandler,
+} from '../layout/gameNavigation';
 import { useReturnFocus } from '../layout/useReturnFocus';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { JasneLogo } from '../brand/JasneLogo';
@@ -36,6 +43,8 @@ import { ExamCountdownCard } from '../exam/ExamCountdownCard';
 
 export interface StartViewProps {
   onOpenGames?: OpenGamesHandler;
+  onOpenLesson?: (lessonId: string) => void;
+  onNavigateLearn?: (chapterId: string) => void;
   returnContext?: GamesReturnContext | null;
   onReturnContextRestored?: () => void;
 }
@@ -46,8 +55,33 @@ const SUBJECT_SHORT_LABEL = {
   english: 'Angielski',
 } as const;
 
+const CHAPTER_SHORT_LABEL: Record<string, string> = {
+  math_ch01: 'Liczby',
+  math_ch02: 'Potęgi',
+  math_ch03: 'Algebra',
+  math_ch04: 'Trójkąty',
+  math_ch05: 'Pola i XY',
+  math_ch06: 'Bryły',
+  math_ch07: 'Statystyka',
+  pol_ch01: 'Lektury I',
+  pol_ch02: 'Lektury II',
+  pol_ch03: 'Mity i lekt.',
+  pol_ch04: 'Tekst i styl',
+  pol_ch05: 'Gramatyka',
+  pol_ch06: 'Składnia',
+  pol_ch07: 'Pisanie',
+  eng_ch01: 'Czasy',
+  eng_ch02: 'Modalne',
+  eng_ch03: 'Słownictwo',
+  eng_ch04: 'Środki jęz.',
+  eng_ch05: 'Czytanie',
+  eng_ch06: 'Reakcje',
+};
+
 export function StartView({
   onOpenGames,
+  onOpenLesson,
+  onNavigateLearn,
   returnContext,
   onReturnContextRestored,
 }: StartViewProps = {}) {
@@ -61,7 +95,7 @@ export function StartView({
     setFormulasOpen,
     playSound,
   } = useAppState();
-  useSubjectContent(state.activeSubject);
+  const { chapters, loading: subjectContentLoading } = useSubjectContent(state.activeSubject);
 
   useReturnFocus(returnContext, onReturnContextRestored);
   const goal = computeDailyGoalProgress(state);
@@ -185,6 +219,98 @@ export function StartView({
   const challengesDoneToday = state.dailyChallenges.filter(
     (ch) => ch.current >= ch.target || ch.claimed
   ).length;
+
+  const chapterMastery = chapters.map((chapter) => {
+    const chapterLessons = contentRegistry.getLessonsForChapter(
+      state.activeSubject,
+      chapter.chapterId
+    );
+    const summary = computeChapterProgress(
+      chapterLessons.map((item) => item.id),
+      state.completedLessonIds
+    );
+    const pausedLesson = chapterLessons.find(
+      (item) =>
+        Boolean(getLessonAttempt(state, item.id)) ||
+        Boolean(state.theoryCards?.[item.id])
+    );
+    const nextLesson =
+      pausedLesson ??
+      chapterLessons.find((item) => !state.completedLessonIds.includes(item.id)) ??
+      chapterLessons[0];
+    const masteryState: 'mastered' | 'in_progress' | 'untouched' =
+      summary.status === 'completed'
+        ? 'mastered'
+        : summary.status === 'in_progress' || Boolean(pausedLesson)
+          ? 'in_progress'
+          : 'untouched';
+
+    return {
+      chapter,
+      shortLabel: CHAPTER_SHORT_LABEL[chapter.chapterId] ?? chapter.title,
+      nextLesson,
+      masteryState,
+      percent: summary.percent,
+      totalCount: summary.totalCount,
+      statusLabel:
+        masteryState === 'mastered'
+          ? 'Opanowany'
+          : masteryState === 'in_progress'
+            ? 'W trakcie'
+            : 'Nierozpoczęty',
+    };
+  });
+
+  const masteredChaptersCount = chapterMastery.filter(
+    (item) => item.masteryState === 'mastered'
+  ).length;
+  const totalChaptersCount = chapterMastery.length;
+  const overallReadiness =
+    totalChaptersCount > 0
+      ? Math.round(
+          chapterMastery.reduce((sum, item) => sum + item.percent, 0) /
+            totalChaptersCount
+        )
+      : 0;
+
+  const handleOpenChapter = (
+    chapterId: string,
+    nextLesson: LessonDefinition | undefined
+  ) => {
+    playSound('tap');
+    try {
+      window.localStorage.setItem(
+        `jasne-e8:selected-chapter:${state.activeSubject}`,
+        chapterId
+      );
+    } catch {
+      /* Storage is optional. */
+    }
+
+    if (!nextLesson) {
+      if (onNavigateLearn) {
+        onNavigateLearn(chapterId);
+      } else {
+        setActiveTab('learn');
+      }
+      return;
+    }
+
+    if (onOpenLesson) {
+      onOpenLesson(nextLesson.id);
+      return;
+    }
+
+    resumeOrOpenLesson({
+      lessonId: nextLesson.id,
+      hearts: state.hearts,
+      hasPausedTasks: Boolean(getLessonAttempt(state, nextLesson.id)),
+      hasPausedTheory: Boolean(state.theoryCards?.[nextLesson.id]),
+      lessonCompleted: state.completedLessonIds.includes(nextLesson.id),
+      openLessonTheory,
+      startLessonTasks,
+    });
+  };
 
   return (
     <div className="space-y-5 lg:space-y-4">
@@ -323,6 +449,170 @@ export function StartView({
             {requiresAccount ? <Lock size={17} aria-hidden="true" /> : <Play size={17} />}
             {requiresAccount ? 'Odblokuj lekcję' : lessonAction}
           </TactileButton>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="start-mastery-heading"
+        className="study-panel space-y-3.5 p-4 sm:px-5 sm:py-4"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
+              aria-hidden="true"
+            >
+              <Target size={18} />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="start-mastery-heading"
+                className="text-base font-extrabold font-display text-[var(--text-primary)]"
+              >
+                Gotowość E8
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+                {subjectShortLabel} · {masteredChaptersCount}/{totalChaptersCount} działów
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`shrink-0 font-display text-lg sm:text-xl font-extrabold leading-none tabular-nums ${
+              overallReadiness >= 100
+                ? 'text-[var(--success-text)]'
+                : 'text-[var(--accent-text)]'
+            }`}
+          >
+            {overallReadiness}%
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label={`Ogólna gotowość E8 (${subjectShortLabel})`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={overallReadiness}
+          className="h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+        >
+          <div
+            className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${
+              overallReadiness >= 100
+                ? 'bg-[var(--success)]'
+                : 'bg-[var(--accent-primary)]'
+            }`}
+            style={{ width: `${overallReadiness}%` }}
+          />
+        </div>
+
+        <div
+          role="list"
+          aria-label={`Mapa działów: ${subjectShortLabel}`}
+          className={`grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-2 ${
+            totalChaptersCount === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-7'
+          }`}
+        >
+          {chapterMastery.map(
+            ({
+              chapter,
+              shortLabel,
+              nextLesson,
+              masteryState,
+              percent,
+              totalCount,
+              statusLabel,
+            }) => {
+              const tileStyle =
+                masteryState === 'mastered'
+                  ? 'border-[var(--success-edge)] bg-[var(--success)]/14 shadow-[0_3px_0_0_var(--success-edge)] hover:bg-[var(--success)]/20 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--success-edge)]'
+                  : masteryState === 'in_progress'
+                    ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)]/14 shadow-[0_3px_0_0_var(--accent-primary-edge)] hover:bg-[var(--accent-primary)]/22 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
+
+              const barFillStyle =
+                masteryState === 'mastered'
+                  ? 'w-full bg-[var(--success)]'
+                  : masteryState === 'in_progress'
+                    ? 'bg-[var(--accent-primary)]'
+                    : 'w-0';
+
+              const percentTextClass =
+                masteryState === 'mastered'
+                  ? 'text-[var(--success-text)]'
+                  : masteryState === 'in_progress'
+                    ? 'text-[var(--accent-text)]'
+                    : 'text-[var(--text-secondary)]';
+
+              return (
+                <div key={chapter.chapterId} role="listitem" className="min-w-0">
+                  <button
+                    type="button"
+                    title={chapter.title}
+                    aria-label={`${chapter.title} — ${statusLabel}${
+                      nextLesson
+                        ? `. Otwórz: ${nextLesson.title}`
+                        : '. Przejdź do działu'
+                    }`}
+                    onClick={() => handleOpenChapter(chapter.chapterId, nextLesson)}
+                    className={`flex w-full min-h-[60px] flex-col justify-between gap-1.5 rounded-xl border-2 px-2.5 py-2 text-left transition-all cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${tileStyle}`}
+                  >
+                    <span className="flex w-full items-center justify-between gap-1">
+                      <span className="font-display text-[10px] font-extrabold tabular-nums text-[var(--text-secondary)]">
+                        {chapter.chapterNumber}
+                      </span>
+                      {masteryState === 'mastered' ? (
+                        <CheckCircle2
+                          size={14}
+                          className="shrink-0 text-[var(--success-text)]"
+                          aria-hidden="true"
+                        />
+                      ) : masteryState === 'in_progress' ? (
+                        <Play
+                          size={12}
+                          className="shrink-0 fill-current text-[var(--accent-text)]"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Circle
+                          size={12}
+                          className="shrink-0 text-[var(--text-secondary)] opacity-60"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+
+                    <span className="w-full truncate font-display text-[11px] sm:text-xs font-extrabold leading-tight text-[var(--text-primary)]">
+                      {shortLabel}
+                    </span>
+
+                    <span className="flex w-full items-center gap-1.5">
+                      <span
+                        className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--bg-canvas)]"
+                        aria-hidden="true"
+                      >
+                        <span
+                          className={`block h-full rounded-full ${barFillStyle}`}
+                          style={
+                            masteryState === 'in_progress'
+                              ? { width: `${Math.max(18, percent)}%` }
+                              : undefined
+                          }
+                        />
+                      </span>
+                      <span
+                        className={`shrink-0 text-[10px] font-bold tabular-nums leading-none ${percentTextClass}`}
+                      >
+                        {subjectContentLoading && totalCount === 0
+                          ? '…'
+                          : `${percent}%`}
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              );
+            }
+          )}
         </div>
       </section>
 

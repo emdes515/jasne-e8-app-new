@@ -1,18 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Bookmark,
   ShieldAlert,
   Play,
+  Timer,
   Trash2,
   Star,
   BookOpen,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
-import { SubjectId } from '../../types/domain';
+import { SubjectId, TaskDefinition } from '../../types/domain';
 import { MAX_FREE_RESCUE_PER_DAY, MAX_HEARTS } from '../../lib/gamification';
 import type { GamesReturnContext } from '../layout/gameNavigation';
 import {
@@ -33,6 +34,13 @@ export interface VaultViewProps {
   onReturnContextRestored?: () => void;
 }
 
+/** Polska odmiana: 1 zadanie, 2–4 zadania, 5+ zadań. */
+function formatQuickDrillTaskCount(count: number): string {
+  if (count === 1) return '1 zadanie';
+  if (count >= 2 && count <= 4) return `${count} zadania`;
+  return `${count} zadań`;
+}
+
 export function VaultView({
   returnContext,
   onReturnContextRestored,
@@ -47,7 +55,7 @@ export function VaultView({
     playSound,
   } = useAppState();
 
-  useContentRegistryVersion();
+  const registryVersion = useContentRegistryVersion();
   useEffect(() => {
     void contentRegistry.ensureAllSubjectsLoaded();
   }, []);
@@ -85,6 +93,44 @@ export function VaultView({
 
   const handleStartReviewSession = () => {
     startPracticeSession('bank', subjectFilter, reviewTaskIds);
+  };
+
+  // „Szybka powtórka 60s”: 5 zadań zamkniętych z działów aktywnego przedmiotu.
+  // Pula jest czysta (bez losowania) — taszenie i wybór 5 zadań dzieją się
+  // w momencie kliknięcia, dzięki czemu każda rozgrzewka ma świeży zestaw.
+  const QUICK_DRILL_SIZE = 5;
+  const quickDrillPool = useMemo(() => {
+    void registryVersion; // wymuś przebudowanie puli po doładowaniu paczek treści
+    const subjects: readonly SubjectId[] =
+      subjectFilter === 'all' ? ['math', 'polish', 'english'] : [subjectFilter];
+    return subjects
+      .filter((subject) => contentRegistry.isSubjectLoaded(subject))
+      .flatMap((subject) => contentRegistry.getFilteredTasks(subject, {}))
+      .filter((task) => task.type !== 'open');
+  }, [subjectFilter, registryVersion]);
+
+  const handleStartQuickDrill = () => {
+    const byChapter = new Map<string, TaskDefinition[]>();
+    for (const task of quickDrillPool) {
+      const bucket = byChapter.get(task.chapterId ?? task.id);
+      if (bucket) bucket.push(task);
+      else byChapter.set(task.chapterId ?? task.id, [task]);
+    }
+    const chapterGroups = [...byChapter.values()];
+    for (const group of chapterGroups) {
+      for (let i = group.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [group[i], group[j]] = [group[j], group[i]];
+      }
+    }
+    const picked: string[] = [];
+    let cursor = 0;
+    while (picked.length < QUICK_DRILL_SIZE && chapterGroups.length > 0) {
+      const task = chapterGroups[cursor % chapterGroups.length].shift();
+      if (task) picked.push(task.id);
+      cursor += 1;
+    }
+    startPracticeSession('saved', subjectFilter, picked);
   };
 
   return (
@@ -331,6 +377,55 @@ export function VaultView({
             </span>
           </TactileButton>
         )}
+      </motion.section>
+
+      {/* „Szybka powtórka 60s” — zawsze dostępna rozgrzewka z 5 zadań; gdy Bank
+          Błędów jest pusty, zostaje głównym CTA widoku powtórek. */}
+      <motion.section
+        variants={STAGGER_ITEM_VARIANTS}
+        aria-labelledby="vault-quick-drill-heading"
+        className="study-panel p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+      >
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Timer
+              className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
+              aria-hidden="true"
+            />
+            <h2
+              id="vault-quick-drill-heading"
+              className="text-base font-extrabold font-display text-[var(--text-primary)]"
+            >
+              Szybka powtórka 60s
+            </h2>
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
+              {subjectFilter === 'all' ? 'Wszystkie przedmioty' : SUBJECT_META[subjectFilter].name}
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+            {quickDrillPool.length > 0 ? (
+              <>
+                <strong className="font-bold text-[var(--text-primary)]">
+                  {formatQuickDrillTaskCount(Math.min(QUICK_DRILL_SIZE, quickDrillPool.length))}
+                </strong>{' '}
+                z działów aktywnego przedmiotu — krótka rozgrzewka zanim wrócisz do nauki.
+              </>
+            ) : (
+              'Pula zadań wczytuje się lub jest chwilowo niedostępna — spróbuj ponownie za chwilę.'
+            )}
+          </p>
+        </div>
+
+        <TactileButton
+          variant="primary"
+          size="md"
+          disabled={quickDrillPool.length === 0}
+          onClick={handleStartQuickDrill}
+          className="shrink-0 w-full sm:w-auto"
+        >
+          <Play className="w-4 h-4" aria-hidden="true" />
+          <span>Start 60 s</span>
+        </TactileButton>
       </motion.section>
 
       {/* Tab 1: Saved Tasks View */}
