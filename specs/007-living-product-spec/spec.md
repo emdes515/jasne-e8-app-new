@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave14-spec-and-qa` · **Stan** 17 grudnia 2026 r. · **Baza** `origin/main` (`2cb25ef`)
+**Gałąź** `feat/wave19a-spec-ocr-tests` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`787efaf`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -26,7 +26,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 ### Przypadki brzegowe
 
-- Gdy Firebase Storage zwraca HTTP 402 lub zabraknie sieci, aplikacja korzysta z zapisanej paczki. Paczki pobiera się z Firestore jako pojedynczy dokument `content/packs/{packId}` (1 odczyt na paczkę), więc bieżące treści nie generują błędów 402 na planie Spark. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
+- Gdy Firebase Storage zwraca HTTP 402 lub Firestore odczyt paczek `permission-denied` (403), aplikacja po pierwszym błędzie skraca ścieżkę na całą sesję (`contentPackService.ts`): nie ponawia zapytań i korzysta z zapisanej paczki — konsola nie dostaje powtarzalnych 402/403. Paczki pobiera się z Firestore jako pojedynczy dokument `content/packs/{packId}` (1 odczyt na paczkę), więc bieżące treści nie generują błędów 402 na planie Spark. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
 - Gdy filtr mini-arkusza zwraca za mało zadań, uczeń może uruchomić krótszy zestaw. Przy zerze wyników przycisk startu jest nieaktywny.
 - Ponowne przesłanie zakończenia tej samej rozliczonej sesji Surfera zwraca poprzedni wynik bez powtórnej nagrody.
 
@@ -56,8 +56,8 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 #### Nauka
 
 - **FR-06.** Teoria Bento obejmuje cztery karty. Na matematyce są to „Esencja”, „Wzory”, „Przykład” i „Pułapka E8”. Na językach nazwy zależą od materiału, np. lektura ma streszczenie, bohaterów i motywy, argument oraz pułapkę.
-- **FR-07.** Na ostatniej karcie poza trybem powtórki aplikacja osadza minigrę, jeśli dział ma przypisaną rozgrzewkę. Obecne zestawy par dotyczą matematyki. Działy językowe mają własne gry działowe w Nauce i katalogu Gier (Memory, Blitz, Error Hunt, Pary, Oś czasu oraz Surfer z pulą pytań językowych). Uruchomienie gry zapamiętuje przedmiot i dział, a powrót przywraca widok źródłowy, wybrany dział i fokus klawiatury.
-- **FR-08.** Uczeń może skorzystać z gotowych wskazówek. Czat z Lumi (AI Tutor) wymaga konta ucznia i Pass E8 Pro. Uwzględnia kontekst teorii lub zadania. Odblokowanie QA nie przyznaje Pro.
+- **FR-07.** Na ostatniej karcie poza trybem powtórki aplikacja osadza minigrę, jeśli dział ma przypisaną rozgrzewkę. Obecne zestawy par dotyczą matematyki. Działy językowe mają własne gry działowe w Nauce i katalogu Gier (Memory, Blitz, Error Hunt, Pary, Oś czasu oraz Surfer z pulą pytań językowych). Uruchomienie gry zapamiętuje przedmiot i dział, a powrót przywraca widok źródłowy, wybrany dział i fokus klawiatury. Podsumowanie lekcji (`LessonSummaryModal`) ma podstawowy przycisk „Zagraj w grę z tego działu”, który deep-linkiem uruchamia polecaną grę działu z zapamiętanym przedmiotem i działem.
+- **FR-08.** Uczeń może skorzystać z gotowych wskazówek. Czat z Lumi (AI Tutor) wymaga konta ucznia; uczeń bez Pass E8 Pro ma 3 darmowe sprawdzenia AI na dzień (wg strefy Europa/Warszawa): serwer zlicza je w `users/{uid}/private/entitlements` (`aiQuota.dailyFreeUsed` ważne w dniu `dailyFreeDay`), a interfejs pokazuje licznik „Darmowe pytania dziś: X z 3”. Uwzględnia kontekst teorii lub zadania. Odblokowanie QA nie przyznaje Pro.
 
 #### Gry
 
@@ -92,10 +92,10 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 #### Umiejętności językowe, AI i pierwsze uruchomienie
 
-- **FR-21.** Otwarte odpowiedzi i czat Lumi obsługuje bramka Mistral (`src/lib/mistralAi.ts`): `mistral-small-latest` do oceny i czatu oraz `mistral-ocr-latest` do OCR skanów prac. Ocena uwzględnia przedmiot, rodzaj zadania (`open_calculation`, `open_proof`) i rubrykę. Bez klucza lub sieci aplikacja przechodzi na ocenę offline bez blokowania odpowiedzi.
+- **FR-21.** Otwarte odpowiedzi i czat Lumi obsługuje bramka Mistral (`src/lib/mistralAi.ts`): `mistral-small-latest` do oceny i czatu oraz `mistral-ocr-latest` do OCR skanów prac. Ocena uwzględnia przedmiot, rodzaj zadania (`open_calculation`, `open_proof`) i rubrykę. Uczeń może dołączyć zdjęcie rozwiązania: `OpenWorkPhoto` skaluje je do co najwyżej 1280 px i kompresuje do data URL JPEG (`imageBase64`), a `/api/ai/evaluate-open` rozpoznaje tekst przez Mistral OCR przed oceną. Zdalna konfiguracja steruje flagami: `aiTutorEnabled=false` wstrzymuje ocenę AI (aplikacja przechodzi na scorer offline), a `aiPhotoEvalEnabled=false` ukrywa tryb zdjęcia. Bez klucza lub sieci aplikacja przechodzi na ocenę offline bez blokowania odpowiedzi.
 - **FR-22.** Lekcje językowe obejmują trzy umiejętności. Reading prezentuje tekst źródłowy z pola `passage` i zadania do niego odniesione. Writing ocenia wypowiedź wg `writingRubric` — online przez AI, offline deterministycznym scorerem rubryki. Listening po angielsku odtwarza nagranie z pola `audioUrl` (pliki MP3 edge-tts w `public/assets/audio/english/`).
 - **FR-23.** Interaktywny onboarding (`OnboardingFlow.tsx`) prowadzi nowego ucznia przez wybór przedmiotu i pierwsze wyzwanie w poniżej 30 sekund; każdy krok można pominąć, a wybór zapamiętuje profil.
-- **FR-24.** `Pass E8 Pro` kosztuje 29 zł/mc i odblokowuje czat Lumi oraz treści Pro. Kod promocyjny ma format `J8-XXXX-XXXX`; wpisany w sklepie profilu aktywuje Pro bez płatności, a błędny format zwraca komunikat bez rozliczenia.
+- **FR-24.** `Pass E8 Pro` kosztuje 29 zł/mc i odblokowuje czat Lumi oraz treści Pro. Kod promocyjny ma format `J8-XXXX-XXXX`; `POST /api/promo/redeem` jednorazowo i atomowo wymienia kod na 30 dni Pro, zapisując niezmienne wpisy w ledgerze (`users/{uid}/ledger/promo_{code}`), co daje idempotencję przy wyścigu. Wpisany w sklepie profilu kod aktywuje Pro bez płatności, a błędny format zwraca komunikat bez rozliczenia.
 - **FR-25.** `Gotowość E8` na ekranie Start to mapa opanowania działań z poziomem biegłości na każdy dział. Po zakończonej grze panel „Co dalej?” proponuje kolejny krok: powtórkę błędów, lekcję lub kolejną rundę. „Szybka powtórka 60s” uruchamia zawsze dostępną rundę 5 zadań zamkniętych z aktywnego przedmiotu.
 
 ### Główne obiekty danych
