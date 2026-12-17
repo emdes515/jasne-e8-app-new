@@ -12,6 +12,11 @@ import type {
 } from '../types/domain';
 
 export const LESSON_CHAT_ENDPOINT = '/api/ai/lesson-chat';
+/**
+ * Dzienny limit darmowych sprawdzeń AI dla zalogowanego użytkownika bez Pass E8 Pro
+ * (licznik `aiQuota.dailyFreeUsed` + `aiQuota.dailyFreeDay` w `users/{uid}/private/entitlements`).
+ */
+export const LESSON_CHAT_FREE_DAILY_AI_CHECKS = 3;
 export const LESSON_CHAT_MIN_QUESTION_LENGTH = 3;
 export const LESSON_CHAT_MAX_QUESTION_LENGTH = 500;
 export const LESSON_CHAT_MAX_ANSWER_LENGTH = 4_000;

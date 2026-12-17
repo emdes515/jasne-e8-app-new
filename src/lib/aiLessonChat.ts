@@ -4,6 +4,7 @@ import { findMathLesson } from '../data/mathLessonMock';
 import { scrubAiPii } from './aiPiiScrubber';
 import {
   buildLessonTaskContext,
+  LESSON_CHAT_FREE_DAILY_AI_CHECKS,
   validateLessonCardContext,
   validateLessonTaskContext,
   type LessonChatCardContext,
@@ -333,6 +334,7 @@ function buildModelInput(input: ServerLessonChatRequest): string {
 }
 
 const quotaFields = {
+  daily_free: 'dailyFreeUsed',
   monthly_plan: 'monthlyPlanRemaining',
   purchased_pack: 'purchasedPackCredits',
 } as const;
@@ -341,6 +343,7 @@ interface Charge {
   quotaSource: keyof typeof quotaFields;
   monthlyPlanResetAt: number | null;
   quotaRemaining: {
+    dailyFreeRemaining: number;
     monthlyPlanRemaining: number;
     purchasedPackCredits: number;
   };
@@ -374,11 +377,15 @@ async function chargeCredit(
   db: Firestore,
   uid: string,
   input: ServerLessonChatRequest,
-  estimatedTokens: number
+  estimatedTokens: number,
+  freeDailyChecks: number
 ): Promise<Charge> {
   const { wallet, debit } = references(db, uid, input.idempotencyKey);
   const dailyLimit = Number(process.env.AI_DAILY_LIMIT_REQUESTS ?? 2000);
   if (!Number.isSafeInteger(dailyLimit) || dailyLimit < 1) throw new LessonChatError('ai_unavailable');
+  if (!Number.isSafeInteger(freeDailyChecks) || freeDailyChecks < 0) {
+    throw new LessonChatError('ai_unavailable');
+  }
 
   return db.runTransaction(async (tx) => {
     const now = Date.now();
@@ -386,31 +393,53 @@ async function chargeCredit(
     const budget = db.doc(`server_config/ai_budget_${day}`);
     const [entitlements, debitEntry, globalBudget] = await tx.getAll(wallet, debit, budget);
     const data = entitlements.data();
-    if (!data || !['pro_monthly', 'pro_season', 'pro_year'].includes(data.plan) || data.planStatus !== 'active') {
-      throw new LessonChatError('pro_required');
-    }
-    const expiresAt = toMillis(data.planExpiresAt);
-    if (expiresAt !== null && expiresAt <= now) throw new LessonChatError('pro_required');
+    if (!data) throw new LessonChatError('pro_required');
     if (debitEntry.exists) throw new LessonChatError('duplicate_request');
 
     const quota = data.aiQuota;
-    const monthlyPlanResetAt = toMillis(quota?.monthlyPlanResetAt);
-    const monthlyPlanRemaining =
-      monthlyPlanResetAt === null || monthlyPlanResetAt > now
-        ? counter(quota?.monthlyPlanRemaining)
-        : 0;
-    const purchasedPackCredits = counter(quota?.purchasedPackCredits);
-    const quotaSource = monthlyPlanRemaining > 0 ? 'monthly_plan' : 'purchased_pack';
-    const quotaRemaining = { monthlyPlanRemaining, purchasedPackCredits };
-    const field = quotaFields[quotaSource];
-    if (quotaRemaining[field] === 0) throw new LessonChatError('quota_exhausted');
+    const expiresAt = toMillis(data.planExpiresAt);
+    const isPro =
+      ['pro_monthly', 'pro_season', 'pro_year'].includes(data.plan) &&
+      data.planStatus === 'active' &&
+      (expiresAt === null || expiresAt > now);
+
+    let quotaSource: keyof typeof quotaFields;
+    let quotaRemaining: Charge['quotaRemaining'];
+    let debitWallet: () => void;
+    if (isPro) {
+      const monthlyPlanResetAt = toMillis(quota?.monthlyPlanResetAt);
+      const monthlyPlanRemaining =
+        monthlyPlanResetAt === null || monthlyPlanResetAt > now
+          ? counter(quota?.monthlyPlanRemaining)
+          : 0;
+      const purchasedPackCredits = counter(quota?.purchasedPackCredits);
+      quotaSource = monthlyPlanRemaining > 0 ? 'monthly_plan' : 'purchased_pack';
+      const field = quotaFields[quotaSource];
+      quotaRemaining = { dailyFreeRemaining: 0, monthlyPlanRemaining, purchasedPackCredits };
+      if (quotaRemaining[field] === 0) throw new LessonChatError('quota_exhausted');
+      quotaRemaining[field] -= 1;
+      const nextValue = quotaRemaining[field];
+      debitWallet = () => tx.update(wallet, `aiQuota.${field}`, nextValue);
+    } else {
+      // Darmowy dzienny limit dla zalogowanego konta bez aktywnego Pass E8 Pro
+      // (spec §5.3): licznik `dailyFreeUsed` jest ważny wyłącznie w dniu `dailyFreeDay`.
+      const usedToday = quota?.dailyFreeDay === day ? counter(quota?.dailyFreeUsed) : 0;
+      if (usedToday >= freeDailyChecks) throw new LessonChatError('pro_required');
+      quotaSource = 'daily_free';
+      quotaRemaining = {
+        dailyFreeRemaining: freeDailyChecks - usedToday - 1,
+        monthlyPlanRemaining: 0,
+        purchasedPackCredits: 0,
+      };
+      debitWallet = () =>
+        tx.update(wallet, 'aiQuota.dailyFreeUsed', usedToday + 1, 'aiQuota.dailyFreeDay', day);
+    }
 
     const budgetData = globalBudget.data();
     const requestsCount = counter(budgetData?.requestsCount);
     if (requestsCount >= dailyLimit) throw new LessonChatError('ai_unavailable');
 
-    quotaRemaining[field] -= 1;
-    tx.update(wallet, `aiQuota.${field}`, quotaRemaining[field]);
+    debitWallet();
     tx.create(debit, {
       type: 'ai_check',
       deltaCoins: 0,
@@ -431,7 +460,7 @@ async function chargeCredit(
       },
       { merge: true }
     );
-    return { quotaSource, monthlyPlanResetAt, quotaRemaining };
+    return { quotaSource, monthlyPlanResetAt: toMillis(quota?.monthlyPlanResetAt), quotaRemaining };
   });
 }
 
@@ -441,13 +470,28 @@ async function refundCredit(db: Firestore, uid: string, key: string, charge: Cha
     const [entitlements, existingRefund] = await tx.getAll(wallet, refund);
     if (existingRefund.exists) return;
     const quota = entitlements.data()?.aiQuota;
-    // Po odnowieniu puli miesięcznej zwrot nie może zwiększyć limitu nowego okresu.
-    const samePeriod =
-      charge.quotaSource !== 'monthly_plan' ||
-      toMillis(quota?.monthlyPlanResetAt) === charge.monthlyPlanResetAt;
-    const restored = entitlements.exists && samePeriod;
-    const field = quotaFields[charge.quotaSource];
-    if (restored) tx.update(wallet, `aiQuota.${field}`, counter(quota?.[field]) + 1);
+    let restored: boolean;
+    if (charge.quotaSource === 'daily_free') {
+      // Zwrot darmowego sprawdzenia tylko w tym samym dniu (Europe/Warsaw) —
+      // po zmianie dnia licznik i tak się resetuje.
+      restored =
+        entitlements.exists && quota?.dailyFreeDay === warsawDate.format(Date.now());
+      if (restored) {
+        tx.update(
+          wallet,
+          'aiQuota.dailyFreeUsed',
+          Math.max(0, counter(quota?.dailyFreeUsed) - 1)
+        );
+      }
+    } else {
+      // Po odnowieniu puli miesięcznej zwrot nie może zwiększyć limitu nowego okresu.
+      const samePeriod =
+        charge.quotaSource !== 'monthly_plan' ||
+        toMillis(quota?.monthlyPlanResetAt) === charge.monthlyPlanResetAt;
+      restored = entitlements.exists && samePeriod;
+      const field = quotaFields[charge.quotaSource];
+      if (restored) tx.update(wallet, `aiQuota.${field}`, counter(quota?.[field]) + 1);
+    }
     tx.create(refund, {
       type: 'refund',
       deltaCoins: 0,
@@ -480,6 +524,11 @@ interface Dependencies {
   } | null;
   checkRateLimit: (uid: string) => Promise<boolean | null>;
   getModel: () => LessonChatModel | null;
+  /**
+   * Dzienny limit darmowych sprawdzeń AI dla zalogowanych użytkowników bez Pass E8 Pro
+   * (domyślnie `LESSON_CHAT_FREE_DAILY_AI_CHECKS` z kontraktu klienta).
+   */
+  freeDailyAiChecks?: number;
 }
 
 async function answerWithTimeout(
@@ -539,7 +588,8 @@ export function createLessonChatHandler(dependencies: Dependencies) {
       const { db } = services;
       const { uid } = identity;
       const estimatedTokens = Buffer.byteLength(modelInput) + LESSON_CHAT_MAX_OUTPUT_TOKENS;
-      const charge = await chargeCredit(db, uid, input, estimatedTokens);
+      const freeDailyChecks = dependencies.freeDailyAiChecks ?? LESSON_CHAT_FREE_DAILY_AI_CHECKS;
+      const charge = await chargeCredit(db, uid, input, estimatedTokens, freeDailyChecks);
       try {
         const answer = await answerWithTimeout(model, modelInput, request.signal, input.stage);
         return json({ answer, quotaRemaining: charge.quotaRemaining });

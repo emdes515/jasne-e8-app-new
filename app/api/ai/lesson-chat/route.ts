@@ -12,6 +12,7 @@ import {
   isMistralConfigured,
   MistralApiError,
 } from '../../../../src/lib/mistralAi';
+import { LESSON_CHAT_FREE_DAILY_AI_CHECKS } from '../../../../src/lib/lessonChat';
 import { checkSharedWaitlistRateLimit } from '../../../../src/lib/waitlistRateLimit';
 
 export const runtime = 'nodejs';
@@ -149,4 +150,6 @@ export const POST = createLessonChatHandler({
   checkRateLimit: (uid) =>
     checkSharedWaitlistRateLimit('ai:lesson-chat', uid, 12, 10 * 60_000, { failClosed: true }),
   getModel: getLessonChatModel,
+  // Darmowe dzienne sprawdzenia AI dla zalogowanych kont bez Pass E8 Pro (spec §5.3).
+  freeDailyAiChecks: LESSON_CHAT_FREE_DAILY_AI_CHECKS,
 });
