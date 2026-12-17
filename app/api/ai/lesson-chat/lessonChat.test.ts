@@ -56,11 +56,17 @@ function setup(wallet: Record<string, unknown> = activeWallet) {
           assert.equal(documents.has(path), false);
           changes.push(() => documents.set(path, value));
         },
-        update: (path: string, key: string, value: number) => {
-          const field = key.split('.')[1];
-          const existing = documents.get(path)!;
-          const quota = existing.aiQuota as Record<string, unknown>;
-          changes.push(() => documents.set(path, { ...existing, aiQuota: { ...quota, [field]: value } }));
+        update: (path: string, ...fieldPairs: unknown[]) => {
+          const pairs: Array<[string, unknown]> = [];
+          for (let i = 0; i < fieldPairs.length; i += 2) {
+            pairs.push([(fieldPairs[i] as string).split('.')[1], fieldPairs[i + 1]]);
+          }
+          changes.push(() => {
+            const existing = documents.get(path)!;
+            const quota = { ...((existing.aiQuota as Record<string, unknown> | undefined) ?? {}) };
+            for (const [field, value] of pairs) quota[field] = value;
+            documents.set(path, { ...existing, aiQuota: quota });
+          });
         },
         set: (path: string, value: Record<string, unknown>) => {
           changes.push(() => documents.set(path, { ...documents.get(path), ...value }));
@@ -148,7 +154,8 @@ test('Limiter zwraca 429 po przekroczeniu limitu, a przy awarii zwraca 503', asy
   assert.equal(documents.size, 1);
 });
 
-test('Konto bez aktywnego Pass E8 Pro nie wydaje kredytu', async () => {
+test('Konto bez aktywnego Pass E8 Pro korzysta z darmowego dziennego limitu', async () => {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format();
   for (const wallet of [
     { ...activeWallet, plan: 'free' },
     { ...activeWallet, plan: 'other' },
@@ -156,9 +163,67 @@ test('Konto bez aktywnego Pass E8 Pro nie wydaje kredytu', async () => {
     { ...activeWallet, planExpiresAt: Timestamp.fromMillis(0) },
   ]) {
     const { post, documents } = setup(wallet);
-    assert.equal((await post(request())).status, 403);
-    assert.equal(documents.size, 1);
+    const response = await post(request({ ...requestBody, idempotencyKey: 'free-fallback' }));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).quotaRemaining.dailyFreeRemaining, 2);
+    const quota = documents.get(walletPath)!.aiQuota as Record<string, unknown>;
+    assert.equal(quota.dailyFreeUsed, 1);
+    assert.equal(quota.dailyFreeDay, today);
   }
+});
+
+test('Zalogowany darmowy kont dostaje 3 dzienne sprawdzenia, czwarte wymaga Pass E8 Pro', async () => {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format();
+  const { post, documents } = setup({
+    plan: 'free',
+    planStatus: 'none',
+    planExpiresAt: null,
+    aiQuota: { dailyFreeUsed: 0 },
+  });
+  for (let i = 0; i < 3; i += 1) {
+    const response = await post(request({ ...requestBody, idempotencyKey: `free-daily-${i}` }));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).quotaRemaining.dailyFreeRemaining, 2 - i);
+  }
+  const quota = documents.get(walletPath)!.aiQuota as Record<string, unknown>;
+  assert.equal(quota.dailyFreeUsed, 3);
+  assert.equal(quota.dailyFreeDay, today);
+  const fourth = await post(request({ ...requestBody, idempotencyKey: 'free-daily-3' }));
+  assert.equal(fourth.status, 403);
+  assert.equal((await fourth.json()).code, 'pro_required');
+});
+
+test('Licznik darmowych sprawdzeń resetuje się po zmianie dnia (Europe/Warsaw)', async () => {
+  const { post } = setup({
+    ...activeWallet,
+    plan: 'free',
+    aiQuota: { ...activeWallet.aiQuota, dailyFreeUsed: 99, dailyFreeDay: '2020-01-01' },
+  });
+  const response = await post(request({ ...requestBody, idempotencyKey: 'free-new-day' }));
+  assert.equal(response.status, 200);
+});
+
+test('Awaria AI zwraca darmowe dzienne sprawdzenie do licznika', async () => {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format();
+  const { post, dependencies, documents } = setup({
+    plan: 'free',
+    planStatus: 'none',
+    planExpiresAt: null,
+    aiQuota: { dailyFreeUsed: 2, dailyFreeDay: today },
+  });
+  dependencies.getModel = () => async () => {
+    throw new Error('Awaria AI');
+  };
+  const failure = await post(request({ ...requestBody, idempotencyKey: 'free-refund' }));
+  assert.equal(failure.status, 502);
+  assert.equal((await failure.json()).refunded, true);
+  const quota = documents.get(walletPath)!.aiQuota as Record<string, unknown>;
+  assert.equal(quota.dailyFreeUsed, 2);
+  assert.equal(quota.dailyFreeDay, today);
+  const refund = documents.get('users/uczen/ledger/refund_lesson_chat_free-refund');
+  assert.equal(refund?.quotaSource, 'daily_free');
+  assert.equal(refund?.deltaAiCredits, 1);
+  assert.equal(refund?.refId, 'lesson_chat_free-refund');
 });
 
 test('Aktywny plan bez kredytów zwraca 402', async () => {
@@ -272,7 +337,12 @@ test('Tryb general działa bez lessonId, zachowuje bramkę Pro, kredyty i idempo
     return 'Zacznij od zamiany procentów na ułamki dziesiętne.';
   };
 
-  const unauthFree = setup({ ...activeWallet, plan: 'free' });
+  const exhaustedToday = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format();
+  const unauthFree = setup({
+    ...activeWallet,
+    plan: 'free',
+    aiQuota: { ...activeWallet.aiQuota, dailyFreeUsed: 3, dailyFreeDay: exhaustedToday },
+  });
   assert.equal((await unauthFree.post(request(generalBody))).status, 403);
 
   const okResponse = await post(request({ ...generalBody, lessonId: 'lesson:1.1' }));
