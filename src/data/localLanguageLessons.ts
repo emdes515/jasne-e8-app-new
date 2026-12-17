@@ -1,4 +1,10 @@
-import type { LessonDefinition, SubjectId, TaskDefinition } from '../types/domain';
+import type {
+  LessonDefinition,
+  SubjectId,
+  TaskDefinition,
+  TaskPassage,
+  WritingRubric,
+} from '../types/domain';
 import { mapRemoteTaskToTaskDefinition } from '../types/contentPacks';
 import type { RemoteTaskRecord, StaticHint } from '../types/contentPacks';
 import { CHAPTER_BENTO_GUIDES } from './bentoChapterGuides';
@@ -11,7 +17,7 @@ import { CHAPTER_BENTO_GUIDES } from './bentoChapterGuides';
  * i wyjaśnienie krok po kroku — dzięki temu Mini-Egzamin i Baza Zadań działają od razu.
  */
 
-type LocalTaskKind = 'single_choice' | 'true_false_multi' | 'choice_with_reason';
+type LocalTaskKind = 'single_choice' | 'true_false_multi' | 'choice_with_reason' | 'open';
 
 interface LocalTaskSeed {
   tag: string;
@@ -21,10 +27,14 @@ interface LocalTaskSeed {
   statements?: string[];
   reasons?: Array<[string, string]>;
   correctAnswer: string;
-  steps: [string, string];
+  steps: string[];
   finalAnswer: string;
   hints: [string, string, string];
   difficulty?: 1 | 2 | 3;
+  /** Fragment do czytania ze zrozumieniem (tylko zadania z czytania). */
+  passage?: TaskPassage;
+  /** Kryteria oceny pracy pisemnej (tylko zadania otwarte). */
+  writingRubric?: WritingRubric;
 }
 
 const HINT_TITLES = ['Jak podejść do zadania', 'Na co uważać', 'Zanim zatwierdzisz'] as const;
@@ -45,12 +55,12 @@ function buildLocalTask(chapterId: string, seq: number, seed: LocalTaskSeed): Re
   return {
     id: `local:${chapterId}:${String(seq).padStart(2, '0')}`,
     subjectId: chapterId.startsWith('pol') ? 'polish' : 'english',
-    kind: seed.kind,
+    kind: seed.kind === 'open' ? 'open_calculation' : seed.kind,
     origin: { kind: 'jasne_original' },
     taxonomy: { primaryChapterId: chapterId, lessonIds: [chapterId], skillTags: [seed.tag] },
     difficulty: seed.difficulty ?? 2,
     maxPoints: seed.kind === 'single_choice' ? 1 : 2,
-    estimatedSec: 75,
+    estimatedSec: seed.kind === 'open' ? 420 : 75,
     examEligible: true,
     lessonEligible: true,
     shuffleOptions: false,
@@ -68,9 +78,16 @@ function buildLocalTask(chapterId: string, seq: number, seed: LocalTaskSeed): Re
 }
 
 function buildChapterTasks(chapterId: string, seeds: LocalTaskSeed[]): TaskDefinition[] {
-  return seeds.map((seed, index) =>
-    mapRemoteTaskToTaskDefinition(buildLocalTask(chapterId, index + 1, seed))
-  );
+  return seeds.map((seed, index) => {
+    const task = mapRemoteTaskToTaskDefinition(buildLocalTask(chapterId, index + 1, seed));
+    if (seed.kind !== 'open') return { ...task, passage: seed.passage };
+    // Zadania otwarte językowe: bez matematycznego `openKind`, z rubryką pisemną.
+    return {
+      ...task,
+      openKind: undefined,
+      writingRubric: seed.writingRubric,
+    };
+  });
 }
 
 const POL_CH01: LocalTaskSeed[] = [
@@ -186,6 +203,65 @@ const POL_CH01: LocalTaskSeed[] = [
       'Porównaj ambicje bohatera z wynikiem przesłuchania.',
     ],
     difficulty: 3,
+  },
+  {
+    tag: 'czytanie_fragment',
+    prompt:
+      'Przeczytaj fragment i wybierz poprawne dokończenie zdania: Zima przestała być dla Stasi najgorszą porą roku, ponieważ',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:pol_ch01:06',
+      title: 'Zima w miasteczku',
+      text: 'Przez całą zimę Stasia uważała ją za najgorszą porę roku: mróz zgrzeał policzki, a krótkie dni kończyły się, zanim zdążyła odrobić lekcje. Wszystko zmieniło się w sobotę, gdy babcia zawołała ją na podwórko. Na płocie siedział kos, zgarbiony i zmarznięty. Stasia przyniosła okruchy chleba, a potem — dzień po dniu — ptak czekał już o tej samej porze. Kiedy w lutym przyszła odwilż, dziewczynka po raz pierwszy uznała, że zima bywa także porą spotkań.',
+      source: 'tekst własny ćwiczeniowy',
+    },
+    options: [
+      ['A', 'nauczyła się odrabiać lekcje wcześnie rano.'],
+      ['B', 'codzienne karmienie kosa nadało zimie rytm spotkań.'],
+      ['C', 'babcia przeprowadziła się do miasta.'],
+      ['D', 'nadeszły długie dni i ciepłe noce.'],
+    ],
+    correctAnswer: 'B',
+    steps: [
+      'Kluczowy jest zwrot „dzień po dniu — ptak czekał już o tej samej porze".',
+      'Zakończenie fragmentu nazywa zimę „porą spotkań", co odsyła do codziennych wizyt przy płocie.',
+    ],
+    finalAnswer: 'B — to codzienne spotkania z kosiem zmieniły nastawienie Stasi.',
+    hints: [
+      'Zwróć uwagę, co bohaterka robiła „dzień po dniu".',
+      'Ostatnie zdanie nazywa zimę w nowy sposób — poszukaj jego przyczyny.',
+      'Odrzuć informacje, których fragment w ogóle nie podaje.',
+    ],
+    difficulty: 2,
+  },
+  {
+    tag: 'rozprawka_lektury',
+    prompt:
+      'Napisz rozprawkę (co najmniej 100 słów), w której udowodnisz tezę: „Bohaterowie literaccy mogą być dla nas wzorem postępowania." Odwołaj się do wybranej lektury obowiązkowej.',
+    kind: 'open',
+    correctAnswer: 'Rozprawka z tezą, argumentami z lektury i wnioskiem.',
+    steps: [
+      'Wstęp: przedstaw tezę własnymi słowami.',
+      'Rozwinięcie: dwa argumenty z przykładami z lektury.',
+      'Zakończenie: potwierdź tezę wnioskiem.',
+    ],
+    finalAnswer: 'Praca pisemna oceniana według rubryki — pełna ocena merytoryczna wymaga nauczyciela.',
+    hints: [
+      'Zacznij od sformułowania tezy w pierwszym akapicie.',
+      'Każdy argument poprzyj konkretnym wydarzeniem z lektury.',
+      'Zakończ akapitem, który wraca do tezy.',
+    ],
+    writingRubric: {
+      criteria: [
+        'realizacja tematu i jasna teza',
+        'dwa argumenty z przykładami z lektury',
+        'kompozycja: wstęp, rozwinięcie, zakończenie',
+        'poprawność językowa i ortografia',
+      ],
+      maxPoints: 2,
+      minWords: 100,
+      maxWords: 300,
+    },
   },
 ];
 
@@ -899,6 +975,63 @@ const POL_CH07: LocalTaskSeed[] = [
     ],
     difficulty: 1,
   },
+  {
+    tag: 'czytanie_zaproszenie',
+    prompt: 'Przeczytaj zaproszenie i wybierz poprawne stwierdzenie.',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:pol_ch07:06',
+      title: 'Zaproszenie',
+      text: 'ZAPROSZENIE\n\nKlasa 8a zaprasza nauczycieli i uczniów naszej szkoły na wieczór poezji, który odbędzie się 21 listopada o godzinie 17:00 w auli szkolnej. Będziemy słuchać wierszy Wisławy Szymborskiej w wykonaniu uczniów. Wstęp wolny.\n\nSamorząd Klasowy 8a',
+      source: 'tekst ćwiczeniowy',
+    },
+    options: [
+      ['A', 'Wieczór poezji odbędzie się w bibliotece miejskiej.'],
+      ['B', 'Na wieczorze uczniowie będą recytować wiersze Szymborskiej.'],
+      ['C', 'Wstęp na wieczór jest płatny.'],
+      ['D', 'Zaproszenie skierowane jest wyłącznie do nauczycieli.'],
+    ],
+    correctAnswer: 'B',
+    steps: [
+      'W zaproszeniu zapisano: „Będziemy słuchać wierszy Wisławy Szymborskiej w wykonaniu uczniów".',
+      'Miejsce to aula szkolna, wstęp jest wolny, a zaproszenie dotyczy nauczycieli i uczniów.',
+    ],
+    finalAnswer: 'B — uczniowie recytują wiersze Szymborskiej na szkolnym wieczorze poezji.',
+    hints: [
+      'Sprawdź w tekście miejsce, cenę i adresatów zaproszenia.',
+      'Porównaj każdą odpowiedź z dokładnym brzmieniem zdania.',
+      'Odpowiedź poprawna powtarza informację z tekstu innymi słowami.',
+    ],
+    difficulty: 1,
+  },
+  {
+    tag: 'zaproszenie_pisanie',
+    prompt:
+      'Napisz zaproszenie (30–80 słów) na szkolny wieczór filmowy. Podaj: kto zaprasza, jaki film będzie pokazany, datę, godzinę i miejsce. Zadbaj o zwrot powitalny i podpis.',
+    kind: 'open',
+    correctAnswer: 'Zaproszenie ze wszystkimi elementami: kto, co, kiedy, gdzie.',
+    steps: [
+      'Zacznij od nagłówka „Zaproszenie" i zwrotu powitalnego.',
+      'Podaj wszystkie informacje: kto, co, kiedy, gdzie.',
+      'Zakończ podpisem zapraszających.',
+    ],
+    finalAnswer: 'Praca pisemna oceniana według rubryki — pełna ocena merytoryczna wymaga nauczyciela.',
+    hints: [
+      'Wypisz najpierw wszystkie wymagane elementy i sprawdź je po napisaniu.',
+      'Nie zapomnij o dacie, godzinie i miejscu — to najczęstsze braki.',
+      'Podpis zawsze zamyka zaproszenie.',
+    ],
+    writingRubric: {
+      criteria: [
+        'wszystkie elementy treści: kto, co, kiedy, gdzie',
+        'zwrot powitalny i podpis',
+        'poprawność językowa i interpunkcja',
+      ],
+      maxPoints: 2,
+      minWords: 30,
+      maxWords: 80,
+    },
+  },
 ];
 
 const ENG_CH01: LocalTaskSeed[] = [
@@ -1499,6 +1632,63 @@ const ENG_CH05: LocalTaskSeed[] = [
     ],
     difficulty: 3,
   },
+  {
+    tag: 'reading_city_text',
+    prompt: 'Read the text and choose the correct answer: What changed for the writer after joining the photography club?',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:eng_ch05:06',
+      title: 'A new look at the city',
+      text: 'When we moved to the city, I was sure I would hate it. In my old town I knew every street, and my best friend lived next door. The first weeks were hard: the school was huge, and nobody waited for me after class. Then I joined the photography club. Taking pictures of the city taught me to look at it differently — the noise became rhythm, and strangers became stories. Last month I visited my old town and realised something strange: it felt smaller than my memories, and I was happy to come back to the city.',
+      source: 'practice text',
+    },
+    options: [
+      ['A', 'It helped him keep in touch with his old friend.'],
+      ['B', 'It made him notice the city in a new way.'],
+      ['C', 'It let him move back to his old town.'],
+      ['D', 'It made his school feel smaller.'],
+    ],
+    correctAnswer: 'B',
+    steps: [
+      'The key sentence is: „Taking pictures of the city taught me to look at it differently”.',
+      'The ending shows he is now happy to return to the city — the change is in his perception.',
+    ],
+    finalAnswer: 'B — photography changed how the writer sees the city.',
+    hints: [
+      'Find the sentence that describes what photography taught the writer.',
+      'The correct answer paraphrases the text — it rarely repeats it word for word.',
+      'Reject options with facts the text does not mention.',
+    ],
+    difficulty: 2,
+  },
+  {
+    tag: 'email_school_trip',
+    prompt:
+      'Write an email (50–120 words) to your English friend Tom about a school trip you went on. Include: where you went, what you liked most, and an invitation to visit the place with you next time.',
+    kind: 'open',
+    correctAnswer: 'Email with greeting, three bullet points and closing.',
+    steps: [
+      'Start with a greeting (Hi Tom,) and one sentence introducing the trip.',
+      'Cover all three bullet points in separate short paragraphs.',
+      'Finish with a closing phrase (Best wishes,) and your name.',
+    ],
+    finalAnswer: 'Written work assessed with the writing rubric — full content assessment needs a teacher.',
+    hints: [
+      'Check off each bullet point as you write it — all three are required.',
+      'Use past tenses to describe the trip.',
+      'An email needs both a greeting and a closing phrase.',
+    ],
+    writingRubric: {
+      criteria: [
+        'all three bullet points covered',
+        'email structure: greeting and closing',
+        'correct tenses and vocabulary',
+      ],
+      maxPoints: 2,
+      minWords: 50,
+      maxWords: 120,
+    },
+  },
 ];
 
 const ENG_CH06: LocalTaskSeed[] = [
@@ -1618,6 +1808,63 @@ const ENG_CH06: LocalTaskSeed[] = [
       'Odrzuć odpowiedzi niegrzeczne lub bez sensu.',
     ],
     difficulty: 1,
+  },
+  {
+    tag: 'reading_lost_jacket',
+    prompt: 'Read the message and choose the correct answer: Why does Sam think the jacket might belong to Mia?',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:eng_ch06:06',
+      title: 'A note in class',
+      text: 'Hi Mia,\n\nI found a jacket in the library yesterday. It is dark blue with a small badge. I think it might be yours because you wore something similar on Monday. I have put it in the lost property box in the office. If it is not yours, please tell Emma from class 7B — she lost hers at the swimming pool.\n\nSam',
+      source: 'practice text',
+    },
+    options: [
+      ['A', 'Mia told him she had lost a jacket.'],
+      ['B', 'The jacket was found at the swimming pool.'],
+      ['C', 'She wore a similar jacket on Monday.'],
+      ['D', 'Emma recognised the badge on it.'],
+    ],
+    correctAnswer: 'C',
+    steps: [
+      'The key sentence is: „you wore something similar on Monday”.',
+      'The swimming pool detail refers to Emma, not to Mia.',
+    ],
+    finalAnswer: 'C — because Mia wore something similar on Monday.',
+    hints: [
+      'Find the word „because” in the message — it introduces the reason.',
+      'Check who lost a jacket at the swimming pool.',
+      'The correct answer paraphrases one sentence of the note.',
+    ],
+    difficulty: 2,
+  },
+  {
+    tag: 'email_birthday_invite',
+    prompt:
+      'Write an email (50–120 words) to your English friend Lucy inviting her to your birthday party. Include: the date, time and place of the party, what she should bring, and how to get to your house.',
+    kind: 'open',
+    correctAnswer: 'Email with greeting, three bullet points and closing.',
+    steps: [
+      'Start with a greeting (Hi Lucy,) and the invitation itself.',
+      'Cover all three bullet points: date/time/place, what to bring, how to get there.',
+      'Finish with a closing phrase (See you soon,) and your name.',
+    ],
+    finalAnswer: 'Written work assessed with the writing rubric — full content assessment needs a teacher.',
+    hints: [
+      'All three bullet points are required — tick them off as you write.',
+      'Use future forms (will, going to) to write about plans.',
+      'Give clear directions so your friend can actually find the place.',
+    ],
+    writingRubric: {
+      criteria: [
+        'all three bullet points covered',
+        'email structure: greeting and closing',
+        'clear directions and future forms',
+      ],
+      maxPoints: 2,
+      minWords: 50,
+      maxWords: 120,
+    },
   },
 ];
 

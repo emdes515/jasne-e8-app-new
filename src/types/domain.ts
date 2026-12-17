@@ -179,6 +179,28 @@ export interface OpenTaskRubric {
   resultOnly: boolean;
 }
 
+/** Fragment tekstu do czytania ze zrozumieniem (zadania językowe). */
+export interface TaskPassage {
+  id: string;
+  title: string;
+  text: string;
+  source?: string;
+}
+
+/** Kryteria oceny pracy pisemnej (zadanie otwarte językowe). */
+export interface WritingRubric {
+  criteria: string[];
+  maxPoints: number;
+  minWords: number;
+  maxWords?: number;
+}
+
+/** Kontekst oceny zadania otwartego przekazywany do AI Tutora. */
+export interface OpenEvalContext {
+  subjectId?: SubjectId;
+  writingRubric?: WritingRubric;
+}
+
 import type { TaskVisualAsset } from './contentPacks';
 
 export interface TaskStatement {
@@ -201,6 +223,10 @@ export interface TaskDefinition {
   maxPoints?: number;
   correctAnswer: string; // option id for abcd/true_false, PF string for true_false_multi, pair for dual_choice/choice_with_reason, numeric string, expectedResult for open
   rubric?: OpenTaskRubric;
+  /** Fragment do czytania ze zrozumieniem (zadania językowe). */
+  passage?: TaskPassage;
+  /** Kryteria oceny pracy pisemnej (zadanie otwarte językowe). */
+  writingRubric?: WritingRubric;
   explanation: string;
   explanationSteps?: string[];
   ckeTrapNote?: string;

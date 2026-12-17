@@ -1,6 +1,6 @@
 // src/types/repositories.ts
 
-import { AppState, OpenTaskRubric } from './domain';
+import { AppState, OpenEvalContext, OpenTaskRubric } from './domain';
 
 export interface LoadStateResult {
   state: AppState;
@@ -29,17 +29,19 @@ export interface AiTutorEvaluationResult {
   matchedKeywords: string[];
   expectedResultFound: boolean;
   isSimulatedPhase1: true;
-  label: 'Ocena symulowana (Faza 1)';
+  label: 'Ocena symulowana (Faza 1)' | 'Sprawdzanie offline';
 }
 
 export interface IAiTutorService {
   evaluateOpenTask(
     userAnswer: string,
     rubric: OpenTaskRubric,
-    latencyMs?: number
+    latencyMs?: number,
+    context?: OpenEvalContext
   ): Promise<AiTutorEvaluationResult>;
   evaluateOpenTaskSync(
     userAnswer: string,
-    rubric: OpenTaskRubric
+    rubric: OpenTaskRubric,
+    context?: OpenEvalContext
   ): AiTutorEvaluationResult;
 }
