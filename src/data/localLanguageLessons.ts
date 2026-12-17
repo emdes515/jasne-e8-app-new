@@ -33,6 +33,10 @@ interface LocalTaskSeed {
   difficulty?: 1 | 2 | 3;
   /** Fragment do czytania ze zrozumieniem (tylko zadania z czytania). */
   passage?: TaskPassage;
+  /** Ścieżka do nagrania audio (zadania słuchania). */
+  audioUrl?: string;
+  /** Transkrypcja nagrania audio (odkrywana przez ucznia). */
+  audioTranscript?: string;
   /** Kryteria oceny pracy pisemnej (tylko zadania otwarte). */
   writingRubric?: WritingRubric;
 }
@@ -80,12 +84,17 @@ function buildLocalTask(chapterId: string, seq: number, seed: LocalTaskSeed): Re
 function buildChapterTasks(chapterId: string, seeds: LocalTaskSeed[]): TaskDefinition[] {
   return seeds.map((seed, index) => {
     const task = mapRemoteTaskToTaskDefinition(buildLocalTask(chapterId, index + 1, seed));
-    if (seed.kind !== 'open') return { ...task, passage: seed.passage };
+    const audioFields = {
+      audioUrl: seed.audioUrl,
+      audioTranscript: seed.audioTranscript,
+    };
+    if (seed.kind !== 'open') return { ...task, passage: seed.passage, ...audioFields };
     // Zadania otwarte językowe: bez matematycznego `openKind`, z rubryką pisemną.
     return {
       ...task,
       openKind: undefined,
       writingRubric: seed.writingRubric,
+      ...audioFields,
     };
   });
 }
@@ -1152,6 +1161,33 @@ const ENG_CH01: LocalTaskSeed[] = [
     ],
     difficulty: 2,
   },
+  {
+    tag: 'sluchanie_ogloszenie',
+    prompt: 'Przesłuchaj nagranie i wybierz poprawne dokończenie zdania: „Uczniowie mają się spotkać ___”.',
+    kind: 'single_choice',
+    audioUrl: '/assets/audio/english/eng-listen-01.mp3',
+    audioTranscript:
+      "Good morning, everyone. Just a quick reminder about Friday's school trip to the Science Museum. We're meeting outside the main gate at half past eight, so please don't be late. Remember to bring a packed lunch and comfortable shoes, because we'll be walking quite a lot. The bus leaves at nine o'clock sharp, and we should be back at school by half past three. If you have any questions, come and see me in room twelve before the end of the day. Thank you.",
+    options: [
+      ['A', 'przed główną bramą o 8:30'],
+      ['B', 'w sali 12 o 9:00'],
+      ['C', 'na przystanku autobusowym o 8:00'],
+      ['D', 'przed główną bramą o 9:00'],
+    ],
+    correctAnswer: 'A',
+    steps: [
+      'W nagraniu pada: „We\'re meeting outside the main gate at half past eight”.',
+      '„Half past eight” to 8:30 — „nine o\'clock” dotyczy odjazdu autobusu, nie zbiórki.',
+      'Sala 12 pojawia się tylko jako miejsce, gdzie można zadawać pytania.',
+    ],
+    finalAnswer: 'A — przed główną bramą o 8:30 („meeting outside the main gate at half past eight”).',
+    hints: [
+      'Wsłuchaj się w godziny: która dotyczy zbiórki, a która odjazdu autobusu?',
+      '„Outside the main gate” znaczy „przed główną bramą”.',
+      '„Half past eight” to 8:30, nie 9:00.',
+    ],
+    difficulty: 2,
+  },
 ];
 
 const ENG_CH02: LocalTaskSeed[] = [
@@ -1269,6 +1305,34 @@ const ENG_CH02: LocalTaskSeed[] = [
       'Enough stoi po przymiotniku, too — przed nim.',
       'Przetłumacz: „nie jest …, żeby prowadzić”.',
       'Sprawdź szyk: przymiotnik + enough.',
+    ],
+    difficulty: 2,
+  },
+  {
+    tag: 'sluchanie_voicemail',
+    prompt: 'Przesłuchaj wiadomość głosową i zdecyduj, czy zdania są prawdziwe (P), czy fałszywe (F).',
+    kind: 'true_false_multi',
+    audioUrl: '/assets/audio/english/eng-listen-02.mp3',
+    audioTranscript:
+      "Hi Tom, it's Sarah. I'm just calling about Saturday. A few of us are going to the new skate park in the afternoon, and we'd love you to come along. We're meeting at two o'clock near the bus station. I know you said you might have to help your dad in the morning, so if you're running late, just text me, no problem. Oh, and don't forget your helmet — you can't get in without one. Hope you can make it. See you on Saturday!",
+    statements: [
+      'Sarah dzwoni w sprawie planów na niedzielę.',
+      'Grupa spotyka się o 14:00 w pobliżu przystanku autobusowego.',
+      'Tom nie wejdzie na skatepark bez kasku.',
+      'Sarah prosi Toma, żeby do niej oddzwonił.',
+    ],
+    correctAnswer: 'FPPF',
+    steps: [
+      'Sarah mówi: „I\'m just calling about Saturday” — chodzi o sobotę, nie niedzielę.',
+      '„We\'re meeting at two o\'clock near the bus station” — 14:00 przy przystanku.',
+      '„You can\'t get in without one” (bez kasku) — wejście wymaga kasku.',
+      'Sarah prosi o SMS-a („just text me”), nie o oddzwonienie.',
+    ],
+    finalAnswer: 'FPPF — sobota, 14:00 przy przystanku, kask wymagany, prośba o SMS-a.',
+    hints: [
+      'Uwaga na dni tygodnia: which day does Sarah mention?',
+      '„You can\'t get in without one” — „one” odnosi się do kasku.',
+      'Text me znaczy „napisz SMS-a”, nie „oddzwonij”.',
     ],
     difficulty: 2,
   },
@@ -1688,6 +1752,33 @@ const ENG_CH05: LocalTaskSeed[] = [
       minWords: 50,
       maxWords: 120,
     },
+  },
+  {
+    tag: 'sluchanie_zdrowie',
+    prompt: 'Przesłuchaj poradę radiową i wybierz zdanie zgodne z treścią nagrania.',
+    kind: 'single_choice',
+    audioUrl: '/assets/audio/english/eng-listen-03.mp3',
+    audioTranscript:
+      "And now, a few quick tips for staying healthy. First, try to get at least eight hours of sleep. Your brain works much better after a good night's rest, especially before a test. Second, drink water instead of fizzy drinks. It keeps you focused during lessons and it's free. And finally, move your body every day. Even a twenty-minute walk after school really counts. Small changes can make a big difference. Stay healthy, and see you tomorrow!",
+    options: [
+      ['A', 'Autor radzi przesypiać co najmniej osiem godzin, bo mózg lepiej pracuje po nocy.'],
+      ['B', 'Napoje gazowane są polecane jako najlepsze źródło nawodnienia.'],
+      ['C', 'Liczy się tylko trening na siłowni, nie zwykły spacer.'],
+      ['D', 'Zalecany spacer po szkole powinien trwać godzinę.'],
+    ],
+    correctAnswer: 'A',
+    steps: [
+      'W nagraniu pada: „try to get at least eight hours of sleep”.',
+      'Zdrowy sen uzasadniony jest zdaniem: „Your brain works much better after a good night\'s rest”.',
+      'Woda jest zalecana ZAMIAST napojów gazowanych, a wystarczy 20-minutowy spacer — nie siłownia ani godzina.',
+    ],
+    finalAnswer: 'A — co najmniej osiem godzin snu, bo po odpoczynku mózg pracuje lepiej.',
+    hints: [
+      'Szukaj liczby godzin snu wymienionej w nagraniu.',
+      '„Fizzy drinks” to napoje gazowane — czy autor je poleca?',
+      '„Even a twenty-minute walk really counts” — ile trwa polecany spacer?',
+    ],
+    difficulty: 2,
   },
 ];
 
