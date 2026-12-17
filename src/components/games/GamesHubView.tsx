@@ -1,16 +1,26 @@
 'use client';
 
 // src/components/games/GamesHubView.tsx
-// Modernistyczny Hub 3 Flagowych Gier E8 (PR-14A):
-// - Zero paska filtrów działów i zero listy 21 wierszy,
-// - 3 flagowe karty gier z ilustracjami SVG `GameArtwork.tsx` (Spotlight Lumi Math Surfer
-//   + 2-kolumnowa siatka Memory Matematyczne i Błyskawica E8),
-// - Kliknięcie karty wchodzi bezpośrednio do `intro` gry z domyślnym `Miks E8`
-//   i wyborem dowolnego z 7 działów w środku,
+// Flagowy Arcade Hub Gier E8 w estetyce Tactile 3D Gaming:
+// - Nagłówek z pigułką realnych statystyk i rekordów z `state.gameStats`,
+// - Karta Spotlight dla Lumi Surfera (3D powierzchnia, ramka ilustracji SVG, odznaki rekordu, główne CTA),
+// - Taktylna 2-kolumnowa siatka pozostałych gier (Memory, Błyskawica E8, Pary, Dyktando/Error Hunt, Oś czasu)
+//   z głębią `border-b-4`, etykietami trybów, rekordami i płynnym wciśnięciem,
 // - Pełna zgodność z kontraktami `GamesHubLaunchIntent` i `state.gameStats`.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CloudOff, Gamepad2, Play, Trophy } from 'lucide-react';
+import {
+  Brain,
+  Clock,
+  CloudOff,
+  Flame,
+  Gamepad2,
+  Link2,
+  Play,
+  SpellCheck,
+  Trophy,
+  Zap,
+} from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import {
   GameEngineHost,
@@ -36,13 +46,13 @@ import {
 } from '../../data/games';
 import {
   ALL_MATH_CHAPTER_IDS,
+  type GameEngineType,
   type GameRoundResult,
   type GamesHubLaunchIntent,
   type MathGameDefinition,
 } from '../../types/games';
 import type { GameStats } from '../../types/gameRecords';
 import { GameArtwork, type GameArtworkVariant } from './GameArtwork';
-import { TactileButton } from '../ui/TactileButton';
 import { soundEngine } from '../../services/audio/soundEngine';
 
 export type { GamesHubLaunchIntent };
@@ -67,6 +77,20 @@ export const GAME_CHAPTER_OPTIONS: readonly GameChapterOption[] = [
   { id: 'math_ch06', label: '6. Bryły' },
   { id: 'math_ch07', label: '7. Statystyka' },
 ];
+
+const ENGINE_BADGES: Record<
+  GameEngineType,
+  { label: string; duration: string; icon: React.ComponentType<{ className?: string }> }
+> = {
+  lumi_math_surfer: { label: '3 tory · Bieg', duration: 'Bez limitu', icon: Gamepad2 },
+  memory_match: { label: 'Pary kart', duration: '~2 min', icon: Brain },
+  speed_swipe: { label: 'Na czas', duration: '~1 min', icon: Zap },
+  pair_connect: { label: 'Łączenie', duration: '~2 min', icon: Link2 },
+  error_hunt: { label: 'Korekta', duration: '~2 min', icon: SpellCheck },
+  step_builder: { label: 'Chronologia', duration: '~2 min', icon: Clock },
+  scale_and_axis: { label: 'Waga i oś', duration: '~2 min', icon: Gamepad2 },
+  quick_calculation_grid: { label: 'Siatka', duration: '~1 min', icon: Gamepad2 },
+};
 
 interface ActiveGameSession {
   baseGame: MathGameDefinition;
@@ -117,7 +141,6 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     applyVerifiedGameStats,
     creditGameRoundChallenge,
     pendingGameRecords,
-    setSubject,
   } = useAppState();
   const [session, setSession] = useState<ActiveGameSession | null>(null);
   const [sessionStage, setSessionStage] = useState<'intro' | 'playing' | 'summary' | 'round_feedback'>('intro');
@@ -349,127 +372,226 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
     ? [language.memory, language.blitz, language.pairs, ...(language.dictation ? [language.dictation] : []), ...(language.timeline ? [language.timeline] : [])]
     : [GAME_MEMORY_E8, GAME_BLITZ_E8];
 
+  const subjectGames = [surferGame, ...secondaryFlagships];
+  const totalSubjectPlays = subjectGames.reduce(
+    (sum, game) => sum + (state.gameStats.records[game.id]?.playsCount ?? 0),
+    0
+  );
+  const bestMiniGameScore = secondaryFlagships.reduce(
+    (max, game) => Math.max(max, state.gameStats.records[game.id]?.bestScore ?? 0),
+    0
+  );
+
   return (
     <section
       aria-labelledby="games-hub-title"
-      className="w-full max-w-full space-y-5 overflow-x-hidden"
+      className="w-full max-w-full space-y-6 overflow-x-hidden"
     >
-      {/* Nagłówek strony */}
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      {/* Nagłówek Arcade z pigułką statystyk */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1
             id="games-hub-title"
             className="page-heading font-display text-[var(--text-primary)]"
           >
-            {isMath ? 'Gry matematyczne E8' : state.activeSubject === 'polish' ? 'Gry: język polski' : 'Gry: język angielski'}
+            {isMath
+              ? 'Gry matematyczne E8'
+              : state.activeSubject === 'polish'
+                ? 'Gry: język polski'
+                : 'Gry: język angielski'}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Bez utraty serc: pomyłka resetuje wyłącznie serię.
+            Bez utraty serc — pomyłka resetuje wyłącznie serię.
           </p>
         </div>
-        {pendingGameRecords > 0 && (
-          <span
-            role="status"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-[var(--text-secondary)]"
-          >
-            <CloudOff aria-hidden="true" className="h-3.5 w-3.5" />
-            Do synchronizacji: {pendingGameRecords}
-          </span>
-        )}
-      </div>
 
-      {/* 1. Karta Spotlight: Lumi Math Surfer */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            aria-label="Podsumowanie wyników w grach"
+            className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-extrabold tabular-nums text-[var(--text-primary)]"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Trophy aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
+              {surferBestScore > 0 ? (
+                <span>Surfer: {surferBestScore} pkt</span>
+              ) : bestMiniGameScore > 0 ? (
+                <span>Najlepszy: {bestMiniGameScore}%</span>
+              ) : (
+                <span className="text-[var(--text-secondary)]">Rekord: 0 pkt</span>
+              )}
+            </span>
+            <span aria-hidden="true" className="text-[var(--border-subtle)]">
+              •
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+              <Gamepad2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
+              <span>
+                {totalSubjectPlays}{' '}
+                {totalSubjectPlays === 1
+                  ? 'runda'
+                  : totalSubjectPlays >= 2 && totalSubjectPlays <= 4
+                    ? 'rundy'
+                    : 'rund'}
+              </span>
+            </span>
+          </div>
+
+          {pendingGameRecords > 0 && (
+            <span
+              role="status"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold tabular-nums text-[var(--text-secondary)]"
+            >
+              <CloudOff aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+              Do synchronizacji: {pendingGameRecords}
+            </span>
+          )}
+        </div>
+      </header>
+
+      {/* 1. Karta Spotlight: Lumi Surfer */}
       <article
         aria-labelledby="hub-surfer-title"
-        className="overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] transition-colors hover:border-[var(--accent-primary)]"
+        className="group relative overflow-hidden rounded-3xl border-2 border-b-[6px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] motion-reduce:active:translate-y-0"
       >
-        <button
-          type="button"
-          onClick={() => openFlagshipGame(surferGame, null, false)}
-          className="grid w-full cursor-pointer grid-cols-1 items-center gap-4 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:gap-6 sm:p-6 md:grid-cols-[1.2fr_1fr]"
-        >
+        <div className="grid w-full grid-cols-1 items-center gap-4 p-4 sm:gap-6 sm:p-6 md:grid-cols-[1.15fr_1fr]">
           <div className="order-2 min-w-0 md:order-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/14 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
+                Gra główna · 3 tory
+              </span>
+              {(surferBestScore > 0 || surferBestStreak > 0 || surferPlays > 0) && (
+                <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[var(--text-primary)]">
+                  <span className="inline-flex items-center gap-1 text-[var(--accent-text)]">
+                    <Trophy aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    {surferBestScore} pkt
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
+                    <Flame aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--combo-fire)]" />
+                    Seria: {surferBestStreak}
+                  </span>
+                </span>
+              )}
+            </div>
+
             <h2
               id="hub-surfer-title"
-              className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
+              className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
             >
               {surferGame.name}
             </h2>
             <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)]">
               {surferGame.shortDescription}
             </p>
-            {(surferBestScore > 0 || surferBestStreak > 0 || surferPlays > 0) && (
-              <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
-                <span className="inline-flex items-center gap-1 text-[var(--accent-text)]">
-                  <Trophy aria-hidden="true" className="h-3.5 w-3.5" />
-                  Rekord: {surferBestScore} pkt
-                </span>
-                <span>Seria: {surferBestStreak}</span>
-              </p>
-            )}
-            <span className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] sm:w-auto sm:min-w-[180px]">
-              <Play aria-hidden="true" className="h-4 w-4 fill-current" />
-              Graj
-            </span>
-          </div>
 
-          <div className="order-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] md:order-2">
-            <GameArtwork variant="surfer" subject={artworkSubject(state.activeSubject)} />
-          </div>
-        </button>
-      </article>
-
-      {/* 2. Karty 2 i 3: Memory Matematyczne & Błyskawica E8 */}
-      <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${secondaryFlagships.length > 2 ? 'lg:grid-cols-3' : ''}`}>
-        {secondaryFlagships.map((game) => {
-          const record = state.gameStats.records[game.id];
-          const hasRecord = Boolean(
-            record && (record.bestScore > 0 || record.playsCount > 0)
-          );
-          const titleId = `hub-card-${game.id}`;
-
-          return (
-            <article
-              key={game.id}
-              aria-labelledby={titleId}
-              className="flex overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] transition-colors hover:border-[var(--accent-primary)]"
-            >
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => openFlagshipGame(game, null, false)}
-                className="flex w-full cursor-pointer flex-col justify-between gap-4 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:p-5"
+                onClick={() => openFlagshipGame(surferGame, null, false)}
+                className="after:absolute after:inset-0 inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 border-b-4 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] transition-transform duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:min-w-[200px]"
               >
-                <div className="space-y-3.5">
-                  <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-                    <GameArtwork variant={artworkVariantForGame(game)} subject={artworkSubject(game.subjectId)} />
+                <Play aria-hidden="true" className="h-4 w-4 fill-current" />
+                Zagraj
+              </button>
+              {surferPlays > 0 && (
+                <span className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+                  Rozegrano: {surferPlays}×
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="order-1 overflow-hidden rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)] md:order-2">
+            <GameArtwork variant="surfer" subject={artworkSubject(state.activeSubject)} />
+          </div>
+        </div>
+      </article>
+
+      {/* 2. Taktylna 2-kolumnowa siatka pozostałych gier */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)] sm:text-xl">
+            Tryby treningowe
+          </h2>
+          <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+            {secondaryFlagships.length}{' '}
+            {secondaryFlagships.length < 5 ? 'gry' : 'gier'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {secondaryFlagships.map((game) => {
+            const record = state.gameStats.records[game.id];
+            const hasRecord = Boolean(
+              record && (record.bestScore > 0 || record.playsCount > 0)
+            );
+            const titleId = `hub-card-${game.id}`;
+            const badge = ENGINE_BADGES[game.engineType];
+            const BadgeIcon = badge.icon;
+
+            return (
+              <article
+                key={game.id}
+                aria-labelledby={titleId}
+                className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-surface)] p-4 shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] motion-reduce:active:translate-y-0 sm:p-5"
+              >
+                <div className="min-w-0 space-y-3.5">
+                  <div className="overflow-hidden rounded-xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-canvas)]">
+                    <GameArtwork
+                      variant={artworkVariantForGame(game)}
+                      subject={artworkSubject(game.subjectId)}
+                    />
                   </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                      <BadgeIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
+                      <span>{badge.label}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">{badge.duration}</span>
+                    </span>
+
+                    {hasRecord && record ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-primary-edge)]/35 bg-[var(--accent-primary)]/12 px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-[var(--accent-text)]">
+                        <Trophy aria-hidden="true" className="h-3 w-3 shrink-0" />
+                        <span>{record.bestScore}%</span>
+                        {record.playsCount > 0 && (
+                          <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                            · {record.playsCount}×
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                        Gotowa do gry
+                      </span>
+                    )}
+                  </div>
+
                   <div className="min-w-0">
-                    <h2
+                    <h3
                       id={titleId}
                       className="font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)]"
                     >
                       {game.name}
-                    </h2>
+                    </h3>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
                       {game.shortDescription}
                     </p>
-                    {hasRecord && record && (
-                      <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold tabular-nums text-[var(--accent-text)]">
-                        <Trophy aria-hidden="true" className="h-3.5 w-3.5" />
-                        Rekord: {record.bestScore}%
-                      </p>
-                    )}
                   </div>
                 </div>
 
-                <span className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)]">
+                <button
+                  type="button"
+                  onClick={() => openFlagshipGame(game, null, false)}
+                  className="after:absolute after:inset-0 mt-4 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-b-4 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] transition-transform duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                >
                   <Play aria-hidden="true" className="h-4 w-4 fill-current" />
                   Graj
-                </span>
-              </button>
-            </article>
-          );
-        })}
+                </button>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
