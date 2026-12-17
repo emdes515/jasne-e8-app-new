@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Calculator, BookType, Globe, ChevronDown, Check } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { SubjectId } from '../../types/domain';
+import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { BottomSheet } from '../ui/BottomSheet';
 import { TactileButton } from '../ui/TactileButton';
 
@@ -64,7 +65,6 @@ export function SubjectSwitcher() {
   const [pendingSubject, setPendingSubject] = useState<SubjectId | null>(null);
 
   const currentMeta = SUBJECT_META[state.activeSubject];
-  const IconComp = currentMeta.icon;
 
   const handleSelectSubject = (subId: SubjectId) => {
     if (subId === state.activeSubject) {
@@ -100,9 +100,13 @@ export function SubjectSwitcher() {
           setSheetOpen(true);
         }}
         aria-label={`Zmień przedmiot (obecnie ${currentMeta.name})`}
-        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer shrink-0"
+        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] border-b-[3px] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] active:translate-y-[1px] active:border-b-2 transition-all cursor-pointer shrink-0"
       >
-        <IconComp className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+        <SubjectBadgeSvg
+          subject={state.activeSubject}
+          size={22}
+          className="w-[22px] h-[22px] sm:w-6 sm:h-6"
+        />
         {/* Below 430px shows Mat./Pol./Ang., >= 430px shows Matma/Polski/Angielski */}
         <span className="inline min-[430px]:hidden">{currentMeta.shortName}</span>
         <span className="hidden min-[430px]:inline">{currentMeta.mediumName}</span>
@@ -150,10 +154,9 @@ export function SubjectSwitcher() {
             </div>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {(['math', 'polish', 'english'] as SubjectId[]).map((subId) => {
               const meta = SUBJECT_META[subId];
-              const SubIcon = meta.icon;
               const isSelected = state.activeSubject === subId;
 
               return (
@@ -161,31 +164,27 @@ export function SubjectSwitcher() {
                   key={subId}
                   type="button"
                   onClick={() => handleSelectSubject(subId)}
-                  className={`w-full text-left p-4 rounded-2xl border-2 flex items-center justify-between transition-all cursor-pointer ${
+                  aria-pressed={isSelected}
+                  className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-b-4 flex items-center justify-between gap-3 transition-all cursor-pointer active:translate-y-[2px] ${
                     isSelected
                       ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
-                      : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)] hover:border-[var(--text-secondary)]'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)]'
                   }`}
                 >
-                  <div className="flex items-center gap-3.5">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center border border-black/20 ${meta.accentTextClass}`}
-                      style={{ backgroundColor: meta.accentColor }}
-                    >
-                      <SubIcon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <SubjectBadgeSvg subject={subId} size={44} />
+                    <div className="min-w-0">
+                      <div className="text-sm font-extrabold font-display text-[var(--text-primary)] truncate">
                         {meta.name}
                       </div>
-                      <div className="text-xs text-[var(--text-secondary)]">
+                      <div className="text-xs font-medium text-[var(--text-secondary)] truncate">
                         {meta.statusLabel}
                       </div>
                     </div>
                   </div>
                   {isSelected && (
-                    <span className="w-6 h-6 rounded-full bg-[var(--accent-primary)] text-[var(--on-accent)] flex items-center justify-center shrink-0">
-                      <Check className="w-4 h-4" />
+                    <span className="w-7 h-7 rounded-xl bg-[var(--accent-primary)] border-2 border-[var(--accent-primary-edge)] text-[var(--on-accent)] flex items-center justify-center shrink-0">
+                      <Check className="w-4 h-4 stroke-[2.75]" />
                     </span>
                   )}
                 </button>
