@@ -153,8 +153,8 @@ const POL_CH01: LocalTaskSeed[] = [
       ['B', 'Oswajanie czyni kogoś wyjątkowym i zobowiązuje do odpowiedzialności.'],
     ],
     reasons: [
-      ['1', 'bo lisek doradza pożegnanie z różą i szukanie nowych planet.'],
-      ['2', 'bo lisek tłumaczy, że oswajanie czyni różę wyjątkową na całym świecie.'],
+      ['1', 'bo według liska im więcej oswoimy, tym większą mamy władzę nad światem.'],
+      ['2', 'bo lisek mówi: „Stajesz się odpowiedzialny na zawsze za to, co oswoiłeś”.'],
     ],
     correctAnswer: 'B2',
     steps: [
@@ -187,29 +187,29 @@ const POL_CH01: LocalTaskSeed[] = [
     hints: [
       'Rozpatrz każde zdanie osobno, sięgnij po konkretną scenę.',
       'Uważaj na zdania o Scrooge’u przed przemianą.',
-      'Sprawdź liczbę liter względem liczby zdań.',
+      'Zatwierdź dopiero wtedy, gdy sekwencja P/F ma tyle liter, ile zdań.',
     ],
   },
   {
     tag: 'artysta',
-    prompt: 'Dlaczego Kogut z opowiadania „Artysta” Sławomira Mrożka nie dostaje pracy w cyrku?',
+    prompt: 'Dlaczego Kogut z opowiadania „Artysta” Sławomira Mrożka ostatecznie nie występuje w cyrku?',
     kind: 'single_choice',
     options: [
-      ['A', 'Żąda zbyt wysokiej zapłaty.'],
-      ['B', 'Spóźnia się na przesłuchanie.'],
-      ['C', 'Odmawia występu przed dyrektorem.'],
-      ['D', 'Przedstawia się jako lew, ale nie potrafi go przekonująco naśladować.'],
+      ['A', 'Dyrektor oferuje mu jedynie rolę koguta, a Kogut z oburzeniem odrzuca tę propozycję.'],
+      ['B', 'Dyrektor uznaje jego próbę ryczenia lwa za zbyt słabą i wyrzuca go z cyrku.'],
+      ['C', 'Kogut ucieka z przesłuchania, gdy zobaczy prawdziwego lwa w klatce.'],
+      ['D', 'Zażąda tak wysokiej gaży, że Dyrektor nie może sobie na niego pozwolić.'],
     ],
-    correctAnswer: 'D',
+    correctAnswer: 'A',
     steps: [
-      'Kogut chce zostać artystą i zgłasza się do cyrku jako lew.',
-      'Dyrektor ocenia jego próbę naśladowania lwa. Ambicja Koguta przerasta jego umiejętności.',
+      'Kogut podaje się za lwa; Dyrektor każe mu zaryczeć, żeby sprawdzić umiejętności.',
+      'Dyrektor proponuje pracę — ale w roli koguta. Kogut oburza się, że nie będzie „udawał ptaka”, i rezygnuje.',
     ],
-    finalAnswer: 'D — Kogut nie przekonuje dyrektora do swojej roli lwa.',
+    finalAnswer: 'A — Kogut odrzuca propozycję występu jako kogut, więc nie pracuje w cyrku.',
     hints: [
-      'Przypomnij sobie, za kogo podaje się Kogut.',
-      'Co dyrektor każe mu zademonstrować?',
-      'Porównaj ambicje bohatera z wynikiem przesłuchania.',
+      'Przypomnij sobie, za kogo podaje się Kogut i jak kończy się przesłuchanie.',
+      'Uwaga: Koguta nikt nie wyrzuca — to on sam odmawia propozycji Dyrektora.',
+      'Satyra Mrożka śmieje się z ambicji przerastających realne możliwości bohatera.',
     ],
     difficulty: 3,
   },
@@ -232,12 +232,12 @@ const POL_CH01: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B',
     steps: [
-      'Kluczowy jest zwrot „dzień po dniu — ptak czekał już o tej samej porze".',
-      'Zakończenie fragmentu nazywa zimę „porą spotkań", co odsyła do codziennych wizyt przy płocie.',
+      'Kluczowy jest zwrot „dzień po dniu — ptak czekał już o tej samej porze”.',
+      'Zakończenie fragmentu nazywa zimę „porą spotkań”, co odsyła do codziennych wizyt przy płocie.',
     ],
     finalAnswer: 'B — to codzienne spotkania z kosiem zmieniły nastawienie Stasi.',
     hints: [
-      'Zwróć uwagę, co bohaterka robiła „dzień po dniu".',
+      'Zwróć uwagę, co bohaterka robiła „dzień po dniu”.',
       'Ostatnie zdanie nazywa zimę w nowy sposób — poszukaj jego przyczyny.',
       'Odrzuć informacje, których fragment w ogóle nie podaje.',
     ],
@@ -246,7 +246,7 @@ const POL_CH01: LocalTaskSeed[] = [
   {
     tag: 'rozprawka_lektury',
     prompt:
-      'Napisz rozprawkę (co najmniej 100 słów), w której udowodnisz tezę: „Bohaterowie literaccy mogą być dla nas wzorem postępowania." Odwołaj się do wybranej lektury obowiązkowej.',
+      'Napisz rozprawkę (co najmniej 100 słów), w której udowodnisz tezę: „Bohaterowie literaccy mogą być dla nas wzorem postępowania”. Odwołaj się do wybranej lektury obowiązkowej.',
     kind: 'open',
     correctAnswer: 'Rozprawka z tezą, argumentami z lektury i wnioskiem.',
     steps: [
@@ -362,7 +362,7 @@ const POL_CH02: LocalTaskSeed[] = [
     ],
     finalAnswer: 'A1 — obojętność Zosi wobec innych opóźnia jej drogę do nieba.',
     hints: [
-      'Odróżnij pasterkę Zosię od dzieci, Józia i Rózi.',
+      'Odróżnij Zosię od dziecięcych dusz Józia i Rózi.',
       'Jak Zosia traktowała swoich zalotników?',
       'Przypomnij sobie, co Guślarz mówi o końcu jej kary.',
     ],
@@ -374,7 +374,7 @@ const POL_CH02: LocalTaskSeed[] = [
     options: [
       ['A', 'Napisał „Balladynę”.'],
       ['B', 'Jest autorem „Pana Tadeusza” i „Dziadów”.'],
-      ['C', 'Tworzył wyłącznie komedie polityczne dla dworu.'],
+      ['C', 'Pisał wyłącznie powieści historyczne o królach Polski.'],
       ['D', 'W cyklu Trenów opłakuje śmierć córki Urszulki.'],
     ],
     correctAnswer: 'D',
@@ -504,7 +504,7 @@ const POL_CH03: LocalTaskSeed[] = [
     hints: [
       'Rozpatrz każde zdanie osobno, przypomnij sobie sceny.',
       'Nie pomyl dowódcy zbójcerzy z kasztelanem.',
-      'Sprawdź liczbę liter względem liczby zdań.',
+      'Zatwierdź dopiero wtedy, gdy sekwencja P/F ma tyle liter, ile zdań.',
     ],
   },
 ];
@@ -587,7 +587,7 @@ const POL_CH04: LocalTaskSeed[] = [
     kind: 'true_false_multi',
     statements: [
       'Rodzaj epicki obejmuje m.in. powieść, nowelę i opowiadanie.',
-      'W epice zdarzenia opisuje narrator, a fabuła podzielona jest na wydarzenia.',
+      'W epice narrator opisuje zdarzenia, a fabuła tworzy z nich uporządkowany ciąg.',
       'W dramacie fabułę realizują role i dialogi, a tekst poboczny to didaskalia.',
       'W liryce podmiot liryczny wyraża wyłącznie uczucia całego narodu.',
     ],
@@ -631,7 +631,7 @@ const POL_CH04: LocalTaskSeed[] = [
 const POL_CH05: LocalTaskSeed[] = [
   {
     tag: 'czesci_mowy',
-    prompt: 'Który z podanych wyrazów w zdaniu „Bardzo szybko pobiegliśmy do domu” określa stopień szybkości?',
+    prompt: 'W zdaniu „Bardzo szybko pobiegliśmy do domu” który wyraz mówi nam, jak szybko pobiegliśmy?',
     kind: 'single_choice',
     options: [
       ['A', 'domu'],
@@ -706,9 +706,9 @@ const POL_CH05: LocalTaskSeed[] = [
     kind: 'true_false_multi',
     statements: [
       'Formant to zawsze końcówka gramatyczna wyrazu.',
-      'Wyrazy pokrewne dzielą podstawę słowotwórczą i rdzeń znaczeniowy.',
+      'Wyrazy pokrewne mają wspólny rdzeń i powiązane znaczenie.',
       'Wyraz pochodny powstaje od podstawy słowotwórczej za pomocą formantu.',
-      'Rodzina wyrazów to grupa wyrazów o wspólnej podstawie i powiązanym znaczeniu.',
+      'Rodzina wyrazów to wszystkie wyrazy utworzone od jednego rdzenia.',
     ],
     correctAnswer: 'FPPP',
     steps: [
@@ -1002,7 +1002,7 @@ const POL_CH07: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B',
     steps: [
-      'W zaproszeniu zapisano: „Będziemy słuchać wierszy Wisławy Szymborskiej w wykonaniu uczniów".',
+      'W zaproszeniu zapisano: „Będziemy słuchać wierszy Wisławy Szymborskiej w wykonaniu uczniów”.',
       'Miejsce to aula szkolna, wstęp jest wolny, a zaproszenie dotyczy nauczycieli i uczniów.',
     ],
     finalAnswer: 'B — uczniowie recytują wiersze Szymborskiej na szkolnym wieczorze poezji.',
@@ -1020,7 +1020,7 @@ const POL_CH07: LocalTaskSeed[] = [
     kind: 'open',
     correctAnswer: 'Zaproszenie ze wszystkimi elementami: kto, co, kiedy, gdzie.',
     steps: [
-      'Zacznij od nagłówka „Zaproszenie" i zwrotu powitalnego.',
+      'Zacznij od nagłówka „Zaproszenie” i zwrotu powitalnego.',
       'Podaj wszystkie informacje: kto, co, kiedy, gdzie.',
       'Zakończ podpisem zapraszających.',
     ],
