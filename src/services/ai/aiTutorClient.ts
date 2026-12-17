@@ -13,6 +13,8 @@ export interface EvaluateOpenRequest {
   explanationSteps: string[];
   openKind?: OpenTaskKind;
   writingRubric?: WritingRubric;
+  /** Skompresowane zdjęcie rozwiązania jako data URL (JPG/PNG/WebP). */
+  imageBase64?: string;
 }
 
 export interface EvaluateOpenOptions {
@@ -38,6 +40,18 @@ export function isEvaluateOpenResponse(value: unknown): value is EvaluateOpenRes
   return (result.score === 0 || result.score === 1 || result.score === 2) &&
     typeof result.feedback === 'string' && result.feedback.trim().length > 0 &&
     typeof result.expectedResultFound === 'boolean';
+}
+
+/** Deterministyczny scorer offline, gdy tryb AI jest wstrzymany w Remote Config. */
+export function evaluateOpenTaskOffline(
+  request: EvaluateOpenRequest,
+  rubric: OpenTaskRubric,
+): OpenTaskEvaluation {
+  const local = aiTutorService.evaluateOpenTaskSync(request.studentAnswer, rubric, {
+    subjectId: request.subjectId,
+    writingRubric: request.writingRubric,
+  });
+  return { ...local, label: 'Sprawdzanie offline' };
 }
 
 export async function evaluateOpenTaskWithClient(
