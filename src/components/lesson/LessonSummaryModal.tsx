@@ -1,10 +1,11 @@
 ﻿'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
+  Check,
   Coins,
   Compass,
   Crown,
@@ -21,9 +22,11 @@ import {
 import { type SessionCompletionSummary, useAppState } from '../../context/AppStateContext';
 import { contentRegistry, SUBJECT_CHAPTERS } from '../../services/content/contentRegistry';
 import { getRankForXp } from '../../lib/gamification';
+import { triggerHaptic } from '../../lib/haptics';
 import { requiresGuardianConsent } from '../../lib/legalAgeGate';
 import { STAGGER_CONTAINER_VARIANTS, STAGGER_ITEM_VARIANTS } from '../../lib/motionPresets';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
+import { getHapticsEnabled } from '../../services/storage/localStateRepo';
 import type { LumiMood } from '../../types/domain';
 import {
   getGamesCatalogForSubject,
@@ -209,7 +212,11 @@ function AccuracyRing({
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center font-display text-xl font-extrabold tabular-nums text-[var(--text-primary)] sm:text-2xl">
-        {assessed ? <AnimatedSummaryNumber value={percent} suffix="%" durationMs={900} /> : '—'}
+        {assessed ? (
+          <AnimatedSummaryNumber value={percent} suffix="%" durationMs={900} />
+        ) : (
+          <Check className="size-7 sm:size-8" strokeWidth={2.75} aria-hidden="true" />
+        )}
       </div>
     </div>
   );
@@ -226,6 +233,16 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
     playSound,
   } = useAppState();
   const prefersReduced = useHydrationSafeReducedMotion();
+  const roundHapticFiredRef = useRef(false);
+
+  useEffect(() => {
+    if (roundHapticFiredRef.current) return;
+    roundHapticFiredRef.current = true;
+    triggerHaptic('roundComplete', {
+      enabled: getHapticsEnabled(),
+      reducedMotion: prefersReduced,
+    });
+  }, [prefersReduced]);
 
   const rank = getRankForXp(state.xp);
   const RankIcon = RANK_ICON_MAP[rank.currentRank.iconName] ?? Crown;
@@ -313,12 +330,12 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
       initial={prefersReduced ? false : 'hidden'}
       animate="visible"
       aria-labelledby="lesson-summary-title"
-      className="w-full min-w-0 space-y-4 sm:space-y-5"
+      className="w-full min-w-0 space-y-4 pb-[max(16px,env(safe-area-inset-bottom))] touch-manipulation sm:space-y-5 sm:pb-2"
     >
       {/* 1. Tactile 3D Hero Celebration */}
       <motion.div
         variants={STAGGER_ITEM_VARIANTS}
-        className="rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-7 space-y-5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
+        className="min-w-0 rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-7 space-y-5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
       >
         <header className="flex flex-col-reverse items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <div className="min-w-0 flex-1 space-y-1.5">
@@ -327,7 +344,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             </span>
             <h1
               id="lesson-summary-title"
-              className="text-balance font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
+              className="break-words text-balance font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
             >
               {summary.title}
             </h1>
@@ -502,7 +519,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="lesson-next-steps"
-        className="rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-3.5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
+        className="min-w-0 rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-3.5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
       >
         <div className="space-y-0.5">
           <h2 id="lesson-next-steps" className="font-display text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
@@ -514,11 +531,17 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
         </div>
 
         {/* Primary CTA: Zagraj w grę z tego działu */}
-        <div className="space-y-1.5">
-          <TactileButton variant="primary" size="lg" fullWidth onClick={playChapterGame}>
-            <Gamepad2 size={19} aria-hidden="true" />
+        <div className="space-y-2 rounded-2xl border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10 p-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-3.5">
+          <TactileButton
+            variant="primary"
+            size="lg"
+            fullWidth
+            onClick={playChapterGame}
+            className="px-4 text-[15px] sm:px-6 sm:text-base touch-manipulation"
+          >
+            <Gamepad2 size={19} className="shrink-0" aria-hidden="true" />
             <span>Zagraj w grę z tego działu</span>
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={17} className="shrink-0" aria-hidden="true" />
           </TactileButton>
           <p className="min-w-0 break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-center text-xs font-semibold text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:text-left">
             {chapterContextLine}
