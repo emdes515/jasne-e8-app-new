@@ -267,7 +267,7 @@ export function MemoryMatchEngine({
                     <span className="absolute bottom-1.5 left-2 text-[11px] font-bold tabular-nums opacity-75">{index + 1}</span>
                   </span>
                   <span
-                    className={`absolute inset-0 flex items-center justify-center rounded-xl border-2 px-1.5 pt-1.5 pb-2 text-center text-[var(--text-primary)] [backface-visibility:hidden] ${
+                    className={`absolute inset-0 flex items-center justify-center overflow-hidden rounded-xl border-2 px-2 pt-1.5 pb-2 text-center text-[var(--text-primary)] [backface-visibility:hidden] ${
                       isMatched
                         ? 'border-[var(--success)] bg-[var(--success)]/12 shadow-[0_3px_0_0_var(--success)]'
                         : isMismatch
@@ -291,7 +291,7 @@ export function MemoryMatchEngine({
                     )}
                     <GameTile
                       content={card.content}
-                      className="block max-w-full overflow-x-auto whitespace-normal break-words text-xs leading-tight sm:text-sm"
+                      className="block max-w-full overflow-hidden overflow-x-hidden overflow-y-hidden whitespace-normal break-words text-xs leading-tight sm:text-sm [&_.katex]:text-[0.9em] [&_.katex-display]:my-0 [&_.katex-display]:overflow-hidden"
                     />
                   </span>
                 </motion.span>

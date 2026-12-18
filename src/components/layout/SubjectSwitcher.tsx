@@ -178,7 +178,7 @@ export function SubjectSwitcher() {
                         <span className="text-sm font-extrabold font-display text-[var(--text-primary)] leading-tight break-words min-w-0">
                           {meta.name}
                         </span>
-                        <span className="shrink-0 inline-flex" aria-hidden="true">
+                        <span className="shrink-0 inline-flex items-center" aria-hidden="true">
                           <SubjectFlagSvg subject={subId} width={20} height={14} />
                         </span>
                       </div>
