@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave94c-readings-spec-qa` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`8527528`)
+**Gałąź** `feat/wave95c-spec-fr76` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`6707739`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -39,7 +39,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 #### Przedmioty, zadania i dostęp
 
-- **FR-01.** Aktywny przedmiot określa ścieżkę Nauki, katalog Gier i pulę Egzaminu. Matematyka (`math`) ma 7 działów, język polski (`polish`) 7, a język angielski (`english`) 6. Dolny pasek mobilny (`BottomTabBar.tsx` / `gameNavigation.ts`) prezentuje 5 zakładek (`Start`, `Nauka`, `Gry`, `Egzamin`, `Profil`), a `Powtórki`, `Ranking` i `Wymagania E8` pozostają dostępne ze Startu, Profilu oraz nawigacji desktopowej (`requirements` podświetla na mobile zakładkę `Egzamin`). Przełącznik przedmiotów (`SubjectSwitcher.tsx`) i ścieżka misji w Nauce (`LearnPathView.tsx`) korzystają z wektorowych emblematów 3D SVG (`SubjectBadgeSvg`) oraz wektorowych flag Polski i Wielkiej Brytanii (`SubjectFlagSvg`).
+- **FR-01.** Aktywny przedmiot określa ścieżkę Nauki, katalog Gier i pulę Egzaminu. Matematyka (`math`) ma 7 działów, język polski (`polish`) 7, a język angielski (`english`) 6. Dolny pasek mobilny (`BottomTabBar.tsx` / `gameNavigation.ts`) prezentuje 5 zakładek (`Start`, `Nauka`, `Gry`, `Egzamin`, `Profil`), a `Powtórki`, `Ranking` i `Wymagania E8` pozostają dostępne ze Startu, Profilu oraz nawigacji desktopowej (`requirements` podświetla na mobile zakładkę `Egzamin`). Przełącznik przedmiotów (`SubjectSwitcher.tsx`) i ścieżka misji w Nauce (`LearnPathView.tsx`) korzystają z wektorowych emblematów 3D SVG (`SubjectBadgeSvg`). Dawne flagi krajowe (`SubjectFlagSvg`) zostały wycofane w fali 94A na rzecz jednolitych kafelków 3D `SubjectBadgeSvg`.
 - **FR-02.** Paczki obsługują siedem typów zadań CKE. Matematyka zawiera przykłady wszystkich siedmiu.
 
 | Typ w paczce | Odpowiedź ucznia |
@@ -172,6 +172,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-73.** **Fala 91 · purge kropek w Exam/contentRegistry, fonty SVG GameArtwork i 1-tap „Następna misja”:** W fali 91 usunięto dekoracyjne separatory kropkowe (`·` / `•`) z komponentów `Exam` oraz `contentRegistry`, zastępując je czystą interpunkcją lub odstępami. W `GameArtwork.tsx` grafiki SVG korzystają z rodziny `Plus Jakarta Sans` dla tekstów wewnątrz ilustracji, spójnie z resztą aplikacji. `LessonSummaryModal` otrzymuje 1-tap przycisk *„Następna misja”* prowadzący bezpośrednio do kolejnego kroku. Pakiet testów: `489 pass / 4 skip`.
 - **FR-74.** **Fala 92, dopracowanie arkusza egzaminu i taktylny miernik rekrutacji:** W fali 92A `ExamRunnerView.tsx` zyskuje większy licznik czasu i pasek postępu odpowiedzi w nagłówku, dolną nawigację poza animowaną kartą z równymi krawędziami 3D oraz zachowaniem fokusa, a punktacja zadania korzysta z `getTaskPoints` zamiast stałych 1/2 pkt. W `sheetPresentation.ts` i `app/loading-preview/page.tsx` zastąpiono kropki przecinkami. W fali 92B `RequirementsView.tsx` otrzymuje taktylny `RecruitmentGauge` w skali 0-200 pkt z paskiem warstwowym (egzamin + świadectwo), statusem celu (presety 120/150/170/185) i przełącznikami bonusów z haptycznym tap, bez zmian w danych i logice obliczeń.
 - **FR-75.** **Fala 93 · sekwencyjne blokady rozdziałów, bramka QA i monetyzacja Hearts Pro:** W fali 93 wprowadzono sekwencyjne blokady rozdziałów w ścieżce Nauki (`LearnPathView.tsx`), gdzie każdy rozdział odblokowuje się po ukończeniu poprzedniego (`getChapterLockReason`, `isLessonSequenceLocked`). Tryb QA (`NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS === 'true'`) pozwala na odblokowanie wszystkich zadań. AI Tutor Lumi otrzymuje limit 1 sprawdzenia dziennie dla użytkowników bez subskrypcji Pro, z bramką `evaluate-open` dla odpowiedzi otwartych (`aiOpenEvalGate.ts`). Dodano upsell Hearts Pro dla użytkowników, którzy wyczerpali darmowe serca. Wynik testów: `503 pass / 4 skip`.
+- **FR-76.** **Fala 94 · rodzina emblematów `SubjectBadgeSvg` 3D bez flag, żywe podtytuły `SubjectSwitcher`, odchudzenie copy i 10 lektur E8:** W fali 94A wycofano `SubjectFlagSvg` (flagi Polski i Wielkiej Brytanii) na rzecz jednolitej rodziny kafelków 3D `SubjectBadgeSvg` we wszystkich widokach. `SubjectSwitcher` otrzymuje żywe, nasycone podtytuły przedmiotów. Odchudzono copy w `OnboardingFlow`, `StartView`, `RankingView`, `ExamLobbyView` i `lumiCopy`. `polishReadings.ts` rozszerzono do 10 lektur E8. Pakiet testów: `510 pass / 4 skip`.
 
 ## Kryteria sukcesu
 
