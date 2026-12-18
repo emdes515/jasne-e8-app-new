@@ -307,6 +307,49 @@ test('defaultFetchPackFromFirestore: REST 403 wyłącza Firestore paczek do koń
   }
 });
 
+test('defaultFetchPackFromFirestore: równoległe Promise.all przy 403 wykonuje dokładnie 1 odczyt (probe)', async () => {
+  await clearAllPackCache();
+  __resetFirestorePacksShortCircuitForTests();
+  const previousFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  (globalThis as { fetch: unknown }).fetch = (async () => {
+    fetchCalls += 1;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    return new Response('forbidden', { status: 403 });
+  }) as typeof fetch;
+  try {
+    // Manifest z 8 paczkami: startowa prefetch-owa fala Promise.all
+    const widePacks: ContentManifest['packs'] = {};
+    for (let i = 1; i <= 8; i += 1) {
+      widePacks[`math_ch${String(i).padStart(2, '0')}`] = {
+        ...SAMPLE_MANIFEST.packs.math_ch01,
+        path: `packs/v2/math_ch${String(i).padStart(2, '0')}.json`,
+        url: `https://example.test/packs/v2/math_ch${String(i).padStart(2, '0')}.json`,
+      };
+    }
+    const wideManifest: ContentManifest = { ...SAMPLE_MANIFEST, packs: widePacks };
+
+    // Bez nadpisania fetchPackFromFirestore: getDb() zwraca null -> fallback REST
+    const service = createContentPackService({
+      getRemoteManifestVersion: async () => 2,
+      fetchManifestFromFirestore: async () => wideManifest,
+    });
+
+    const results = await Promise.allSettled(
+      Object.keys(widePacks).map((id) => service.loadChapterPack(id))
+    );
+    assert.equal(results.length, 8);
+    for (const result of results) {
+      assert.equal(result.status, 'rejected');
+    }
+    // Sesja gościa: dokładnie 1 odczyt Firestore zamiast 8 równoległych 403
+    assert.equal(fetchCalls, 1);
+  } finally {
+    (globalThis as { fetch: unknown }).fetch = previousFetch;
+    __resetFirestorePacksShortCircuitForTests();
+  }
+});
+
 test('loadCkeSheetsPack ładuje paczkę arkuszy CKE dla przedmiotu', async () => {
   await clearAllPackCache();
   const service = createContentPackService({

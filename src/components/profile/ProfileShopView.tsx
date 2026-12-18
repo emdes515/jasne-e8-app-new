@@ -856,7 +856,7 @@ export function ProfileShopView() {
                 >
                   Ksywka gracza (2–20 znaków)
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row">
                   <input
                     id="profile-nickname-input"
                     type="text"
@@ -866,7 +866,7 @@ export function ProfileShopView() {
                       setNickInput(e.target.value);
                       setNickError(null);
                     }}
-                    className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-bold text-[var(--text-primary)]"
+                    className="min-w-0 flex-1 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-bold text-[var(--text-primary)]"
                   />
                   <TactileButton type="submit" variant="primary" size="sm">
                     <Check className="w-4 h-4" />

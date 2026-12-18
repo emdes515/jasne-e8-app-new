@@ -49,7 +49,7 @@ export function BottomTabBar({
   return (
     <nav
       aria-label="Główna nawigacja dolna"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))] touch-manipulation"
     >
       <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
         {MOBILE_NAV_TABS.map((tab) => {
@@ -63,7 +63,7 @@ export function BottomTabBar({
               type="button"
               onClick={() => (onSelectTab ? onSelectTab(tab.id) : setActiveTab(tab.id))}
               aria-current={isCurrentPage ? 'page' : undefined}
-              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {isActive && (
                 <motion.span
