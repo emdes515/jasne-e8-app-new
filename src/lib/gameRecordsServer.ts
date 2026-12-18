@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore';
+import type { DocumentReference, DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore';
 import {
   applyGameRecordEvent,
   isGameRecordEvent,
@@ -7,37 +7,73 @@ import {
   normalizeGameStats,
   type GameRecordEvent,
   type GameRecordsConfirmation,
+  type GameStats,
 } from '../types/gameRecords';
 
 const MAX_BODY_BYTES = 8192;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
+const VERIFIED_XP_FIELD = 'gameStats.surferVerifiedXp.xp';
 
-/** Wywołujący najpierw odczytuje pozostałe dokumenty transakcji, np. portfel i księgę nagród. */
+export function readVerifiedXp(profile: DocumentSnapshot): number {
+  const xp: unknown = profile.get(VERIFIED_XP_FIELD);
+  return typeof xp === 'number' && Number.isSafeInteger(xp) && xp > 0 ? xp : 0;
+}
+
+export function readXpRankingCandidates(db: Firestore) {
+  return db.collection('users').where(VERIFIED_XP_FIELD, '>', 0).orderBy(VERIFIED_XP_FIELD, 'desc').limit(40).get();
+}
+
+function recordReceipt(userRef: DocumentReference, namespace: 'practice' | 'verified', roundId: string) {
+  const id = createHash('sha256').update(`${namespace}:${roundId}`).digest('hex');
+  return userRef.collection('game_record_receipts').doc(id);
+}
+
 export async function writeGameRecordBatch(
   transaction: Transaction,
   userRef: DocumentReference,
   events: readonly GameRecordEvent[],
   now: number,
-  verifiedReward?: { roundId: string; xp: number },
 ): Promise<GameRecordsConfirmation> {
-  const receipts = events.map((event) => {
-    const namespace = verifiedReward?.roundId === event.roundId ? 'verified' : 'practice';
-    const id = createHash('sha256').update(`${namespace}:${event.roundId}`).digest('hex');
-    return userRef.collection('game_record_receipts').doc(id);
-  });
+  const rounds = new Map<string, GameRecordEvent>();
+  for (const event of events) {
+    if (!rounds.has(event.roundId)) rounds.set(event.roundId, event);
+  }
+  const uniqueEvents = [...rounds.values()];
+  const receipts = uniqueEvents.map(({ roundId }) => recordReceipt(userRef, 'practice', roundId));
   const [profile, ...snapshots] = await transaction.getAll(userRef, ...receipts);
   const stats = normalizeGameStats(profile.get('gameStats'));
   let gameStats = stats;
-  for (const [index, event] of events.entries()) {
+  for (const [index, event] of uniqueEvents.entries()) {
     if (snapshots[index].exists) continue;
-    const reward = verifiedReward?.roundId === event.roundId ? { xp: verifiedReward.xp } : undefined;
-    gameStats = applyGameRecordEvent(gameStats, event, now, reward);
+    gameStats = applyGameRecordEvent(gameStats, event, now);
     transaction.create(receipts[index], { recordedAt: now });
   }
   if (gameStats !== stats) {
     transaction.set(userRef, { gameStats }, { mergeFields: ['gameStats'] });
   }
-  return { acknowledgedRoundIds: events.map(({ roundId }) => roundId), gameStats };
+  return { acknowledgedRoundIds: [...rounds.keys()], gameStats };
+}
+
+/** Zapis wyłącznie w transakcji rozliczającej odtworzoną sesję. */
+export async function writeVerifiedSurferRecord(
+  transaction: Transaction,
+  userRef: DocumentReference,
+  event: Extract<GameRecordEvent, { kind: 'surfer_practice' }>,
+  now: number,
+  xp: number,
+): Promise<GameStats | null> {
+  const receipt = recordReceipt(userRef, 'verified', event.roundId);
+  const [profile, previous] = await transaction.getAll(userRef, receipt);
+  if (previous.exists) return null;
+
+  const stats = normalizeGameStats(profile.get('gameStats'));
+  const gameStats = {
+    ...applyGameRecordEvent(stats, event, now),
+    surferVerifiedXp: { xp: stats.surferVerifiedXp.xp + xp },
+  };
+  transaction.create(receipt, { recordedAt: now });
+  transaction.set(userRef, { gameStats }, { mergeFields: ['gameStats'] });
+  return gameStats;
 }
 
 export function recordGameEvents(

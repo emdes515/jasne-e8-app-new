@@ -4,9 +4,11 @@
 // endpointu POST /api/games/surfer.
 
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import type { Firestore } from 'firebase-admin/firestore';
 import { createGameStats, SURFER_GAME_ID } from '../../../../src/types/gameRecords';
+import { recordGameEvents } from '../../../../src/lib/gameRecordsServer';
 import {
   computeSurferReward,
   createSurferHandler,
@@ -328,6 +330,94 @@ test('settleSurferSession respektuje dzienny limit nagród i nadal scala rekordy
   }
 
   assert.equal(store.get('users/uid_bob/private/entitlements')?.coins, totalCoins);
+});
+
+test('import treningu i ponowienie po północy warszawskiej zostawiają jedną wypłatę na pierwotnej dobie', async () => {
+  const { db, store } = createInMemoryFirestore();
+  const uid = 'uid_midnight';
+  const root = `users/${uid}`;
+  const midnight = Date.parse('2026-07-12T00:00:00+02:00');
+  const start = await startSurferSession(db, uid, midnight - 241_000);
+  const actions = buildPerfectActions(start.seed);
+  const wallet = `${root}/private/entitlements`;
+  store.set(wallet, { coins: 450 });
+
+  const imported = await recordGameEvents(db, uid, [{
+    kind: 'surfer_practice', roundId: start.sessionId, gameId: SURFER_GAME_ID,
+    scorePercent: 100, completedAt: midnight - 1_000, surferScore: 999_999, surferStreak: 100,
+  }]);
+  assert.equal(imported.gameStats.surferVerifiedXp.xp, 0);
+  assert.equal(store.get(wallet)?.coins, 450);
+
+  const settled = await settleSurferSession(db, uid, start.sessionId, actions, midnight - 1_000);
+  const retry = await settleSurferSession(db, uid, start.sessionId, actions, midnight + 1_000);
+  assert.ok(settled.coinsAwarded > 0);
+  assert.deepEqual(retry, settled);
+  assert.equal(store.get(wallet)?.coins, 450 + settled.coinsAwarded);
+  assert.equal(store.get(`${root}/surfer_daily/2026-07-11`)?.count, 1);
+  assert.equal(store.has(`${root}/surfer_daily/2026-07-12`), false);
+  assert.equal(store.get(`${root}/ledger/surfer_${start.sessionId}`)?.playerDay, '2026-07-11');
+  assert.equal(retry.gameStats.surferVerifiedXp.xp, settled.xpAwarded);
+});
+
+test('wpis księgi lub potwierdzenie rundy blokuje ponowną wypłatę przy niespójnej sesji', async () => {
+  const { db, store } = createInMemoryFirestore();
+  const uid = 'uid_receipt';
+  const root = `users/${uid}`;
+  const time = Date.UTC(2026, 11, 3, 10);
+  const start = await startSurferSession(db, uid, time);
+  const actions = buildPerfectActions(start.seed);
+  const sessionPath = `${root}/surfer_sessions/${start.sessionId}`;
+  const ledgerPath = `${root}/ledger/surfer_${start.sessionId}`;
+  const active = store.get(sessionPath)!;
+  const settled = await settleSurferSession(db, uid, start.sessionId, actions, time + 240_000);
+
+  store.set(sessionPath, active);
+  const retry = () => settleSurferSession(db, uid, start.sessionId, actions, time + 241_000);
+  await assert.rejects(retry, { code: 'session_invalid' });
+  store.delete(ledgerPath);
+  await assert.rejects(retry, { code: 'session_invalid' });
+  assert.equal(store.get(`${root}/private/entitlements`)?.coins, settled.coinsAwarded);
+  assert.equal(store.get(`${root}/surfer_daily/2026-12-03`)?.count, 1);
+});
+
+test('dwie karty rozliczają jedną sesję Surfera tylko raz w Firestore', {
+  skip: !/^(?:localhost|127\.0\.0\.1):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? ''),
+  timeout: 75_000,
+}, async () => {
+  const { deleteApp, initializeApp } = await import('firebase-admin/app');
+  const { getFirestore } = await import('firebase-admin/firestore');
+  const uid = randomUUID();
+  const app = initializeApp({ projectId: 'demo-jasne-game-records' }, uid);
+  const db = getFirestore(app);
+  try {
+    const midnight = Date.parse('2026-12-19T00:00:00+01:00');
+    const session = await startSurferSession(db, uid, midnight - 241_000);
+    const actions = buildPerfectActions(session.seed);
+    const [first, second] = await Promise.all([
+      settleSurferSession(db, uid, session.sessionId, actions, midnight - 1_000),
+      settleSurferSession(db, uid, session.sessionId, actions, midnight + 1_000),
+    ]);
+    assert.ok(first.coinsAwarded > 0);
+    assert.deepEqual(first, second);
+
+    const user = db.doc(`users/${uid}`);
+    const [wallet, before, after, ledger] = await db.getAll(
+      user.collection('private').doc('entitlements'),
+      user.collection('surfer_daily').doc('2026-12-18'),
+      user.collection('surfer_daily').doc('2026-12-19'),
+      user.collection('ledger').doc(`surfer_${session.sessionId}`),
+    );
+    assert.equal(wallet.get('coins'), first.coinsAwarded);
+    assert.equal(first.gameStats.surferVerifiedXp.xp, first.xpAwarded);
+    assert.equal(first.gameStats.records[SURFER_GAME_ID].playsCount, 1);
+    assert.equal(Number(before.exists) + Number(after.exists), 1);
+    const day = before.exists ? before : after;
+    assert.equal(day.get('count'), 1);
+    assert.equal(ledger.get('playerDay'), day.id);
+  } finally {
+    await deleteApp(app);
+  }
 });
 
 test('settleSurferSession odrzuca wygasłą sesję i obcego użytkownika', async () => {

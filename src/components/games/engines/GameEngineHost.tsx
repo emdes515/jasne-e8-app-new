@@ -1631,7 +1631,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       icon={<Zap aria-hidden="true" className="size-4" />}
                       iconClassName="text-[var(--accent-text)]"
                       value={`+${summaryXp} XP`}
-                      label={`+${summaryCoins} monet`}
+                      label={summaryCoins > 0 ? `+${summaryCoins} monet lokalnych` : 'XP treningowe'}
                     />
                   </div>
                   {props.engineType === 'step_builder' && props.config.explanation ? (
