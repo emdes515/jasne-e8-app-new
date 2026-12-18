@@ -152,8 +152,8 @@ export function OpenMathKeyboard({
 
   const getKeyButtonClass = (tone: KeyDef['tone'] = 'digit') =>
     tone === 'operator'
-      ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border border-[var(--accent-primary)]/45 shadow-[0_2px_0_0_var(--border-3d-edge)] font-extrabold'
-      : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] font-bold';
+      ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border border-[var(--accent-primary)]/45 shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] font-extrabold'
+      : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] font-bold';
 
   return (
     <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65">
@@ -162,7 +162,7 @@ export function OpenMathKeyboard({
         <div
           role="toolbar"
           aria-label="Szybkie symbole matematyczne"
-          className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar"
+          className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
         >
           {QUICK_RIBBON_KEYS.map((key) => (
             <button
@@ -171,7 +171,7 @@ export function OpenMathKeyboard({
               aria-label={key.ariaLabel}
               onMouseDown={preventFocusLoss}
               onClick={() => onKeyAction(key.action)}
-              className={`min-h-[44px] min-w-[44px] px-2 shrink-0 rounded-lg text-sm font-display tabular-nums flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none ${getKeyButtonClass(
+              className={`min-h-[44px] min-w-[44px] px-2 shrink-0 rounded-lg text-sm font-display tabular-nums flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${getKeyButtonClass(
                 key.tone
               )}`}
             >
@@ -190,10 +190,10 @@ export function OpenMathKeyboard({
           }
           onMouseDown={preventFocusLoss}
           onClick={onToggleExpanded}
-          className={`shrink-0 min-h-[44px] px-2.5 rounded-lg border font-display font-extrabold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer select-none ${
+          className={`shrink-0 min-h-[44px] px-2.5 rounded-lg border font-display font-extrabold text-xs inline-flex items-center gap-1.5 transition-[background-color,border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${
             expanded
-              ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
-              : 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/45 hover:border-[var(--accent-primary)]'
+              ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+              : 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/45 shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
           }`}
         >
           {expanded ? (
@@ -221,7 +221,7 @@ export function OpenMathKeyboard({
           }
           animate={{ opacity: 1, transform: 'translateY(0px)' }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="border-t border-[var(--border-subtle)] p-2 space-y-2"
+          className="border-t border-[var(--border-subtle)] p-2 pb-2.5 space-y-2 max-w-full overflow-x-hidden"
         >
           {/* Pasek 3 zakładek */}
           <div
@@ -240,9 +240,9 @@ export function OpenMathKeyboard({
                   title={tab.title}
                   onMouseDown={preventFocusLoss}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`min-h-[44px] min-w-0 px-1 rounded-lg text-xs font-extrabold font-display truncate transition-colors cursor-pointer select-none ${
+                  className={`min-h-[44px] min-w-0 px-1 rounded-lg text-xs font-extrabold font-display truncate transition-[background-color,color,box-shadow,translate] duration-100 ease-out active:translate-y-[1px] cursor-pointer select-none touch-manipulation ${
                     selected
-                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -255,7 +255,7 @@ export function OpenMathKeyboard({
           {/* Zawartość aktywnej zakładki */}
           {activeTab === 'calc' && (
             <div className="space-y-1.5">
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-1 gap-y-1.5">
                 {CALC_TOP_ROW.map((key) => (
                   <button
                     key={key.id}
@@ -263,7 +263,7 @@ export function OpenMathKeyboard({
                     aria-label={key.ariaLabel}
                     onMouseDown={preventFocusLoss}
                     onClick={() => onKeyAction(key.action)}
-                    className={`min-h-[44px] min-w-0 px-0 rounded-lg text-[13px] font-display flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none ${getKeyButtonClass(
+                    className={`min-h-[44px] min-w-0 px-0 rounded-lg text-[13px] font-display flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${getKeyButtonClass(
                       key.tone
                     )}`}
                   >
@@ -271,7 +271,7 @@ export function OpenMathKeyboard({
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-4 gap-x-1.5 gap-y-2">
                 {CALC_GRID.map((key) => (
                   <button
                     key={key.id}
@@ -279,7 +279,7 @@ export function OpenMathKeyboard({
                     aria-label={key.ariaLabel}
                     onMouseDown={preventFocusLoss}
                     onClick={() => onKeyAction(key.action)}
-                    className={`min-h-[44px] min-w-0 px-0 rounded-xl text-base font-display tabular-nums flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none ${getKeyButtonClass(
+                    className={`min-h-[44px] min-w-0 px-0 rounded-xl text-base font-display tabular-nums flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${getKeyButtonClass(
                       key.tone
                     )}`}
                   >
@@ -292,7 +292,7 @@ export function OpenMathKeyboard({
 
           {activeTab === 'algebra' && (
             <div className="space-y-1.5">
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-1 gap-y-1.5">
                 {ALGEBRA_TOP_ROW.map((key) => (
                   <button
                     key={key.id}
@@ -300,7 +300,7 @@ export function OpenMathKeyboard({
                     aria-label={key.ariaLabel}
                     onMouseDown={preventFocusLoss}
                     onClick={() => onKeyAction(key.action)}
-                    className={`min-h-[44px] min-w-0 px-0 rounded-lg text-[13px] font-display flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none ${getKeyButtonClass(
+                    className={`min-h-[44px] min-w-0 px-0 rounded-lg text-[13px] font-display flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${getKeyButtonClass(
                       key.tone
                     )}`}
                   >
@@ -308,7 +308,7 @@ export function OpenMathKeyboard({
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-4 gap-x-1.5 gap-y-2">
                 {ALGEBRA_GRID.map((key) => (
                   <button
                     key={key.id}
@@ -316,7 +316,7 @@ export function OpenMathKeyboard({
                     aria-label={key.ariaLabel}
                     onMouseDown={preventFocusLoss}
                     onClick={() => onKeyAction(key.action)}
-                    className={`min-h-[44px] min-w-0 px-0 rounded-xl text-base font-display flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none ${getKeyButtonClass(
+                    className={`min-h-[44px] min-w-0 px-0 rounded-xl text-base font-display flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${getKeyButtonClass(
                       key.tone
                     )}`}
                   >
@@ -333,7 +333,7 @@ export function OpenMathKeyboard({
                 <p className="px-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
                   Szablony zapisu CKE (nowa linia):
                 </p>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-x-1.5 gap-y-2">
                   {CKE_STEP_KEYS.map((key) => (
                     <button
                       key={key.id}
@@ -341,7 +341,7 @@ export function OpenMathKeyboard({
                       aria-label={key.ariaLabel}
                       onMouseDown={preventFocusLoss}
                       onClick={() => onKeyAction(key.action)}
-                      className={`min-h-[44px] min-w-0 px-2 rounded-xl text-xs sm:text-sm font-display flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none ${getKeyButtonClass(
+                      className={`min-h-[44px] min-w-0 px-2 rounded-xl text-xs sm:text-sm font-display flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${getKeyButtonClass(
                         key.tone
                       )}`}
                     >
@@ -355,7 +355,7 @@ export function OpenMathKeyboard({
                 <p className="px-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
                   Jednostki E8:
                 </p>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-4 gap-x-1.5 gap-y-2">
                   {UNIT_KEYS.map((key) => (
                     <button
                       key={key.id}
@@ -363,7 +363,7 @@ export function OpenMathKeyboard({
                       aria-label={key.ariaLabel}
                       onMouseDown={preventFocusLoss}
                       onClick={() => onKeyAction(key.action)}
-                      className={`min-h-[44px] min-w-0 px-1 rounded-xl text-xs sm:text-sm font-display flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none ${getKeyButtonClass(
+                      className={`min-h-[44px] min-w-0 px-1 rounded-xl text-xs sm:text-sm font-display flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation ${getKeyButtonClass(
                         key.tone
                       )}`}
                     >
@@ -376,13 +376,13 @@ export function OpenMathKeyboard({
           )}
 
           {/* Przypięty dolny pasek sterowania widoczny na każdej zakładce (bezpieczny od 320px wzwyż) */}
-          <div className="grid grid-cols-3 sm:grid-cols-[1.25fr_0.9fr_0.9fr_1.15fr_0.9fr_1.15fr] gap-1 pt-0.5">
+          <div className="grid grid-cols-3 sm:grid-cols-[1.25fr_0.9fr_0.9fr_1.15fr_0.9fr_1.15fr] gap-x-1 gap-y-2 pt-0.5 pb-0.5">
             <button
               type="button"
               aria-label="Przełącz na klawiaturę systemową ABC"
               onMouseDown={preventFocusLoss}
               onClick={onCloseToSystemKeyboard}
-              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--accent-text)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] text-[11px] font-extrabold font-display inline-flex items-center justify-center gap-1 transition-transform active:translate-y-[1px] cursor-pointer select-none"
+              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--accent-text)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] text-[11px] font-extrabold font-display inline-flex items-center justify-center gap-1 transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation"
             >
               <Keyboard className="w-3.5 h-3.5 shrink-0 hidden sm:inline" aria-hidden="true" />
               <span>ABC</span>
@@ -393,7 +393,7 @@ export function OpenMathKeyboard({
               aria-label="Przesuń kursor w lewo"
               onMouseDown={preventFocusLoss}
               onClick={() => onKeyAction({ kind: 'caret', delta: -1 })}
-              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none"
+              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -403,7 +403,7 @@ export function OpenMathKeyboard({
               aria-label="Przesuń kursor w prawo"
               onMouseDown={preventFocusLoss}
               onClick={() => onKeyAction({ kind: 'caret', delta: 1 })}
-              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none"
+              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation"
             >
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -413,7 +413,7 @@ export function OpenMathKeyboard({
               aria-label="Wstaw spację"
               onMouseDown={preventFocusLoss}
               onClick={() => onKeyAction({ kind: 'raw', value: ' ' })}
-              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] text-xs font-bold font-display flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none"
+              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] text-xs font-bold font-display flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation"
             >
               <span className="sm:hidden">␣</span>
               <span className="hidden sm:inline">Spacja</span>
@@ -424,7 +424,7 @@ export function OpenMathKeyboard({
               aria-label="Wstaw nową linię"
               onMouseDown={preventFocusLoss}
               onClick={() => onKeyAction({ kind: 'raw', value: '\n' })}
-              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none"
+              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation"
             >
               <CornerDownLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -434,7 +434,7 @@ export function OpenMathKeyboard({
               aria-label="Usuń znak lub operator"
               onMouseDown={preventFocusLoss}
               onClick={() => onKeyAction({ kind: 'backspace' })}
-              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--danger)]/10 text-[var(--danger)] border border-[var(--danger)]/35 shadow-[0_2px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer select-none"
+              className="min-h-[44px] min-w-0 px-0 rounded-xl bg-[var(--danger)]/10 text-[var(--danger)] border border-[var(--danger)]/35 shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] flex items-center justify-center transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] cursor-pointer select-none touch-manipulation"
             >
               <Delete className="w-4 h-4" aria-hidden="true" />
             </button>

@@ -29,7 +29,7 @@ export function getLumiCompanionMessage(
   if (state.activeSession && state.taskSessionPaused) {
     return {
       mood: 'happy',
-      message: 'Twoja lekcja jest zapisana — dokończymy ją razem?',
+      message: 'Twoja lekcja jest zapisana. Dokończymy ją razem?',
     };
   }
   if (state.streakDays >= 3) {
@@ -46,6 +46,6 @@ export function getLumiCompanionMessage(
   }
   return {
     mood: 'idle',
-    message: 'Zacznij od pierwszej lekcji — krok po kroku ogarniemy E8!',
+    message: 'Zacznij od pierwszej lekcji. Krok po kroku ogarniemy E8!',
   };
 }
