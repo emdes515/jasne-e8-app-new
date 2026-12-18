@@ -57,7 +57,7 @@ test('remisy XP i Surfera przydzielają równe miejsca 1-1-3 oraz flagę isTied'
       player(2000, { name: 'a', streakDays: 5 }),
       player(1500, { name: 'c', streakDays: 2 }),
     ],
-    player(2000, { isMe: true, streakDays: 5 })
+    player(2000, { isMe: true, streakDays: 10 })
   );
   assert.equal(board.rows[0].rank, 1);
   assert.equal(board.rows[1].rank, 1);

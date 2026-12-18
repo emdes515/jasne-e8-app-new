@@ -1,4 +1,5 @@
-import { getFirebaseAuthClient } from '../../lib/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { getDb, getFirebaseAuthClient } from '../../lib/firebase';
 import { getAppCheckToken } from '../../lib/appCheckClient';
 
 interface PurchaseRequest {
@@ -8,9 +9,22 @@ interface PurchaseRequest {
 }
 
 type PurchaseResult =
-  | { status: 'confirmed'; price?: number }
+  | { status: 'confirmed' }
   | { status: 'unavailable' }
   | { status: 'rejected'; message: string };
+
+export function watchCoinBalance(uid: string, onBalance: (balance: number | null) => void) {
+  const db = getDb();
+  if (!db) return () => {};
+  return onSnapshot(doc(db, 'users', uid, 'private', 'entitlements'), { includeMetadataChanges: true },
+    (snapshot) => {
+      if (snapshot.metadata.fromCache) return;
+      const coins: unknown = snapshot.get('coins');
+      onBalance(typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0);
+    },
+    () => onBalance(null),
+  );
+}
 
 function verificationFailed(): PurchaseResult {
   return { status: 'rejected', message: 'Nie udało się zweryfikować sesji zakupu.' };
@@ -64,9 +78,7 @@ export async function purchaseItemInCloud(request: PurchaseRequest): Promise<Pur
       message: typeof body?.error === 'string' ? body.error : 'Serwer odrzucił zakup.',
     };
   }
-  const price: unknown = body?.price;
-  return {
-    status: 'confirmed',
-    price: typeof price === 'number' && Number.isSafeInteger(price) && price > 0 ? price : undefined,
-  };
+  return typeof body?.txId === 'string' && body.refId === request.itemId
+    ? { status: 'confirmed' }
+    : { status: 'unavailable' };
 }

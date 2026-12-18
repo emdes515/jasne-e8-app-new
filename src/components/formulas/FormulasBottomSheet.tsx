@@ -2,7 +2,7 @@
 
 import React, { useId, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookOpen, Info, Search, Sparkles, X } from 'lucide-react';
+import { BookOpen, Info, Search, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry } from '../../services/content/contentRegistry';
 import {
@@ -120,7 +120,7 @@ function FormulasBottomSheetContent() {
         {detectedContext.matchedCategoryId && activeCategoryId === detectedContext.matchedCategoryId && !normalizedQuery && (
           <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/40 px-3.5 py-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-extrabold font-display text-[var(--accent-text)]">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
               <span>Dopasowano do bieżącego działu</span>
             </span>
             <button

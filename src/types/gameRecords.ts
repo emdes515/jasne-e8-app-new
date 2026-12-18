@@ -178,12 +178,11 @@ export function isGameRecordEvent(value: unknown): value is GameRecordEvent {
     isInteger(value.surferScore, 0, MAX_SURFER_SCORE) && isInteger(value.surferStreak, 0, MAX_SURFER_STREAK);
 }
 
-/** Wspólne scalanie statystyk treningowych i zweryfikowanych rund Surfera. */
+/** Aktualizuje prywatną historię gier. Potwierdzone XP aktualizuje rozliczenie serwerowe. */
 export function applyGameRecordEvent(
   stats: GameStats,
   event: GameRecordEvent,
   now: number,
-  verifiedReward?: SurferRewardAggregate,
 ): GameStats {
   const previous = stats.records[event.gameId];
   if (event.kind === 'legacy_best' && previous && previous.bestScore >= event.scorePercent) return stats;
@@ -205,9 +204,6 @@ export function applyGameRecordEvent(
     ...(event.kind === 'surfer_practice' && {
       surferBestScore: Math.max(stats.surferBestScore, event.surferScore),
       surferBestStreak: Math.max(stats.surferBestStreak, event.surferStreak),
-      surferVerifiedXp: verifiedReward
-        ? { xp: stats.surferVerifiedXp.xp + verifiedReward.xp }
-        : stats.surferVerifiedXp,
     }),
   };
 }

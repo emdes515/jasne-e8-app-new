@@ -473,15 +473,15 @@ export function RequirementsView() {
           ))}
         </div>
         <div className="flex flex-wrap gap-x-4 min-w-0">
-          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] cursor-pointer">
+          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] cursor-pointer touch-manipulation">
             <input type="checkbox" className="w-5 h-5 accent-[var(--accent-primary)]" checked={calc.honours} onChange={(e) => setCalc((p) => ({ ...p, honours: e.target.checked }))} />
             Świadectwo z wyróżnieniem (+7)
           </label>
-          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] cursor-pointer">
+          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] cursor-pointer touch-manipulation">
             <input type="checkbox" className="w-5 h-5 accent-[var(--accent-primary)]" checked={calc.volunteering} onChange={(e) => setCalc((p) => ({ ...p, volunteering: e.target.checked }))} />
             Wolontariat (+3)
           </label>
-          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)]">
+          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] touch-manipulation">
             Konkursy (0–18)
             <input
               type="number"

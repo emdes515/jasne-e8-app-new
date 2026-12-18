@@ -10,9 +10,9 @@ import {
   Flame,
   Gamepad2,
   Lock,
+  Lightbulb,
   Play,
   ScrollText,
-  Sparkles,
   Target,
   Timer,
   Trophy,
@@ -435,7 +435,7 @@ export function StartView({
             </p>
 
             <p className="mt-2 flex items-start gap-1.5 text-[11px] sm:text-xs font-bold text-[var(--accent-text)] leading-snug">
-              <Sparkles size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <Lightbulb size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0 [overflow-wrap:anywhere]">{lumiHeroCue}</span>
             </p>
 

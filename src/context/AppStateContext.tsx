@@ -31,6 +31,7 @@ import {
 } from '../types/domain';
 import type { GameRoundResult } from '../types/games';
 import {
+  applyGameRecordEvent,
   createGameStats,
   getBaseXp,
   isSurferGameId,
@@ -39,7 +40,7 @@ import {
   type GameStats,
 } from '../types/gameRecords';
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
-import { purchaseItemInCloud } from '../services/storage/economyClient';
+import { purchaseItemInCloud, watchCoinBalance } from '../services/storage/economyClient';
 import { clearLessonDraftPhotos, saveLessonDraftPhoto } from '../services/storage/lessonDraftPhoto';
 import { createInitialAppState, STORAGE_KEY } from '../services/storage/localStateRepo';
 import {
@@ -95,7 +96,7 @@ const EMPTY_GAME_STATS = createGameStats();
 interface GameRecordView {
   uid: string | null;
   stats: GameStats;
-  pending: number;
+  pending: GameRecordEvent[];
 }
 
 interface RecordGameOptions {
@@ -404,6 +405,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   } | null>(null);
   const { user: accountUser, loading: accountLoading } = useCloudAuthUser();
   const hasStudentAccount = Boolean(accountUser);
+  const [accountBalance, setAccountBalance] = useState<{ uid: string; coins: number | null } | null>(null);
+  const confirmedCoins = accountUser && accountBalance?.uid === accountUser.uid ? accountBalance.coins : null;
+  const visibleCoins = accountLoading || accountUser ? confirmedCoins ?? 0 : state.coins;
+  useEffect(() => {
+    if (!accountUser) return;
+    return watchCoinBalance(accountUser.uid, (coins) => setAccountBalance({ uid: accountUser.uid, coins }));
+  }, [accountUser]);
   const [gameRecordView, setGameRecordView] = useState<GameRecordView | null>(null);
   const gameFlushRef = useRef<{ user: typeof accountUser; task: Promise<boolean> } | null>(null);
   const recordedGameResults = useRef(new WeakSet<GameRoundResult>());
@@ -418,6 +426,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const stateRef = useRef(state);
   const shopPurchasePendingRef = useRef(false);
+  const purchaseKeysRef = useRef(new Map<string, string>());
   const examAsyncTrackersRef = useRef<Map<string, ExamAsyncAttemptTracker>>(new Map());
   useEffect(() => {
     stateRef.current = state;
@@ -525,7 +534,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const cloudMergedUidRef = useRef<string | null>(null);
   const lastSyncedSigRef = useRef<string>('');
   const gameUid = accountUser?.uid ?? null;
-  const gameStats = !accountLoading && gameRecordView?.uid === gameUid ? gameRecordView.stats : EMPTY_GAME_STATS;
+  const gameStats = useMemo(() => {
+    if (accountLoading || gameRecordView?.uid !== gameUid) return EMPTY_GAME_STATS;
+    const { stats, pending } = gameRecordView;
+    return pending.reduce((visible, event) => applyGameRecordEvent(visible, event, nowTick), stats);
+  }, [accountLoading, gameRecordView, gameUid, nowTick]);
 
   const isCurrentGameAccount = useCallback(() => {
     const user = getFirebaseAuthClient()?.currentUser ?? null;
@@ -537,11 +550,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     try {
       const queue = new GameRecordsQueue(window.localStorage);
       const stats = gameUid ? queue.confirmedStats(gameUid) : queue.guestStats();
-      const pending = gameUid ? queue.read(gameUid).length : 0;
+      const pending = gameUid ? queue.read(gameUid) : [];
       setGameRecordView((previous) => {
         if (gameUid && previous?.uid === gameUid) {
           if (previous.stats.revision > stats.revision) return { ...previous, pending };
-          if (previous.stats.revision === stats.revision && previous.pending === pending) return previous;
+          if (previous.stats.revision === stats.revision && previous.pending.length === pending.length &&
+              previous.pending.every((event, index) => event.roundId === pending[index].roundId)) return previous;
         }
         return { uid: gameUid, stats, pending };
       });
@@ -561,7 +575,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
       setGameRecordView((previous) => {
         if (previous?.uid === uid && previous.stats.revision >= stats.revision) return previous;
-        return { uid, stats, pending: previous?.uid === uid ? previous.pending : 0 };
+        return { uid, stats, pending: previous?.uid === uid ? previous.pending : [] };
       });
       refreshGameRecords();
     });
@@ -1724,67 +1738,82 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       itemId: string,
       price: number,
       grant: (current: AppState) => AppState,
-      revoke: (current: AppState) => AppState,
       successMessage: string,
+      onSuccess: () => void,
     ) => {
       if (shopPurchasePendingRef.current) {
         pushToast('Poczekaj na potwierdzenie poprzedniego zakupu.', 'info');
         return false;
       }
 
-      const apply = (current: AppState) => grant({
-        ...current,
-        coins: Math.max(0, current.coins - price),
-      });
-      stateRef.current = apply(stateRef.current);
-      setState(apply);
+      if (!isCurrentGameAccount()) return false;
 
-      if (!accountUser || accountUser.isAnonymous) {
+      if (!accountUser) {
+        const apply = (current: AppState) => grant({ ...current, coins: current.coins - price });
+        stateRef.current = apply(stateRef.current);
+        setState(apply);
+        onSuccess();
         pushToast(successMessage, 'success');
         return true;
       }
 
-      const idempotencyKey = Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) =>
+      const purchaseScope = `${accountUser.uid}:${type}:${itemId}`;
+      const idempotencyKey = purchaseKeysRef.current.get(purchaseScope) ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) =>
         part.toString(16).padStart(8, '0'),
       ).join('');
-      const reject = (message: string) => {
-        setState((current) => revoke({ ...current, coins: current.coins + price }));
-        pushToast(message, 'warning');
-      };
-
+      purchaseKeysRef.current.set(purchaseScope, idempotencyKey);
       shopPurchasePendingRef.current = true;
       void purchaseItemInCloud({ type, itemId, idempotencyKey })
         .then((result) => {
+          if (result.status !== 'unavailable') purchaseKeysRef.current.delete(purchaseScope);
+          if (!isCurrentGameAccount()) return;
           if (result.status === 'rejected') {
-            reject(result.message);
+            pushToast(result.message, 'warning');
             return;
           }
-          if (result.status === 'confirmed' && result.price !== undefined && result.price !== price) {
-            const confirmedPrice = result.price;
-            setState((current) => ({
-              ...current,
-              coins: Math.max(0, current.coins + price - confirmedPrice),
-            }));
+          if (result.status === 'unavailable') {
+            pushToast('Serwer nie potwierdził zakupu. Sprawdź połączenie.', 'warning');
+            return;
           }
-          pushToast(
-            result.status === 'unavailable'
-              ? 'Zakup zapisano na tym urządzeniu. Serwer go nie potwierdził.'
-              : successMessage,
-            result.status === 'unavailable' ? 'info' : 'success',
-          );
+          setState(grant);
+          onSuccess();
+          pushToast(successMessage, 'success');
         })
-        .catch(() => reject('Nie udało się zweryfikować zakupu.'))
+        .catch(() => {
+          if (isCurrentGameAccount()) pushToast('Nie udało się zweryfikować zakupu.', 'warning');
+        })
         .finally(() => {
           shopPurchasePendingRef.current = false;
         });
       return true;
     },
-    [accountUser, pushToast]
+    [accountUser, isCurrentGameAccount, pushToast]
   );
+
+  const buyHeartWithCoins = useCallback((): boolean => {
+    const cur = stateRef.current;
+    if (cur.hearts >= MAX_HEARTS) {
+      pushToast('Serca są już pełne (5/5)!', 'info');
+      return false;
+    }
+    const coins = accountUser || accountLoading ? visibleCoins : cur.coins;
+    if (coins < HEART_REFILL_PRICE) {
+      pushToast(`Brakuje ${HEART_REFILL_PRICE - coins} monet. Możesz odzyskać serce w Misji Ratunkowej.`, 'warning');
+      return false;
+    }
+    return commitShopPurchase('shop_item', 'booster_heart_refill', HEART_REFILL_PRICE, (current) => {
+      const hearts = Math.min(MAX_HEARTS, current.hearts + 1);
+      return { ...current, hearts, heartRefillAnchorAt: hearts === MAX_HEARTS ? null : current.heartRefillAnchorAt };
+    }, 'Doładowano +1 serce!', () => {
+      playSound('heartRestore');
+      setHeartEventTick({ type: 'restore', tick: Date.now() });
+    });
+  }, [accountLoading, accountUser, commitShopPurchase, playSound, pushToast, visibleCoins]);
 
   const purchaseOrEquipShopItem = useCallback(
     (item: ShopItemDefinition) => {
       const cur = stateRef.current;
+      const coins = accountUser || accountLoading ? visibleCoins : cur.coins;
 
       if (item.comingSoon) {
         pushToast(
@@ -1800,10 +1829,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           pushToast('Osiągnięto limit 2/2 Tarcz Serii!', 'warning');
           return { ok: false, reason: 'max_shields' };
         }
-        if (cur.coins < STREAK_SHIELD_PRICE) {
-          const diff = STREAK_SHIELD_PRICE - cur.coins;
+        if (coins < STREAK_SHIELD_PRICE) {
+          const diff = STREAK_SHIELD_PRICE - coins;
           pushToast(
-            `Zbierz jeszcze ${diff} monet — nagrody czekają w lekcjach i wyzwaniach`,
+            `Zbierz jeszcze ${diff} monet.`,
             'warning'
           );
           return { ok: false, reason: 'not_enough_coins' };
@@ -1817,44 +1846,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
             ...current,
             streakShields: Math.min(MAX_STREAK_SHIELDS, current.streakShields + 1),
           }),
-          (current) => ({ ...current, streakShields: Math.max(0, current.streakShields - 1) }),
           'Kupiono Tarczę Serii! Twoja seria jest chroniona.',
+          () => {
+            playSound('purchase');
+            setShieldBurstTick(Date.now());
+          },
         );
         if (!purchased) return { ok: false, reason: 'purchase_pending' };
-        playSound('purchase');
-        setShieldBurstTick(Date.now());
         return { ok: true, action: 'purchased' as const };
       }
 
       // Booster 2: Heart Refill
       if (item.boosterKind === 'heart_refill') {
-        if (cur.hearts >= MAX_HEARTS) {
-          pushToast('Masz już pełne serca (5/5)!', 'info');
-          return { ok: false, reason: 'hearts_full' };
-        }
-        if (cur.coins < HEART_REFILL_PRICE) {
-          const diff = HEART_REFILL_PRICE - cur.coins;
-          pushToast(
-            `Zbierz jeszcze ${diff} monet — albo odzyskaj serce za darmo w Misji Ratunkowej!`,
-            'warning'
-          );
-          return { ok: false, reason: 'not_enough_coins' };
-        }
-
-        playSound('heartRestore');
-        setHeartEventTick({ type: 'restore', tick: Date.now() });
-        setState((prev) => {
-          const nextH = Math.min(MAX_HEARTS, prev.hearts + 1);
-          return {
-            ...prev,
-            coins: Math.max(0, prev.coins - HEART_REFILL_PRICE),
-            hearts: nextH,
-            heartRefillAnchorAt:
-              nextH >= MAX_HEARTS ? null : prev.heartRefillAnchorAt,
-          };
-        });
-        pushToast('Doładowano +1 Serce!', 'success');
-        return { ok: true, action: 'purchased' as const };
+        const purchased = buyHeartWithCoins();
+        if (purchased) return { ok: true, action: 'purchased' as const };
+        const reason = cur.hearts >= MAX_HEARTS ? 'hearts_full'
+          : coins < HEART_REFILL_PRICE ? 'not_enough_coins' : 'purchase_pending';
+        return { ok: false, reason };
       }
 
       // Cosmetic item: check if already owned
@@ -1874,10 +1882,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return { ok: true, action: 'equipped' as const };
       }
 
-      if (cur.coins < item.price) {
-        const diff = item.price - cur.coins;
+      if (coins < item.price) {
+        const diff = item.price - coins;
         pushToast(
-          `Zbierz jeszcze ${diff} monet — nagrody czekają w lekcjach i wyzwaniach`,
+          `Zbierz jeszcze ${diff} monet.`,
           'warning'
         );
         return { ok: false, reason: 'not_enough_coins' };
@@ -1893,51 +1901,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           ownedItemIds: [...current.ownedItemIds, item.id],
           loadout: slot && slotValue ? { ...current.loadout, [slot]: slotValue } : current.loadout,
         }),
-        (current) => ({
-          ...current,
-          ownedItemIds: current.ownedItemIds.filter((id) => id !== item.id),
-          loadout: slot && slotValue && current.loadout[slot] === slotValue
-            ? { ...current.loadout, [slot]: cur.loadout[slot] }
-            : current.loadout,
-        }),
         `Kupiono i założono: ${item.name}!`,
+        () => playSound('purchase'),
       );
       if (!purchased) return { ok: false, reason: 'purchase_pending' };
-      playSound('purchase');
       return { ok: true, action: 'purchased' as const };
     },
-    [commitShopPurchase, playSound, pushToast]
+    [accountLoading, accountUser, buyHeartWithCoins, commitShopPurchase, playSound, pushToast, visibleCoins]
   );
-
-  const buyHeartWithCoins = useCallback((): boolean => {
-    if (shopPurchasePendingRef.current) return false;
-    const cur = stateRef.current;
-    if (cur.hearts >= MAX_HEARTS) {
-      pushToast('Serca są już pełne (5/5)!', 'info');
-      return false;
-    }
-    if (cur.coins < HEART_REFILL_PRICE) {
-      pushToast(
-        `Brakuje ${HEART_REFILL_PRICE - cur.coins} monet — skorzystaj z darmowej Misji Ratunkowej!`,
-        'warning'
-      );
-      return false;
-    }
-    playSound('heartRestore');
-    setHeartEventTick({ type: 'restore', tick: Date.now() });
-    setState((prev) => {
-      const nextH = Math.min(MAX_HEARTS, prev.hearts + 1);
-      return {
-        ...prev,
-        coins: Math.max(0, prev.coins - HEART_REFILL_PRICE),
-        hearts: nextH,
-        heartRefillAnchorAt:
-          nextH >= MAX_HEARTS ? null : prev.heartRefillAnchorAt,
-      };
-    });
-    pushToast('Odzyskano +1 Serce za 80 monet!', 'success');
-    return true;
-  }, [playSound, pushToast]);
 
   const completeMiniExam = useCallback(
     (params: {
@@ -2304,7 +2275,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         const mixBonusXp = options?.isQuickRoundComplete ? 15 : 0;
         xpAwarded = baseXp + mixBonusXp;
         coinsAwarded =
-          result.coinsEarned > 0
+          !gameUid && !accountLoading && result.coinsEarned > 0
             ? Math.max(5, Math.min(15, Math.round(result.coinsEarned)))
             : 0;
         dailyRewardCount = usedToday + 1;
@@ -2341,7 +2312,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         isDailyLimitReached,
       };
     },
-    [gameStats.surferVerifiedXp.xp, gameUid, isCurrentGameAccount, playSound, pushToast, refreshGameRecords, syncGameRecords]
+    [accountLoading, gameStats.surferVerifiedXp.xp, gameUid, isCurrentGameAccount, playSound, pushToast, refreshGameRecords, syncGameRecords]
   );
 
   const creditGameRoundChallenge = useCallback(() => {
@@ -2379,7 +2350,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const lessonViewStage = visibleLessonId && !isLessonFreeToOpen(visibleLessonId) && !hasStudentAccount
     ? 'none' : requestedLessonStage;
   const lessonAccountRequired = lessonAccountRequest !== null;
-  const pendingGameRecords = gameUid && gameRecordView?.uid === gameUid ? gameRecordView.pending : 0;
+  const pendingGameRecords = gameUid && gameRecordView?.uid === gameUid ? gameRecordView.pending.length : 0;
 
   const value = useMemo<AppStateContextValue>(
     () => ({
@@ -2387,9 +2358,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       // QA_UNLOCK_ALL_TASKS — Bento wyłącza przycisk przy zerze serc. Zmieniamy
       // wyłącznie widok teorii, bez zapisu dodatkowego serca w stanie użytkownika.
       state: withGameStats(
-        QA_UNLOCK_ALL_TASKS && lessonViewStage === 'theory' && state.hearts === 0
-          ? { ...state, hearts: 1 }
-          : state,
+        {
+          ...state,
+          coins: visibleCoins,
+          hearts: QA_UNLOCK_ALL_TASKS && lessonViewStage === 'theory' && state.hearts === 0 ? 1 : state.hearts,
+        },
         gameStats
       ),
       activeTab,
@@ -2458,6 +2431,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       hydrated,
       state,
       gameStats,
+      visibleCoins,
       activeTab,
       setActiveTab,
       profileSection,

@@ -9,7 +9,7 @@ import {
   getFirestore, setDoc, setLogLevel, terminate, updateDoc,
 } from 'firebase/firestore';
 import { createGameStats, migrateLegacyGameScores, type GameRecordEvent } from '../types/gameRecords';
-import { recordGameEvents, writeGameRecordBatch } from './gameRecordsServer';
+import { readVerifiedXp, readXpRankingCandidates, recordGameEvents, writeVerifiedSurferRecord } from './gameRecordsServer';
 
 const emulator = process.env.FIRESTORE_EMULATOR_HOST?.match(/^(localhost|127\.0\.0\.1):(\d+)$/);
 const projectId = 'demo-jasne-game-records';
@@ -45,6 +45,10 @@ test('reguły chronią agregat, pozwalają aktualizować profil oraz chronią po
     await assert.rejects(getDocFromServer(receipt), { code: 'permission-denied' });
     await assert.rejects(deleteDoc(receipt), { code: 'permission-denied' });
     await assert.rejects(updateDoc(doc(self, 'users', 'someone-else'), { gameStats }), { code: 'permission-denied' });
+    await assert.rejects(setDoc(doc(self, ref.path, 'private', 'entitlements'), { coins: 5 }), { code: 'permission-denied' });
+    await assert.rejects(setDoc(doc(self, ref.path, 'ledger', 'reward'), { deltaCoins: 5 }), { code: 'permission-denied' });
+    await assert.rejects(setDoc(doc(self, ref.path, 'surfer_sessions', 'session'), { status: 'settled' }), { code: 'permission-denied' });
+    await assert.rejects(setDoc(doc(self, ref.path, 'surfer_daily', '2026-12-18'), { count: 0 }), { code: 'permission-denied' });
   } finally {
     await terminate(self);
     await deleteApp(app);
@@ -61,7 +65,7 @@ test('transakcje dwóch urządzeń i ponowienia po utracie odpowiedzi liczą ka�
   const second: GameRecordEvent = { ...first, roundId: 'round-b', scorePercent: 80, completedAt: 900 };
   const legacy = migrateLegacyGameScores({ [gameId]: 99 });
   try {
-    await Promise.all([recordGameEvents(admin, uid, [first]), recordGameEvents(admin, uid, [second])]);
+    await Promise.all([recordGameEvents(admin, uid, [first, first]), recordGameEvents(admin, uid, [first, second])]);
     await Promise.all([recordGameEvents(admin, uid, legacy), recordGameEvents(admin, uid, legacy)]);
     const retry = await recordGameEvents(admin, uid, [first]);
     assert.deepEqual(retry.acknowledgedRoundIds, [first.roundId]);
@@ -79,22 +83,28 @@ test('potwierdzone XP Surfera jest naliczane raz i trwa po zapisach treningowych
   const app = initializeAdminApp({ projectId }, uid);
   const admin = getAdminFirestore(app);
   const ref = admin.doc(`users/${uid}`);
-  const verified: GameRecordEvent = {
+  const verified = {
     kind: 'surfer_practice', roundId: 'verified-round', gameId: 'game_lumi_math_surfer',
     scorePercent: 70, completedAt: 123, surferScore: 1000, surferStreak: 15,
-  };
+  } satisfies GameRecordEvent;
   const award = () => admin.runTransaction((transaction) =>
-    writeGameRecordBatch(transaction, ref, [verified], 150, { roundId: verified.roundId, xp: 40 }));
+    writeVerifiedSurferRecord(transaction, ref, verified, 150, 40));
   try {
-    await award();
-    await award();
-    const training = await recordGameEvents(admin, uid, [
-      { ...verified, roundId: 'practice', surferScore: 2000, surferStreak: 12 },
-    ]);
+    const trainingOnly = admin.doc(`users/${uid}-training`);
+    await trainingOnly.set({ gamificationPublic: { xp: 1_000_000 } });
+    await recordGameEvents(admin, trainingOnly.id, [verified]);
+    await recordGameEvents(admin, uid, [verified]);
+    const settlements = await Promise.all([award(), award()]);
+    assert.equal(settlements.filter(Boolean).length, 1);
+    const training = await recordGameEvents(admin, uid, [{ ...verified, roundId: 'practice', surferScore: 2000, surferStreak: 12 }]);
     assert.equal(training.gameStats.surferBestScore, 2000);
     assert.equal(training.gameStats.surferBestStreak, 15);
     assert.equal(training.gameStats.surferVerifiedXp.xp, 40);
-    assert.equal(training.gameStats.records[verified.gameId].playsCount, 2);
+    assert.equal(training.gameStats.records[verified.gameId].playsCount, 3);
+    assert.equal((await admin.doc(`${ref.path}/private/entitlements`).get()).exists, false);
+    const ranking = await readXpRankingCandidates(admin);
+    assert.equal(ranking.docs.some((entry) => entry.id === trainingOnly.id), false);
+    assert.equal(readVerifiedXp(ranking.docs.find((entry) => entry.id === uid)!), 40);
   } finally {
     await deleteAdminApp(app);
   }

@@ -239,6 +239,14 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      match /surfer_sessions/{sessionId} {
+        allow read, write: if false;
+      }
+
+      match /surfer_daily/{playerDay} {
+        allow read, write: if false;
+      }
+
       match /progress/{subjectId} {
         allow read: if isOwner(uid) && isValidSubjectId(subjectId);
         allow create, update: if isOwner(uid)
