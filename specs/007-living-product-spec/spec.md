@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave85b-spec-fr67` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`e8e0b3e`)
+**Gałąź** `feat/wave87b-dots-spec-qa` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`d8bf3d0`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -164,6 +164,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-65.** **Fale 79A, 79B, 80, 81C ·QA na żywo, ShareGuardianInfoButton, czyszczenie `/pro` i purge dekoracyjnych kropek:** W fali 79A przeprowadzono 6/6 live Chrome QA z wynikiem `0` overflow na szerokościach `320 px`, `390 px` i `1440 px` w obu motywach. W fali 79B dodano `ShareGuardianInfoButton` oraz zsynchronizowano specyfikację z `FR-64`. W fali 80 usunięto przyszłe copy cenowe z `/pro` i zastąpiono je tekstem `"Na razie dostajesz dostęp Pro"`. W fali 81C usunięto dekoracyjne separatory kropek (`·` / `•`) z `StartView.tsx`, `RankingView.tsx` i `GameEngineHost.tsx`, zastępując je przecinkami lub odstępami (`gap-2`).
 - **FR-66.** **Fala 81 · parzystość PL/EN, osiągnięcia E8 i purge kropek:** W fali 81A dodano szybkie zestawy E8 dla języka polskiego i angielskiego przez `getLocalLanguageTaskPool` oraz `ExamLobbyView` z czystymi etykietami lobby. W fali 81B wprowadzono 7 osiągnięć E8 w `src/lib/achievements.ts` z pokazem w `ProfileShopView.tsx` (kart 3D „Odznaki E8”). W fali 81C usunięto dekoracyjne kropki z `StartView` i `RankingView`. Pakiet testów: `478 pass / 4 skip`. First Load JS strony `/` wyniósł `417 kB`.
 - **FR-67.** **Fale 82B, 83, 84A · purge em-dashów, toast odblokowania osiągnięć i rozszerzenie banku zadań PL/EN:** W fali 82B usunięto 99 myślników em-dash z `localLanguageLessons.ts`. W fali 83 dodano toast odblokowania osiągnięć, wyczyszczono kropki z Profilu oraz przeprowadzono audyt Blaze AI; pakiet testów: `480 pass / 4 skip`, First Load JS strony `/`: `413 kB`. W fali 84A rozszerzono bank zadań PL/EN z 78 do 90 zadań (`46 PL + 44 EN`); First Load JS strony `/`: `416 kB`.
+- **FR-68.** **Fale 86 + 87B · DailyChallengesCard 1-tap CTAs, FormulasBottomSheet search/filter i purge dekoracyjnych kropek:** W fali 86 `DailyChallengesCard` otrzymuje 1-tap CTA („Zacznij”) oraz sekcję tygodniowych celów („Cele tygodnia”); `FormulasBottomSheet` zyskuje wyszukiwanie i filtry rozdziałów. Pakiet testów: `486 pass / 4 skip`, First Load JS strony `/`: `417 kB`. W fali 87B usunięto ostatnie dekoracyjne kropki (`•` / `·`) z `RequirementsView.tsx`, `AppUpdateModal.tsx`, `ExamRunnerView.tsx`, `TaskBankBrowserView.tsx`, `TopicMiniExamBuilder.tsx`, `VaultView.tsx` i `LumiMathSurferEngine.tsx`, zastępując je czystym `list-disc pl-4` lub odstępami `flex gap`.
 
 ## Kryteria sukcesu
 

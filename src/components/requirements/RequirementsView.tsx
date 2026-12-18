@@ -299,9 +299,9 @@ export function RequirementsView() {
             </div>
             <div className="min-w-0 rounded-xl bg-[var(--bg-elevated)] p-3 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
               <PenLine className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-              <ul className="mt-1 space-y-0.5 text-xs text-[var(--text-primary)]">
+              <ul className="mt-1 space-y-0.5 text-xs text-[var(--text-primary)] list-disc pl-4">
                 {subject.tools.map((tool) => (
-                  <li key={tool}>• {tool}</li>
+                  <li key={tool}>{tool}</li>
                 ))}
               </ul>
             </div>
