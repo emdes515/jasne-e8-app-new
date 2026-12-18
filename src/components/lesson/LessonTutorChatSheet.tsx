@@ -5,16 +5,19 @@
 // Konta z Pass E8 Pro i zalogowane konta darmowe (dzienny limit 3 pytań) wysyłają
 // pytanie do BFF `/api/ai/lesson-chat`; po wyczerpaniu limitu serwer zwraca
 // 403 `pro_required` i czat płynnie przechodzi na kartę Pass E8 Pro. Goście
-// i konta anonimowe widzą statyczną wskazówkę oraz kartę Pass E8 Pro.
+// widzą darmową wskazówkę i zachętę do zalogowania.
 
 import React, { useId, useRef, useState } from 'react';
-import { BookOpen, LockKeyhole, LogIn, MessageCircleQuestion, RotateCcw, Send, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { useAppState } from '../../context/AppStateContext';
+import { BookOpen, Crown, LogIn, MessageCircleQuestion, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { BottomSheet } from '../ui/BottomSheet';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
 import type { LessonChatAccessState } from './useLessonChatAccess';
 import {
+  LESSON_CHAT_FREE_DAILY_AI_CHECKS,
   LESSON_CHAT_MAX_HISTORY_MESSAGES,
   LESSON_CHAT_MAX_HISTORY_TEXT,
   LESSON_CHAT_MAX_QUESTION_LENGTH,
@@ -57,15 +60,14 @@ interface ChatMessage {
 function AccessNotice({
   access,
   freeHint,
-  freeDailyExhausted,
+  onClose,
 }: {
   access: LessonChatAccess;
   freeHint: string;
-  /** Dzienny limit darmowych pytań wyczerpany (lokalnie albo po 403 od serwera). */
-  freeDailyExhausted: boolean;
+  onClose: () => void;
 }) {
-  const isGuest = access === 'sign_in';
-  const freeUsedUp = !isGuest && freeDailyExhausted;
+  const { setActiveTab } = useAppState();
+  const action = 'flex min-h-11 w-full touch-manipulation items-center justify-center rounded-xl px-3 py-2 text-center text-sm font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] motion-safe:transition-[translate,box-shadow] motion-safe:active:translate-y-0.5 active:shadow-none';
   return (
     <div className="space-y-3.5">
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
@@ -82,33 +84,40 @@ function AccessNotice({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-        <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-[var(--accent-primary)]/12 text-[var(--accent-text)]">
-            {isGuest ? (
-              <LogIn className="size-4" aria-hidden="true" />
-            ) : (
-              <LockKeyhole className="size-4" aria-hidden="true" />
-            )}
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-              {isGuest
-                ? 'Zaloguj się, żeby rozmawiać z Lumi'
-                : freeUsedUp
-                  ? 'Darmowe pytania na dziś się skończyły'
-                  : 'Pełny czat z Lumi w Pass E8 Pro'}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
-              {isGuest
-                ? 'Konto zapisuje postępy i odblokowuje wskazówki dopasowane do Twojego kroku. Bez konta korzystasz z darmowej wskazówki powyżej.'
-                : freeUsedUp
-                  ? 'Wykorzystałeś dziś wszystkie darmowe pytania do Lumi. Pass E8 Pro odblokowuje pełny czat bez dziennego limitu — wskazówka statyczna powyżej zostaje zawsze bezpłatna.'
-                  : 'Lumi odpowie na pytanie o konkretny krok lekcji, zadanie, wzór albo pułapkę CKE — bez wychodzenia z materiału. Wskazówka statyczna powyżej zostaje zawsze bezpłatna.'}
-            </p>
-          </div>
-        </div>
-      </section>
+      {access === 'sign_in' ? (
+        <p className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
+          <LogIn className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          Zaloguj się, żeby zadać Lumi {LESSON_CHAT_FREE_DAILY_AI_CHECKS} pytania dziennie za darmo.
+        </p>
+      ) : (
+        <section className="space-y-3 rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--bg-surface)] p-4 shadow-[0_4px_0_var(--border-subtle)]">
+          <p role="status" className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Darmowe pytania na dziś się skończyły. Jutro możesz zadać kolejne {LESSON_CHAT_FREE_DAILY_AI_CHECKS}.
+          </p>
+          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display font-extrabold text-[var(--text-primary)]">
+            <Crown aria-hidden="true" className="size-5 text-[var(--accent-text)]" />
+            Pass E8 Pro
+            <span className="whitespace-nowrap text-sm text-[var(--accent-text)]">29 zł/mc</span>
+          </h3>
+          <p className="text-sm text-[var(--text-secondary)]">
+            W Pro możesz pytać Lumi o każdy krok rozwiązania bez dziennego limitu pytań.
+          </p>
+          <Link href="/pro" className={`${action} bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_var(--accent-primary-edge)]`}>
+            Zobacz Pass E8 Pro
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              setActiveTab('profile');
+            }}
+            className={`${action} flex-col bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_var(--border-control)]`}
+          >
+            Wpisz kod w Profilu
+            <span className="font-mono text-xs text-[var(--text-secondary)]">J8-XXXX-XXXX</span>
+          </button>
+        </section>
+      )}
     </div>
   );
 }
@@ -174,11 +183,11 @@ function LessonTutorConversation({
   const [extraUsed, setExtraUsed] = useState(0);
   const nextMessageId = useRef(0);
 
-  const canChat = uid !== null && access === 'pro_chat' && !serverUpgrade;
   const freeChecksRemaining =
     hasProPass || dailyFreeChecksRemaining === null
       ? null
       : Math.max(0, dailyFreeChecksRemaining - extraUsed);
+  const canChat = uid !== null && access === 'pro_chat' && !serverUpgrade && freeChecksRemaining !== 0;
   const trimmedLength = question.trim().length;
   const tooShort = trimmedLength > 0 && trimmedLength < LESSON_CHAT_MIN_QUESTION_LENGTH;
   const submitDisabled =
@@ -317,12 +326,6 @@ function LessonTutorConversation({
           <p role="status" className="text-sm text-[var(--text-secondary)]">
             Sprawdzamy dostęp do czatu Lumi…
           </p>
-        ) : !canChat ? (
-          <AccessNotice
-            access={access}
-            freeHint={freeHint}
-            freeDailyExhausted={!hasProPass && (access === 'upgrade' || serverUpgrade)}
-          />
         ) : (
           <>
             <div
@@ -330,9 +333,9 @@ function LessonTutorConversation({
               aria-live="polite"
               aria-relevant="additions"
               aria-label="Rozmowa z Lumi"
-              className="space-y-2.5"
+              className="space-y-2.5 [overflow-wrap:anywhere] empty:hidden"
             >
-              {messages.length === 0 && (
+              {canChat && messages.length === 0 && (
                 <div className="space-y-2.5">
                   <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
                     <div className="flex items-start gap-3">
@@ -352,7 +355,7 @@ function LessonTutorConversation({
                         type="button"
                         disabled={pending}
                         onClick={() => handleSelectStarter(starter)}
-                        className="flex w-full min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-xs sm:text-sm font-semibold leading-snug text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]/45 hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:opacity-50"
+                        className="flex w-full min-h-[44px] touch-manipulation cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-xs sm:text-sm font-semibold leading-snug text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]/45 hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:opacity-50"
                       >
                         <MessageCircleQuestion
                           className="size-4 shrink-0 text-[var(--accent-text)]"
@@ -396,13 +399,14 @@ function LessonTutorConversation({
               )}
             </div>
 
-            {freeChecksRemaining !== null && (
+            {canChat && freeChecksRemaining !== null && (
               <p className="px-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                 {formatLessonChatFreeBadge(freeChecksRemaining)}
               </p>
             )}
 
-            <form onSubmit={submit} className="space-y-2">
+            {!canChat && <AccessNotice access={access} freeHint={freeHint} onClose={onClose} />}
+            <form hidden={!canChat} onSubmit={submit} className="space-y-2">
               <label
                 htmlFor={inputId}
                 className="block text-xs font-extrabold font-display text-[var(--text-primary)]"
@@ -454,7 +458,7 @@ function LessonTutorConversation({
                       type="button"
                       disabled={pending || !canChat || checking}
                       onClick={() => void retry()}
-                      className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--danger)] disabled:opacity-50"
+                      className="inline-flex min-h-11 touch-manipulation shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--danger)] disabled:opacity-50"
                     >
                       <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>Ponów</span>
