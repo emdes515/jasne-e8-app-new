@@ -22,6 +22,8 @@ import {
   BookOpen,
   Ticket,
   Coins,
+  Vibrate,
+  VibrateOff,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAppState } from '../../context/AppStateContext';
@@ -57,6 +59,8 @@ import { CloudAccountModal, useCloudAuthUser } from '../auth/CloudAccountModal';
 import { StudyReminderSettings } from '../reminders/StudyReminderSettings';
 import { fetchShopCatalog } from '../../services/content/shopCatalogService';
 import { MascotDressingRoom } from './MascotDressingRoom';
+import { getHapticsEnabled, setHapticsEnabled } from '../../services/storage/localStateRepo';
+import { triggerHaptic } from '../../lib/haptics';
 
 const PROMO_CODE_PATTERN = /^J8-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
@@ -84,6 +88,7 @@ export function ProfileShopView() {
   const [nickInput, setNickInput] = useState(state.nickname);
   const [nickError, setNickError] = useState<string | null>(null);
   const [shopCatalog, setShopCatalog] = useState(SHOP_CATALOG);
+  const [hapticsEnabled, setHapticsEnabledState] = useState(() => getHapticsEnabled());
 
   useEffect(() => {
     let active = true;
@@ -120,9 +125,13 @@ export function ProfileShopView() {
     }
     setPromoStatus({ kind: 'loading' });
     try {
+      const token = await cloudUser?.getIdToken().catch(() => null);
       const res = await fetch('/api/promo/redeem', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ code }),
       });
       const data = (await res.json().catch(() => null)) as {
@@ -134,21 +143,13 @@ export function ProfileShopView() {
           kind: 'success',
           message:
             data?.message ??
-            'Kod aktywny! Świetnie, Pass E8 Pro czeka na Ciebie.',
+            'Kod aktywny! Pass E8 Pro aktywne na 30 dni.',
         });
         setPromoCodeInput('');
         return;
       }
       if (data?.error) {
         setPromoStatus({ kind: 'error', message: data.error });
-        return;
-      }
-      if (res.status === 404 || res.status === 501) {
-        setPromoStatus({
-          kind: 'info',
-          message:
-            'Wymiana kodów ruszy razem z premierą Pass E8 Pro. Spróbuj wtedy jeszcze raz.',
-        });
         return;
       }
       setPromoStatus({
@@ -176,6 +177,15 @@ export function ProfileShopView() {
     }
     setNickError(null);
     updateProfileSettings({ nickname: v.trimmed });
+  };
+
+  const handleToggleHaptics = () => {
+    const next = !hapticsEnabled;
+    setHapticsEnabled(next);
+    setHapticsEnabledState(next);
+    if (next) {
+      triggerHaptic('tap', { enabled: true });
+    }
   };
 
   return (
@@ -888,7 +898,38 @@ export function ProfileShopView() {
                 </TactileButton>
               </div>
 
-              {/* 3. Nickname Edit (2-20 chars validation) */}
+              {/* 3. Haptics Vibration Toggle */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
+                <div>
+                  <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                    Haptyka (wibracje)
+                  </div>
+                  <div className="text-xs text-[var(--text-secondary)]">
+                    Delikatne wibracje przy dotknięciach
+                  </div>
+                </div>
+
+                <TactileButton
+                  variant={hapticsEnabled ? 'success' : 'secondary'}
+                  size="sm"
+                  onClick={handleToggleHaptics}
+                  aria-pressed={hapticsEnabled}
+                >
+                  {hapticsEnabled ? (
+                    <>
+                      <Vibrate className="w-4 h-4" />
+                      <span>Włączone</span>
+                    </>
+                  ) : (
+                    <>
+                      <VibrateOff className="w-4 h-4" />
+                      <span>Wyłączone</span>
+                    </>
+                  )}
+                </TactileButton>
+              </div>
+
+              {/* 4. Nickname Edit (2-20 chars validation) */}
               <form
                 onSubmit={handleSaveNickname}
                 className="space-y-2 pb-4 border-b border-[var(--border-subtle)]"
