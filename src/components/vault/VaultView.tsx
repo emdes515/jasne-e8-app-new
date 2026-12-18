@@ -196,11 +196,12 @@ export function VaultView({
             type="button"
             role="tab"
             aria-selected={vaultTab === 'saved'}
+            aria-label={`Zapisane: ${state.savedTasks.length} zadań`}
             onClick={() => {
               playSound('tabSwitch');
               setVaultTab('saved');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation min-w-0"
+            className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation"
           >
             {vaultTab === 'saved' && (
               <motion.span
@@ -210,20 +211,31 @@ export function VaultView({
               />
             )}
             <Bookmark
-              className={`relative z-10 w-4 h-4 ${
+              className={`relative z-10 w-4 h-4 shrink-0 ${
                 vaultTab === 'saved'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--accent-text)]'
               }`}
             />
             <span
-              className={`relative z-10 tabular-nums min-w-0 truncate ${
+              className={`relative z-10 ${
                 vaultTab === 'saved'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Zapisane ({state.savedTasks.length})
+              Zapisane
+            </span>
+            {/* Licznik: ukryty poniżej 380px, żeby etykieta nigdy się nie ucinała. */}
+            <span
+              aria-label={`${state.savedTasks.length} zapisanych`}
+              className={`relative z-10 hidden min-[380px]:inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
+                vaultTab === 'saved'
+                  ? 'bg-[var(--on-accent)]/20 text-[var(--on-accent)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {state.savedTasks.length}
             </span>
           </button>
 
@@ -231,11 +243,12 @@ export function VaultView({
             type="button"
             role="tab"
             aria-selected={vaultTab === 'bank'}
+            aria-label={`Bank błędów: ${state.mistakeBank.length} zadań`}
             onClick={() => {
               playSound('tabSwitch');
               setVaultTab('bank');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation min-w-0"
+            className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation"
           >
             {vaultTab === 'bank' && (
               <motion.span
@@ -245,20 +258,31 @@ export function VaultView({
               />
             )}
             <ShieldAlert
-              className={`relative z-10 w-4 h-4 ${
+              className={`relative z-10 w-4 h-4 shrink-0 ${
                 vaultTab === 'bank'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--danger)]'
               }`}
             />
             <span
-              className={`relative z-10 tabular-nums min-w-0 truncate ${
+              className={`relative z-10 ${
                 vaultTab === 'bank'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Bank błędów ({state.mistakeBank.length})
+              Bank błędów
+            </span>
+            {/* Licznik: ukryty poniżej 380px, żeby etykieta nigdy się nie ucinała. */}
+            <span
+              aria-label={`${state.mistakeBank.length} błędów`}
+              className={`relative z-10 hidden min-[380px]:inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
+                vaultTab === 'bank'
+                  ? 'bg-[var(--on-accent)]/20 text-[var(--on-accent)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {state.mistakeBank.length}
             </span>
           </button>
         </div>
