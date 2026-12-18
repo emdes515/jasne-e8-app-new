@@ -308,19 +308,19 @@ function QuickGridInner({
   return (
     <section
       aria-label="Siatka szybkiego liczenia"
-      className="flex w-full min-w-0 flex-col gap-3"
+      className="flex w-full min-w-0 flex-col [overflow-wrap:anywhere] gap-3"
     >
       <MathText
         text={config.instruction}
         className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
       />
-      <p className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+      <p className="self-start rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-bold tabular-nums shadow-[0_2px_0_var(--border-3d-edge)] text-[var(--text-secondary)]">
         Znaleziono {Math.min(foundCount, expectedCount)} z {expectedCount}
       </p>
 
       {/* Stała wysokość kafelków (h-[78px]) gwarantuje brak przesunięcia planszy po odpowiedzi */}
       <div
-        className="grid w-full min-w-0 gap-2"
+        className="grid w-full min-w-0 gap-x-1.5 gap-y-3 pb-1 sm:gap-x-3"
         style={{ gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))` }}
         role="group"
         aria-label={`Kafle, ${layout.cols} kolumny`}
@@ -342,20 +342,20 @@ function QuickGridInner({
                 (state === 'correct' ? ' — trafienie' : '') +
                 (state === 'wrong' ? ' — pomyłka' : '')
               }
-              className={`flex h-[78px] w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 px-2 text-center transition-[transform,opacity] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed ${
+              className={`flex h-[78px] w-full min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 text-center tabular-nums shadow-[0_3px_0_var(--cell-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_var(--cell-edge)] motion-safe:enabled:active:translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed ${
                 state === 'correct'
-                  ? 'border-[var(--success)] bg-[var(--success)]/12'
+                  ? '[--cell-edge:var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
                   : state === 'wrong'
-                    ? 'border-[var(--danger)] bg-[var(--danger)]/12'
+                    ? '[--cell-edge:var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/12'
                     : state === 'selected'
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/14'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5'
+                      ? '[--cell-edge:var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--accent-primary)]/14'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] [--cell-edge:var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
               }`}
             >
               <SelectionMark state={state} />
               <TileContentView
                 content={tile.content}
-                className="max-w-full truncate text-sm font-bold text-[var(--text-primary)] sm:text-base"
+                className="min-w-0 max-w-full overflow-auto text-xs min-[390px]:text-sm font-bold text-[var(--text-primary)] sm:text-base"
               />
             </button>
           );
@@ -363,10 +363,10 @@ function QuickGridInner({
       </div>
 
       {/* Wydzielony, stały obszar komentarza pod siatką — nie przesuwa kafli */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
         {!config.instantFeedback ? (
           <TactileButton
-            size="md"
+            size="md" className="w-full min-w-0 touch-manipulation sm:w-auto"
             onClick={handleCheck}
             disabled={finished || selectedIds.size === 0}
           >
@@ -422,7 +422,7 @@ function SelectionMark({ state }: { state: TileVisualState }) {
   }
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
-      <circle cx={8} cy={8} r={5.5} stroke="var(--border-subtle)" strokeWidth={2} />
+      <circle cx={8} cy={8} r={5.5} stroke="var(--border-control)" strokeWidth={2} />
     </svg>
   );
 }

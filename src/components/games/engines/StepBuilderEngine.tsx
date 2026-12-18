@@ -147,6 +147,9 @@ export function StepBuilderEngine(props: StepBuilderEngineProps) {
   return <StepBuilderInner key={roundKey} poolSeed={poolSeed} {...innerProps} />;
 }
 
+const moveButtonClass =
+  'flex size-11 font-bold cursor-pointer items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_var(--border-3d-edge)] motion-safe:enabled:active:translate-y-0.5 motion-reduce:transition-none';
+
 function StepBuilderInner({
   config,
   controller,
@@ -272,7 +275,7 @@ function StepBuilderInner({
   return (
     <section
       aria-label="Układanka kolejności kroków"
-      className="flex w-full min-w-0 flex-col gap-4"
+      className="flex w-full min-w-0 flex-col [overflow-wrap:anywhere] gap-4"
     >
       <MathText
         text={config.prompt}
@@ -280,25 +283,25 @@ function StepBuilderInner({
       />
 
       {/* Sloty wyniku */}
-      <ol className="flex w-full min-w-0 flex-col gap-2" aria-label="Sloty kroków">
+      <ol className="flex w-full min-w-0 flex-col gap-3" aria-label="Sloty kroków">
         {placed.map((slot, i) => {
           const isWrong = wrongSlots.has(i);
           return (
             <li key={`slot-${i}`} className="min-w-0">
               <div
-                className={`flex w-full min-w-0 items-stretch gap-2 rounded-xl border-2 p-2 transition-colors motion-reduce:transition-none ${
+                className={`flex w-full min-w-0 items-stretch gap-1 rounded-2xl border-2 p-1.5 sm:gap-2 sm:p-2 transition-colors motion-reduce:transition-none ${
                   finished
-                    ? 'border-[var(--success)] bg-[var(--success)]/12'
+                    ? 'shadow-[0_3px_0_var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
                     : isWrong
-                      ? 'border-[var(--danger)] bg-[var(--danger)]/10'
+                      ? 'shadow-[0_3px_0_var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/10'
                       : slot
-                        ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
-                        : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+                        ? 'shadow-[0_3px_0_var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+                        : 'shadow-[inset_0_2px_0_var(--border-3d-edge)] border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`flex w-16 shrink-0 items-center justify-center gap-1 rounded-lg px-1 text-xs font-extrabold ${
+                  className={`flex w-11 shrink-0 flex-col sm:w-16 sm:flex-row items-center justify-center gap-1 rounded-lg px-1 text-xs font-extrabold ${
                     finished
                       ? 'bg-[var(--success)] text-[var(--on-success)]'
                       : isWrong
@@ -311,7 +314,7 @@ function StepBuilderInner({
                   ) : isWrong ? (
                     <X className="h-3.5 w-3.5 shrink-0 stroke-[3]" />
                   ) : null}
-                  <span>Krok {i + 1}</span>
+                  <span className="text-center">Krok {i + 1}</span>
                 </span>
                 <button
                   type="button"
@@ -326,7 +329,7 @@ function StepBuilderInner({
                     }
                   }}
                   disabled={!slot || finished}
-                  className={`flex min-w-0 flex-1 cursor-pointer items-center whitespace-normal break-words rounded-lg px-2 text-left text-sm sm:text-base ${
+                  className={`flex min-h-11 min-w-0 flex-1 touch-manipulation cursor-pointer items-center whitespace-normal break-words rounded-lg px-1 text-left sm:px-2 text-sm sm:text-base ${
                     slot
                       ? 'text-[var(--text-primary)] hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]'
                       : 'cursor-default text-[var(--text-secondary)]'
@@ -337,16 +340,16 @@ function StepBuilderInner({
                       : `Krok ${i + 1}: pusty slot`
                   }
                 >
-                  {slot ? <TileContentView content={slot.content} /> : <span>—</span>}
+                  {slot ? <TileContentView content={slot.content} className="min-w-0 max-w-full overflow-x-auto" /> : <span>—</span>}
                 </button>
                 {slot ? (
-                  <span className="flex shrink-0 flex-col gap-1">
+                  <span className="flex shrink-0 flex-col gap-2 pb-0.5">
                     <button
                       type="button"
                       onClick={() => handleMove(i, -1)}
                       disabled={i === 0 || finished}
                       aria-label={`Przenieś krok ${i + 1} wyżej`}
-                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className={moveButtonClass}
                     >
                       ↑
                     </button>
@@ -355,7 +358,7 @@ function StepBuilderInner({
                       onClick={() => handleMove(i, 1)}
                       disabled={i === slotCount - 1 || finished}
                       aria-label={`Przenieś krok ${i + 1} niżej`}
-                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className={moveButtonClass}
                     >
                       ↓
                     </button>
@@ -372,16 +375,16 @@ function StepBuilderInner({
         <p className="mb-2 text-xs font-bold text-[var(--text-secondary)]">
           Kafelki do ułożenia ({remaining.length})
         </p>
-        <div className="flex w-full min-w-0 flex-wrap gap-2">
+        <div className="flex w-full min-w-0 flex-wrap gap-3">
           {remaining.map((tile) => (
             <button
               key={tile.id}
               type="button"
               onClick={() => handleTileClick(tile)}
               disabled={finished}
-              className="min-h-11 min-w-11 max-w-full cursor-pointer whitespace-normal break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed sm:text-base"
+              className="touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_var(--border-3d-edge)] motion-safe:enabled:active:translate-y-0.5 motion-reduce:transition-none min-h-11 min-w-11 max-w-full font-semibold cursor-pointer whitespace-normal break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed sm:text-base"
             >
-              <TileContentView content={tile.content} className="max-w-full break-words" />
+              <TileContentView content={tile.content} className="inline-block max-w-full overflow-x-auto align-middle" />
             </button>
           ))}
           {remaining.length === 0 ? (
@@ -393,9 +396,9 @@ function StepBuilderInner({
       </div>
 
       {/* Sterowanie i feedback */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
         <TactileButton
-          size="md"
+          size="md" className="w-full min-w-0 touch-manipulation sm:w-auto"
           onClick={handleCheck}
           disabled={!canCheck}
         >
