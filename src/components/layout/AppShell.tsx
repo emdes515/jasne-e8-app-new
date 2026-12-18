@@ -30,6 +30,14 @@ import { AppUpdateModal } from '../ui/AppUpdateModal';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 import { AppSplashLoader, SessionTransitionLoader } from '../ui/BulbLoadingScreen';
 import { formatHeartCountdown } from '../../lib/lumiCopy';
+import {
+  detectNewlyUnlockedAchievements,
+  evaluateAchievements,
+  getSeenAchievementIds,
+  saveSeenAchievementIds,
+} from '../../lib/achievements';
+import { triggerHaptic } from '../../lib/haptics';
+import { getHapticsEnabled } from '../../services/storage/localStateRepo';
 import { DeferredCancelContext, DeferredContent, MountOnDemand, retryableImport } from '../ui/DeferredContent';
 
 type VaultViewProps = NonNullable<ComponentProps<typeof import('../vault/VaultView').VaultView>>;
@@ -107,6 +115,9 @@ export function AppShell() {
     dismissLessonAccount,
     continueAfterSignIn,
     setSubject,
+    hasStudentAccount,
+    cloudSyncStatus,
+    pushToast,
   } = useAppState();
   const prefersReduced = useHydrationSafeReducedMotion();
   const [mainScope, animate] = useAnimate<HTMLElement>();
@@ -122,6 +133,9 @@ export function AppShell() {
   const [lessonTransitionTitle, setLessonTransitionTitle] = useState<string | null>(null);
   const prevHydratedRef = useRef(false);
   const prevLessonStageRef = useRef(lessonViewStage);
+  const seenAchievementsRef = useRef<Set<string> | null>(null);
+  const prevHasStudentAccountRef = useRef(false);
+  const awaitingInitialCloudMergeRef = useRef(false);
   // GamesHubView zeruje stan przy odmontowaniu, także po zmianie zakładki.
   const focusMode =
     examInProgress || lessonViewStage !== 'none' || (activeTab === 'games' && gameInProgress);
@@ -337,6 +351,58 @@ export function AppShell() {
     );
     return () => transition.cancel();
   }, [activeTab, animate, focusMode, mainScope, prefersReduced]);
+
+  // Wykrywa nowe odznaki E8 odblokowane w trakcie sesji (bez fałszywych toastów po starcie/logowaniu)
+  useEffect(() => {
+    if (!hydrated) return;
+
+    if (hasStudentAccount && !prevHasStudentAccountRef.current) {
+      prevHasStudentAccountRef.current = true;
+      awaitingInitialCloudMergeRef.current = true;
+    } else if (!hasStudentAccount && prevHasStudentAccountRef.current) {
+      prevHasStudentAccountRef.current = false;
+      awaitingInitialCloudMergeRef.current = false;
+    }
+
+    const currentBadges = evaluateAchievements(state);
+    const prevSeen = seenAchievementsRef.current;
+
+    if (prevSeen === null || awaitingInitialCloudMergeRef.current) {
+      const baseSeen = prevSeen === null ? getSeenAchievementIds() : prevSeen;
+      const { nextSeenIds } = detectNewlyUnlockedAchievements(currentBadges, baseSeen);
+      seenAchievementsRef.current = new Set(nextSeenIds);
+      if (nextSeenIds.length > 0) {
+        saveSeenAchievementIds(nextSeenIds);
+      }
+
+      if (
+        awaitingInitialCloudMergeRef.current &&
+        (cloudSyncStatus === 'synced' || cloudSyncStatus === 'error')
+      ) {
+        awaitingInitialCloudMergeRef.current = false;
+      }
+      return;
+    }
+
+    const { newlyUnlocked, nextSeenIds } = detectNewlyUnlockedAchievements(
+      currentBadges,
+      prevSeen
+    );
+
+    if (newlyUnlocked.length === 0) return;
+
+    seenAchievementsRef.current = new Set(nextSeenIds);
+    saveSeenAchievementIds(nextSeenIds);
+
+    triggerHaptic('combo', {
+      enabled: getHapticsEnabled(),
+      reducedMotion: prefersReduced,
+    });
+
+    for (const badge of newlyUnlocked) {
+      pushToast(`Odblokowano odznakę E8: ${badge.title}`, 'success');
+    }
+  }, [cloudSyncStatus, hasStudentAccount, hydrated, prefersReduced, pushToast, state]);
 
   if (!hydrated) {
     return (

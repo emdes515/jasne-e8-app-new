@@ -38,6 +38,23 @@ export interface AchievementsSummary {
   totalCount: number;
 }
 
+export interface NewlyUnlockedAchievementsResult {
+  newlyUnlocked: AchievementStatus[];
+  nextSeenIds: AchievementId[];
+}
+
+export const SEEN_ACHIEVEMENTS_STORAGE_KEY = 'jasne-e8-app:seen-achievements';
+
+function collectUniqueIds(ids: Iterable<unknown>): AchievementId[] {
+  const unique = new Set<AchievementId>();
+  for (const item of ids) {
+    if (typeof item === 'string' && item.trim().length > 0) {
+      unique.add(item as AchievementId);
+    }
+  }
+  return Array.from(unique);
+}
+
 function safeNonNegativeInt(value: number): number {
   if (!Number.isFinite(value) || value <= 0) return 0;
   return Math.floor(value);
@@ -171,4 +188,62 @@ export function summarizeAchievements(state: AppState): AchievementsSummary {
     unlockedCount,
     totalCount: items.length,
   };
+}
+
+/**
+ * Porównuje bieżące odznaki z dotychczas widzianymi ID i zwraca nowo odblokowane pozycje
+ * oraz zaktualizowaną listę widzianych ID bez mutacji wejścia.
+ */
+export function detectNewlyUnlockedAchievements(
+  currentBadges: readonly AchievementStatus[],
+  seenIds: Iterable<AchievementId | string>,
+): NewlyUnlockedAchievementsResult {
+  const nextSeenSet = new Set<AchievementId>(collectUniqueIds(seenIds));
+  const newlyUnlocked: AchievementStatus[] = [];
+
+  for (const badge of currentBadges) {
+    if (!badge.unlocked) continue;
+    if (!nextSeenSet.has(badge.id)) {
+      newlyUnlocked.push(badge);
+    }
+    nextSeenSet.add(badge.id);
+  }
+
+  return {
+    newlyUnlocked,
+    nextSeenIds: Array.from(nextSeenSet),
+  };
+}
+
+/**
+ * Odczytuje listę wcześniej ogłoszonych odznak E8 z `localStorage`.
+ * Bezpieczne w SSR, przy uszkodzonym JSON i w trybie prywatnym.
+ */
+export function getSeenAchievementIds(): AchievementId[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(SEEN_ACHIEVEMENTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return collectUniqueIds(parsed);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Zapisuje listę ogłoszonych odznak E8 w `localStorage`.
+ * Bezpieczne w SSR i w trybie prywatnym.
+ */
+export function saveSeenAchievementIds(seenIds: Iterable<AchievementId | string>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      SEEN_ACHIEVEMENTS_STORAGE_KEY,
+      JSON.stringify(collectUniqueIds(seenIds)),
+    );
+  } catch {
+    // Brak dostępu do pamięci przeglądarki (tryb prywatny / limit pamięci)
+  }
 }

@@ -273,10 +273,10 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
               <h2 className="text-xl sm:text-2xl font-extrabold font-display text-[var(--text-primary)]">
                 {state.nickname}
               </h2>
-              <div className="text-xs font-bold text-[var(--info)] mt-0.5">
-                {PLAYER_TITLE_LABELS[effectiveLoadout.playerTitle]} ·{' '}
-                {LUMI_COLOR_LABELS[effectiveLoadout.colorScheme]} ·{' '}
-                {PROFILE_FRAME_LABELS[effectiveLoadout.profileFrame]}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[var(--info)] mt-0.5">
+                <span>{PLAYER_TITLE_LABELS[effectiveLoadout.playerTitle]}</span>
+                <span>{LUMI_COLOR_LABELS[effectiveLoadout.colorScheme]}</span>
+                <span>{PROFILE_FRAME_LABELS[effectiveLoadout.profileFrame]}</span>
               </div>
 
               <p className="text-xs text-[var(--text-secondary)] mt-2 max-w-md">
