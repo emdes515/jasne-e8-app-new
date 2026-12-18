@@ -89,11 +89,11 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
   const isLast = textIndex + 1 >= config.texts.length;
 
   return (
-    <div className="space-y-3">
-      <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+    <div className="min-w-0 space-y-3">
+      <p className="text-xs font-bold uppercase leading-snug tracking-wide text-[var(--text-secondary)]">
         Tekst {textIndex + 1} z {config.texts.length} · znaleziono {found.size} z {errorsInText} błędów
       </p>
-      <p lang={config.lang} className={`rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-lg text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] ${punct ? 'leading-[3rem]' : 'leading-10'}`}>
+      <p lang={config.lang} className={`min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-base text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] [overflow-wrap:anywhere] sm:p-4 sm:text-lg ${punct ? 'leading-[3rem]' : 'leading-10'}`}>
         {text.tokens.map((token) => {
           const isFound = found.has(token.id);
           return (
@@ -109,12 +109,12 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
                       ? `${token.text}, sprawdź interpunkcję po tym wyrazie`
                       : undefined
                 }
-                className={`rounded-md transition-colors ${punct ? 'inline-flex min-h-11 min-w-8 items-center justify-center px-1.5' : 'px-1 py-0.5'} motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] ${
+                className={`touch-manipulation select-none rounded-md transition-[background-color,box-shadow,transform] duration-100 ${punct ? 'inline-flex min-h-11 min-w-8 items-center justify-center px-1.5' : 'px-1 py-0.5'} motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
                   isFound
-                    ? 'bg-[var(--accent-primary)] font-bold text-[var(--on-accent)]'
+                    ? 'bg-[var(--accent-primary)] font-bold text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
                     : flashId === token.id
-                      ? 'bg-[var(--bg-elevated)] underline decoration-wavy decoration-[var(--combo-fire)]'
-                      : 'cursor-pointer hover:bg-[var(--bg-elevated)]'
+                      ? 'bg-[var(--danger)]/12 underline decoration-wavy decoration-[var(--combo-fire)] shadow-[0_2px_0_0_var(--danger-edge)]'
+                      : 'cursor-pointer hover:bg-[var(--bg-elevated)] hover:shadow-[0_2px_0_0_var(--border-3d-edge)] active:translate-y-px active:shadow-none'
                 }`}
               >
                 {isFound && token.error ? token.error.correct : token.text}
@@ -124,7 +124,7 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
           );
         })}
       </p>
-      <div role="status" className="min-h-[3.5rem] text-sm text-[var(--text-secondary)]">
+      <div role="status" className="min-h-[3.5rem] text-sm leading-relaxed text-[var(--text-secondary)] [overflow-wrap:anywhere]">
         {lastHit ? (
           <>
             <strong className="text-[var(--text-primary)]">
@@ -139,7 +139,7 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
         )}
       </div>
       {textDone && (
-        <TactileButton fullWidth onClick={handleNext}>
+        <TactileButton fullWidth className="touch-manipulation" onClick={handleNext}>
           {isLast ? 'Zakończ rundę' : 'Dalej'}
         </TactileButton>
       )}

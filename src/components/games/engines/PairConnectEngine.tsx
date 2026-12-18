@@ -364,16 +364,18 @@ export function PairConnectEngine({
           } ${position + 1}: ${tileAriaText}${
             isUsed ? ' (połączony)' : isWrong ? ' (błędne połączenie)' : isSelected ? ' (zaznaczony)' : ''
           }`}
-          className={`flex min-h-[50px] w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold ${
-            reducedMotion ? 'transition-none' : 'transition-[transform,opacity]'
+          className={`flex min-h-[50px] w-full min-w-0 touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold [overflow-wrap:anywhere] ${
+            reducedMotion
+              ? 'transition-none'
+              : 'transition-[transform,box-shadow,border-color,background-color] duration-100'
           } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
             isUsed
-              ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)]'
+              ? 'translate-y-px cursor-default border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)] shadow-[0_2px_0_0_var(--success-edge)]'
               : isWrong
-                ? 'border-[var(--danger)] bg-[var(--danger)]/12 text-[var(--text-primary)]'
+                ? 'cursor-not-allowed border-[var(--danger)] bg-[var(--danger)]/12 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--danger-edge)]'
                 : isSelected
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--text-primary)]'
-                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5'
+                  ? 'translate-y-px cursor-pointer border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--text-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
+                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5 active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
           }`}
         >
           {connectionIndex !== null ? (
@@ -407,7 +409,7 @@ export function PairConnectEngine({
   const hasPendingCheck = config.checkMode === 'batch' && connections.length > 0;
 
   return (
-    <div className="px-0.5">
+    <div className="min-w-0 px-0.5 pb-1">
       {config.prompt && (
         <p className="mb-3 text-sm font-bold text-[var(--text-primary)]">{config.prompt}</p>
       )}
@@ -430,13 +432,13 @@ export function PairConnectEngine({
             />
           ))}
         </svg>
-        <div className="grid grid-cols-2 gap-2">
-          <ul className="flex flex-col gap-2" aria-label="Kolumna lewa">
+        <div className="grid grid-cols-2 gap-x-2.5 gap-y-0 sm:gap-x-3">
+          <ul className="flex min-w-0 flex-col gap-2.5" aria-label="Kolumna lewa">
             {leftTiles.map((pair, idx) =>
               renderTile(pair, 'left', idx, connectionIndexFor(pair.id, 'left'))
             )}
           </ul>
-          <ul className="flex flex-col gap-2" aria-label="Kolumna prawa">
+          <ul className="flex min-w-0 flex-col gap-2.5" aria-label="Kolumna prawa">
             {rightTiles.map((pair, idx) =>
               renderTile(pair, 'right', idx, connectionIndexFor(pair.id, 'right'))
             )}
@@ -445,7 +447,7 @@ export function PairConnectEngine({
       </div>
 
       {config.checkMode === 'instant' ? (
-        <p className="mt-3 text-center text-xs text-[var(--text-secondary)]">
+        <p className="mt-3 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
           Dotknij kafelek z lewej, a następnie pasujący z prawej (lub odwrotnie).
           {decoys.length > 0 && ' Uwaga: część kafelków nie pasuje do niczego — nie łącz ich.'}
         </p>
@@ -453,6 +455,7 @@ export function PairConnectEngine({
         <div className="mt-3 flex justify-center">
           <TactileButton
             size="md"
+            className="touch-manipulation"
             onClick={handleBatchCheck}
             disabled={!hasPendingCheck || wrongFlashKeys.length > 0}
           >
