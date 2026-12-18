@@ -96,7 +96,7 @@ const ENGINE_BADGES: Record<
   GameEngineType,
   { label: string; duration: string; icon: React.ComponentType<{ className?: string }> }
 > = {
-  lumi_math_surfer: { label: '3 tory · Bieg', duration: 'Bez limitu', icon: Gamepad2 },
+  lumi_math_surfer: { label: '3 tory', duration: 'Bez limitu', icon: Gamepad2 },
   memory_match: { label: 'Pary kart', duration: '~2 min', icon: Brain },
   speed_swipe: { label: 'Na czas', duration: '~1 min', icon: Zap },
   pair_connect: { label: 'Łączenie', duration: '~2 min', icon: Link2 },
@@ -430,10 +430,10 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
   return (
     <section
       aria-labelledby="games-hub-title"
-      className="w-full max-w-full space-y-6 overflow-x-hidden"
+      className="w-full max-w-full space-y-5 overflow-x-hidden"
     >
-      {/* Nagłówek Arcade z pigułką statystyk */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* Nagłówek Arcade Launcher z szybkim dostępem do Sklepu Lumi */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1
             id="games-hub-title"
@@ -445,74 +445,40 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
                 ? 'Gry: język polski'
                 : 'Gry: język angielski'}
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Bez utraty serc. Pomyłka resetuje wyłącznie serię.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            aria-label="Podsumowanie wyników w grach"
-            className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-extrabold tabular-nums text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <Trophy aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
-              {surferBestScore > 0 ? (
-                <span>Surfer: {surferBestScore} pkt</span>
-              ) : bestMiniGameScore > 0 ? (
-                <span>Najlepszy: {bestMiniGameScore}%</span>
-              ) : (
-                <span className="text-[var(--text-secondary)]">Rekord: 0 pkt</span>
-              )}
-            </span>
-            <span aria-hidden="true" className="h-4 w-0.5 rounded-full bg-[var(--border-subtle)]" />
-            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <Gamepad2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
-              <span>
-                {totalSubjectPlays}{' '}
-                {totalSubjectPlays === 1
-                  ? 'runda'
-                  : totalSubjectPlays >= 2 && totalSubjectPlays <= 4
-                    ? 'rundy'
-                    : 'rund'}
-              </span>
-            </span>
-          </div>
-
-          {pendingGameRecords > 0 && (
-            <span
-              role="status"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold tabular-nums text-[var(--text-secondary)]"
-            >
-              <CloudOff aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              Do synchronizacji: {pendingGameRecords}
-            </span>
-          )}
-        </div>
-      </header>
-
-      {/* Pasek korzyści z gier + szybki skrót do Sklepu Lumi */}
-      <div
-        aria-label="Co zyskujesz z gier?"
-        className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-3"
-      >
-        <div className="min-w-0 space-y-2">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-            Co zyskujesz z gier?
-          </p>
-          <div className="flex flex-col gap-y-1.5 text-xs font-bold text-[var(--text-primary)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-            <span className="inline-flex items-center gap-1.5">
-              <Coins aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
-              <span>{hasStudentAccount ? 'Monety Surfera do Sklepu Lumi' : 'Monety lokalne do Sklepu Lumi'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Zap aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
-              <span>Potwierdzone XP Surfera do Ligi E8</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[var(--success-text)]">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success-edge)]/35 bg-[var(--success)]/12 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
               <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               <span>0 utraty serc</span>
             </span>
+            <span
+              aria-label="Podsumowanie wyników w grach"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[var(--text-secondary)]"
+            >
+              <Trophy aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--accent-text)]" />
+              {surferBestScore > 0 ? (
+                <span>Surfer {surferBestScore} pkt</span>
+              ) : bestMiniGameScore > 0 ? (
+                <span>Rekord {bestMiniGameScore}%</span>
+              ) : (
+                <span>
+                  {totalSubjectPlays}{' '}
+                  {totalSubjectPlays === 1
+                    ? 'runda'
+                    : totalSubjectPlays >= 2 && totalSubjectPlays <= 4
+                      ? 'rundy'
+                      : 'rund'}
+                </span>
+              )}
+            </span>
+            {pendingGameRecords > 0 && (
+              <span
+                role="status"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[var(--text-secondary)]"
+              >
+                <CloudOff aria-hidden="true" className="h-3 w-3 shrink-0" />
+                <span>Sync: {pendingGameRecords}</span>
+              </span>
+            )}
           </div>
         </div>
 
@@ -523,107 +489,129 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             setActiveTab('profile', 'shop');
           }}
           aria-label={`Otwórz Sklep Lumi (${state.coins} monet)`}
-          className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto"
+          className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer touch-manipulation select-none items-center justify-between gap-2.5 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:justify-center"
         >
-          <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
-          <span>Sklep Lumi</span>
-          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)]/14 px-2 py-0.5 text-[11px] font-black text-[var(--accent-text)]">
+          <span className="inline-flex items-center gap-1.5">
+            <ShoppingBag aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+            <span>Sklep Lumi</span>
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)]/16 px-2 py-0.5 text-[11px] font-black text-[var(--accent-text)]">
             <Coins aria-hidden="true" className="h-3 w-3 shrink-0" />
             {state.coins}
           </span>
         </button>
-      </div>
+      </header>
 
-      {/* 1. Karta Spotlight: Lumi Surfer */}
+      {/* 1. Flagowy Baner Arcade: Lumi Surfer */}
       <article
         aria-labelledby="hub-surfer-title"
-        className="group relative overflow-hidden rounded-3xl border-2 border-[var(--accent-primary-edge)]/55 bg-[var(--bg-surface)] shadow-[0_6px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--border-3d-edge)] motion-reduce:active:translate-y-0"
+        className="group relative overflow-hidden rounded-3xl border-2 border-[var(--accent-primary-edge)]/65 bg-[var(--bg-surface)] shadow-[0_6px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--border-3d-edge)] motion-reduce:active:translate-y-0"
       >
-        <div className="grid w-full grid-cols-1 items-center gap-4 p-4 sm:gap-6 sm:p-6 md:grid-cols-[1.1fr_1fr] md:gap-8 md:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[var(--accent-primary)]/12 blur-2xl"
+        />
+        <div className="relative grid w-full grid-cols-1 items-center gap-4 p-4 sm:gap-6 sm:p-6 md:grid-cols-[1.12fr_1fr] md:gap-8 md:p-7">
           <div className="order-2 min-w-0 md:order-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--on-accent)]">
-                Gra główna
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--on-accent)]">
+                <Gamepad2 aria-hidden="true" className="h-3 w-3 shrink-0" />
+                <span>Gra główna</span>
               </span>
-              <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                3 tory
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--info-edge)]/40 bg-[var(--info)]/12 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--info-text)]">
+                <Zap aria-hidden="true" className="h-3 w-3 shrink-0" />
+                <span>{hasStudentAccount ? 'XP do Ligi + Monety' : 'Monety + Trening'}</span>
               </span>
             </div>
 
             <h2
               id="hub-surfer-title"
-              className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl md:text-4xl"
+              className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl md:text-4xl"
             >
               {surferGame.name}
             </h2>
-            <p className="mt-2 max-w-prose text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            <p className="mt-1.5 max-w-prose text-sm leading-snug text-[var(--text-secondary)] sm:text-base">
               {surferGame.shortDescription}
             </p>
 
-            {(surferBestScore > 0 || surferBestStreak > 0 || surferPlays > 0) && (
-              <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2">
-                  <dt className="flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                    <Trophy aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--accent-text)]" />
-                    Rekord
-                  </dt>
-                  <dd className="mt-0.5 truncate font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)]">
-                    {surferBestScore} pkt
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2">
-                  <dt className="flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                    <Flame aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--combo-fire)]" />
-                    Seria
-                  </dt>
-                  <dd className="mt-0.5 truncate font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)]">
-                    {surferBestStreak}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2">
-                  <dt className="flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                    <Gamepad2 aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--info-text)]" />
-                    Rundy
-                  </dt>
-                  <dd className="mt-0.5 truncate font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)]">
-                    {surferPlays}
-                  </dd>
-                </div>
-              </dl>
-            )}
+            <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
+                <dt className="flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <Trophy aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--accent-text)]" />
+                  Rekord
+                </dt>
+                <dd className="mt-0.5 truncate font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)] sm:text-base">
+                  {surferBestScore} pkt
+                </dd>
+              </div>
+              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
+                <dt className="flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <Flame aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--combo-fire)]" />
+                  Seria
+                </dt>
+                <dd className="mt-0.5 truncate font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)] sm:text-base">
+                  {surferBestStreak}
+                </dd>
+              </div>
+              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
+                <dt className="flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <Gamepad2 aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--info-text)]" />
+                  Rundy
+                </dt>
+                <dd className="mt-0.5 truncate font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)] sm:text-base">
+                  {surferPlays}
+                </dd>
+              </div>
+            </dl>
 
-            <div className="mt-5">
+            <div className="mt-4">
               <button
                 type="button"
                 onClick={() => openFlagshipGame(surferGame, null, false)}
-                className="after:absolute after:inset-0 inline-flex min-h-[54px] w-full cursor-pointer touch-manipulation items-center justify-center gap-2.5 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_5px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[3px] group-active:shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:min-w-[220px]"
+                className="after:absolute after:inset-0 inline-flex min-h-[54px] w-full cursor-pointer touch-manipulation select-none items-center justify-center gap-2.5 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_5px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[3px] group-active:shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:min-w-[230px]"
               >
-                <Play aria-hidden="true" className="h-4 w-4 fill-current" />
-                Zagraj
+                <Play aria-hidden="true" className="h-5 w-5 fill-current" />
+                <span>Zagraj teraz</span>
               </button>
             </div>
           </div>
 
-          <div className="order-1 overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[0_3px_0_0_var(--border-3d-edge)] md:order-2">
+          <div className="order-1 overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[0_4px_0_0_var(--border-3d-edge)] md:order-2">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[11px] font-extrabold">
+              <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
+                <Gamepad2 aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                <span>3 tory</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
+                <Coins aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                <span>3 poziomy tempa</span>
+              </span>
+            </div>
             <GameArtwork variant="surfer" subject={artworkSubject(state.activeSubject)} />
           </div>
         </div>
       </article>
 
-      {/* 2. Taktylna 2-kolumnowa siatka pozostałych gier */}
+      {/* 2. Karty trybów treningowych (Arcade Grid) */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2 px-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
           <h2 className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)] sm:text-xl">
             Tryby treningowe
           </h2>
-          <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
-            {secondaryFlagships.length}{' '}
-            {secondaryFlagships.length < 5 ? 'gry' : 'gier'}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
+              <Coins aria-hidden="true" className="h-3 w-3 shrink-0" />
+              <span>XP i monety</span>
+            </span>
+            <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[var(--text-secondary)]">
+              {secondaryFlagships.length}{' '}
+              {secondaryFlagships.length < 5 ? 'gry' : 'gier'}
+            </span>
+          </div>
         </div>
 
         <div
-          className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 ${
+          className={`grid grid-cols-1 gap-3.5 min-[540px]:grid-cols-2 sm:gap-4 ${
             secondaryFlagships.length >= 3 ? 'lg:grid-cols-3' : ''
           }`}
         >
@@ -640,58 +628,74 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               <article
                 key={game.id}
                 aria-labelledby={titleId}
-                className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:active:translate-y-0 sm:p-4"
+                className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_2px_0_0_var(--border-3d-edge)] motion-reduce:active:translate-y-0 sm:p-4"
               >
-                <div className="min-w-0 space-y-3">
-                  <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                <div className="min-w-0 space-y-2.5">
+                  <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[0_2px_0_0_var(--border-3d-edge)]">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[11px] font-extrabold">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--text-primary)]">
+                        <BadgeIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
+                        <span className="truncate">{badge.label}</span>
+                      </span>
+                      {hasRecord && record ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 tabular-nums text-[var(--accent-text)]">
+                          <Trophy aria-hidden="true" className="h-3 w-3 shrink-0" />
+                          <span>{record.bestScore}%</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex shrink-0 items-center gap-1 tabular-nums text-[var(--text-secondary)]">
+                          <Clock aria-hidden="true" className="h-3 w-3 shrink-0" />
+                          <span>{badge.duration}</span>
+                        </span>
+                      )}
+                    </div>
                     <GameArtwork
                       variant={artworkVariantForGame(game)}
                       subject={artworkSubject(game.subjectId)}
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--text-secondary)]">
-                      <BadgeIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
-                      {badge.label}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[var(--text-secondary)]">
-                      <Clock aria-hidden="true" className="h-3 w-3 shrink-0" />
-                      {badge.duration}
-                    </span>
-                    {hasRecord && record && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-edge)]/45 bg-[var(--accent-primary)]/14 px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[var(--accent-text)]">
-                        <Trophy aria-hidden="true" className="h-3 w-3 shrink-0" />
-                        {record.bestScore}%
-                        {record.playsCount > 0 && (
-                          <span className="font-bold text-[var(--text-secondary)]">
-                            {record.playsCount}×
-                          </span>
-                        )}
-                      </span>
-                    )}
-                  </div>
-
                   <div className="min-w-0">
                     <h3
                       id={titleId}
-                      className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)] sm:text-xl"
+                      className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]"
                     >
                       {game.name}
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-1 line-clamp-2 text-xs leading-snug text-[var(--text-secondary)] sm:text-sm">
                       {game.shortDescription}
                     </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold">
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 tabular-nums text-[var(--text-secondary)]">
+                      <Clock aria-hidden="true" className="h-3 w-3 shrink-0" />
+                      <span>{badge.duration}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[var(--text-secondary)]">
+                      <span>3 poziomy</span>
+                    </span>
+                    {hasRecord && record && record.playsCount > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/12 px-2 py-0.5 tabular-nums text-[var(--accent-text)]">
+                        <span>{record.playsCount}x</span>
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => openFlagshipGame(game, null, false)}
-                  className="after:absolute after:inset-0 mt-4 inline-flex min-h-[48px] w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:border-[var(--accent-primary)] group-hover:text-[var(--accent-text)] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                  className="after:absolute after:inset-0 mt-3.5 inline-flex min-h-[46px] w-full cursor-pointer touch-manipulation select-none items-center justify-between gap-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:border-[var(--accent-primary-edge)] group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--on-accent)] group-hover:shadow-[0_3px_0_0_var(--accent-primary-edge)] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
                 >
-                  <Play aria-hidden="true" className="h-4 w-4 fill-current" />
-                  Graj
+                  <span className="inline-flex items-center gap-2">
+                    <Play aria-hidden="true" className="h-4 w-4 fill-current" />
+                    <span>Zagraj</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)] transition-colors group-hover:bg-[var(--on-accent)]/15 group-hover:text-[var(--on-accent)]">
+                    <Zap aria-hidden="true" className="h-3 w-3 shrink-0" />
+                    <span>+XP</span>
+                  </span>
                 </button>
               </article>
             );
