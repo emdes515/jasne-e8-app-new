@@ -97,6 +97,11 @@ function walletCount(value: unknown, fallback: number): number {
   throw new Error('Nieprawidłowa wartość w portfelu.');
 }
 
+/** Wspólna interpretacja salda z dokumentu private/entitlements. */
+export function readCoinBalance(value: unknown): number {
+  return walletCount(value, 0);
+}
+
 export function applyPurchase(wallet: Record<string, unknown>, offer: PurchaseOffer) {
   let grant: Record<string, unknown>;
   if (offer.kind === 'streak_shield') {
@@ -119,7 +124,7 @@ export function applyPurchase(wallet: Record<string, unknown>, offer: PurchaseOf
     grant = { ownedItemIds: [...ownedItemIds, offer.itemId] };
   }
 
-  const balance = walletCount(wallet.coins, 0);
+  const balance = readCoinBalance(wallet.coins);
   if (balance < offer.price) throw new PurchaseError('insufficient_coins');
   return { coins: balance - offer.price, ...grant };
 }

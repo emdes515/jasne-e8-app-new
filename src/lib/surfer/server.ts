@@ -4,12 +4,13 @@
 // - deterministyczny replay zapisu akcji po stronie serwera,
 // - dzienny limit nagród (Europe/Warsaw),
 // - pojedyncza transakcja Firestore łącząca: portfel (monety), księgę `ledger`,
-//   dzienny licznik oraz scalanie rekordów PR-07 (`writeGameRecordBatch`).
+//   dzienny licznik oraz potwierdzone XP i rekord.
 
 import { randomBytes, randomInt } from 'node:crypto';
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { getWarsawPlayerDay } from '../playerDay';
-import { writeGameRecordBatch } from '../gameRecordsServer';
+import { writeVerifiedSurferRecord } from '../gameRecordsServer';
+import { readCoinBalance } from '../economyServer';
 import {
   normalizeGameStats,
   SURFER_GAME_ID,
@@ -235,13 +236,7 @@ export async function settleSurferSession(
   const ledgerRef = userRef.collection('ledger').doc(`surfer_${sessionId}`);
 
   return db.runTransaction(async (transaction) => {
-    // 1. Odczyty przed zapisami (wymóg transakcji Firestore oraz writeGameRecordBatch)
-    const [sessionSnap, dailySnap, walletSnap, ledgerSnap] = await transaction.getAll(
-      sessionRef,
-      dailyRef,
-      walletRef,
-      ledgerRef
-    );
+    const sessionSnap = await transaction.get(sessionRef);
 
     if (!sessionSnap.exists) {
       throw new SurferApiError('session_not_found', 404, 'Nie znaleziono sesji Surfera.');
@@ -289,11 +284,15 @@ export async function settleSurferSession(
       throw new SurferApiError('too_fast', 400, 'Zbyt krótki czas rzeczywisty rundy.');
     }
 
+    const [dailySnap, walletSnap, ledgerSnap] = await transaction.getAll(dailyRef, walletRef, ledgerRef);
+    if (ledgerSnap.exists) {
+      throw new SurferApiError('session_invalid', 409, 'Sesja Surfera ma już wpis w księdze nagród.');
+    }
+
     const usedToday = safeNonNegInt(dailySnap.get('count'), 0);
     const reward = computeSurferReward(replay, usedToday, difficulty);
 
-    // 2. Transakcyjne scalanie rekordów PR-07 (czyta userRef + receipt przed zapisem)
-    const surferEvent: GameRecordEvent = {
+    const surferEvent: Extract<GameRecordEvent, { kind: 'surfer_practice' }> = {
       kind: 'surfer_practice',
       roundId: sessionId,
       gameId: surferGameIdForPoolVersion(poolVersion),
@@ -303,25 +302,27 @@ export async function settleSurferSession(
       surferStreak: replay.bestStreak,
     };
 
-    const confirmation = await writeGameRecordBatch(
+    const gameStats = await writeVerifiedSurferRecord(
       transaction,
       userRef,
-      [surferEvent],
+      surferEvent,
       now,
-      { roundId: sessionId, xp: reward.xpAwarded }
+      reward.xpAwarded
     );
+    if (!gameStats) {
+      throw new SurferApiError('session_invalid', 409, 'Sesja Surfera ma już potwierdzenie rozliczenia.');
+    }
 
     // 3. Zapis portfela monet, księgi `ledger`, dziennego limitu i zamknięcia sesji
     if (reward.coinsAwarded > 0) {
-      const currentCoins = safeNonNegInt(walletSnap.get('coins'), 0);
       transaction.set(
         walletRef,
-        { coins: currentCoins + reward.coinsAwarded },
+        { coins: readCoinBalance(readCoinBalance(walletSnap.get('coins')) + reward.coinsAwarded) },
         { merge: true }
       );
     }
 
-    if (!ledgerSnap.exists && (reward.xpAwarded > 0 || reward.coinsAwarded > 0)) {
+    if (reward.xpAwarded > 0 || reward.coinsAwarded > 0) {
       transaction.create(ledgerRef, {
         type: 'surfer_reward',
         deltaCoins: reward.coinsAwarded,
@@ -329,6 +330,7 @@ export async function settleSurferSession(
         deltaAiCredits: 0,
         refId: surferGameIdForPoolVersion(poolVersion),
         idempotencyKey: sessionId,
+        playerDay,
         createdAt: FieldValue.serverTimestamp(),
       });
     }
@@ -360,13 +362,13 @@ export async function settleSurferSession(
 
     transaction.set(
       sessionRef,
-      { status: 'settled', settledAt: now, settlement },
+      { status: 'settled', settledAt: now, settledPlayerDay: playerDay, settlement },
       { merge: true }
     );
 
     return {
       ...settlement,
-      gameStats: confirmation.gameStats,
+      gameStats,
     };
   });
 }

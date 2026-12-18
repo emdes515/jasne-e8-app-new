@@ -113,17 +113,17 @@ export function assignCompetitionRanks<T>(
   }));
 }
 
-/** `cloud` to top z serwera (bez ucznia lub z jego wierszem oznaczonym `isMe`), `me` to jego lokalny stan. */
+/** Oba źródła XP pochodzą z serwera, także poza pierwszą dwudziestką. */
 export function buildXpBoard<T extends XpRow & { isMe?: boolean }>(
   cloud: readonly T[],
   me: T | null
 ): XpBoard<T> {
-  const all = [...cloud.filter((p) => !p.isMe), ...(me ? [me] : [])].sort(
-    (a, b) => b.xp - a.xp || b.streakDays - a.streakDays
-  );
+  const all = cloud.flatMap((player) => player.isMe ? (me ? [me] : []) : [player]);
+  if (me && !all.includes(me)) all.push(me);
+  all.sort((a, b) => b.xp - a.xp);
   const rankedAll = assignCompetitionRanks(
     all,
-    (prev, curr) => prev.xp === curr.xp && prev.streakDays === curr.streakDays
+    (prev, curr) => prev.xp === curr.xp
   );
   const rows = rankedAll.slice(0, XP_BOARD_SIZE);
   const myIndex = me ? all.indexOf(me) : -1;
@@ -283,7 +283,9 @@ export function resolveXpOwnPlacement(params: {
     detail:
       missing !== null
         ? `Brakuje ${missing} XP do #${boardSize}`
-        : `Zdobywaj XP w lekcjach, by wejść do top ${boardSize}`,
+        : params.isCloudMode
+          ? 'Zdobądź potwierdzone XP w Lumi Surferze, aby dołączyć do ligi.'
+          : `Zdobywaj XP w lekcjach, by wejść do top ${boardSize}`,
     missingToBoard: missing,
     isTied: false,
   };

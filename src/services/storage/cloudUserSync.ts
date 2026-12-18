@@ -27,6 +27,8 @@ function lessonSubject(lessonId: string): SubjectId {
 }
 
 function buildUserRootPayload(state: AppState) {
+  // Pole zachowuje zgodność ze starszymi klientami i synchronizuje postęp treningowy.
+  // Ranking odczytuje wyłącznie potwierdzone XP z serwerowej części gameStats.
   const xp = getBaseXp(state);
   const rank = getRankForXp(xp).currentRank;
   return {
