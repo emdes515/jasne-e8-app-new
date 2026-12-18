@@ -25,6 +25,10 @@ import type { EngineController } from './StepBuilderEngine';
 // ---------------------------------------------------------------------------
 
 /** Jedna szalka: wyrażenie `x·? + c` (np. `2x + 3`). */
+/** Wspólny styl przycisków sterujących: dolna krawędź 3D + wciśnięcie (bez przycinania). */
+const LIP_BUTTON =
+  'cursor-pointer select-none touch-manipulation rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[border-color,box-shadow,translate] duration-100 ease-out motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0';
+
 export interface BalanceSide {
   x: number;
   c: number;
@@ -391,7 +395,7 @@ function BalanceMode({
         />
       ) : null}
       <div
-        className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl border-2 bg-[var(--bg-surface)] p-4 transition-colors motion-reduce:transition-none ${
+        className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl border-2 bg-[var(--bg-surface)] p-4 shadow-[0_3px_0_0_var(--border-3d-edge)] transition-colors motion-reduce:transition-none ${
           finished
             ? 'border-[var(--success)] bg-[var(--success)]/8'
             : note
@@ -443,7 +447,7 @@ function BalanceMode({
                 disabled={!check.allowed || finished}
                 title={check.reason}
                 aria-label={`Wykonaj obustronnie: ${raw}`}
-                className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                className={`min-h-11 min-w-11 px-4 py-2 ${LIP_BUTTON}`}
               >
                 {raw}
               </button>
@@ -599,7 +603,7 @@ function NumberLineMode({
           className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
         />
       ) : null}
-      <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[0_3px_0_0_var(--border-3d-edge)]">
         <svg
           viewBox={`0 0 ${AXIS_VIEW_WIDTH} ${AXIS_VIEW_HEIGHT}`}
           className="h-auto min-h-[96px] w-full"
@@ -668,7 +672,7 @@ function NumberLineMode({
           onClick={() => nudge(-step)}
           disabled={finished || marker <= bounds.min}
           aria-label={`Przesuń znacznik w lewo o ${labelFor(step)}`}
-          className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          className={`min-h-11 min-w-11 px-3 py-2 ${LIP_BUTTON}`}
         >
           ◀
         </button>
@@ -683,7 +687,7 @@ function NumberLineMode({
           onClick={() => nudge(step)}
           disabled={finished || marker >= bounds.max}
           aria-label={`Przesuń znacznik w prawo o ${labelFor(step)}`}
-          className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          className={`min-h-11 min-w-11 px-3 py-2 ${LIP_BUTTON}`}
         >
           ▶
         </button>
@@ -984,7 +988,7 @@ function CoordinateGridMode({
           onClick={() => nudge(-1, 0)}
           disabled={finished || point.x <= bounds.min}
           aria-label="Przesuń punkt w lewo"
-          className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          className={`min-h-11 min-w-11 px-3 py-2 ${LIP_BUTTON}`}
         >
           ◀
         </button>
@@ -993,7 +997,7 @@ function CoordinateGridMode({
           onClick={() => nudge(1, 0)}
           disabled={finished || point.x >= bounds.max}
           aria-label="Przesuń punkt w prawo"
-          className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          className={`min-h-11 min-w-11 px-3 py-2 ${LIP_BUTTON}`}
         >
           ▶
         </button>
@@ -1002,7 +1006,7 @@ function CoordinateGridMode({
           onClick={() => nudge(0, 1)}
           disabled={finished || point.y >= bounds.max}
           aria-label="Przesuń punkt w górę"
-          className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          className={`min-h-11 min-w-11 px-3 py-2 ${LIP_BUTTON}`}
         >
           ▲
         </button>
@@ -1011,7 +1015,7 @@ function CoordinateGridMode({
           onClick={() => nudge(0, -1)}
           disabled={finished || point.y <= bounds.min}
           aria-label="Przesuń punkt w dół"
-          className="min-h-11 min-w-11 cursor-pointer rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          className={`min-h-11 min-w-11 px-3 py-2 ${LIP_BUTTON}`}
         >
           ▼
         </button>
