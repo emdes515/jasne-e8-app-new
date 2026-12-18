@@ -15,7 +15,7 @@ export function ShareGuardianInfoButton() {
 
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: 'JASNE E8 — zasady dla uczniów i opiekunów', url });
+        await navigator.share({ title: 'JASNE E8: zasady dla uczniów i opiekunów', url });
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
