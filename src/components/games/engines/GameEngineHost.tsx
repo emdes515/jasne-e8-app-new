@@ -244,7 +244,7 @@ export type GameEngineHostProps = GameEngineHostBaseProps &
   );
 
 const ENGINE_LABELS: Record<GameEngineType, string> = {
-  lumi_math_surfer: '3-torowy runner E8',
+  lumi_math_surfer: 'Wyścig 3-torowy E8',
   memory_match: 'Dopasuj pary',
   speed_swipe: 'Szybkie decyzje',
   pair_connect: 'Połącz pary',
@@ -355,7 +355,7 @@ function getGameSummaryTier(scorePercent: number): GameSummaryTier {
     return {
       key: 'master',
       label: 'Mistrz gry',
-      hint: 'Kapitalny refleks i pełna kontrola nad zadaniami E8!',
+      hint: 'Świetny refleks! Zadania E8 nie mają przed Tobą tajemnic.',
       Icon: Trophy,
       ringColorClass: 'text-[var(--success-text)]',
       badgeClass:
@@ -1020,30 +1020,30 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const surferBestStreak = gameStats.surferBestStreak;
 
   const introHint = isLanguageSurfer
-    ? 'Wybieraj poprawne bramki na 3 torach i omijaj przeszkody. Bieg trwa do utraty 3 tarcz.'
+    ? 'Wjeżdżaj w dobre bramki na 3 torach i omijaj przeszkody. Masz 3 tarcze.'
     : isSurfer
-      ? 'Wybieraj poprawne bramki E8 na 3 torach i przeskakuj przeszkody. Bieg trwa do utraty 3 tarcz.'
+      ? 'Wjeżdżaj w dobre bramki E8 na 3 torach i omijaj przeszkody. Masz 3 tarcze.'
       : engineType === 'memory_match'
-        ? 'Odkryj dwie karty i połącz pasujące pary.'
+        ? 'Odkrywaj po dwie karty i łącz pasujące pary.'
         : engineType === 'pair_connect'
-          ? `Stuknij element z lewej, potem pasujący z prawej.${
+          ? `Stuknij kafelek z lewej, potem pasujący z prawej.${
               props.engineType === 'pair_connect' && props.config.decoys?.length
-                ? ' Uwaga: część kafelków nie ma pary.'
+                ? ' Uwaga: niektóre kafelki nie mają pary.'
                 : ''
             }`
           : engineType === 'step_builder'
-            ? 'Ułóż pozycje we właściwej kolejności i sprawdź układ.'
+            ? 'Ułóż kroki w dobrej kolejności i sprawdź wynik.'
             : engineType === 'error_hunt'
               ? props.engineType === 'error_hunt' && props.config.mode === 'punctuation'
-                ? 'Dotknij wyrazu, po którym brakuje znaku interpunkcyjnego albo stoi on zbędnie.'
-                : 'Kliknij błędnie napisane wyrazy i poznaj regułę.'
+                ? 'Dotknij wyrazu, przy którym brakuje przecinka lub kropki albo stoi niepotrzebnie.'
+                : 'Dotknij błędnie napisanych wyrazów i poznaj zasadę.'
               : engineType === 'speed_swipe'
-                ? 'Oceń wyrażenie w locie: przesuń kartę w lewo, w prawo lub w górę.'
+                ? 'Oceń wyrażenie i przesuń kartę w lewo, w prawo lub w górę.'
                 : engineType === 'scale_and_axis'
-                  ? 'Równoważ wagę albo wskaż wynik na osi i siatce współrzędnych.'
+                  ? 'Zrównoważ wagę albo wskaż wynik na osi lub w układzie współrzędnych.'
                   : engineType === 'quick_calculation_grid'
-                    ? 'Zaznacz w siatce wszystkie pasujące wyrażenia i wyniki.'
-                    : 'Pomyłka resetuje wyłącznie combo.';
+                    ? 'Zaznacz w siatce wyrażenia i wyniki, które do siebie pasują.'
+                    : 'Pomyłka zeruje tylko combo. Serca zostają.';
 
   const hostWidthClass =
     stage === 'playing'
@@ -1127,7 +1127,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success-edge)]/35 bg-[var(--success)]/12 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
                     <ShieldCheck aria-hidden="true" className="size-3 shrink-0" />
-                    <span>0 utraty serc</span>
+                    <span>Bez utraty serc</span>
                   </span>
                 )}
               </div>
