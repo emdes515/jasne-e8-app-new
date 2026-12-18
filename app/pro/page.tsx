@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
-import { ArrowDown, ArrowRight, BookOpen, Check, Crown, Lightbulb, ScanLine, ShieldCheck, Ticket } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Crown, KeyRound, Lightbulb, ScanLine, ShieldCheck, Ticket, UserPlus, Users } from 'lucide-react';
 import { LumiMascot } from '../../src/components/mascot/LumiMascot';
-import { WaitlistPageFooter, WaitlistPageHeader, WaitlistThemeSync } from './FreeAccountAction';
+import { FreeAccountAction, WaitlistPageFooter, WaitlistPageHeader, WaitlistThemeSync } from './FreeAccountAction';
 import { ShareGuardianInfoButton } from './ShareGuardianInfoButton';
 import styles from './pro.module.css';
 
 export const metadata: Metadata = {
-  title: 'Porównanie planów | JASNE E8',
+  title: 'Lista startowa: 500 pierwszych uczniów | JASNE E8',
   description:
-    'Przygotowanie do Egzaminu Ósmoklasisty (E8): matematyka, język polski, język angielski, Lumi AI Tutor i arkusze CKE. Darmowe konto lub Pass E8 Pro 29 zł/mc.',
+    'Pierwsza fala bety JASNE E8 to 500 miejsc. Zapisani uczniowie dostają darmowy dostęp testowy na indywidualny kod J8-XXXX-XXXX. Docelowo Pass E8 Pro kosztuje 29 zł/mc.',
 };
 
 const freeFeatures = [
@@ -27,7 +27,24 @@ const proFeatures = [
   { icon: BookOpen, title: 'Pełne archiwum CKE', detail: 'Ćwicz na arkuszach z poprzednich lat, także z nagraniami do zadań z angielskiego.' },
 ];
 
-const cardDepth = 'shadow-[0_4px_0_var(--border-subtle)]';
+const steps = [
+  {
+    icon: UserPlus,
+    title: 'Dołącz do listy startowej',
+    detail: 'Załóż darmowe konto w aplikacji. Karta płatnicza nie jest potrzebna.',
+  },
+  {
+    icon: Ticket,
+    title: 'Odbierz swój kod J8-',
+    detail: <>Każdy zapisany uczeń z pierwszej fali dostaje własny kod w formacie <span className={styles.code}>J8-XXXX-XXXX</span>.</>,
+  },
+  {
+    icon: KeyRound,
+    title: 'Aktywuj w Profilu',
+    detail: 'Wpisz kod w sekcji Pass E8 Pro. Odblokowuje dodatki Pro na 30 dni.',
+  },
+];
+
 const secondaryAction = `${styles.secondaryAction} shadow-[0_3px_0_var(--border-control)] active:shadow-none motion-safe:active:translate-y-0.5`;
 
 export default function ProPage() {
@@ -40,26 +57,63 @@ export default function ProPage() {
         <main id="main-content" className={styles.content} tabIndex={-1}>
           <section className={styles.hero} aria-labelledby="pro-title">
             <div className={styles.heroCopy}>
-              <h1 id="pro-title">Co daje <em>Pass E8 Pro?</em></h1>
-              <p>
-                Za darmo możesz zadać Lumi 3 pytania dziennie. W Pro za 29 zł/mc
-                dopytasz o każdy krok i pokażesz Lumi zdjęcie obliczeń z zeszytu.
+              <p className={styles.waveLabel}>
+                <Users size={18} aria-hidden="true" />
+                Ruszamy już wkrótce. Pierwsza fala: 500 miejsc
               </p>
-              <a href="#plany" className={styles.jump}>Porównaj plany <ArrowDown size={17} aria-hidden="true" /></a>
+              <h1 id="pro-title"><em>500 pierwszych uczniów</em> dostaje darmowy dostęp testowy</h1>
+              <p className={styles.lead}>
+                Zapisani uczniowie dostają własny kod <span className={styles.code}>J8-XXXX-XXXX</span> z dodatkami Pass E8 Pro na 30 dni.
+                Zapis jest darmowy, a docelowo Pass E8 Pro kosztuje 29 zł/mc.
+              </p>
+              <div className={styles.heroActions}>
+                <FreeAccountAction variant="primary" label="Dołącz do listy startowej" />
+                <a href="#kod" className={secondaryAction}>
+                  <Ticket size={17} aria-hidden="true" /> Mam już kod J8-
+                </a>
+              </div>
             </div>
-            <div className={styles.art} aria-hidden="true">
-              <div className={styles.mascot}><LumiMascot mood="happy" size="xl" /></div>
+            <div className={styles.art}>
+              <div className={styles.mascot} aria-hidden="true"><LumiMascot mood="happy" size="xl" /></div>
+              <div className={styles.ticket}>
+                <p className={styles.ticketLabel}>Twój kod dostępu, przykładowy format</p>
+                <p className={styles.ticketCode}>J8-XXXX-XXXX</p>
+                <p className={styles.ticketMeta}><Crown size={16} aria-hidden="true" /> Pass E8 Pro na 30 dni</p>
+              </div>
             </div>
           </section>
 
+          <section aria-labelledby="steps-title" className={styles.stepsSection}>
+            <h2 id="steps-title" className={styles.sectionTitle}>Jak wejść do pierwszej fali</h2>
+            <ol className={styles.steps}>
+              {steps.map(({ icon: Icon, title, detail }, index) => (
+                <li key={title} className={styles.step}>
+                  <div className={styles.stepTop}>
+                    <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+                    <span className={styles.stepIcon}><Icon size={22} aria-hidden="true" /></span>
+                  </div>
+                  <h3>
+                    <span className="sr-only">Krok {index + 1}: </span>
+                    {title}
+                  </h3>
+                  <p>{detail}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
           <section id="plany" aria-labelledby="plans-title">
-            <h2 id="plans-title" className={styles.sectionTitle}>Porównaj plany</h2>
+            <h2 id="plans-title" className={styles.sectionTitle}>Test teraz, plan docelowy później</h2>
+            <p className={styles.sectionLead}>
+              Z kodem J8- w pierwszej fali korzystasz z dodatków Pass E8 Pro za 0 zł. Docelowa oferta to 29 zł/mc,
+              a bezpłatne konto zostaje dostępne.
+            </p>
             <div className={styles.plans}>
-              <article className={`${styles.card} ${cardDepth}`}>
+              <article className={styles.card}>
                 <div className={styles.cardTop}>
                   <span className={styles.icon}><BookOpen size={22} aria-hidden="true" /></span>
                 </div>
-                <h3>Bezpłatnie · 0 zł</h3>
+                <h3>Bezpłatnie, 0 zł</h3>
                 <p className={styles.cardSubtitle}>Lekcje, zadania i powtórki</p>
                 <ul className={styles.features}>
                   {freeFeatures.map((feature) => (
@@ -70,13 +124,13 @@ export default function ProPage() {
                   Wróć do aplikacji <ArrowRight size={17} aria-hidden="true" />
                 </Link>
               </article>
-              <article className={`${styles.card} ${styles.proCard} ${cardDepth}`}>
+              <article className={`${styles.card} ${styles.proCard}`}>
                 <div className={styles.cardTop}>
                   <span className={styles.icon}><Crown size={22} aria-hidden="true" /></span>
-                  <span className={styles.status}>29 zł/mc</span>
+                  <span className={styles.status}>docelowo 29 zł/mc</span>
                 </div>
                 <h3>Pass E8 Pro</h3>
-                <p className={styles.cardSubtitle}>Dodatki do bezpłatnego planu</p>
+                <p className={styles.cardSubtitle}>Dodatki do bezpłatnego planu, w teście z kodem J8- za 0 zł</p>
                 <ul className={styles.features}>
                   {proFeatures.map(({ icon: Icon, title, detail }) => (
                     <li key={title}>
@@ -92,11 +146,12 @@ export default function ProPage() {
             </div>
           </section>
 
-          <section id="kod" aria-labelledby="code-title" className={`${styles.card} ${cardDepth} mt-8`}>
+          <section id="kod" aria-labelledby="code-title" className={`${styles.card} ${styles.codeCard}`}>
             <h2 id="code-title" className="font-display text-lg font-extrabold">Jak aktywować kod J8-?</h2>
             <p className={styles.cardSubtitle}>
               Kod pilotażowy J8-XXXX-XXXX odblokowuje Pass E8 Pro na 30 dni. Zaloguj się, otwórz zakładkę Profil
-              i przejdź do sekcji Pass E8 Pro. Wpisz kod w polu „Mam kod J8-XXXX-XXXX” i wybierz „Aktywuj kod”.
+              i przejdź do sekcji Pass E8 Pro. Wpisz kod w polu <strong>Mam kod J8-XXXX-XXXX</strong> i wybierz{' '}
+              <strong>Aktywuj kod</strong>.
             </p>
             <Link href="/" className={`${styles.jump} mt-4`}>
               Otwórz aplikację i przejdź do Profilu <ArrowRight size={17} aria-hidden="true" />
@@ -104,7 +159,7 @@ export default function ProPage() {
           </section>
 
           <section id="opiekunowie" aria-labelledby="guardians-title" className="mt-8">
-            <article className={`${styles.card} ${cardDepth}`}>
+            <article className={styles.card}>
               <h2 id="guardians-title" className="text-lg font-extrabold font-display">
                 Informacje dla opiekunów
               </h2>
