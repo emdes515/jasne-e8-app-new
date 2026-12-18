@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
+  Award,
   Coins,
   Compass,
   Crown,
@@ -13,6 +14,8 @@ import {
   Sprout,
   Swords,
   Target,
+  TrendingUp,
+  Trophy,
   Zap,
 } from 'lucide-react';
 import { type SessionCompletionSummary, useAppState } from '../../context/AppStateContext';
@@ -59,12 +62,12 @@ function SummaryMetricTile({
   label: string;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-3 text-center shadow-[0_4px_0_0_var(--border-3d-edge)]">
+    <div className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-3 text-center shadow-[0_4px_0_0_var(--border-3d-edge)]">
       <div className={`mb-1 flex justify-center ${iconClassName}`}>{icon}</div>
-      <div className="font-display text-base sm:text-lg font-extrabold text-[var(--text-primary)] leading-tight tabular-nums">
+      <div className="truncate font-display text-base sm:text-lg font-extrabold text-[var(--text-primary)] leading-tight tabular-nums">
         {value}
       </div>
-      <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">{label}</div>
+      <div className="mt-0.5 truncate text-[11px] font-semibold text-[var(--text-secondary)]">{label}</div>
     </div>
   );
 }
@@ -114,6 +117,104 @@ function AnimatedSummaryNumber({
   );
 }
 
+type AccuracyTier = {
+  key: 'gold' | 'solid' | 'start' | 'self';
+  label: string;
+  hint: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  colorClass: string;
+  badgeClass: string;
+};
+
+function getAccuracyTier(accuracyPercent: number, assessedCount: number): AccuracyTier {
+  if (assessedCount <= 0) {
+    return {
+      key: 'self',
+      label: 'Samoocena',
+      hint: 'Porównałeś odpowiedzi z kluczem CKE.',
+      Icon: Target,
+      colorClass: 'text-[var(--accent-text)]',
+      badgeClass: 'border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/14 text-[var(--accent-text)]',
+    };
+  }
+  if (accuracyPercent >= 90) {
+    return {
+      key: 'gold',
+      label: 'Mistrzowsko',
+      hint: 'Prawie bezbłędnie — tak trzymaj!',
+      Icon: Trophy,
+      colorClass: 'text-[var(--success-text)]',
+      badgeClass: 'border-[var(--success-text)]/40 bg-[var(--success-text)]/12 text-[var(--success-text)]',
+    };
+  }
+  if (accuracyPercent >= 70) {
+    return {
+      key: 'solid',
+      label: 'Świetny wynik',
+      hint: 'Solidna podstawa — jeszcze kilka powtórek.',
+      Icon: Award,
+      colorClass: 'text-[var(--success-text)]',
+      badgeClass: 'border-[var(--success-text)]/40 bg-[var(--success-text)]/12 text-[var(--success-text)]',
+    };
+  }
+  return {
+    key: 'start',
+    label: 'Dobry początek',
+    hint: 'Powtórz błędy, a wynik szybko wzrośnie.',
+    Icon: TrendingUp,
+    colorClass: 'text-[var(--accent-text)]',
+    badgeClass: 'border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/14 text-[var(--accent-text)]',
+  };
+}
+
+const RING_RADIUS = 42;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+function AccuracyRing({
+  percent,
+  assessed,
+  colorClass,
+}: {
+  percent: number;
+  assessed: boolean;
+  colorClass: string;
+}) {
+  const prefersReduced = useHydrationSafeReducedMotion();
+  const clamped = assessed ? Math.min(100, Math.max(0, percent)) : 0;
+  const targetOffset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+
+  return (
+    <div className={`relative size-24 shrink-0 sm:size-28 ${colorClass}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+        <circle
+          cx="50"
+          cy="50"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="9"
+          className="stroke-[var(--border-subtle)]"
+        />
+        <motion.circle
+          cx="50"
+          cy="50"
+          r={RING_RADIUS}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={RING_CIRCUMFERENCE}
+          initial={{ strokeDashoffset: prefersReduced ? targetOffset : RING_CIRCUMFERENCE }}
+          animate={{ strokeDashoffset: targetOffset }}
+          transition={prefersReduced ? { duration: 0 } : { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center font-display text-xl font-extrabold tabular-nums text-[var(--text-primary)] sm:text-2xl">
+        {assessed ? <AnimatedSummaryNumber value={percent} suffix="%" durationMs={900} /> : '—'}
+      </div>
+    </div>
+  );
+}
+
 export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalProps) {
   const {
     state,
@@ -158,6 +259,9 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
     ? getGamesForChapter(resolvedChapterId, subjectGames)
     : subjectGames;
   const featuredChapterGame = chapterGames[0] ?? subjectGames[0];
+
+  const accuracyTier = getAccuracyTier(summary.accuracyPercent, assessedCount);
+  const AccuracyTierIcon = accuracyTier.Icon;
 
   const todayDone = state.lastCompletedPlayerDay === state.currentPlayerDay;
 
@@ -247,7 +351,33 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
           </div>
         </header>
 
-        {/* Animated Metrics Strip (XP, Monety, Skuteczność, Seria) */}
+        {/* Accuracy ring + 3-tier badge */}
+        <div
+          data-accuracy-tier={accuracyTier.key}
+          className="flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] min-[400px]:flex-row min-[400px]:text-left sm:gap-5 sm:p-4"
+        >
+          <AccuracyRing
+            percent={summary.accuracyPercent}
+            assessed={assessedCount > 0}
+            colorClass={accuracyTier.colorClass}
+          />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide shadow-[0_2px_0_0_var(--border-3d-edge)] ${accuracyTier.badgeClass}`}
+            >
+              <AccuracyTierIcon className="h-4 w-4" aria-hidden="true" />
+              {accuracyTier.label}
+            </span>
+            <p className="text-sm font-semibold text-[var(--text-primary)]">
+              {assessedCount > 0
+                ? `Skuteczność: ${summary.accuracyPercent}%`
+                : 'Wynik bez oceny punktowej'}
+            </p>
+            <p className="text-xs text-[var(--text-secondary)]">{accuracyTier.hint}</p>
+          </div>
+        </div>
+
+        {/* Animated Metrics Strip (XP, Monety, Seria, Ranga) */}
         <div
           aria-labelledby="lesson-diagnosis"
           className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
@@ -271,34 +401,24 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
           />
 
           <SummaryMetricTile
-            icon={<Target className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />}
-            iconClassName={
-              assessedCount > 0 && summary.accuracyPercent >= 70
-                ? 'text-[var(--success-text)]'
-                : 'text-[var(--accent-text)]'
-            }
-            value={
-              assessedCount > 0 ? (
-                <AnimatedSummaryNumber value={summary.accuracyPercent} suffix="%" durationMs={650} />
-              ) : (
-                '—'
-              )
-            }
-            label="Skuteczność"
-          />
-
-          <SummaryMetricTile
             icon={<Flame className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />}
             iconClassName="text-[var(--combo-fire)]"
             value={`${state.streakDays} ${dayLabel(state.streakDays)}`}
             label="Seria nauki"
+          />
+
+          <SummaryMetricTile
+            icon={<RankIcon className="h-4 w-4 sm:h-5 sm:w-5" />}
+            iconClassName="text-[var(--accent-text)]"
+            value={rank.currentRank.name}
+            label={rank.nextRank ? `${rank.xpToNext} XP do awansu` : 'Najwyższa ranga'}
           />
         </div>
 
         {/* Streak & Rank Progress */}
         <section
           aria-labelledby="lesson-rewards"
-          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 p-3.5 sm:p-4 space-y-2.5"
+          className="space-y-2.5 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 min-w-0">
@@ -354,7 +474,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
 
         {/* Mistake Review Callout when errors occurred */}
         {hasReview && (
-          <div className="rounded-2xl border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 p-3.5 sm:p-4 space-y-3">
+          <div className="space-y-3 rounded-2xl border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4">
             <div>
               <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
                 Zadania do poprawy · {summary.reviewTaskIds.length}
@@ -400,7 +520,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             <span>Zagraj w grę z tego działu</span>
             <ArrowRight size={17} aria-hidden="true" />
           </TactileButton>
-          <p className="px-1 text-center sm:text-left text-xs font-semibold text-[var(--text-secondary)]">
+          <p className="min-w-0 break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-center text-xs font-semibold text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:text-left">
             {chapterContextLine}
           </p>
         </div>
