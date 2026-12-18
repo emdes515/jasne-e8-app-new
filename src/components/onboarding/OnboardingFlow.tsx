@@ -7,15 +7,12 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
-  BookType,
   Bot,
-  Calculator,
   Check,
   CheckCircle2,
   Coins,
   Crown,
   Gamepad2,
-  Globe,
   Heart,
   LogIn,
   Moon,
@@ -41,6 +38,7 @@ import type {
 } from '../../types/domain';
 import { CloudAccountModal } from '../auth/CloudAccountModal';
 import { JasneLogo } from '../brand/JasneLogo';
+import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { BottomSheet } from '../ui/BottomSheet';
 import { TactileButton } from '../ui/TactileButton';
@@ -55,7 +53,6 @@ interface SubjectOption {
   scope: string;
   reaction: string;
   mood: LumiMood;
-  icon: typeof Calculator;
 }
 
 interface MiniChallengeOption {
@@ -96,7 +93,6 @@ const SUBJECT_OPTIONS: readonly SubjectOption[] = [
     reaction:
       'Cześć! Jestem Lumi. Wybrałeś matematykę, rozgrzejmy się w 15-sekundowym wyzwaniu E8!',
     mood: 'happy',
-    icon: Calculator,
   },
   {
     id: 'polish',
@@ -106,7 +102,6 @@ const SUBJECT_OPTIONS: readonly SubjectOption[] = [
     reaction:
       'Świetny wybór! Lektury i gramatyka E8 potrafią być szybkie i konkretne, sprawdź się w mini-wyzwaniu!',
     mood: 'cool',
-    icon: BookType,
   },
   {
     id: 'english',
@@ -116,7 +111,6 @@ const SUBJECT_OPTIONS: readonly SubjectOption[] = [
     reaction:
       'Nice choice! Przetestujmy Twój refleks z języka angielskiego w jednym szybkim zadaniu E8.',
     mood: 'supportive',
-    icon: Globe,
   },
 ];
 
@@ -397,7 +391,7 @@ export function OnboardingFlow() {
               <button
                 type="button"
                 onClick={() => goToStep((step - 1) as StepIndex)}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-extrabold font-display text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:text-sm"
+                className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-extrabold font-display text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,border-color,color] duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:text-sm"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Wstecz</span>
@@ -417,7 +411,7 @@ export function OnboardingFlow() {
                   : 'Przełącz na motyw Nocturne Dark'
               }
               title={state.theme === 'dark' ? 'Motyw Solar Light' : 'Motyw Nocturne Dark'}
-              className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:text-[var(--text-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="grid h-11 w-11 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,color] duration-150 hover:text-[var(--text-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {state.theme === 'dark' ? (
                 <Sun className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
@@ -512,7 +506,7 @@ export function OnboardingFlow() {
 
             {/* Live Setup Summary (Desktop + Tablet detail) */}
             <dl className="mt-4 hidden grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-3.5 sm:grid lg:grid-cols-1 lg:gap-2.5">
-              <div className="min-w-0 rounded-xl bg-[var(--bg-elevated)] px-3 py-2">
+              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
                 <dt className="text-[11px] font-bold text-[var(--text-secondary)]">
                   Przedmiot
                 </dt>
@@ -520,7 +514,7 @@ export function OnboardingFlow() {
                   {activeSubjectMeta.label}
                 </dd>
               </div>
-              <div className="min-w-0 rounded-xl bg-[var(--bg-elevated)] px-3 py-2">
+              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
                 <dt className="text-[11px] font-bold text-[var(--text-secondary)]">
                   Mini-wyzwanie
                 </dt>
@@ -532,7 +526,7 @@ export function OnboardingFlow() {
                   )}
                 </dd>
               </div>
-              <div className="min-w-0 rounded-xl bg-[var(--bg-elevated)] px-3 py-2">
+              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
                 <dt className="text-[11px] font-bold text-[var(--text-secondary)]">
                   Cel dzienny
                 </dt>
@@ -579,7 +573,6 @@ export function OnboardingFlow() {
                     className="grid grid-cols-1 gap-2.5"
                   >
                     {SUBJECT_OPTIONS.map((subject) => {
-                      const Icon = subject.icon;
                       const active = selectedSubject === subject.id;
                       return (
                         <motion.button
@@ -589,28 +582,23 @@ export function OnboardingFlow() {
                           whileTap={prefersReduced ? undefined : { y: 2 }}
                           transition={SPRING_TACTILE}
                           onClick={() => handleSelectSubject(subject.id)}
-                          className={`flex min-h-[64px] w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                          className={`flex min-h-[68px] w-full min-w-0 cursor-pointer touch-manipulation select-none items-center gap-3 rounded-2xl border-2 px-3 py-3 text-left transition-[transform,box-shadow,border-color,background-color] duration-150 active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] min-[380px]:px-3.5 ${
                             active
-                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
+                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                           }`}
                         >
-                          <span
-                            aria-hidden="true"
-                            className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${
-                              active
-                                ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-                            }`}
-                          >
-                            <Icon className="h-5 w-5" />
-                          </span>
+                          <SubjectBadgeSvg
+                            subject={subject.id}
+                            size={44}
+                            className="shrink-0"
+                          />
 
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-extrabold font-display text-[var(--text-primary)] sm:text-base">
+                            <span className="block text-sm font-extrabold font-display text-[var(--text-primary)] break-words sm:text-base">
                               {subject.label}
                             </span>
-                            <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
+                            <span className="mt-0.5 block text-xs leading-snug text-[var(--text-secondary)] break-words">
                               {subject.scope}
                             </span>
                           </span>
@@ -635,6 +623,7 @@ export function OnboardingFlow() {
                       fullWidth
                       size="lg"
                       onClick={() => goToStep(1)}
+                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
                       <span>Start: 15s mini-wyzwanie</span>
                       <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -649,7 +638,7 @@ export function OnboardingFlow() {
                             openTab: selectedSubject !== 'math' ? 'learn' : 'start',
                           })
                         }
-                        className="min-h-[44px] cursor-pointer rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="min-h-[44px] cursor-pointer touch-manipulation rounded-xl px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         Pomiń rozgrzewkę
                       </button>
@@ -660,7 +649,7 @@ export function OnboardingFlow() {
                           soundEngine.play('tap');
                           setLoginModalOpen(true);
                         }}
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[var(--info-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[var(--info-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Mam już konto</span>
@@ -674,13 +663,13 @@ export function OnboardingFlow() {
               {step === 1 && (
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--accent-text)]">
+                    <span className="inline-flex min-w-0 max-w-full items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] break-words">
                       {activeChallenge.badge}
                     </span>
 
                     <div
                       aria-label={`Pozostało ${secondsLeft} sekund`}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold tabular-nums ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)] ${
                         challengeStatus === 'correct'
                           ? 'border-[var(--success)]/50 bg-[var(--success)]/15 text-[var(--success-text)]'
                           : secondsLeft <= 5
@@ -763,14 +752,14 @@ export function OnboardingFlow() {
                           }
                           transition={SPRING_TACTILE}
                           onClick={() => handleAnswerOption(option.id)}
-                          className={`flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                          className={`flex min-h-[54px] w-full min-w-0 touch-manipulation select-none items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                             isCorrectOption
                               ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)] shadow-[0_4px_0_0_var(--success-edge)]'
                               : isWrongPicked
                                 ? 'cursor-not-allowed border-[var(--danger)]/60 bg-[var(--danger)]/10 text-[var(--text-secondary)] opacity-75 shadow-[0_3px_0_0_var(--danger-edge)]'
                                 : challengeStatus === 'correct'
                                   ? 'cursor-default border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 text-[var(--text-secondary)] opacity-60 shadow-[0_3px_0_0_var(--border-3d-edge)]'
-                                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                           }`}
                         >
                           <span
@@ -792,7 +781,7 @@ export function OnboardingFlow() {
                             )}
                           </span>
 
-                          <span className="min-w-0 flex-1 text-sm font-bold leading-snug">
+                          <span className="min-w-0 flex-1 text-sm leading-snug font-bold break-words">
                             {option.label}
                           </span>
                         </motion.button>
@@ -810,7 +799,7 @@ export function OnboardingFlow() {
                         initial={prefersReduced ? false : { opacity: 0, y: 8, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         transition={SPRING_BOUNCY}
-                        className="relative overflow-hidden rounded-2xl border-2 border-[var(--success)]/60 bg-[var(--success)]/12 p-3.5 sm:p-4"
+                        className="relative overflow-hidden rounded-2xl border-2 border-[var(--success)]/60 bg-[var(--success)]/12 p-3.5 shadow-[0_4px_0_0_var(--success-edge)] sm:p-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -858,6 +847,7 @@ export function OnboardingFlow() {
                             variant="success"
                             size="lg"
                             onClick={() => goToStep(2)}
+                            className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                           >
                             <span>Dalej: ustaw cel dzienny</span>
                             <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -874,7 +864,7 @@ export function OnboardingFlow() {
                         initial={prefersReduced ? false : { opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={SPRING_SNAPPY}
-                        className="rounded-2xl border border-[var(--danger)]/45 bg-[var(--danger)]/10 p-3.5"
+                        className="rounded-2xl border border-[var(--danger)]/45 bg-[var(--danger)]/10 p-3.5 shadow-[0_3px_0_0_var(--danger-edge)]"
                       >
                         <p className="text-xs font-semibold leading-relaxed text-[var(--text-primary)] sm:text-sm">
                           {activeChallenge.hint}
@@ -883,7 +873,7 @@ export function OnboardingFlow() {
                           <button
                             type="button"
                             onClick={handleRetryChallenge}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                            className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                           >
                             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>Resetuj pytanie</span>
@@ -892,7 +882,7 @@ export function OnboardingFlow() {
                           <button
                             type="button"
                             onClick={() => goToStep(2)}
-                            className="min-h-[44px] cursor-pointer rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                            className="min-h-[44px] cursor-pointer touch-manipulation rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                           >
                             Przejdź do celu
                           </button>
@@ -906,7 +896,7 @@ export function OnboardingFlow() {
                       <button
                         type="button"
                         onClick={() => goToStep(2)}
-                        className="min-h-[44px] cursor-pointer rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="min-h-[44px] cursor-pointer touch-manipulation rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         Pomiń mini-wyzwanie
                       </button>
@@ -949,14 +939,14 @@ export function OnboardingFlow() {
                           whileTap={prefersReduced ? undefined : { y: 2 }}
                           transition={SPRING_TACTILE}
                           onClick={() => handleSelectGoal(goal.minutes)}
-                          className={`relative flex min-h-[84px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-2 py-2.5 text-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:px-3 ${
+                          className={`relative flex min-h-[84px] min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center justify-center rounded-2xl border-2 px-1.5 py-2.5 text-center transition-[transform,box-shadow,border-color,background-color] duration-150 active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:px-3 ${
                             active
-                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
+                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                           }`}
                         >
                           {goal.recommended && (
-                            <span className="mb-1 rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-extrabold font-display text-[var(--on-accent)]">
+                            <span className="mb-1 max-w-full rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-extrabold font-display text-[var(--on-accent)]">
                               Polecany
                             </span>
                           )}
@@ -974,7 +964,7 @@ export function OnboardingFlow() {
                   {/* Ecosystem Preview: Nauka + Surfer 3D + Pass E8 Pro */}
                   <div
                     aria-label="Co czeka na Ciebie w aplikacji"
-                    className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3 sm:p-3.5"
+                    className="min-w-0 space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3 shadow-[0_3px_0_0_var(--border-3d-edge)] sm:p-3.5"
                   >
                     <p className="text-xs font-extrabold font-display text-[var(--text-secondary)]">
                       Co czeka na Ciebie w aplikacji
@@ -985,7 +975,7 @@ export function OnboardingFlow() {
                         return (
                           <li
                             key={item.id}
-                            className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5"
+                            className="flex min-w-0 items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 shadow-[0_2px_0_0_var(--border-3d-edge)]"
                           >
                             <span
                               aria-hidden="true"
@@ -994,10 +984,10 @@ export function OnboardingFlow() {
                               <Icon className="h-4 w-4" />
                             </span>
                             <div className="min-w-0">
-                              <strong className="block text-xs font-extrabold font-display text-[var(--text-primary)] sm:text-sm">
+                              <strong className="block text-xs font-extrabold font-display text-[var(--text-primary)] break-words sm:text-sm">
                                 {item.title}
                               </strong>
-                              <p className="mt-0.5 text-xs leading-snug text-[var(--text-secondary)]">
+                              <p className="mt-0.5 text-xs leading-snug text-[var(--text-secondary)] break-words">
                                 {item.description}
                               </p>
                             </div>
@@ -1018,6 +1008,7 @@ export function OnboardingFlow() {
                           openTab: selectedSubject !== 'math' ? 'learn' : 'start',
                         })
                       }
+                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
                       <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
                       <span>
@@ -1037,6 +1028,7 @@ export function OnboardingFlow() {
                           openTab: 'start',
                         })
                       }
+                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4"
                     >
                       <span>Otwórz ekran główny Start</span>
                       <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1114,10 +1106,10 @@ export function ProductTourModal() {
                 playSound('tap');
                 setSlideIdx(idx);
               }}
-              className={`w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+              className={`w-full min-w-0 cursor-pointer touch-manipulation rounded-2xl border-2 p-4 text-left transition-[transform,box-shadow,border-color,background-color] duration-150 active:translate-y-[2px] ${
                 active
-                  ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]'
-                  : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)]'
+                  ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
               }`}
             >
               <div className="flex items-start gap-3.5">

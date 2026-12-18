@@ -38,6 +38,7 @@ import { TactileButton } from '../../ui/TactileButton';
 import { SPRING_SNAPPY, SPRING_TACTILE } from '../../../lib/motionPresets';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 import {
+  Award,
   Check,
   ChevronDown,
   Coins,
@@ -48,7 +49,9 @@ import {
   ShieldCheck,
   ShoppingBag,
   Shuffle,
+  TrendingUp,
   Trophy,
+  Zap,
 } from 'lucide-react';
 import { GameArtwork, type GameArtworkVariant } from '../GameArtwork';
 import {
@@ -551,6 +554,148 @@ function difficultyHint(engine: GameEngineType, level: GameDifficulty) {
     default:
       return { easy: 'Na start', medium: 'Trening', hard: 'Wyzwanie' }[level];
   }
+}
+
+interface GameSummaryTier {
+  key: 'master' | 'great' | 'warmup';
+  label: string;
+  hint: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  ringColorClass: string;
+  badgeClass: string;
+}
+
+function getGameSummaryTier(scorePercent: number): GameSummaryTier {
+  if (scorePercent >= 85) {
+    return {
+      key: 'master',
+      label: 'Mistrz gry',
+      hint: 'Kapitalny refleks i pełna kontrola nad zadaniami E8!',
+      Icon: Trophy,
+      ringColorClass: 'text-[var(--success-text)]',
+      badgeClass:
+        'border-[var(--success-edge)] bg-[var(--success)]/15 text-[var(--success-text)]',
+    };
+  }
+  if (scorePercent >= 60) {
+    return {
+      key: 'great',
+      label: 'Świetna runda',
+      hint: 'Solidna celność — jeszcze chwila i wejdziesz na poziom mistrza.',
+      Icon: Award,
+      ringColorClass: 'text-[var(--accent-text)]',
+      badgeClass:
+        'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)]/16 text-[var(--accent-text)]',
+    };
+  }
+  return {
+    key: 'warmup',
+    label: 'Dobra rozgrzewka',
+    hint: 'Każda próba buduje pewność siebie. Spróbuj kolejnej rundy!',
+    Icon: TrendingUp,
+    ringColorClass: 'text-[var(--info-text)]',
+    badgeClass:
+      'border-[var(--info-edge)] bg-[var(--info)]/14 text-[var(--info-text)]',
+  };
+}
+
+const SUMMARY_RING_RADIUS = 41;
+const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
+
+function SummaryScoreRing({
+  percent,
+  colorClass,
+  subLabel,
+  reducedMotion,
+}: {
+  percent: number;
+  colorClass: string;
+  subLabel?: string;
+  reducedMotion: boolean;
+}) {
+  const clamped = Math.min(100, Math.max(0, percent));
+  const targetOffset = SUMMARY_RING_CIRCUMFERENCE * (1 - clamped / 100);
+
+  return (
+    <div
+      className={`relative size-24 shrink-0 sm:size-28 ${colorClass}`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+        <circle
+          cx="50"
+          cy="50"
+          r={SUMMARY_RING_RADIUS}
+          fill="none"
+          strokeWidth="9"
+          className="stroke-[var(--border-subtle)]"
+        />
+        <motion.circle
+          cx="50"
+          cy="50"
+          r={SUMMARY_RING_RADIUS}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={SUMMARY_RING_CIRCUMFERENCE}
+          initial={{
+            strokeDashoffset: reducedMotion
+              ? targetOffset
+              : SUMMARY_RING_CIRCUMFERENCE,
+          }}
+          animate={{ strokeDashoffset: targetOffset }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.1 }
+          }
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-display text-xl leading-none font-extrabold tabular-nums text-[var(--text-primary)] sm:text-2xl">
+          {clamped}%
+        </span>
+        {subLabel ? (
+          <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+            {subLabel}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function SummaryStatTile({
+  icon,
+  iconClassName,
+  value,
+  label,
+  className = '',
+}: {
+  icon?: React.ReactNode;
+  iconClassName?: string;
+  value: React.ReactNode;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2.5 text-center shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-150 ${className}`}
+    >
+      {icon ? (
+        <div className={`mb-1 flex justify-center ${iconClassName ?? ''}`}>
+          {icon}
+        </div>
+      ) : null}
+      <div className="min-w-0 font-display text-base leading-tight font-extrabold tabular-nums text-[var(--text-primary)] break-words sm:text-lg">
+        {value}
+      </div>
+      <div className="mt-0.5 min-w-0 text-[11px] font-semibold text-[var(--text-secondary)] break-words">
+        {label}
+      </div>
+    </div>
+  );
 }
 
 function PickerOption({
@@ -1058,7 +1203,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
   return (
     <section
       aria-label={name ? `Gra: ${name}` : 'Gra matematyczna'}
-      className={`mx-auto w-full px-1.5 py-2 sm:px-4 sm:py-4 ${hostWidthClass}`}
+      className={`mx-auto w-full min-w-0 px-1.5 py-2 sm:px-4 sm:py-4 ${hostWidthClass}`}
     >
       {stage === 'intro' && (
         <motion.div
@@ -1417,65 +1562,106 @@ export function GameEngineHost(props: GameEngineHostProps) {
             </p>
           )}
 
-          {stage === 'summary' && lastResult && (
-            <div className="study-panel p-6 text-center">
+          {stage === 'summary' && lastResult && (() => {
+            const summaryTier = getGameSummaryTier(lastResult.scorePercent);
+            const TierIcon = summaryTier.Icon;
+            const summaryXp = lastReward ? lastReward.xpAwarded : lastResult.xpEarned;
+            const summaryCoins = lastReward?.coinsAwarded ?? lastResult.coinsEarned;
+
+            return (
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
+              className="min-w-0 overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-center shadow-[0_5px_0_0_var(--border-3d-edge)] sm:p-6"
+            >
               {isNewRecord && (
                 <p role="status" className="mb-3">
-                  <span className="inline-flex items-center rounded-full bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--on-accent)]">
-                    Nowy rekord!
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]">
+                    <Trophy aria-hidden="true" className="size-3.5 shrink-0" />
+                    <span>Nowy rekord!</span>
                   </span>
                 </p>
               )}
+
+              {/* Celebratory Score Ring + Tiered Badge */}
+              <div
+                data-summary-tier={summaryTier.key}
+                className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] min-[380px]:flex-row min-[380px]:text-left sm:gap-5 sm:p-4"
+              >
+                <SummaryScoreRing
+                  percent={lastResult.scorePercent}
+                  colorClass={summaryTier.ringColorClass}
+                  subLabel={isSurfer ? 'celność' : undefined}
+                  reducedMotion={reducedMotion}
+                />
+
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <span
+                    className={`inline-flex max-w-full items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide shadow-[0_2px_0_0_var(--border-3d-edge)] ${summaryTier.badgeClass}`}
+                  >
+                    <TierIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{summaryTier.label}</span>
+                  </span>
+
+                  {isSurfer ? (
+                    <motion.p
+                      initial={reducedMotion ? false : { scale: 0.9, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="font-display text-3xl leading-tight font-extrabold tabular-nums text-[var(--text-primary)] sm:text-4xl"
+                    >
+                      {lastResult.surferScore ?? 0}
+                      <span className="ml-1.5 text-base font-bold text-[var(--text-secondary)] sm:text-lg">
+                        pkt
+                      </span>
+                    </motion.p>
+                  ) : (
+                    <h2 className="font-display text-lg leading-snug font-extrabold text-[var(--text-primary)] break-words sm:text-xl">
+                      {name ?? ENGINE_LABELS[engineType]}
+                    </h2>
+                  )}
+
+                  <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                    {summaryTier.hint}
+                  </p>
+                </div>
+              </div>
+
               {isSurfer ? (
                 <>
-                  <motion.p
-                    initial={reducedMotion ? false : { scale: 0.85, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]"
-                  >
-                    {lastResult.surferScore ?? 0}
-                    <span className="ml-1.5 text-xl font-bold text-[var(--text-secondary)]">
-                      pkt
-                    </span>
-                  </motion.p>
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-center">
-                    <div>
-                      <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                        Najdłuższa seria
-                      </span>
-                      <span className="font-display text-lg font-extrabold tabular-nums text-[var(--accent-text)]">
-                        {lastResult.surferBestStreak ?? lastResult.bestCombo}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                        Trafione bramki
-                      </span>
-                      <span className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]">
-                        {lastResult.surferGatesCleared ?? lastResult.correctMoves}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[11px] font-semibold text-[var(--text-secondary)]">
-                        Celność
-                      </span>
-                      <span className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]">
-                        {lastResult.scorePercent}%
-                      </span>
-                    </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3">
+                    <SummaryStatTile
+                      icon={<Flame aria-hidden="true" className="size-4" />}
+                      iconClassName="text-[var(--combo-fire)]"
+                      value={lastResult.surferBestStreak ?? lastResult.bestCombo}
+                      label="Najdłuższa seria"
+                    />
+                    <SummaryStatTile
+                      icon={<Check aria-hidden="true" className="size-4" />}
+                      iconClassName="text-[var(--success-text)]"
+                      value={lastResult.surferGatesCleared ?? lastResult.correctMoves}
+                      label="Trafione bramki"
+                    />
+                    <SummaryStatTile
+                      icon={<Trophy aria-hidden="true" className="size-4" />}
+                      iconClassName="text-[var(--accent-text)]"
+                      value={`${lastResult.scorePercent}%`}
+                      label="Celność"
+                      className="col-span-2 min-[420px]:col-span-1"
+                    />
                   </div>
 
                   {surferSettling ? (
                     <p
                       role="status"
                       aria-live="polite"
-                      className="mt-4 text-sm font-semibold text-[var(--text-secondary)]"
+                      className="mt-3.5 text-sm font-semibold text-[var(--text-secondary)]"
                     >
                       Zapisywanie wyniku…
                     </p>
                   ) : lastReward?.verifiedByServer ? (
-                    <>
-                      <p className="mt-4 text-sm font-extrabold text-[var(--accent-text)]">
+                    <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 shadow-[0_3px_0_0_var(--border-3d-edge)]">
+                      <p className="text-sm font-extrabold text-[var(--accent-text)]">
                         {lastReward.xpAwarded > 0 || (lastReward.coinsAwarded ?? 0) > 0
                           ? `Potwierdzona nagroda: +${lastReward.xpAwarded} XP · +${lastReward.coinsAwarded ?? 0} monet`
                           : 'Bieg potwierdzony, zapisano rekord'}
@@ -1487,9 +1673,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
                             : `Nagradzane biegi dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
                         </p>
                       ) : null}
-                    </>
+                    </div>
                   ) : (
-                    <p className="mt-4 text-xs font-semibold text-[var(--text-secondary)]">
+                    <p className="mt-3.5 text-xs font-semibold text-[var(--text-secondary)]">
                       {surferSettleNotice ??
                         'Tryb treningowy: zapisano rekord treningowy (bez XP i monet).'}
                     </p>
@@ -1497,29 +1683,43 @@ export function GameEngineHost(props: GameEngineHostProps) {
                 </>
               ) : (
                 <>
-                  <motion.p
-                    initial={reducedMotion ? false : { scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="font-display text-5xl font-extrabold tabular-nums text-[var(--text-primary)]"
-                  >
-                    {lastResult.scorePercent}%
-                  </motion.p>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                    {lastResult.correctMoves} poprawnych ·{' '}
-                    {lastResult.wrongMoves} błędów · najlepsze combo{' '}
-                    {lastResult.bestCombo}
-                  </p>
-                  <p className="mt-3 text-sm font-bold text-[var(--accent-text)]">
-                    +{lastReward ? lastReward.xpAwarded : lastResult.xpEarned} XP · +
-                    {lastReward?.coinsAwarded ?? lastResult.coinsEarned} monet
-                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    <SummaryStatTile
+                      icon={<Check aria-hidden="true" className="size-4" />}
+                      iconClassName="text-[var(--success-text)]"
+                      value={lastResult.correctMoves}
+                      label="Poprawne"
+                    />
+                    <SummaryStatTile
+                      icon={<Layers aria-hidden="true" className="size-4" />}
+                      iconClassName={
+                        lastResult.wrongMoves > 0
+                          ? 'text-[var(--danger-text)]'
+                          : 'text-[var(--text-secondary)]'
+                      }
+                      value={lastResult.wrongMoves}
+                      label="Błędy"
+                    />
+                    <SummaryStatTile
+                      icon={<Flame aria-hidden="true" className="size-4" />}
+                      iconClassName="text-[var(--combo-fire)]"
+                      value={lastResult.bestCombo}
+                      label="Najlepsze combo"
+                    />
+                    <SummaryStatTile
+                      icon={<Zap aria-hidden="true" className="size-4" />}
+                      iconClassName="text-[var(--accent-text)]"
+                      value={`+${summaryXp} XP`}
+                      label={`+${summaryCoins} monet`}
+                    />
+                  </div>
                   {props.engineType === 'step_builder' && props.config.explanation ? (
-                    <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)]">
+                    <p className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]">
                       {props.config.explanation}
                     </p>
                   ) : null}
                   {lastReward?.dailyRewardLimit ? (
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-2.5 text-xs text-[var(--text-secondary)]">
                       {lastReward.isDailyLimitReached
                         ? `Limit dzienny (${lastReward.dailyRewardLimit}/${lastReward.dailyRewardLimit}) osiągnięty (runda treningowa)`
                         : `Nagradzane rundy dziś: ${lastReward.dailyRewardCount}/${lastReward.dailyRewardLimit}`}
@@ -1532,12 +1732,12 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   <button
                     type="button"
                     onClick={() => setShowMistakes((v) => !v)}
-                    className="flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm"
+                    className="flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,border-color] duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm"
                   >
                     <span>
                       Przejrzyj pomyłki ({swipeMistakes.length})
                     </span>
-                    <span className="text-[var(--accent-text)]">
+                    <span className="shrink-0 text-[var(--accent-text)]">
                       {showMistakes ? 'Ukryj' : 'Rozwiń'}
                     </span>
                   </button>
@@ -1546,7 +1746,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       {swipeMistakes.map((item, idx) => (
                         <li
                           key={idx}
-                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs leading-relaxed"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs leading-relaxed shadow-[0_2px_0_0_var(--border-3d-edge)]"
                         >
                           <p className="font-bold text-[var(--text-primary)]">
                             <MathText text={item.prompt} />
@@ -1569,7 +1769,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                 </div>
               )}
               <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Co dalej?
                 </p>
                 {(() => {
@@ -1581,9 +1781,9 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     Math.round((currentCoins / STREAK_SHIELD_PRICE) * 100)
                   );
                   return (
-                    <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-left shadow-[0_3px_0_0_var(--border-3d-edge)]">
+                    <div className="mb-3 min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-left shadow-[0_3px_0_0_var(--border-3d-edge)]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold text-[var(--text-primary)]">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-extrabold text-[var(--text-primary)]">
                           <ShieldCheck
                             aria-hidden="true"
                             className="size-4 shrink-0 text-[var(--accent-text)]"
@@ -1595,7 +1795,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                             </span>
                           )}
                         </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-extrabold tabular-nums text-[var(--accent-text)]">
+                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold tabular-nums text-[var(--accent-text)]">
                           <Coins aria-hidden="true" className="size-3.5 shrink-0" />
                           {currentCoins} / {STREAK_SHIELD_PRICE}
                         </span>
@@ -1612,7 +1812,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       </div>
 
                       <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                        <p className="min-w-0 text-xs leading-snug text-[var(--text-secondary)]">
                           {currentCoins >= STREAK_SHIELD_PRICE
                             ? `Masz już wystarczająco monet na Tarczę Serii (${STREAK_SHIELD_PRICE} monet) lub kosmetyki w Sklepie Lumi.`
                             : earnedCoins > 0
@@ -1625,7 +1825,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                             soundEngine.play('tap');
                             setActiveTab('profile', 'shop');
                           }}
-                          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                          className="inline-flex min-h-[44px] shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,border-color] duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         >
                           <ShoppingBag aria-hidden="true" className="size-3.5 shrink-0" />
                           <span>Sklep Lumi</span>
@@ -1634,13 +1834,14 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     </div>
                   );
                 })()}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2.5">
                   {difficultySelector && nextDifficulty && (
                     <TactileButton
                       variant="secondary"
                       size="lg"
                       fullWidth
                       onClick={handleNextLevel}
+                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
                       Wyższy poziom · {GAME_DIFFICULTY_LABELS[nextDifficulty]}
                     </TactileButton>
@@ -1653,11 +1854,17 @@ export function GameEngineHost(props: GameEngineHostProps) {
                         soundEngine.play('tap');
                         onNextAction();
                       }}
+                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
                       {nextActionLabel ?? 'Następna gra'}
                     </TactileButton>
                   ) : (
-                    <TactileButton size="lg" fullWidth onClick={startRound}>
+                    <TactileButton
+                      size="lg"
+                      fullWidth
+                      onClick={startRound}
+                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
+                    >
                       Zagraj ponownie
                     </TactileButton>
                   )}
@@ -1670,14 +1877,16 @@ export function GameEngineHost(props: GameEngineHostProps) {
                         soundEngine.play('tap');
                         onExit();
                       }}
+                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
                       {exitLabel ?? 'Wróć do gier'}
                     </TactileButton>
                   )}
                 </div>
               </div>
-            </div>
-          )}
+            </motion.div>
+            );
+          })()}
         </>
       )}
     </section>
