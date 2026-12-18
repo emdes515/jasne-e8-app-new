@@ -255,21 +255,28 @@ function QuickGridInner({
     const evaluation = evaluateGridSelection(config.tiles, selectedIds, expectedCount);
     setChecked(true);
 
-    for (const id of evaluation.correctIds) {
-      if (!scoredTargetIdsRef.current.has(id)) {
-        scoredTargetIdsRef.current.add(id);
-        comboRef.current = recordComboMove(comboRef.current, true);
-        controller?.onMoveCorrect();
-      }
+    const newCorrectIds = evaluation.correctIds.filter(
+      (id) => !scoredTargetIdsRef.current.has(id)
+    );
+    const hasWrong = evaluation.wrongIds.length > 0;
+    for (let i = 0; i < newCorrectIds.length; i += 1) {
+      const id = newCorrectIds[i];
+      scoredTargetIdsRef.current.add(id);
+      comboRef.current = recordComboMove(comboRef.current, true);
+      controller?.onMoveCorrect(
+        hasWrong || i < newCorrectIds.length - 1 ? { skipHaptic: true } : undefined
+      );
     }
 
-    if (evaluation.wrongIds.length > 0) {
+    if (hasWrong) {
       comboRef.current = recordComboMove(comboRef.current, false);
       wrongMovesRef.current += evaluation.wrongIds.length;
       setWrongMoves(wrongMovesRef.current);
       const wrongMessage = `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'}, poprawione. Znaleziono ${Math.min(evaluation.correctIds.length, expectedCount)} z ${expectedCount}.`;
       // Host liczy jeden błąd na każde wywołanie — raportuj każdą pomyłkę, jak `wrongMovesRef` wyżej.
-      for (let i = 0; i < evaluation.wrongIds.length; i += 1) controller?.onMoveWrong(wrongMessage);
+      for (let i = 0; i < evaluation.wrongIds.length; i += 1) {
+        controller?.onMoveWrong(wrongMessage, i > 0 ? { skipHaptic: true } : undefined);
+      }
       // W trybie zbiorczym pomyłki zostają odznaczone, trafienia zablokowane.
       setSelectedIds((prev) => {
         const next = new Set(prev);
