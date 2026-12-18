@@ -85,7 +85,7 @@ export default function LoadingPreviewPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight">
-                  Tożsamość JASNE E8 — Żarówka Tactile 3D
+                  Tożsamość JASNE E8: Żarówka Tactile 3D
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
                   Kliknij dowolne interaktywne logo albo wyzwalacz błysku, żeby zobaczyć impuls i zapłon żarnika.
@@ -182,7 +182,7 @@ export default function LoadingPreviewPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-extrabold font-display">
-                  Ekrany Ładowania — Zapłon Żarnika (Tungsten Ignition)
+                  Ekrany Ładowania: Zapłon Żarnika (Tungsten Ignition)
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
                   Bez zbędnych orbit i ozdobników: pojedynczy zapłon wolframowego żarnika, rozgrzanie bańki i włosowaty pasek na GPU.
@@ -285,8 +285,8 @@ export default function LoadingPreviewPage() {
           {activeFullscreen === 'exam' && (
             <SessionTransitionLoader
               mode="exam"
-              title="Miniarkusz · Matematyka E8"
-              subtitle="5 zadań · 15 minut · bez utraty serc"
+              title="Miniarkusz, Matematyka E8"
+              subtitle="5 zadań, 15 minut, bez utraty serc"
               durationMs={1400}
               onDone={() => setActiveFullscreen(null)}
             />

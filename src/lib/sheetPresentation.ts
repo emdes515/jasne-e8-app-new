@@ -179,19 +179,19 @@ export function formatSheetPresentation(
   const tasksCountLabel = formatPolishTaskCount(taskCount);
 
   let sessionShortLabel = 'Termin główny';
-  let sessionSubtitle = year > 0 ? `Maj ${year} · Termin główny` : 'Maj · Termin główny';
+  let sessionSubtitle = year > 0 ? `Maj ${year}, termin główny` : 'Maj, termin główny';
 
   if (normalizedSession === 'additional') {
     sessionShortLabel = 'Termin dodatkowy';
     sessionSubtitle =
-      year > 0 ? `Czerwiec ${year} · Termin dodatkowy` : 'Czerwiec · Termin dodatkowy';
+      year > 0 ? `Czerwiec ${year}, termin dodatkowy` : 'Czerwiec, termin dodatkowy';
   } else if (normalizedSession === 'mock') {
     sessionShortLabel = 'Arkusz próbny';
     sessionSubtitle = year > 0 ? `Arkusz próbny ${year}` : 'Arkusz próbny';
   }
 
   return {
-    title: `Arkusz CKE · ${subjectTitle}`,
+    title: `Arkusz CKE, ${subjectTitle}`,
     sessionSubtitle,
     sessionShortLabel,
     yearBadge: year > 0 ? `CKE ${year}` : 'CKE',
@@ -200,6 +200,6 @@ export function formatSheetPresentation(
     maxPoints,
     durationMinutes,
     tasksCountLabel,
-    metaSummary: `${tasksCountLabel} · ${durationMinutes} min · ${maxPoints} pkt`,
+    metaSummary: `${tasksCountLabel}, ${durationMinutes} min, ${maxPoints} pkt`,
   };
 }

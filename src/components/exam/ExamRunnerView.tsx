@@ -40,6 +40,9 @@ import { ExamTaskEvaluationDetail } from './ExamSummaryView';
 
 const raisedControl = 'touch-manipulation cursor-pointer shadow-[0_3px_0_var(--lip,var(--border-3d-edge))] active:shadow-[0_1px_0_var(--lip,var(--border-3d-edge))] motion-safe:active:translate-y-0.5 motion-safe:transition-[translate,box-shadow,border-color,background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
 
+// Ikony wracają od 390 px; na 320 px sam tekst mieści się w jednej linii bez zmniejszania.
+const examNavButton = 'min-w-0 max-sm:px-2 max-[390px]:[&>svg]:hidden md:min-h-[52px] md:text-base';
+
 const EXAM_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
 interface ExamRunnerViewProps {
@@ -326,60 +329,77 @@ export function ExamRunnerView({
       <div className="mx-auto w-full min-w-0 max-w-4xl space-y-4 pb-8 md:space-y-5">
         {/* Top Exam Bar: Exit | Timer (deadline - Date.now()) | Question Grid */}
         {/* Note: "Wzory E8" button is STRICTLY OMITTED in Exam Mode per Section 6.6 & AC-X4! */}
-        <div className="study-panel flex items-center justify-between gap-1 sm:gap-2 md:gap-3 p-2 pb-3 sm:p-4 md:px-5 shadow-[0_4px_0_var(--border-3d-edge)]">
-          <button
-            type="button"
-            onClick={() => {
-              playSound('tap');
-              setAbortModalOpen(true);
-            }}
-            className={`${raisedControl} min-h-11 min-w-11 justify-center px-1.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-secondary)] hover:text-[var(--danger)]`}
-          >
-            <X className="w-4 h-4" />
-            <span className="sr-only min-[420px]:not-sr-only">Zakończ</span>
-          </button>
+        <div className="study-panel space-y-3 p-2 pb-3 sm:p-4 md:px-5 shadow-[0_4px_0_var(--border-3d-edge)]">
+          <div className="flex items-center justify-between gap-1 sm:gap-2 md:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                playSound('tap');
+                setAbortModalOpen(true);
+              }}
+              className={`${raisedControl} min-h-11 min-w-11 justify-center px-1.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-secondary)] hover:text-[var(--danger)]`}
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+              <span className="sr-only min-[420px]:not-sr-only">Zakończ</span>
+            </button>
 
-          {/* Timer Pill with < 60s Urgent Pulse (Choreography #14) */}
-          <motion.div
-            animate={
-              isUrgent && !prefersReduced
-                ? { scale: [1, 1.05, 1] }
-                : { scale: 1 }
-            }
-            transition={
-              isUrgent
-                ? { duration: 1.0, repeat: Infinity }
-                : { duration: 0.2 }
-            }
-            className={`min-h-11 shrink-0 px-2 sm:px-4 rounded-full border-2 flex items-center gap-1 sm:gap-2 font-extrabold font-display text-sm tabular-nums ${
-              isUrgent
-                ? 'bg-[var(--danger)]/15 border-[var(--danger)] text-[var(--danger-text)] shadow-[0_3px_0_var(--danger-edge)]'
-                : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] shadow-[0_3px_0_var(--border-3d-edge)]'
-            }`}
-          >
-            <Timer className="w-4 h-4" />
-            <span>{formatTimerMMSS(secondsLeft)}</span>
-          </motion.div>
+            {/* Timer Pill with < 60s Urgent Pulse (Choreography #14) */}
+            <motion.div
+              role="timer"
+              animate={
+                isUrgent && !prefersReduced
+                  ? { scale: [1, 1.05, 1] }
+                  : { scale: 1 }
+              }
+              transition={
+                isUrgent
+                  ? { duration: 1.0, repeat: Infinity }
+                  : { duration: 0.2 }
+              }
+              className={`min-h-11 shrink-0 px-3 sm:px-5 rounded-full border-2 flex items-center gap-1.5 sm:gap-2 font-extrabold font-display text-lg md:text-xl leading-none tabular-nums ${
+                isUrgent
+                  ? 'bg-[var(--danger)]/15 border-[var(--danger)] text-[var(--danger-text)] shadow-[0_3px_0_var(--danger-edge)]'
+                  : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] shadow-[0_3px_0_var(--border-3d-edge)]'
+              }`}
+            >
+              <Timer className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
+              <span className="sr-only">Pozostały czas</span>
+              <span>{formatTimerMMSS(secondsLeft)}</span>
+            </motion.div>
 
-          {/* Question Grid Trigger */}
-          <button
-            type="button"
-            onClick={() => {
-              playSound('tap');
-              setGridOpen(true);
-            }}
-            aria-label={`Otwórz siatkę pytań. Zadanie ${currentIndex + 1} z ${tasks.length}`}
-            className={`${raisedControl} min-h-11 min-w-11 justify-center px-1.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums`}
-          >
-            <LayoutGrid className="w-4 h-4 text-[var(--accent-text)]" />
-            <span>
-              <span className="hidden min-[420px]:inline">Siatka </span>{currentIndex + 1}/{tasks.length}
+            {/* Question Grid Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                playSound('tap');
+                setGridOpen(true);
+              }}
+              aria-label={`Otwórz siatkę pytań. Zadanie ${currentIndex + 1} z ${tasks.length}`}
+              className={`${raisedControl} min-h-11 min-w-11 justify-center px-1.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums`}
+            >
+              <LayoutGrid className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
+              <span>
+                <span className="hidden min-[420px]:inline">Siatka </span>{currentIndex + 1}/{tasks.length}
+              </span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3 px-1 text-xs font-bold text-[var(--text-secondary)]">
+            <span id="exam-answered-label" className="shrink-0">Odpowiedzi</span>
+            <progress
+              className="study-progress min-w-0 flex-1"
+              aria-labelledby="exam-answered-label"
+              value={answeredCount}
+              max={tasks.length}
+            />
+            <span className="shrink-0 text-[var(--text-primary)] tabular-nums">
+              {answeredCount} z {tasks.length}
             </span>
-          </button>
+          </div>
         </div>
 
         {/* Quick Question Step Strip */}
-        <div className={tasks.length <= 5 ? 'grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-3' : 'flex gap-2 overflow-x-auto px-1 pt-1 pb-2 md:gap-3'}>
+        <div className={tasks.length <= 5 ? 'grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-3' : 'flex gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 md:gap-3'}>
           {tasks.map((t, idx) => {
             const active = idx === currentIndex;
             const answered = (answers[t.id] ?? '').trim().length > 0;
@@ -408,14 +428,14 @@ export function ExamRunnerView({
           })}
         </div>
 
-        {/* Task Toolbar (Only Bookmark "Zapisz do powtórki" — NO AI Hints and NO Formulas E8 in Exam Mode!) */}
+        {/* Task Toolbar (Only Bookmark "Zapisz do powtórki", NO AI Hints and NO Formulas E8 in Exam Mode!) */}
         <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 sm:px-4 md:px-5 shadow-[0_3px_0_var(--border-3d-edge)]">
           <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
             <span>
               Zadanie {currentIndex + 1} z {tasks.length}
             </span>
             <span className="text-[var(--accent-text)]">
-              {currentTask.type === 'open' ? '2 pkt CKE' : '1 pkt CKE'}
+              {getTaskPoints(currentTask)} pkt
             </span>
           </div>
 
@@ -560,53 +580,53 @@ export function ExamRunnerView({
                 </p>
               </div>
             )}
-
-            {/* Bottom Navigation Prev / Next / Submit — rigid 2-col grid so 320px never wraps */}
-            <div className="grid grid-cols-2 gap-2 pt-2 md:gap-3">
-              <TactileButton
-                variant="secondary"
-                size="md"
-                className="enabled:shadow-[0_3px_0_var(--border-3d-edge)] enabled:active:shadow-[0_1px_0_var(--border-3d-edge)] min-w-0 touch-manipulation max-sm:px-1 max-sm:text-xs max-[390px]:[&>svg]:hidden"
-                disabled={currentIndex === 0}
-                onClick={() => {
-                  playSound('tap');
-                  setCurrentIndex((i) => Math.max(0, i - 1));
-                }}
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Poprzednie</span>
-              </TactileButton>
-
-              {currentIndex + 1 < tasks.length ? (
-                <TactileButton
-                  variant="primary"
-                  size="md"
-                  className="min-w-0 touch-manipulation max-sm:px-1 max-sm:text-xs max-[390px]:[&>svg]:hidden"
-                  onClick={() => {
-                    playSound('tap');
-                    setCurrentIndex((i) => Math.min(tasks.length - 1, i + 1));
-                  }}
-                >
-                  <span className="truncate">Następne</span>
-                  <ArrowRight className="w-4 h-4" />
-                </TactileButton>
-              ) : (
-                <TactileButton
-                  variant="success"
-                  size="md"
-                  className="min-w-0 touch-manipulation max-sm:px-1 max-sm:text-xs max-[390px]:[&>svg]:hidden"
-                  onClick={() => {
-                    playSound('tap');
-                    setSubmitModalOpen(true);
-                  }}
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Oddaj arkusz</span>
-                </TactileButton>
-              )}
-            </div>
           </motion.div>
         </AnimatePresence>
+
+        {/* Dolna nawigacja poza animowaną kartą: przyciski nie znikają przy zmianie zadania i zachowują fokus. */}
+        <nav aria-label="Nawigacja po zadaniach" className="grid grid-cols-2 gap-2 md:gap-3">
+          <TactileButton
+            variant="secondary"
+            size="md"
+            className={`${examNavButton} enabled:shadow-[0_4px_0_var(--border-3d-edge)] enabled:active:shadow-[0_1px_0_var(--border-3d-edge)]`}
+            disabled={currentIndex === 0}
+            onClick={() => {
+              playSound('tap');
+              setCurrentIndex((i) => Math.max(0, i - 1));
+            }}
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Poprzednie</span>
+          </TactileButton>
+
+          {currentIndex + 1 < tasks.length ? (
+            <TactileButton
+              variant="primary"
+              size="md"
+              className={`${examNavButton} enabled:shadow-[0_4px_0_var(--accent-primary-edge)] enabled:active:shadow-[0_1px_0_var(--accent-primary-edge)]`}
+              onClick={() => {
+                playSound('tap');
+                setCurrentIndex((i) => Math.min(tasks.length - 1, i + 1));
+              }}
+            >
+              <span>Następne</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </TactileButton>
+          ) : (
+            <TactileButton
+              variant="success"
+              size="md"
+              className={`${examNavButton} enabled:shadow-[0_4px_0_var(--success-edge)] enabled:active:shadow-[0_1px_0_var(--success-edge)]`}
+              onClick={() => {
+                playSound('tap');
+                setSubmitModalOpen(true);
+              }}
+            >
+              <Send className="w-4 h-4" aria-hidden="true" />
+              <span>Oddaj arkusz</span>
+            </TactileButton>
+          )}
+        </nav>
       </div>
 
       {/* Question Grid Modal */}

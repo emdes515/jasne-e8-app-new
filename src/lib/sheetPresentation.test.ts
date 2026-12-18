@@ -30,10 +30,10 @@ function makeSheet(overrides: Partial<RemoteCkeSheet> = {}): RemoteCkeSheet {
 
 test('formatSheetPresentation ukrywa techniczne kody TEOMAP/OMAP i tworzy czyste tytuły dla 3 przedmiotów', () => {
   const mathPres = formatSheetPresentation(makeSheet());
-  assert.equal(mathPres.title, 'Arkusz CKE · Matematyka E8');
-  assert.equal(mathPres.sessionSubtitle, 'Maj 2025 · Termin główny');
+  assert.equal(mathPres.title, 'Arkusz CKE, Matematyka E8');
+  assert.equal(mathPres.sessionSubtitle, 'Maj 2025, termin główny');
   assert.equal(mathPres.yearBadge, 'CKE 2025');
-  assert.equal(mathPres.metaSummary, '21 zadań · 100 min · 25 pkt');
+  assert.equal(mathPres.metaSummary, '21 zadań, 100 min, 25 pkt');
   assert.equal(mathPres.title.includes('TEOMAP'), false);
   assert.equal(mathPres.title.includes('OMAP'), false);
   assert.equal(mathPres.sessionSubtitle.includes('OMAP'), false);
@@ -50,8 +50,8 @@ test('formatSheetPresentation ukrywa techniczne kody TEOMAP/OMAP i tworzy czyste
       taskCount: 19,
     })
   );
-  assert.equal(polishPres.title, 'Arkusz CKE · Język polski E8');
-  assert.equal(polishPres.sessionSubtitle, 'Czerwiec 2024 · Termin dodatkowy');
+  assert.equal(polishPres.title, 'Arkusz CKE, Język polski E8');
+  assert.equal(polishPres.sessionSubtitle, 'Czerwiec 2024, termin dodatkowy');
   assert.equal(polishPres.normalizedSession, 'additional');
 
   const englishPres = formatSheetPresentation(
@@ -66,7 +66,7 @@ test('formatSheetPresentation ukrywa techniczne kody TEOMAP/OMAP i tworzy czyste
       taskCount: 14,
     })
   );
-  assert.equal(englishPres.title, 'Arkusz CKE · Język angielski E8');
+  assert.equal(englishPres.title, 'Arkusz CKE, Język angielski E8');
   assert.equal(englishPres.sessionSubtitle, 'Arkusz próbny 2025');
   assert.equal(englishPres.normalizedSession, 'mock');
 });
@@ -81,7 +81,7 @@ test('formatSheetPresentation rozpoznaje sesję z oczyszczonego tytułu bez kod�
     })
   );
   assert.equal(pres.normalizedSession, 'additional');
-  assert.equal(pres.sessionSubtitle, 'Czerwiec 2024 · Termin dodatkowy');
+  assert.equal(pres.sessionSubtitle, 'Czerwiec 2024, termin dodatkowy');
 });
 
 test('normalizeSheetSession obsługuje polskie i angielskie warianty z CMS', () => {
