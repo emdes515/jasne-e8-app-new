@@ -45,7 +45,7 @@ let firestorePacksDisabledBy403 = false;
  * czekają na wynik pierwszego odczytu, więc sesja gościa (403) generuje dokładnie
  * 1 odczyt Firestore zamiast N równoległych błędów permission-denied.
  */
-let inFlightFirestorePackProbe: Promise<{ denied: boolean }> | null = null;
+let inFlightFirestorePackProbe: Promise<FirestorePackSnapshot | null> | null = null;
 
 function isPermissionDeniedError(err: unknown): boolean {
   const code = (err as { code?: unknown } | null)?.code;
@@ -205,67 +205,57 @@ function decodeFsPackSnapshot(raw: unknown): FirestorePackSnapshot | null {
 }
 
 /** Pojedynczy odczyt paczki (SDK, potem fallback REST). Nigdy nie rzuca. */
-async function readFirestorePackOnce(
+async function defaultFetchPackFromFirestore(
   packId: string
-): Promise<{ snapshot: FirestorePackSnapshot | null; denied: boolean }> {
+): Promise<FirestorePackSnapshot | null> {
   const db = getDb();
   if (db) {
     try {
       const snap = await getDoc(doc(db, 'content', 'packs', packId));
-      if (snap.exists()) {
-        return { snapshot: decodeFsPackSnapshot(snap.data()), denied: false };
-      }
-      return { snapshot: null, denied: false };
+      return snap.exists() ? decodeFsPackSnapshot(snap.data()) : null;
     } catch (err) {
-      if (isPermissionDeniedError(err)) {
-        noteFirestorePackDenied();
-        return { snapshot: null, denied: true };
-      }
+      if (isPermissionDeniedError(err)) throw err;
       // Spróbuj fallbacku REST poniżej
     }
   }
 
-  // Fallback REST (publiczny odczyt zgodnie z firestore.rules: allow read: if true)
-  try {
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/content/packs/${packId}`;
-    const res = await fetch(url);
-    if (res.status === 403) {
-      noteFirestorePackDenied();
-      return { snapshot: null, denied: true };
-    }
-    if (!res.ok) return { snapshot: null, denied: false };
-    const raw = (await res.json()) as { fields?: Record<string, unknown> };
-    return {
-      snapshot: raw.fields ? decodeFsPackSnapshot(decodeFsMap(raw.fields)) : null,
-      denied: false,
-    };
-  } catch {
-    return { snapshot: null, denied: false };
-  }
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/content/packs/${packId}`;
+  const res = await fetch(url);
+  if (res.status === 403) throw res;
+  if (!res.ok) return null;
+  const raw = (await res.json()) as { fields?: Record<string, unknown> };
+  return raw.fields ? decodeFsPackSnapshot(decodeFsMap(raw.fields)) : null;
 }
 
-async function defaultFetchPackFromFirestore(
-  packId: string
+async function fetchPackWithSessionProbe(
+  packId: string,
+  fetchPack: ContentPackDependencies['fetchPackFromFirestore']
 ): Promise<FirestorePackSnapshot | null> {
   if (firestorePacksDisabledBy403) return null;
 
-  if (!inFlightFirestorePackProbe) {
-    // Pierwszy równoległy caller wykonuje realny odczyt (probe).
-    const probe = readFirestorePackOnce(packId);
-    inFlightFirestorePackProbe = probe;
-    void probe.finally(() => {
-      if (inFlightFirestorePackProbe === probe) inFlightFirestorePackProbe = null;
-    });
-    const { snapshot, denied } = await probe;
-    if (denied || firestorePacksDisabledBy403) return null;
-    return snapshot;
+  async function readPack() {
+    try {
+      return await fetchPack(packId);
+    } catch (err) {
+      if (isPermissionDeniedError(err)) noteFirestorePackDenied();
+      return null;
+    }
   }
 
-  // Pozostali callerzy czekają na probe: przy 403 nie dotykają Firestore w ogóle.
-  const { denied } = await inFlightFirestorePackProbe;
-  if (denied || firestorePacksDisabledBy403) return null;
-  return (await readFirestorePackOnce(packId)).snapshot;
+  if (inFlightFirestorePackProbe) {
+    // Współdzielimy decyzję o dostępie, ale każda paczka ma własną treść.
+    await inFlightFirestorePackProbe;
+    return firestorePacksDisabledBy403 ? null : readPack();
+  }
+
+  const probe = readPack();
+  inFlightFirestorePackProbe = probe;
+  try {
+    return await probe;
+  } finally {
+    if (inFlightFirestorePackProbe === probe) inFlightFirestorePackProbe = null;
+  }
 }
 
 function defaultIsStoragePacksEnabled(): boolean {
@@ -401,12 +391,7 @@ export function createContentPackService(
 
     // 2) Firestore: 1 dokument na paczkę (`content/packs/{packId}`), potem cache => 0 readów.
     //    Po pierwszym 403 (permission-denied) Firestore paczek jest pomijany do końca sesji.
-    const fsPack = firestorePacksDisabledBy403
-      ? null
-      : await deps.fetchPackFromFirestore(packId).catch((err: unknown) => {
-          if (isPermissionDeniedError(err)) noteFirestorePackDenied();
-          return null;
-        });
+    const fsPack = await fetchPackWithSessionProbe(packId, deps.fetchPackFromFirestore);
     if (fsPack && isPlausiblePack(fsPack.data) && !isStaleFirestorePack(fsPack, manifest)) {
       const data = fsPack.data as T;
       await setCachedPack({
@@ -510,6 +495,7 @@ export function __resetStoragePacksShortCircuitForTests(): void {
 /** Wyłącznie do testów: czyści sesyjny short-circuit po 403 (permission-denied). */
 export function __resetFirestorePacksShortCircuitForTests(): void {
   firestorePacksDisabledBy403 = false;
+  inFlightFirestorePackProbe = null;
 }
 
 export const contentPackService = createContentPackService();

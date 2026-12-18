@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave30b-exam-summary-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`c31e79b`)
+**Gałąź** `feat/wave33b-zero403-sheets-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`945d741`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -28,7 +28,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 ### Przypadki brzegowe
 
-- Gdy Firebase Storage zwraca HTTP 402 lub Firestore odczyt paczek `permission-denied` (403), aplikacja po pierwszym błędzie skraca ścieżkę na całą sesję (`contentPackService.ts`): nie ponawia zapytań i korzysta z zapisanej paczki — konsola nie dostaje powtarzalnych 402/403. Współdzielony probe (`inFlightFirestorePackProbe`) sprawia, że równoległe wywołania `Promise.all` przy starcie sesji gościa (403) wykonują dokładnie 1 żądanie Firestore zamiast fali N błędów `permission-denied`. Paczki pobiera się z Firestore jako pojedynczy dokument `content/packs/{packId}` (1 odczyt na paczkę), więc bieżące treści nie generują błędów 402 na planie Spark. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
+- Gdy Firebase Storage zwraca HTTP 402 lub Firestore odczyt paczek `permission-denied` (403), aplikacja po pierwszym błędzie skraca ścieżkę na całą sesję (`contentPackService.ts`): nie ponawia zapytań i korzysta z zapisanej paczki — konsola nie dostaje powtarzalnych 402/403. Działy i arkusze `cke_sheets_*` we wszystkich instancjach usługi czekają na wynik pierwszego odczytu paczki (`inFlightFirestorePackProbe`). Jeżeli pierwsza próba kończy się odmową, sesja gościa wykonuje tylko ten jeden odczyt paczki. Nawet wymuszone odświeżenie manifestu nie ponawia odczytu paczek po 403. Paczki pobiera się z Firestore jako pojedynczy dokument `content/packs/{packId}` (1 odczyt na paczkę), więc bieżące treści nie generują błędów 402 na planie Spark. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
 - Gdy filtr mini-arkusza zwraca za mało zadań, uczeń może uruchomić krótszy zestaw. Przy zerze wyników przycisk startu jest nieaktywny.
 - Ponowne przesłanie zakończenia tej samej rozliczonej sesji Surfera zwraca poprzedni wynik bez powtórnej nagrody.
 
@@ -113,6 +113,10 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-28.** Gość widzi wskazówkę i zachętę do logowania. Zalogowany uczeń na darmowym planie ma trzy pytania do Lumi dziennie. Po odpowiedzi HTTP 403 z kodem `pro_required` komponent `LessonTutorChatSheet` pokazuje kartę Pass E8 Pro. Uczeń może wpisać kod w Profilu lub otworzyć `/pro`, porównać plany i przejść do zapisu na listę oczekujących.
 - **FR-29.** W obu motywach karty i przyciski w `AnswerOptionCard`, `StartView`, `VaultView`, `RequirementsView` i `ExamRunnerView` wykorzystują `box-shadow` do uzyskania dolnej krawędzi 3D. Przy szerokości 320 px tekst w `.study-link` zawija się w swojej kolumnie, pozostawiając miejsce na ikonę i strzałkę.
 - **FR-30B.** W `ExamSummaryView` karty wyniku, kafelki nagród i oznaczenia punktów lub oczekiwania na ocenę mają krawędź 3D. Poniżej 390 px oznaczenie znajduje się pod tematem. Uczeń może rozwinąć rozwiązanie, ponowić próbę, wrócić do egzaminu i otworzyć powtórki po błędzie. Przyciski obsługują `touch-manipulation`.
+
+- **FR-31.** W `ProgressiveExampleSteps` uczeń odsłania kolejne kroki przykładu lub całe rozwiązanie. Karty kroków i odpowiedzi mają dolną krawędź 3D o wysokości 3 px. Po sprawdzeniu odpowiedzi kolor krawędzi wskazuje wynik.
+- **FR-31A.** W obu motywach elementy interaktywne siedmiu silników gier (`MemoryMatchEngine`, `SpeedSwipeEngine`, `ErrorHuntEngine`, `PairConnectEngine`, `StepBuilderEngine`, `QuickCalculationGridEngine` i `TimelineAxisEngine`) wykorzystują `box-shadow` do rysowania krawędzi 3D. Ten sam wzorzec obejmuje wagę i oś liczbową w `InteractiveScaleAndAxisEngine`. Lista komponentów obejmuje także ćwiczenia spoza katalogu opisanego w FR-09.
+- **FR-32B.** Wariant `secondary` komponentu `TactileButton` ma dolną krawędź 3 px. Po naciśnięciu przycisk przesuwa się o 2 px w dół, a krawędź maleje do 1 px. W `OpenWorkInput` wybrana zakładka sposobu pracy („Odręcznie”, „Klawiatura” lub „Zdjęcie”) pozostaje w pozycji wciśniętej. Pozostałe dostępne zakładki mają krawędź 3 px.
 
 ## Kryteria sukcesu
 

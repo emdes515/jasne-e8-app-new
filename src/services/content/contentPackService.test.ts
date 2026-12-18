@@ -327,7 +327,10 @@ test('defaultFetchPackFromFirestore: równoległe Promise.all przy 403 wykonuje 
         url: `https://example.test/packs/v2/math_ch${String(i).padStart(2, '0')}.json`,
       };
     }
-    const wideManifest: ContentManifest = { ...SAMPLE_MANIFEST, packs: widePacks };
+    const wideManifest: ContentManifest = {
+      ...SAMPLE_MANIFEST,
+      packs: { ...SAMPLE_MANIFEST.packs, ...widePacks },
+    };
 
     // Bez nadpisania fetchPackFromFirestore: getDb() zwraca null -> fallback REST
     const service = createContentPackService({
@@ -335,17 +338,46 @@ test('defaultFetchPackFromFirestore: równoległe Promise.all przy 403 wykonuje 
       fetchManifestFromFirestore: async () => wideManifest,
     });
 
-    const results = await Promise.allSettled(
-      Object.keys(widePacks).map((id) => service.loadChapterPack(id))
-    );
-    assert.equal(results.length, 8);
+    const results = await Promise.allSettled([
+      ...Object.keys(widePacks).map((id) => service.loadChapterPack(id)),
+      service.loadCkeSheetsPack('math'),
+    ]);
+    assert.equal(results.length, 9);
     for (const result of results) {
       assert.equal(result.status, 'rejected');
     }
-    // Sesja gościa: dokładnie 1 odczyt Firestore zamiast 8 równoległych 403
+    await assert.rejects(service.loadCkeSheetsPack('math', true), /niedostępna/);
     assert.equal(fetchCalls, 1);
   } finally {
     (globalThis as { fetch: unknown }).fetch = previousFetch;
+    __resetFirestorePacksShortCircuitForTests();
+  }
+});
+
+test('cke_sheets_math i działy w różnych instancjach współdzielą jedną próbę przed 403', async () => {
+  await clearAllPackCache();
+  __resetFirestorePacksShortCircuitForTests();
+  const reads: string[] = [];
+  const createService = () => createContentPackService({
+    getRemoteManifestVersion: async () => 2,
+    fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+    fetchPackFromFirestore: async (packId) => {
+      reads.push(packId);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      throw Object.assign(new Error('Brak dostępu'), { status: 403 });
+    },
+  });
+  try {
+    const sheets = createService();
+    const chapters = createService();
+    await Promise.all([
+      assert.rejects(sheets.loadCkeSheetsPack('math'), /niedostępna/),
+      assert.rejects(chapters.loadChapterPack('math_ch01'), /niedostępna/),
+    ]);
+    await assert.rejects(createService().loadCkeSheetsPack('math', true), /niedostępna/);
+    await assert.rejects(chapters.loadChapterPack('math_ch01', true), /niedostępna/);
+    assert.deepEqual(reads, ['cke_sheets_math']);
+  } finally {
     __resetFirestorePacksShortCircuitForTests();
   }
 });
