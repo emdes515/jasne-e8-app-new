@@ -36,7 +36,7 @@ import { LumiMascot } from '../mascot/LumiMascot';
 import { JasneLogo } from '../brand/JasneLogo';
 import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { TactileButton } from '../ui/TactileButton';
-import { DailyChallengesCard } from './DailyChallengesCard';
+import { DailyChallengesCard, type ChallengeDestination } from './DailyChallengesCard';
 import { StartStreakPanel } from './StartStreakPanel';
 import { resumeOrOpenLesson } from './resumeOrOpenLesson';
 import { ExamCountdownCard } from '../exam/ExamCountdownCard';
@@ -223,6 +223,15 @@ export function StartView({
       openLessonTheory,
       startLessonTasks,
     });
+  };
+
+  const handleChallengeNavigate = (destination: ChallengeDestination) => {
+    if (destination === 'games') {
+      handleOpenMathGames();
+      return;
+    }
+    playSound('tap');
+    setActiveTab(destination);
   };
 
   const handleOpenMathGames = () => {
@@ -739,7 +748,7 @@ export function StartView({
         </div>
       </section>
 
-      <DailyChallengesCard />
+      <DailyChallengesCard onNavigate={handleChallengeNavigate} />
     </div>
   );
 }
