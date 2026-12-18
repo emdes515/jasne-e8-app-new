@@ -42,6 +42,8 @@ export function AppSplashLoader({
   fullscreen = true,
   className = '',
 }: AppSplashLoaderProps) {
+  const prefersReduced = useHydrationSafeReducedMotion();
+
   useEffect(() => {
     if (!allowSkip || !onSkip) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -63,45 +65,66 @@ export function AppSplashLoader({
   return (
     <div
       onClick={allowSkip && onSkip ? onSkip : undefined}
-      className={`relative overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center px-6 py-8 select-none ${
+      className={`relative overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-8 select-none ${
         fullscreen
           ? 'min-h-dvh w-full'
-          : 'min-h-[380px] w-full rounded-3xl border border-[var(--border-subtle)]'
+          : 'min-h-[380px] w-full rounded-3xl border-2 border-[var(--border-subtle)] shadow-[0_6px_0_0_var(--border-3d-edge)]'
       } ${allowSkip && onSkip ? 'cursor-pointer' : ''} ${className}`}
     >
-      <div className="relative flex w-full max-w-sm flex-col items-center text-center">
+      {/* Spokojna poświata sceny (bezpieczna dla Nocturne Dark i Solar Light) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,color-mix(in_srgb,var(--accent-primary)_10%,transparent),transparent_68%)]"
+      />
+
+      {/* Wyśrodkowana ramka Tactile 3D (320px / 390px / 1440px) */}
+      <div className="relative isolate flex w-full max-w-[344px] sm:max-w-[392px] flex-col items-center text-center rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-7 sm:px-7 sm:py-8 shadow-[0_6px_0_0_var(--border-3d-edge)]">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[var(--brand-logo-highlight)]/45 to-transparent"
+        />
+
         {previewBadge && (
-          <span className="mb-3 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
+          <span className="mb-3.5 max-w-full px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] text-xs font-bold text-[var(--text-secondary)]">
             {previewBadge}
           </span>
         )}
-        <div className="relative isolate mb-5 inline-flex">
+
+        <div className="relative isolate mb-5 inline-flex max-w-full items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 px-4 py-3 shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--brand-logo-highlight)_14%,transparent),0_3px_0_0_var(--border-3d-edge)]">
           <motion.span
             aria-hidden="true"
-            initial={{ opacity: 0.4, scale: 0.88 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.38, ease: EASE_OUT_CUBIC }}
-            className="pointer-events-none absolute left-8 top-7 -z-10 size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent-primary)_16%,transparent),transparent_70%)] motion-reduce:hidden"
+            initial={prefersReduced ? false : { opacity: 0.52, scale: 0.92 }}
+            animate={
+              prefersReduced
+                ? { opacity: 0.72, scale: 1 }
+                : { opacity: [0.52, 0.95, 0.52], scale: [0.92, 1.06, 0.92] }
+            }
+            transition={
+              prefersReduced
+                ? undefined
+                : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+            }
+            className="pointer-events-none absolute left-12 top-1/2 -z-10 size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent-primary)_22%,transparent),color-mix(in_srgb,var(--brand-logo-highlight)_8%,transparent)_45%,transparent_72%)]"
           />
           <JasneLogo size="lg" animated="none" showSubtitle />
         </div>
 
-        <div role="status" className="space-y-1.5">
+        <div role="status" className="w-full min-w-0 space-y-1.5">
           {title && (
-            <h2 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-[var(--text-primary)] text-balance">
+            <h2 className="text-lg sm:text-2xl font-extrabold font-display tracking-tight text-[var(--text-primary)] text-balance break-words">
               {title}
             </h2>
           )}
 
-          <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
+          <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)] text-balance">
             {activeMessage}
           </p>
         </div>
 
-        {/* Włosowaty pasek wolframowy (wyłącznie transform: scaleX / translateX na GPU) */}
+        {/* Włosowaty pasek wolframowy w taktylnej szczelinie (GPU transform) */}
         <div
           aria-hidden="true"
-          className="mt-5 w-32 sm:w-36 h-[3px] rounded-full bg-[var(--border-subtle)]/75 overflow-hidden relative"
+          className="mt-5 w-36 sm:w-44 h-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden relative"
         >
           {progressRatio !== null ? (
             <div
@@ -124,7 +147,7 @@ export function AppSplashLoader({
               e.stopPropagation();
               onSkip();
             }}
-            className="mt-4 min-h-[44px] cursor-pointer rounded-xl px-4 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            className="mt-4 min-h-[44px] cursor-pointer rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-bold text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary-edge)] hover:text-[var(--text-primary)] active:translate-y-[1px] active:shadow-none motion-reduce:transition-none motion-reduce:active:translate-y-0 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
           >
             Pomiń animację
           </button>
@@ -252,7 +275,7 @@ export function BulbContentSkeleton({
           <div className="flex items-center gap-2 shrink-0">
             <div
               aria-hidden="true"
-              className="w-16 h-[3px] rounded-full bg-[var(--border-subtle)] overflow-hidden"
+              className="w-16 h-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden"
             >
               <div
                 className="h-full w-full rounded-full bg-[var(--accent-primary)] transition-transform duration-150 ease-out motion-reduce:transition-none"
@@ -301,10 +324,10 @@ export function BulbInlineLoader({
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] ${className}`}
+      className={`inline-flex max-w-full items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] ${className}`}
     >
-      <JasneBulbMark size={size} animated="none" className="motion-safe:animate-pulse" />
-      <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">
+      <JasneBulbMark size={size} animated="none" className="motion-safe:animate-pulse shrink-0" />
+      <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] truncate">
         {message}
       </span>
     </div>
