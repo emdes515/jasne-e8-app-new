@@ -201,7 +201,7 @@ export function ProfileShopView() {
               playSound('tabSwitch');
               setSectionTab('profile');
             }}
-            className="relative min-h-[46px] min-w-0 px-2.5 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-2.5 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             {sectionTab === 'profile' && (
               <motion.span
@@ -218,7 +218,7 @@ export function ProfileShopView() {
               }`}
             />
             <span
-              className={`relative z-10 truncate ${
+              className={`relative z-10 ${
                 sectionTab === 'profile'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
@@ -236,7 +236,7 @@ export function ProfileShopView() {
               playSound('tabSwitch');
               setSectionTab('shop');
             }}
-            className="relative min-h-[46px] min-w-0 px-2.5 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-2.5 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             {sectionTab === 'shop' && (
               <motion.span
@@ -253,13 +253,24 @@ export function ProfileShopView() {
               }`}
             />
             <span
-              className={`relative z-10 truncate tabular-nums ${
+              className={`relative z-10 ${
                 sectionTab === 'shop'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Sklep Lumi ({state.coins})
+              Sklep Lumi
+            </span>
+            {/* Licznik monet: ukryty poniżej 380px, żeby etykieta nigdy się nie ucinała. */}
+            <span
+              aria-label={`${state.coins} monet`}
+              className={`relative z-10 hidden min-[380px]:inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
+                sectionTab === 'shop'
+                  ? 'bg-[var(--on-accent)]/20 text-[var(--on-accent)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {state.coins}
             </span>
           </button>
         </motion.div>
