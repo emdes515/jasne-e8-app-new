@@ -10,7 +10,7 @@
 import React, { useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAppState } from '../../context/AppStateContext';
-import { BookOpen, Crown, LogIn, MessageCircleQuestion, RotateCcw, Send, Sparkles } from 'lucide-react';
+import { BookOpen, Crown, Lightbulb, LogIn, MessageCircleQuestion, RotateCcw, Send } from 'lucide-react';
 import { BottomSheet } from '../ui/BottomSheet';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
@@ -393,7 +393,7 @@ function LessonTutorConversation({
 
               {pending && (
                 <p className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
-                  <Sparkles className="size-4 animate-pulse text-[var(--accent-text)]" aria-hidden="true" />
+                  <Lightbulb className="size-4 text-[var(--accent-text)]" aria-hidden="true" />
                   Lumi układa wyjaśnienie…
                 </p>
               )}

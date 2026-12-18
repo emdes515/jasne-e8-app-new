@@ -39,9 +39,9 @@ export const MATH_LESSON_1_1: LessonDefinition = {
       subtitle: 'Cztery zasady, których użyjesz w zadaniach.',
       bullets: [
         'Potęga $a^n$ to skrócony zapis mnożenia liczby $a$ przez samą siebie $n$ razy (np. $2^4 = 2 \\cdot 2 \\cdot 2 \\cdot 2 = 16$). Uwaga: $a^0 = 1$ dla każdego $a \\neq 0$.',
-        'Gdy mnożysz potęgi o tej samej podstawie, wykładniki DODAJESZ ($3^8 \\cdot 3^4 = 3^{12}$). Gdy dzielisz — wykładniki ODEJMUJESZ ($3^{12} : 3^{10} = 3^2$).',
+        'Gdy mnożysz potęgi o tej samej podstawie, wykładniki DODAJESZ ($3^8 \\cdot 3^4 = 3^{12}$). Gdy dzielisz, wykładniki ODEJMUJESZ ($3^{12} : 3^{10} = 3^2$).',
         'Pierwiastek kwadratowy $\\sqrt{a}$ odpowiada na pytanie: „jaka liczba nieujemna podniesiona do kwadratu daje $a$?” (np. $\\sqrt{49} = 7$, bo $7^2 = 49$).',
-        'Pierwiastek sześcienny $\\sqrt[3]{a}$ szuka liczby, która do potęgi trzeciej daje $a$ (np. $\\sqrt[3]{27} = 3$, bo $3^3 = 27$ — bardzo częste w zadaniach z objętością sześcianu!).',
+        'Pierwiastek sześcienny $\\sqrt[3]{a}$ szuka liczby, która do potęgi trzeciej daje $a$ (np. $\\sqrt[3]{27} = 3$, bo $3^3 = 27$, bardzo częste w zadaniach z objętością sześcianu!).',
       ],
     },
     {
@@ -93,7 +93,7 @@ export const MATH_LESSON_1_1: LessonDefinition = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Uważaj na sumę pod pierwiastkiem!',
+      title: 'Pułapka E8, Uważaj na sumę pod pierwiastkiem!',
       subtitle: 'Najczęstszy błąd ósmoklasistów na arkuszach CKE',
       trap: {
         wrongTitle: 'ŹLE (klasyczna pułapka)',
@@ -296,7 +296,7 @@ export const MATH_CKE_EXAMPLES: TaskDefinition[] = [
     origin: { kind: 'jasne_original' },
     maxPoints: 1,
     type: 'abcd',
-    topicTag: 'Procenty — podwyżka i obniżka',
+    topicTag: 'Procenty, podwyżka i obniżka',
     specializedMode: 'step_order',
     prompt:
       'Cena kurtki wynosi $200\\text{ zł}$. Najpierw podniesiono ją o $10\\%$, a potem obniżono wynik o $10\\%$. Ile teraz kosztuje kurtka?',
@@ -373,7 +373,7 @@ export const MATH_CHAPTERS_MAP: ChapterMeta[] = [
     chapterNumber: 1,
     subjectId: 'math',
     title: 'Liczby, Potęgi i Pierwiastki',
-    subtitle: 'Fundament każdego arkusza CKE — pewne punkty na start',
+    subtitle: 'Fundament każdego arkusza CKE, pewne punkty na start',
     unlocked: true,
     nodes: MATH_LESSONS.map(({ id, nodeNumber, title, subtitle, rewardCoins }) => ({
       id, nodeNumber, title, subtitle, rewardCoins, unlocked: true,
@@ -398,7 +398,7 @@ export const MATH_CHAPTERS_MAP: ChapterMeta[] = [
   {
     chapterNumber: 4,
     subjectId: 'math',
-    title: 'Geometria płaska — kąty, trójkąty, Pitagoras',
+    title: 'Geometria płaska, kąty, trójkąty, Pitagoras',
     subtitle: 'Twierdzenie Pitagorasa i trójkąty szczególne 30°-60°-90°',
     unlocked: false,
     nodes: [],
@@ -414,7 +414,7 @@ export const MATH_CHAPTERS_MAP: ChapterMeta[] = [
   {
     chapterNumber: 6,
     subjectId: 'math',
-    title: 'Bryły — graniastosłupy i ostrosłupy',
+    title: 'Bryły, graniastosłupy i ostrosłupy',
     subtitle: 'Objętości, pola powierzchni i odcinki w bryłach',
     unlocked: false,
     nodes: [],
@@ -434,19 +434,19 @@ export const POLISH_PREVIEW_CHAPTERS = [
     chapterNumber: 1,
     title: 'Lektury obowiązkowe E8',
     subtitle: 'Kamienie na szaniec, Pan Tadeusz, Dziady cz. II, Mały Książę, Balladyna',
-    badge: 'Wkrótce — Faza 2',
+    badge: 'Wkrótce, Faza 2',
   },
   {
     chapterNumber: 2,
     title: 'Gramatyka, części mowy i ortografia',
     subtitle: 'Imiesłowy, zdania złożone, interpunkcja i środki stylistyczne',
-    badge: 'Wkrótce — Faza 2',
+    badge: 'Wkrótce, Faza 2',
   },
   {
     chapterNumber: 3,
     title: 'Rozprawka, przemówienie i opowiadanie twórcze',
     subtitle: 'Trening argumentacji z AI Tutorem i szablony na 20/20 pkt',
-    badge: 'Wkrótce — Faza 2',
+    badge: 'Wkrótce, Faza 2',
   },
 ];
 
@@ -455,18 +455,18 @@ export const ENGLISH_PREVIEW_CHAPTERS = [
     chapterNumber: 1,
     title: 'Czasy gramatyczne i struktury E8',
     subtitle: 'Present Perfect vs Past Simple, strona bierna, tryby warunkowe',
-    badge: 'Wkrótce — Faza 2',
+    badge: 'Wkrótce, Faza 2',
   },
   {
     chapterNumber: 2,
     title: 'Rozumienie tekstu pisanego i ze słuchu',
     subtitle: 'Strategie eliminacji pułapek CKE i słownictwo tematyczne',
-    badge: 'Wkrótce — Faza 2',
+    badge: 'Wkrótce, Faza 2',
   },
   {
     chapterNumber: 3,
     title: 'E-mail egzaminacyjny i reakcje językowe',
     subtitle: 'Ocenianie wypowiedzi pisemnej (10 pkt) z AI Tutorem',
-    badge: 'Wkrótce — Faza 2',
+    badge: 'Wkrótce, Faza 2',
   },
 ];

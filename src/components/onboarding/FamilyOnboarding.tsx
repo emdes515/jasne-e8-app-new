@@ -6,11 +6,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  BookType,
-  Calculator,
   Check,
   ExternalLink,
-  Globe,
   LogIn,
   ShieldCheck,
   Shuffle,
@@ -37,48 +34,45 @@ import type {
 import { CloudAccountModal } from '../auth/CloudAccountModal';
 import { ONBOARDING_DRAFT_KEY } from '../auth/useCloudAuthUser';
 import { JasneLogo } from '../brand/JasneLogo';
+import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
 import styles from './familyOnboarding.module.css';
 
-const STEPS = ['Przedmiot E8', 'Twój plan i Lumi', 'Wiek i start'] as const;
+const STEPS = ['Przedmiot', 'Plan i Lumi', 'Wiek i start'] as const;
 
 type StarterColorId = Extract<LumiColorSchemeId, 'gold_spark' | 'blue_wave' | 'emerald_pulse'>;
 
 const SUBJECT_OPTIONS: ReadonlyArray<{
   id: SubjectId;
   label: string;
-  description: string;
+  subtitle: string;
   tone: 'math' | 'polish' | 'english';
-  icon: typeof Calculator;
 }> = [
   {
     id: 'math',
     label: 'Matematyka',
-    description: 'Lekcje Bento, zadania CKE i 1. lekcja dostępna od razu.',
+    subtitle: 'Liczby i geometria',
     tone: 'math',
-    icon: Calculator,
   },
   {
     id: 'polish',
     label: 'Język polski',
-    description: 'Lektury, gramatyka i wypracowanie. Sprawdź mapę tematów.',
+    subtitle: 'Lektury i pisanie',
     tone: 'polish',
-    icon: BookType,
   },
   {
     id: 'english',
     label: 'Język angielski',
-    description: 'Słownictwo, funkcje językowe i struktury E8 na jednej mapie.',
+    subtitle: 'Słownictwo i dialogi',
     tone: 'english',
-    icon: Globe,
   },
 ];
 
 const STAGE_OPTIONS: ReadonlyArray<{ id: StudyStageId; label: string; caption: string }> = [
   { id: 'grade8', label: 'Klasa 8', caption: 'Egzamin w tym roku' },
   { id: 'grade7', label: 'Klasa 7', caption: 'Spokojny start' },
-  { id: 'revision', label: 'Powtórka', caption: 'Szybkie utrwalenie' },
+  { id: 'revision', label: 'Powtórka', caption: 'Szybka rozgrzewka' },
 ];
 
 const DAILY_GOAL_OPTIONS: ReadonlyArray<{ minutes: DailyGoalMinutes; label: string; caption: string }> = [
@@ -119,66 +113,63 @@ function getSubjectLabel(subjectId: SubjectId): string {
   return SUBJECT_OPTIONS.find((item) => item.id === subjectId)?.label ?? 'Matematyka';
 }
 
-function getStageLabel(stageId: StudyStageId): string {
-  return STAGE_OPTIONS.find((item) => item.id === stageId)?.label ?? 'Klasa 8';
-}
-
-function getAgeSummaryLabel(ageBracket: AgeBracket | null, adultConsentPath: ConsentPath): string {
-  if (!ageBracket) return '—';
-  if (ageBracket === 'under_13') return '< 13 lat · lokalnie / opiekun';
-  if (ageBracket === 'age_13_15') return '13–15 lat · lokalnie / opiekun';
-  if (ageBracket === 'age_16_17') return '16–17 lat · darmowe konto';
+function getShortLegalSummary(
+  ageBracket: AgeBracket,
+  adultConsentPath: ConsentPath,
+): string {
+  if (ageBracket === 'under_13' || ageBracket === 'age_13_15') {
+    return '1. lekcję sprawdzisz bez konta. Stałe konto zakłada rodzic lub opiekun (art. 8 RODO).';
+  }
+  if (ageBracket === 'age_16_17') {
+    return 'Darmowe konto założysz samodzielnie (16+). Plany Pro wymagają 18+ lub opiekuna.';
+  }
   return adultConsentPath === 'guardian_for_minor'
-    ? 'Opiekun ucznia (< 16 lat)'
-    : 'Samodzielnie (18+)';
+    ? 'Zakładasz konto dla ucznia poniżej 16 lat jako rodzic lub opiekun.'
+    : 'Pełna samodzielność: własne konto, nauka i ustawienia prywatności.';
 }
 
 function getLumiSpeech(params: {
   step: number;
   selectedSubject: SubjectId;
   starterColor: StarterColorId;
-  dailyGoalMinutes: DailyGoalMinutes;
   ageBracket: AgeBracket | null;
   adultConsentPath: ConsentPath;
 }): string {
-  const { step, selectedSubject, starterColor, dailyGoalMinutes, ageBracket, adultConsentPath } = params;
+  const { step, selectedSubject, starterColor, ageBracket, adultConsentPath } = params;
 
   if (step === 0) {
     if (selectedSubject === 'polish') {
-      return 'Świetny wybór! Pokażę Ci plan działów z języka polskiego, a interaktywną 1. lekcję z zadaniami możesz w każdej chwili uruchomić w matematyce.';
+      return 'Świetny wybór! Zaczynamy od planu z polskiego.';
     }
     if (selectedSubject === 'english') {
-      return 'Dobry kierunek! Pokażę Ci plan działów z języka angielskiego, a interaktywną 1. lekcję z zadaniami możesz w każdej chwili uruchomić w matematyce.';
+      return 'Nice! Zaczynamy od planu z angielskiego.';
     }
-    return 'Cześć! Jestem Lumi i przeprowadzę Cię przez cały Egzamin Ósmoklasisty. W matematyce możemy od razu uruchomić 1. lekcję z zadaniami.';
+    return 'Cześć! Wybierz przedmiot, a ruszymy od razu.';
   }
 
   if (step === 1) {
     if (starterColor === 'blue_wave') {
-      return `Błękitna Fala: pełen spokój przed egzaminem! Cel ${dailyGoalMinutes} min dziennie to świetny rytm do E8.`;
+      return 'Błękitna Fala to spokojny styl do nauki.';
     }
     if (starterColor === 'emerald_pulse') {
-      return `Szmaragdowy Impuls dodaje energii do zadań! Ustaw ${dailyGoalMinutes} min dziennie i wybierz ksywkę, żebym wiedział, jak się do Ciebie zwracać.`;
+      return 'Szmaragdowy Impuls daje dobrą energię!';
     }
-    return `Złota Iskra to mój klasyczny blask! Wybierz etap, cel ${dailyGoalMinutes} min dziennie i ksywkę. Dopasujemy naukę pod Ciebie.`;
+    return 'Złota Iskra! Ustaw rytm dnia i swoją ksywkę.';
   }
 
   if (!ageBracket) {
-    return 'Ostatni krok: wybierz przedział wieku. Dopasujemy zasady startu do polskich przepisów, bez pytania o datę urodzenia.';
+    return 'Ostatni krok. Wybierz przedział wieku.';
   }
-  if (ageBracket === 'under_13') {
-    return 'Pierwszą lekcję możesz zrobić od razu lokalnie bez konta. Pełne konto założysz wspólnie z rodzicem lub opiekunem.';
-  }
-  if (ageBracket === 'age_13_15') {
-    return 'Możesz od razu zacząć lokalnie bez konta. Do założenia stałego konta zaprosimy rodzica lub opiekuna. Tak wymagają przepisy RODO w Polsce.';
+  if (ageBracket === 'under_13' || ageBracket === 'age_13_15') {
+    return '1. lekcję zrobisz od razu, a konto założysz z opiekunem.';
   }
   if (ageBracket === 'age_16_17') {
-    return 'Masz już 16+ lat, więc darmowe konto możesz założyć samodzielnie i odblokować kolejne lekcje. Plan Pro będzie dostępny od 18 lat lub przez opiekuna.';
+    return 'Masz 16+, więc darmowe konto założysz samodzielnie.';
   }
   if (adultConsentPath === 'guardian_for_minor') {
-    return 'Dzień dobry! Jako rodzic lub opiekun założysz tu konto dla ucznia z pełną przejrzystością zasad nauki i prywatności.';
+    return 'Tryb opiekuna gotowy do założenia konta ucznia.';
   }
-  return 'Wszystko masz pod pełną kontrolą. Możesz od razu założyć konto i uczyć się w swoim tempie albo najpierw sprawdzić 1. lekcję.';
+  return 'Wszystko gotowe. Możesz zaczynać naukę!';
 }
 
 function loadOnboardingDraft(): Record<string, unknown> {
@@ -380,7 +371,7 @@ export function FamilyOnboarding() {
     const check = validateNickname(nickname);
     if (!check.valid) {
       playSound('wrong');
-      setNicknameError(check.error ?? 'Wpisz poprawną ksywkę (2–20 znaków).');
+      setNicknameError(check.error ?? 'Wpisz poprawną ksywkę (2 do 20 znaków).');
       nickInputRef.current?.focus();
       return;
     }
@@ -425,11 +416,10 @@ export function FamilyOnboarding() {
         step,
         selectedSubject,
         starterColor,
-        dailyGoalMinutes,
         ageBracket,
         adultConsentPath,
       }),
-    [adultConsentPath, ageBracket, dailyGoalMinutes, selectedSubject, starterColor, step]
+    [adultConsentPath, ageBracket, selectedSubject, starterColor, step]
   );
 
   const selectedAgeRule = ageBracket ? getAgeBracketRule(ageBracket) : null;
@@ -468,18 +458,18 @@ export function FamilyOnboarding() {
       </header>
 
       <div className={styles.workspace}>
-        <aside className={styles.art} data-color={starterColor} aria-label="Przewodnik Lumi i podsumowanie planu">
+        <aside className={styles.art} data-color={starterColor} aria-label="Przewodnik Lumi">
           <div className={styles.stageHero}>
             <div className={styles.mascotWrap} aria-hidden="true">
               <motion.div
                 key={`${step}-${starterColor}`}
                 className={styles.lumi}
-                initial={reduced ? false : { y: 8, scale: 0.96, opacity: 0.85 }}
+                initial={reduced ? false : { y: 6, scale: 0.96, opacity: 0.9 }}
                 animate={{ y: 0, scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 24 }}
               >
                 <LumiMascot
-                  size="md"
+                  size="sm"
                   mood={lumiMood}
                   loadout={{ colorScheme: starterColor }}
                   tutorScholarCap={step === 0}
@@ -501,87 +491,61 @@ export function FamilyOnboarding() {
               </div>
             </div>
           </div>
-
-          <dl className={styles.planSummary} aria-label="Podsumowanie wybranego planu">
-            <div>
-              <dt>Przedmiot</dt>
-              <dd>{selectedSubjectLabel}</dd>
-            </div>
-            <div>
-              <dt>Etap</dt>
-              <dd>{getStageLabel(studyStage)}</dd>
-            </div>
-            <div>
-              <dt>Cel dzienny</dt>
-              <dd>{dailyGoalMinutes} min</dd>
-            </div>
-            <div>
-              <dt>Wiek i tryb</dt>
-              <dd>{getAgeSummaryLabel(ageBracket, adultConsentPath)}</dd>
-            </div>
-          </dl>
         </aside>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
             key={step}
             className={styles.card}
-            initial={reduced ? false : { opacity: 0, x: 12 }}
+            initial={reduced ? false : { opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduced ? undefined : { opacity: 0, x: -8 }}
-            transition={{ duration: reduced ? 0 : 0.2 }}
+            transition={{ duration: reduced ? 0 : 0.18 }}
             aria-labelledby={`family-step-${step}`}
           >
             {step === 0 && (
               <>
                 <div className={styles.headingBlock}>
                   <h1 id="family-step-0" data-step={0} tabIndex={-1} ref={setHeadingRef}>
-                    Egzamin Ósmoklasisty.<em>Krok po kroku z Lumi.</em>
+                    Wybierz przedmiot na start
                   </h1>
-                  <p className={styles.lead}>
-                    Przygotuj się do Egzaminu Ósmoklasisty. Dziś ćwiczysz matematykę z kartami
-                    teorii Bento i zadaniami CKE, a dla języka polskiego i angielskiego masz już
-                    pełny plan działów.
-                  </p>
                 </div>
 
-                <div className={styles.sectionBlock}>
-                  <span className={styles.sectionLabel}>Wybierz przedmiot na start</span>
-                  <div className={styles.subjectGrid} role="group" aria-label="Przedmioty Egzaminu Ósmoklasisty">
-                    {SUBJECT_OPTIONS.map((subject) => {
-                      const Icon = subject.icon;
-                      const active = selectedSubject === subject.id;
-                      return (
-                        <button
-                          key={subject.id}
-                          type="button"
-                          className={styles.subjectCard}
-                          data-tone={subject.tone}
-                          aria-pressed={active}
-                          onClick={() => {
-                            playSound('tap');
-                            setSelectedSubject(subject.id);
-                          }}
-                        >
-                          <span className={styles.subjectIcon} aria-hidden="true">
-                            <Icon size={20} />
-                          </span>
-                          <span className={styles.subjectBody}>
-                            <strong>{subject.label}</strong>
-                            <small>{subject.description}</small>
-                          </span>
-                          <span className={styles.subjectCheck} aria-hidden="true">
-                            {active ? <Check size={16} strokeWidth={3} /> : null}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className={styles.subjectGrid} role="group" aria-label="Przedmioty Egzaminu Ósmoklasisty">
+                  {SUBJECT_OPTIONS.map((subject) => {
+                    const active = selectedSubject === subject.id;
+                    return (
+                      <button
+                        key={subject.id}
+                        type="button"
+                        className={styles.subjectCard}
+                        data-tone={subject.tone}
+                        aria-pressed={active}
+                        onClick={() => {
+                          playSound('tap');
+                          setSelectedSubject(subject.id);
+                        }}
+                      >
+                        <SubjectBadgeSvg
+                          subject={subject.id}
+                          size={42}
+                          className={styles.subjectBadge}
+                        />
+                        <span className={styles.subjectBody}>
+                          <strong>{subject.label}</strong>
+                          <small>{subject.subtitle}</small>
+                        </span>
+                        <span className={styles.subjectCheck} aria-hidden="true">
+                          {active ? <Check size={15} strokeWidth={3} /> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <div className={styles.ctaStack}>
                   <TactileButton fullWidth size="lg" onClick={() => goTo(1)}>
-                    <span>Dalej: dopasuj swój plan</span>
+                    <span>Dalej: Twój plan</span>
                     <ArrowRight size={19} aria-hidden="true" />
                   </TactileButton>
 
@@ -592,7 +556,7 @@ export function FamilyOnboarding() {
                     onClick={() => finish({ startFirstLesson: true, subjectOverride: 'math' })}
                   >
                     <BookOpen size={18} aria-hidden="true" />
-                    <span>Zacznij 1. lekcję od razu (bez konta)</span>
+                    <span>Zacznij 1. lekcję od razu</span>
                   </TactileButton>
                 </div>
 
@@ -603,7 +567,7 @@ export function FamilyOnboarding() {
                     onClick={handleJumpAsGuardian}
                   >
                     <ShieldCheck size={16} aria-hidden="true" />
-                    <span>Jestem rodzicem / opiekunem</span>
+                    <span>Jestem opiekunem</span>
                   </button>
                   <button
                     type="button"
@@ -621,15 +585,13 @@ export function FamilyOnboarding() {
               <>
                 <div className={styles.headingBlock}>
                   <h2 id="family-step-1" data-step={1} tabIndex={-1} ref={setHeadingRef}>
-                    Dopasuj swój plan i Lumi
+                    Twój plan i Lumi
                   </h2>
-                  <p className={styles.lead}>
-                    Ustaw tempo nauki oraz wygląd swojego przewodnika. Wszystko zmienisz później w Profilu.
-                  </p>
+                  <p className={styles.lead}>Zmienisz wszystko później w Profilu.</p>
                 </div>
 
                 <div className={styles.sectionBlock}>
-                  <span className={styles.sectionLabel}>Etap przygotowań E8</span>
+                  <span className={styles.sectionLabel}>Etap</span>
                   <div className={styles.choiceGrid} role="group" aria-label="Etap przygotowań E8">
                     {STAGE_OPTIONS.map((stage) => (
                       <button
@@ -650,7 +612,7 @@ export function FamilyOnboarding() {
                 </div>
 
                 <div className={styles.sectionBlock}>
-                  <span className={styles.sectionLabel}>Dzienny cel nauki</span>
+                  <span className={styles.sectionLabel}>Cel dzienny</span>
                   <div className={styles.choiceGrid} role="group" aria-label="Dzienny cel nauki">
                     {DAILY_GOAL_OPTIONS.map((goal) => (
                       <button
@@ -671,7 +633,7 @@ export function FamilyOnboarding() {
                 </div>
 
                 <div className={styles.sectionBlock}>
-                  <span className={styles.sectionLabel}>Wygląd Twojej postaci Lumi</span>
+                  <span className={styles.sectionLabel}>Styl Lumi</span>
                   <div className={styles.colorGrid} role="group" aria-label="Kolor startowy Lumi">
                     {STARTER_COLORS.map((color) => {
                       const active = starterColor === color.id;
@@ -685,7 +647,7 @@ export function FamilyOnboarding() {
                           onClick={() => handleColorSelect(color.id)}
                         >
                           <span className={styles.swatch} data-tone={color.tone} aria-hidden="true">
-                            {active ? <Check size={13} strokeWidth={3} /> : null}
+                            {active ? <Check size={12} strokeWidth={3} /> : null}
                           </span>
                           <span>{color.label}</span>
                         </button>
@@ -719,11 +681,11 @@ export function FamilyOnboarding() {
                       onClick={handleRandomNickname}
                     >
                       <Shuffle size={16} aria-hidden="true" />
-                      <span>Wylosuj</span>
+                      <span>Losuj</span>
                     </button>
                   </div>
                   <p id={nickHintId} className={styles.fieldHint}>
-                    Nie wpisuj imienia i nazwiska. Użyj ksywki.
+                    Bez imienia i nazwiska.
                   </p>
                   {nicknameError && (
                     <p id={nickErrorId} role="alert" className={styles.fieldError}>
@@ -733,7 +695,7 @@ export function FamilyOnboarding() {
                 </div>
 
                 <TactileButton fullWidth size="lg" onClick={handleStep2Next}>
-                  <span>Dalej: wiek i zasady startu</span>
+                  <span>Dalej: wiek i start</span>
                   <ArrowRight size={19} aria-hidden="true" />
                 </TactileButton>
               </>
@@ -743,11 +705,10 @@ export function FamilyOnboarding() {
               <>
                 <div className={styles.headingBlock}>
                   <h2 id="family-step-2" data-step={2} tabIndex={-1} ref={setHeadingRef}>
-                    Wiek i zasady startu
+                    Wiek i start
                   </h2>
                   <p className={styles.lead}>
-                    Wybierz przedział wieku. Dopasujemy sposób rozpoczęcia nauki i zakładania konta
-                    do polskich przepisów (RODO i Kodeks cywilny), bez zbierania daty urodzenia.
+                    Wybierz przedział wieku. Nie pytamy o datę urodzenia.
                   </p>
                 </div>
 
@@ -794,19 +755,20 @@ export function FamilyOnboarding() {
                 {!selectedAgeRule ? (
                   <div className={styles.neutralNotice} role="status">
                     <ShieldCheck size={18} aria-hidden="true" />
-                    <p>
-                      Wybierz jeden z powyższych przedziałów wieku, aby zobaczyć dopasowane zasady
-                      startu i przejść dalej.
-                    </p>
+                    <p>Wybierz przedział wieku, aby przejść dalej.</p>
                   </div>
                 ) : (
                   <div className={styles.legalPanel}>
                     <div className={styles.legalCard} aria-live="polite">
                       <div className={styles.legalHeader}>
-                        <ShieldCheck size={18} aria-hidden="true" />
+                        <ShieldCheck size={17} aria-hidden="true" />
                         <h3>{selectedAgeRule.legalTitle}</h3>
                       </div>
-                      <p>{selectedAgeRule.legalExplanation}</p>
+                      <p>{getShortLegalSummary(selectedAgeRule.id, adultConsentPath)}</p>
+                      <details className={styles.legalDetails}>
+                        <summary>Szczegóły prawne (RODO i KC)</summary>
+                        <p>{selectedAgeRule.legalExplanation}</p>
+                      </details>
                     </div>
 
                     {ageBracket === 'adult_or_guardian' && (
@@ -826,8 +788,8 @@ export function FamilyOnboarding() {
                               setAdultConsentPath('guardian_for_minor');
                             }}
                           >
-                            <strong>Zakładam konto dla ucznia (&lt; 16 lat)</strong>
-                            <small>Konto i zgoda opiekuna prawnego</small>
+                            <strong>Dla ucznia (&lt; 16 lat)</strong>
+                            <small>Konto zakłada opiekun</small>
                           </button>
                           <button
                             type="button"
@@ -838,7 +800,7 @@ export function FamilyOnboarding() {
                               setAdultConsentPath('self_16_plus');
                             }}
                           >
-                            <strong>Uczę się samodzielnie (18+)</strong>
+                            <strong>Dla siebie (18+)</strong>
                             <small>Pełne konto własne</small>
                           </button>
                         </div>
@@ -855,7 +817,7 @@ export function FamilyOnboarding() {
                               onClick={() => finish({ startFirstLesson: true })}
                             >
                               <BookOpen size={19} aria-hidden="true" />
-                              <span>Zacznij 1. lekcję lokalnie (bez konta)</span>
+                              <span>Start: 1. lekcja bez konta</span>
                             </TactileButton>
                           ) : (
                             <>
@@ -867,7 +829,7 @@ export function FamilyOnboarding() {
                                 }
                               >
                                 <BookOpen size={19} aria-hidden="true" />
-                                <span>Zobacz plan: {selectedSubjectLabel}</span>
+                                <span>Start: plan {selectedSubjectLabel}</span>
                               </TactileButton>
                               <TactileButton
                                 fullWidth
@@ -877,7 +839,7 @@ export function FamilyOnboarding() {
                                   finish({ startFirstLesson: true, subjectOverride: 'math' })
                                 }
                               >
-                                <span>Lub uruchom 1. lekcję z matematyki</span>
+                                <span>1. lekcja z matematyki</span>
                               </TactileButton>
                             </>
                           )}
@@ -896,7 +858,7 @@ export function FamilyOnboarding() {
                             }
                           >
                             <UserCheck size={18} aria-hidden="true" />
-                            <span>Jest ze mną rodzic: załóż konto opiekuna</span>
+                            <span>Załóż konto z opiekunem</span>
                           </TactileButton>
                         </>
                       )}
@@ -916,7 +878,7 @@ export function FamilyOnboarding() {
                             }
                           >
                             <UserCheck size={19} aria-hidden="true" />
-                            <span>Załóż darmowe konto (16+) i zacznij</span>
+                            <span>Załóż darmowe konto i zacznij</span>
                           </TactileButton>
 
                           <TactileButton
@@ -932,8 +894,8 @@ export function FamilyOnboarding() {
                             <BookOpen size={18} aria-hidden="true" />
                             <span>
                               {selectedSubject === 'math'
-                                ? 'Najpierw sprawdź 1. lekcję bez konta'
-                                : `Najpierw zobacz plan: ${selectedSubjectLabel}`}
+                                ? 'Start bez konta (1. lekcja)'
+                                : `Start bez konta: ${selectedSubjectLabel}`}
                             </span>
                           </TactileButton>
                         </>
@@ -954,7 +916,7 @@ export function FamilyOnboarding() {
                             }
                           >
                             <UserCheck size={19} aria-hidden="true" />
-                            <span>Załóż konto i przejdź do nauki</span>
+                            <span>Załóż konto i zacznij</span>
                           </TactileButton>
 
                           <TactileButton
@@ -970,8 +932,8 @@ export function FamilyOnboarding() {
                             <BookOpen size={18} aria-hidden="true" />
                             <span>
                               {selectedSubject === 'math'
-                                ? 'Sprawdź 1. lekcję bez konta'
-                                : `Zobacz plan: ${selectedSubjectLabel} (bez konta)`}
+                                ? 'Start bez konta (1. lekcja)'
+                                : `Start bez konta: ${selectedSubjectLabel}`}
                             </span>
                           </TactileButton>
                         </>
@@ -987,7 +949,7 @@ export function FamilyOnboarding() {
                     rel="noopener noreferrer"
                     className={styles.legalLink}
                   >
-                    <span>Polityka prywatności i RODO</span>
+                    <span>Prywatność i RODO</span>
                     <ExternalLink size={14} aria-hidden="true" />
                   </a>
                   <a
@@ -996,7 +958,7 @@ export function FamilyOnboarding() {
                     rel="noopener noreferrer"
                     className={styles.legalLink}
                   >
-                    <span>Informacje dla opiekunów</span>
+                    <span>Dla opiekunów</span>
                     <ExternalLink size={14} aria-hidden="true" />
                   </a>
                 </nav>

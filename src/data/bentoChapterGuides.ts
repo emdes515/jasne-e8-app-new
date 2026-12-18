@@ -65,7 +65,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Kolejność zmian procentowych',
+      title: 'Pułapka E8, Kolejność zmian procentowych',
       subtitle: 'Najczęstszy błąd przy podwójnych obniżkach i podwyżkach',
       trap: {
         wrongTitle: 'ŹLE (dodawanie procentów)',
@@ -84,7 +84,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
       title: 'Potęgi, pierwiastki i notacja wykładnicza',
       subtitle: 'Szybkie upraszczanie wyrażeń bez liczenia wielkich liczb',
       bullets: [
-        '**Zero i jeden w wykładniku:** $a^0 = 1$ dla każdego $a \\neq 0$, oraz $a^1 = a$. Ujemna liczba do potęgi parzystej daje wynik dodatni, a do nieparzystej — ujemny.',
+        '**Zero i jeden w wykładniku:** $a^0 = 1$ dla każdego $a \\neq 0$, oraz $a^1 = a$. Ujemna liczba do potęgi parzystej daje wynik dodatni, a do nieparzystej, ujemny.',
         '**Sprowadzanie do wspólnej podstawy:** zamieniaj $4 = 2^2$, $8 = 2^3$, $9 = 3^2$, $27 = 3^3$, $25 = 5^2$, aby połączyć potęgi.',
         '**Pierwiastki:** $\\sqrt{a}$ istnieje dla $a \\ge 0$ i wynik jest nieujemny; $\\sqrt[3]{a}$ istnieje również dla liczb ujemnych (np. $\\sqrt[3]{-8} = -2$).',
         '**Notacja wykładnicza:** $a \\cdot 10^k$, gdzie $1 \\le a < 10$ oraz $k \\in \\mathbb{Z}$ (np. $0{,}0045 = 4{,}5 \\cdot 10^{-3}$).',
@@ -139,7 +139,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Minus bez nawiasu i suma pod pierwiastkiem',
+      title: 'Pułapka E8, Minus bez nawiasu i suma pod pierwiastkiem',
       subtitle: 'Dwa błędy, które kosztują najwięcej punktów',
       trap: {
         wrongTitle: 'ŹLE',
@@ -213,7 +213,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Minus przed ułamkiem i nawiasem',
+      title: 'Pułapka E8, Minus przed ułamkiem i nawiasem',
       subtitle: 'Uważaj na zmianę znaków wszystkich wyrazów w liczniku',
       trap: {
         wrongTitle: 'ŹLE (zmiana znaku tylko pierwszego wyrazu)',
@@ -235,7 +235,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
         '**Kąty:** przyległe dają w sumie $180^\\circ$, wierzchołkowe są równe, a przy prostych równoległych kąty odpowiadające i naprzemianległe mają równe miary.',
         '**Trójkąt:** suma kątów wewnętrznych wynosi zawsze $180^\\circ$, a najdłuższy bok musi być krótszy od sumy dwóch pozostałych ($a + b > c$).',
         '**Twierdzenie Pitagorasa:** działa wyłącznie w trójkącie prostokątnym; przeciwprostokątna $c$ leży naprzeciw kąta $90^\\circ$.',
-        '**Trójki pitagorejskie:** zapamiętaj $(3, 4, 5)$, $(6, 8, 10)$, $(5, 12, 13)$ — oszczędzają mnóstwo czasu w zadaniach zamkniętych!',
+        '**Trójki pitagorejskie:** zapamiętaj $(3, 4, 5)$, $(6, 8, 10)$, $(5, 12, 13)$, oszczędzają mnóstwo czasu w zadaniach zamkniętych!',
       ],
     },
     {
@@ -281,7 +281,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Mylenie przyprostokątnej z przeciwprostokątną',
+      title: 'Pułapka E8, Mylenie przyprostokątnej z przeciwprostokątną',
       subtitle: 'Nie każda szukana krawędź stoi po prawej stronie wzoru',
       trap: {
         wrongTitle: 'ŹLE (dodawanie kwadratu przeciwprostokątnej)',
@@ -289,7 +289,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
         wrongNote: 'Najdłuższy bok ($c = 13$) zawsze stoi sam po stronie $= c^2$. Gdy szukasz przyprostokątnej, musisz ODEJMOWAĆ.',
         rightTitle: 'DOBRZE (odejmowanie od kwadratu c)',
         rightMath: 'b^2 = 13^2 - 5^2 = 169 - 25 = 144 \\implies b = 12',
-        rightNote: 'Zawsze najpierw wskaż kąt $90^\\circ$ i bok naprzeciwko niego — to jest Twoje $c$.',
+        rightNote: 'Zawsze najpierw wskaż kąt $90^\\circ$ i bok naprzeciwko niego, to jest Twoje $c$.',
       },
     },
   ],
@@ -355,7 +355,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Wysokość a ramię i kolejność współrzędnych',
+      title: 'Pułapka E8, Wysokość a ramię i kolejność współrzędnych',
       subtitle: 'Dwa klasyczne potknięcia w zadaniach z geometrii',
       trap: {
         wrongTitle: 'ŹLE (ramię jako wysokość lub zamiana x z y)',
@@ -371,7 +371,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
   math_ch06: [
     {
       id: 'essence',
-      title: 'Bryły — graniastosłupy i ostrosłupy',
+      title: 'Bryły, graniastosłupy i ostrosłupy',
       subtitle: 'Stereometria na egzaminie ósmoklasisty',
       bullets: [
         '**Graniastosłup prosty:** ma dwie równoległe, przystające podstawy i ściany boczne będące prostokątami; liczba krawędzi podstawy $n$ daje $3n$ krawędzi i $2n$ wierzchołków.',
@@ -429,7 +429,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Brak 1/3 w ostrosłupie i jednostki objętości',
+      title: 'Pułapka E8, Brak 1/3 w ostrosłupie i jednostki objętości',
       subtitle: 'Dwa najczęstsze powody utraty punktów w stereometrii',
       trap: {
         wrongTitle: 'ŹLE',
@@ -450,7 +450,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
       bullets: [
         '**Średnia arytmetyczna:** suma wszystkich danych podzielona przez ich liczbę. Jeśli znasz średnią $n$ liczb, od razu znasz ich sumę: $S = \\bar{x} \\cdot n$.',
         '**Wykresy i diagramy:** sprawdzaj dokładnie legendę, jednostki na osiach (np. tysiące, procenty) i skalę słupków.',
-        '**Diagram kołowy:** cały okrąg to $100\\%$ i jednocześnie $360^\\circ$ — czyli $1\\% = 3{,}6^\\circ$, a $10\\% = 36^\\circ$.',
+        '**Diagram kołowy:** cały okrąg to $100\\%$ i jednocześnie $360^\\circ$, czyli $1\\% = 3{,}6^\\circ$, a $10\\% = 36^\\circ$.',
         '**Prawdopodobieństwo:** wartość $P(A)$ zawsze spełnia $0 \\le P(A) \\le 1$; wynik podawaj w ułamku nieskracalnym (lub zgodnie z poleceniem).',
       ],
     },
@@ -503,7 +503,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     },
     {
       id: 'trap',
-      title: 'Pułapka E8 — Średnia ze średnich i wynik > 1',
+      title: 'Pułapka E8, Średnia ze średnich i wynik > 1',
       subtitle: 'Nie uśredniaj średnich o różnych liczebnościach!',
       trap: {
         wrongTitle: 'ŹLE (średnia z samych średnich)',
