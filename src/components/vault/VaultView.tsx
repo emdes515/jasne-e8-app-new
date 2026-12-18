@@ -500,11 +500,10 @@ export function VaultView({
                       className={`p-4 study-panel flex items-start justify-between gap-3 min-w-0 ${CARD_LIP}`}
                     >
                       <div className="space-y-1.5 min-w-0 [overflow-wrap:anywhere]">
-                        <div className="text-xs font-bold text-[var(--text-secondary)]">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                           <span className="text-[var(--accent-text)]">
                             {subMeta.name}
                           </span>
-                          <span aria-hidden="true"> · </span>
                           <span>{task.topicTag}</span>
                         </div>
                         <div className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">
@@ -601,11 +600,10 @@ export function VaultView({
                       className={`p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 ${CARD_LIP}`}
                     >
                       <div className="space-y-1.5 min-w-0 [overflow-wrap:anywhere]">
-                        <div className="text-xs font-bold text-[var(--text-secondary)]">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                           <span className="text-[var(--danger)]">
                             {subMeta.name}
                           </span>
-                          <span aria-hidden="true"> · </span>
                           <span>{task.topicTag}</span>
                         </div>
                         <div className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">
