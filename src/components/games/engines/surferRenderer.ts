@@ -8,7 +8,13 @@
 // - Stała pula 24 cząsteczek (zero alokacji w gorącej pętli),
 // - Tryb prefers-reduced-motion: bez cyklu biegu, linii pędu i pulsowania.
 
-import type { LumiColorSchemeId, LumiLoadout, SubjectId } from '../../../types/domain';
+import type {
+  LumiColorSchemeId,
+  LumiLoadout,
+  SubjectId,
+  ThemeMode,
+} from '../../../types/domain';
+import { getComboMultiplier } from '../../../lib/gamification';
 import {
   SURFER_VISIBLE_DEPTH_M,
   type SurferLane,
@@ -17,26 +23,167 @@ import {
 } from '../../../lib/surfer/engine';
 import { easeInOutCubic, easeOutBack, easeRunPhase } from './surferMotion';
 
-const PALETTE = {
-  laneDivider: 'rgba(255, 255, 255, 0.45)',
-  laneHighlight: 'rgba(255, 255, 255, 0.18)',
-  rulerInk: '#F8FAFC',
-  groundBand: 'rgba(15, 23, 42, 0.05)',
-  gateFrame: '#5B4BC4',
-  gateFill: 'rgba(255, 255, 255, 0.95)',
-  gateActiveFrame: '#C98A00',
-  gateActiveFill: '#FFE14D',
-  gateText: '#1E1B4B',
-  obstacleFill: '#BE123C',
-  obstacleStripe: '#FEF08A',
-  success: '#047857',
-  danger: '#BE123C',
-  accent: '#FFC61A',
-  shadow: 'rgba(15, 23, 42, 0.30)',
-  geometryFace: '#2E2670',
+interface SurferPalette {
+  laneDivider: string;
+  laneHighlight: string;
+  laneActiveTint: string;
+  laneActiveEdge: string;
+  rulerInk: string;
+  groundBand: string;
+  gateFrame: string;
+  gateFill: string;
+  gateActiveFrame: string;
+  gateActiveFill: string;
+  gateActiveOuter: string;
+  gateActiveBevel: string;
+  gateActiveLip: string;
+  gateActiveText: string;
+  gateText: string;
+  gatePillBg: string;
+  gatePillBorder: string;
+  gatePillLip: string;
+  gatePillText: string;
+  gatePillTextStroke: string;
+  gateHitFill: string;
+  gateHitLip: string;
+  gateHitOuter: string;
+  gateHitText: string;
+  gateHitTextStroke: string;
+  gateMissFill: string;
+  gateMissLip: string;
+  gateMissOuter: string;
+  gateMissText: string;
+  gateMissTextStroke: string;
+  gateDropShadow: string;
+  comboRing: string;
+  comboBadgeBg: string;
+  comboBadgeText: string;
+  shieldAlertBg: string;
+  shieldAlertBorder: string;
+  shieldAlertText: string;
+  obstacleFill: string;
+  obstacleStripe: string;
+  obstacleBadgeOutline: string;
+  success: string;
+  danger: string;
+  accent: string;
+  shadow: string;
+  geometryFace: string;
+  vignetteRgb: string;
+  vignetteBaseAlpha: number;
+  vignetteFogAlpha: number;
+}
+
+const THEME_PALETTES: Record<ThemeMode, SurferPalette> = {
+  dark: {
+    laneDivider: 'rgba(255, 255, 255, 0.45)',
+    laneHighlight: 'rgba(255, 255, 255, 0.18)',
+    laneActiveTint: 'rgba(242, 202, 36, 0.18)',
+    laneActiveEdge: 'rgba(247, 215, 76, 0.55)',
+    rulerInk: '#F8FAFC',
+    groundBand: 'rgba(15, 23, 42, 0.05)',
+    gateFrame: '#64748B',
+    gateFill: '#11192B',
+    gateActiveFrame: '#B5920A',
+    gateActiveFill: '#F2CA24',
+    gateActiveOuter: '#080C16',
+    gateActiveBevel: '#FFF3AB',
+    gateActiveLip: '#B5920A',
+    gateActiveText: '#080C16',
+    gateText: '#F8FAFC',
+    gatePillBg: '#11192B',
+    gatePillBorder: '#64748B',
+    gatePillLip: '#050811',
+    gatePillText: '#F8FAFC',
+    gatePillTextStroke: 'rgba(5, 8, 17, 0.88)',
+    gateHitFill: '#10B981',
+    gateHitLip: '#047857',
+    gateHitOuter: '#052E16',
+    gateHitText: '#FFFFFF',
+    gateHitTextStroke: 'rgba(4, 120, 87, 0.9)',
+    gateMissFill: '#F43F5E',
+    gateMissLip: '#BE123C',
+    gateMissOuter: '#4C0519',
+    gateMissText: '#FFFFFF',
+    gateMissTextStroke: 'rgba(136, 19, 55, 0.9)',
+    gateDropShadow: 'rgba(5, 8, 17, 0.56)',
+    comboRing: '#F7D74C',
+    comboBadgeBg: '#F97316',
+    comboBadgeText: '#FFFFFF',
+    shieldAlertBg: '#BE123C',
+    shieldAlertBorder: '#FECDD3',
+    shieldAlertText: '#FFFFFF',
+    obstacleFill: '#BE123C',
+    obstacleStripe: '#FEF08A',
+    obstacleBadgeOutline: '#080C16',
+    success: '#047857',
+    danger: '#BE123C',
+    accent: '#FFC61A',
+    shadow: 'rgba(15, 23, 42, 0.34)',
+    geometryFace: '#2E2670',
+    vignetteRgb: '4, 7, 14',
+    vignetteBaseAlpha: 0.30,
+    vignetteFogAlpha: 0.45,
+  },
+  light: {
+    laneDivider: 'rgba(255, 255, 255, 0.55)',
+    laneHighlight: 'rgba(255, 255, 255, 0.22)',
+    laneActiveTint: 'rgba(236, 196, 42, 0.24)',
+    laneActiveEdge: 'rgba(158, 124, 0, 0.58)',
+    rulerInk: '#F8FAFC',
+    groundBand: 'rgba(15, 23, 42, 0.05)',
+    gateFrame: '#334155',
+    gateFill: '#FFFFFF',
+    gateActiveFrame: '#9E7C00',
+    gateActiveFill: '#ECC42A',
+    gateActiveOuter: '#1E293B',
+    gateActiveBevel: '#FFF3AB',
+    gateActiveLip: '#9E7C00',
+    gateActiveText: '#0F172A',
+    gateText: '#0F172A',
+    gatePillBg: '#FFFFFF',
+    gatePillBorder: '#334155',
+    gatePillLip: '#64748B',
+    gatePillText: '#0F172A',
+    gatePillTextStroke: 'rgba(255, 255, 255, 0.92)',
+    gateHitFill: '#047857',
+    gateHitLip: '#064E3B',
+    gateHitOuter: '#022C22',
+    gateHitText: '#FFFFFF',
+    gateHitTextStroke: 'rgba(6, 78, 59, 0.9)',
+    gateMissFill: '#BE123C',
+    gateMissLip: '#881337',
+    gateMissOuter: '#4C0519',
+    gateMissText: '#FFFFFF',
+    gateMissTextStroke: 'rgba(136, 19, 55, 0.9)',
+    gateDropShadow: 'rgba(15, 23, 42, 0.34)',
+    comboRing: '#C2410C',
+    comboBadgeBg: '#C2410C',
+    comboBadgeText: '#FFFFFF',
+    shieldAlertBg: '#BE123C',
+    shieldAlertBorder: '#FFFFFF',
+    shieldAlertText: '#FFFFFF',
+    obstacleFill: '#BE123C',
+    obstacleStripe: '#FEF08A',
+    obstacleBadgeOutline: '#FFFFFF',
+    success: '#047857',
+    danger: '#BE123C',
+    accent: '#ECC42A',
+    shadow: 'rgba(15, 23, 42, 0.26)',
+    geometryFace: '#2E2670',
+    vignetteRgb: '15, 23, 42',
+    vignetteBaseAlpha: 0.10,
+    vignetteFogAlpha: 0.26,
+  },
 };
 
-type SurferPalette = typeof PALETTE;
+function resolveTheme(explicit?: ThemeMode): ThemeMode {
+  if (explicit === 'dark' || explicit === 'light') return explicit;
+  if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light') {
+    return 'light';
+  }
+  return 'dark';
+}
 
 const SCENES: Record<
   SubjectId,
@@ -284,18 +431,20 @@ function drawFittedText(
   cy: number,
   w: number,
   h: number,
-  maxFont: number
+  maxFont: number,
+  strokeColor?: string
 ): void {
-  const min = Math.max(6, maxFont * 0.5);
+  const innerW = Math.max(8, w - 6);
+  const min = Math.max(8.5, maxFont * 0.56);
   let font = Math.max(min, maxFont);
   const widest = (lines: string[]) => Math.max(...lines.map((l) => ctx.measureText(l).width));
   let lines = [text];
   for (;;) {
-    ctx.font = gateFont(Math.round(font));
-    if (widest(lines) <= w || font <= min) break;
+    ctx.font = gateFont(font);
+    if (widest(lines) <= innerW || font <= min) break;
     font -= 0.5;
   }
-  if (widest(lines) > w && text.includes(' ')) {
+  if (widest(lines) > innerW && text.includes(' ')) {
     const words = text.split(' ');
     let best = 1;
     let bestW = Infinity;
@@ -305,15 +454,26 @@ function drawFittedText(
       if (pw < bestW) { bestW = pw; best = i; }
     }
     lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
-    font = Math.min(font, h / 2.1);
-    while (font > 5 && (ctx.font = gateFont(Math.round(font)), widest(lines) > w)) font -= 0.5;
+    font = Math.min(font, h / 2.05);
+    while (font > 7.5 && (ctx.font = gateFont(font), widest(lines) > innerW)) font -= 0.5;
   }
-  const lh = font * 1.05;
-  lines.forEach((l, i) => ctx.fillText(l, cx, cy + (i - (lines.length - 1) / 2) * lh, w));
+  const lh = font * 1.06;
+  const lineCount = lines.length;
+  if (strokeColor) {
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1.4, font * 0.14);
+    ctx.strokeStyle = strokeColor;
+  }
+  lines.forEach((l, i) => {
+    const y = cy + (i - (lineCount - 1) / 2) * lh;
+    if (strokeColor) ctx.strokeText(l, cx, y, innerW);
+    ctx.fillText(l, cx, y, innerW);
+  });
 }
 
 function gateFont(size: number): string {
-  return (gateFonts[size] ??= `800 ${size}px "Plus Jakarta Sans", system-ui, sans-serif`);
+  const s = Math.max(6, Math.round(size));
+  return (gateFonts[s] ??= `800 ${s}px "Plus Jakarta Sans", system-ui, sans-serif`);
 }
 
 const HORIZON = 0.46;
@@ -392,7 +552,7 @@ export class SurferCanvasRenderer {
   private globeR = 1;
   /** 0..1 — gęstość przyciemnienia przy zwolnionym czasie, narasta i opada płynnie. */
   private fog = 0;
-  private vignette: { width: number; height: number; gradient: CanvasGradient } | null = null;
+  private vignette: { width: number; height: number; rgb: string; gradient: CanvasGradient } | null = null;
   private runPhase = 0;
   private runTick = 0;
   /** 0..1 — jak mocno Lumi jest schylona. */
@@ -557,7 +717,8 @@ export class SurferCanvasRenderer {
     width: number,
     height: number,
     travelled: number,
-    subject: SubjectId
+    subject: SubjectId,
+    palette: SurferPalette
   ): void {
     const base = Math.floor(travelled / SCENERY_SPACING_M);
     const offset = travelled - base * SCENERY_SPACING_M;
@@ -586,7 +747,7 @@ export class SurferCanvasRenderer {
         ctx.translate(-dx, 0);
         // Dekoracje stoją prostopadle do kuli, więc na horyzoncie odchylają się na zewnątrz.
         ctx.rotate(-Math.asin(Math.min(0.85, dx / this.globeR)) * Math.max(0, 1 - proj.p));
-        ctx.fillStyle = PALETTE.shadow;
+        ctx.fillStyle = palette.shadow;
         ctx.beginPath();
         ctx.ellipse(0, 0, imageW * 0.36, imageW * 0.08, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -602,7 +763,8 @@ export class SurferCanvasRenderer {
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
-    travelled: number
+    travelled: number,
+    palette: SurferPalette
   ): void {
     const near = this.point;
     const far = this.farPoint;
@@ -630,24 +792,33 @@ export class SurferCanvasRenderer {
       ctx.quadraticCurveTo(cx, near.y - b0, left, near.y + b0);
       ctx.closePath();
     }
-    ctx.fillStyle = PALETTE.groundBand;
+    ctx.fillStyle = palette.groundBand;
     ctx.fill();
     ctx.restore();
   }
 
   /** Przyciemnione rogi ekranu; mocniejsze, gdy przy bramce trwa licznik. */
-  private drawVignette(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-    if (this.vignette?.width !== width || this.vignette.height !== height) {
+  private drawVignette(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    palette: SurferPalette
+  ): void {
+    if (
+      this.vignette?.width !== width ||
+      this.vignette.height !== height ||
+      this.vignette.rgb !== palette.vignetteRgb
+    ) {
       const cy = height * 0.62;
       const gradient = ctx.createRadialGradient(
-        width / 2, cy, Math.min(width, height) * 0.32, width / 2, cy, Math.hypot(width / 2, cy)
+        width / 2, cy, Math.min(width, height) * 0.34, width / 2, cy, Math.hypot(width / 2, cy)
       );
-      gradient.addColorStop(0, 'rgba(4, 7, 14, 0)');
-      gradient.addColorStop(0.55, 'rgba(4, 7, 14, 0.4)');
-      gradient.addColorStop(1, 'rgba(4, 7, 14, 0.95)');
-      this.vignette = { width, height, gradient };
+      gradient.addColorStop(0, `rgba(${palette.vignetteRgb}, 0)`);
+      gradient.addColorStop(0.55, `rgba(${palette.vignetteRgb}, 0.4)`);
+      gradient.addColorStop(1, `rgba(${palette.vignetteRgb}, 0.95)`);
+      this.vignette = { width, height, rgb: palette.vignetteRgb, gradient };
     }
-    ctx.globalAlpha = 0.3 + 0.45 * this.fog;
+    ctx.globalAlpha = palette.vignetteBaseAlpha + palette.vignetteFogAlpha * this.fog;
     ctx.fillStyle = this.vignette.gradient;
     ctx.fillRect(0, 0, width, height);
     ctx.globalAlpha = 1;
@@ -692,9 +863,10 @@ export class SurferCanvasRenderer {
       loadout?: Partial<LumiLoadout>;
       reducedMotion: boolean;
       dpr: number;
+      theme?: ThemeMode;
     }
   ): void {
-    const palette = PALETTE;
+    const palette = THEME_PALETTES[resolveTheme(options.theme)];
     const reduced = options.reducedMotion;
     const lumiScheme: LumiColorSchemeId =
       options.colorScheme in LUMI_SCHEME_COLORS ? options.colorScheme : 'gold_spark';
@@ -726,12 +898,12 @@ export class SurferCanvasRenderer {
     }
 
     // 2. Płynące pasy gruntu, podświetlenie toru Lumi i pasy dystansu
-    this.drawGroundBands(ctx, width, height, travelled);
+    this.drawGroundBands(ctx, width, height, travelled, palette);
     this.drawActiveLaneHighlight(ctx, width, height, state.lane, palette);
     this.drawRulerMarks(ctx, width, height, travelled);
 
     // 3. Dekoracje (zza grzbietu globu wyłaniają się przycięte łukiem)
-    this.drawScenery(ctx, width, height, travelled, options.subject);
+    this.drawScenery(ctx, width, height, travelled, options.subject, palette);
 
     const fogGoal = state.holdTicks > 0 ? 1 : 0;
     this.fog = reduced ? fogGoal : this.fog + (fogGoal - this.fog) * 0.08;
@@ -759,9 +931,23 @@ export class SurferCanvasRenderer {
         const depth = gate.z - state.playerZ + PLAYER_Z;
         if (depth >= PLAYER_Z - 1.5 && depth <= SURFER_VISIBLE_DEPTH_M) {
           this.setCrestClip(ctx, depth > CREST_Z, width, height);
+          const isAnswerGate = gate === answerGate;
           this.drawGate(
-            ctx, width, height, depth, state.lane, gate.resolved, gate.outcome, gate.correctLane, palette, pulseWave,
-            gate === answerGate ? gate.options : null
+            ctx,
+            width,
+            height,
+            depth,
+            state.lane,
+            gate.resolved,
+            gate.outcome,
+            gate.correctLane,
+            palette,
+            pulseWave,
+            isAnswerGate || gate.resolved ? gate.options : null,
+            isAnswerGate,
+            state.streak,
+            state.lives,
+            state.maxLives
           );
         }
       }
@@ -769,7 +955,7 @@ export class SurferCanvasRenderer {
     this.setCrestClip(ctx, false, width, height);
 
     // 4b. Linie pędu: liczba i jasność rosną z prędkością i serią
-    if (!reduced) this.drawSpeedLines(ctx, width, height, state);
+    if (!reduced) this.drawSpeedLines(ctx, width, height, state, palette);
 
     // 5. Biegnąca Lumi
     this.drawLumi(
@@ -780,7 +966,7 @@ export class SurferCanvasRenderer {
       this.drawObstacle(ctx, width, height, overhead.z - state.playerZ + PLAYER_Z, overhead, palette);
     }
 
-    this.drawVignette(ctx, width, height);
+    this.drawVignette(ctx, width, height, palette);
 
     // 6. Cząsteczki z puli (bez alokacji)
     for (let i = 0; i < fx.particles.length; i += 1) {
@@ -837,7 +1023,8 @@ export class SurferCanvasRenderer {
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
-    state: SurferSimulationState
+    state: SurferSimulationState,
+    palette: SurferPalette
   ): void {
     const { baseSpeed, maxSpeed } = state.config;
     const speedNorm = Math.max(0, Math.min(1, (state.speed - baseSpeed) / Math.max(0.1, maxSpeed - baseSpeed)));
@@ -861,7 +1048,7 @@ export class SurferCanvasRenderer {
       ctx.moveTo(vx + cos * r0, vy + sin * r0);
       ctx.lineTo(vx + cos * (r0 + len), vy + sin * (r0 + len));
     }
-    ctx.strokeStyle = state.streak >= 3 ? PALETTE.accent : '#FFFFFF';
+    ctx.strokeStyle = state.streak >= 3 ? palette.accent : '#FFFFFF';
     ctx.globalAlpha = 0.12 + 0.35 * intensity;
     ctx.lineWidth = 1.2 + intensity * 1.3;
     ctx.lineCap = 'round';
@@ -923,15 +1110,28 @@ export class SurferCanvasRenderer {
     const bottomHalfW = roadHalfWidthAt(bottomY, width, height);
     const leftEdgeFrac = -1 + (lane * 2) / 3;
     const rightEdgeFrac = -1 + ((lane + 1) * 2) / 3;
+    const topLeftX = width / 2 + topHalfW * leftEdgeFrac;
+    const topRightX = width / 2 + topHalfW * rightEdgeFrac;
+    const bottomRightX = width / 2 + bottomHalfW * rightEdgeFrac;
+    const bottomLeftX = width / 2 + bottomHalfW * leftEdgeFrac;
 
-    ctx.fillStyle = SCENES[this.subject].highlight;
+    ctx.fillStyle = palette.laneActiveTint;
     ctx.beginPath();
-    ctx.moveTo(width / 2 + topHalfW * leftEdgeFrac, horizonY);
-    ctx.lineTo(width / 2 + topHalfW * rightEdgeFrac, horizonY);
-    ctx.lineTo(width / 2 + bottomHalfW * rightEdgeFrac, bottomY);
-    ctx.lineTo(width / 2 + bottomHalfW * leftEdgeFrac, bottomY);
+    ctx.moveTo(topLeftX, horizonY);
+    ctx.lineTo(topRightX, horizonY);
+    ctx.lineTo(bottomRightX, bottomY);
+    ctx.lineTo(bottomLeftX, bottomY);
     ctx.closePath();
     ctx.fill();
+
+    ctx.strokeStyle = palette.laneActiveEdge;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(topLeftX, horizonY);
+    ctx.lineTo(bottomLeftX, bottomY);
+    ctx.moveTo(topRightX, horizonY);
+    ctx.lineTo(bottomRightX, bottomY);
+    ctx.stroke();
   }
 
   private drawObstacle(
@@ -960,9 +1160,12 @@ export class SurferCanvasRenderer {
         ctx.drawImage(image, cx - size / 2, proj.y - size * 1.25 * 0.94, size, size * 1.25);
         // Znak mówi, co zrobić: skocz, schyl się albo zmień tor.
         ctx.fillStyle = palette.danger;
+        ctx.strokeStyle = palette.obstacleBadgeOutline;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(cx, badgeY, r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText(kind === 'low' ? '↑' : kind === 'high' ? '↓' : '↔', cx, badgeY);
       }
@@ -997,6 +1200,170 @@ export class SurferCanvasRenderer {
     }
   }
 
+  /** Rysuje ostrą 3D kapsułę bramki z kontrastowym obrysem, cieniem oraz wskaźnikiem combo/tarcz. */
+  private drawGatePill(
+    ctx: CanvasRenderingContext2D,
+    pillX: number,
+    pillY: number,
+    pillW: number,
+    pillH: number,
+    visual: GateVisual,
+    palette: SurferPalette,
+    pulseWave: number,
+    label: string,
+    options: {
+      scale: number;
+      showComboBadge: boolean;
+      comboMultiplier: number;
+      showShieldAlert: boolean;
+      resolvedOutcome?: 'hit' | 'miss';
+      dimmed?: boolean;
+    }
+  ): void {
+    const r = Math.min(pillH * 0.44, Math.max(5, 10 * options.scale));
+    const left = pillX - pillW / 2;
+    const top = pillY - pillH / 2;
+    const lipOffset = Math.max(1.8, Math.min(3.5, pillH * 0.11));
+
+    const fill =
+      visual === 'hit'
+        ? palette.gateHitFill
+        : visual === 'miss'
+          ? palette.gateMissFill
+          : visual === 'active'
+            ? palette.gateActiveFill
+            : palette.gatePillBg;
+    const lip =
+      visual === 'hit'
+        ? palette.gateHitLip
+        : visual === 'miss'
+          ? palette.gateMissLip
+          : visual === 'active'
+            ? palette.gateActiveLip
+            : palette.gatePillLip;
+    const stroke =
+      visual === 'hit'
+        ? palette.gateHitOuter
+        : visual === 'miss'
+          ? palette.gateMissOuter
+          : visual === 'active'
+            ? palette.gateActiveOuter
+            : palette.gatePillBorder;
+    const textColor =
+      visual === 'hit'
+        ? palette.gateHitText
+        : visual === 'miss'
+          ? palette.gateMissText
+          : visual === 'active'
+            ? palette.gateActiveText
+            : palette.gatePillText;
+    const textStroke =
+      visual === 'hit'
+        ? palette.gateHitTextStroke
+        : visual === 'miss'
+          ? palette.gateMissTextStroke
+          : visual === 'active'
+            ? undefined
+            : palette.gatePillTextStroke;
+
+    ctx.save();
+    if (options.dimmed) ctx.globalAlpha = 0.72;
+
+    // 1. Zewnętrzny rzutowany cień + poświata combo na aktywnej bramce
+    ctx.fillStyle = palette.gateDropShadow;
+    ctx.beginPath();
+    ctx.roundRect(left, top + lipOffset + 1.5, pillW, pillH, r);
+    ctx.fill();
+
+    if (visual === 'active' && options.showComboBadge) {
+      ctx.strokeStyle = palette.comboRing;
+      ctx.lineWidth = 2.2 + 0.9 * pulseWave;
+      ctx.beginPath();
+      ctx.roundRect(left - 2, top - 2, pillW + 4, pillH + lipOffset + 4, r + 2);
+      ctx.stroke();
+    }
+
+    // 2. Krawędź 3D (dolna warga kapsuły)
+    ctx.fillStyle = lip;
+    ctx.beginPath();
+    ctx.roundRect(left, top + lipOffset, pillW, pillH, r);
+    ctx.fill();
+
+    // 3. Korpus kapsuły + ostry obrys
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(left, top, pillW, pillH, r);
+    ctx.fill();
+
+    // Wewnętrzny błysk górnej krawędzi (Tactile 3D)
+    ctx.strokeStyle = visual === 'active' ? palette.gateActiveBevel : 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(left + 1, top + 1, Math.max(4, pillW - 2), Math.max(4, pillH - 2), Math.max(3, r - 1));
+    ctx.stroke();
+
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = visual === 'active' ? 2.1 : visual === 'idle' ? 1.5 : 1.9;
+    ctx.beginPath();
+    ctx.roundRect(left, top, pillW, pillH, r);
+    ctx.stroke();
+
+    // 4. Tekst odpowiedzi / statusu bramki
+    ctx.fillStyle = textColor;
+    const displayLabel =
+      options.resolvedOutcome === 'hit'
+        ? `✓ ${label}`
+        : options.resolvedOutcome === 'miss'
+          ? `✕ ${label}`
+          : label;
+    drawFittedText(ctx, displayLabel, pillX, pillY, pillW, pillH, pillH * 0.58, textStroke);
+
+    // 5. Mikrowskaźnik Combo (×1.5 / ×2.0 / ×3.0) lub ostatniej Tarczy (!) nad aktywną kapsułą
+    if (options.showComboBadge && options.scale >= 0.42) {
+      const badgeText = `×${options.comboMultiplier.toFixed(1)}`;
+      const badgeFontSize = Math.max(8, Math.round(pillH * 0.36));
+      ctx.font = gateFont(badgeFontSize);
+      const textW = ctx.measureText(badgeText).width;
+      const badgeW = Math.max(22, textW + 8);
+      const badgeH = Math.max(12, badgeFontSize + 4);
+      const bx = left + pillW - badgeW * 0.88;
+      const by = top - badgeH * 0.58;
+      ctx.fillStyle = palette.comboBadgeBg;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, badgeW, badgeH, badgeH * 0.5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = palette.comboBadgeText;
+      ctx.fillText(badgeText, bx + badgeW / 2, by + badgeH / 2 + 0.5, badgeW - 4);
+    }
+
+    if (options.showShieldAlert && options.scale >= 0.44) {
+      const sSize = Math.max(13, Math.round(pillH * 0.48));
+      const sx = left + sSize * 0.12;
+      const sy = top - sSize * 0.5;
+      ctx.fillStyle = palette.shieldAlertBg;
+      ctx.strokeStyle = palette.shieldAlertBorder;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sx + sSize * 0.5, sy);
+      ctx.lineTo(sx + sSize, sy + sSize * 0.24);
+      ctx.lineTo(sx + sSize * 0.88, sy + sSize * 0.72);
+      ctx.lineTo(sx + sSize * 0.5, sy + sSize);
+      ctx.lineTo(sx + sSize * 0.12, sy + sSize * 0.72);
+      ctx.lineTo(sx, sy + sSize * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = palette.shieldAlertText;
+      ctx.font = gateFont(Math.max(8, Math.round(sSize * 0.62)));
+      ctx.fillText('!', sx + sSize * 0.5, sy + sSize * 0.52);
+    }
+
+    ctx.restore();
+  }
+
   private drawGate(
     ctx: CanvasRenderingContext2D,
     width: number,
@@ -1008,13 +1375,24 @@ export class SurferCanvasRenderer {
     correctLane: SurferLane,
     palette: SurferPalette,
     pulseWave: number,
-    answers: readonly string[] | null
+    answers: readonly string[] | null,
+    isAnswerGate: boolean,
+    streak: number,
+    lives: number,
+    maxLives: number
   ): void {
     const proj = this.point;
     projectDepth(relZ, width, height, proj);
     const laneW = (proj.halfWidth * 2) / 3;
     // Brama zajmuje 87,5% szerokości grafiki i ~0,95 szerokości toru.
     const size = (laneW * 0.95) / 0.875;
+    const isNarrow = width < 440;
+    const outward =
+      isAnswerGate && isNarrow
+        ? Math.min(8, (440 - width) * 0.05) * Math.min(1, proj.scale * 1.4)
+        : 0;
+    const comboMult = getComboMultiplier(streak);
+    const hasCombo = comboMult > 1;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -1039,79 +1417,148 @@ export class SurferCanvasRenderer {
 
       const image = subjectSprite(`gate-${visual}`, this.subject);
       if (!image) {
-        this.drawFallbackGate(ctx, proj, cx, lane, visual, palette, answers && relZ <= CREST_Z ? answers[lane] : null);
+        this.drawFallbackGate(
+          ctx,
+          width,
+          proj,
+          cx,
+          lane,
+          visual,
+          palette,
+          pulseWave,
+          answers && relZ <= CREST_Z ? answers[lane] : null,
+          isAnswerGate,
+          resolved,
+          outcome,
+          hasCombo,
+          comboMult,
+          lives,
+          maxLives,
+          outward
+        );
         continue;
       }
       ctx.drawImage(image, cx - size / 2, top, size, size);
-      ctx.fillStyle = visual === 'hit' || visual === 'miss' ? '#FFFFFF' : palette.gateText;
-      if (answers && relZ <= CREST_Z) {
-        // Odpowiedź rysowana na tablicy (stoi w miejscu razem z bramką); pole dotyku podaje gateLayout.
+
+      const showAnswers = Boolean(answers && relZ <= CREST_Z);
+      const pillX = showAnswers && isAnswerGate ? cx + (lane - 1) * outward : cx;
+      const basePillW = size * 0.78;
+      const pillW =
+        showAnswers && isAnswerGate
+          ? Math.max(basePillW, laneW + outward - 4)
+          : Math.max(basePillW, laneW * 0.88);
+      const minMobileH = isNarrow ? 24 : 21;
+      const pillH = showAnswers
+        ? Math.max(size * 0.36, minMobileH * Math.min(1, 0.48 + proj.p * 0.88))
+        : Math.max(size * 0.28, 15 * Math.min(1, 0.45 + proj.p * 0.85));
+      const pillY = panelY + size * 0.01;
+
+      if (showAnswers && isAnswerGate && answers) {
+        // Odpowiedź rysowana w kapsule nad tablicą (stoi w miejscu razem z bramką); pole dotyku podaje gateLayout.
         const panel = this.gateLayout.lanes[lane];
-        panel.x = cx;
-        panel.y = panelY + size * 0.01;
-        panel.w = size * 0.74;
-        panel.h = size * 0.28;
+        panel.x = pillX;
+        panel.y = pillY;
+        panel.w = pillW;
+        panel.h = pillH;
         this.gateLayout.visible = true;
-        drawFittedText(ctx, plainAnswer(answers[lane]), panel.x, panel.y, panel.w, panel.h, size * 0.26);
-        continue;
       }
-      ctx.font = gateFont(Math.max(7, Math.round(size * 0.19)));
-      ctx.fillText(LANE_LABELS[lane], cx, panelY + size * 0.01, size * 0.55);
+
+      const label = showAnswers && answers ? plainAnswer(answers[lane]) : LANE_LABELS[lane];
+      const resolvedOutcome =
+        resolved && visual === 'hit'
+          ? 'hit'
+          : resolved && visual === 'miss'
+            ? 'miss'
+            : undefined;
+      this.drawGatePill(ctx, pillX, pillY, pillW, pillH, visual, palette, pulseWave, label, {
+        scale: proj.scale,
+        showComboBadge: (visual === 'active' || (resolved && visual === 'hit' && outcome === 'hit')) && hasCombo,
+        comboMultiplier: comboMult,
+        showShieldAlert:
+          (visual === 'active' && lives === 1 && maxLives > 1 && !resolved) ||
+          (resolved && visual === 'miss'),
+        resolvedOutcome,
+        dimmed: resolved && visual === 'idle',
+      });
     }
   }
 
   /** Portal rysowany w kodzie, gdy grafika bramki jeszcze się nie wczytała. */
   private drawFallbackGate(
     ctx: CanvasRenderingContext2D,
+    width: number,
     proj: ProjectedPoint,
     cx: number,
     lane: number,
     visual: GateVisual,
     palette: SurferPalette,
-    answer: string | null
+    pulseWave: number,
+    answer: string | null,
+    isAnswerGate: boolean,
+    resolved: boolean,
+    outcome: 'hit' | 'miss' | undefined,
+    hasCombo: boolean,
+    comboMult: number,
+    lives: number,
+    maxLives: number,
+    outward: number
   ): void {
     const laneW = (proj.halfWidth * 2) / 3;
-    const gateH = Math.max(20, 72 * proj.scale);
-    const gateW = laneW * 0.83;
-    const thickness = Math.max(2, 6 * proj.scale);
-    // Z odpowiedzią belka jest wyższa, żeby tekst był czytelny jak na tablicy grafiki.
-    const lintel = Math.max(answer ? 28 : 13, (answer ? 40 : 23) * proj.scale);
-    const r = Math.max(4, 10 * proj.scale);
+    const gateH = Math.max(22, 74 * proj.scale);
+    const gateW = laneW * 0.85;
+    const thickness = Math.max(2.5, 6 * proj.scale);
+    const isNarrow = width < 440;
+    const lintel = answer
+      ? Math.max(isNarrow ? 25 : 22, 42 * proj.scale)
+      : Math.max(14, 24 * proj.scale);
     const x = cx - gateW / 2;
     const y = proj.y - gateH;
-    const fill =
-      visual === 'hit' ? palette.success : visual === 'miss' ? palette.danger
-        : visual === 'active' ? palette.gateActiveFill : palette.gateFill;
     const stroke =
-      visual === 'hit' ? palette.success : visual === 'miss' ? palette.danger
-        : visual === 'active' ? palette.gateActiveFrame : palette.gateFrame;
+      visual === 'hit'
+        ? palette.gateHitLip
+        : visual === 'miss'
+          ? palette.gateMissLip
+          : visual === 'active'
+            ? palette.gateActiveFrame
+            : palette.gateFrame;
 
     ctx.fillStyle = stroke;
     ctx.beginPath();
     ctx.roundRect(x, y + lintel * 0.5, thickness, gateH - lintel * 0.5, thickness * 0.5);
     ctx.roundRect(x + gateW - thickness, y + lintel * 0.5, thickness, gateH - lintel * 0.5, thickness * 0.5);
     ctx.fill();
-    ctx.fillStyle = fill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = visual === 'active' ? 2.2 : 1.2;
-    ctx.beginPath();
-    ctx.roundRect(x, y, gateW, lintel, r);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = visual === 'hit' || visual === 'miss' ? '#FFFFFF' : palette.gateText;
-    if (answer) {
-      // Ta sama tablica dotyku co przy grafice — przyciski odpowiedzi trafiają w belkę.
+
+    const pillX = answer && isAnswerGate ? cx + (lane - 1) * outward : cx;
+    const pillW = answer && isAnswerGate ? Math.max(gateW, laneW + outward - 4) : gateW;
+    const pillY = y + lintel * 0.5;
+
+    if (answer && isAnswerGate) {
+      // Ta sama tablica dotyku co przy grafice — przyciski odpowiedzi trafiają w kapsułę.
       const panel = this.gateLayout.lanes[lane];
-      panel.x = cx;
-      panel.y = y + lintel * 0.5;
-      panel.w = gateW - 2;
+      panel.x = pillX;
+      panel.y = pillY;
+      panel.w = pillW;
       panel.h = lintel;
       this.gateLayout.visible = true;
-      drawFittedText(ctx, plainAnswer(answer), panel.x, panel.y, panel.w, panel.h, lintel * 0.62);
-      return;
     }
-    ctx.font = gateFont(Math.max(10, Math.round(16 * proj.scale)));
-    ctx.fillText(LANE_LABELS[lane], cx, y + lintel * 0.53, gateW - 2);
+
+    const label = answer ? plainAnswer(answer) : LANE_LABELS[lane];
+    const resolvedOutcome =
+      resolved && visual === 'hit'
+        ? 'hit'
+        : resolved && visual === 'miss'
+          ? 'miss'
+          : undefined;
+    this.drawGatePill(ctx, pillX, pillY, pillW, lintel, visual, palette, pulseWave, label, {
+      scale: proj.scale,
+      showComboBadge: (visual === 'active' || (resolved && visual === 'hit' && outcome === 'hit')) && hasCombo,
+      comboMultiplier: comboMult,
+      showShieldAlert:
+        (visual === 'active' && lives === 1 && maxLives > 1 && !resolved) ||
+        (resolved && visual === 'miss'),
+      resolvedOutcome,
+      dimmed: resolved && visual === 'idle',
+    });
   }
 
   private drawLumi(
