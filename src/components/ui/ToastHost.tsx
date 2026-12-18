@@ -11,7 +11,7 @@ export function ToastHost() {
 
   return (
     <div
-      className="fixed bottom-22 lg:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-[200] flex flex-col gap-2 pointer-events-none"
+      className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-[200] flex flex-col gap-2 pointer-events-none"
       aria-live="polite"
     >
       <AnimatePresence>
@@ -36,17 +36,17 @@ export function ToastHost() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.95 }}
               transition={SPRING_SNAPPY}
-              className="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 study-panel text-sm font-medium text-[var(--text-primary)]"
+              className="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 study-panel shadow-[0_3px_0_0_var(--border-3d-edge)] text-sm font-medium text-[var(--text-primary)]"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 {iconMap[toast.tone]}
-                <span>{toast.text}</span>
+                <span className="min-w-0 break-words">{toast.text}</span>
               </div>
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Zamknij powiadomienie"
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer touch-manipulation select-none shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -66,7 +66,7 @@ export function AppUpdateModal({ suppressed }: { suppressed: boolean }) {
         aria-labelledby="force-update-title"
         className="fixed inset-0 z-[160] bg-[var(--bg-canvas)]/95 backdrop-blur-sm flex items-center justify-center p-4"
       >
-        <div className="w-full max-w-md rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)] shadow-[0_6px_0_0_var(--accent-primary-edge)] p-6 text-center space-y-5">
+        <div className="w-full max-w-md min-w-0 rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)] shadow-[0_6px_0_0_var(--accent-primary-edge),0_18px_44px_-18px_rgba(0,0,0,0.55)] p-6 text-center space-y-5">
           <div className="flex justify-center">
             <LumiMascot mood="supportive" loadout={state.loadout} size="md" />
           </div>
@@ -79,7 +79,7 @@ export function AppUpdateModal({ suppressed }: { suppressed: boolean }) {
             </h2>
           </div>
 
-          <ul className="text-left space-y-2 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 text-sm text-[var(--text-primary)]">
+          <ul className="min-w-0 text-left space-y-2 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] p-4 text-sm text-[var(--text-primary)]">
             {highlights.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2">
                 <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent-text)]" />
@@ -105,7 +105,7 @@ export function AppUpdateModal({ suppressed }: { suppressed: boolean }) {
       subtitle={result.latestLabel ? `Dostępna wersja ${result.latestLabel}` : 'Nowości w JASNE E8'}
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3.5">
+        <div className="flex min-w-0 items-center gap-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] p-3.5">
           <LumiMascot mood="happy" loadout={state.loadout} size="xs" />
           <ul className="space-y-1 text-xs sm:text-sm text-[var(--text-primary)]">
             {highlights.map((item, idx) => (
