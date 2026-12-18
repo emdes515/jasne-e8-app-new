@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Flame, Play } from 'lucide-react';
+import { Check, Flame, Play, Shield } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt } from '../../data/mathLessonMock';
@@ -65,6 +65,15 @@ export function StartStreakPanel() {
   const isStreakAtRisk = !todayDone && days > 0 && lastCompletedDiff === 1;
   const isRankClose = nextRank !== null && xpToNext > 0 && xpToNext <= 100;
 
+  const shields = state.streakShields;
+  const milestoneStart = days < 3 ? 0 : Math.floor(days / 7) * 7;
+  const milestoneSpan = Math.max(1, target - milestoneStart);
+  const milestonePct = Math.min(
+    100,
+    Math.max(0, Math.round(((days - milestoneStart) / milestoneSpan) * 100)),
+  );
+  const daysToMilestone = Math.max(0, target - days);
+
   const completedInWeekCount = WEEKDAYS.reduce((acc, _, index) => {
     const daysAgo = todayIdx - index;
     const isCompleted =
@@ -93,10 +102,10 @@ export function StartStreakPanel() {
                 ? { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
                 : undefined
             }
-            className={`grid size-10 shrink-0 place-items-center rounded-xl border ${
+            className={`grid size-10 shrink-0 place-items-center rounded-xl ${
               todayDone
-                ? 'border-[var(--combo-fire)]/40 bg-[var(--combo-fire)]/15 text-[var(--combo-fire)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--combo-fire)]'
+                ? 'bg-[var(--combo-fire)]/15 text-[var(--combo-fire)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--combo-fire)_45%,transparent),0_2px_0_0_color-mix(in_srgb,var(--combo-fire)_55%,transparent)]'
+                : 'bg-[var(--bg-elevated)] text-[var(--combo-fire)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'
             }`}
             aria-hidden="true"
           >
@@ -144,7 +153,7 @@ export function StartStreakPanel() {
 
       {/* Tactile 3D 7-day calendar strip (Pn–Nd) */}
       <div
-        className="grid grid-cols-7 gap-1 sm:gap-2"
+        className="grid grid-cols-7 gap-1 pb-[3px] sm:gap-2"
         role="group"
         aria-label={`Kalendarz tygodnia: ukończono ${completedInWeekCount} z 7 dni`}
       >
@@ -160,13 +169,13 @@ export function StartStreakPanel() {
 
           const tileClass = isToday
             ? isCompleted
-              ? 'border-2 border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
-              : 'border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)]/18 text-[var(--accent-text)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+              ? 'bg-[var(--success)] text-[var(--on-success)] shadow-[inset_0_0_0_2px_var(--success-edge),0_3px_0_0_var(--success-edge)]'
+              : 'bg-[var(--accent-primary)]/18 text-[var(--accent-text)] shadow-[inset_0_0_0_2px_var(--accent-primary-edge),0_3px_0_0_var(--accent-primary-edge)]'
             : isPast && isCompleted
-              ? 'border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--success-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] opacity-85'
+              ? 'bg-[var(--bg-elevated)] text-[var(--success-text)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)] opacity-90'
               : isPast
-                ? 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 text-[var(--text-secondary)] opacity-55'
-                : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/45 text-[var(--text-secondary)] opacity-70';
+                ? 'bg-[var(--bg-canvas)]/70 text-[var(--text-secondary)] shadow-[inset_0_0_0_1px_var(--border-subtle)] opacity-60'
+                : 'bg-[var(--bg-canvas)]/45 text-[var(--text-secondary)] shadow-[inset_0_0_0_1px_var(--border-subtle)] opacity-75';
 
           const statusText = isToday
             ? isCompleted
@@ -183,7 +192,7 @@ export function StartStreakPanel() {
               key={shortLabel}
               aria-label={`${WEEKDAY_NAMES[index]}: ${statusText}`}
               aria-current={isToday ? 'date' : undefined}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 sm:py-2 transition-colors ${tileClass}`}
+              className={`flex flex-col items-center justify-center gap-1 min-w-0 select-none touch-manipulation rounded-xl py-1.5 sm:py-2 transition-[box-shadow,background-color,opacity] duration-150 ${tileClass}`}
             >
               <span className="text-[10px] sm:text-xs font-extrabold font-display leading-none">
                 {shortLabel}
@@ -202,6 +211,53 @@ export function StartStreakPanel() {
             </div>
           );
         })}
+      </div>
+
+      {/* Tarcza Serii + postęp do kolejnego kamienia milowego */}
+      <div className="flex flex-col gap-2.5 min-[390px]:flex-row min-[390px]:items-center">
+        <span
+          className={`inline-flex min-h-[32px] w-fit max-w-full shrink-0 touch-manipulation select-none items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-extrabold font-display ${
+            shields > 0
+              ? 'bg-[var(--info)]/12 text-[var(--info)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--info)_50%,transparent),0_2px_0_0_color-mix(in_srgb,var(--info)_45%,transparent)]'
+              : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'
+          }`}
+          aria-label={`Tarcze Serii: ${shields} z 2`}
+        >
+          <Shield
+            size={14}
+            aria-hidden="true"
+            className={shields > 0 ? 'fill-[var(--info)]/20' : undefined}
+          />
+          <span className="min-w-0 break-words">
+            {shields > 0 ? `Tarcza Serii ${shields}/2` : 'Brak Tarczy Serii'}
+          </span>
+        </span>
+
+        <div
+          className="min-w-0 flex-1"
+          role="progressbar"
+          aria-label={`Postęp do celu serii: ${days} z ${target} dni`}
+          aria-valuemin={0}
+          aria-valuemax={target}
+          aria-valuenow={Math.min(days, target)}
+        >
+          <div className="mb-1 flex items-baseline justify-between gap-2 text-[11px] font-bold text-[var(--text-secondary)]">
+            <span className="min-w-0 break-words">
+              {daysToMilestone > 0
+                ? `Jeszcze ${daysToMilestone} ${dayLabel(daysToMilestone)} do celu`
+                : 'Cel osiągnięty'}
+            </span>
+            <span className="shrink-0 tabular-nums">
+              {days}/{target}
+            </span>
+          </div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_1px_var(--border-subtle),inset_0_2px_3px_0_rgb(0_0_0/0.18)]">
+            <div
+              className="h-full rounded-full bg-[var(--combo-fire)] shadow-[inset_0_-2px_0_0_rgb(0_0_0/0.18),inset_0_1px_0_0_rgb(255_255_255/0.28)] transition-[width] duration-500"
+              style={{ width: `${milestonePct}%` }}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
