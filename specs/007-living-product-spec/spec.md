@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave63b-vault-tab-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`3c2f54a`)
+**Gałąź** `feat/wave63b-vault-tab-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`de7beed`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -153,6 +153,9 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-54.** **Fale 56A+57 · haptyka i lejek Pro:** adapter haptyki `src/lib/haptics.ts` razem z `localStateRepo.ts` i przełącznikiem w `ProfileShopView.tsx`. Spójny lejek `Pass E8 Pro` (`29 zł/mc`) i kodu pilotowego `J8-` w całej aplikacji, w tym w `/pro` i `LessonTutorChatSheet.tsx`.
 - **FR-55.** **Fala 59 · hero ekranu Start:** `StartView.tsx` pokazuje 1-klikowy hero „Następny krok” nad zgięciem przy `320×568`, a `StartStreakPanel` i `DailyChallengesCard` są podporządkowane.
 - **FR-56.** **Fale 56B, 60, 61A · haptyka gier, widok Powtórek i podium Rankingu:** W fali 56B `GameEngineHost.tsx` i `gameRoundFeedback.ts` emitują zdarzenie `roundComplete` z dynamicznym `canvas-confetti` przy skuteczności >= 70% oraz 8 mini-grami z haptyką ruchów (441 testów przechodzących). W fali 60 `VaultView.tsx` i `RescueMissionModal.tsx` wprowadzają kartę hero „Popraw błąd” oraz osiągalność misji ratunkowej przy 0 sercach, a etykiety zakładek `Zapisane` i `Bank błędów` nie ulegają obcinaniu (`...`) przy szerokości 320 px i 390 px dzięki wzorcowi z fali 33A (`whitespace-nowrap`, licznik ukryty poniżej 380 px, `aria-label` z pełną liczbą). W fali 61A `RankingPodium.tsx`, `RankingView.tsx` i `rankingBoard.ts` renderują 3-miejscowe podium Tactile 3D oraz kartę własnej pozycji, z 9 testami jednostkowymi.
+- **FR-57.** **Fala 58 · granica nagrody weryfikowana serwerowo i ochrona przed exploitami:** wyniki gier i nagrody waliduje serwer w `src/lib/surfer/server.ts`, `src/lib/gameRecordsServer.ts` i `src/lib/economyServer.ts`, reguły `firestore.rules` blokują bezpośrednie zapisy nagród i rekordów, a `app/api/ranking/route.ts` publikuje wyłącznie zweryfikowane wyniki; trening gościa nie zastępuje rekordu zalogowanego ucznia.
+- **FR-58.** **Fale 65B-1 + 66A · optymalizacja zapisów Firestore i haptyka zakładek:** `src/services/storage/cloudUserSync.ts` z dirty-subject i `writeBatch` ogranicza liczbę zapisów do Firestore, a `capacitor.config.ts` oraz `src/components/layout/BottomTabBar.tsx` dodają haptykę przy przełączaniu zakładek.
+- **FR-59.** **Fale 67B/C + 68A · poprawki rzemiosła wizualnego:** `SubjectBadgeSvg`, `LumiMathSurferEngine` i `MemoryMatchEngine` z czystą oprawą, zero `Sparkles` i zero `border-b-4` w `src/components/`, a desktopowy widok egzaminu dopracowany kontenerem `max-w-4xl`.
 
 ## Kryteria sukcesu
 
