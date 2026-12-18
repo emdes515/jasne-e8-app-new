@@ -1,5 +1,5 @@
-import { doc, getDoc } from 'firebase/firestore';
-import { getDb, getFirebaseApp } from '../../lib/firebase';
+import { readFirestoreDocument } from '../../lib/readFirestoreDocument';
+import { getFirebaseApp } from '../../lib/firebaseCore';
 import type { SubjectId } from '../../types/domain';
 import type {
   ContentManifest,
@@ -124,16 +124,11 @@ async function defaultGetRemoteManifestVersion(): Promise<number | null> {
 }
 
 async function defaultFetchManifestFromFirestore(): Promise<ContentManifest | null> {
-  const db = getDb();
-  if (db) {
-    try {
-      const snap = await getDoc(doc(db, 'meta', 'content_manifest'));
-      if (snap.exists()) {
-        return snap.data() as ContentManifest;
-      }
-    } catch {
-      // Spróbuj fallbacku REST poniżej
-    }
+  try {
+    const snap = await readFirestoreDocument('meta', 'content_manifest');
+    if (snap?.exists()) return snap.data() as ContentManifest;
+  } catch {
+    // Spróbuj odczytu przez REST poniżej.
   }
 
   // Fallback REST (publiczny odczyt zgodnie z firestore.rules: allow read: if true)
@@ -208,15 +203,12 @@ function decodeFsPackSnapshot(raw: unknown): FirestorePackSnapshot | null {
 async function defaultFetchPackFromFirestore(
   packId: string
 ): Promise<FirestorePackSnapshot | null> {
-  const db = getDb();
-  if (db) {
-    try {
-      const snap = await getDoc(doc(db, 'content', 'packs', packId));
-      return snap.exists() ? decodeFsPackSnapshot(snap.data()) : null;
-    } catch (err) {
-      if (isPermissionDeniedError(err)) throw err;
-      // Spróbuj fallbacku REST poniżej
-    }
+  try {
+    const snap = await readFirestoreDocument('content', 'packs', packId);
+    if (snap) return snap.exists() ? decodeFsPackSnapshot(snap.data()) : null;
+  } catch (err) {
+    if (isPermissionDeniedError(err)) throw err;
+    // Spróbuj odczytu przez REST poniżej.
   }
 
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;

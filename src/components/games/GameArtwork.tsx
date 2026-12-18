@@ -1187,7 +1187,7 @@ function DictationArtwork({
   const before = isEnglish ? 'He' : 'Na';
   const wrong = isEnglish ? 'go' : 'stuł';
   const after = isEnglish ? 'home' : 'leży';
-  const fixed = isEnglish ? 'goes ✓' : 'stół ✓';
+  const fixed = isEnglish ? 'goes' : 'stół';
 
   return (
     <svg

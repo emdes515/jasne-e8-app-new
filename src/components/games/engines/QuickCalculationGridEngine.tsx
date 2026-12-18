@@ -5,7 +5,7 @@
 // z celem u góry (np. „Zaznacz wszystkie liczby podzielne przez 3”).
 // Wielokrotny wybór z licznikiem „Znaleziono X z Y”. Tryb `instantFeedback`
 // ocenia każde dotknięcie od razu; tryb zbiorczy czeka na `Sprawdź`.
-// Stan zaznaczenia rozpoznawalny bez koloru: obramowanie + ikona ✓/✕.
+// Stan zaznaczenia rozpoznawalny bez koloru: obramowanie + ikona (check/x).
 // Podpowiedź (note) pochkazuje się po rundzie dla pomyłek i pominiętych celów.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';

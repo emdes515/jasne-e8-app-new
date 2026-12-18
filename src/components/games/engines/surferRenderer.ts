@@ -1308,13 +1308,32 @@ export class SurferCanvasRenderer {
 
     // 4. Tekst odpowiedzi / statusu bramki
     ctx.fillStyle = textColor;
-    const displayLabel =
-      options.resolvedOutcome === 'hit'
-        ? `✓ ${label}`
-        : options.resolvedOutcome === 'miss'
-          ? `✕ ${label}`
-          : label;
-    drawFittedText(ctx, displayLabel, pillX, pillY, pillW, pillH, pillH * 0.62, textStroke);
+    drawFittedText(ctx, label, pillX, pillY, pillW, pillH, pillH * 0.62, textStroke);
+
+    // 4b. Wskaźnik statusu hit/miss jako wektor (niezależny od koloru)
+    if (options.resolvedOutcome === 'hit' || options.resolvedOutcome === 'miss') {
+      const iconSize = Math.max(6, pillH * 0.26);
+      const iconX = left + pillH * 0.32;
+      const iconY = pillY;
+      ctx.save();
+      ctx.strokeStyle = textColor;
+      ctx.lineWidth = Math.max(1.5, iconSize * 0.2);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (options.resolvedOutcome === 'hit') {
+        ctx.moveTo(iconX - iconSize * 0.42, iconY);
+        ctx.lineTo(iconX - iconSize * 0.12, iconY + iconSize * 0.32);
+        ctx.lineTo(iconX + iconSize * 0.45, iconY - iconSize * 0.38);
+      } else {
+        ctx.moveTo(iconX - iconSize * 0.35, iconY - iconSize * 0.35);
+        ctx.lineTo(iconX + iconSize * 0.35, iconY + iconSize * 0.35);
+        ctx.moveTo(iconX + iconSize * 0.35, iconY - iconSize * 0.35);
+        ctx.lineTo(iconX - iconSize * 0.35, iconY + iconSize * 0.35);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 5. Mikrowskaźnik Combo (×1.5 / ×2.0 / ×3.0) lub ostatniej Tarczy (!) nad aktywną kapsułą
     if (options.showComboBadge && options.scale >= 0.42) {

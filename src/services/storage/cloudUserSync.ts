@@ -1,15 +1,7 @@
 'use client';
 
-import {
-  doc,
-  getDoc,
-  runTransaction,
-  serverTimestamp,
-  setDoc,
-  writeBatch,
-} from 'firebase/firestore';
+import type { FieldValue } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
-import { getDb } from '../../lib/firebase';
 import { detectNewRankUp, getRankForXp, MAX_VAULT_FIFO_SIZE } from '../../lib/gamification';
 import { getBaseXp, normalizeGameStats } from '../../types/gameRecords';
 import type {
@@ -87,7 +79,7 @@ export function __clearSubjectSignatureCacheForTests(): void {
   subjectSignatureCache.clear();
 }
 
-function buildUserRootPayload(state: AppState) {
+function buildUserRootPayload(state: AppState, updatedAt: FieldValue) {
   // Pole zachowuje zgodność ze starszymi klientami i synchronizuje postęp treningowy.
   // Ranking odczytuje wyłącznie potwierdzone XP z serwerowej części gameStats.
   const xp = getBaseXp(state);
@@ -113,7 +105,7 @@ function buildUserRootPayload(state: AppState) {
       totalTasksSolved: Math.max(0, Math.round(state.totalTasksSolved)),
     },
     schemaVersion: 2,
-    updatedAt: serverTimestamp(),
+    updatedAt,
   };
 }
 
@@ -123,12 +115,13 @@ function buildUserRootPayload(state: AppState) {
  */
 export async function initializeCloudUserProfile(user: User, state: AppState): Promise<void> {
   if (user.isAnonymous) return;
-  const db = getDb();
-  if (!db) return;
-
   try {
+    const { getDb, doc, runTransaction, serverTimestamp } = await import('../../lib/firestoreClient');
+    const db = getDb();
+    if (!db) return;
+
     const ref = doc(db, 'users', user.uid);
-    const rootPayload = buildUserRootPayload(state);
+    const rootPayload = buildUserRootPayload(state, serverTimestamp());
     await runTransaction(db, async (transaction) => {
       const snapshot = await transaction.get(ref);
       if (snapshot.exists()) return;
@@ -162,12 +155,13 @@ export async function syncLegalConsentToCloud(
   consent: LegalConsentRecord,
 ): Promise<boolean> {
   if (user.isAnonymous) return false;
-  const db = getDb();
-  if (!db) return false;
-
   try {
+    const { getDb, doc, runTransaction, serverTimestamp } = await import('../../lib/firestoreClient');
+    const db = getDb();
+    if (!db) return false;
+
     const ref = doc(db, 'users', user.uid);
-    const rootPayload = buildUserRootPayload(state);
+    const rootPayload = buildUserRootPayload(state, serverTimestamp());
     await runTransaction(db, async (transaction) => {
       const snapshot = await transaction.get(ref);
 
@@ -217,10 +211,11 @@ export async function fetchAndMergeCloudUserState(
   local: AppState
 ): Promise<AppState | null> {
   if (user.isAnonymous) return null;
-  const db = getDb();
-  if (!db) return null;
-
   try {
+    const { getDb, doc, getDoc } = await import('../../lib/firestoreClient');
+    const db = getDb();
+    if (!db) return null;
+
     const userRef = doc(db, 'users', user.uid);
     const subjects: SubjectId[] = ['math', 'polish', 'english'];
 
@@ -342,13 +337,14 @@ export async function syncUserProgressToCloud(
   state: AppState
 ): Promise<boolean> {
   if (user.isAnonymous) return false;
-  const db = getDb();
-  if (!db) return false;
-
   try {
+    const { getDb, doc, serverTimestamp, writeBatch } = await import('../../lib/firestoreClient');
+    const db = getDb();
+    if (!db) return false;
+
     const userRef = doc(db, 'users', user.uid);
     const batch = writeBatch(db);
-    batch.set(userRef, buildUserRootPayload(state), { merge: true });
+    batch.set(userRef, buildUserRootPayload(state, serverTimestamp()), { merge: true });
 
     const subjects: SubjectId[] = ['math', 'polish', 'english'];
     const cache = getSignatureCache(user.uid);
@@ -389,10 +385,11 @@ export async function recordExamAttemptInCloud(
   attempt: ExamAttemptRecord
 ): Promise<boolean> {
   if (user.isAnonymous) return false;
-  const db = getDb();
-  if (!db) return false;
-
   try {
+    const { getDb, doc, serverTimestamp, setDoc } = await import('../../lib/firestoreClient');
+    const db = getDb();
+    if (!db) return false;
+
     const ref = doc(db, 'users', user.uid, 'exam_attempts', attempt.id);
     const sheetId = attempt.sheetId?.trim() || `mini_exam_${attempt.subjectId}`;
     const mode = attempt.mode ?? 'mini_exam';

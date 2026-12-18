@@ -1,5 +1,4 @@
-import { doc, onSnapshot } from 'firebase/firestore';
-import { getDb, getFirebaseAuthClient } from '../../lib/firebase';
+import { getFirebaseAuthClient, isFirebaseConfigured } from '../../lib/firebaseCore';
 import { getAppCheckToken } from '../../lib/appCheckClient';
 
 interface PurchaseRequest {
@@ -14,16 +13,30 @@ type PurchaseResult =
   | { status: 'rejected'; message: string };
 
 export function watchCoinBalance(uid: string, onBalance: (balance: number | null) => void) {
-  const db = getDb();
-  if (!db) return () => {};
-  return onSnapshot(doc(db, 'users', uid, 'private', 'entitlements'), { includeMetadataChanges: true },
-    (snapshot) => {
-      if (snapshot.metadata.fromCache) return;
-      const coins: unknown = snapshot.get('coins');
-      onBalance(typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0);
-    },
-    () => onBalance(null),
-  );
+  if (!isFirebaseConfigured()) return () => {};
+
+  let cancelled = false;
+  let unsubscribe: (() => void) | undefined;
+  void import('../../lib/firestoreClient').then(({ getDb, doc, onSnapshot }) => {
+    if (cancelled) return;
+    const db = getDb();
+    if (!db) return;
+    unsubscribe = onSnapshot(doc(db, 'users', uid, 'private', 'entitlements'), { includeMetadataChanges: true },
+      (snapshot) => {
+        if (snapshot.metadata.fromCache) return;
+        const coins: unknown = snapshot.get('coins');
+        onBalance(typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0);
+      },
+      () => onBalance(null),
+    );
+  }).catch(() => {
+    if (!cancelled) onBalance(null);
+  });
+
+  return () => {
+    cancelled = true;
+    unsubscribe?.();
+  };
 }
 
 function verificationFailed(): PurchaseResult {

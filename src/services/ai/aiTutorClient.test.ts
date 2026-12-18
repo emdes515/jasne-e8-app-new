@@ -12,7 +12,7 @@ const authState: { currentUser: FakeUser | null } = { currentUser: null };
 
 const { mock } = await import('bun:test');
 
-mock.module('../../lib/firebase', () => ({
+mock.module('../../lib/firebaseCore', () => ({
   getFirebaseAuthClient: () =>
     authState.currentUser ? { currentUser: authState.currentUser } : null,
 }));

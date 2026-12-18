@@ -199,7 +199,7 @@ export function BentoTheoryTabs({
             {lesson.title}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Ta lekcja nie ma jeszcze kart teorii — przejdź od razu do zadań.
+            Ta lekcja nie ma jeszcze kart teorii. Przejdź od razu do zadań.
           </p>
           <div className="flex gap-3">
             <TactileButton variant="secondary" onClick={() => onClose()}>
@@ -277,7 +277,7 @@ export function BentoTheoryTabs({
             selectCard(nextIdx);
           }
         }}
-        className={`grid min-w-0 ${TAB_GRID_COLS[Math.min(Math.max(cards.length, 1), 4)]} gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)]`}
+        className={`grid min-w-0 ${TAB_GRID_COLS[Math.min(Math.max(cards.length, 1), 4)]} gap-1 p-1 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:gap-1.5 sm:p-1.5`}
       >
         {cards.map((card, index) => {
           const IconComp = TAB_ICONS[card.id];
@@ -293,13 +293,15 @@ export function BentoTheoryTabs({
               aria-selected={isSelected}
               aria-controls={`bento-panel-${card.id}`}
               onClick={() => selectCard(index)}
-              className="relative min-h-[46px] min-w-0 px-2.5 sm:px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation transition-transform duration-100 motion-safe:active:scale-[0.97]"
+              className={`relative min-h-[48px] min-w-0 px-2 sm:px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation transition-[transform,background-color] duration-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-text)] motion-safe:active:scale-[0.97] ${
+                isSelected ? '' : 'hover:bg-[var(--bg-elevated)]'
+              }`}
             >
               {isSelected && (
                 <motion.span
                   layoutId="bento-theory-capsule"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]"
                 />
               )}
               <IconComp
@@ -313,7 +315,7 @@ export function BentoTheoryTabs({
                 className={`relative z-10 text-center leading-tight ${
                   isSelected
                     ? 'text-[var(--on-accent)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)]'
                 }`}
               >
                 {label}
@@ -514,7 +516,7 @@ export function BentoTheoryTabs({
               <TactileHeartIcon size={20} variant="cracked" className="mt-0.5" />
               <div className="space-y-0.5">
                 <div className="font-bold text-[var(--text-primary)]">
-                  Masz 0 serc — odzyskaj serce, żeby rozwiązywać zadania
+                  Masz 0 serc. Odzyskaj serce, żeby rozwiązywać zadania
                 </div>
                 {secondsToNextHeart !== null && (
                   <div className="font-extrabold tabular-nums text-[var(--danger)]">
@@ -545,10 +547,22 @@ export function BentoTheoryTabs({
           </div>
         )}
 
-        <p className="text-sm tabular-nums text-[var(--text-secondary)]">
-          Karta {safeIndex + 1} z {cards.length}
-        </p>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
+          <p className="shrink-0 text-xs font-extrabold tabular-nums text-[var(--text-secondary)] sm:text-sm">
+            Karta {safeIndex + 1} z {cards.length}
+          </p>
+          <div aria-hidden="true" className="flex min-w-0 flex-1 gap-1">
+            {cards.map((card, index) => (
+              <span
+                key={card.id}
+                className={`h-1.5 min-w-0 flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none ${
+                  index <= safeIndex ? 'bg-[var(--accent-primary)]' : 'bg-[var(--bg-elevated)]'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="flex gap-3 sm:justify-end">
           {safeIndex > 0 && (
             <TactileButton variant="secondary" onClick={() => selectCard(safeIndex - 1, true)}>
               <ArrowLeft className="size-4 shrink-0" />
@@ -556,14 +570,16 @@ export function BentoTheoryTabs({
             </TactileButton>
           )}
           {isLastCard && review ? (
-            <TactileButton fullWidth onClick={() => onClose(true)}>Zakończ powtórkę materiału</TactileButton>
+            <TactileButton fullWidth className="sm:!w-auto sm:min-w-[260px]" onClick={() => onClose(true)}>
+              Zakończ powtórkę materiału
+            </TactileButton>
           ) : isLastCard ? (
-            <TactileButton variant="primary" fullWidth disabled={isZeroHearts} onClick={onStartTasks}>
+            <TactileButton variant="primary" fullWidth disabled={isZeroHearts} className="sm:!w-auto sm:min-w-[260px]" onClick={onStartTasks}>
               <Play className="size-4 shrink-0" />
               <span>{state.completedLessonIds.includes(lesson.id) ? 'Rozwiąż zadania ponownie' : 'Przejdź do zadań'}</span>
             </TactileButton>
           ) : (
-            <TactileButton variant="primary" fullWidth onClick={() => selectCard(safeIndex + 1, true)}>
+            <TactileButton variant="primary" fullWidth className="sm:!w-auto sm:min-w-[220px]" onClick={() => selectCard(safeIndex + 1, true)}>
               <span>Dalej</span>
               <ArrowRight className="size-4 shrink-0" />
             </TactileButton>

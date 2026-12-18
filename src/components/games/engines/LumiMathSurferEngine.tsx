@@ -17,6 +17,7 @@ import {
   ArrowRight,
   ArrowUp,
   CheckCircle2,
+  Flame,
   Pause,
   Play,
   ShieldCheck,
@@ -914,7 +915,7 @@ export function LumiMathSurferEngine({
                   }`}
                 >
                   {hud.streak >= 3 && (
-                    <span className="hidden min-[380px]:inline">🔥 </span>
+                    <Flame aria-hidden="true" className="hidden min-[380px]:inline h-3.5 w-3.5 shrink-0" />
                   )}
                   ×{multiplier.toFixed(1)}
                 </span>

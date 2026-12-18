@@ -841,8 +841,8 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                       : '(Szkielet obliczeń • min. 1 XP)'}
                   </span>
                   {isUnlocked && (
-                    <span className="text-[11px] font-bold text-[var(--success)]">
-                      Odkryta ✓
+                    <span className="text-[11px] font-bold text-[var(--success)] inline-flex items-center gap-1">
+                      Odkryta <Check className="w-3 h-3" aria-hidden="true" />
                     </span>
                   )}
                 </div>
