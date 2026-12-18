@@ -8,7 +8,11 @@ interface RateLimitBucket {
   resetAt: number;
 }
 
-const buckets = new Map<string, RateLimitBucket>();
+interface LocalBucket extends RateLimitBucket {
+  pending: number;
+}
+
+const buckets = new Map<string, LocalBucket>();
 
 /** Extracts a normalized client IP key from Next.js request headers. */
 export function getClientIpKey(request: Request): string {
@@ -30,7 +34,15 @@ export function checkWaitlistRateLimit(
   windowMs = 10 * 60 * 1000,
   nowMs = Date.now(),
 ): boolean {
-  if (!Number.isFinite(maxRequests) || maxRequests <= 0) return false;
+  return consumeLocalRequest(scope, ipKey, maxRequests, windowMs, nowMs) !== null;
+}
+
+function consumeLocalRequest(
+  scope: string, ipKey: string, maxRequests: number, windowMs: number, nowMs: number,
+): LocalBucket | null {
+  if (!Number.isSafeInteger(maxRequests) || maxRequests <= 0 ||
+      !Number.isSafeInteger(windowMs) || windowMs <= 0 ||
+      !Number.isSafeInteger(nowMs + windowMs)) return null;
 
   const key = JSON.stringify([scope, ipKey]);
 
@@ -50,16 +62,17 @@ export function checkWaitlistRateLimit(
 
   const existing = buckets.get(key);
   if (!existing || existing.resetAt <= nowMs) {
-    buckets.set(key, { count: 1, resetAt: nowMs + windowMs });
-    return true;
+    const bucket = { count: 1, resetAt: nowMs + windowMs, pending: 0 };
+    buckets.set(key, bucket);
+    return bucket;
   }
 
   if (existing.count >= maxRequests) {
-    return false;
+    return null;
   }
 
   existing.count += 1;
-  return true;
+  return existing;
 }
 
 /** Poniżej tego progu lokalnego licznika pomijamy transakcję Firestore. */
@@ -71,7 +84,8 @@ const SHARED_SYNC_THRESHOLD_RATIO = 0.8;
  * Rutynowe żądania najpierw przechodzą przez szybki licznik w pamięci:
  * - po wyczerpaniu lokalnego okna żądanie jest odrzucane natychmiast (0 operacji Firestore),
  * - poniżej progu synchronizacji transakcja Firestore jest pomijana,
- * - w pobliżu limitu następuje synchronizacja ze współdzielonym licznikiem Firestore.
+ * - przy progu pierwsza transakcja dolicza także wcześniejsze próby z tej instancji.
+ * Poniżej progu limit obowiązuje osobno na każdej instancji.
  * Zakresy promo/auth (`promo:*`) lub opcja `strictShared` zawsze egzekwują licznik Firestore.
  */
 export async function checkSharedWaitlistRateLimit(
@@ -81,28 +95,27 @@ export async function checkSharedWaitlistRateLimit(
   windowMs = 10 * 60 * 1000,
   { failClosed = false, strictShared = false }: { failClosed?: boolean; strictShared?: boolean } = {},
 ): Promise<boolean | null> {
-  if (!Number.isFinite(maxRequests) || maxRequests <= 0) return false;
-
-  const inMemoryAllowed = checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
-  if (!inMemoryAllowed) return false;
+  const local = consumeLocalRequest(scope, key, maxRequests, windowMs, Date.now());
+  if (!local) return false;
 
   const alwaysStrict = strictShared || scope.startsWith('promo:');
 
   const adminApp = getFirebaseAdminApp();
   if (!adminApp) return failClosed ? null : true;
 
-  if (!alwaysStrict) {
-    const bucket = buckets.get(JSON.stringify([scope, key]));
-    const inMemoryCount =
-      bucket && bucket.resetAt > Date.now() && typeof bucket.count === 'number' ? bucket.count : 0;
-    if (inMemoryCount < Math.ceil(maxRequests * SHARED_SYNC_THRESHOLD_RATIO)) return true;
+  if (!alwaysStrict && local.count < Math.ceil(maxRequests * SHARED_SYNC_THRESHOLD_RATIO)) {
+    local.pending += 1;
+    return true;
   }
 
+  // Pobieramy zaległe próby przed await, aby równoległe transakcje nie policzyły ich dwukrotnie.
+  const pending = local.pending;
+  local.pending = 0;
   const bucketKey = createHash('sha256').update(JSON.stringify([scope, key])).digest('hex');
   try {
     const db = getFirebaseAdminFirestore(adminApp);
     const bucketRef = db.doc(`waitlist_ratelimits/${bucketKey}`);
-    return await db.runTransaction(async (transaction) => {
+    const allowed = await db.runTransaction(async (transaction) => {
       const now = Date.now();
       const bucket = (await transaction.get(bucketRef)).data() as Partial<RateLimitBucket> | undefined;
       if (failClosed && bucket && (
@@ -120,11 +133,18 @@ export async function checkSharedWaitlistRateLimit(
           : 0;
       if (count >= maxRequests) return false;
 
-      const resetAt = active && typeof bucket.resetAt === 'number' ? bucket.resetAt : now + windowMs;
-      transaction.set(bucketRef, { count: count + 1, resetAt, expiresAtTimestamp: Timestamp.fromMillis(resetAt) });
-      return true;
+      const newWindowEnd = alwaysStrict ? now + windowMs : local.resetAt;
+      const resetAt = active && typeof bucket.resetAt === 'number' ? bucket.resetAt : newWindowEnd;
+      const nextCount = count + pending + 1;
+      transaction.set(bucketRef, {
+        count: Math.min(nextCount, maxRequests), resetAt, expiresAtTimestamp: Timestamp.fromMillis(resetAt),
+      });
+      return nextCount <= maxRequests;
     });
+    if (allowed === null) local.pending += pending;
+    return allowed;
   } catch (error) {
+    local.pending += pending + (failClosed ? 0 : 1);
     if (failClosed) return null;
     const code = error && typeof error === 'object' && 'code' in error
       ? String((error as { code?: unknown }).code)

@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
   ChevronUp,
-  CloudOff,
+  PenLine,
   Coins,
   FileText,
   History,
@@ -43,21 +43,24 @@ import {
   ExamSummaryView,
   ExamTaskEvaluationDetail,
 } from './ExamSummaryView';
-import { RealCkeSheetsTab } from './RealCkeSheetsTab';
+import { isCompleteSheet, RealCkeSheetsTab } from './RealCkeSheetsTab';
 import {
   TopicMiniExamBuilder,
   type MiniExamStartConfig,
 } from './TopicMiniExamBuilder';
 import { TaskBankBrowserView } from './TaskBankBrowserView';
-import { buildSubjectTaskPool } from './examFilters';
-import { formatSheetPresentation } from '../../lib/sheetPresentation';
+import { getWeeklyExamGoals } from '../../data/dailyChallengesPool';
+import { MATH_PRACTICE_TASKS, orderPracticeTasks } from '../../data/mathExamMock';
+import { hashPlayerDay } from '../../lib/playerDay';
+import { buildSubjectTaskPool, dedupeTasks } from './examFilters';
+import { formatPolishTaskCount, formatSheetPresentation } from '../../lib/sheetPresentation';
 
 const ExamRunnerView = dynamic(
   () => retryableImport(() => import('./ExamRunnerView').then((module) => module.ExamRunnerView)),
   { loading: () => <DeferredContent label="Ładowanie egzaminu…" /> },
 );
 
-type ExamTab = 'cke' | 'mini' | 'bank';
+type ExamTab = 'cke' | 'mini' | 'bank' | 'open';
 
 interface ExamConfig {
   title: string;
@@ -76,8 +79,9 @@ const EXAM_TABS: Array<{
   label: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }> = [
-  { id: 'cke', label: 'Arkusze', icon: FileText },
-  { id: 'mini', label: 'Mini-arkusz', icon: ListChecks },
+  { id: 'cke', label: 'Pełny arkusz CKE', icon: FileText },
+  { id: 'mini', label: 'Szybki zestaw po dziale', icon: ListChecks },
+  { id: 'open', label: 'Zadania otwarte', icon: PenLine },
   { id: 'bank', label: 'Baza zadań', icon: Search },
 ];
 
@@ -127,7 +131,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
     chapters,
     refresh: refreshSheets,
   } = useSubjectContent(state.activeSubject);
-  const [activeTab, setActiveTab] = useState<ExamTab>('cke');
+  const [activeTab, setActiveTab] = useState<ExamTab>('bank');
   const [examMode, setExamMode] = useState<'lobby' | 'running' | 'summary'>('lobby');
   const [startingExam, setStartingExam] = useState(false);
   const [activeExamConfig, setActiveExamConfig] = useState<ExamConfig | null>(null);
@@ -137,7 +141,13 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
 
   const subjectName = subjectLabel(state.activeSubject);
-  const subjectTasks = buildSubjectTaskPool(state.activeSubject);
+  const [shuffleCount, setShuffleCount] = useState(0);
+  const baseTasks = buildSubjectTaskPool(state.activeSubject);
+  const subjectTasks = state.activeSubject === 'math'
+    ? dedupeTasks([...baseTasks, ...MATH_PRACTICE_TASKS])
+    : baseTasks;
+  const proposals = orderPracticeTasks(subjectTasks, hashPlayerDay(state.currentPlayerDay) + shuffleCount);
+  const weeklyGoals = getWeeklyExamGoals(state.currentPlayerDay, state.examHistory);
   const overviewRef = useRef<HTMLElement>(null);
   const [recommendation, setRecommendation] = useState<{ id?: string; revision: number }>({ revision: 0 });
   const recommended = chapters.find((chapter) => chapter.chapterId === recommendation.id);
@@ -196,8 +206,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
 
   function startRemoteSheet(sheet: RemoteCkeSheet) {
     const resolved = contentRegistry.getResolvedTasksForSheet(sheet);
-    if (resolved.length === 0) {
-      pushToast('Ten arkusz nie ma jeszcze zadań na urządzeniu.', 'warning');
+    if (!isCompleteSheet(sheet, resolved.length)) {
+      pushToast('Brakuje części zadań. Odśwież arkusze.', 'warning');
       return;
     }
     const presentation = formatSheetPresentation(sheet, resolved.length);
@@ -224,7 +234,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   function startTaskSet(tasks: TaskDefinition[], title: string) {
     launchExam({
       title,
-      subtitle: `${tasks.length} zadań · ${tasks.length > 1 ? 20 : 10} min · bez utraty serc`,
+      subtitle: `${formatPolishTaskCount(tasks.length)} · ${tasks.length > 1 ? 20 : 10} min · bez utraty serc`,
       tasks,
       durationMinutes: tasks.length > 1 ? 20 : 10,
       mode: tasks.length > 1 ? 'mini_exam' : 'task_bank_single',
@@ -314,21 +324,130 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
         variants={STAGGER_CONTAINER_VARIANTS}
         initial={false}
         animate="visible"
-        className="min-w-0 space-y-5 pb-6"
+        className="min-w-0 space-y-5 pb-6 wrap-anywhere [&_button]:touch-manipulation [&_select]:touch-manipulation"
       >
         <motion.section
           variants={STAGGER_ITEM_VARIANTS}
-          className="study-panel p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4"
+          className="study-panel p-3 sm:p-5 flex items-center gap-3 shadow-[0_4px_0_var(--border-3d-edge)]"
         >
-          <LumiMascot mood="focused" loadout={state.loadout} size="md" />
-          <div className="text-center sm:text-left min-w-0">
-            <h1 className="page-heading">Egzamin</h1>
+          <LumiMascot mood="focused" loadout={state.loadout} size="sm" />
+          <div className="min-w-0">
+            <h1 className="page-heading">Baza Zadań &amp; Propozycje E8</h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
-              Prawdziwe arkusze CKE, mini-arkusz z wybranego działu i baza zadań z filtrami.
-              Ćwiczysz bez utraty serc i bez podpowiedzi.
+              {subjectName} · bez utraty serc i podpowiedzi.
             </p>
           </div>
         </motion.section>
+
+        <motion.section
+          variants={STAGGER_ITEM_VARIANTS}
+          className="rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-1.5"
+        >
+          <div
+            role="tablist"
+            aria-label="Tryby egzaminu"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-2 pb-1"
+          >
+            {EXAM_TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`exam-tab-${tab.id}`}
+                  aria-selected={active}
+                  aria-controls={active ? `exam-panel-${tab.id}` : undefined}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    playSound('tap');
+                  }}
+                  className={`min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-xs leading-tight font-bold font-display transition-colors cursor-pointer touch-manipulation select-none border ${
+                    active
+                      ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 shadow-[0_2px_0_0_var(--border-3d-edge)]'
+                      : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] shadow-[0_3px_0_var(--border-3d-edge)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </motion.section>
+
+        <motion.section
+          variants={STAGGER_ITEM_VARIANTS}
+          className="min-w-0 space-y-4 [&_li]:shadow-[0_3px_0_var(--border-3d-edge)] [&_select]:min-w-0 [&_select]:max-w-full"
+          role="tabpanel"
+          id={`exam-panel-${activeTab}`}
+          aria-labelledby={`exam-tab-${activeTab}`}
+        >
+          {activeTab !== 'cke' && subjectTasks.length > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-bold text-[var(--text-primary)]" role="status">
+                Propozycja {shuffleCount + 1}
+              </span>
+              <TactileButton variant="secondary" size="sm" onClick={() => setShuffleCount(n => n + 1)}>
+                <RefreshCw className="size-4" aria-hidden="true" />
+                Zmień zestaw
+              </TactileButton>
+            </div>
+          )}
+          {activeTab === 'cke' && (
+            <div className="space-y-4">
+              <RealCkeSheetsTab
+                subjectLabel={subjectName}
+                sheets={cloudSheets}
+                loading={sheetsLoading}
+                error={sheetsError}
+                getResolvedTaskCount={(sheet) =>
+                  contentRegistry.getResolvedTasksForSheet(sheet).length
+                }
+                onStart={startRemoteSheet}
+                onRefresh={refreshSheets}
+              />
+              {!sheetsLoading && !cloudSheets.length && proposals.length > 0 && (
+                <TactileButton fullWidth onClick={() => startTaskSet(proposals.slice(0, 5), 'Trening E8')}>
+                  <Play className="size-4" aria-hidden="true" />
+                  Ćwicz lokalnie ({Math.min(5, proposals.length)})
+                </TactileButton>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'mini' && (
+            <TopicMiniExamBuilder
+              key={recommendation.revision}
+              tasks={proposals}
+              chapters={recommended ? [recommended, ...chapters.filter((item) => item !== recommended)] : chapters}
+              onStart={startTopicMiniExam}
+            />
+          )}
+
+          {(activeTab === 'bank' || activeTab === 'open') && (
+            <TaskBankBrowserView
+              key={state.activeSubject}
+              tasks={activeTab === 'open' ? proposals.filter(task => task.type === 'open') : proposals}
+              chapters={chapters}
+              onStartSet={activeTab === 'open'
+                ? tasks => startTaskSet(tasks, 'Zadania otwarte')
+                : startTaskSet}
+              onStartTask={startSingleTask}
+            />
+          )}
+        </motion.section>
+
+        <section className="study-panel space-y-3 p-4 shadow-[0_4px_0_var(--border-3d-edge)]">
+          <h2 className="font-display font-extrabold">Misje tygodnia · wszystkie przedmioty</h2>
+          {weeklyGoals.map(goal => (
+            <div key={goal.title} className="flex items-center justify-between gap-3 text-sm">
+              <span>{goal.title}</span>
+              <strong className="shrink-0 tabular-nums text-[var(--accent-text)]">{goal.current}/{goal.target}</strong>
+            </div>
+          ))}
+        </section>
 
         <motion.section
           ref={overviewRef}
@@ -351,139 +470,6 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
             }}
             onChooseFullSheet={() => chooseExam('cke')}
           />
-        </motion.section>
-
-        <motion.section
-          variants={STAGGER_ITEM_VARIANTS}
-          className="rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-1.5"
-        >
-          <div
-            role="tablist"
-            aria-label="Tryby egzaminu"
-            className="grid grid-cols-3 gap-1.5"
-          >
-            {EXAM_TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  id={`exam-tab-${tab.id}`}
-                  aria-selected={active}
-                  aria-controls={active ? `exam-panel-${tab.id}` : undefined}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    playSound('tap');
-                  }}
-                  className={`min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-[11px] sm:text-xs font-bold font-display transition-colors cursor-pointer touch-manipulation select-none border ${
-                    active
-                      ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 shadow-[0_2px_0_0_var(--border-3d-edge)]'
-                      : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </motion.section>
-
-        <motion.section
-          variants={STAGGER_ITEM_VARIANTS}
-          role="tabpanel"
-          id={`exam-panel-${activeTab}`}
-          aria-labelledby={`exam-tab-${activeTab}`}
-        >
-          {activeTab === 'cke' && (
-            <div className="space-y-4">
-              {!sheetsLoading && cloudSheets.length === 0 && subjectTasks.length > 0 && (
-                <div className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)]/40 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
-                      Zadania są już na twoim urządzeniu ({subjectName})
-                    </h3>
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                      Arkusze z chmury chwilowo nie działają, ale gotowe zadania E8 czekają na miejscu.
-                    </p>
-                  </div>
-                  <TactileButton
-                    variant="primary"
-                    size="md"
-                    className="shrink-0 w-full sm:w-auto"
-                    onClick={() => {
-                      const quickTasks = subjectTasks.slice(0, 5);
-                      startTaskSet(
-                        quickTasks,
-                        `Szybki zestaw (${quickTasks.length} ${quickTasks.length === 1 ? 'zadanie' : quickTasks.length < 5 ? 'zadania' : 'zadań'}) · ${subjectName}`
-                      );
-                    }}
-                  >
-                    <Play className="w-4 h-4" aria-hidden="true" />
-                    <span>
-                      {subjectTasks.length >= 5
-                        ? 'Rozwiąż 5 zadań'
-                        : `Rozwiąż ${subjectTasks.length} ${subjectTasks.length === 1 ? 'zadanie' : 'zadania'}`}
-                    </span>
-                  </TactileButton>
-                </div>
-              )}
-              {!sheetsLoading && sheetsError && subjectTasks.length > 0 && (
-                <div
-                  role="status"
-                  className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left"
-                >
-                  <div className="flex items-center justify-center sm:justify-start gap-2.5 min-w-0">
-                    <CloudOff className="w-4 h-4 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
-                    <p className="text-xs font-semibold text-[var(--text-secondary)] leading-snug">
-                      Arkusze z chmury chwilowo nie działają. Możesz ćwiczyć na urządzeniu
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void refreshSheets()}
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer touch-manipulation shadow-[0_2px_0_0_var(--border-3d-edge)]"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Odśwież</span>
-                  </button>
-                </div>
-              )}
-              <RealCkeSheetsTab
-                subjectLabel={subjectName}
-                sheets={cloudSheets}
-                loading={sheetsLoading}
-                // Gdy są lokalne zadania, własny spokojny pasek niżej zastępuje
-                // wielki czerwony komunikat o błędzie pobierania arkuszy.
-                error={subjectTasks.length > 0 ? undefined : sheetsError}
-                getResolvedTaskCount={(sheet) =>
-                  contentRegistry.getResolvedTasksForSheet(sheet).length
-                }
-                onStart={startRemoteSheet}
-                onRefresh={refreshSheets}
-              />
-            </div>
-          )}
-
-          {activeTab === 'mini' && (
-            <TopicMiniExamBuilder
-              key={recommendation.revision}
-              tasks={subjectTasks}
-              chapters={recommended ? [recommended, ...chapters.filter((item) => item !== recommended)] : chapters}
-              onStart={startTopicMiniExam}
-            />
-          )}
-
-          {activeTab === 'bank' && (
-            <TaskBankBrowserView
-              tasks={subjectTasks}
-              chapters={chapters}
-              onStartSet={startTaskSet}
-              onStartTask={startSingleTask}
-            />
-          )}
         </motion.section>
 
         <motion.section
@@ -549,7 +535,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                         )}
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0 tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 tabular-nums">
                         <span className="text-xs font-bold text-[var(--accent-text)]">
                           +{att.xpEarned} XP
                         </span>

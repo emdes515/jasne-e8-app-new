@@ -12,10 +12,17 @@ export function WaitlistThemeSync() {
   return null;
 }
 
-export function FreeAccountAction() {
+interface FreeAccountActionProps {
+  /** `link` to lekki odnośnik tekstowy, `primary` to główny przycisk 3D (np. w hero). */
+  variant?: 'link' | 'primary';
+  label?: string;
+}
+
+/** Wejście do darmowego konta w aplikacji, czyli zapis na listę startową. */
+export function FreeAccountAction({ variant = 'link', label = 'Przejdź do aplikacji' }: FreeAccountActionProps) {
   return (
-    <Link href="/" className={styles.freeAction}>
-      Przejdź do aplikacji <ArrowRight size={17} aria-hidden="true" />
+    <Link href="/" className={variant === 'primary' ? styles.jump : styles.freeAction}>
+      {label} <ArrowRight size={17} aria-hidden="true" />
     </Link>
   );
 }
@@ -50,11 +57,11 @@ export function WaitlistPageFooter() {
         <div className={styles.footerCopy}>
           <JasneLogo size="sm" animated="none" showSubtitle />
           <p>
-            JASNE E8 · krótkie lekcje Bento, zadania CKE, Bank błędów i AI Tutor do egzaminu ósmoklasisty.
+            Krótkie lekcje Bento, zadania CKE, Bank błędów i AI Tutor do egzaminu ósmoklasisty.
           </p>
         </div>
         <nav aria-label="Linki w stopce" className={styles.footerLinks}>
-          <Link href="/pro" className={styles.textLink}>Porównanie planów</Link>
+          <Link href="/pro" className={styles.textLink}>Lista startowa i plany</Link>
           <Link href="/prywatnosc" className={styles.textLink}>Prywatność i RODO</Link>
           <Link href="/prywatnosc#regulamin" className={styles.textLink}>Zasady aplikacji</Link>
           <a href="mailto:kontakt@e8jasne.pl" className={styles.textLink}>kontakt@e8jasne.pl</a>

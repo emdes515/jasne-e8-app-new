@@ -12,7 +12,7 @@ import { buildExamBadge } from '../types/contentPacks';
  *
  * Każdy arkusz zawiera wybrane, realne zadania z oficjalnego arkusza CKE
  * (treść, odpowiedzi i punktacja). Pełny arkusz ma osobne metadane
- * `official*` — karta w UI pokazuje zarówno rozmiar zestawu ćwiczeniowego,
+ * `official*`. Karta w UI pokazuje zarówno rozmiar zestawu ćwiczeniowego,
  * jak i rozmiar oryginalnego arkusza.
  */
 export interface CkeMathSheet {
@@ -156,7 +156,7 @@ const TASKS_2023: TaskDefinition[] = [
     id: 'cke-e8-math-2023-main-t9',
     type: 'abcd',
     chapterId: 'math_ch06',
-    topicTag: 'Bryły — wierzchołki i krawędzie',
+    topicTag: 'Bryły, wierzchołki i krawędzie',
     maxPoints: 1,
     prompt:
       'Pewien ostrosłup ma $16$ wierzchołków. Ile wierzchołków ma graniastosłup o takiej samej podstawie, jaką ma ten ostrosłup?',
@@ -206,7 +206,7 @@ const TASKS_2023: TaskDefinition[] = [
     id: 'cke-e8-math-2023-main-t16',
     type: 'open',
     chapterId: 'math_ch03',
-    topicTag: 'Równania liniowe — zadanie tekstowe',
+    topicTag: 'Równania liniowe w zadaniu tekstowym',
     maxPoints: 2,
     prompt:
       'Cena biletu do teatru jest o $64\\text{ zł}$ większa od ceny biletu do kina. Za $4$ bilety do teatru i $5$ biletów do kina zapłacono łącznie $400\\text{ zł}$. Oblicz cenę jednego biletu do teatru. Zapisz obliczenia.',
@@ -281,7 +281,7 @@ const TASKS_2024: TaskDefinition[] = [
     topicTag: 'Przekształcanie wzorów',
     maxPoints: 1,
     prompt:
-      'Dane jest równanie $5x=\\frac{y}{w}$, gdzie $x$, $y$, $w$ są różne od $0$. Które z równań I–III są poprawnymi przekształceniami tego równania? I. $x=\\frac{y}{5w}$ II. $y=\\frac{5x}{w}$ III. $w=\\frac{y}{5x}$',
+      'Dane jest równanie $5x=\\frac{y}{w}$, gdzie $x$, $y$, $w$ są różne od $0$. Które z równań od I do III są poprawnymi przekształceniami tego równania? I. $x=\\frac{y}{5w}$ II. $y=\\frac{5x}{w}$ III. $w=\\frac{y}{5x}$',
     options: [
       { id: 'A', label: 'I i II' },
       { id: 'B', label: 'II i III' },
@@ -290,7 +290,7 @@ const TASKS_2024: TaskDefinition[] = [
     ],
     correctAnswer: 'C',
     explanation:
-      'Z $5x=\\frac{y}{w}$ otrzymujemy $x=\\frac{y}{5w}$ oraz $w=\\frac{y}{5x}$. Drugie przekształcenie jest błędne — powinno być $y=5xw$.',
+      'Z $5x=\\frac{y}{w}$ otrzymujemy $x=\\frac{y}{5w}$ oraz $w=\\frac{y}{5x}$. Drugie przekształcenie jest błędne. Powinno być $y=5xw$.',
     hints: [
       'Pomnóż obie strony równania przez $w$.',
       'Sprawdź każde przekształcenie osobno.',
@@ -345,7 +345,7 @@ const TASKS_2024: TaskDefinition[] = [
     id: 'cke-e8-math-2024-main-t16',
     type: 'open',
     chapterId: 'math_ch01',
-    topicTag: 'Ułamki — zadanie tekstowe',
+    topicTag: 'Ułamki w zadaniu tekstowym',
     maxPoints: 2,
     prompt:
       'Ela i Ania dostały w prezencie po jednym zestawie puzzli o takiej samej liczbie elementów. Ela ułożyła $\\frac{2}{5}$ swoich puzzli, a Ania $\\frac{1}{3}$ swoich. Dziewczynki ułożyły łącznie $440$ elementów. Oblicz, z ilu elementów składa się jeden zestaw puzzli. Zapisz obliczenia.',
