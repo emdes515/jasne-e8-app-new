@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave40b-spec-qa` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`fc9df6c`)
+**Gałąź** `feat/wave41a-studio-tests-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`8803d31`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -9,7 +9,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 ### 1. Uczeń wraca do nauki (P1)
 
 1. Uczeń wybiera przedmiot, otwiera lekcję i przerywa ją na karcie teorii. Po powrocie „Następny krok” na ekranie Start pozwala wznowić lekcję.
-2. Po przejściu przez cztery karty uczeń rozwiązuje zadania. W lekcji matematyki z rozgrzewką może wcześniej połączyć pary bez utraty serc. Po sprawdzeniu odpowiedzi odczytuje wynik z karty i widzi odznakę, jeśli zdobył XP.
+2. Po przejściu przez cztery karty uczeń rozwiązuje zadania. Na karcie teorii studio przedmiotowego (polski, angielski) zaznacza opanowane motywy lub wypowiedzi dialogu. W lekcji matematyki z rozgrzewką może wcześniej połączyć pary bez utraty serc. Po sprawdzeniu odpowiedzi odczytuje wynik z karty i widzi odznakę, jeśli zdobył XP.
 3. Jeżeli nie ma rozpoczętej rekomendowanej lekcji, uczeń z błędami otrzymuje skrót do powtórki. Przy pustym Banku błędów widzi propozycję rundy Surfera.
 
 4. W ćwiczeniu Listening uczeń zwalnia nagranie, a następnie wraca do zwykłego tempa. Po lekcji odczytuje skuteczność i odznakę.
@@ -108,7 +108,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **Arkusz** wskazuje zadania po identyfikatorach. Próba ucznia przechowuje tryb, przedmiot i wynik.
 - **Sesja Surfera** łączy gracza z parametrami biegu i rozliczeniem. Statystyki gier obejmują również treningi.
 
-#### Zmiany w falach 27–39
+#### Zmiany w falach 27–40
 
 - **FR-27.** W lekcji kolejne poprawne odpowiedzi uruchamiają oznaczenia „Seria x2”, „Seria x3” i „Seria x4+”. Błąd lub 90 sekund bez odpowiedzi kończy serię. Baner „Twoja liga XP” w rankingu pokazuje postęp i brakujące XP dla pięciu rang. Progi to Nowicjusz E8 (0), Tropiciel (500), Taktyk (1500), Mistrz E8 (3500) i Legenda E8 (7000). Na ostatnim poziomie uczeń widzi pełny pasek i potwierdzenie najwyższej rangi. Przycisk prowadzi do Nauki.
 - **FR-28.** Gość widzi wskazówkę i zachętę do logowania. Zalogowany uczeń na darmowym planie ma trzy pytania do Lumi dziennie. Po odpowiedzi HTTP 403 z kodem `pro_required` komponent `LessonTutorChatSheet` pokazuje kartę Pass E8 Pro. Uczeń może wpisać kod w Profilu lub otworzyć `/pro`, porównać plany i przejść do zapisu na listę oczekujących.
@@ -133,6 +133,8 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-39B.** W podsumowaniu lekcji `LessonSummaryModal` pokazuje skuteczność na pierścieniu SVG. Poniżej 70% uczeń otrzymuje odznakę „Dobry początek”, od 70% do poniżej 90% „Świetny wynik”, a od 90% „Mistrzowsko”. Bez ocenionych odpowiedzi widzi „Samoocena”.
 - **FR-39C.** Przy zmianie zakładki `AppShell` przez 150 ms przesuwa treść o 6 px w górę i zwiększa jej krycie z 85% do 100%. Pomija animację w trybie skupienia i przy ograniczonym ruchu. Zmiana zakładki, etapu lekcji, stanu ukończenia onboardingu lub trwania egzaminu natychmiast przewija stronę na początek.
 - **FR-39D.** Przed rozgrzewką i po jej ukończeniu `InlineLessonMiniGame` nadaje panelowi i ikonie efekt 3D za pomocą dolnych cieni o głębokości odpowiednio 4 i 3 px.
+- **FR-40A.** Teoria Bento w `BentoTheoryTabs.tsx` jest przedmiotowo natywna (3 studia lekcji). Na matematyce karty pozostają klasyczne: „Esencja”, „Wzory”, „Przykład”, „Pułapka E8”. Na języku polskim kicker „Studio Lektury i Klucza CKE” otwiera karty „Streszczenie” (lektury) lub „Zasady” (gramatyka), „Bohaterowie i motywy” lub „Ściąga”, „Argument na E8” / „Wzorcowy przykład” i „Pułapkę CKE”. Wariant lekturowy włącza się dla lekcji `pol_lektura_*` i tytułów zaczynających się od „Paszport:”. Na angielskim kicker „Studio Dialogu i Zwrotów” prowadzi przez „Zasady”, „Zwroty i struktury”, „Przykład” i „Pułapkę CKE”. Karty bez treści (`bullets`, `formulas`, `steps`, `trap` wszystkie puste) są pomijane, a gdy nie ma żadnej z treścią, wracają wszystkie — zakładka teorii nigdy nie jest pusta.
+- **FR-40B.** Komponenty studia w `SubjectStudioCards.tsx` są wspólne dla humanistyk. `CheckableCapsules` zamienia punkty essencji w kapsuły do zaznaczania (polski: motywy i zasady; angielski: wypowiedzi dialogu wyrównane na przemian do obu stron). `RevealDeck` odsłania tap-to-reveal klucz CKE (polski) lub użycie zwrotu „Pokaż użycie po polsku” (angielski). `ContrastDuel` zestawia w pojedynku „0 pkt (częsty błąd)” z „Max pkt (klucz CKE)” po polsku oraz „Pułapkę PL→EN (False Friend)” z „Naturalny angielski”. Pigułki postępu (`role="status"`, `aria-live="polite"`) odczytują stan „X z Y”, komunikat ukończenia pojawia się po zaznaczeniu wszystkiego, a przyciski zachowują cel dotykowy co najmniej 48 px i obsługę ograniczonego ruchu. Dane studiów pochodzą z `CHAPTER_BENTO_GUIDES` (`bentoChapterGuides.ts`): 7 działów matematyki, 7 polskich i 6 angielskich, każdy z pełnym kompletem czterech kart.
 
 ## Kryteria sukcesu
 
