@@ -62,7 +62,7 @@ function AiAnalysisScannerCard({
       transition={{ duration: 0.22 }}
       role="status"
       aria-live="polite"
-      className="relative overflow-hidden rounded-2xl border-2 border-[var(--info)]/55 bg-[var(--bg-elevated)] p-4 sm:p-5 space-y-4"
+      className="relative min-w-0 overflow-hidden rounded-2xl border-2 border-[var(--info)]/55 bg-[var(--bg-elevated)] p-4 sm:p-5 space-y-4 shadow-[0_4px_0_0_var(--border-3d-edge)] touch-manipulation"
     >
       {/* Animated horizontal scanner sweep */}
       {!prefersReduced && (
@@ -83,7 +83,7 @@ function AiAnalysisScannerCard({
             <p className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
               Lumi Tutor analizuje rozwiązanie
             </p>
-            <span className="shrink-0 rounded-full bg-[var(--info)]/15 px-2 py-0.5 text-[11px] font-extrabold font-display text-[var(--info)] tabular-nums">
+            <span className="shrink-0 rounded-full bg-[var(--info)]/15 px-2 py-0.5 text-[11px] font-extrabold font-display text-[var(--info)] tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)]">
               ~{remainingSec} s
             </span>
           </div>
@@ -190,12 +190,12 @@ export function OpenTaskAiBox({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22 }}
-            className={`p-4 rounded-2xl border-2 space-y-3 ${
+            className={`min-w-0 p-4 rounded-2xl border-2 space-y-3 touch-manipulation ${
               evaluation.score === 2
-                ? 'bg-[var(--success)]/12 border-[var(--success)]'
+                ? 'bg-[var(--success)]/12 border-[var(--success)] shadow-[0_4px_0_0_var(--success)]'
                 : evaluation.score === 1
-                ? 'bg-[var(--accent-primary)]/12 border-[var(--accent-primary)]'
-                : 'bg-[var(--danger)]/12 border-[var(--danger)]'
+                ? 'bg-[var(--accent-primary)]/12 border-[var(--accent-primary)] shadow-[0_4px_0_0_var(--accent-primary)]'
+                : 'bg-[var(--danger)]/12 border-[var(--danger)] shadow-[0_4px_0_0_var(--danger)]'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -217,12 +217,12 @@ export function OpenTaskAiBox({
               </div>
 
               {/* Mandatory constant Phase 1 label (AC-A1, AC-A5) */}
-              <span className="text-xs font-extrabold font-display text-[var(--info)]">
+              <span className="shrink-0 rounded-full bg-[var(--info)]/15 px-2.5 py-1 text-xs font-extrabold font-display text-[var(--info)] shadow-[0_2px_0_0_var(--border-3d-edge)]">
                 {evaluation.label}
               </span>
             </div>
 
-            <p className="text-sm font-medium text-[var(--text-primary)] leading-relaxed">
+            <p className="text-sm font-medium text-[var(--text-primary)] leading-relaxed [overflow-wrap:anywhere]">
               {evaluation.feedback}
             </p>
 

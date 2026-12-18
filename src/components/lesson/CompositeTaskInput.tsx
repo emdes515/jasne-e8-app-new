@@ -68,13 +68,13 @@ export function CompositeTaskInput({
           return (
             <div
               key={stmt.id}
-              className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 sm:p-4 space-y-3"
+              className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 sm:p-4 space-y-3 shadow-[0_3px_0_0_var(--border-3d-edge)] touch-manipulation"
             >
               <div className="flex items-start gap-2.5">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--accent-text)]">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs font-extrabold text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)]">
                   {idx + 1}
                 </span>
-                <div className="text-sm sm:text-base font-medium text-[var(--text-primary)] leading-relaxed">
+                <div className="min-w-0 text-sm sm:text-base font-medium text-[var(--text-primary)] leading-relaxed [overflow-wrap:anywhere]">
                   <MathText text={stmt.text} />
                 </div>
               </div>
@@ -89,10 +89,10 @@ export function CompositeTaskInput({
                       type="button"
                       disabled={disabled}
                       onClick={() => handlePick(idx, letter)}
-                      className={`min-h-[44px] rounded-xl border-2 text-xs sm:text-sm font-extrabold font-display transition-colors cursor-pointer ${
+                      className={`min-h-[44px] rounded-xl border-2 text-xs sm:text-sm font-extrabold font-display select-none touch-manipulation transition-[background-color,border-color,color,box-shadow,translate] duration-100 ease-out cursor-pointer motion-safe:active:translate-y-[1px] ${
                         selected
-                          ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
-                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+                          ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)] shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-safe:active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                       }`}
                     >
                       {label}
@@ -131,10 +131,10 @@ export function CompositeTaskInput({
       task.type === 'choice_with_reason' ? 'Część 2 · Wybierz uzasadnienie' : 'Część 2 · Druga luka';
 
     return (
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4 touch-manipulation">
         {task.options && task.options.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
+            <p className="inline-flex max-w-full items-center rounded-full bg-[var(--accent-primary)]/12 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)]">
               {firstTitle}
             </p>
             <div className="space-y-2">
@@ -157,7 +157,7 @@ export function CompositeTaskInput({
 
         {task.reasons && task.reasons.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
+            <p className="inline-flex max-w-full items-center rounded-full bg-[var(--accent-primary)]/12 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)]">
               {secondTitle}
             </p>
             <div className="space-y-2">
