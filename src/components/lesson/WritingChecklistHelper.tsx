@@ -88,13 +88,13 @@ export function WritingChecklistHelper({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-secondary)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-1 pb-0.5 text-[11px] text-[var(--text-secondary)]">
         <button
           type="button"
           aria-expanded={expanded}
           aria-controls={panelId}
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex min-h-[28px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
+          className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] select-none touch-manipulation cursor-pointer transition-[border-color,box-shadow,translate] duration-100 ease-out hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
         >
           <ClipboardList className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
           <span>Checklista CKE</span>
@@ -109,7 +109,7 @@ export function WritingChecklistHelper({
           />
         </button>
 
-        <div className="flex items-center gap-2 tabular-nums font-semibold shrink-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums font-semibold min-w-0">
           <span
             className={
               isTargetMet ? 'text-[var(--accent-text)]' : 'text-[var(--text-secondary)]'
@@ -130,10 +130,10 @@ export function WritingChecklistHelper({
       {expanded && (
         <div
           id={panelId}
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 space-y-2"
+          className="max-w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-3 shadow-[0_3px_0_0_var(--border-3d-edge)] space-y-2.5"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[var(--text-primary)]">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+            <span className="min-w-0 text-xs font-bold text-[var(--text-primary)]">
               {config.title}
             </span>
             <span className="text-[11px] text-[var(--text-secondary)] tabular-nums">
@@ -141,7 +141,7 @@ export function WritingChecklistHelper({
             </span>
           </div>
 
-          <ul className="space-y-1">
+          <ul className="space-y-1.5">
             {config.items.map((item) => {
               const isChecked = Boolean(checkedIds[item.id]);
               return (
@@ -151,11 +151,15 @@ export function WritingChecklistHelper({
                     role="checkbox"
                     aria-checked={isChecked}
                     onClick={() => toggleItem(item.id)}
-                    className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-[var(--bg-elevated)]/60 cursor-pointer"
+                    className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left text-xs select-none touch-manipulation cursor-pointer transition-[background-color,border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                      isChecked
+                        ? 'border-[var(--accent-primary)]/50 bg-[var(--bg-elevated)] shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                    }`}
                   >
                     <span
                       aria-hidden="true"
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
                         isChecked
                           ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
@@ -164,11 +168,11 @@ export function WritingChecklistHelper({
                       {isChecked && <Check className="h-3 w-3" strokeWidth={3} />}
                     </span>
                     <span
-                      className={
+                      className={`min-w-0 break-words ${
                         isChecked
                           ? 'text-[var(--text-secondary)] line-through'
                           : 'text-[var(--text-primary)]'
-                      }
+                      }`}
                     >
                       {item.label}
                     </span>

@@ -2,7 +2,6 @@
 
 import React, { useRef, useState } from 'react';
 import { Keyboard, Delete } from 'lucide-react';
-import { TactileButton } from '../ui/TactileButton';
 import { useAppState } from '../../context/AppStateContext';
 import { clampSelection, insertRawText, wrapOrInsertPair } from '../../lib/mathEditor';
 
@@ -15,6 +14,19 @@ interface SmartMathKeyboardProps {
 }
 
 const MAX_NUMERIC_LENGTH = 28;
+
+/** Wspólna baza klawisza Tactile 3D: lip 3px -> 1px po wciśnięciu, bez opóźnienia dotyku i zaznaczania tekstu. */
+const KEY_BASE_CLASS =
+  'min-w-0 inline-flex items-center justify-center rounded-xl border-2 font-display font-extrabold tabular-nums select-none touch-manipulation cursor-pointer transition-[border-color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed disabled:opacity-75 disabled:active:translate-y-0';
+
+const KEY_TONE_CLASS = {
+  digit:
+    'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:active:shadow-[0_3px_0_0_var(--border-3d-edge)]',
+  accent:
+    'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:active:shadow-[0_3px_0_0_var(--border-3d-edge)]',
+  danger:
+    'bg-[var(--danger)] text-[var(--on-danger)] border-[var(--danger-edge)] shadow-[0_3px_0_0_var(--danger-edge)] active:shadow-[0_1px_0_0_var(--danger-edge)] disabled:active:shadow-[0_3px_0_0_var(--danger-edge)]',
+} as const;
 
 const E8_SYMBOL_KEYS = [
   { id: 'x', label: 'x', ariaLabel: 'Niewiadoma x' },
@@ -140,7 +152,7 @@ export function SmartMathKeyboard({
             setUseSystemKeyboard((prev) => !prev);
             setTimeout(() => inputRef.current?.focus(), 60);
           }}
-          className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-text)] hover:border-[var(--accent-primary)] cursor-pointer self-start sm:self-auto"
+          className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-text)] hover:border-[var(--accent-primary)] cursor-pointer select-none touch-manipulation self-start sm:self-auto"
         >
           <Keyboard className="w-3.5 h-3.5" />
           <span>
@@ -184,37 +196,35 @@ export function SmartMathKeyboard({
       {!useSystemKeyboard && (
         <div
           aria-label={isMath ? 'Klawiatura matematyczna E8' : 'Klawiatura cyfrowa'}
-          className="p-3 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] space-y-2.5"
+          className="p-3 pb-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] space-y-2.5 max-w-full overflow-hidden"
         >
           {isMath && (
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 pb-2 border-b border-[var(--border-subtle)]">
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-1.5 gap-y-2 pb-3 border-b border-[var(--border-subtle)]">
               {E8_SYMBOL_KEYS.map((sym) => (
-                <TactileButton
+                <button
                   key={sym.id}
-                  variant="secondary"
-                  size="sm"
+                  type="button"
                   disabled={disabled}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleKeyPress(sym.label)}
                   aria-label={sym.ariaLabel}
-                  className="text-sm font-extrabold text-[var(--accent-text)]"
+                  className={`${KEY_BASE_CLASS} ${KEY_TONE_CLASS.accent} min-h-[44px] px-0 text-sm`}
                 >
                   {sym.label}
-                </TactileButton>
+                </button>
               ))}
             </div>
           )}
 
-          <div className={`grid gap-2 ${isMath ? 'grid-cols-4' : 'grid-cols-3'}`}>
+          <div className={`grid gap-x-2 gap-y-2.5 ${isMath ? 'grid-cols-4' : 'grid-cols-3'}`}>
             {(isMath ? MATH_MAIN_KEYS : PLAIN_MAIN_KEYS).map((k) => {
               const isDelete = k === '⌫';
               const isClear = k === 'C';
               const isOp = k === '−' || k === ',' || k === '/' || k === '+';
               return (
-                <TactileButton
+                <button
                   key={k}
-                  variant={isDelete ? 'danger' : 'secondary'}
-                  size="sm"
+                  type="button"
                   disabled={disabled}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleKeyPress(k)}
@@ -225,12 +235,16 @@ export function SmartMathKeyboard({
                       ? 'Wyczyść odpowiedź'
                       : `Klawisz ${k}`
                   }
-                  className={`min-h-[46px] text-base font-extrabold tabular-nums ${
-                    isOp || isClear ? 'text-[var(--accent-text)]' : ''
+                  className={`${KEY_BASE_CLASS} min-h-[46px] px-0 text-base ${
+                    isDelete
+                      ? KEY_TONE_CLASS.danger
+                      : isOp || isClear
+                      ? KEY_TONE_CLASS.accent
+                      : KEY_TONE_CLASS.digit
                   }`}
                 >
-                  {isDelete ? <Delete className="w-4 h-4" /> : k}
-                </TactileButton>
+                  {isDelete ? <Delete className="w-4 h-4" aria-hidden="true" /> : k}
+                </button>
               );
             })}
           </div>
