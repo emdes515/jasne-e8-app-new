@@ -35,7 +35,7 @@ export function RescueMissionModal() {
   return (
     <BottomSheet open onClose={() => setRescueModalOpen(false)} title="Serca i Misja ratunkowa" maxWidthClass="max-w-lg">
       <div className="space-y-3.5">
-        <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 sm:px-4">
+        <div className="flex items-center gap-3 rounded-2xl bg-[var(--bg-elevated)] p-3 sm:px-4 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]">
           <div className="shrink-0" aria-hidden="true">
             <LumiMascot mood={heartsFull ? 'happy' : 'supportive'} loadout={state.loadout} size="sm" />
           </div>
@@ -55,7 +55,7 @@ export function RescueMissionModal() {
 
         {!heartsFull && (
           <>
-            <section className="space-y-3 rounded-2xl border border-[var(--info)]/45 bg-gradient-to-br from-[var(--info)]/10 to-[var(--bg-surface)] p-3.5 sm:p-4" aria-labelledby="rescue-mission-title">
+            <section className="space-y-3 rounded-2xl bg-gradient-to-br from-[var(--info)]/10 to-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--info)_45%,transparent),0_3px_0_0_var(--border-3d-edge)]" aria-labelledby="rescue-mission-title">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 id="rescue-mission-title" className="text-lg font-extrabold tracking-tight">Odzyskaj serce w powtórce</h3>
@@ -73,9 +73,9 @@ export function RescueMissionModal() {
                 </div>
                 <div aria-hidden="true" className="grid grid-cols-2 gap-2">
                   {[1, 2].map((step) => (
-                    <div key={step} className={`grid h-8 place-items-center rounded-xl border text-xs font-extrabold ${progress >= step
-                      ? 'border-[var(--success)]/45 bg-[var(--success)]/10 text-[var(--success)]'
-                      : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                    <div key={step} className={`grid h-8 place-items-center rounded-xl text-xs font-extrabold shadow-[inset_0_0_0_1.5px_var(--border-subtle)] ${progress >= step
+                      ? 'bg-[var(--success)]/10 text-[var(--success)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--success)_45%,transparent)]'
+                      : 'border-dashed bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     }`}>
                       {progress >= step ? <Check size={15} /> : step}
                     </div>
@@ -91,7 +91,7 @@ export function RescueMissionModal() {
                   <TactileButton variant="secondary" size="md" fullWidth onClick={() => {
                     setRescueModalOpen(false);
                     openLessonTheory();
-                  }}>
+                  }} className="touch-manipulation">
                     <BookOpen size={17} aria-hidden="true" /> Otwórz teorię
                   </TactileButton>
                 </>
@@ -100,14 +100,14 @@ export function RescueMissionModal() {
                   {taskCount < 2 - progress && (
                     <p className="text-sm text-[var(--text-secondary)]">Możesz zrobić jedno zadanie teraz. Do ukończenia misji potrzebne będzie jeszcze jedno inne zadanie.</p>
                   )}
-                  <TactileButton variant="info" size="md" fullWidth onClick={() => startPracticeSession('rescue')}>
+                  <TactileButton variant="info" size="md" fullWidth onClick={() => startPracticeSession('rescue')} className="touch-manipulation">
                     {progress ? 'Kontynuuj misję' : 'Rozpocznij darmową misję'} <ArrowRight size={18} aria-hidden="true" />
                   </TactileButton>
                 </>
               )}
             </section>
 
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] p-3.5 sm:p-4" aria-labelledby="rescue-coins-title">
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5 sm:p-4 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]" aria-labelledby="rescue-coins-title">
               <div>
                 <h3 id="rescue-coins-title" className="flex items-center gap-2 text-sm font-extrabold">
                   <Coins size={17} className="text-[var(--accent-text)]" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function RescueMissionModal() {
               {missingCoins > 0 ? (
                 <p className="text-xs font-bold text-[var(--text-secondary)]">Brakuje {missingCoins} monet</p>
               ) : (
-                <TactileButton variant="secondary" size="sm" onClick={buyHeartWithCoins}>
+                <TactileButton variant="secondary" size="sm" onClick={buyHeartWithCoins} className="touch-manipulation">
                   Wymień {HEART_REFILL_PRICE} monet
                 </TactileButton>
               )}
