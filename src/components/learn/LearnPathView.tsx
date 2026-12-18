@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   BookOpen,
   Brain,
   Check,
@@ -32,7 +31,6 @@ import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { GameArtwork, type GameArtworkVariant } from '../games/GameArtwork';
 import {
   computeChapterProgress,
-  formatPolishGameCount,
   getGamesCatalogForSubject,
   getGamesForChapter,
   type ChapterProgressStatus,
@@ -66,6 +64,41 @@ const ENGINE_META: Record<
   lumi_math_surfer: { label: '3-torowy runner', icon: Zap, minutes: 2 },
 };
 
+const FOCUS_RING =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
+
+type PillTone = 'neutral' | 'accent' | 'success' | 'muted';
+
+const PILL_TONES: Record<PillTone, string> = {
+  neutral:
+    'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]',
+  accent:
+    'border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]',
+  success:
+    'border-[var(--success)]/45 bg-[var(--success)]/15 text-[var(--success-text)]',
+  muted:
+    'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]',
+};
+
+function StatusPill({
+  tone,
+  icon,
+  children,
+}: {
+  tone: PillTone;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${PILL_TONES[tone]}`}
+    >
+      {icon}
+      <span>{children}</span>
+    </span>
+  );
+}
+
 function QuestProgressPill({
   status,
   percent,
@@ -79,42 +112,107 @@ function QuestProgressPill({
 }) {
   if (loading && status === 'no_data') {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-secondary)]">
-        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-        <span>Wczytywanie…</span>
-      </span>
+      <StatusPill
+        tone="muted"
+        icon={<Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+      >
+        Wczytuję
+      </StatusPill>
     );
   }
 
   switch (status) {
     case 'completed':
       return (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--success)]/45 bg-[var(--success)]/15 px-2.5 py-1 text-[11px] font-extrabold text-[var(--success-text)]">
-          <Trophy className="h-3 w-3" aria-hidden="true" />
-          <span>Ukończono</span>
-        </span>
+        <StatusPill
+          tone="success"
+          icon={<Trophy className="h-3 w-3" aria-hidden="true" />}
+        >
+          Gotowe
+        </StatusPill>
       );
     case 'in_progress':
       return (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/15 px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[var(--accent-text)]">
-          <Flag className="h-3 w-3" aria-hidden="true" />
-          <span>{percent}%</span>
-        </span>
+        <StatusPill
+          tone="accent"
+          icon={<Flag className="h-3 w-3" aria-hidden="true" />}
+        >
+          {percent}%
+        </StatusPill>
       );
     case 'not_started':
       return (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--text-primary)]">
-          <Play className="h-3 w-3 text-[var(--accent-text)]" aria-hidden="true" />
-          <span>Start</span>
-        </span>
+        <StatusPill
+          tone="neutral"
+          icon={
+            <Play className="h-3 w-3 text-[var(--accent-text)]" aria-hidden="true" />
+          }
+        >
+          Start
+        </StatusPill>
       );
     case 'no_data':
-      return (
-        <span className="inline-flex shrink-0 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-secondary)]">
-          {hasDetails ? 'Plan działu' : 'Wkrótce'}
-        </span>
-      );
+      return <StatusPill tone="muted">{hasDetails ? 'Plan' : 'Wkrótce'}</StatusPill>;
   }
+}
+
+/**
+ * Jeden krok szlaku: węzeł z numerem + łącznik do następnego kroku.
+ * Łącznik rozciąga się na wysokość karty obok (flex stretch).
+ */
+function TrailStep({
+  node,
+  connector,
+  connectorDone,
+  children,
+}: {
+  node: React.ReactNode;
+  connector: boolean;
+  connectorDone?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="flex min-w-0 gap-3">
+      <div className="flex w-11 shrink-0 flex-col items-center sm:w-12">
+        {node}
+        {connector && (
+          <span
+            aria-hidden="true"
+            className={`mt-1 min-h-3 w-1 flex-1 rounded-full ${
+              connectorDone ? 'bg-[var(--success)]/70' : 'bg-[var(--border-subtle)]'
+            }`}
+          />
+        )}
+      </div>
+      <div className={`min-w-0 flex-1 ${connector ? 'pb-3.5' : ''}`}>{children}</div>
+    </li>
+  );
+}
+
+function ProgressBar({
+  ratio,
+  done,
+  thick,
+}: {
+  ratio: number;
+  done: boolean;
+  thick?: boolean;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`w-full overflow-hidden rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 ${
+        thick ? 'h-3.5' : 'h-3'
+      }`}
+    >
+      <div
+        className={`h-full rounded-full transition-all duration-300 ${
+          done ? 'bg-[var(--success)]' : 'bg-[var(--accent-primary)]'
+        }`}
+        style={{ width: `${ratio}%` }}
+      />
+    </div>
+  );
 }
 
 export interface LearnPathViewProps {
@@ -299,21 +397,50 @@ function SubjectLearnPath({
       ? Math.min(100, Math.round((activeProgress.completedCount / activeProgress.totalCount) * 100))
       : 0;
 
+  const activeIndex = activeChapter
+    ? chapters.findIndex((ch) => ch.chapterId === activeChapter.chapterId)
+    : -1;
+  const nextChapter = activeIndex >= 0 ? chapters[activeIndex + 1] : undefined;
+
+  const chapterRows = chapters.map((chapter) => {
+    const lessons = contentRegistry.getLessonsForChapter(
+      state.activeSubject,
+      chapter.chapterId
+    );
+    return {
+      chapter,
+      progress: computeChapterProgress(
+        lessons.map((lesson) => lesson.id),
+        state.completedLessonIds
+      ),
+    };
+  });
+  const doneChaptersCount = chapterRows.filter(
+    (row) => row.progress.status === 'completed'
+  ).length;
+
+  const modeTabClass = (active: boolean) =>
+    `min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-sm font-extrabold font-display transition-all cursor-pointer touch-manipulation ${FOCUS_RING} ${
+      active
+        ? 'border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+        : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+    }`;
+
   return (
-    <div className="min-w-0 space-y-6 sm:space-y-7">
-      {/* Chapter Hero Header */}
-      <header className="min-w-0 rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[0_5px_0_0_var(--border-3d-edge)]">
-        <div className="flex items-start gap-3 sm:gap-4 min-w-0">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
+      {/* Nagłówek działu */}
+      <header className="min-w-0 rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_5px_0_0_var(--border-3d-edge)] sm:p-5">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <SubjectBadgeSvg
             subject={state.activeSubject}
             size={52}
-            className="h-13 w-13 sm:h-16 sm:w-16 mt-0.5"
+            className="h-12 w-12 shrink-0 sm:h-14 sm:w-14"
           />
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[var(--accent-text)]">
-                {SUBJECT_NAMES[state.activeSubject]} · Dział{' '}
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <p className="text-xs font-extrabold text-[var(--accent-text)] tabular-nums">
+                {SUBJECT_NAMES[state.activeSubject]} / dział{' '}
                 {activeChapter?.chapterNumber ?? 1} z {chapters.length}
               </p>
               <QuestProgressPill
@@ -324,15 +451,35 @@ function SubjectLearnPath({
               />
             </div>
 
-            <h1 className="mt-1 font-display text-xl sm:text-2xl lg:text-3xl font-extrabold leading-tight tracking-tight text-[var(--text-primary)] text-pretty break-words">
+            <h1 className="mt-0.5 font-display text-lg font-extrabold leading-tight tracking-tight text-[var(--text-primary)] text-pretty break-words sm:text-2xl lg:text-3xl">
               {activeChapter?.title ?? 'Ścieżka nauki'}
             </h1>
-            {activeChapter?.subtitle && (
-              <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed text-pretty">
-                {activeChapter.subtitle}
-              </p>
-            )}
           </div>
+        </div>
+
+        {/* Pasek postępu działu */}
+        <div className="mt-3.5 flex items-center gap-3">
+          <div
+            role="progressbar"
+            aria-label="Ukończone lekcje działu"
+            aria-valuemin={0}
+            aria-valuemax={Math.max(1, activeProgress.totalCount)}
+            aria-valuenow={activeProgress.completedCount}
+            className="min-w-0 flex-1"
+          >
+            <ProgressBar
+              ratio={progressRatio}
+              done={activeProgress.status === 'completed'}
+              thick
+            />
+          </div>
+          <span className="shrink-0 font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)]">
+            {activeProgress.totalCount > 0
+              ? `${activeProgress.completedCount}/${activeProgress.totalCount}`
+              : loading
+              ? '...'
+              : '0/0'}
+          </span>
         </div>
 
         {isMath && (
@@ -342,121 +489,62 @@ function SubjectLearnPath({
               size="sm"
               onClick={() => setFormulasOpen(true)}
             >
-              <BookOpen size={16} />
+              <BookOpen size={16} aria-hidden="true" />
               Wzory E8
             </TactileButton>
           </div>
         )}
 
-        {/* Tactile 3D XP Progress Bar */}
-        <div className="mt-4 space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--text-secondary)]">
-            <span className="tabular-nums">
-              {loading && activeProgress.totalCount === 0
-                ? 'Pobieram lekcje działu…'
-                : activeProgress.totalCount === 0
-                ? 'Materiał w przygotowaniu'
-                : activeProgress.status === 'completed'
-                ? `Wszystkie ${activeProgress.totalCount} lekcji ukończone`
-                : `Ukończono ${activeProgress.completedCount} z ${activeProgress.totalCount} lekcji`}
-            </span>
-            {activeProgress.totalCount > 0 && (
-              <span className="font-display font-extrabold tabular-nums text-[var(--text-primary)]">
-                {progressRatio}%
-              </span>
-            )}
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label="Ukończone lekcje działu"
-            aria-valuemin={0}
-            aria-valuemax={Math.max(1, activeProgress.totalCount)}
-            aria-valuenow={activeProgress.completedCount}
-            className="h-3.5 w-full overflow-hidden rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5"
-          >
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                activeProgress.status === 'completed'
-                  ? 'bg-[var(--success)]'
-                  : 'bg-[var(--accent-primary)]'
-              }`}
-              style={{ width: `${progressRatio}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Crisp Horizontal Chapter Switcher */}
+        {/* Przełącznik działów */}
         {chapters.length > 1 && (
-          <div className="mt-4 min-w-0">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
-                Przełącz dział
-              </span>
-              <a
-                href="#learn-all-chapters"
-                className="text-xs font-extrabold text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] rounded touch-manipulation"
-              >
-                Wszystkie ({chapters.length})
-              </a>
-            </div>
-            <div
-              role="navigation"
-              aria-label="Szybki wybór działu"
-              className="flex max-w-full gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible"
-            >
-              {chapters.map((ch) => {
-                const isActive = ch.chapterId === activeChapter?.chapterId;
-                const chLessons = contentRegistry.getLessonsForChapter(
-                  state.activeSubject,
-                  ch.chapterId
-                );
-                const chProgress = computeChapterProgress(
-                  chLessons.map((lesson) => lesson.id),
-                  state.completedLessonIds
-                );
-                const isDone = chProgress.status === 'completed';
+          <div
+            role="navigation"
+            aria-label="Wybór działu"
+            className="no-scrollbar -mx-1 mt-3.5 flex max-w-full gap-2 overflow-x-auto px-1 pb-1.5 sm:flex-wrap sm:overflow-visible"
+          >
+            {chapterRows.map(({ chapter: ch, progress: chProgress }) => {
+              const isActive = ch.chapterId === activeChapter?.chapterId;
+              const isDone = chProgress.status === 'completed';
 
-                return (
-                  <button
-                    key={ch.chapterId}
-                    type="button"
-                    onClick={() => handleSelectChapter(ch.chapterId)}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer touch-manipulation active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              return (
+                <button
+                  key={ch.chapterId}
+                  type="button"
+                  onClick={() => handleSelectChapter(ch.chapterId)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer touch-manipulation active:translate-y-[2px] ${FOCUS_RING} ${
+                    isActive
+                      ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                      : isDone
+                      ? 'border-[var(--success)]/55 bg-[var(--bg-elevated)] text-[var(--success-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--success)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                  }`}
+                >
+                  <span
+                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black tabular-nums ${
                       isActive
-                        ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                        ? 'bg-[var(--on-accent)]/15 text-[var(--on-accent)]'
                         : isDone
-                        ? 'border-[var(--success)]/55 bg-[var(--bg-elevated)] text-[var(--success-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--success)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                        ? 'bg-[var(--success)] text-[var(--on-success)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                     }`}
                   >
-                    <span
-                      className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black tabular-nums ${
-                        isActive
-                          ? 'bg-[var(--on-accent)]/15 text-[var(--on-accent)]'
-                          : isDone
-                          ? 'bg-[var(--success)] text-[var(--on-success)]'
-                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {isDone ? <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" /> : ch.chapterNumber}
-                    </span>
-                    <span className="max-w-[130px] truncate sm:max-w-[180px]">
-                      {ch.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    {isDone ? <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" /> : ch.chapterNumber}
+                  </span>
+                  <span className="max-w-[130px] truncate sm:max-w-[180px]">
+                    {ch.title}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {/* Tactile Mode Switcher (Lekcje / Gry) */}
+        {/* Przełącznik Lekcje / Gry */}
         <div
           role="tablist"
           aria-label={`Widok działu: ${SUBJECT_NAMES[state.activeSubject]}`}
-          className="mt-4 grid grid-cols-2 gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5"
+          className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5"
         >
           <button
             id="learn-mode-tab-lessons"
@@ -472,16 +560,13 @@ function SubjectLearnPath({
               setViewMode('lessons');
             }}
             onKeyDown={(e) => handleModeTabKeyDown(e, 'lessons')}
-            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-all cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-              viewMode === 'lessons'
-                ? 'border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
-            }`}
+            className={modeTabClass(viewMode === 'lessons')}
           >
             <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="tabular-nums">
-              Lekcje{activeProgress.totalCount > 0 ? ` (${activeProgress.totalCount})` : ''}
-            </span>
+            <span>Lekcje</span>
+            {activeProgress.totalCount > 0 && (
+              <span className="tabular-nums opacity-80">{activeProgress.totalCount}</span>
+            )}
           </button>
 
           <button
@@ -498,28 +583,25 @@ function SubjectLearnPath({
               setViewMode('games');
             }}
             onKeyDown={(e) => handleModeTabKeyDown(e, 'games')}
-            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-all cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-              viewMode === 'games'
-                ? 'border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
-            }`}
+            className={modeTabClass(viewMode === 'games')}
           >
             <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="tabular-nums">
-              Gry ({activeChapterGames.length})
-            </span>
+            <span>Gry</span>
+            <span className="tabular-nums opacity-80">{activeChapterGames.length}</span>
           </button>
         </div>
       </header>
 
       {error && chapterLessons.length === 0 && (
-        <div className="rounded-2xl border-2 border-[var(--danger)]/50 bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--danger-text)] shadow-[0_4px_0_0_var(--border-3d-edge)]">
-          Nie udało się pobrać paczki zadań ({error}). Sprawdź połączenie i
-          odśwież stronę.
+        <div
+          role="alert"
+          className="rounded-2xl border-2 border-[var(--danger)]/50 bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--danger-text)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+        >
+          Nie udało się pobrać zadań ({error}). Sprawdź połączenie i odśwież.
         </div>
       )}
 
-      {/* Playful Tactile 3D Quest Path (Lessons) */}
+      {/* Szlak misji (Lekcje) */}
       {viewMode === 'lessons' && (
         <div
           id="learn-panel-lessons"
@@ -528,24 +610,36 @@ function SubjectLearnPath({
           className="min-w-0"
         >
           {loading && chapterLessons.length === 0 ? (
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]">
-              <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)] shrink-0" />
-              <span>Ładowanie misji działu…</span>
+            <div className="flex items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]">
+              <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
+              <span>Wczytuję misje</span>
             </div>
           ) : chapterLessons.length === 0 ? (
             <div
               role="status"
-              className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-sm text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
             >
-              Ten dział nie ma jeszcze lekcji. Wybierz inny dział powyżej albo
-              przełącz na zakładkę „Gry”.
+              <span>Brak lekcji w tym dziale.</span>
+              {activeChapterGames.length > 0 && (
+                <TactileButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    playSound('tabSwitch');
+                    setViewMode('games');
+                  }}
+                >
+                  <Gamepad2 size={16} aria-hidden="true" />
+                  Gry
+                </TactileButton>
+              )}
             </div>
           ) : (
             <ol
-              aria-label={`Lekcje: ${SUBJECT_NAMES[state.activeSubject]}`}
-              className="space-y-4"
+              aria-label={`Misje: ${SUBJECT_NAMES[state.activeSubject]}`}
+              className="min-w-0"
             >
-              {chapterLessons.map((lesson) => {
+              {chapterLessons.map((lesson, lessonIndex) => {
                 const done = state.completedLessonIds.includes(lesson.id);
                 const attempt = getLessonAttempt(state, lesson.id);
                 const theoryCard = state.theoryCards?.[lesson.id];
@@ -564,13 +658,24 @@ function SubjectLearnPath({
                 const current =
                   !done && !lockedByGuest && lesson.id === recommendedId;
 
+                const answered = attempt ? Object.keys(attempt.answers).length : 0;
+                const taskTotal = attempt ? attempt.taskIds.length : lesson.tasks.length;
+                const resumeTasks = Boolean(attempt);
+                const resumeTheory = !attempt && theoryIndex >= 0;
+                const ctaLabel = resumeTasks || resumeTheory
+                  ? 'Kontynuuj'
+                  : done
+                  ? 'Powtórz'
+                  : 'Rozpocznij misję';
+                const emphasised = current || resumeTasks;
+
                 const cardFrameClass = lockedByGuest
-                  ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 opacity-90 shadow-[0_3px_0_0_var(--border-3d-edge)]'
+                  ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 shadow-[0_3px_0_0_var(--border-3d-edge)]'
                   : done
                   ? 'border-[var(--success)]/65 bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)]'
                   : current
                   ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70';
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)]';
 
                 const medallionClass = lockedByGuest
                   ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
@@ -581,187 +686,212 @@ function SubjectLearnPath({
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]';
 
                 return (
-                  <li
+                  <TrailStep
                     key={lesson.id}
-                    data-state={
-                      lockedByGuest
-                        ? 'locked'
-                        : done
-                        ? 'done'
-                        : current
-                        ? 'current'
-                        : 'ready'
+                    connector
+                    connectorDone={done}
+                    node={
+                      <div
+                        aria-hidden="true"
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base font-black tabular-nums sm:h-12 sm:w-12 sm:text-lg ${medallionClass}`}
+                      >
+                        {lockedByGuest ? (
+                          <Lock className="h-5 w-5" />
+                        ) : done ? (
+                          <Check className="h-6 w-6 stroke-[3]" />
+                        ) : (
+                          lesson.nodeNumber ?? lessonIndex + 1
+                        )}
+                      </div>
                     }
-                    className="min-w-0"
                   >
                     <article
-                      className={`min-w-0 rounded-2xl border-2 p-4 sm:p-5 transition-colors touch-manipulation ${cardFrameClass}`}
+                      data-state={
+                        lockedByGuest
+                          ? 'locked'
+                          : done
+                          ? 'done'
+                          : current
+                          ? 'current'
+                          : 'ready'
+                      }
+                      className={`min-w-0 rounded-2xl border-2 p-3.5 transition-colors touch-manipulation sm:p-4 ${cardFrameClass}`}
                     >
-                      <div className="flex items-start gap-3 sm:gap-4 min-w-0">
-                        {/* Tactile 3D Stage Medallion */}
-                        <div
-                          aria-hidden="true"
-                          className={`flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base sm:text-lg font-black tabular-nums ${medallionClass}`}
-                        >
-                          {lockedByGuest ? (
-                            <Lock className="h-5 w-5" />
-                          ) : done ? (
-                            <Check className="h-6 w-6 stroke-[3]" />
-                          ) : (
-                            lesson.nodeNumber
-                          )}
-                        </div>
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                        <span className="text-xs font-extrabold text-[var(--text-secondary)] tabular-nums">
+                          Misja {lesson.nodeNumber ?? lessonIndex + 1}
+                        </span>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
-                              Etap {lesson.nodeNumber}
-                              {lesson.tasks.length > 0 ? ` · ${lesson.tasks.length} zadań` : ''}
-                            </span>
-
-                            {lockedByGuest ? (
-                              <span className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
-                                <Lock className="h-3 w-3" aria-hidden="true" />
-                                <span>Konto ucznia</span>
-                              </span>
-                            ) : done ? (
-                              <span className="inline-flex items-center gap-1 rounded-xl border border-[var(--success)]/45 bg-[var(--success)]/15 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
-                                <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
-                                <span>Ukończono</span>
-                              </span>
-                            ) : current ? (
-                              <span className="inline-flex items-center gap-1 rounded-xl border border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/18 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
-                                <Flag className="h-3 w-3" aria-hidden="true" />
-                                <span>Następna misja</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--text-secondary)]">
-                                <Play className="h-3 w-3 text-[var(--accent-text)]" aria-hidden="true" />
-                                <span>Start</span>
-                              </span>
-                            )}
-                          </div>
-
-                          <h2 className="mt-1 font-display text-base sm:text-xl font-extrabold leading-snug text-[var(--text-primary)] text-pretty break-words">
-                            {lesson.title}
-                          </h2>
-                          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] text-pretty">
-                            {lesson.subtitle}
-                          </p>
-
-                          {lockedByGuest ? (
-                            <div className="mt-3.5">
-                              <TactileButton
-                                variant="info"
-                                size="sm"
-                                onClick={() => openLessonTheory(lesson.id)}
-                              >
-                                <Lock size={15} /> Odblokuj lekcję
-                              </TactileButton>
-                            </div>
-                          ) : (
-                            <>
-                              {(attempt || theoryIndex >= 0) && (
-                                <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-canvas)]/70 px-2.5 py-1 text-xs font-bold text-[var(--accent-text)]">
-                                  {theoryIndex >= 0
-                                    ? `Postęp teorii: karta ${theoryIndex + 1} z ${lesson.theory.length}`
-                                    : attempt &&
-                                      `W trakcie: ${Object.keys(attempt.answers).length} z ${attempt.taskIds.length} odpowiedzi`}
-                                </p>
-                              )}
-
-                              <div className="mt-3.5 flex flex-wrap gap-2">
-                                {attempt && (
-                                  <TactileButton
-                                    variant="primary"
-                                    size="sm"
-                                    onClick={() => startLessonTasks(lesson.id)}
-                                  >
-                                    <Play size={16} /> Wznów zadania
-                                  </TactileButton>
-                                )}
-
-                                <TactileButton
-                                  variant={
-                                    current && !attempt ? 'primary' : 'secondary'
-                                  }
-                                  size={current && !attempt ? 'md' : 'sm'}
-                                  onClick={() => openLessonTheory(lesson.id, done)}
-                                >
-                                  {current && !attempt ? (
-                                    <Play size={16} />
-                                  ) : (
-                                    <BookOpen size={16} />
-                                  )}{' '}
-                                  {theoryIndex >= 0
-                                    ? 'Wznów teorię'
-                                    : done
-                                    ? 'Powtórz materiał'
-                                    : attempt
-                                    ? 'Przeczytaj teorię'
-                                    : current
-                                    ? 'Start'
-                                    : 'Otwórz lekcję'}
-                                </TactileButton>
-
-                                {!attempt && (
-                                  <TactileButton
-                                    variant="secondary"
-                                    size={current ? 'md' : 'sm'}
-                                    onClick={() => startLessonTasks(lesson.id)}
-                                  >
-                                    <Play size={16} />{' '}
-                                    {done ? 'Rozwiąż ponownie' : 'Rozwiąż zadania'}
-                                  </TactileButton>
-                                )}
-
-                                {QA_UNLOCK_ALL_TASKS && lesson.id === MATH_LESSON_1_1.id && (
-                                  <TactileButton
-                                    variant="secondary"
-                                    size="sm"
-                                    onClick={() =>
-                                      startPracticeSession(
-                                        'bank',
-                                        'math',
-                                        MATH_CKE_EXAMPLES.map((task) => task.id)
-                                      )
-                                    }
-                                  >
-                                    <Play size={16} /> Przećwicz 7 typów zadań
-                                  </TactileButton>
-                                )}
-
-                                {done && reviewIds.length > 0 && (
-                                  <TactileButton
-                                    variant="secondary"
-                                    size="sm"
-                                    onClick={() =>
-                                      startPracticeSession(
-                                        'bank',
-                                        'all',
-                                        reviewIds,
-                                        lesson.id
-                                      )
-                                    }
-                                  >
-                                    <RotateCcw size={16} /> Powtórz błędy ({reviewIds.length})
-                                  </TactileButton>
-                                )}
-                              </div>
-                            </>
-                          )}
-                        </div>
+                        {lockedByGuest ? (
+                          <StatusPill
+                            tone="muted"
+                            icon={<Lock className="h-3 w-3" aria-hidden="true" />}
+                          >
+                            Konto
+                          </StatusPill>
+                        ) : done ? (
+                          <StatusPill
+                            tone="success"
+                            icon={<Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />}
+                          >
+                            Gotowe
+                          </StatusPill>
+                        ) : current ? (
+                          <StatusPill
+                            tone="accent"
+                            icon={<Flag className="h-3 w-3" aria-hidden="true" />}
+                          >
+                            {attempt ? `${answered}/${taskTotal}` : 'Następny krok'}
+                          </StatusPill>
+                        ) : taskTotal > 0 ? (
+                          <StatusPill tone="muted">{`${answered}/${taskTotal}`}</StatusPill>
+                        ) : null}
                       </div>
+
+                      <h2 className="mt-1 font-display text-base font-extrabold leading-snug text-[var(--text-primary)] text-pretty break-words sm:text-lg">
+                        {lesson.title}
+                      </h2>
+                      {lesson.subtitle && (
+                        <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)] sm:text-sm">
+                          {lesson.subtitle}
+                        </p>
+                      )}
+
+                      {lockedByGuest ? (
+                        <div className="mt-3">
+                          <TactileButton
+                            variant="info"
+                            size="sm"
+                            onClick={() => openLessonTheory(lesson.id)}
+                            className="w-full sm:w-auto"
+                          >
+                            <Lock size={15} aria-hidden="true" /> Odblokuj
+                          </TactileButton>
+                        </div>
+                      ) : (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <TactileButton
+                            variant={emphasised ? 'primary' : 'secondary'}
+                            size={emphasised ? 'md' : 'sm'}
+                            onClick={() =>
+                              resumeTasks
+                                ? startLessonTasks(lesson.id)
+                                : openLessonTheory(lesson.id, done)
+                            }
+                            className={emphasised ? 'w-full sm:w-auto' : 'flex-1 sm:flex-none'}
+                          >
+                            {done && !resumeTasks && !resumeTheory ? (
+                              <RotateCcw size={16} aria-hidden="true" />
+                            ) : (
+                              <Play size={16} aria-hidden="true" />
+                            )}
+                            {ctaLabel}
+                          </TactileButton>
+
+                          {attempt ? (
+                            <TactileButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => openLessonTheory(lesson.id, done)}
+                              className="flex-1 sm:flex-none"
+                            >
+                              <BookOpen size={16} aria-hidden="true" /> Teoria
+                            </TactileButton>
+                          ) : (
+                            <TactileButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => startLessonTasks(lesson.id)}
+                              className="flex-1 sm:flex-none"
+                            >
+                              <Check size={16} aria-hidden="true" /> Zadania
+                            </TactileButton>
+                          )}
+
+                          {QA_UNLOCK_ALL_TASKS && lesson.id === MATH_LESSON_1_1.id && (
+                            <TactileButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() =>
+                                startPracticeSession(
+                                  'bank',
+                                  'math',
+                                  MATH_CKE_EXAMPLES.map((task) => task.id)
+                                )
+                              }
+                              className="flex-1 sm:flex-none"
+                            >
+                              <Play size={16} aria-hidden="true" /> 7 typów
+                            </TactileButton>
+                          )}
+
+                          {done && reviewIds.length > 0 && (
+                            <TactileButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() =>
+                                startPracticeSession(
+                                  'bank',
+                                  'all',
+                                  reviewIds,
+                                  lesson.id
+                                )
+                              }
+                              className="flex-1 sm:flex-none"
+                            >
+                              <RotateCcw size={16} aria-hidden="true" /> Błędy {reviewIds.length}
+                            </TactileButton>
+                          )}
+                        </div>
+                      )}
                     </article>
-                  </li>
+                  </TrailStep>
                 );
               })}
+
+              {/* Meta działu */}
+              <TrailStep
+                connector={false}
+                node={
+                  <div
+                    aria-hidden="true"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 sm:h-12 sm:w-12 ${
+                      activeProgress.status === 'completed'
+                        ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
+                        : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <Trophy className="h-5 w-5" />
+                  </div>
+                }
+              >
+                <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 sm:min-h-12">
+                  <span
+                    className={`font-display text-sm font-extrabold ${
+                      activeProgress.status === 'completed'
+                        ? 'text-[var(--success-text)]'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {activeProgress.status === 'completed' ? 'Dział zaliczony' : 'Meta działu'}
+                  </span>
+                  {activeProgress.status === 'completed' && nextChapter && (
+                    <TactileButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() => handleSelectChapter(nextChapter.chapterId)}
+                    >
+                      Następny dział
+                    </TactileButton>
+                  )}
+                </div>
+              </TrailStep>
             </ol>
           )}
         </div>
       )}
 
-      {/* Quest Games View */}
+      {/* Gry */}
       {viewMode === 'games' && activeChapter && (
         <section
           id="learn-panel-games"
@@ -771,16 +901,10 @@ function SubjectLearnPath({
         >
           {activeChapterGames.length > 0 ? (
             <>
-              <div className="flex flex-col gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                <div className="min-w-0">
-                  <h2 className="font-display text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
-                    Gry dla działu {activeChapter.chapterNumber}
-                  </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-                    Do wyboru masz {formatPolishGameCount(activeChapterGames.length)}.
-                    Wybierz grę lub wylosuj szybką rundę bez utraty serc.
-                  </p>
-                </div>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4">
+                <h2 className="min-w-0 font-display text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
+                  Gry z działu
+                </h2>
                 <TactileButton
                   variant="primary"
                   size="md"
@@ -794,8 +918,8 @@ function SubjectLearnPath({
                   }
                   className="shrink-0"
                 >
-                  <Gamepad2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Zagraj w dziale</span>
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                  <span>Szybka runda</span>
                 </TactileButton>
               </div>
 
@@ -838,42 +962,43 @@ function SubjectLearnPath({
                             'games'
                           )
                         }
-                        className="group flex h-full min-h-[44px] w-full cursor-pointer touch-manipulation flex-col overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className={`group flex h-full min-h-[44px] w-full cursor-pointer touch-manipulation flex-col overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] ${FOCUS_RING}`}
                       >
-                        <div className="mb-3 h-22 w-full overflow-hidden rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                        <div className="mb-2.5 h-22 w-full overflow-hidden rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                           <GameArtwork variant={artworkVariant} subject={artworkSubject} />
                         </div>
 
                         <span className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-secondary)]">
-                          <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                          <span className="inline-flex min-w-0 items-center gap-1.5">
                             <Icon
                               aria-hidden="true"
                               className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
                             />
                             <span className="truncate">{meta.label}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="tabular-nums shrink-0">
-                              ~{meta.minutes} min
-                            </span>
                           </span>
-                          {record && record.playsCount > 0 && (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15 px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[var(--accent-text)]">
-                              <Trophy className="h-3 w-3" aria-hidden="true" />
-                              {record.bestScore}%
-                            </span>
-                          )}
+                          <span className="shrink-0 tabular-nums">~{meta.minutes} min</span>
                         </span>
 
-                        <span className="mt-1.5 font-display text-base font-extrabold leading-snug text-[var(--text-primary)]">
-                          {game.name}
+                        <span className="mt-1 flex items-start justify-between gap-2">
+                          <span className="font-display text-base font-extrabold leading-snug text-[var(--text-primary)]">
+                            {game.name}
+                          </span>
+                          {record && record.playsCount > 0 && (
+                            <StatusPill
+                              tone="accent"
+                              icon={<Trophy className="h-3 w-3" aria-hidden="true" />}
+                            >
+                              {record.bestScore}%
+                            </StatusPill>
+                          )}
                         </span>
-                        <span className="mt-1 flex-1 text-sm leading-snug text-[var(--text-secondary)]">
+                        <span className="mt-0.5 line-clamp-2 flex-1 text-sm leading-snug text-[var(--text-secondary)]">
                           {game.shortDescription}
                         </span>
 
-                        <span className="mt-3.5 inline-flex w-full items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-extrabold font-display text-[var(--accent-text)] transition-colors group-hover:border-[var(--accent-primary)] group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--on-accent)]">
-                          <span>Start</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 text-xs font-extrabold font-display text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)]">
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Zagraj</span>
                         </span>
                       </button>
                     </li>
@@ -884,180 +1009,147 @@ function SubjectLearnPath({
           ) : (
             <div
               role="status"
-              className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-sm text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
             >
-              Brak dopasowanych gier dla tego działu. Przełącz na zakładkę
-              „Lekcje” lub wybierz inny dział poniżej.
+              <span>Brak gier w tym dziale.</span>
+              <TactileButton
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  playSound('tabSwitch');
+                  setViewMode('lessons');
+                }}
+              >
+                <BookOpen size={16} aria-hidden="true" />
+                Lekcje
+              </TactileButton>
             </div>
           )}
         </section>
       )}
 
-      {/* All Chapters Quest Map */}
+      {/* Szlak E8: wszystkie działy */}
       <section
         id="learn-all-chapters"
         aria-labelledby="all-chapters"
-        className="min-w-0 scroll-mt-4 space-y-3.5"
+        className="min-w-0 scroll-mt-4"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
           <h2
             id="all-chapters"
             className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]"
           >
-            Wszystkie działy ({chapters.length})
+            Szlak E8
           </h2>
-          <span className="text-xs font-semibold text-[var(--text-secondary)]">
-            Wybierz dział lub uruchom szybką grę
+          <span className="text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
+            {doneChaptersCount}/{chapters.length}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          {chapters.map((chapter) => {
+        <ol className="min-w-0">
+          {chapterRows.map(({ chapter, progress: chProgress }, chapterIndex) => {
             const isSelected = chapter.chapterId === activeChapter?.chapterId;
-            const chLessons = contentRegistry.getLessonsForChapter(
-              state.activeSubject,
-              chapter.chapterId
-            );
-            const chTasks = contentRegistry.getChapterTaskCount(
-              chapter.chapterId
-            );
-            const chProgress = computeChapterProgress(
-              chLessons.map((lesson) => lesson.id),
-              state.completedLessonIds
-            );
-
+            const isDone = chProgress.status === 'completed';
             const details = !isMath ? CHAPTER_DETAILS[chapter.chapterId] : undefined;
             const chGames = getGamesForChapter(chapter.chapterId, subjectGamesCatalog);
-            const previewGames = chGames.slice(0, 3);
-            const extraGamesCount = Math.max(0, chGames.length - previewGames.length);
             const chapterQuickTriggerId = `learn-chapter-quick:${chapter.chapterId}`;
+            const chRatio =
+              chProgress.totalCount > 0
+                ? Math.min(100, Math.round((chProgress.completedCount / chProgress.totalCount) * 100))
+                : 0;
 
             return (
-              <article
+              <TrailStep
                 key={chapter.chapterId}
-                className={`min-w-0 flex flex-col justify-between rounded-2xl border-2 p-4 sm:p-5 transition-colors touch-manipulation ${
-                  isSelected
-                    ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => handleSelectChapter(chapter.chapterId)}
-                  aria-pressed={isSelected}
-                  className="w-full min-h-[44px] min-w-0 rounded-xl text-left cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-xs font-black font-display tabular-nums ${
-                          isSelected
-                            ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                            : chProgress.status === 'completed'
-                            ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                        }`}
-                      >
-                        {chProgress.status === 'completed' ? (
-                          <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
-                        ) : (
-                          chapter.chapterNumber
-                        )}
-                      </span>
-                      <p className="text-xs font-extrabold text-[var(--accent-text)] truncate">
-                        Dział {chapter.chapterNumber}
-                        {chTasks > 0 ? ` · ${chTasks} zadań` : ''}
-                      </p>
-                    </div>
-                    <QuestProgressPill
-                      status={chProgress.status}
-                      percent={chProgress.percent}
-                      loading={loading}
-                      hasDetails={Boolean(details)}
-                    />
+                connector={chapterIndex < chapterRows.length - 1}
+                connectorDone={isDone}
+                node={
+                  <div
+                    aria-hidden="true"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base font-black tabular-nums ${
+                      isDone
+                        ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
+                        : isSelected
+                        ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]'
+                    }`}
+                  >
+                    {isDone ? (
+                      <Check className="h-5 w-5 stroke-[3]" />
+                    ) : (
+                      chapter.chapterNumber
+                    )}
                   </div>
-
-                  <h3 className="mt-2 font-display text-base font-extrabold leading-snug text-[var(--text-primary)] text-pretty break-words">
-                    {chapter.title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] text-pretty">
-                    {chapter.subtitle}
-                  </p>
+                }
+              >
+                <article
+                  className={`min-w-0 rounded-2xl border-2 p-3.5 transition-colors touch-manipulation ${
+                    isSelected
+                      ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSelectChapter(chapter.chapterId)}
+                    aria-pressed={isSelected}
+                    className={`block min-h-[44px] w-full min-w-0 cursor-pointer touch-manipulation rounded-xl text-left ${FOCUS_RING}`}
+                  >
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 font-display text-base font-extrabold leading-snug text-[var(--text-primary)] text-pretty break-words">
+                        {chapter.title}
+                      </span>
+                      <QuestProgressPill
+                        status={chProgress.status}
+                        percent={chProgress.percent}
+                        loading={loading}
+                        hasDetails={Boolean(details)}
+                      />
+                    </span>
+                    {chProgress.totalCount > 0 && (
+                      <span className="mt-2 flex items-center gap-2.5">
+                        <span className="min-w-0 flex-1">
+                          <ProgressBar ratio={chRatio} done={isDone} />
+                        </span>
+                        <span className="shrink-0 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
+                          {chProgress.completedCount}/{chProgress.totalCount}
+                        </span>
+                      </span>
+                    )}
+                  </button>
 
                   {details && (
-                    <div className="mt-3 space-y-2.5">
-                      <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-primary)]">
-                        {details.about}
-                      </p>
-                      <div>
-                        <p className="text-[11px] font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
-                          Czego się nauczysz
+                    <details className="group/details mt-1.5">
+                      <summary
+                        className={`flex min-h-[44px] cursor-pointer list-none items-center rounded-xl text-xs font-extrabold text-[var(--accent-text)] touch-manipulation [&::-webkit-details-marker]:hidden ${FOCUS_RING}`}
+                      >
+                        <span className="group-open/details:hidden">O dziale</span>
+                        <span className="hidden group-open/details:inline">Zwiń</span>
+                      </summary>
+                      <div className="space-y-2.5 pb-1">
+                        <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+                          {details.about}
                         </p>
-                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs sm:text-sm text-[var(--text-primary)]">
+                        <ul className="list-disc space-y-0.5 pl-4 text-sm text-[var(--text-primary)]">
                           {details.topics.map((topic) => (
                             <li key={topic}>{topic}</li>
                           ))}
                         </ul>
-                      </div>
-                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5">
-                        <p className="text-[11px] font-extrabold text-[var(--accent-text)]">
-                          Na egzaminie
-                        </p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          <span className="font-extrabold text-[var(--accent-text)]">
+                            Na egzaminie:{' '}
+                          </span>
                           {details.onExam}
                         </p>
                       </div>
-                    </div>
+                    </details>
                   )}
 
-                  <div className="mt-3 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
-                      <span>
-                        {chProgress.totalCount > 0
-                          ? `Lekcje: ${chProgress.completedCount} / ${chProgress.totalCount}`
-                          : loading
-                          ? 'Ładowanie lekcji…'
-                          : 'Plan w przygotowaniu'}
-                      </span>
-                      {chProgress.totalCount > 0 && (
-                        <span className="text-[var(--text-primary)]">
-                          {chProgress.percent}%
-                        </span>
-                      )}
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          chProgress.status === 'completed'
-                            ? 'bg-[var(--success)]'
-                            : 'bg-[var(--accent-primary)]'
-                        }`}
-                        style={{
-                          width: `${
-                            chProgress.totalCount > 0
-                              ? Math.min(100, Math.round((chProgress.completedCount / chProgress.totalCount) * 100))
-                              : 0
-                          }%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                </button>
-
-                {chGames.length > 0 && (
-                  <div className="mt-3.5 space-y-2.5 border-t border-[var(--border-subtle)] pt-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]">
-                        <Gamepad2
-                          className="h-3.5 w-3.5 text-[var(--accent-text)] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          Gry działu ({chGames.length})
-                        </span>
-                      </span>
-                      <button
-                        type="button"
+                  {chGames.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-3">
+                      <TactileButton
+                        variant="primary"
+                        size="sm"
                         data-games-return-id={chapterQuickTriggerId}
                         onClick={() =>
                           launchChapterQuickGame(
@@ -1066,57 +1158,25 @@ function SubjectLearnPath({
                             viewMode
                           )
                         }
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 text-xs font-extrabold font-display text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="flex-1 sm:flex-none"
                       >
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Zagraj w dziale</span>
-                      </button>
+                        <Play size={16} aria-hidden="true" /> Szybka gra
+                      </TactileButton>
+                      <TactileButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleSelectChapter(chapter.chapterId, 'games')}
+                        className="flex-1 sm:flex-none"
+                      >
+                        <Gamepad2 size={16} aria-hidden="true" /> Gry {chGames.length}
+                      </TactileButton>
                     </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {previewGames.map((game) => {
-                        const gameTriggerId = `learn-card-game:${chapter.chapterId}:${game.id}`;
-                        return (
-                          <button
-                            key={game.id}
-                            type="button"
-                            data-games-return-id={gameTriggerId}
-                            onClick={() =>
-                              launchSpecificGame(
-                                game.id,
-                                chapter.chapterId,
-                                gameTriggerId,
-                                viewMode
-                              )
-                            }
-                            className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-bold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                          >
-                            <span className="truncate">{game.name}</span>
-                            <ArrowRight
-                              className="h-3 w-3 shrink-0 text-[var(--text-secondary)]"
-                              aria-hidden="true"
-                            />
-                          </button>
-                        );
-                      })}
-                      {extraGamesCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleSelectChapter(chapter.chapterId, 'games')
-                          }
-                          className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-extrabold text-[var(--accent-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                        >
-                          +{extraGamesCount} więcej
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </article>
+                  )}
+                </article>
+              </TrailStep>
             );
           })}
-        </div>
+        </ol>
       </section>
     </div>
   );
