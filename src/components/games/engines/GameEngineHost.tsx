@@ -34,10 +34,16 @@ import type { GameStats } from '../../../types/gameRecords';
 import { getComboMultiplier, STREAK_SHIELD_PRICE } from '../../../lib/gamification';
 import { useAppState } from '../../../context/AppStateContext';
 import { soundEngine } from '../../../services/audio/soundEngine';
+import { getHapticsEnabled } from '../../../services/storage/localStateRepo';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
 import { SPRING_SNAPPY, SPRING_TACTILE } from '../../../lib/motionPresets';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
+import {
+  createMoveHapticCoordinator,
+  createRoundCelebrationTracker,
+  isComboMilestone,
+} from './gameRoundFeedback';
 import {
   ArrowLeft,
   Award,
@@ -58,7 +64,11 @@ import {
 import { GameArtwork, type GameArtworkVariant } from '../GameArtwork';
 import type { SurferRunCompletionPayload } from './LumiMathSurferEngine';
 import type { SpeedSwipeMistake } from './SpeedSwipeEngine';
-import type { GameEngineRoundController } from './gameEngineTypes';
+import type {
+  GameEngineRoundController,
+  GameMoveFeedbackKind,
+  GameMoveFeedbackOptions,
+} from './gameEngineTypes';
 import { DeferredCancelContext, DeferredContent, retryableImport } from '../../ui/DeferredContent';
 import {
   GAME_DIFFICULTIES,
@@ -67,7 +77,11 @@ import {
   memoryPresetFor,
 } from '../../../data/games/difficulty';
 
-export type { GameEngineRoundController } from './gameEngineTypes';
+export type {
+  GameEngineRoundController,
+  GameMoveFeedbackKind,
+  GameMoveFeedbackOptions,
+} from './gameEngineTypes';
 export { mulberry32, shuffled } from './gameEngineRandom';
 export { GameTile, getTileAriaText, parseSafeGameSvg, type SafeSvgNode } from './GameTile';
 
@@ -243,7 +257,7 @@ const ENGINE_LABELS: Record<GameEngineType, string> = {
 };
 
 function moveDoneSound(comboAfter: number): void {
-  if (comboAfter === 3 || comboAfter === 5 || comboAfter === 8) {
+  if (isComboMilestone(comboAfter)) {
     soundEngine.play('comboUp', { comboCount: comboAfter });
   } else {
     soundEngine.play('correct');
@@ -551,9 +565,19 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const progressTotalRef = useRef(0);
   const progressCompletedRef = useRef(0);
   const lastWrongSoundAtRef = useRef(0);
+  const isMountedRef = useRef(true);
+  const reducedMotionRef = useRef(reducedMotion);
+  const moveHapticsRef = useRef(createMoveHapticCoordinator());
+  const roundCelebrationRef = useRef(createRoundCelebrationTracker());
 
   useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       activeRunTokenRef.current += 1;
     };
@@ -572,24 +596,52 @@ export function GameEngineHost(props: GameEngineHostProps) {
     surferPayloadRef.current = payload;
   }, []);
 
-  const handleMoveCorrect = useCallback(() => {
-    const next = statsTrackerRef.current.recordCorrect();
-    setStats(next);
-    setWhyNote(null);
-    moveDoneSound(next.combo);
-  }, []);
+  const handleFeedback = useCallback(
+    (kind: GameMoveFeedbackKind) => {
+      moveHapticsRef.current.onFeedback(kind, {
+        hapticsEnabled: getHapticsEnabled(),
+        reducedMotion,
+      });
+    },
+    [reducedMotion]
+  );
 
-  const handleMoveWrong = useCallback((note?: string) => {
-    const next = statsTrackerRef.current.recordWrong();
-    setStats(next);
-    setWhyNote(note ?? 'Pudło! Combo startuje od nowa, ale serca zostają.');
-    // Jeden check może zgłosić kilka pomyłek naraz — dźwięk gra najwyżej raz na ~150 ms.
-    const nowMs = Date.now();
-    if (nowMs - lastWrongSoundAtRef.current >= 150) {
-      lastWrongSoundAtRef.current = nowMs;
-      soundEngine.play('wrong');
-    }
-  }, []);
+  const handleMoveCorrect = useCallback(
+    (options?: GameMoveFeedbackOptions) => {
+      const next = statsTrackerRef.current.recordCorrect();
+      setStats(next);
+      setWhyNote(null);
+      moveDoneSound(next.combo);
+      moveHapticsRef.current.onCorrect(next.combo, {
+        skipHaptic: options?.skipHaptic,
+        hapticsEnabled: getHapticsEnabled(),
+        reducedMotion,
+        isSurfer: engineType === 'lumi_math_surfer',
+      });
+    },
+    [engineType, reducedMotion]
+  );
+
+  const handleMoveWrong = useCallback(
+    (note?: string, options?: GameMoveFeedbackOptions) => {
+      const next = statsTrackerRef.current.recordWrong();
+      setStats(next);
+      setWhyNote(note ?? 'Pudło! Combo startuje od nowa, ale serca zostają.');
+      // Jeden check może zgłosić kilka pomyłek naraz — dźwięk gra najwyżej raz na ~150 ms.
+      const nowMs = Date.now();
+      if (nowMs - lastWrongSoundAtRef.current >= 150) {
+        lastWrongSoundAtRef.current = nowMs;
+        soundEngine.play('wrong');
+      }
+      moveHapticsRef.current.onWrong(nowMs, {
+        skipHaptic: options?.skipHaptic,
+        hapticsEnabled: getHapticsEnabled(),
+        reducedMotion,
+        isSurfer: engineType === 'lumi_math_surfer',
+      });
+    },
+    [engineType, reducedMotion]
+  );
 
   const handleProgress = useCallback((completed: number, total: number) => {
     progressTotalRef.current = total;
@@ -769,6 +821,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setElapsedSeconds(0);
     setScopeExpanded(false);
     setRoundKey((k) => k + 1);
+    moveHapticsRef.current.reset();
     setStage('playing');
     soundEngine.play('tap');
   }, [gameId, gameRecords, onPrepareRound]);
@@ -788,10 +841,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
     () => ({
       onMoveCorrect: handleMoveCorrect,
       onMoveWrong: handleMoveWrong,
+      onFeedback: handleFeedback,
       onProgress: handleProgress,
       onFinish: handleFinish,
     }),
-    [handleFinish, handleMoveCorrect, handleMoveWrong, handleProgress]
+    [handleFeedback, handleFinish, handleMoveCorrect, handleMoveWrong, handleProgress]
   );
 
   const { correctMoves, wrongMoves, combo } = stats;
@@ -896,6 +950,22 @@ export function GameEngineHost(props: GameEngineHostProps) {
   useEffect(() => {
     onStageChange?.(stage);
   }, [onStageChange, stage]);
+
+  useEffect(() => {
+    if (stage !== 'summary' || !lastResult) return;
+    const runToken = activeRunTokenRef.current;
+    void roundCelebrationRef.current.celebrate({
+      roundKey,
+      engineType,
+      scorePercent: lastResult.scorePercent,
+      reducedMotion,
+      hapticsEnabled: getHapticsEnabled(),
+      isStillActive: () =>
+        isMountedRef.current &&
+        activeRunTokenRef.current === runToken &&
+        !reducedMotionRef.current,
+    });
+  }, [engineType, lastResult, reducedMotion, roundKey, stage]);
 
   const isSurfer = engineType === 'lumi_math_surfer';
   // Polski i angielski mają własną pulę (wersja `…:polish` / `…:english`) i nie pokazują matematycznej okładki.

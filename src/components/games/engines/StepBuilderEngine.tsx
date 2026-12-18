@@ -193,7 +193,9 @@ function StepBuilderInner({
     setWrongMoves((prev) => prev + evaluation.misplacedCount);
     setFeedback(message);
     // Host liczy jeden błąd na każde wywołanie — raportuj każdą złą pozycję, jak `wrongMoves` wyżej.
-    for (let i = 0; i < evaluation.misplacedCount; i += 1) controller?.onMoveWrong(message);
+    for (let i = 0; i < evaluation.misplacedCount; i += 1) {
+      controller?.onMoveWrong(message, i > 0 ? { skipHaptic: true } : undefined);
+    }
   }, [placed, config.steps, wrongMoves, slotCount, controller, onComplete]);
 
   return (

@@ -306,9 +306,13 @@ export function PairConnectEngine({
       scoredPairIdsRef.current
     );
 
-    for (const pairId of newlyScoredIds) {
+    const hasWrong = wrong.length > 0;
+    for (let i = 0; i < newlyScoredIds.length; i += 1) {
+      const pairId = newlyScoredIds[i];
       scoredPairIdsRef.current.add(pairId);
-      controller.onMoveCorrect();
+      controller.onMoveCorrect(
+        hasWrong || i < newlyScoredIds.length - 1 ? { skipHaptic: true } : undefined
+      );
     }
     controller.onProgress(correct.length, config.pairs.length);
 

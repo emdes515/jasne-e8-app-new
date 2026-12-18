@@ -351,7 +351,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           <button
             type="button"
             onClick={exitSession}
-            className="min-h-[44px] shrink-0 cursor-pointer rounded-xl px-3 text-sm font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
+            className="min-h-[44px] shrink-0 cursor-pointer touch-manipulation rounded-xl px-3 text-sm font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
           >
             {headerExitLabel}
           </button>
@@ -530,7 +530,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             setActiveTab('profile', 'shop');
           }}
           aria-label={`Otwórz Sklep Lumi (${state.coins} monet)`}
-          className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all duration-150 hover:brightness-[1.03] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto"
+          className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all duration-150 hover:brightness-[1.03] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto"
         >
           <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           <span>Sklep Lumi</span>
@@ -580,7 +580,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               <button
                 type="button"
                 onClick={() => openFlagshipGame(surferGame, null, false)}
-                className="after:absolute after:inset-0 inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:min-w-[200px]"
+                className="after:absolute after:inset-0 inline-flex min-h-[50px] w-full cursor-pointer touch-manipulation items-center justify-center gap-2.5 rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-6 py-3 font-display text-base font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:w-auto sm:min-w-[200px]"
               >
                 <Play aria-hidden="true" className="h-4 w-4 fill-current" />
                 Zagraj
@@ -676,7 +676,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
                 <button
                   type="button"
                   onClick={() => openFlagshipGame(game, null, false)}
-                  className="after:absolute after:inset-0 mt-4 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                  className="after:absolute after:inset-0 mt-4 inline-flex min-h-[46px] w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] transition-all duration-150 motion-reduce:transition-none group-hover:brightness-[1.03] group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:group-active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
                 >
                   <Play aria-hidden="true" className="h-4 w-4 fill-current" />
                   Graj
