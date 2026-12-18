@@ -160,7 +160,7 @@ export function TaskBankBrowserView({
 
   const visible = filtered.slice(0, visibleCount);
   const activeChapter = chapters.find((chapter) => chapter.chapterId === chapterId);
-  const setTitle = `Baza zadań · ${activeChapter?.title ?? 'wszystkie działy'}`;
+  const setTitle = `Baza zadań: ${activeChapter?.title ?? 'wszystkie działy'}`;
   const hasActiveFilters = origin !== 'all' || chapterId !== 'all' || year !== 'all';
 
   function resetPage() {

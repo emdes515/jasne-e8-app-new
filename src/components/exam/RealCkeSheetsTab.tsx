@@ -149,7 +149,7 @@ export function RealCkeSheetsTab({
             Pełny arkusz CKE
           </h2>
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            {subjectLabel} · wybierz rocznik i termin.
+            {subjectLabel}: wybierz rocznik i termin.
           </p>
         </div>
         {sheets.length > 0 && (
@@ -166,7 +166,7 @@ export function RealCkeSheetsTab({
           className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-4 py-3 flex items-center gap-2.5 text-xs font-semibold text-[var(--text-secondary)]"
         >
           <WifiOff className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-          <span>Offline · zapisane arkusze</span>
+          <span>Offline: zapisane arkusze</span>
         </div>
       )}
 

@@ -76,7 +76,7 @@ export const SUBJECT_CHAPTERS: Record<SubjectId, readonly ChapterDescriptor[]> =
       chapterId: 'math_ch06',
       chapterNumber: 6,
       subjectId: 'math',
-      title: 'Bryły — graniastosłupy i ostrosłupy',
+      title: 'Bryły: graniastosłupy i ostrosłupy',
       subtitle: 'Objętości, pola powierzchni i Pitagoras w bryłach',
     },
     {
@@ -92,14 +92,14 @@ export const SUBJECT_CHAPTERS: Record<SubjectId, readonly ChapterDescriptor[]> =
       chapterId: 'pol_ch01',
       chapterNumber: 1,
       subjectId: 'polish',
-      title: 'Lektury obowiązkowe — część 1',
+      title: 'Lektury obowiązkowe, część 1',
       subtitle: 'Opowieść wigilijna, Kamienie na szaniec, Mały Książę, Artysta',
     },
     {
       chapterId: 'pol_ch02',
       chapterNumber: 2,
       subjectId: 'polish',
-      title: 'Lektury obowiązkowe — część 2 i liryka',
+      title: 'Lektury obowiązkowe, część 2 i liryka',
       subtitle: 'Zemsta, Balladyna, Pan Tadeusz, Kochanowski, Dziady cz. II',
     },
     {
@@ -259,8 +259,8 @@ function buildGeneratedTheory(
         }
         return {
           ...card,
-          title: `${title} — w pigułce`,
-          subtitle: `${chapterTitle} · ${tasks.length} zadań CKE i treningowych`,
+          title: `${title} w pigułce`,
+          subtitle: `${chapterTitle}, ${tasks.length} zadań CKE i treningowych`,
           bullets: [...(card.bullets ?? []), ...extraBullets],
         };
       }
@@ -281,8 +281,8 @@ function buildGeneratedTheory(
   const cards: BentoTheoryCard[] = [
     {
       id: 'essence',
-      title: `${title} — w pigułce`,
-      subtitle: `${chapterTitle} · ${tasks.length} zadań CKE i treningowych`,
+      title: `${title} w pigułce`,
+      subtitle: `${chapterTitle}, ${tasks.length} zadań CKE i treningowych`,
       bullets:
         uniqueTags.length > 0
           ? [
@@ -578,7 +578,7 @@ class ContentRegistryStore {
         chapterNumber: chapter.chapterNumber,
         chapterTitle: chapter.title,
         title: passport.title,
-        subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
+        subtitle: `${lessonTasks.length} zadań, ok. ${estMin} min`,
         rewardCoins: 20,
         theory: passport.theory,
         tasks: lessonTasks,
@@ -601,7 +601,7 @@ class ContentRegistryStore {
         chapterNumber: chapter.chapterNumber,
         chapterTitle: chapter.title,
         title,
-        subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
+        subtitle: `${lessonTasks.length} zadań, ok. ${estMin} min`,
         rewardCoins: 20,
         theory: buildGeneratedTheory(chapter.chapterId, title, chapter.title, unassignedTasks),
         tasks: lessonTasks,
@@ -677,7 +677,7 @@ class ContentRegistryStore {
         chapterNumber: chapter.chapterNumber,
         chapterTitle: chapter.title,
         title,
-        subtitle: `${lessonTasks.length} zadań · ok. ${estMin} min`,
+        subtitle: `${lessonTasks.length} zadań, ok. ${estMin} min`,
         rewardCoins: 20,
         theory: buildGeneratedTheory(chapter.chapterId, title, chapter.title, rawTasks),
         tasks: lessonTasks,

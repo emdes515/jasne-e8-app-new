@@ -89,8 +89,8 @@ export function TopicMiniExamBuilder({
   function handleStart() {
     if (!canStart || !chapter) return;
     onStart({
-      title: `Mini-arkusz · ${chapter.title}`,
-      subtitle: `${selection.tasks.length} zadań · ${durationMinutes} min · ${
+      title: `Mini-arkusz: ${chapter.title}`,
+      subtitle: `${selection.tasks.length} zadań, ${durationMinutes} min, ${
         origin === 'cke_official' ? 'tylko CKE' : 'wszystkie źródła'
       }`,
       tasks: selection.tasks,

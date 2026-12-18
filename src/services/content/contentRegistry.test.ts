@@ -187,7 +187,7 @@ test('Paczka tworzy uporządkowane lekcje, przypisuje zadania i buduje teorię z
   assert.equal(lesson.chapterNumber, 4);
   assert.equal(lesson.chapterTitle, SUBJECT_CHAPTERS.polish[3].title);
   assert.equal(lesson.title, 'Czytanie ze zrozumieniem');
-  assert.equal(lesson.subtitle, '2 zadań · ok. 5 min');
+  assert.equal(lesson.subtitle, '2 zadań, ok. 5 min');
   assert.deepEqual(lesson.theory.map((card) => card.id), ['essence', 'formulas', 'example', 'trap']);
   assert.equal(
     lesson.theory[0].bullets?.some((b) => b.includes('Czytanie ze zrozumieniem')),

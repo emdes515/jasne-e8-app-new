@@ -198,8 +198,7 @@ function ReadyPredictor({
                     {chapter.title}
                   </span>
                   <span className="text-[var(--text-secondary)]">
-                    {' '}
-                    · {chapter.mistakes}{' '}
+                    , {chapter.mistakes}{' '}
                     {chapter.mistakes === 1 ? 'błędne zadanie' : 'błędne zadania'}
                   </span>
                 </span>
