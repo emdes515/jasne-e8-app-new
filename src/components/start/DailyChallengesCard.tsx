@@ -4,9 +4,95 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Check, Coins, Trophy } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import { getSubjectAwareChallengeCopy } from '../../data/dailyChallengesPool';
+import {
+  getSubjectAwareChallengeCopy,
+  getWeeklyExamGoals,
+} from '../../data/dailyChallengesPool';
+import type { DailyChallengeKind, NavTabId } from '../../types/domain';
 import { TactileButton } from '../ui/TactileButton';
 import { STAGGER_ITEM_VARIANTS } from '../../lib/motionPresets';
+
+export type ChallengeDestination = Extract<NavTabId, 'learn' | 'games' | 'exam' | 'vault'>;
+
+export interface DailyChallengesCardProps {
+  /** Przenosi ucznia do zakładki powiązanej z wyzwaniem (jedno dotknięcie). */
+  onNavigate?: (destination: ChallengeDestination) => void;
+}
+
+const CHALLENGE_DESTINATION: Record<
+  DailyChallengeKind,
+  { tab: ChallengeDestination; label: string }
+> = {
+  complete_lesson: { tab: 'learn', label: 'Nauka' },
+  sprint_5_in_row: { tab: 'learn', label: 'Nauka' },
+  save_task: { tab: 'learn', label: 'Nauka' },
+  open_task_ai: { tab: 'learn', label: 'Nauka' },
+  complete_mini_exam: { tab: 'exam', label: 'Egzamin' },
+  exam_80_percent: { tab: 'exam', label: 'Egzamin' },
+  practice_3_tasks: { tab: 'vault', label: 'Powtórki' },
+  complete_game_round: { tab: 'games', label: 'Gry' },
+};
+
+const START_BUTTON =
+  'inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-extrabold font-display text-[var(--on-accent)] touch-manipulation select-none cursor-pointer shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-[box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] motion-reduce:transition-none motion-reduce:active:translate-y-0';
+
+function WeeklyMomentum({ compact }: { compact?: boolean }) {
+  const { state } = useAppState();
+  const goals = getWeeklyExamGoals(state.currentPlayerDay, state.examHistory);
+  const current = goals.reduce((sum, g) => sum + g.current, 0);
+  const target = goals.reduce((sum, g) => sum + g.target, 0);
+  const allDone = current >= target;
+
+  return (
+    <div
+      data-testid="weekly-momentum"
+      role="group"
+      aria-label={`Cele tygodnia: ${current} z ${target}`}
+      className={`min-w-0 rounded-xl bg-[var(--bg-canvas)]/60 shadow-[inset_0_0_0_1.5px_var(--border-subtle)] ${
+        compact ? 'px-3 py-2' : 'px-3 py-2.5'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+        <span className="font-display text-[var(--text-primary)]">Cele tygodnia</span>
+        <span
+          className={`tabular-nums font-extrabold ${
+            allDone ? 'text-[var(--success-text)]' : 'text-[var(--accent-text)]'
+          }`}
+        >
+          {current}/{target}
+        </span>
+      </div>
+      <div className="mt-1.5 flex gap-1" aria-hidden="true">
+        {goals.flatMap((goal) =>
+          Array.from({ length: goal.target }, (_, i) => (
+            <span
+              key={`${goal.title}-${i}`}
+              className={`h-2 min-w-0 flex-1 rounded-full ${
+                i < goal.current
+                  ? allDone
+                    ? 'bg-[var(--success)]'
+                    : 'bg-[var(--accent-primary)]'
+                  : 'bg-[var(--bg-elevated)] shadow-[inset_0_1px_2px_rgb(0_0_0/0.25)]'
+              }`}
+            />
+          ))
+        )}
+      </div>
+      {!compact && (
+        <ul className="mt-1.5 space-y-0.5 text-[11px] text-[var(--text-secondary)]">
+          {goals.map((goal) => (
+            <li key={goal.title} className="flex items-baseline justify-between gap-2">
+              <span className="min-w-0 [overflow-wrap:anywhere]">{goal.title}</span>
+              <span className="shrink-0 font-bold tabular-nums text-[var(--text-primary)]">
+                {goal.current}/{goal.target}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 const TILE_SHADOW =
   'shadow-[inset_0_0_0_1.5px_var(--tile-ring),0_2px_0_0_var(--tile-edge)]';
@@ -24,7 +110,7 @@ function getTileTone(claimed: boolean, completed: boolean) {
 const REWARD_BADGE =
   'inline-flex items-center gap-1 rounded-lg bg-[var(--bg-canvas)] px-2 py-0.5 text-xs font-extrabold tabular-nums text-[var(--accent-text)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]';
 
-export function DailyChallengesCard() {
+export function DailyChallengesCard({ onNavigate }: DailyChallengesCardProps = {}) {
   const { state, claimDailyChallenge } = useAppState();
   const totalCount = state.dailyChallenges.length;
   const claimedCount = state.dailyChallenges.filter((c) => c.claimed).length;
@@ -111,6 +197,22 @@ export function DailyChallengesCard() {
                   </div>
                 </div>
 
+                {!ch.claimed && !isCompleted && onNavigate && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 text-xs font-bold text-[var(--text-secondary)]">
+                      {CHALLENGE_DESTINATION[ch.kind].label}
+                    </span>
+                    <button
+                      type="button"
+                      className={START_BUTTON}
+                      aria-label={`Zacznij: ${copy.title}. Przejdź do zakładki ${CHALLENGE_DESTINATION[ch.kind].label}`}
+                      onClick={() => onNavigate(CHALLENGE_DESTINATION[ch.kind].tab)}
+                    >
+                      Zacznij
+                    </button>
+                  </div>
+                )}
+
                 {(ch.claimed || isCompleted) && (
                   <div className="flex items-center justify-end">
                     {ch.claimed ? (
@@ -133,6 +235,7 @@ export function DailyChallengesCard() {
               </div>
             );
           })}
+          <WeeklyMomentum />
         </div>
       </div>
 
@@ -210,10 +313,22 @@ export function DailyChallengesCard() {
                     </span>
                   )}
                 </div>
+
+                {!ch.claimed && !isCompleted && onNavigate && (
+                  <button
+                    type="button"
+                    className={`${START_BUTTON} w-full`}
+                    aria-label={`Zacznij: ${copy.title}. Przejdź do zakładki ${CHALLENGE_DESTINATION[ch.kind].label}`}
+                    onClick={() => onNavigate(CHALLENGE_DESTINATION[ch.kind].tab)}
+                  >
+                    Zacznij
+                  </button>
+                )}
               </div>
             );
           })}
         </div>
+        <WeeklyMomentum compact />
       </div>
     </motion.section>
   );
