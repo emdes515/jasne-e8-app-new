@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useId, useState } from 'react';
-import { ChevronDown, Lock, Play } from 'lucide-react';
+import React, { useId, useMemo, useState } from 'react';
+import { ChevronDown, Lock, Play, Search, X } from 'lucide-react';
 import { CHAPTER_LOCK_MESSAGE } from '../../context/appStateHelpers';
 import { POLISH_READINGS, type PolishReading } from '../../data/polishReadings';
 import { triggerHaptic } from '../../lib/haptics';
@@ -22,6 +22,31 @@ export interface PolishReadingsDeckProps {
   onPracticeChapter: (chapterId: string) => void;
   onToggleSound?: () => void;
 }
+
+/** Wyszukiwanie bez wielkości liter i polskich znaków diakrytycznych (np. "zolc" znajdzie "żółć"). */
+function normalizeQuery(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function readingHaystack(reading: PolishReading): string {
+  return normalizeQuery(
+    [
+      reading.title,
+      reading.author,
+      reading.epochOrGenre,
+      ...reading.motifs,
+      ...reading.keyCharacters,
+    ].join(' ')
+  );
+}
+
+const SEARCH_INDEX: ReadonlyArray<{ reading: PolishReading; haystack: string }> =
+  POLISH_READINGS.map((reading) => ({ reading, haystack: readingHaystack(reading) }));
 
 function NoteSection({
   title,
@@ -141,6 +166,23 @@ export function PolishReadingsDeck({
   const baseId = useId();
   // Kilka notatek może być otwartych naraz: zamykanie poprzedniej przesuwałoby klikniętą kartę.
   const [openIds, setOpenIds] = useState<readonly string[]>([]);
+  const [query, setQuery] = useState('');
+
+  const normalizedQuery = normalizeQuery(query);
+  const visibleReadings = useMemo(
+    () =>
+      normalizedQuery
+        ? SEARCH_INDEX.filter(({ haystack }) => haystack.includes(normalizedQuery)).map(
+            ({ reading }) => reading
+          )
+        : POLISH_READINGS,
+    [normalizedQuery]
+  );
+
+  const clearQuery = () => {
+    triggerHaptic('tap');
+    setQuery('');
+  };
 
   const toggleReading = (id: string) => {
     triggerHaptic('tap');
@@ -164,13 +206,72 @@ export function PolishReadingsDeck({
         >
           Baza Lektur E8
         </h2>
-        <span className="shrink-0 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
-          {POLISH_READINGS.length} lektur
+        <span
+          aria-live="polite"
+          className="shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]"
+        >
+          {normalizedQuery
+            ? `${visibleReadings.length} z ${POLISH_READINGS.length} lektur E8`
+            : `${POLISH_READINGS.length} lektur E8`}
         </span>
       </div>
 
+      <div className="relative mb-3.5">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-secondary)]"
+        />
+        <input
+          id={`${baseId}-search`}
+          type="text"
+          inputMode="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && query) {
+              event.preventDefault();
+              setQuery('');
+            }
+          }}
+          placeholder="Szukaj lektury lub motywu..."
+          aria-label="Szukaj lektury lub motywu"
+          className={`block min-h-[48px] w-full min-w-0 touch-manipulation rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pl-11 pr-12 text-base font-medium text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] ${FOCUS_RING}`}
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={clearQuery}
+            aria-label="Wyczyść wyszukiwanie"
+            className={`absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] ${FOCUS_RING}`}
+          >
+            <X aria-hidden="true" className="h-5 w-5" />
+          </button>
+        )}
+      </div>
+
+      {visibleReadings.length === 0 && (
+        <div
+          role="status"
+          className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-center"
+        >
+          <p className="break-words font-display text-base font-extrabold text-[var(--text-primary)]">
+            Brak lektur dla tego hasła
+          </p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Spróbuj tytułu, autora albo motywu, na przykład „przyjaźń”.
+          </p>
+          <TactileButton variant="secondary" size="md" onClick={clearQuery} className="mt-3">
+            Pokaż wszystkie lektury
+          </TactileButton>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        {POLISH_READINGS.map((reading, index) => {
+        {visibleReadings.map((reading, index) => {
           const isOpen = openIds.includes(reading.id);
           const buttonId = `${baseId}-${reading.id}`;
           const panelId = `${buttonId}-note`;
