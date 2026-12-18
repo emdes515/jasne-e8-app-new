@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave88c-spec-fr69` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`e6c1118`)
+**Gałąź** `feat/wave89c-spec-fr70` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`6810f1d`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -166,6 +166,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-67.** **Fale 82B, 83, 84A · purge em-dashów, toast odblokowania osiągnięć i rozszerzenie banku zadań PL/EN:** W fali 82B usunięto 99 myślników em-dash z `localLanguageLessons.ts`. W fali 83 dodano toast odblokowania osiągnięć, wyczyszczono kropki z Profilu oraz przeprowadzono audyt Blaze AI; pakiet testów: `480 pass / 4 skip`, First Load JS strony `/`: `413 kB`. W fali 84A rozszerzono bank zadań PL/EN z 78 do 90 zadań (`46 PL + 44 EN`); First Load JS strony `/`: `416 kB`.
 - **FR-68.** **Fale 86 + 87B · DailyChallengesCard 1-tap CTAs, FormulasBottomSheet search/filter i purge dekoracyjnych kropek:** W fali 86 `DailyChallengesCard` otrzymuje 1-tap CTA („Zacznij”) oraz sekcję tygodniowych celów („Cele tygodnia”); `FormulasBottomSheet` zyskuje wyszukiwanie i filtry rozdziałów. Pakiet testów: `486 pass / 4 skip`, First Load JS strony `/`: `417 kB`. W fali 87B usunięto ostatnie dekoracyjne kropki (`•` / `·`) z `RequirementsView.tsx`, `AppUpdateModal.tsx`, `ExamRunnerView.tsx`, `TaskBankBrowserView.tsx`, `TopicMiniExamBuilder.tsx`, `VaultView.tsx` i `LumiMathSurferEngine.tsx`, zastępując je czystym `list-disc pl-4` lub odstępami `flex gap`.
 - **FR-69.** **Fala 87 · leniwe ładowanie KaTeX, ostatnie kropki i 1-tap „Popraw błędy”:** W fali 87 `MathTextKatex.tsx` ładuje arkusz stylów KaTeX leniwie przez dynamiczny import, usuwając `26,1 kB` CSS z initial load strony `/`. Domyka 8 pozostałych poprawek dekoracyjnych kropek (`•` / `·`). `ExamSummaryView.tsx` otrzymuje 1-tap przycisk „Popraw błędy” oraz wskazanie najsłabszego działu.
+- **FR-70.** **Fala 88 · VaultView z filtrem działów, sprint „Szybka powtórka (3)” i puste stany z CTA:** W fali 88 `VaultView.tsx` otrzymuje filtr działów (chapter filter), 3-zadaniowy sprint „Szybka powtórka (3)” oraz puste stany z wezwaniami do działania (empty-state CTAs). Pakiet testów: `486 pass / 4 skip`. First Load JS strony `/`: `417 kB`.
 
 ## Kryteria sukcesu
 
