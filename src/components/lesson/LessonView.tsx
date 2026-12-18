@@ -76,7 +76,7 @@ function LessonComboStreakPill({
               ? '0 3px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black), 0 0 14px 0 color-mix(in srgb, var(--combo-fire) 38%, transparent)'
               : '0 3px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black)',
           }}
-          className="relative mb-[3px] inline-flex max-w-full min-h-8 items-center gap-1.5 overflow-hidden rounded-full border-2 border-[var(--combo-fire)] bg-[var(--bg-elevated)] px-3 py-1 font-display text-xs font-extrabold tabular-nums text-[var(--combo-fire)]"
+          className="relative mb-[2px] sm:mb-[3px] inline-flex max-w-full min-h-7 sm:min-h-8 items-center gap-1 sm:gap-1.5 overflow-hidden rounded-full border-2 border-[var(--combo-fire)] bg-[var(--bg-elevated)] px-2 sm:px-3 py-0.5 sm:py-1 font-display text-[11px] sm:text-xs font-extrabold tabular-nums text-[var(--combo-fire)]"
         >
           <motion.span
             aria-hidden="true"
@@ -88,14 +88,14 @@ function LessonComboStreakPill({
           </motion.span>
           <span className="whitespace-nowrap">{label}</span>
           {multiplier > 1 && (
-            <span className="whitespace-nowrap rounded-full bg-[var(--combo-fire)]/15 px-1.5 text-[11px] leading-5">
+            <span className="whitespace-nowrap rounded-full bg-[var(--combo-fire)]/15 px-1 sm:px-1.5 text-[10px] sm:text-[11px] leading-4 sm:leading-5">
               XP x{multiplier.toFixed(1)}
             </span>
           )}
           {remainingPct > 0 && (
             <span
               aria-hidden="true"
-              className="absolute inset-x-3 bottom-[3px] h-[2px] overflow-hidden rounded-full bg-[var(--combo-fire)]/20"
+              className="absolute inset-x-2.5 sm:inset-x-3 bottom-[2px] sm:bottom-[3px] h-[2px] overflow-hidden rounded-full bg-[var(--combo-fire)]/20"
             >
               <span
                 className="block h-full rounded-full bg-[var(--combo-fire)] transition-[width] duration-500 ease-linear"
@@ -186,7 +186,7 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
       session && currentTask ? `${session.sessionId}:${currentTask.id}` : null;
 
     return (
-      <div className="space-y-4">
+      <div className="-mx-3.5 px-3 sm:mx-0 sm:px-0 space-y-3 sm:space-y-4">
         <TaskRunner
           key={state.activeSession?.sessionId}
           hudAccessory={
