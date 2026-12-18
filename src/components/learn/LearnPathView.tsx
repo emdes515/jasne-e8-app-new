@@ -542,7 +542,7 @@ function SubjectLearnPath({
             </div>
           ) : (
             <ol
-              aria-label={`Lekcje — ${SUBJECT_NAMES[state.activeSubject]}`}
+              aria-label={`Lekcje: ${SUBJECT_NAMES[state.activeSubject]}`}
               className="space-y-4"
             >
               {chapterLessons.map((lesson) => {

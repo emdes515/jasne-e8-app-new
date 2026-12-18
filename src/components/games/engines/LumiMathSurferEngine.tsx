@@ -278,7 +278,7 @@ export function LumiMathSurferEngine({
 
       const dailyHint = verified
         ? verified.isDailyLimitReached
-          ? `Limit dzienny (${verified.dailyRewardLimit}/${verified.dailyRewardLimit}) osiągnięty — tryb treningowy`
+          ? `Limit dzienny (${verified.dailyRewardLimit}/${verified.dailyRewardLimit}) osiągnięty. Tryb treningowy`
           : `Nagradzane biegi dziś: ${verified.dailyRewardCount}/${verified.dailyRewardLimit}`
         : 'Tryb treningowy (zaloguj się online, aby zbierać XP i monety)';
 
@@ -756,7 +756,7 @@ export function LumiMathSurferEngine({
           <div
             className="pointer-events-none absolute inset-0 overflow-hidden"
             role="group"
-            aria-label="Odpowiedzi na bramkach — wybierz tor"
+            aria-label="Odpowiedzi na bramkach: wybierz tor"
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
           >
@@ -870,7 +870,7 @@ export function LumiMathSurferEngine({
                   <div className="flex min-h-[44px] flex-col items-center justify-center text-center sm:min-h-[52px]">
                     <p className="font-display text-sm font-bold text-[var(--text-primary)] sm:text-base">
                       {hud.ready
-                        ? 'Rozpędzamy się — następna bramka tuż przed Tobą!'
+                        ? 'Rozpędzamy się. Następna bramka tuż przed Tobą!'
                         : 'Rozgrzewam tor dla Lumi…'}
                     </p>
                     {hud.dailyHint && (
@@ -949,7 +949,7 @@ export function LumiMathSurferEngine({
                 Pauza
               </p>
               <p className="max-w-xs text-xs text-[var(--text-secondary)]">
-                Tor został zatrzymany. Wróć do biegu, gdy będziesz gotowy — serca nauki są bezpieczne.
+                Tor został zatrzymany. Wróć do biegu, gdy będziesz gotowy. Serca nauki są bezpieczne.
               </p>
               <TactileButton size="md" onClick={() => togglePause(false)}>
                 <Play aria-hidden="true" className="h-4 w-4" />
@@ -971,7 +971,7 @@ export function LumiMathSurferEngine({
               disabled={paused || !hud.ready}
               onClick={() => enqueueAction('left')}
               aria-label="Przesuń w lewo"
-              className="flex h-12 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl border border-b-[3px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:w-14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+              className="flex h-12 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:w-14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
             >
               <ArrowLeft aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
             </button>
@@ -994,7 +994,7 @@ export function LumiMathSurferEngine({
               disabled={paused || !hud.ready}
               onClick={() => enqueueAction('right')}
               aria-label="Przesuń w prawo"
-              className="flex h-12 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl border border-b-[3px] border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:w-14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+              className="flex h-12 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:w-14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
             >
               <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
             </button>
@@ -1006,7 +1006,7 @@ export function LumiMathSurferEngine({
               disabled={paused || !hud.ready || hud.holding}
               onClick={() => enqueueAction('duck')}
               aria-label="Schyl się pod przeszkodą"
-              className="inline-flex h-12 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 border-b-4 border-[var(--border-subtle)] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-2 font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+              className="inline-flex h-12 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
             >
               <ArrowDown aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
               <span className="truncate">Schyl</span>
@@ -1016,7 +1016,7 @@ export function LumiMathSurferEngine({
               disabled={paused || !hud.ready}
               onClick={() => enqueueAction('jump')}
               aria-label={hud.holding ? 'Biegnij dalej' : 'Skok nad przeszkodą'}
-              className="inline-flex h-12 min-h-[44px] min-w-0 flex-[1.3] cursor-pointer touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 border-b-4 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+              className="inline-flex h-12 min-h-[44px] min-w-0 flex-[1.3] cursor-pointer touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-2.5 font-display text-sm font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
             >
               <ArrowUp aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
               <span className="truncate">{hud.holding ? 'Biegnij' : 'Skok'}</span>

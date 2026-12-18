@@ -107,7 +107,7 @@ function FormulasBottomSheetContent() {
     <BottomSheet
       open={formulasOpen}
       onClose={() => setFormulasOpen(false)}
-      title="Przydatne Wzory E8 — Matematyka"
+      title="Przydatne Wzory E8: Matematyka"
       subtitle={
         detectedContext.contextLabel
           ? `Kontekst: ${detectedContext.contextLabel}`

@@ -427,8 +427,8 @@ function BalanceMode({
         )}
         <p className="text-xs font-semibold text-[var(--text-secondary)]">
           {tilt === 0
-            ? 'Waga w równowadze — obie strony się równają.'
-            : 'Belka wychylona — sprawdź wyrazy po obu stronach.'}
+            ? 'Waga w równowadze. Obie strony się równają.'
+            : 'Belka wychylona. Sprawdź wyrazy po obu stronach.'}
         </p>
       </div>
 
@@ -564,7 +564,7 @@ function NumberLineMode({
         setLocalFeedback('');
         onFinish();
       } else {
-        const msg = 'To jeszcze nie ta pozycja — przesuń znacznik i spróbuj ponownie.';
+        const msg = 'To jeszcze nie ta pozycja. Przesuń znacznik i spróbuj ponownie.';
         setLocalFeedback(msg);
         onWrongMove(msg);
       }
@@ -587,7 +587,7 @@ function NumberLineMode({
       setLocalFeedback('');
       onFinish();
     } else {
-      const msg = 'To jeszcze nie ta pozycja — przesuń znacznik i spróbuj ponownie.';
+      const msg = 'To jeszcze nie ta pozycja. Przesuń znacznik i spróbuj ponownie.';
       setLocalFeedback(msg);
       onWrongMove(msg);
     }
@@ -794,7 +794,7 @@ function CoordinateGridMode({
         setLocalFeedback('');
         onFinish();
       } else {
-        const msg = 'To jeszcze nie ten punkt — przesuń znacznik i spróbuj ponownie.';
+        const msg = 'To jeszcze nie ten punkt. Przesuń znacznik i spróbuj ponownie.';
         setLocalFeedback(msg);
         onWrongMove(msg);
       }
@@ -817,7 +817,7 @@ function CoordinateGridMode({
       setLocalFeedback('');
       onFinish();
     } else {
-      const msg = 'To jeszcze nie ten punkt — przesuń znacznik i spróbuj ponownie.';
+      const msg = 'To jeszcze nie ten punkt. Przesuń znacznik i spróbuj ponownie.';
       setLocalFeedback(msg);
       onWrongMove(msg);
     }

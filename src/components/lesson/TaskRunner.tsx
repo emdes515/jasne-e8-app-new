@@ -737,12 +737,12 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
 
                 {currentTask.type === 'open' && remoteFlags && !remoteFlags.aiTutorEnabled && (
                   <p role="note" className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-                    Tryb AI jest chwilowo wstrzymany — sprawdzanie lokalne
+                    Tryb AI jest chwilowo wstrzymany: sprawdzanie lokalne
                   </p>
                 )}
                 {currentTask.type === 'open' && remoteFlags && !remoteFlags.aiPhotoEvalEnabled && openWork.mode === 'photo' && (
                   <p role="note" className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-                    Sprawdzanie zdjęcia przez AI jest chwilowo wyłączone — ocenimy Twój wynik lokalnie, bez wysyłania zdjęcia.
+                    Sprawdzanie zdjęcia przez AI jest chwilowo wyłączone. Ocenimy Twój wynik lokalnie, bez wysyłania zdjęcia.
                   </p>
                 )}
 
@@ -835,7 +835,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                 ) : (
                   <div className="flex items-center justify-between gap-3 pt-1">
                     <span className="text-xs text-[var(--text-secondary)]">
-                      Podpowiedź ukryta — nie zdradza gotowego wyniku.
+                      Podpowiedź ukryta, nie zdradza gotowego wyniku.
                     </span>
                     {isNextToUnlock && !checkedFeedback && (
                       <TactileButton
@@ -1210,7 +1210,7 @@ function StepOrderPreview({
 
           {allStepsChecked && (
             <span className="text-xs font-extrabold text-[var(--success-text)]">
-              Kolejność gotowa — wybierz odpowiedź poniżej
+              Kolejność gotowa. Wybierz odpowiedź poniżej
             </span>
           )}
         </div>
@@ -1251,7 +1251,7 @@ function TextEvidenceExcerpt({
         {passage.title}
       </div>
       <p className="mt-1.5 text-xs font-semibold text-[var(--accent-text)]">
-        Tapnij zdanie-dowód — zaznaczysz je jako swoją odpowiedź.
+        Tapnij zdanie-dowód, zaznaczysz je jako swoją odpowiedź.
       </p>
       <ul className="mt-2.5 space-y-2.5" role="list">
         {sentences.map((sentence, index) => {

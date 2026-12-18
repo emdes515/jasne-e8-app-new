@@ -124,7 +124,7 @@ function AccountEntry(props: AccountModalProps) {
     setShareStatus('');
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'JASNE E8 — zasady dla uczniów i opiekunów', url });
+        await navigator.share({ title: 'JASNE E8: zasady dla uczniów i opiekunów', url });
         setShareStatus('Udostępniono link dla opiekuna.');
         return;
       } catch (error) {
@@ -271,7 +271,7 @@ function AccountEntry(props: AccountModalProps) {
           {entryStep === 'guardian' ? (
             <>
               <TactileButton fullWidth onClick={() => setConsentPath('guardian_for_minor')}>
-                Rodzic jest obok — przejdź do zgody i rejestracji
+                Rodzic jest obok. Przejdź do zgody i rejestracji
               </TactileButton>
               <TactileButton fullWidth variant="secondary" onClick={shareGuardianLink}>
                 Udostępnij / skopiuj link dla rodzica
@@ -302,7 +302,7 @@ function AccountEntry(props: AccountModalProps) {
           )}
 
           <button type="button" onClick={() => setAuthMode('login')} className={'w-full ' + textButtonClass}>
-            Mam już konto — zaloguj się
+            Mam już konto. Zaloguj się
           </button>
           <TactileButton fullWidth variant="secondary" onClick={props.onClose}>Wróć do nauki bez konta</TactileButton>
         </div>
@@ -397,7 +397,7 @@ function AccountForm({
         await deleteUser(cred.user).catch(() => signOut(auth));
         onChangePath();
         onModeChange('register');
-        setError('To konto Google nie ma jeszcze profilu w JASNE E8 — wybierz przedział wieku i potwierdź zasady prywatności.');
+        setError('To konto Google nie ma jeszcze profilu w JASNE E8. Wybierz przedział wieku i potwierdź zasady prywatności.');
         return;
       }
       if (consent) await onRegister(cred.user, consent);
@@ -438,7 +438,7 @@ function AccountForm({
       const msg = err instanceof Error ? err.message : '';
       if (msg.includes('auth/email-already-in-use')) {
         changeMode('login');
-        setError('Ten e-mail ma już konto — przełączamy na logowanie hasłem.');
+        setError('Ten e-mail ma już konto. Przełączamy na logowanie hasłem.');
       } else if (msg.includes('auth/weak-password')) {
         setError('Hasło musi mieć co najmniej 6 znaków.');
       } else if (msg.includes('auth/invalid-credential') || msg.includes('auth/wrong-password')) {
@@ -483,7 +483,7 @@ function AccountForm({
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
       setError(msg.includes('auth/operation-not-allowed')
-        ? 'Logowanie linkiem e-mail nie jest jeszcze włączone w Firebase — wpisz hasło.'
+        ? 'Logowanie linkiem e-mail nie jest jeszcze włączone w Firebase. Wpisz hasło.'
         : 'Nie udało się wysłać linku logowania.');
     } finally {
       setBusy(false);

@@ -242,7 +242,7 @@ export function PairConnectEngine({
           flashWrong(
             [`left:${leftId}`, `right:${rightId}`],
             hitDecoy
-              ? 'To zmyłka — jeden z wybranych kafelków do niczego tu nie pasuje.'
+              ? 'To zmyłka. Jeden z wybranych kafelków do niczego tu nie pasuje.'
               : (leftPair?.explanation ?? 'To nie jest pasująca para.'),
             () => undefined
           );
@@ -324,7 +324,7 @@ export function PairConnectEngine({
     ]);
     flashWrong(
       wrongTileKeys,
-      `${wrong.length} ${wrong.length === 1 ? 'połączenie' : 'połączeń'} nie pasuje — popraw je.`,
+      `${wrong.length} ${wrong.length === 1 ? 'połączenie' : 'połączeń'} nie pasuje. Popraw je.`,
       () => setConnections(correct)
     );
     finishIfComplete(correct);
@@ -449,7 +449,7 @@ export function PairConnectEngine({
       {config.checkMode === 'instant' ? (
         <p className="mt-3 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
           Dotknij kafelek z lewej, a następnie pasujący z prawej (lub odwrotnie).
-          {decoys.length > 0 && ' Uwaga: część kafelków nie pasuje do niczego — nie łącz ich.'}
+          {decoys.length > 0 && ' Uwaga: część kafelków nie pasuje do niczego. Nie łącz ich.'}
         </p>
       ) : (
         <div className="mt-3 flex justify-center">

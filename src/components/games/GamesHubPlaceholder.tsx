@@ -8,7 +8,7 @@ const ENGINE_PREVIEWS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { engineType: 'memory_match', label: 'Memory — pary i równoważności', icon: Brain },
+  { engineType: 'memory_match', label: 'Memory: pary i równoważności', icon: Brain },
   { engineType: 'speed_swipe', label: 'Szybkie Prawda / Fałsz', icon: Zap },
   { engineType: 'pair_connect', label: 'Łączenie własności i figur', icon: Link2 },
   { engineType: 'step_builder', label: 'Kolejność kroków i dowody', icon: ListOrdered },
@@ -40,7 +40,7 @@ export function GamesHubPlaceholder() {
               Gry matematyczne E8
             </h1>
             <p className="mt-1.5 text-sm text-[var(--text-secondary)] leading-relaxed">
-              20 gierek treningowych w 6 silnikach — na start jedną szybką rundą
+              20 gierek treningowych w 6 silnikach. Na start jedną szybką rundą
               mieszana ze wszystkich działów. Sekcja jest już w budowie.
             </p>
           </div>

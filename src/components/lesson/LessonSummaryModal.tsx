@@ -141,7 +141,7 @@ function getAccuracyTier(accuracyPercent: number, assessedCount: number): Accura
     return {
       key: 'gold',
       label: 'Mistrzowsko',
-      hint: 'Prawie bezbłędnie — tak trzymaj!',
+      hint: 'Prawie bezbłędnie, tak trzymaj!',
       Icon: Trophy,
       colorClass: 'text-[var(--success-text)]',
       badgeClass: 'border-[var(--success-text)]/40 bg-[var(--success-text)]/12 text-[var(--success-text)]',
@@ -151,7 +151,7 @@ function getAccuracyTier(accuracyPercent: number, assessedCount: number): Accura
     return {
       key: 'solid',
       label: 'Świetny wynik',
-      hint: 'Solidna podstawa — jeszcze kilka powtórek.',
+      hint: 'Solidna podstawa, jeszcze kilka powtórek.',
       Icon: Award,
       colorClass: 'text-[var(--success-text)]',
       badgeClass: 'border-[var(--success-text)]/40 bg-[var(--success-text)]/12 text-[var(--success-text)]',
@@ -509,7 +509,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             Co dalej?
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Jeszcze tylko 1 krok — utrwal wiedzę w grze z tego działu albo przejdź dalej.
+            Jeszcze tylko 1 krok. Utrwal wiedzę w grze z tego działu albo przejdź dalej.
           </p>
         </div>
 

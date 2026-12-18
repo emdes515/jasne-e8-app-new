@@ -57,7 +57,7 @@ export function TopHud() {
             <button
               type="button"
               onClick={() => setActiveTab('start')}
-              aria-label="JASNE E8 — przejdź do Startu"
+              aria-label="JASNE E8: przejdź do Startu"
               className="hidden min-[430px]:inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
             >
               <JasneBulbMark size={30} framed animated="subtle" />

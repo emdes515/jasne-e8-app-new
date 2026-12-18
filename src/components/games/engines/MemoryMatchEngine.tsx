@@ -204,7 +204,7 @@ export function MemoryMatchEngine({
       </div>
       {peeking && (
         <p role="status" className="mb-2 text-center text-sm font-bold text-[var(--accent-text)]">
-          Zapamiętaj karty — za chwilę zostaną zakryte.
+          Zapamiętaj karty, za chwilę zostaną zakryte.
         </p>
       )}
       <ul
