@@ -47,6 +47,193 @@ function StudySection({
   );
 }
 
+type TimelineZone = 'past' | 'now' | 'future';
+
+interface TimelineShape {
+  /** Strefy osi podświetlone na etykietach pod paskiem. */
+  zones: readonly TimelineZone[];
+  /** Pasek zdarzenia (współrzędne w viewBox 0..300). */
+  span?: readonly [number, number];
+  /** Punktowe zdarzenia (kółka). */
+  dots?: readonly number[];
+  /** Linia przerywana łącząca dwa punkty (np. teraz i przyszłość). */
+  link?: readonly [number, number];
+  /** Zdarzenie powtarzalne na całej osi: seria znaczników zamiast jednego. */
+  repeating?: boolean;
+  /** Opis dla czytników ekranu. */
+  label: string;
+}
+
+const NOW_X = 150;
+
+const TIMELINE_BY_STEP: Readonly<Record<string, TimelineShape>> = {
+  tenses_present_simple: {
+    zones: [],
+    repeating: true,
+    label: 'Zdarzenie powtarza się zawsze: to nawyk, reguła albo fakt.',
+  },
+  tenses_present_continuous: {
+    zones: ['now'],
+    span: [122, 178],
+    dots: [NOW_X],
+    label: 'Zdarzenie trwa właśnie teraz, w chwili mówienia.',
+  },
+  tenses_past_simple: {
+    zones: ['past'],
+    dots: [64],
+    label: 'Zdarzenie wydarzyło się w przeszłości i jest zakończone.',
+  },
+  tenses_past_continuous: {
+    zones: ['past'],
+    span: [28, 112],
+    label: 'Zdarzenie trwało przez jakiś czas w przeszłości.',
+  },
+  tenses_present_perfect: {
+    zones: ['past', 'now'],
+    span: [52, NOW_X],
+    dots: [NOW_X],
+    label: 'Zdarzenie zaczęło się w przeszłości, a skutek lub czas sięga do teraz.',
+  },
+  tenses_future_will_going_to: {
+    zones: ['future'],
+    dots: [236],
+    link: [NOW_X, 236],
+    label: 'Zdarzenie dopiero się wydarzy, czyli leży w przyszłości.',
+  },
+  tenses_modals_first_conditional: {
+    zones: ['now', 'future'],
+    dots: [NOW_X, 244],
+    link: [NOW_X, 244],
+    label: 'Warunek jest spełniany teraz, a jego skutek wydarzy się w przyszłości.',
+  },
+};
+
+const ZONE_LABELS: ReadonlyArray<{ zone: TimelineZone; text: string; align: string }> = [
+  { zone: 'past', text: 'Przeszłość', align: 'text-left' },
+  { zone: 'now', text: 'Teraz', align: 'text-center' },
+  { zone: 'future', text: 'Przyszłość', align: 'text-right' },
+];
+
+const REPEAT_TICKS = [30, 82, 134, 186, 238, 270] as const;
+
+/** Oś czasu szczebla: pokazuje, czy czas opisuje przeszłość, teraz, przyszłość czy regułę. */
+function TenseTimeline({ stepId }: { stepId: string }) {
+  const shape = TIMELINE_BY_STEP[stepId];
+  if (!shape) return null;
+
+  return (
+    <div className="min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 pb-2.5 pt-2">
+      <h4 className="font-display text-sm font-extrabold text-[var(--accent-text)]">
+        Na osi czasu
+      </h4>
+      <svg
+        viewBox="0 0 300 44"
+        role="img"
+        aria-label={shape.label}
+        className="mt-1 block h-auto w-full"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        {/* Oś */}
+        <line
+          x1="10"
+          y1="22"
+          x2="290"
+          y2="22"
+          strokeWidth="4"
+          strokeLinecap="round"
+          className="stroke-[var(--border-subtle)]"
+        />
+        {/* Znacznik teraz */}
+        <line
+          x1={NOW_X}
+          y1="8"
+          x2={NOW_X}
+          y2="36"
+          strokeWidth="3"
+          strokeLinecap="round"
+          className="stroke-[var(--text-secondary)]"
+        />
+        {shape.repeating && (
+          <>
+            <line
+              x1="10"
+              y1="22"
+              x2="290"
+              y2="22"
+              strokeWidth="6"
+              strokeLinecap="round"
+              className="stroke-[var(--accent-primary)]/35"
+            />
+            {REPEAT_TICKS.map((x) => (
+              <circle
+                key={x}
+                cx={x}
+                cy="22"
+                r="6"
+                strokeWidth="2"
+                className="fill-[var(--accent-primary)] stroke-[var(--accent-primary-edge)]"
+              />
+            ))}
+          </>
+        )}
+        {shape.link && (
+          <line
+            x1={shape.link[0]}
+            y1="22"
+            x2={shape.link[1]}
+            y2="22"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="2 7"
+            className="stroke-[var(--accent-primary)]"
+          />
+        )}
+        {shape.span && (
+          <rect
+            x={shape.span[0]}
+            y="15"
+            width={shape.span[1] - shape.span[0]}
+            height="14"
+            rx="7"
+            strokeWidth="2"
+            className="fill-[var(--accent-primary)] stroke-[var(--accent-primary-edge)]"
+          />
+        )}
+        {shape.dots?.map((x) => (
+          <circle
+            key={x}
+            cx={x}
+            cy="22"
+            r="8"
+            strokeWidth="3"
+            className="fill-[var(--bg-surface)] stroke-[var(--accent-primary-edge)]"
+          />
+        ))}
+      </svg>
+      {shape.repeating ? (
+        <p className="mt-0.5 text-center text-xs font-extrabold text-[var(--accent-text)]">
+          Zawsze / Reguła
+        </p>
+      ) : (
+        <div className="mt-0.5 grid grid-cols-[2fr_1fr_2fr] gap-1" aria-hidden="true">
+          {ZONE_LABELS.map(({ zone, text, align }) => (
+            <span
+              key={zone}
+              className={`min-w-0 text-xs ${align} ${
+                shape.zones.includes(zone)
+                  ? 'font-extrabold text-[var(--accent-text)]'
+                  : 'font-medium text-[var(--text-secondary)]'
+              }`}
+            >
+              {text}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StudyCard({
   step,
   chapter,
@@ -60,6 +247,7 @@ function StudyCard({
 }) {
   return (
     <div className="space-y-4">
+      <TenseTimeline stepId={step.id} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StudySection title="Wzór">
           <p className="font-display font-extrabold">{step.formula}</p>
