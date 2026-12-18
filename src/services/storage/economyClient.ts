@@ -1,5 +1,6 @@
 import { getFirebaseAuthClient, isFirebaseConfigured } from '../../lib/firebaseCore';
 import { getAppCheckToken } from '../../lib/appCheckClient';
+import { isPassE8ProEntitlement } from '../../lib/lessonChat';
 
 interface PurchaseRequest {
   type: 'streak_shield' | 'shop_item';
@@ -12,7 +13,16 @@ type PurchaseResult =
   | { status: 'unavailable' }
   | { status: 'rejected'; message: string };
 
-export function watchCoinBalance(uid: string, onBalance: (balance: number | null) => void) {
+export interface AccountWallet {
+  /** `null` oznacza, że salda nie udało się odczytać. */
+  coins: number | null;
+  hasPro: boolean;
+}
+
+const UNREADABLE_WALLET: AccountWallet = { coins: null, hasPro: false };
+
+/** Jeden nasłuch `private/entitlements` dostarcza saldo monet i status Pass E8 Pro. */
+export function watchAccountWallet(uid: string, onWallet: (wallet: AccountWallet) => void) {
   if (!isFirebaseConfigured()) return () => {};
 
   let cancelled = false;
@@ -25,12 +35,15 @@ export function watchCoinBalance(uid: string, onBalance: (balance: number | null
       (snapshot) => {
         if (snapshot.metadata.fromCache) return;
         const coins: unknown = snapshot.get('coins');
-        onBalance(typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0);
+        onWallet({
+          coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
+          hasPro: isPassE8ProEntitlement(snapshot.data()),
+        });
       },
-      () => onBalance(null),
+      () => onWallet(UNREADABLE_WALLET),
     );
   }).catch(() => {
-    if (!cancelled) onBalance(null);
+    if (!cancelled) onWallet(UNREADABLE_WALLET);
   });
 
   return () => {

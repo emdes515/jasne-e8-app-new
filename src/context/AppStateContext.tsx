@@ -39,7 +39,7 @@ import {
   type GameStats,
 } from '../types/gameRecords';
 import { appStateRepository } from '../services/storage/firebaseReadyStub';
-import { purchaseItemInCloud, watchCoinBalance } from '../services/storage/economyClient';
+import { purchaseItemInCloud, watchAccountWallet, type AccountWallet } from '../services/storage/economyClient';
 import { clearLessonDraftPhotos, saveLessonDraftPhoto } from '../services/storage/lessonDraftPhoto';
 import { createInitialAppState, STORAGE_KEY } from '../services/storage/localStateRepo';
 import {
@@ -72,7 +72,8 @@ import { useCloudAuthUser } from '../components/auth/useCloudAuthUser';
 import { getFirebaseAuthClient } from '../lib/firebaseCore';
 import { getRescueTaskIds } from '../lib/rescueMission';
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../data/mathLessonMock';
-import { contentRegistry } from '../services/content/contentRegistry';
+import { isPassE8ProClaim } from '../lib/lessonChat';
+import { contentRegistry, SUBJECT_CHAPTERS } from '../services/content/contentRegistry';
 import {
   applyAsyncOpenEvaluationToState,
   createExamAsyncAttemptTracker,
@@ -87,8 +88,10 @@ import {
 } from '../services/storage/cloudUserSync';
 import {
   buildCloudSyncSignature,
+  CHAPTER_LOCK_MESSAGE,
   creditGameRoundChallengeState,
   isLessonFreeToOpen,
+  isLessonLockedBySequence,
   isSessionBlockedByHearts,
   parkActiveLesson,
   QA_UNLOCK_ALL_TASKS,
@@ -97,6 +100,20 @@ import {
 } from './appStateHelpers';
 
 export { isLessonFreeToOpen, QA_UNLOCK_ALL_TASKS };
+
+function isLessonLocked(state: AppState, lessonId: string, hasPro: boolean): boolean {
+  const lesson = contentRegistry.getLessonById(lessonId);
+  if (!lesson) return false;
+  const chapters = SUBJECT_CHAPTERS[lesson.subjectId];
+  return isLessonLockedBySequence(state, {
+    lessonId,
+    chapterIndex: chapters.findIndex((chapter) => chapter.chapterNumber === lesson.chapterNumber),
+    chapterLessonIds: chapters.map((chapter) =>
+      contentRegistry.getLessonsForChapter(lesson.subjectId, chapter.chapterId).map((item) => item.id)
+    ),
+    hasPro,
+  });
+}
 
 const EMPTY_GAME_STATS = createGameStats();
 
@@ -159,6 +176,10 @@ interface AppStateContextValue {
   // Active Lesson View mode ('none' | 'theory' | 'minigame' | 'tasks' | 'summary')
   lessonViewStage: LessonViewStage;
   hasStudentAccount: boolean;
+  /** Aktywny Pass E8 Pro potwierdzony przez serwer (claim lub entitlements). */
+  hasPro: boolean;
+  /** Lekcja z działu, którego uczeń jeszcze nie odblokował kolejnością nauki. */
+  isLessonSequenceLocked: (lessonId: string) => boolean;
   lessonAccountRequired: boolean;
   dismissLessonAccount: () => void;
   continueAfterSignIn: () => void;
@@ -320,12 +341,26 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   } | null>(null);
   const { user: accountUser, loading: accountLoading } = useCloudAuthUser();
   const hasStudentAccount = Boolean(accountUser);
-  const [accountBalance, setAccountBalance] = useState<{ uid: string; coins: number | null } | null>(null);
-  const confirmedCoins = accountUser && accountBalance?.uid === accountUser.uid ? accountBalance.coins : null;
+  const [accountWallet, setAccountWallet] = useState<(AccountWallet & { uid: string }) | null>(null);
+  const [proClaimUid, setProClaimUid] = useState<string | null>(null);
+  const wallet = accountUser && accountWallet?.uid === accountUser.uid ? accountWallet : null;
+  const confirmedCoins = wallet?.coins ?? null;
+  const hasPro = Boolean(accountUser && (wallet?.hasPro || proClaimUid === accountUser.uid));
   const visibleCoins = accountLoading || accountUser ? confirmedCoins ?? 0 : state.coins;
   useEffect(() => {
     if (!accountUser) return;
-    return watchCoinBalance(accountUser.uid, (coins) => setAccountBalance({ uid: accountUser.uid, coins }));
+    const { uid } = accountUser;
+    return watchAccountWallet(uid, (next) => setAccountWallet({ uid, ...next }));
+  }, [accountUser]);
+  useEffect(() => {
+    if (!accountUser) return;
+    let cancelled = false;
+    accountUser.getIdTokenResult().then(({ claims }) => {
+      if (!cancelled) setProClaimUid(isPassE8ProClaim(claims) ? accountUser.uid : null);
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [accountUser]);
   const [gameRecordView, setGameRecordView] = useState<GameRecordView | null>(null);
   const gameFlushRef = useRef<{ user: typeof accountUser; task: Promise<boolean> } | null>(null);
@@ -862,12 +897,24 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return Boolean(currentUser && !currentUser.isAnonymous);
   }, []);
 
+  const isLessonSequenceLocked = useCallback(
+    (lessonId: string) => isLessonLocked(state, lessonId, hasPro),
+    [state, hasPro]
+  );
+
+  const blockLockedLesson = useCallback((lessonId: string): boolean => {
+    if (!isLessonLocked(stateRef.current, lessonId, hasPro)) return false;
+    playSound('wrong');
+    pushToast(CHAPTER_LOCK_MESSAGE, 'info');
+    return true;
+  }, [hasPro, playSound, pushToast]);
+
   const openLessonTheory = useCallback((lessonId?: string, review = false) => {
     const cur = stateRef.current;
     const lesson = lessonId
       ? contentRegistry.getLessonById(lessonId)
       : contentRegistry.getRecommendedLesson(cur, cur.activeSubject);
-    if (!lesson) return;
+    if (!lesson || blockLockedLesson(lesson.id)) return;
     if (!canOpenLesson(lesson.id)) {
       setLessonAccountRequest({ lessonId: lesson.id, action: 'theory', review });
       return;
@@ -885,7 +932,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       },
     }));
     setLessonViewStage('theory');
-  }, [canOpenLesson, playSound]);
+  }, [blockLockedLesson, canOpenLesson, playSound]);
 
   const saveTheoryCard = useCallback((lessonId: string, cardId: BentoTheoryCard['id']) => {
     setState((previous) => ({
@@ -917,7 +964,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     const lesson = lessonId
       ? contentRegistry.getLessonById(lessonId)
       : contentRegistry.getRecommendedLesson(current, current.activeSubject);
-    if (!lesson) return false;
+    if (!lesson || blockLockedLesson(lesson.id)) return false;
     if (!canOpenLesson(lesson.id)) {
       setLessonAccountRequest({ lessonId: lesson.id, action: 'tasks' });
       return false;
@@ -971,7 +1018,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
     setLessonViewStage('tasks');
     return true;
-  }, [canOpenLesson, playSound]);
+  }, [blockLockedLesson, canOpenLesson, playSound]);
 
   const dismissLessonAccount = useCallback(() => setLessonAccountRequest(null), []);
   const continueAfterSignIn = useCallback(() => {
@@ -2296,6 +2343,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       heartEventTick,
       lessonViewStage,
       hasStudentAccount,
+      hasPro,
+      isLessonSequenceLocked,
       lessonAccountRequired,
       dismissLessonAccount,
       continueAfterSignIn,
@@ -2360,6 +2409,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       heartEventTick,
       lessonViewStage,
       hasStudentAccount,
+      hasPro,
+      isLessonSequenceLocked,
       lessonAccountRequired,
       dismissLessonAccount,
       continueAfterSignIn,
