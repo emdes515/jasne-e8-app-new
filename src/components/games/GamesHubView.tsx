@@ -96,7 +96,7 @@ const ENGINE_BADGES: Record<
   GameEngineType,
   { label: string; duration: string; icon: React.ComponentType<{ className?: string }> }
 > = {
-  lumi_math_surfer: { label: '3 tory', duration: 'Bez limitu', icon: Gamepad2 },
+  lumi_math_surfer: { label: 'Wyścig 3D', duration: 'Bez limitu czasu', icon: Gamepad2 },
   memory_match: { label: 'Pary kart', duration: '~2 min', icon: Brain },
   speed_swipe: { label: 'Na czas', duration: '~1 min', icon: Zap },
   pair_connect: { label: 'Łączenie', duration: '~2 min', icon: Link2 },
@@ -448,7 +448,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success-edge)]/35 bg-[var(--success)]/12 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
               <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              <span>0 utraty serc</span>
+              <span>Serca bezpieczne</span>
             </span>
             <span
               aria-label="Podsumowanie wyników w grach"
@@ -520,7 +520,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-[var(--info-edge)]/40 bg-[var(--info)]/12 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--info-text)]">
                 <Zap aria-hidden="true" className="h-3 w-3 shrink-0" />
-                <span>{hasStudentAccount ? 'XP do Ligi + Monety' : 'Monety + Trening'}</span>
+                <span>{hasStudentAccount ? 'XP do Ligi i monety' : 'Monety i trening'}</span>
               </span>
             </div>
 
@@ -580,11 +580,11 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
             <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[11px] font-extrabold">
               <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
                 <Gamepad2 aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                <span>3 tory</span>
+                <span>Wyścig 3D</span>
               </span>
               <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
                 <Coins aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                <span>3 poziomy tempa</span>
+                <span>Tempo rośnie z rundą</span>
               </span>
             </div>
             <GameArtwork variant="surfer" subject={artworkSubject(state.activeSubject)} />
@@ -596,7 +596,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
           <h2 className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)] sm:text-xl">
-            Tryby treningowe
+            Wybierz grę
           </h2>
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
@@ -673,7 +673,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
                       <span>{badge.duration}</span>
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[var(--text-secondary)]">
-                      <span>3 poziomy</span>
+                      <span>Wybierz tempo</span>
                     </span>
                     {hasRecord && record && record.playsCount > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/12 px-2 py-0.5 tabular-nums text-[var(--accent-text)]">
