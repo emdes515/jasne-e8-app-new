@@ -19,11 +19,14 @@ import {
   formatSheetPresentation,
 } from '../../lib/sheetPresentation';
 
+const sheetCardStyle = 'min-w-0 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_var(--border-3d-edge)] p-3 min-[390px]:p-4 sm:p-5 flex flex-col gap-4';
+const refreshStyle = 'touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] enabled:active:shadow-[0_1px_0_var(--border-3d-edge)]';
+
 function SheetSkeletonCard() {
   return (
     <div
       aria-hidden="true"
-      className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col gap-4 animate-pulse motion-reduce:animate-none"
+      className={`${sheetCardStyle} motion-safe:animate-pulse`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-2 flex-1">
@@ -33,7 +36,7 @@ function SheetSkeletonCard() {
         </div>
         <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] shrink-0" />
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         <div className="h-14 rounded-xl bg-[var(--bg-elevated)]" />
         <div className="h-14 rounded-xl bg-[var(--bg-elevated)]" />
         <div className="h-14 rounded-xl bg-[var(--bg-elevated)]" />
@@ -55,15 +58,15 @@ function SheetCard({
   const presentation = formatSheetPresentation(sheet, resolvedTaskCount);
 
   return (
-    <article className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col gap-4">
+    <article className={sheetCardStyle}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-text)] border border-[var(--accent-primary)]/40 px-2 py-0.5 text-[11px] font-extrabold font-display tabular-nums">
+            <span className="inline-flex items-center shadow-[0_2px_0_var(--accent-primary-edge)] rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-text)] border border-[var(--accent-primary)]/40 px-2 py-0.5 text-[11px] font-extrabold font-display tabular-nums">
               {presentation.yearBadge}
             </span>
           </div>
-          <h3 className="mt-2 text-base sm:text-lg font-extrabold font-display text-[var(--text-primary)] leading-snug">
+          <h3 className="mt-3 text-base sm:text-lg font-extrabold font-display text-[var(--text-primary)] leading-snug">
             {presentation.title}
           </h3>
           <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
@@ -71,18 +74,18 @@ function SheetCard({
             <span>{presentation.sessionSubtitle}</span>
           </p>
         </div>
-        <div className="shrink-0 w-10 h-10 rounded-xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 flex items-center justify-center">
+        <div className="shrink-0 w-10 h-10 shadow-[0_3px_0_var(--border-3d-edge)] rounded-xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 flex items-center justify-center">
           <FileText className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="mt-auto grid grid-cols-3 gap-1.5 sm:gap-2 [&>div]:shadow-[0_2px_0_var(--border-3d-edge)] max-[390px]:[&>div]:px-0.5">
         <StatTile value={String(presentation.taskCount)} label="zadań" />
         <StatTile value={`${presentation.maxPoints} pkt`} label="punktów" />
         <StatTile value={`${presentation.durationMinutes} min`} label="czasu" />
       </div>
 
-      <TactileButton variant="primary" size="md" fullWidth onClick={() => onStart(sheet)}>
+      <TactileButton variant="primary" size="md" className="touch-manipulation mb-1 max-sm:px-2" fullWidth onClick={() => onStart(sheet)}>
         <Play className="w-4 h-4" aria-hidden="true" />
         <span>Rozpocznij arkusz</span>
       </TactileButton>
@@ -134,7 +137,7 @@ export function RealCkeSheetsTab({
   const yearGroups = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5 pb-1 [overflow-wrap:anywhere]">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h2 className="text-lg font-extrabold font-display text-[var(--text-primary)]">
@@ -171,15 +174,16 @@ export function RealCkeSheetsTab({
             <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
             <span>Nie udało się odświeżyć listy arkuszy. Pokazujemy ostatnią zapisaną wersję.</span>
           </div>
-          <button
-            type="button"
+          <TactileButton
+            variant="secondary"
+            size="sm"
             disabled={loading}
             onClick={() => void onRefresh()}
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-60"
+            className={`shrink-0 ${refreshStyle}`}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true" />
             <span>Odśwież arkusze</span>
-          </button>
+          </TactileButton>
         </div>
       )}
 
@@ -241,6 +245,7 @@ export function RealCkeSheetsTab({
             <div className="pt-1">
               <TactileButton
                 variant="secondary"
+                className={refreshStyle}
                 size="sm"
                 onClick={() => void onRefresh()}
               >
@@ -269,6 +274,7 @@ export function RealCkeSheetsTab({
             <div className="pt-1">
               <TactileButton
                 variant="secondary"
+                className={refreshStyle}
                 size="sm"
                 onClick={() => void onRefresh()}
               >
