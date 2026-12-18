@@ -44,7 +44,11 @@ export function ExamLobbyOverview({
         isMath ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : ''
       }`}
     >
-      <ExamCountdownCard variant="lobby" examDateIso={examDateIso} />
+      <ExamCountdownCard
+        variant="lobby"
+        subjectId={state.activeSubject}
+        examDateIso={examDateIso}
+      />
       {isMath && (
         <ExamPredictorCard
           taskPool={taskPool}

@@ -90,6 +90,11 @@ const CHAPTER_SHORT_LABEL: Record<string, string> = {
   eng_ch06: 'Reakcje',
 };
 
+/** Zamienia kropkę rozdzielającą człony opisu na przecinek. Znak mnożenia (`2 · 3`, `a · b`) zostaje. */
+function formatLessonSubtitle(subtitle: string): string {
+  return subtitle.replace(/(\p{L}{3})\s+·\s+/gu, '$1, ');
+}
+
 export function StartView({
   onOpenGames,
   onOpenLesson,
@@ -165,7 +170,7 @@ export function StartView({
   const heroSubtitle = hasSubjectLesson
     ? (requiresAccount
         ? 'Do tej lekcji potrzebne jest bezpłatne konto ucznia.'
-        : lesson.subtitle)
+        : formatLessonSubtitle(lesson.subtitle))
     : subjectContentLoading
       ? `Ładuję polecaną lekcję z przedmiotu ${subjectFullLabel.toLowerCase()}.`
       : (fallbackChapter?.subtitle ?? 'Przejdź do mapy działów, aby rozpocząć.');
@@ -472,6 +477,7 @@ export function StartView({
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <ExamCountdownCard
           variant="compact"
+          subjectId={state.activeSubject}
           examDateIso={liveOps?.examDateIso}
           onOpenExam={() => {
             playSound('tap');
