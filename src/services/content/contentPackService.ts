@@ -40,6 +40,13 @@ let storagePacksDisabledBy402 = false;
  */
 let firestorePacksDisabledBy403 = false;
 
+/**
+ * Współdzielony "probe" pierwszej paczki: równoległe `Promise.all` przy starcie
+ * czekają na wynik pierwszego odczytu, więc sesja gościa (403) generuje dokładnie
+ * 1 odczyt Firestore zamiast N równoległych błędów permission-denied.
+ */
+let inFlightFirestorePackProbe: Promise<{ denied: boolean }> | null = null;
+
 function isPermissionDeniedError(err: unknown): boolean {
   const code = (err as { code?: unknown } | null)?.code;
   if (code === 'permission-denied' || code === 'ERR_PERMISSION_DENIED') return true;
@@ -197,22 +204,22 @@ function decodeFsPackSnapshot(raw: unknown): FirestorePackSnapshot | null {
   };
 }
 
-async function defaultFetchPackFromFirestore(
+/** Pojedynczy odczyt paczki (SDK, potem fallback REST). Nigdy nie rzuca. */
+async function readFirestorePackOnce(
   packId: string
-): Promise<FirestorePackSnapshot | null> {
-  if (firestorePacksDisabledBy403) return null;
-
+): Promise<{ snapshot: FirestorePackSnapshot | null; denied: boolean }> {
   const db = getDb();
   if (db) {
     try {
       const snap = await getDoc(doc(db, 'content', 'packs', packId));
       if (snap.exists()) {
-        return decodeFsPackSnapshot(snap.data());
+        return { snapshot: decodeFsPackSnapshot(snap.data()), denied: false };
       }
+      return { snapshot: null, denied: false };
     } catch (err) {
       if (isPermissionDeniedError(err)) {
         noteFirestorePackDenied();
-        return null;
+        return { snapshot: null, denied: true };
       }
       // Spróbuj fallbacku REST poniżej
     }
@@ -225,14 +232,40 @@ async function defaultFetchPackFromFirestore(
     const res = await fetch(url);
     if (res.status === 403) {
       noteFirestorePackDenied();
-      return null;
+      return { snapshot: null, denied: true };
     }
-    if (!res.ok) return null;
+    if (!res.ok) return { snapshot: null, denied: false };
     const raw = (await res.json()) as { fields?: Record<string, unknown> };
-    return raw.fields ? decodeFsPackSnapshot(decodeFsMap(raw.fields)) : null;
+    return {
+      snapshot: raw.fields ? decodeFsPackSnapshot(decodeFsMap(raw.fields)) : null,
+      denied: false,
+    };
   } catch {
-    return null;
+    return { snapshot: null, denied: false };
   }
+}
+
+async function defaultFetchPackFromFirestore(
+  packId: string
+): Promise<FirestorePackSnapshot | null> {
+  if (firestorePacksDisabledBy403) return null;
+
+  if (!inFlightFirestorePackProbe) {
+    // Pierwszy równoległy caller wykonuje realny odczyt (probe).
+    const probe = readFirestorePackOnce(packId);
+    inFlightFirestorePackProbe = probe;
+    void probe.finally(() => {
+      if (inFlightFirestorePackProbe === probe) inFlightFirestorePackProbe = null;
+    });
+    const { snapshot, denied } = await probe;
+    if (denied || firestorePacksDisabledBy403) return null;
+    return snapshot;
+  }
+
+  // Pozostali callerzy czekają na probe: przy 403 nie dotykają Firestore w ogóle.
+  const { denied } = await inFlightFirestorePackProbe;
+  if (denied || firestorePacksDisabledBy403) return null;
+  return (await readFirestorePackOnce(packId)).snapshot;
 }
 
 function defaultIsStoragePacksEnabled(): boolean {
