@@ -384,18 +384,18 @@ export function StartView({
         <div
           role="region"
           aria-label="Podsumowanie dzisiejszej aktywności"
-          className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs font-bold tabular-nums"
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-x-2 border-t border-[var(--border-subtle)] pt-3 text-xs font-bold tabular-nums"
         >
           <span className="mr-0.5 text-[var(--text-secondary)]">Dziś:</span>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
             <Gamepad2 size={13} className="text-[var(--accent-text)]" aria-hidden="true" />
             Gry: {gamesToday}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
             <CheckCircle2 size={13} className="text-[var(--success-text)]" aria-hidden="true" />
             Zadania: {state.dailyTasksChecked}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
             <Trophy size={13} className="text-[var(--accent-text)]" aria-hidden="true" />
             Wyzwania: {challengesDoneToday}/{state.dailyChallenges.length}
           </span>
@@ -494,7 +494,7 @@ export function StartView({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={overallReadiness}
-          className="h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+          className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_1px_var(--border-subtle),inset_0_1px_2px_rgb(0_0_0/0.25)]"
         >
           <div
             className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${
@@ -509,7 +509,7 @@ export function StartView({
         <div
           role="list"
           aria-label={`Mapa działów: ${subjectShortLabel}`}
-          className={`grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-2 ${
+          className={`grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-x-2 gap-y-2.5 pb-[3px] ${
             totalChaptersCount === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-7'
           }`}
         >
@@ -525,10 +525,10 @@ export function StartView({
             }) => {
               const tileStyle =
                 masteryState === 'mastered'
-                  ? 'border-[var(--success-edge)] bg-[var(--success)]/14 shadow-[0_3px_0_0_var(--success-edge)] hover:bg-[var(--success)]/20 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--success-edge)]'
+                  ? 'bg-[var(--success)]/14 [--tile-ring:var(--success)] [--tile-edge:var(--success-edge)] hover:bg-[var(--success)]/20'
                   : masteryState === 'in_progress'
-                    ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)]/14 shadow-[0_3px_0_0_var(--accent-primary-edge)] hover:bg-[var(--accent-primary)]/22 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
+                    ? 'bg-[var(--accent-primary)]/14 [--tile-ring:var(--accent-primary)] [--tile-edge:var(--accent-primary-edge)] hover:bg-[var(--accent-primary)]/22'
+                    : 'bg-[var(--bg-elevated)] [--tile-ring:var(--border-subtle)] [--tile-edge:var(--border-3d-edge)] hover:[--tile-ring:var(--border-control)]';
 
               const barFillStyle =
                 masteryState === 'mastered'
@@ -555,7 +555,7 @@ export function StartView({
                         : '. Przejdź do działu'
                     }`}
                     onClick={() => handleOpenChapter(chapter.chapterId, nextLesson)}
-                    className={`flex w-full min-h-[60px] flex-col justify-between gap-1.5 rounded-xl border-2 px-2.5 py-2 text-left transition-all cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${tileStyle}`}
+                    className={`flex w-full min-h-[60px] flex-col justify-between gap-1.5 rounded-xl px-2.5 py-2 text-left touch-manipulation shadow-[inset_0_0_0_2px_var(--tile-ring),0_3px_0_0_var(--tile-edge)] transition-[background-color,box-shadow,translate] duration-100 cursor-pointer select-none active:translate-y-[2px] active:shadow-[inset_0_0_0_2px_var(--tile-ring),0_1px_0_0_var(--tile-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${tileStyle}`}
                   >
                     <span className="flex w-full items-center justify-between gap-1">
                       <span className="font-display text-[10px] font-extrabold tabular-nums text-[var(--text-secondary)]">
@@ -634,9 +634,9 @@ export function StartView({
 
       <section aria-labelledby="start-tools">
         <h2 id="start-tools" className="mb-2 text-lg font-extrabold">Do ćwiczenia</h2>
-        <div className="study-panel divide-y divide-[var(--border-subtle)]">
+        <div className="flex flex-col gap-2.5 pb-[3px]">
           <button
-            className="study-link"
+            className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0"
             data-games-return-id="start-games-shortcut"
             onClick={handleOpenMathGames}
             type="button"
@@ -646,7 +646,7 @@ export function StartView({
             <small>{isMath ? 'Gry E8' : 'Gry'}</small>
             <ArrowRight size={16} />
           </button>
-          <button className="study-link" onClick={() => setActiveTab('vault')} type="button">
+          <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('vault')} type="button">
             <BookmarkCheck size={20} />
             <span>Powtórki</span>
             <small>{reviewCount}</small>
@@ -654,26 +654,26 @@ export function StartView({
           </button>
           {isMath && (
             <>
-              <button className="study-link" onClick={() => setActiveTab('exam')} type="button">
+              <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('exam')} type="button">
                 <Timer size={20} />
                 <span>Miniarkusz</span>
                 <small>5 zadań, 15 min</small>
                 <ArrowRight size={16} />
               </button>
-              <button className="study-link" onClick={() => { playSound('tap'); setFormulasOpen(true); }} type="button">
+              <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => { playSound('tap'); setFormulasOpen(true); }} type="button">
                 <BookOpen size={20} />
                 <span>Wzory E8</span>
                 <ArrowRight size={16} />
               </button>
             </>
           )}
-          <button className="study-link" onClick={() => setActiveTab('ranking')} type="button">
+          <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('ranking')} type="button">
             <Trophy size={20} />
             <span>Ranking E8</span>
             <small>Liga</small>
             <ArrowRight size={16} />
           </button>
-          <button className="study-link" onClick={() => setActiveTab('requirements')} type="button">
+          <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('requirements')} type="button">
             <ScrollText size={20} />
             <span>Wymagania E8</span>
             <small>Terminy, lektury</small>
