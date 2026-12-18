@@ -28,6 +28,7 @@ import type { LumiMathSurferConfig } from '../../../types/games';
 import { useAppState } from '../../../context/AppStateContext';
 import { getComboMultiplier } from '../../../lib/gamification';
 import { soundEngine } from '../../../services/audio/soundEngine';
+import { triggerHaptic } from '../../../lib/haptics';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
@@ -165,6 +166,9 @@ export function LumiMathSurferEngine({
   const verifiedSessionRef = useRef<ActiveVerifiedSurferSession | null>(null);
   const pausedRef = useRef(false);
   const finishedRef = useRef(false);
+  const lastHapticGateIndexRef = useRef(-1);
+  const triggeredObstacleHapticIdsRef = useRef<Set<string>>(new Set());
+  const roundCompleteHapticFiredRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   /** Swipe zaczęty na przycisku odpowiedzi — następujący po nim „click” nie wybiera toru. */
   const swipedOnAnswerRef = useRef(false);
@@ -242,6 +246,7 @@ export function LumiMathSurferEngine({
     if (pausedRef.current || finishedRef.current || !simRef.current) return;
     pendingInputRef.current.push(action);
     soundEngine.play('tap');
+    triggerHaptic('tap', { reducedMotion: reducedMotionRef.current });
   }, []);
 
   const togglePause = useCallback((nextPaused?: boolean) => {
@@ -283,6 +288,9 @@ export function LumiMathSurferEngine({
     let cancelled = false;
     finishedRef.current = false;
     pausedRef.current = false;
+    lastHapticGateIndexRef.current = -1;
+    triggeredObstacleHapticIdsRef.current.clear();
+    roundCompleteHapticFiredRef.current = false;
     actionsRef.current = [];
     pendingInputRef.current = [];
     fxRef.current = createSurferFxState();
@@ -521,6 +529,15 @@ export function LumiMathSurferEngine({
               height
             );
             if (ev.type === 'gate_hit') {
+              const gateIndex = sim.lastResolvedGateIndex;
+              if (gateIndex > lastHapticGateIndexRef.current) {
+                lastHapticGateIndexRef.current = gateIndex;
+                const isComboMilestone =
+                  ev.streak === 3 || ev.streak === 5 || ev.streak === 8;
+                triggerHaptic(isComboMilestone ? 'combo' : 'correct', {
+                  reducedMotion: reducedMotionRef.current,
+                });
+              }
               controller.onMoveCorrect();
               controller.onProgress(sim.lastResolvedGateIndex + 1, sim.gates.length);
               triggerSurferBurst(
@@ -538,6 +555,13 @@ export function LumiMathSurferEngine({
               );
               hudChanged = true;
             } else if (ev.type === 'gate_miss') {
+              const gateIndex = sim.lastResolvedGateIndex;
+              if (gateIndex > lastHapticGateIndexRef.current) {
+                lastHapticGateIndexRef.current = gateIndex;
+                triggerHaptic('wrong', {
+                  reducedMotion: reducedMotionRef.current,
+                });
+              }
               const failedGate = sim.gates[sim.lastResolvedGateIndex];
               if (failedGate) {
                 onRecordMistakeRef.current?.({
@@ -573,6 +597,12 @@ export function LumiMathSurferEngine({
               hudChanged = true;
             } else if (ev.type === 'obstacle_hit') {
               soundEngine.play('wrong');
+              if (!triggeredObstacleHapticIdsRef.current.has(ev.obstacleId)) {
+                triggeredObstacleHapticIdsRef.current.add(ev.obstacleId);
+                triggerHaptic('wrong', {
+                  reducedMotion: reducedMotionRef.current,
+                });
+              }
               triggerSurferBurst(
                 fx,
                 'miss',
@@ -585,6 +615,12 @@ export function LumiMathSurferEngine({
               hudChanged = true;
             } else if (ev.type === 'finished' && !finishedRef.current) {
               finishedRef.current = true;
+              if (!roundCompleteHapticFiredRef.current) {
+                roundCompleteHapticFiredRef.current = true;
+                triggerHaptic('roundComplete', {
+                  reducedMotion: reducedMotionRef.current,
+                });
+              }
               const resolvedCount = sim.correctCount + sim.wrongCount;
               const scorePercent =
                 resolvedCount === 0
