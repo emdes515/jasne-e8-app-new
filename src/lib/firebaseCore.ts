@@ -1,4 +1,4 @@
-import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
+import { FirebaseApp, initializeApp } from 'firebase/app';
 import { Auth, getAuth } from 'firebase/auth';
 
 /**
@@ -29,13 +29,10 @@ export function isFirebaseConfigured(): boolean {
   );
 }
 
-let cachedApp: FirebaseApp | null = null;
-
 export function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
-  if (cachedApp) return cachedApp;
-  cachedApp = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-  return cachedApp;
+  // SDK ponownie wykorzystuje domyślną aplikację o tej samej konfiguracji.
+  return initializeApp(firebaseConfig);
 }
 
 export function getFirebaseAuthClient(): Auth | null {

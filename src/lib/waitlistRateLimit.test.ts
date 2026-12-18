@@ -20,7 +20,7 @@ const fakeDb = {
     if (transactionShouldThrow) throw new Error('firestore down');
     const transaction = {
       get: async () => ({ data: () => sharedBucket }),
-      set: () => {},
+      set: (_ref: unknown, bucket: FakeBucket) => { sharedBucket = bucket; },
     };
     return update(transaction);
   },
@@ -82,6 +82,31 @@ test('synchronizacja Firestore następuje dopiero w pobliżu limitu', async () =
   // maxRequests=10 -> próg ceil(8): żądania 1-7 pomijają Firestore, żądanie nr 8 synchronizuje się.
   assert.deepEqual(results, [true, true, true, true, true, true, true, true]);
   assert.equal(transactionCount, 1);
+  assert.equal(sharedBucket?.count, 8);
+  assert.equal(await checkSharedWaitlistRateLimit('test:near-limit', 'user-near', 10), true);
+  assert.equal(sharedBucket?.count, 9);
+});
+
+test('pierwsza synchronizacja dolicza lokalne próby do prób z drugiej instancji', async () => {
+  const { checkSharedWaitlistRateLimit } = await loadRateLimiter();
+  resetFakes();
+  sharedBucket = { count: 3, resetAt: Date.now() + 60_000 };
+  for (let i = 0; i < 7; i += 1) {
+    assert.equal(await checkSharedWaitlistRateLimit('test:combined', 'user', 10), true);
+  }
+  assert.equal(await checkSharedWaitlistRateLimit('test:combined', 'user', 10), false);
+  assert.equal(sharedBucket.count, 10);
+  assert.equal(transactionCount, 1);
+});
+
+test('równoległe próby przy progu rozliczają pominięte żądania tylko raz', async () => {
+  const { checkSharedWaitlistRateLimit } = await loadRateLimiter();
+  resetFakes();
+  await Promise.all(Array.from({ length: 10 }, () =>
+    checkSharedWaitlistRateLimit('test:parallel', 'user', 10)
+  ));
+  assert.equal(sharedBucket?.count, 10);
+  assert.equal(transactionCount, 3);
 });
 
 test('wyczerpanie lokalnego okna odrzuca natychmiast z 0 operacjami Firestore', async () => {
@@ -169,12 +194,29 @@ test('błąd Firestore: null przy failClosed, zezwolenie lokalne bez failClosed'
   resetFakes();
 });
 
-test('nieprawidłowy maxRequests odrzuca bez operacji Firestore', async () => {
+test('po awarii synchronizacja odzyskuje lokalne próby i pomija odrzucone żądanie', async () => {
+  const { checkSharedWaitlistRateLimit } = await loadRateLimiter();
+  resetFakes();
+  const request = () => checkSharedWaitlistRateLimit('test:retry', 'user', 5, 60_000, { failClosed: true });
+  for (let i = 0; i < 3; i += 1) assert.equal(await request(), true);
+  transactionShouldThrow = true;
+  assert.equal(await request(), null);
+  transactionShouldThrow = false;
+  assert.equal(await request(), true);
+  assert.equal(sharedBucket?.count, 4);
+  assert.equal(transactionCount, 2);
+});
+
+test('nieprawidłowy limit lub czas okna odrzuca bez operacji Firestore', async () => {
   const { checkSharedWaitlistRateLimit } = await loadRateLimiter();
   resetFakes();
 
   assert.equal(await checkSharedWaitlistRateLimit('test:invalid', 'user-invalid', 0), false);
   assert.equal(await checkSharedWaitlistRateLimit('test:invalid', 'user-invalid', Number.NaN), false);
+  assert.equal(await checkSharedWaitlistRateLimit('test:invalid', 'user-invalid', 1.5), false);
+  for (const windowMs of [0, -1, Number.NaN, Infinity]) {
+    assert.equal(await checkSharedWaitlistRateLimit('promo:invalid', 'user', 10, windowMs), false);
+  }
   assert.equal(transactionCount, 0);
 });
 
