@@ -119,6 +119,9 @@ export async function redeemPromoCode(
       throw new PromoRedeemError('not_found');
     }
     const expiresAtMs = readMillis(promo.expiresAt);
+    if (promo.expiresAt != null && expiresAtMs === null) {
+      throw new PromoRedeemError('unavailable');
+    }
     if (expiresAtMs !== null && expiresAtMs <= nowMs) {
       throw new PromoRedeemError('code_expired');
     }

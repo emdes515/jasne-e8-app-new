@@ -223,6 +223,18 @@ test('redeemPromoCode atomowo oznacza kod, nadaje Pass E8 Pro na 30 dni i dopisu
   assert.equal(ledger?.planDays, 30);
 });
 
+test('Nieczytelna data ważności nie pozwala wykorzystać kodu bezterminowo', async () => {
+  const { db, store } = createInMemoryFirestore();
+  const path = `waitlist_promo_codes/${VALID_CODE}`;
+  store.set(path, { active: true, expiresAt: '2025-01-01T00:00:00Z' });
+  await assert.rejects(
+    () => redeemPromoCode(db, 'student_1', VALID_CODE, Date.UTC(2026, 11, 3)),
+    (err: unknown) => err instanceof PromoRedeemError && err.code === 'unavailable'
+  );
+  assert.equal(store.get(path)?.redeemedBy, undefined);
+  assert.equal(store.size, 1);
+});
+
 test('redeemPromoCode odrzuca: nieznany kod, nieaktywny, wygasły i już wykorzystany', async () => {
   const { db, store } = createInMemoryFirestore();
   const nowMs = Date.UTC(2026, 11, 3, 12, 0, 0);

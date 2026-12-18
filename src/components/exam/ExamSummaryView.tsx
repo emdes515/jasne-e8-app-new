@@ -42,6 +42,10 @@ import { OpenWorkPad } from '../lesson/OpenWorkPad';
 import { OpenWorkPhoto } from '../lesson/OpenWorkPhoto';
 import type { OpenWorkDraft } from '../../lib/openWork';
 
+const raisedTile = 'min-w-0 max-sm:px-1 shadow-[0_3px_0_var(--border-3d-edge)]';
+const summaryAction = 'min-w-0 touch-manipulation motion-safe:transition-[box-shadow,border-color,background-color,color] duration-150';
+const secondaryAction = `${summaryAction} shadow-[0_3px_0_var(--border-3d-edge)] active:shadow-[0_1px_0_var(--border-3d-edge)]`;
+
 export interface ExamTaskEvaluationDetail {
   task: TaskDefinition;
   userAnswer: string;
@@ -299,12 +303,12 @@ export function ExamSummaryView({
       variants={STAGGER_CONTAINER_VARIANTS}
       initial={false}
       animate="visible"
-      className="space-y-5 pb-8"
+      className="min-w-0 space-y-5 pb-8 [overflow-wrap:anywhere]"
     >
       {/* Hero Summary Card with Circular Score Ring */}
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
-        className="study-panel p-6 sm:p-8 text-center space-y-5"
+        className="study-panel p-3 min-[390px]:p-5 sm:p-8 shadow-[0_4px_0_var(--border-3d-edge)] text-center space-y-5"
       >
         <div className="flex justify-center">
           <LumiMascot
@@ -353,8 +357,8 @@ export function ExamSummaryView({
         )}
 
         {/* Reward Stats Row */}
-        <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-          <StatTile
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-3 max-w-md mx-auto">
+          <StatTile className={raisedTile}
             icon={<Trophy className="w-5 h-5" aria-hidden="true" />}
             value={
               <CountUpNumber
@@ -366,7 +370,7 @@ export function ExamSummaryView({
             }
             label="Zdobyte XP"
           />
-          <StatTile
+          <StatTile className={raisedTile}
             icon={<Coins className="w-5 h-5" aria-hidden="true" />}
             value={
               <CountUpNumber
@@ -377,7 +381,7 @@ export function ExamSummaryView({
             }
             label="Monety"
           />
-          <StatTile
+          <StatTile className={raisedTile}
             icon={<CheckCircle2 className="w-5 h-5 text-[var(--success)]" aria-hidden="true" />}
             value={`${record.pointsEarned}/${record.pointsMax}`}
             label="Punkty"
@@ -404,6 +408,7 @@ export function ExamSummaryView({
             variant="secondary"
             size="md"
             fullWidth
+            className={secondaryAction}
             onClick={onRetryExam}
           >
             <RotateCcw className="w-4 h-4" />
@@ -413,6 +418,7 @@ export function ExamSummaryView({
             variant="primary"
             size="md"
             fullWidth
+            className={summaryAction}
             onClick={onBackToLobby}
           >
             <span>Wróć do egzaminu</span>
@@ -426,18 +432,19 @@ export function ExamSummaryView({
         variants={STAGGER_ITEM_VARIANTS}
         className="space-y-3"
       >
-        <div className="flex items-center justify-between px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
             Rozwiązania
           </h2>
           {mistakesAddedCount > 0 && (
-            <button
-              type="button"
+            <TactileButton
+              variant="secondary"
+              size="sm"
               onClick={() => setActiveTab('vault')}
-              className="text-xs font-extrabold font-display text-[var(--accent-text)] hover:underline cursor-pointer"
+              className={secondaryAction}
             >
               Otwórz powtórki
-            </button>
+            </TactileButton>
           )}
         </div>
 
@@ -448,13 +455,13 @@ export function ExamSummaryView({
           return (
             <div
               key={item.task.id}
-              className="study-panel overflow-hidden"
+              className="study-panel min-w-0 shadow-[0_3px_0_var(--border-3d-edge)]"
             >
               <button
                 type="button"
                 onClick={() => toggleExpand(item.task.id)}
                 aria-expanded={isOpen}
-                className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                className="w-full rounded-[inherit] p-3 sm:p-4 flex flex-col min-[390px]:flex-row min-[390px]:items-center justify-between gap-2 text-left touch-manipulation cursor-pointer hover:bg-[var(--bg-elevated)]/60 active:bg-[var(--bg-elevated)] motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {isPending ? (
@@ -476,13 +483,13 @@ export function ExamSummaryView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex items-center justify-between gap-2.5 min-[390px]:shrink-0 max-[390px]:pl-8">
                   {isPending ? (
-                    <span className="px-2.5 py-1 rounded-xl bg-[var(--info)]/12 border border-[var(--info)]/40 text-xs font-extrabold font-display text-[var(--info-text)]">
+                    <span className="px-2.5 py-1 rounded-xl shadow-[0_2px_0_var(--info-edge)] bg-[var(--info)]/12 border border-[var(--info)]/40 text-xs font-extrabold font-display text-[var(--info-text)]">
                       Sprawdzanie…
                     </span>
                   ) : (
-                    <span className="px-2.5 py-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display tabular-nums">
+                    <span className="px-2.5 py-1 rounded-xl shadow-[0_2px_0_var(--border-3d-edge)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display tabular-nums">
                       {item.pointsEarned}/{item.pointsMax} pkt
                     </span>
                   )}

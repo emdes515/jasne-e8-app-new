@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave26b-interactive-steps-shop` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`4583cb7`)
+**Gałąź** `feat/wave30b-exam-summary-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`c31e79b`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -11,6 +11,8 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 1. Uczeń wybiera przedmiot, otwiera lekcję i przerywa ją na karcie teorii. Po powrocie „Następny krok” na ekranie Start pozwala wznowić lekcję.
 2. Po przejściu przez cztery karty uczeń rozwiązuje zadania. W lekcji matematyki z rozgrzewką może wcześniej połączyć pary bez utraty serc.
 3. Jeżeli nie ma rozpoczętej rekomendowanej lekcji, uczeń z błędami otrzymuje skrót do powtórki. Przy pustym Banku błędów widzi propozycję rundy Surfera.
+
+4. Po dwóch trafieniach uczeń widzi serię. Po lekcji sprawdza w Lidze XP, ile brakuje mu do awansu. Gdy wyczerpie darmowe pytania do Lumi, może porównać plany lub przejść do wpisania kodu w Profilu.
 
 ### 2. Uczeń sprawdza przygotowanie do egzaminu (P1)
 
@@ -105,6 +107,13 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **Arkusz** wskazuje zadania po identyfikatorach. Próba ucznia przechowuje tryb, przedmiot i wynik.
 - **Sesja Surfera** łączy gracza z parametrami biegu i rozliczeniem. Statystyki gier obejmują również treningi.
 
+#### Zmiany w falach 27–30B
+
+- **FR-27.** W lekcji kolejne poprawne odpowiedzi uruchamiają oznaczenia „Seria x2”, „Seria x3” i „Seria x4+”. Błąd lub 90 sekund bez odpowiedzi kończy serię. Baner „Twoja liga XP” w rankingu pokazuje postęp i brakujące XP dla pięciu rang. Progi to Nowicjusz E8 (0), Tropiciel (500), Taktyk (1500), Mistrz E8 (3500) i Legenda E8 (7000). Na ostatnim poziomie uczeń widzi pełny pasek i potwierdzenie najwyższej rangi. Przycisk prowadzi do Nauki.
+- **FR-28.** Gość widzi wskazówkę i zachętę do logowania. Zalogowany uczeń na darmowym planie ma trzy pytania do Lumi dziennie. Po odpowiedzi HTTP 403 z kodem `pro_required` komponent `LessonTutorChatSheet` pokazuje kartę Pass E8 Pro. Uczeń może wpisać kod w Profilu lub otworzyć `/pro`, porównać plany i przejść do zapisu na listę oczekujących.
+- **FR-29.** W obu motywach karty i przyciski w `AnswerOptionCard`, `StartView`, `VaultView`, `RequirementsView` i `ExamRunnerView` wykorzystują `box-shadow` do uzyskania dolnej krawędzi 3D. Przy szerokości 320 px tekst w `.study-link` zawija się w swojej kolumnie, pozostawiając miejsce na ikonę i strzałkę.
+- **FR-30B.** W `ExamSummaryView` karty wyniku, kafelki nagród i oznaczenia punktów lub oczekiwania na ocenę mają krawędź 3D. Poniżej 390 px oznaczenie znajduje się pod tematem. Uczeń może rozwinąć rozwiązanie, ponowić próbę, wrócić do egzaminu i otworzyć powtórki po błędzie. Przyciski obsługują `touch-manipulation`.
+
 ## Kryteria sukcesu
 
 ### Mierzalne wyniki
@@ -115,6 +124,9 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **SC-04.** Na obu tablicach drugi użytkownik widzi zamaskowany profil piętnastolatka. Trening z wyższym wynikiem nie zastępuje zweryfikowanego rekordu.
 - **SC-05.** Trzy wyniki po 100% dają 100 pkt z egzaminu. Maksymalne oceny i dodatki podnoszą sumę do 200 pkt.
 - **SC-06.** Nowy uczeń przechodzi interaktywny onboarding poniżej 30 sekund. Ekran Start, Profil/Sklep Lumi i widok Pro renderują się bez powtarzalnych błędów HTTP 402/403 (równoległe odczyty paczek w sesji 403 współdzielą pojedynczy probe), poziomego przewijania przy `320 px` / `390 px` / `1440 px` i wyjątków JS.
+
+- **SC-07.** Po czterech trafieniach widnieje „Seria x4+”, po błędzie oznaczenie znika. Przy 499 XP baner wskazuje brak 1 XP do awansu, a przy 7000 XP najwyższą rangę. Po wyczerpaniu pytań oba przyciski karty Pro prowadzą do właściwych miejsc.
+- **SC-08.** Przy 320, 390 i 1440 px w Nocturne Dark oraz Solar Light linki do nauki i podsumowanie arkusza mieszczą się bez przewijania poziomego, także po rozwinięciu rozwiązania i podczas oczekiwania na ocenę.
 
 ## Założenia i granice opisu
 
