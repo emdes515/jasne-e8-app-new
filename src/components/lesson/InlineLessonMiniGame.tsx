@@ -37,26 +37,30 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
     onFinished?.(result);
   };
 
+  const panel = 'w-full min-w-0 rounded-[1.125rem] [overflow-wrap:anywhere] shadow-[0_4px_0_var(--border-3d-edge)]';
+
   if (status === 'playing') {
     return (
-      <GameEngineHost
-        gameId={preset.id}
-        chapterId={preset.chapterId}
-        name={preset.title}
-        engineType={preset.engineType}
-        config={preset.config}
-        onComplete={handleComplete}
-        exitLabel="Dalej"
-        onExit={() => setStatus(completedRef.current ? 'done' : 'idle')}
-      />
+      <div className={`${panel} touch-manipulation`}>
+        <GameEngineHost
+          gameId={preset.id}
+          chapterId={preset.chapterId}
+          name={preset.title}
+          engineType={preset.engineType}
+          config={preset.config}
+          onComplete={handleComplete}
+          exitLabel="Dalej"
+          onExit={() => setStatus(completedRef.current ? 'done' : 'idle')}
+        />
+      </div>
     );
   }
 
   if (status === 'done') {
     return (
-      <section className="study-panel p-4 sm:p-5">
+      <section className={`${panel} study-panel p-3 min-[390px]:p-4 sm:p-5`}>
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--success)]/12 text-[var(--success)]">
+          <span className="grid size-10 shrink-0 shadow-[0_3px_0_var(--border-3d-edge)] place-items-center rounded-xl bg-[var(--success)]/12 text-[var(--success)]">
             <CheckCircle2 className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -71,10 +75,10 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
             </p>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap">
           <TactileButton
             variant="secondary"
-            size="sm"
+            size="sm" className="w-full min-w-0 max-w-full sm:w-auto"
             onClick={() => {
               playSound('tap');
               setStatus('playing');
@@ -83,7 +87,7 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
             <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
             <span>Zagraj ponownie</span>
           </TactileButton>
-          <span className="text-xs text-[var(--text-secondary)]">
+          <span className="text-center text-xs text-[var(--text-secondary)]">
             Zadania czekają poniżej.
           </span>
         </div>
@@ -92,9 +96,9 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
   }
 
   return (
-    <section className="study-panel p-4 sm:p-5">
+    <section className={`${panel} study-panel p-3 min-[390px]:p-4 sm:p-5`}>
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent-primary)]/12 text-[var(--accent-text)]">
+        <span className="grid size-10 shrink-0 shadow-[0_3px_0_var(--border-3d-edge)] place-items-center rounded-xl bg-[var(--accent-primary)]/12 text-[var(--accent-text)]">
           <Gamepad2 className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -109,10 +113,10 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
           </p>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap">
         <TactileButton
           variant="secondary"
-          size="sm"
+          size="sm" className="w-full min-w-0 max-w-full sm:w-auto"
           onClick={() => {
             playSound('tap');
             setStatus('playing');
@@ -121,7 +125,7 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
           <Gamepad2 className="size-4 shrink-0" aria-hidden="true" />
           <span>Zagraj teraz</span>
         </TactileButton>
-        <span className="text-xs text-[var(--text-secondary)]">
+        <span className="text-center text-xs text-[var(--text-secondary)]">
           Możesz też od razu przejść do zadań.
         </span>
       </div>
