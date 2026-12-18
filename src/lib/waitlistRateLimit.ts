@@ -62,18 +62,41 @@ export function checkWaitlistRateLimit(
   return true;
 }
 
-/** Zwraca null, gdy współdzielony licznik jest niedostępny. */
+/** Poniżej tego progu lokalnego licznika pomijamy transakcję Firestore. */
+const SHARED_SYNC_THRESHOLD_RATIO = 0.8;
+
+/**
+ * Zwraca null, gdy współdzielony licznik jest niedostępny.
+ *
+ * Rutynowe żądania najpierw przechodzą przez szybki licznik w pamięci:
+ * - po wyczerpaniu lokalnego okna żądanie jest odrzucane natychmiast (0 operacji Firestore),
+ * - poniżej progu synchronizacji transakcja Firestore jest pomijana,
+ * - w pobliżu limitu następuje synchronizacja ze współdzielonym licznikiem Firestore.
+ * Zakresy promo/auth (`promo:*`) lub opcja `strictShared` zawsze egzekwują licznik Firestore.
+ */
 export async function checkSharedWaitlistRateLimit(
   scope: string,
   key: string,
   maxRequests: number,
   windowMs = 10 * 60 * 1000,
-  { failClosed = false }: { failClosed?: boolean } = {},
+  { failClosed = false, strictShared = false }: { failClosed?: boolean; strictShared?: boolean } = {},
 ): Promise<boolean | null> {
   if (!Number.isFinite(maxRequests) || maxRequests <= 0) return false;
 
+  const inMemoryAllowed = checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
+  if (!inMemoryAllowed) return false;
+
+  const alwaysStrict = strictShared || scope.startsWith('promo:');
+
   const adminApp = getFirebaseAdminApp();
-  if (!adminApp) return failClosed ? null : checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
+  if (!adminApp) return failClosed ? null : true;
+
+  if (!alwaysStrict) {
+    const bucket = buckets.get(JSON.stringify([scope, key]));
+    const inMemoryCount =
+      bucket && bucket.resetAt > Date.now() && typeof bucket.count === 'number' ? bucket.count : 0;
+    if (inMemoryCount < Math.ceil(maxRequests * SHARED_SYNC_THRESHOLD_RATIO)) return true;
+  }
 
   const bucketKey = createHash('sha256').update(JSON.stringify([scope, key])).digest('hex');
   try {
@@ -107,6 +130,7 @@ export async function checkSharedWaitlistRateLimit(
       ? String((error as { code?: unknown }).code)
       : error instanceof Error ? error.name : 'unknown';
     console.warn(`[waitlistRateLimit] Shared limiter fallback (${scope}):`, code);
-    return checkWaitlistRateLimit(scope, key, maxRequests, windowMs);
+    // Lokalny licznik już zezwolił na to żądanie powyżej.
+    return true;
   }
 }
