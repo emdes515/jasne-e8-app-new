@@ -36,7 +36,7 @@ export function TactileButton({
     primary:
       'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)] shadow-[0_5px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]',
     secondary:
-      'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--text-secondary)]',
+      'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]',
     success:
       'bg-[var(--success)] text-[var(--on-success)] border-[var(--success-edge)] shadow-[0_5px_0_0_var(--success-edge)] active:shadow-[0_1px_0_0_var(--success-edge)]',
     danger:
@@ -57,9 +57,9 @@ export function TactileButton({
     <motion.button
       type="button"
       disabled={disabled}
-      whileTap={disabled || prefersReduced ? undefined : { y: variant === 'secondary' || variant === 'ghost' ? 1 : 3 }}
+      whileTap={disabled || prefersReduced || variant === 'secondary' ? undefined : { y: variant === 'ghost' ? 1 : 3 }}
       transition={SPRING_TACTILE}
-      className={`inline-flex items-center justify-center gap-2 border-2 font-display tracking-tight select-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+      className={`inline-flex items-center justify-center gap-2 border-2 font-display tracking-tight select-none touch-manipulation transition-[background-color,border-color,color,box-shadow,translate] duration-100 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
         disabled
           ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] opacity-75 cursor-not-allowed active:translate-y-0'
           : `${variantStyles[variant]} cursor-pointer`

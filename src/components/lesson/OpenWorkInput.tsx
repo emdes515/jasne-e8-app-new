@@ -198,10 +198,10 @@ export function OpenWorkInput({
               type="button"
               aria-pressed={mode === id}
               onClick={() => onWorkChange({ mode: id })}
-              className={`flex min-h-12 items-center justify-center gap-1 rounded-xl border px-1.5 text-xs font-semibold sm:gap-2 sm:text-sm cursor-pointer transition-colors ${
+              className={`flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-xl border-2 px-1.5 text-xs font-bold sm:gap-2 sm:text-sm cursor-pointer select-none touch-manipulation transition-[background-color,border-color,color,box-shadow,translate] duration-100 ease-out disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
                 mode === id
-                  ? 'border-[var(--accent-text)] bg-[var(--accent-primary)]/12 text-[var(--accent-text)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                  ? 'translate-y-[2px] border-[var(--accent-text)] bg-[var(--accent-primary)]/12 text-[var(--accent-text)] shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
               }`}
             >
               <Icon size={16} className="hidden shrink-0 min-[360px]:block" aria-hidden="true" />
@@ -229,7 +229,7 @@ export function OpenWorkInput({
       {mode === 'text' ? (
         <div className="space-y-1.5">
           {/* Zintegrowana karta Notatnika Matematycznego */}
-          <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden focus-within:border-[var(--accent-primary)] transition-colors">
+          <div className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--border-3d-edge)] overflow-hidden focus-within:border-[var(--accent-primary)] transition-[border-color,box-shadow] duration-150">
             {/* Nagłówek edytora z Cofnij / Wyczyść */}
             <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65">
               <label
@@ -247,10 +247,10 @@ export function OpenWorkInput({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={handleUndo}
                     aria-label="Cofnij ostatnią zmianę"
-                    className={`min-h-[44px] min-w-[44px] px-2.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors select-none ${
+                    className={`min-h-[44px] min-w-[44px] px-2.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-1 select-none touch-manipulation transition-[color,box-shadow,translate] duration-100 ease-out ${
                       undoStack.length === 0
                         ? 'border-transparent text-[var(--text-secondary)]/45 cursor-not-allowed'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:text-[var(--text-primary)] active:translate-y-[1px] active:shadow-none cursor-pointer'
                     }`}
                   >
                     <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -263,7 +263,7 @@ export function OpenWorkInput({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={handleClear}
                       aria-label="Wyczyść zapis rozwiązania"
-                      className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--danger)] inline-flex items-center justify-center gap-1 transition-colors cursor-pointer select-none"
+                      className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:text-[var(--danger)] active:translate-y-[1px] active:shadow-none inline-flex items-center justify-center gap-1 transition-[color,box-shadow,translate] duration-100 ease-out cursor-pointer select-none touch-manipulation"
                     >
                       <Eraser className="w-3.5 h-3.5" aria-hidden="true" />
                       <span className="hidden min-[440px]:inline">Wyczyść</span>
@@ -344,7 +344,7 @@ export function OpenWorkInput({
               maxLength={32}
               placeholder="Wpisz samą liczbę"
               aria-describedby={resultId + '-check'}
-              className="min-h-12 flex-1 min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base tabular-nums"
+              className="min-h-12 flex-1 min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-base tabular-nums shadow-[inset_0_2px_0_0_var(--border-3d-edge)] focus:border-[var(--accent-primary)] focus:outline-none transition-colors"
               onChange={(event) => onWorkChange({ result: event.target.value })}
             />
             {!disabled && (
@@ -356,7 +356,7 @@ export function OpenWorkInput({
                     aria-label={btn.ariaLabel}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleInsertResultChar(btn.char)}
-                    className="min-h-[44px] min-w-[42px] sm:min-w-[44px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-base font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:translate-y-[1px] active:shadow-none flex items-center justify-center cursor-pointer select-none"
+                    className="min-h-[44px] min-w-[40px] sm:min-w-[44px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-base font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:translate-y-[1px] active:shadow-none flex items-center justify-center cursor-pointer select-none touch-manipulation transition-[box-shadow,translate] duration-100 ease-out"
                   >
                     {btn.label}
                   </button>
