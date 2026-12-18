@@ -46,6 +46,10 @@ function SheetSkeletonCard() {
   );
 }
 
+export function isCompleteSheet(sheet: RemoteCkeSheet, resolved = sheet.taskIds.length) {
+  return resolved > 0 && resolved === sheet.taskIds.length && resolved === (sheet.taskCount || resolved);
+}
+
 function SheetCard({
   sheet,
   resolvedTaskCount,
@@ -55,7 +59,8 @@ function SheetCard({
   resolvedTaskCount?: number;
   onStart: (sheet: RemoteCkeSheet) => void;
 }) {
-  const presentation = formatSheetPresentation(sheet, resolvedTaskCount);
+  const presentation = formatSheetPresentation(sheet);
+  const complete = isCompleteSheet(sheet, resolvedTaskCount);
 
   return (
     <article className={sheetCardStyle}>
@@ -85,9 +90,9 @@ function SheetCard({
         <StatTile value={`${presentation.durationMinutes} min`} label="czasu" />
       </div>
 
-      <TactileButton variant="primary" size="md" className="touch-manipulation mb-1 max-sm:px-2" fullWidth onClick={() => onStart(sheet)}>
+      <TactileButton variant="primary" size="md" className="touch-manipulation mb-1 max-sm:px-2" fullWidth disabled={!complete} onClick={() => onStart(sheet)}>
         <Play className="w-4 h-4" aria-hidden="true" />
-        <span>Rozpocznij arkusz</span>
+        <span>{complete ? 'Rozpocznij arkusz' : 'Brakuje zadań'}</span>
       </TactileButton>
     </article>
   );
@@ -141,10 +146,10 @@ export function RealCkeSheetsTab({
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h2 className="text-lg font-extrabold font-display text-[var(--text-primary)]">
-            Arkusze
+            Pełny arkusz CKE
           </h2>
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Oficjalne arkusze E8 ({subjectLabel}) z punktacją i czasem pracy. Bez utraty serc.
+            {subjectLabel} · wybierz rocznik i termin.
           </p>
         </div>
         {sheets.length > 0 && (
@@ -161,18 +166,20 @@ export function RealCkeSheetsTab({
           className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-4 py-3 flex items-center gap-2.5 text-xs font-semibold text-[var(--text-secondary)]"
         >
           <WifiOff className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-          <span>Tryb offline · korzystasz z arkuszy zapisanych w pamięci urządzenia.</span>
+          <span>Offline · zapisane arkusze</span>
         </div>
       )}
 
-      {error && sheets.length > 0 && (
+      {sheets.length > 0 && (error || sheets.some(sheet =>
+        !isCompleteSheet(sheet, getResolvedTaskCount?.(sheet))
+      )) && (
         <div
           role="alert"
           className="rounded-2xl bg-[var(--danger)]/10 border border-[var(--danger)]/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="flex items-start gap-2.5 text-xs font-semibold text-[var(--text-primary)]">
             <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>Nie udało się odświeżyć listy arkuszy. Pokazujemy ostatnią zapisaną wersję.</span>
+            <span>{error ? 'Nie udało się odświeżyć listy.' : 'Nie wszystkie zadania są dostępne.'}</span>
           </div>
           <TactileButton
             variant="secondary"
@@ -227,49 +234,17 @@ export function RealCkeSheetsTab({
         </section>
       ))}
 
-      {!loading && error && sheets.length === 0 && (
-        <div
-          role="alert"
-          className="rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--danger)]/40 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left"
-        >
-          <LumiMascot mood="supportive" size="sm" />
-          <div className="flex-1 min-w-0 space-y-2">
-            <h3 className="text-base font-extrabold font-display text-[var(--text-primary)]">
-              Nie udało się pobrać arkuszy
-            </h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {isOffline
-                ? 'Brak połączenia z internetem. Połącz się z siecią i spróbuj ponownie, aby zapisać arkusze do pracy offline.'
-                : error}
-            </p>
-            <div className="pt-1">
-              <TactileButton
-                variant="secondary"
-                className={refreshStyle}
-                size="sm"
-                onClick={() => void onRefresh()}
-              >
-                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Odśwież arkusze</span>
-              </TactileButton>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!loading && !error && sheets.length === 0 && (
-        <div className="rounded-2xl bg-[var(--bg-surface)] border-2 border-dashed border-[var(--border-subtle)] p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+      {!loading && sheets.length === 0 && (
+        <div className="rounded-2xl bg-[var(--bg-surface)] border-2 shadow-[0_4px_0_var(--border-3d-edge)] border-[var(--border-subtle)] p-4 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
           <LumiMascot mood="focused" size="sm" />
           <div className="flex-1 min-w-0 space-y-2">
             <h3 className="text-base font-extrabold font-display text-[var(--text-primary)]">
               {isOffline
                 ? 'Brak zapisanych arkuszy offline'
-                : 'Brak opublikowanych arkuszy dla tego przedmiotu'}
+                : error ? 'Nie udało się pobrać arkuszy' : 'Brak arkuszy z tego przedmiotu'}
             </h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {isOffline
-                ? 'Połącz się z internetem i odśwież listę. Pobrane arkusze zapiszą się na tym urządzeniu.'
-                : 'Gdy tylko pojawią się opublikowane arkusze dla tego przedmiotu, zobaczysz je tutaj.'}
+            <p role="status" className="text-xs text-[var(--text-secondary)]">
+              {isOffline ? 'Połącz się z siecią i odśwież listę.' : 'Spróbuj później lub wybierz inny tryb.'}
             </p>
             <div className="pt-1">
               <TactileButton
