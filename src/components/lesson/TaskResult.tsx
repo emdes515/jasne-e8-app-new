@@ -29,20 +29,26 @@ const OUTCOME_CONFIG = {
     subtitle: 'Dokładnie tak na egzaminie E8.',
     icon: CheckCircle2,
     color: 'var(--success)',
+    cardClass:
+      'border-[var(--success)]/50 bg-[var(--success)]/10 shadow-[0_3px_0_var(--success-edge)]',
     badgeClass: 'bg-[var(--success)] text-[var(--on-success)]',
   },
   wrong: {
     title: 'Odpowiedź do poprawy',
-    subtitle: 'Zapisano w Banku Błędów — zobacz krok po kroku.',
+    subtitle: 'Zapisano w Banku Błędów, zobacz rozwiązanie krok po kroku.',
     icon: XCircle,
     color: 'var(--danger)',
+    cardClass:
+      'border-[var(--danger)]/45 bg-[var(--danger)]/10 shadow-[0_3px_0_var(--danger-edge)]',
     badgeClass: 'bg-[var(--danger)] text-[var(--on-danger)]',
   },
   partial: {
     title: 'Częściowe punkty',
-    subtitle: 'Dobry kierunek — sprawdź brakujący element.',
+    subtitle: 'Dobry kierunek, sprawdź brakujący element.',
     icon: AlertCircle,
     color: 'var(--accent-text)',
+    cardClass:
+      'border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/10 shadow-[0_3px_0_var(--accent-primary-edge)]',
     badgeClass: 'bg-[var(--accent-primary)] text-[var(--on-accent)]',
   },
   ungraded: {
@@ -50,6 +56,7 @@ const OUTCOME_CONFIG = {
     subtitle: 'Sprawdź swój tok rozumowania z kluczem CKE.',
     icon: CheckCircle2,
     color: 'var(--accent-text)',
+    cardClass: 'border-[var(--info)]/45 bg-[var(--info)]/10 shadow-[0_3px_0_var(--info-edge)]',
     badgeClass: 'bg-[var(--info)] text-[var(--on-info)]',
   },
 } as const;
@@ -112,7 +119,7 @@ function CompositeAnswerComparison({
                 </span>
                 {!isMatch && (
                   <span className="text-[var(--success)]">
-                    Poprawna: {correct || '—'}
+                    Poprawna: {correct || 'brak'}
                   </span>
                 )}
               </div>
@@ -249,9 +256,11 @@ export function TaskResult({
       aria-labelledby="task-result-heading"
     >
       <div className="task-result-content">
-        <div className="flex items-start gap-3 border-b border-[var(--border-subtle)] pb-3">
+        <div
+          className={`flex items-start gap-2.5 rounded-2xl border px-3 py-3 sm:gap-3 sm:px-4 ${cfg.cardClass}`}
+        >
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
               <h2
                 ref={headingRef}
                 tabIndex={-1}
@@ -262,10 +271,10 @@ export function TaskResult({
                 <span>{cfg.title}</span>
               </h2>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {comboMultiplier > 1.0 && outcome === 'correct' && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] border border-[var(--combo-fire)] px-2 py-0.5 text-xs font-extrabold font-display text-[var(--combo-fire)] tabular-nums"
+                    className="inline-flex min-h-7 items-center gap-1 rounded-full border border-[var(--combo-fire)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs font-extrabold font-display text-[var(--combo-fire)] tabular-nums"
                   >
                     <Flame size={12} className="fill-current" aria-hidden="true" />
                     x{comboMultiplier.toFixed(1)}
@@ -273,7 +282,8 @@ export function TaskResult({
                 )}
                 {xpAwarded > 0 && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-extrabold font-display text-[var(--on-accent)] tabular-nums"
+                    className="inline-flex min-h-7 items-center gap-1 rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-extrabold font-display text-[var(--on-accent)] tabular-nums shadow-[0_2px_0_var(--accent-primary-edge)]"
+                    aria-label={`Zdobyto ${xpAwarded} punktów doświadczenia`}
                   >
                     <Sparkles size={12} aria-hidden="true" />
                     +{xpAwarded} XP
@@ -358,7 +368,7 @@ export function TaskResult({
               <ShieldAlert size={17} className="mt-0.5 shrink-0 text-[var(--danger)]" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-0.5">
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-[var(--danger)]">
-                  2. Pułapka E8 — na co uważać
+                  2. Pułapka E8: na co uważać
                 </h4>
                 <div className="text-xs sm:text-sm leading-relaxed text-[var(--text-primary)]">
                   <MathText text={trapNote} />
@@ -385,7 +395,7 @@ export function TaskResult({
 
         {/* 4. Collapsible Task & User Work Details */}
         <details className="task-result-details">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-semibold text-[var(--text-secondary)]">
+          <summary className="flex min-h-11 cursor-pointer touch-manipulation items-center justify-between gap-2 text-sm font-semibold text-[var(--text-secondary)]">
             Pokaż zadanie i szczegóły
             <ChevronDown size={17} aria-hidden="true" />
           </summary>

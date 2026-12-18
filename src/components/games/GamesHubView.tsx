@@ -439,7 +439,7 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
                 : 'Gry: język angielski'}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Bez utraty serc — pomyłka resetuje wyłącznie serię.
+            Bez utraty serc. Pomyłka resetuje wyłącznie serię.
           </p>
         </div>
 
