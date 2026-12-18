@@ -11,22 +11,20 @@ import {
   Gamepad2,
   Lock,
   Play,
-  RotateCcw,
   ScrollText,
+  Sparkles,
   Target,
   Timer,
   Trophy,
 } from 'lucide-react';
 import { isLessonFreeToOpen, useAppState } from '../../context/AppStateContext';
-import { LANGUAGE_SURFER_GAME_ID } from '../../data/games/languageGames';
 import { getLessonAttempt } from '../../data/mathLessonMock';
 import { computeDailyGoalProgress } from '../../lib/gamification';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import { getWarsawPlayerDay } from '../../lib/playerDay';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
 import { fetchLiveOpsConfig, type LiveOpsConfig } from '../../services/content/liveOpsService';
-import type { LessonDefinition } from '../../types/domain';
-import { SURFER_GAME_ID } from '../../types/gameRecords';
+import type { LessonDefinition, SubjectId } from '../../types/domain';
 import {
   computeChapterProgress,
   type GamesReturnContext,
@@ -35,6 +33,7 @@ import {
 import { useReturnFocus } from '../layout/useReturnFocus';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { JasneLogo } from '../brand/JasneLogo';
+import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { TactileButton } from '../ui/TactileButton';
 import { DailyChallengesCard } from './DailyChallengesCard';
 import { StartStreakPanel } from './StartStreakPanel';
@@ -49,11 +48,23 @@ export interface StartViewProps {
   onReturnContextRestored?: () => void;
 }
 
-const SUBJECT_SHORT_LABEL = {
+const SUBJECT_SHORT_LABEL: Record<SubjectId, string> = {
   math: 'Matma',
   polish: 'Polski',
   english: 'Angielski',
-} as const;
+};
+
+const SUBJECT_FULL_LABEL: Record<SubjectId, string> = {
+  math: 'Matematyka',
+  polish: 'Język polski',
+  english: 'Język angielski',
+};
+
+const HERO_BOARD_MARKS: Record<SubjectId, readonly [string, string, string]> = {
+  math: ['2³', '½', '√9'],
+  polish: ['„ ”', 'Aa', '§'],
+  english: ['Hi', 'EN', 'A+'],
+};
 
 const CHAPTER_SHORT_LABEL: Record<string, string> = {
   math_ch01: 'Liczby',
@@ -91,19 +102,25 @@ export function StartView({
     setActiveTab,
     openLessonTheory,
     startLessonTasks,
-    startPracticeSession,
     setFormulasOpen,
     playSound,
   } = useAppState();
-  const { chapters, loading: subjectContentLoading } = useSubjectContent(state.activeSubject);
+  const {
+    chapters,
+    lessons: subjectLessons,
+    loading: subjectContentLoading,
+  } = useSubjectContent(state.activeSubject);
 
   useReturnFocus(returnContext, onReturnContextRestored);
   const goal = computeDailyGoalProgress(state);
   const isMath = state.activeSubject === 'math';
   const lesson = contentRegistry.getRecommendedLesson(state, state.activeSubject);
-  const requiresAccount = !isLessonFreeToOpen(lesson.id) && !hasStudentAccount;
-  const hasPausedTasks = Boolean(getLessonAttempt(state, lesson.id));
-  const hasPausedTheory = Boolean(state.theoryCards?.[lesson.id]);
+  const hasSubjectLesson =
+    lesson.subjectId === state.activeSubject && subjectLessons.length > 0;
+  const requiresAccount =
+    hasSubjectLesson && !isLessonFreeToOpen(lesson.id) && !hasStudentAccount;
+  const hasPausedTasks = hasSubjectLesson && Boolean(getLessonAttempt(state, lesson.id));
+  const hasPausedTheory = hasSubjectLesson && Boolean(state.theoryCards?.[lesson.id]);
   const [playWelcome] = useState(() => {
     try { return !sessionStorage.getItem('jasne-e8:welcomed'); } catch { return false; }
   });
@@ -114,18 +131,88 @@ export function StartView({
       if (cfg) setLiveOps(cfg);
     });
   }, []);
-  const completed = state.completedLessonIds.includes(lesson.id);
+  const completed = hasSubjectLesson && state.completedLessonIds.includes(lesson.id);
   const reviewCount = state.mistakeBank.length + state.savedTasks.length;
   const accuracy = state.accuracyPointsPossible
     ? Math.round((state.accuracyPointsEarned / state.accuracyPointsPossible) * 100)
     : null;
 
   const lessonInProgress = hasPausedTasks || hasPausedTheory;
-  const lessonAction = lessonInProgress ? 'Wznów lekcję' : completed ? 'Powtórz materiał' : 'Otwórz lekcję';
+  const lessonAction = lessonInProgress
+    ? 'Wznów lekcję'
+    : completed
+      ? 'Powtórz materiał'
+      : 'Otwórz lekcję';
   const lumiBanner = getLumiCompanionMessage(state, goal.percent);
   const subjectShortLabel = SUBJECT_SHORT_LABEL[state.activeSubject];
+  const subjectFullLabel = SUBJECT_FULL_LABEL[state.activeSubject];
+  const boardMarks = HERO_BOARD_MARKS[state.activeSubject];
 
-  const handleResumeOrOpenRecommendedLesson = () => {
+  const fallbackChapter = chapters[0];
+  const heroChapterNumber = hasSubjectLesson
+    ? lesson.chapterNumber
+    : (fallbackChapter?.chapterNumber ?? 1);
+  const heroChapterMeta =
+    chapters.find((c) => c.chapterNumber === heroChapterNumber) ?? fallbackChapter;
+  const heroChapterLabel = heroChapterMeta
+    ? (CHAPTER_SHORT_LABEL[heroChapterMeta.chapterId] ?? `Dział ${heroChapterNumber}`)
+    : `Dział ${heroChapterNumber}`;
+
+  const heroTitle = hasSubjectLesson
+    ? lesson.title
+    : (fallbackChapter?.title ?? `Polecana lekcja (${subjectShortLabel})`);
+  const heroSubtitle = hasSubjectLesson
+    ? (requiresAccount
+        ? 'Do tej lekcji potrzebne jest bezpłatne konto ucznia.'
+        : lesson.subtitle)
+    : subjectContentLoading
+      ? `Ładuję polecaną lekcję z przedmiotu ${subjectFullLabel.toLowerCase()}.`
+      : (fallbackChapter?.subtitle ?? 'Przejdź do mapy działów, aby rozpocząć.');
+
+  const heroStatusBadge = !hasSubjectLesson
+    ? subjectContentLoading
+      ? 'Ładowanie'
+      : 'Mapa działów'
+    : lessonInProgress
+      ? 'W trakcie'
+      : requiresAccount
+        ? 'Konto ucznia'
+        : completed
+          ? 'Powtórka'
+          : 'Następny krok';
+
+  const lumiHeroCue = !hasSubjectLesson
+    ? 'Lumi dobiera kolejny krok dla wybranego przedmiotu.'
+    : requiresAccount
+      ? 'Lumi: załóż bezpłatne konto ucznia, aby odblokować ten dział.'
+      : hasPausedTasks && !hasPausedTheory
+        ? 'Lumi: wracasz dokładnie do zapisanego zadania.'
+        : hasPausedTheory
+          ? 'Lumi: Twoje karty teorii czekają na dokończenie.'
+          : completed
+            ? 'Lumi: świetna okazja na szybką powtórkę przed E8.'
+            : 'Lumi: jeden skupiony krok na dziś wystarczy, żeby ruszyć.';
+
+  const heroCtaLabel = !hasSubjectLesson
+    ? subjectContentLoading
+      ? 'Ładuję lekcję…'
+      : 'Przejdź do działów'
+    : requiresAccount
+      ? 'Odblokuj lekcję'
+      : lessonAction;
+
+  const handleHeroPrimaryAction = () => {
+    if (!hasSubjectLesson) {
+      if (subjectContentLoading) return;
+      playSound('tap');
+      if (onNavigateLearn && fallbackChapter) {
+        onNavigateLearn(fallbackChapter.chapterId);
+      } else {
+        setActiveTab('learn');
+      }
+      return;
+    }
+
     resumeOrOpenLesson({
       lessonId: lesson.id,
       hearts: state.hearts,
@@ -148,56 +235,6 @@ export function StartView({
     }
     setActiveTab('games');
   };
-
-  const handleOpenSurferRound = () => {
-    playSound('tap');
-    const surferGameId =
-      state.activeSubject === 'math'
-        ? SURFER_GAME_ID
-        : LANGUAGE_SURFER_GAME_ID[state.activeSubject];
-    if (onOpenGames) {
-      onOpenGames(
-        { mode: 'game', gameId: surferGameId, sourceTab: 'start' },
-        { returnFocusId: 'start-next-step-cta' }
-      );
-      return;
-    }
-    setActiveTab('games');
-  };
-
-  const handleOpenMistakes = () => {
-    playSound('tap');
-    const started = startPracticeSession('bank', 'all');
-    if (!started && state.hearts > 0) {
-      setActiveTab('vault');
-    }
-  };
-
-  const nextStep = lessonInProgress
-    ? {
-        cta: 'Wznów lekcję',
-        title: lesson.title,
-        subtitle: 'Dokończ lekcję od miejsca, w którym przerwałeś.',
-        icon: Play,
-        onAction: handleResumeOrOpenRecommendedLesson,
-      }
-    : state.mistakeBank.length > 0
-      ? {
-          cta: `Powtórz błędy (${state.mistakeBank.length})`,
-          title: 'Stare błędy czekają na poprawkę',
-          subtitle: 'Dwie dobre odpowiedzi z rzędu zamykają błąd w Banku.',
-          icon: RotateCcw,
-          onAction: handleOpenMistakes,
-        }
-      : {
-          cta: 'Zagraj rundę w Surferze',
-          title: `Surfer E8 · ${subjectShortLabel}`,
-          subtitle: `Krótka rozgrzewka (${subjectShortLabel}) bez utraty serc.`,
-          icon: Gamepad2,
-          onAction: handleOpenSurferRound,
-        };
-
-  const NextStepIcon = nextStep.icon;
 
   const rewardedGamesToday = Object.keys(state.rewardLedger).filter((key) =>
     key.startsWith(`${state.currentPlayerDay}:game_reward:`)
@@ -313,19 +350,21 @@ export function StartView({
   };
 
   return (
-    <div className="space-y-5 lg:space-y-4">
+    <div className="space-y-4 lg:space-y-4">
       <header className={playWelcome ? 'welcome-header welcome-entrance' : 'welcome-header'}>
-        <div className="min-w-0 space-y-2">
+        <div className="min-w-0 space-y-1.5">
           <JasneLogo
             size="sm"
             animated="subtle"
             interactive
             onClick={() => playSound('tap')}
-            className="lg:hidden mb-1"
+            className="lg:hidden mb-0.5"
           />
-          <h1 className="page-heading [overflow-wrap:anywhere]">{state.totalTasksSolved > 0 ? 'Miło Cię widzieć' : 'Cześć'}, {state.nickname}!</h1>
+          <h1 className="page-heading [overflow-wrap:anywhere]">
+            {state.totalTasksSolved > 0 ? 'Miło Cię widzieć' : 'Cześć'}, {state.nickname}!
+          </h1>
           {/* Speech bubble visible on mobile/tablet where Lumi sits in this header (on >=1440px Lumi + speech bubble live in DesktopCompanionPanel) */}
-          <p className="min-[1440px]:hidden inline-block rounded-2xl rounded-tl-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] leading-snug max-w-md">
+          <p className="min-[1440px]:hidden inline-block rounded-2xl rounded-tl-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] leading-snug max-w-md">
             {lumiBanner.message}
           </p>
         </div>
@@ -340,72 +379,120 @@ export function StartView({
         </div>
       </header>
 
-      {/* Guided learning flow: Następny krok + podsumowanie dnia */}
+      {/* Tier 1: Jedyny główny Hero następnego kroku (Tactile 3D, nad linią zgięcia na 320x568 i 390x844) */}
       <section
-        aria-labelledby="start-next-step-heading"
-        className="study-panel space-y-3 p-4 sm:px-5 sm:py-4"
+        aria-labelledby="start-lesson"
+        data-subject={state.activeSubject}
+        className="relative overflow-hidden rounded-[22px] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--accent-primary)_68%,var(--border-subtle)),0_5px_0_0_color-mix(in_srgb,var(--accent-primary-edge)_82%,var(--border-3d-edge)),0_14px_28px_-12px_color-mix(in_srgb,var(--accent-primary)_26%,transparent)]"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3 min-w-0">
-            <span
-              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
-              aria-hidden="true"
-            >
-              <NextStepIcon size={19} />
-            </span>
-            <div className="min-w-0">
-              <p
-                id="start-next-step-heading"
-                className="text-xs font-extrabold font-display text-[var(--accent-text)]"
-              >
-                Następny krok
-              </p>
-              <p className="mt-0.5 text-sm sm:text-base font-extrabold text-[var(--text-primary)] [overflow-wrap:anywhere]">
-                {nextStep.title}
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                {nextStep.subtitle}
-              </p>
-            </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_85%_at_95%_0%,color-mix(in_srgb,var(--accent-primary)_16%,transparent),transparent_62%)]"
+        />
+
+        <div className="relative z-10 grid gap-3.5 sm:gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,33%)] sm:items-center">
+          <div className="study-board study-lesson-art hidden sm:flex min-h-28 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">
+            <span className="study-board-mark">{boardMarks[0]}</span>
+            <span className="study-lesson-symbol" aria-hidden="true">{boardMarks[1]}</span>
+            <span className="study-board-mark">{boardMarks[2]}</span>
           </div>
 
-          <TactileButton
-            id="start-next-step-cta"
-            variant="primary"
-            size="sm"
-            onClick={nextStep.onAction}
-            className="w-full sm:w-auto shrink-0"
-          >
-            <NextStepIcon size={15} aria-hidden="true" />
-            <span>{nextStep.cta}</span>
-          </TactileButton>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <SubjectBadgeSvg subject={state.activeSubject} size={24} className="shrink-0" />
+                <span className="text-xs font-extrabold font-display text-[var(--text-primary)] truncate">
+                  <span className="min-[360px]:hidden">{subjectShortLabel}</span>
+                  <span className="hidden min-[360px]:inline">{subjectFullLabel}</span>
+                </span>
+                <span className="text-xs font-semibold text-[var(--text-secondary)] truncate">
+                  · {heroChapterLabel}
+                </span>
+              </div>
+
+              <span
+                className={`shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-extrabold font-display ${
+                  completed
+                    ? 'bg-[var(--success)]/15 text-[var(--success-text)]'
+                    : requiresAccount || !hasSubjectLesson
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                      : 'bg-[var(--accent-primary)]/18 text-[var(--accent-text)]'
+                }`}
+              >
+                {heroStatusBadge}
+              </span>
+            </div>
+
+            <h2
+              id="start-lesson"
+              className="mt-2.5 font-display text-lg min-[390px]:text-xl sm:text-2xl font-extrabold tracking-tight text-pretty text-[var(--text-primary)] [overflow-wrap:anywhere]"
+            >
+              {heroTitle}
+            </h2>
+
+            <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-snug line-clamp-2">
+              {heroSubtitle}
+            </p>
+
+            <p className="mt-2 flex items-start gap-1.5 text-[11px] sm:text-xs font-bold text-[var(--accent-text)] leading-snug">
+              <Sparkles size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{lumiHeroCue}</span>
+            </p>
+
+            <TactileButton
+              id="start-next-step-cta"
+              variant="primary"
+              size="md"
+              disabled={!hasSubjectLesson && subjectContentLoading}
+              onClick={handleHeroPrimaryAction}
+              className="mt-3.5 w-full sm:w-auto"
+            >
+              {requiresAccount ? (
+                <Lock size={17} aria-hidden="true" />
+              ) : (
+                <Play size={17} aria-hidden="true" />
+              )}
+              <span>{heroCtaLabel}</span>
+            </TactileButton>
+          </div>
         </div>
+      </section>
+
+      {/* Tier 2: Lekki pasek telemetrii (zegar E8 + aktywność z dziś, bez ciężkiego boksa) */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <ExamCountdownCard
+          variant="compact"
+          examDateIso={liveOps?.examDateIso}
+          onOpenExam={() => {
+            playSound('tap');
+            setActiveTab('exam');
+          }}
+        />
 
         <div
           role="region"
           aria-label="Podsumowanie dzisiejszej aktywności"
-          className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-x-2 border-t border-[var(--border-subtle)] pt-3 text-xs font-bold tabular-nums"
+          className="flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]"
         >
-          <span className="mr-0.5 text-[var(--text-secondary)]">Dziś:</span>
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
-            <Gamepad2 size={13} className="text-[var(--accent-text)]" aria-hidden="true" />
-            Gry: {gamesToday}
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)]/65 px-2.5 py-1.5 text-[var(--text-primary)]">
+            <Gamepad2 size={13} className="text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+            <span>Gry: {gamesToday}</span>
           </span>
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
-            <CheckCircle2 size={13} className="text-[var(--success-text)]" aria-hidden="true" />
-            Zadania: {state.dailyTasksChecked}
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)]/65 px-2.5 py-1.5 text-[var(--text-primary)]">
+            <CheckCircle2 size={13} className="text-[var(--success-text)] shrink-0" aria-hidden="true" />
+            <span>Zadania: {state.dailyTasksChecked}</span>
           </span>
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
-            <Trophy size={13} className="text-[var(--accent-text)]" aria-hidden="true" />
-            Wyzwania: {challengesDoneToday}/{state.dailyChallenges.length}
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)]/65 px-2.5 py-1.5 text-[var(--text-primary)]">
+            <Trophy size={13} className="text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+            <span>Wyzwania: {challengesDoneToday}/{state.dailyChallenges.length}</span>
           </span>
         </div>
-      </section>
+      </div>
 
       {liveOps?.bannerEnabled && (liveOps.bannerTitlePl || liveOps.bannerBodyPl) && (
         <section
           aria-label="Komunikat egzaminacyjny"
-          className="study-panel flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:text-sm"
+          className="rounded-2xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/75 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs sm:text-sm"
         >
           <div className="min-w-0">
             {liveOps.bannerTitlePl && (
@@ -420,49 +507,34 @@ export function StartView({
         </section>
       )}
 
-      <ExamCountdownCard
-        variant="compact"
-        examDateIso={liveOps?.examDateIso}
-        onOpenExam={() => {
-          playSound('tap');
-          setActiveTab('exam');
-        }}
-      />
-
-      <section aria-labelledby="start-lesson" className="study-feature grid gap-3.5 p-4 sm:gap-5 sm:p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,36%)] sm:items-center">
-        <div className="study-board study-lesson-art hidden sm:flex min-h-24 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">
-          <span className="study-board-mark">{isMath ? '2³' : 'A'}</span>
-          <span className="study-lesson-symbol" aria-hidden="true">{isMath ? '½' : '↗'}</span>
-          <span className="study-board-mark">{isMath ? '√9' : 'B'}</span>
-        </div>
-        <div className="min-w-0 sm:py-2">
-          <h2 id="start-lesson" className="text-xl sm:text-2xl font-extrabold tracking-tight text-pretty">
-            {lesson.title}
-          </h2>
-          <p className="mt-2 mb-4 text-sm text-[var(--text-secondary)]">
-            {requiresAccount ? 'Do tej lekcji potrzebne jest bezpłatne konto ucznia.' : lesson.subtitle}
-          </p>
-          <TactileButton
-            onClick={handleResumeOrOpenRecommendedLesson}
-            className="w-full sm:w-auto"
-          >
-            {requiresAccount ? <Lock size={17} aria-hidden="true" /> : <Play size={17} />}
-            {requiresAccount ? 'Odblokuj lekcję' : lessonAction}
-          </TactileButton>
-        </div>
-      </section>
+      {/* Tier 3: Podporządkowane panele wtórne i otwarte sekcje */}
+      <StartStreakPanel />
 
       <section
-        aria-labelledby="start-mastery-heading"
-        className="study-panel space-y-3.5 p-4 sm:px-5 sm:py-4"
+        aria-label="Postępy w nauce"
+        className="rounded-2xl border border-[var(--border-subtle)]/75 bg-[var(--bg-surface)]/65 p-3.5 sm:px-5 sm:py-4"
       >
+        <div className="flex justify-between gap-3 text-sm font-semibold">
+          <h2>Cel na dziś</h2>
+          <span className="text-[var(--text-secondary)]">{state.dailyGoalMinutes} min</span>
+        </div>
+        <progress className="study-progress my-2" aria-label="Realizacja celu na dziś" value={goal.percent} max={100} />
+        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">{goal.percent >= 100 ? 'Cel osiągnięty' : goal.caption}</p>
+        <dl className="mt-3.5 grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)]/80 pt-3.5 sm:gap-4">
+          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Zadania</dt><dd className="study-stat">{state.totalTasksSolved}</dd></div>
+          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Skuteczność</dt><dd className="study-stat">{accuracy === null ? 'brak' : `${accuracy}%`}</dd></div>
+          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Rekord combo</dt><dd className="study-stat inline-flex items-center gap-1"><Flame size={16} className="text-[var(--combo-fire)]" />{state.bestCombo}</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="start-mastery-heading" className="space-y-3 pt-1">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
+              className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent-text)]"
               aria-hidden="true"
             >
-              <Target size={18} />
+              <Target size={16} />
             </span>
             <div className="min-w-0">
               <h2
@@ -494,7 +566,7 @@ export function StartView({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={overallReadiness}
-          className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_1px_var(--border-subtle),inset_0_1px_2px_rgb(0_0_0/0.25)]"
+          className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface)] shadow-[inset_0_0_0_1px_var(--border-subtle),inset_0_1px_2px_rgb(0_0_0/0.2)]"
         >
           <div
             className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${
@@ -528,7 +600,7 @@ export function StartView({
                   ? 'bg-[var(--success)]/14 [--tile-ring:var(--success)] [--tile-edge:var(--success-edge)] hover:bg-[var(--success)]/20'
                   : masteryState === 'in_progress'
                     ? 'bg-[var(--accent-primary)]/14 [--tile-ring:var(--accent-primary)] [--tile-edge:var(--accent-primary-edge)] hover:bg-[var(--accent-primary)]/22'
-                    : 'bg-[var(--bg-elevated)] [--tile-ring:var(--border-subtle)] [--tile-edge:var(--border-3d-edge)] hover:[--tile-ring:var(--border-control)]';
+                    : 'bg-[var(--bg-surface)] [--tile-ring:var(--border-subtle)] [--tile-edge:var(--border-3d-edge)] hover:[--tile-ring:var(--border-control)]';
 
               const barFillStyle =
                 masteryState === 'mastered'
@@ -616,25 +688,9 @@ export function StartView({
         </div>
       </section>
 
-      <StartStreakPanel />
-
-      <section aria-label="Postępy w nauce" className="study-panel p-4 sm:p-5">
-        <div className="flex justify-between gap-3 text-sm font-semibold">
-          <h2>Cel na dziś</h2>
-          <span className="text-[var(--text-secondary)]">{state.dailyGoalMinutes} min</span>
-        </div>
-        <progress className="study-progress my-2" aria-label="Realizacja celu na dziś" value={goal.percent} max={100} />
-        <p className="text-sm text-[var(--text-secondary)]">{goal.percent >= 100 ? 'Cel osiągnięty' : goal.caption}</p>
-        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-4 sm:gap-4">
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Zadania</dt><dd className="study-stat">{state.totalTasksSolved}</dd></div>
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Skuteczność</dt><dd className="study-stat">{accuracy === null ? 'brak' : `${accuracy}%`}</dd></div>
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Rekord combo</dt><dd className="study-stat inline-flex items-center gap-1"><Flame size={16} className="text-[var(--combo-fire)]" />{state.bestCombo}</dd></div>
-        </dl>
-      </section>
-
-      <section aria-labelledby="start-tools">
-        <h2 id="start-tools" className="mb-2 text-lg font-extrabold">Do ćwiczenia</h2>
-        <div className="flex flex-col gap-2.5 pb-[3px]">
+      <section aria-labelledby="start-tools" className="pt-1">
+        <h2 id="start-tools" className="mb-2.5 text-base font-extrabold font-display">Do ćwiczenia</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-[3px]">
           <button
             className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0"
             data-games-return-id="start-games-shortcut"
