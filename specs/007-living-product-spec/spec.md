@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave81c-dot-purge-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`34b443d`)
+**Gałąź** `feat/wave82a-spec-fr66` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`d46240f`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -162,6 +162,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-63.** **Fale 76A, 76B, 77A · rzemiosło katalogu gier, optymalizacja bundle'a i zero emoji:** W fali 76A `GamesHubView.tsx` otrzymuje dopracowaną oprawę hero oraz `BentoTheoryTabs.tsx` zoptymalizowano pod kątem czytelności szyny postępu. W fali 76B rozmiar strony `/` spadł z `389 kB` do `243 kB`, a First Load JS z `552 kB` do `406 kB` dzięki wyodrębnieniu `appStateHelpers.ts` oraz leniwemu ładowaniu Firebase Core i Firestore; pakiet testów osiągnął 464 przechodzące. W fali 77A wprowadzono regułę `§5.5 Zero Emojis`, usunięto emoji z 8 plików i zastąpiono ikonę `Sparkles` ikoną `Zap` w `StartView.tsx`.
 - **FR-64.** **Fala 78 · pełny skok produktu:** `/pro` otrzymuje listę oczekujących na darmową betę 500 użytkowników z kodami `J8-`; `GamesHubView.tsx` i `GameEngineHost.tsx` zyskują gamifikowany launcher; `LearnPathView.tsx` przechodzi na narrację opartą na historii; rozszerzono bank zadań `mathExamMock` + `dailyChallengesPool` + `ExamLobbyView`; pakiet testów: 471 przechodzących, 4 pominięte; First Load JS strony `/` spadł do `415 kB`.
 - **FR-65.** **Fale 79A, 79B, 80, 81C ·QA na żywo, ShareGuardianInfoButton, czyszczenie `/pro` i purge dekoracyjnych kropek:** W fali 79A przeprowadzono 6/6 live Chrome QA z wynikiem `0` overflow na szerokościach `320 px`, `390 px` i `1440 px` w obu motywach. W fali 79B dodano `ShareGuardianInfoButton` oraz zsynchronizowano specyfikację z `FR-64`. W fali 80 usunięto przyszłe copy cenowe z `/pro` i zastąpiono je tekstem `"Na razie dostajesz dostęp Pro"`. W fali 81C usunięto dekoracyjne separatory kropek (`·` / `•`) z `StartView.tsx`, `RankingView.tsx` i `GameEngineHost.tsx`, zastępując je przecinkami lub odstępami (`gap-2`).
+- **FR-66.** **Fala 81 · parzystość PL/EN, osiągnięcia E8 i purge kropek:** W fali 81A dodano szybkie zestawy E8 dla języka polskiego i angielskiego przez `getLocalLanguageTaskPool` oraz `ExamLobbyView` z czystymi etykietami lobby. W fali 81B wprowadzono 7 osiągnięć E8 w `src/lib/achievements.ts` z pokazem w `ProfileShopView.tsx` (kart 3D „Odznaki E8”). W fali 81C usunięto dekoracyjne kropki z `StartView` i `RankingView`. Pakiet testów: `478 pass / 4 skip`. First Load JS strony `/` wyniósł `417 kB`.
 
 ## Kryteria sukcesu
 
