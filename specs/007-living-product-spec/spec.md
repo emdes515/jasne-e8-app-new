@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave92c-spec-fr73` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`a0e43d6`)
+**Gałąź** `feat/wave92c-spec-fr73` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`da94272`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -170,6 +170,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-71.** **Fala 89 · BulbLoadingScreen z centrowaniem portalu, interaktywne popovery TopHud z haptyką i sklep MascotDressingRoom Tactile 3D:** W fali 89 `BulbLoadingScreen.tsx` centruje portal przez `createPortal` na `document.body`, `TopHud.tsx` zyskuje interaktywne popovery pigułek Coins/Streak z haptyką, a `MascotDressingRoom.tsx` (Profil → Sklep Lumi) renderuje karty Tactile 3D z paskiem postępu portfela.
 - **FR-72.** **Fala 90 · zegar E8 zależny od przedmiotu, konsolidacja fontu Plus Jakarta Sans i purge kropek:** W fali 90A `ExamCountdownCard.tsx` pobiera etykietę i liczbę dni z `examSubjectDate.ts` zależnie od aktywnego przedmiotu — terminy polskiego i angielskiego są liczone od daty matematyki z Remote Config, a `ExamLobbyOverview.tsx` korzysta z tej samej logiki. Separatory z kropką w `StartStreakPanel.tsx` i opisie lekcji w `StartView.tsx` zastąpiono interpunkcją. W fali 90B usunięto rodzinę Inter z `app/layout.tsx` i `app/globals.css`; `--font-display` i `--font-body` wskazują na jedną rodzinę Plus Jakarta Sans w wagach 400–800. Pakiet testów: `489 pass / 4 skip`.
 - **FR-73.** **Fala 91 · purge kropek w Exam/contentRegistry, fonty SVG GameArtwork i 1-tap „Następna misja”:** W fali 91 usunięto dekoracyjne separatory kropkowe (`·` / `•`) z komponentów `Exam` oraz `contentRegistry`, zastępując je czystą interpunkcją lub odstępami. W `GameArtwork.tsx` grafiki SVG korzystają z rodziny `Plus Jakarta Sans` dla tekstów wewnątrz ilustracji, spójnie z resztą aplikacji. `LessonSummaryModal` otrzymuje 1-tap przycisk *„Następna misja”* prowadzący bezpośrednio do kolejnego kroku. Pakiet testów: `489 pass / 4 skip`.
+- **FR-74.** **Fala 92, dopracowanie arkusza egzaminu i taktylny miernik rekrutacji:** W fali 92A `ExamRunnerView.tsx` zyskuje większy licznik czasu i pasek postępu odpowiedzi w nagłówku, dolną nawigację poza animowaną kartą z równymi krawędziami 3D oraz zachowaniem fokusa, a punktacja zadania korzysta z `getTaskPoints` zamiast stałych 1/2 pkt. W `sheetPresentation.ts` i `app/loading-preview/page.tsx` zastąpiono kropki przecinkami. W fali 92B `RequirementsView.tsx` otrzymuje taktylny `RecruitmentGauge` w skali 0-200 pkt z paskiem warstwowym (egzamin + świadectwo), statusem celu (presety 120/150/170/185) i przełącznikami bonusów z haptycznym tap, bez zmian w danych i logice obliczeń.
 
 ## Kryteria sukcesu
 
