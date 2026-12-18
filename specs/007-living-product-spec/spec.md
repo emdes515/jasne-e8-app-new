@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave87b-dots-spec-qa` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`d8bf3d0`)
+**Gałąź** `feat/wave88c-spec-fr69` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`e6c1118`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -165,6 +165,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-66.** **Fala 81 · parzystość PL/EN, osiągnięcia E8 i purge kropek:** W fali 81A dodano szybkie zestawy E8 dla języka polskiego i angielskiego przez `getLocalLanguageTaskPool` oraz `ExamLobbyView` z czystymi etykietami lobby. W fali 81B wprowadzono 7 osiągnięć E8 w `src/lib/achievements.ts` z pokazem w `ProfileShopView.tsx` (kart 3D „Odznaki E8”). W fali 81C usunięto dekoracyjne kropki z `StartView` i `RankingView`. Pakiet testów: `478 pass / 4 skip`. First Load JS strony `/` wyniósł `417 kB`.
 - **FR-67.** **Fale 82B, 83, 84A · purge em-dashów, toast odblokowania osiągnięć i rozszerzenie banku zadań PL/EN:** W fali 82B usunięto 99 myślników em-dash z `localLanguageLessons.ts`. W fali 83 dodano toast odblokowania osiągnięć, wyczyszczono kropki z Profilu oraz przeprowadzono audyt Blaze AI; pakiet testów: `480 pass / 4 skip`, First Load JS strony `/`: `413 kB`. W fali 84A rozszerzono bank zadań PL/EN z 78 do 90 zadań (`46 PL + 44 EN`); First Load JS strony `/`: `416 kB`.
 - **FR-68.** **Fale 86 + 87B · DailyChallengesCard 1-tap CTAs, FormulasBottomSheet search/filter i purge dekoracyjnych kropek:** W fali 86 `DailyChallengesCard` otrzymuje 1-tap CTA („Zacznij”) oraz sekcję tygodniowych celów („Cele tygodnia”); `FormulasBottomSheet` zyskuje wyszukiwanie i filtry rozdziałów. Pakiet testów: `486 pass / 4 skip`, First Load JS strony `/`: `417 kB`. W fali 87B usunięto ostatnie dekoracyjne kropki (`•` / `·`) z `RequirementsView.tsx`, `AppUpdateModal.tsx`, `ExamRunnerView.tsx`, `TaskBankBrowserView.tsx`, `TopicMiniExamBuilder.tsx`, `VaultView.tsx` i `LumiMathSurferEngine.tsx`, zastępując je czystym `list-disc pl-4` lub odstępami `flex gap`.
+- **FR-69.** **Fala 87 · leniwe ładowanie KaTeX, ostatnie kropki i 1-tap „Popraw błędy”:** W fali 87 `MathTextKatex.tsx` ładuje arkusz stylów KaTeX leniwie przez dynamiczny import, usuwając `26,1 kB` CSS z initial load strony `/`. Domyka 8 pozostałych poprawek dekoracyjnych kropek (`•` / `·`). `ExamSummaryView.tsx` otrzymuje 1-tap przycisk „Popraw błędy” oraz wskazanie najsłabszego działu.
 
 ## Kryteria sukcesu
 
