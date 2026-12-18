@@ -10,7 +10,7 @@ import styles from './pro.module.css';
 export const metadata: Metadata = {
   title: 'Lista startowa: 500 pierwszych uczniów | JASNE E8',
   description:
-    'Pierwsza fala bety JASNE E8 to 500 miejsc. Zapisani uczniowie dostają darmowy dostęp testowy na indywidualny kod J8-XXXX-XXXX. Docelowo Pass E8 Pro kosztuje 29 zł/mc.',
+    'Pierwsza fala bety JASNE E8 to 500 miejsc. Na razie dostajesz pełny dostęp Pro za darmo na indywidualny kod J8-XXXX-XXXX.',
 };
 
 const freeFeatures = [
@@ -63,8 +63,7 @@ export default function ProPage() {
               </p>
               <h1 id="pro-title"><em>500 pierwszych uczniów</em> dostaje darmowy dostęp testowy</h1>
               <p className={styles.lead}>
-                Zapisani uczniowie dostają własny kod <span className={styles.code}>J8-XXXX-XXXX</span> z dodatkami Pass E8 Pro na 30 dni.
-                Zapis jest darmowy, a docelowo Pass E8 Pro kosztuje 29 zł/mc.
+                Zapisani uczniowie dostają własny kod <span className={styles.code}>J8-XXXX-XXXX</span>. Na razie dostajesz dostęp Pro za darmo na 30 dni w pierwszej fali testowej.
               </p>
               <div className={styles.heroActions}>
                 <FreeAccountAction variant="primary" label="Dołącz do listy startowej" />
@@ -103,17 +102,16 @@ export default function ProPage() {
           </section>
 
           <section id="plany" aria-labelledby="plans-title">
-            <h2 id="plans-title" className={styles.sectionTitle}>Test teraz, plan docelowy później</h2>
+            <h2 id="plans-title" className={styles.sectionTitle}>Na razie dostajesz dostęp Pro</h2>
             <p className={styles.sectionLead}>
-              Z kodem J8- w pierwszej fali korzystasz z dodatków Pass E8 Pro za 0 zł. Docelowa oferta to 29 zł/mc,
-              a bezpłatne konto zostaje dostępne.
+              Z kodem J8- w pierwszej fali korzystasz z pełnego dostępu Pro bez opłat. Podstawowy plan również zostaje dostępny za darmo.
             </p>
             <div className={styles.plans}>
               <article className={styles.card}>
                 <div className={styles.cardTop}>
                   <span className={styles.icon}><BookOpen size={22} aria-hidden="true" /></span>
                 </div>
-                <h3>Bezpłatnie, 0 zł</h3>
+                <h3>Plan podstawowy</h3>
                 <p className={styles.cardSubtitle}>Lekcje, zadania i powtórki</p>
                 <ul className={styles.features}>
                   {freeFeatures.map((feature) => (
@@ -127,10 +125,10 @@ export default function ProPage() {
               <article className={`${styles.card} ${styles.proCard}`}>
                 <div className={styles.cardTop}>
                   <span className={styles.icon}><Crown size={22} aria-hidden="true" /></span>
-                  <span className={styles.status}>docelowo 29 zł/mc</span>
+                  <span className={styles.status}>Dostęp testowy z kodem J8-</span>
                 </div>
                 <h3>Pass E8 Pro</h3>
-                <p className={styles.cardSubtitle}>Dodatki do bezpłatnego planu, w teście z kodem J8- za 0 zł</p>
+                <p className={styles.cardSubtitle}>Na razie dostajesz pełny dostęp Pro w pierwszej fali testowej</p>
                 <ul className={styles.features}>
                   {proFeatures.map(({ icon: Icon, title, detail }) => (
                     <li key={title}>
