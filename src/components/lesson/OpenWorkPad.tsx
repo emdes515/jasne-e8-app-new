@@ -33,7 +33,7 @@ export function OpenWorkPad({ strokes, disabled, onChange }: {
 
   return (
     <div className="space-y-2">
-      <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="relative overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--border-3d-edge)]">
         {!strokes.length && !preview && (
           <p className="pointer-events-none absolute inset-x-4 top-4 text-sm text-[var(--text-secondary)]">
             Zapisz obliczenia palcem, rysikiem lub myszą.
@@ -73,11 +73,11 @@ export function OpenWorkPad({ strokes, disabled, onChange }: {
         </svg>
       </div>
       {!disabled && (
-        <div className="flex justify-end gap-2">
-          <TactileButton variant="secondary" size="sm" disabled={!strokes.length} onClick={() => onChange(strokes.slice(0, -1))}>
+        <div className="flex flex-wrap justify-end gap-2">
+          <TactileButton variant="secondary" size="sm" className="grow basis-[calc(50%-0.25rem)] min-[420px]:basis-auto" disabled={!strokes.length} onClick={() => onChange(strokes.slice(0, -1))}>
             <Undo2 size={16} /> Cofnij
           </TactileButton>
-          <TactileButton variant="secondary" size="sm" disabled={!strokes.length} onClick={() => onChange([])}>
+          <TactileButton variant="secondary" size="sm" className="grow basis-[calc(50%-0.25rem)] min-[420px]:basis-auto" disabled={!strokes.length} onClick={() => onChange([])}>
             <Eraser size={16} /> Wyczyść
           </TactileButton>
         </div>

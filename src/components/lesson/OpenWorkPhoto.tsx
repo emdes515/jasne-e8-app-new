@@ -99,7 +99,11 @@ export function OpenWorkPhoto({ photo, disabled, onChange, savesDraft = false }:
   return (
     <div className="space-y-2">
       <div
-        className={`rounded-xl border border-dashed p-3 ${dragOver ? 'border-[var(--accent-text)] bg-[var(--accent-primary)]/10' : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'}`}
+        className={`rounded-2xl border-2 border-dashed p-3 transition-[border-color,background-color,box-shadow] duration-150 ${
+          dragOver
+            ? 'border-[var(--accent-text)] bg-[var(--accent-primary)]/10 shadow-[0_2px_0_0_var(--accent-primary-edge)]'
+            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)]'
+        }`}
         onDragOver={(event) => {
           event.preventDefault();
           if (!disabled) setDragOver(true);
@@ -124,10 +128,10 @@ export function OpenWorkPhoto({ photo, disabled, onChange, savesDraft = false }:
         <div className="flex flex-wrap gap-2">
           <input ref={chooser} type="file" accept="image/*" aria-label="Plik ze zdjęciem rozwiązania" className="sr-only" tabIndex={-1} onChange={(event) => { void selectImage(event.target.files?.[0]); event.target.value = ''; }} />
           <input ref={camera} type="file" accept="image/*" capture="environment" aria-label="Aparat do zdjęcia rozwiązania" className="sr-only" tabIndex={-1} onChange={(event) => { void selectImage(event.target.files?.[0]); event.target.value = ''; }} />
-          <TactileButton variant="secondary" size="sm" onClick={() => camera.current?.click()}><Camera size={16} /> Zrób zdjęcie</TactileButton>
-          <TactileButton variant="secondary" size="sm" onClick={() => chooser.current?.click()}><ImagePlus size={16} /> {photo ? 'Zmień zdjęcie' : 'Wybierz plik'}</TactileButton>
+          <TactileButton variant="secondary" size="sm" className="grow basis-[calc(50%-0.25rem)] min-[420px]:basis-auto" onClick={() => camera.current?.click()}><Camera size={16} /> Zrób zdjęcie</TactileButton>
+          <TactileButton variant="secondary" size="sm" className="grow basis-[calc(50%-0.25rem)] min-[420px]:basis-auto" onClick={() => chooser.current?.click()}><ImagePlus size={16} /> {photo ? 'Zmień zdjęcie' : 'Wybierz plik'}</TactileButton>
           {photo && (
-            <TactileButton variant="secondary" size="sm" onClick={() => { attempt.current += 1; setBusy(false); setError(''); onChange(null); }}>
+            <TactileButton variant="secondary" size="sm" className="grow basis-[calc(50%-0.25rem)] min-[420px]:basis-auto" onClick={() => { attempt.current += 1; setBusy(false); setError(''); onChange(null); }}>
               <Trash2 size={16} /> Usuń zdjęcie
             </TactileButton>
           )}
