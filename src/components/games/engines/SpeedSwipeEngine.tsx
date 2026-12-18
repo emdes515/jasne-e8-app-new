@@ -12,8 +12,8 @@ import { ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, Flame, XCircle } from 'lu
 import type { SpeedSwipeConfig } from '../../../types/games';
 import { getComboMultiplier } from '../../../lib/gamification';
 import { soundEngine } from '../../../services/audio/soundEngine';
-import type { GameEngineRoundController } from './GameEngineHost';
-import { GameTile } from './GameEngineHost';
+import type { GameEngineRoundController } from './gameEngineTypes';
+import { GameTile } from './GameTile';
 import { MathText } from '../../ui/MathText';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 

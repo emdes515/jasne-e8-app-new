@@ -5,14 +5,20 @@
 // puste przejście do zadań: uczeń łączy pary dopasowane do działu lekcji,
 // bez utraty serc i bez presji czasu.
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { CheckCircle2, Gamepad2, RotateCcw } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { GameRoundResult } from '../../types/games';
 import type { LessonDefinition } from '../../types/domain';
 import { selectLessonMiniGame } from '../../data/lessonMiniGames';
-import { GameEngineHost } from '../games/engines/GameEngineHost';
+import { DeferredCancelContext, DeferredContent, retryableImport } from '../ui/DeferredContent';
 import { TactileButton } from '../ui/TactileButton';
+
+const GameEngineHost = dynamic(
+  () => retryableImport(() => import('../games/engines/GameEngineHost').then((module) => module.GameEngineHost)),
+  { loading: () => <DeferredContent label="Ładowanie rozgrzewki…" /> },
+);
 
 interface InlineLessonMiniGameProps {
   lesson: LessonDefinition;
@@ -27,6 +33,20 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
   const preset = useMemo(() => selectLessonMiniGame(lesson), [lesson]);
   const [status, setStatus] = useState<MiniGameStatus>('idle');
   const completedRef = useRef(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const restoreFocusRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (status !== 'playing' && restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      panelRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    }
+  }, [status]);
+
+  const exitGame = () => {
+    restoreFocusRef.current = true;
+    setStatus(completedRef.current ? 'done' : 'idle');
+  };
 
   if (!preset) return null;
 
@@ -42,23 +62,25 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
   if (status === 'playing') {
     return (
       <div className={`${panel} touch-manipulation`}>
-        <GameEngineHost
-          gameId={preset.id}
-          chapterId={preset.chapterId}
-          name={preset.title}
-          engineType={preset.engineType}
-          config={preset.config}
-          onComplete={handleComplete}
-          exitLabel="Dalej"
-          onExit={() => setStatus(completedRef.current ? 'done' : 'idle')}
-        />
+        <DeferredCancelContext.Provider value={exitGame}>
+          <GameEngineHost
+            gameId={preset.id}
+            chapterId={preset.chapterId}
+            name={preset.title}
+            engineType={preset.engineType}
+            config={preset.config}
+            onComplete={handleComplete}
+            exitLabel="Dalej"
+            onExit={exitGame}
+          />
+        </DeferredCancelContext.Provider>
       </div>
     );
   }
 
   if (status === 'done') {
     return (
-      <section className={`${panel} study-panel p-3 min-[390px]:p-4 sm:p-5`}>
+      <section ref={panelRef} className={`${panel} study-panel p-3 min-[390px]:p-4 sm:p-5`}>
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 shadow-[0_3px_0_var(--border-3d-edge)] place-items-center rounded-xl bg-[var(--success)]/12 text-[var(--success)]">
             <CheckCircle2 className="size-5" aria-hidden="true" />
@@ -96,7 +118,7 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
   }
 
   return (
-    <section className={`${panel} study-panel p-3 min-[390px]:p-4 sm:p-5`}>
+    <section ref={panelRef} className={`${panel} study-panel p-3 min-[390px]:p-4 sm:p-5`}>
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 shadow-[0_3px_0_var(--border-3d-edge)] place-items-center rounded-xl bg-[var(--accent-primary)]/12 text-[var(--accent-text)]">
           <Gamepad2 className="size-5" aria-hidden="true" />

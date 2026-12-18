@@ -7,12 +7,14 @@
 // przez `getComboMultiplier`, treść kafelków przez `GameTile` (MathText/mini-SVG).
 
 import React, {
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
 import type {
   ErrorHuntConfig,
@@ -20,7 +22,6 @@ import type {
   GameEngineType,
   GameRoundResult,
   GameSessionStage,
-  GameTileContent,
   LumiMathSurferConfig,
   MemoryMatchConfig,
   PairConnectConfig,
@@ -55,21 +56,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { GameArtwork, type GameArtworkVariant } from '../GameArtwork';
-import {
-  LumiMathSurferEngine,
-  type SurferRunCompletionPayload,
-} from './LumiMathSurferEngine';
-import { MemoryMatchEngine } from './MemoryMatchEngine';
-import {
-  SpeedSwipeEngine,
-  type SpeedSwipeMistake,
-} from './SpeedSwipeEngine';
-import { PairConnectEngine } from './PairConnectEngine';
-import { StepBuilderEngine } from './StepBuilderEngine';
-import { InteractiveScaleAndAxisEngine } from './InteractiveScaleAndAxisEngine';
-import { QuickCalculationGridEngine } from './QuickCalculationGridEngine';
-import { ErrorHuntEngine } from './ErrorHuntEngine';
-import { TimelineAxisEngine } from './TimelineAxisEngine';
+import type { SurferRunCompletionPayload } from './LumiMathSurferEngine';
+import type { SpeedSwipeMistake } from './SpeedSwipeEngine';
+import type { GameEngineRoundController } from './gameEngineTypes';
+import { DeferredCancelContext, DeferredContent, retryableImport } from '../../ui/DeferredContent';
 import {
   GAME_DIFFICULTIES,
   GAME_DIFFICULTY_LABELS,
@@ -77,256 +67,37 @@ import {
   memoryPresetFor,
 } from '../../../data/games/difficulty';
 
-// ---------------------------------------------------------------------------
-// Współdzielone czyste funkcje pomocnicze (używane też przez silniki i testy)
-// ---------------------------------------------------------------------------
+export type { GameEngineRoundController } from './gameEngineTypes';
+export { mulberry32, shuffled } from './gameEngineRandom';
+export { GameTile, getTileAriaText, parseSafeGameSvg, type SafeSvgNode } from './GameTile';
 
-/** Deterministyczny generator liczb pseudolosowych (mulberry32). */
-export function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Tasowanie Fishera–Yatesa bez mutacji wejścia. */
-export function shuffled<T>(items: readonly T[], rng: () => number): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    const tmp = out[i];
-    out[i] = out[j];
-    out[j] = tmp;
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------
-// Bezpieczny parser mini-SVG (biała lista tagów i atrybutów — zero dangerouslySetInnerHTML)
-// ---------------------------------------------------------------------------
-
-const ALLOWED_SVG_TAGS = new Set([
-  'svg',
-  'path',
-  'circle',
-  'rect',
-  'line',
-  'polyline',
-  'polygon',
-  'g',
-  'text',
-]);
-
-const SVG_ATTR_MAP: Record<string, string> = {
-  viewbox: 'viewBox',
-  width: 'width',
-  height: 'height',
-  x: 'x',
-  y: 'y',
-  x1: 'x1',
-  y1: 'y1',
-  x2: 'x2',
-  y2: 'y2',
-  cx: 'cx',
-  cy: 'cy',
-  r: 'r',
-  rx: 'rx',
-  ry: 'ry',
-  d: 'd',
-  points: 'points',
-  fill: 'fill',
-  stroke: 'stroke',
-  'stroke-width': 'strokeWidth',
-  'stroke-linecap': 'strokeLinecap',
-  'stroke-linejoin': 'strokeLinejoin',
-  'stroke-dasharray': 'strokeDasharray',
-  opacity: 'opacity',
-  'fill-opacity': 'fillOpacity',
-  'stroke-opacity': 'strokeOpacity',
-  transform: 'transform',
-  'text-anchor': 'textAnchor',
-  'dominant-baseline': 'dominantBaseline',
-  'font-size': 'fontSize',
-  'font-weight': 'fontWeight',
-  'font-family': 'fontFamily',
-  xmlns: 'xmlns',
-  class: 'className',
-  'aria-hidden': 'aria-hidden',
-};
-
-export interface SafeSvgNode {
-  tag: string;
-  attrs: Record<string, string>;
-  children: Array<SafeSvgNode | string>;
-}
-
-function decodeXmlEntities(text: string): string {
-  return text
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&amp;/g, '&');
-}
-
-function isSafeSvgAttrValue(value: string): boolean {
-  const normalized = value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
-  if (
-    normalized.includes('javascript:') ||
-    normalized.includes('vbscript:') ||
-    normalized.includes('data:') ||
-    normalized.includes('expression(') ||
-    normalized.includes('url(')
-  ) {
-    return false;
-  }
-  return true;
-}
-
-function parseSvgAttributes(rawAttrs: string): Record<string, string> | null {
-  const attrs: Record<string, string> = {};
-  const attrRegex = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = attrRegex.exec(rawAttrs)) !== null) {
-    const between = rawAttrs.slice(lastIndex, match.index).trim();
-    if (between.length > 0) return null;
-    lastIndex = attrRegex.lastIndex;
-
-    const rawName = match[1].toLowerCase();
-    if (rawName.startsWith('on') || rawName === 'style' || rawName === 'href' || rawName.endsWith(':href')) {
-      return null;
-    }
-    const mappedName = SVG_ATTR_MAP[rawName];
-    if (!mappedName) return null;
-
-    const rawValue = decodeXmlEntities(match[2] ?? match[3] ?? '');
-    if (!isSafeSvgAttrValue(rawValue)) return null;
-
-    attrs[mappedName] = rawValue;
-  }
-
-  if (rawAttrs.slice(lastIndex).trim().length > 0) return null;
-  return attrs;
-}
-
-/**
- * Parsuje ciąg SVG wyłącznie w oparciu o białą listę tagów i atrybutów.
- * Zwraca `null`, jeśli wykryto jakikolwiek element/atrybut spoza białej listy.
- */
-export function parseSafeGameSvg(svg: string): SafeSvgNode | null {
-  const trimmed = svg.trim();
-  if (!trimmed || trimmed.includes('<!') || trimmed.includes('<?')) {
-    return null;
-  }
-
-  const tokenRegex = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)([^>]*?)(\/?)>/g;
-  const stack: SafeSvgNode[] = [];
-  let root: SafeSvgNode | null = null;
-  let cursor = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = tokenRegex.exec(trimmed)) !== null) {
-    const textBetween = trimmed.slice(cursor, match.index);
-    cursor = tokenRegex.lastIndex;
-
-    if (textBetween.length > 0) {
-      if (stack.length === 0) {
-        if (textBetween.trim().length > 0) return null;
-      } else {
-        const current = stack[stack.length - 1];
-        if (current.tag === 'text') {
-          current.children.push(decodeXmlEntities(textBetween));
-        } else if (textBetween.trim().length > 0) {
-          return null;
-        }
-      }
-    }
-
-    const isClosing = match[1] === '/';
-    const tag = match[2].toLowerCase();
-    const rawAttrs = match[3] ?? '';
-    const isSelfClosing = match[4] === '/';
-
-    if (!ALLOWED_SVG_TAGS.has(tag)) return null;
-
-    if (isClosing) {
-      if (isSelfClosing || rawAttrs.trim().length > 0) return null;
-      const top = stack.pop();
-      if (!top || top.tag !== tag) return null;
-      continue;
-    }
-
-    const attrs = parseSvgAttributes(rawAttrs);
-    if (!attrs) return null;
-
-    const node: SafeSvgNode = { tag, attrs, children: [] };
-    if (stack.length === 0) {
-      if (root !== null || tag !== 'svg') return null;
-      root = node;
-    } else {
-      stack[stack.length - 1].children.push(node);
-    }
-
-    if (!isSelfClosing) {
-      stack.push(node);
-    }
-  }
-
-  if (trimmed.slice(cursor).trim().length > 0) return null;
-  if (stack.length !== 0) return null;
-  return root;
-}
-
-function renderSafeSvgNode(node: SafeSvgNode, key: number): React.ReactElement {
-  const children = node.children.map((child, idx) =>
-    typeof child === 'string' ? child : renderSafeSvgNode(child, idx)
-  );
-  return React.createElement(node.tag, { ...node.attrs, key }, ...children);
-}
-
-/** Zwraca czytelny opis treści kafelka dla czytników ekranu. */
-export function getTileAriaText(content: GameTileContent): string {
-  if (content.ariaLabel) return content.ariaLabel;
-  if (content.kind === 'svg') return 'Ilustracja matematyczna';
-  return content.value.replace(/\$/g, '').trim();
-}
-
-/** Renderuje ustrukturyzowaną treść kafelka: `math` (KaTeX), `text` lub `svg`. */
-export function GameTile({
-  content,
-  className = '',
-}: {
-  content: GameTileContent;
-  className?: string;
-}) {
-  if (content.kind === 'math' || (content.kind === 'text' && content.value.includes('$'))) {
-    return <MathText text={content.value} className={className} />;
-  }
-  if (content.kind === 'svg') {
-    const parsed = parseSafeGameSvg(content.value);
-    if (!parsed) return null;
-    return (
-      <span
-        role="img"
-        aria-label={content.ariaLabel ?? 'Ilustracja matematyczna'}
-        className={`inline-flex max-w-full items-center justify-center overflow-hidden ${className}`}
-      >
-        {renderSafeSvgNode(parsed, 0)}
-      </span>
-    );
-  }
-  return (
-    <span aria-label={content.ariaLabel} className={`inline-block ${className}`}>
-      {content.value}
-    </span>
-  );
-}
+const LumiMathSurferEngine = dynamic(() =>
+  retryableImport(() => import('./LumiMathSurferEngine').then((module) => module.LumiMathSurferEngine))
+);
+const MemoryMatchEngine = dynamic(() =>
+  retryableImport(() => import('./MemoryMatchEngine').then((module) => module.MemoryMatchEngine))
+);
+const SpeedSwipeEngine = dynamic(() =>
+  retryableImport(() => import('./SpeedSwipeEngine').then((module) => module.SpeedSwipeEngine))
+);
+const PairConnectEngine = dynamic(() =>
+  retryableImport(() => import('./PairConnectEngine').then((module) => module.PairConnectEngine))
+);
+const StepBuilderEngine = dynamic(() =>
+  retryableImport(() => import('./StepBuilderEngine').then((module) => module.StepBuilderEngine))
+);
+const InteractiveScaleAndAxisEngine = dynamic(() =>
+  retryableImport(() => import('./InteractiveScaleAndAxisEngine').then((module) => module.InteractiveScaleAndAxisEngine))
+);
+const QuickCalculationGridEngine = dynamic(() =>
+  retryableImport(() => import('./QuickCalculationGridEngine').then((module) => module.QuickCalculationGridEngine))
+);
+const ErrorHuntEngine = dynamic(() =>
+  retryableImport(() => import('./ErrorHuntEngine').then((module) => module.ErrorHuntEngine))
+);
+const TimelineAxisEngine = dynamic(() =>
+  retryableImport(() => import('./TimelineAxisEngine').then((module) => module.TimelineAxisEngine))
+);
 
 // ---------------------------------------------------------------------------
 // Punktacja rundy (czysta funkcja — testowalna bez Reacta)
@@ -372,18 +143,6 @@ export function computeRoundResult(params: {
 // ---------------------------------------------------------------------------
 // Kontrakt powłoki ⇄ silnik
 // ---------------------------------------------------------------------------
-
-/** Zdarzenia, które silnik raportuje do hosta podczas rundy. */
-export interface GameEngineRoundController {
-  /** Poprawny ruch (dopasowana para / poprawna decyzja). */
-  onMoveCorrect(): void;
-  /** Błąd — resetuje combo, nie zabiera serc. `whyNote` to 1-zdaniowe wyjaśnienie. */
-  onMoveWrong(whyNote?: string): void;
-  /** Aktualizacja paska postępu (ukończone / docelowe ruchy). */
-  onProgress(completed: number, total: number): void;
-  /** Koniec rundy — host przechodzi do podsumowania i liczy wynik. */
-  onFinish(): void;
-}
 
 export interface GameRewardResult {
   xpAwarded: number;
@@ -1640,7 +1399,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
           {stage === 'playing' && (
             <div className={isSurfer ? undefined : 'flex min-h-0 flex-1 flex-col'}>
-              {renderEngine()}
+              <DeferredCancelContext.Provider value={onExit}>
+                <Suspense fallback={<DeferredContent label="Ładowanie gry…" />}>
+                  {renderEngine()}
+                </Suspense>
+              </DeferredCancelContext.Provider>
             </div>
           )}
 

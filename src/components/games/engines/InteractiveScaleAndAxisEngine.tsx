@@ -18,7 +18,7 @@ import type {
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
-import type { EngineController } from './StepBuilderEngine';
+import type { GameEngineRoundController as EngineController } from './gameEngineTypes';
 
 // ---------------------------------------------------------------------------
 // Tryb balance — czysta logika szalek (testowalna bez Reacta)

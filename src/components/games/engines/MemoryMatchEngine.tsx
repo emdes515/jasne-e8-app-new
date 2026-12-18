@@ -10,8 +10,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react';
 import { Check, X } from 'lucide-react';
 import type { GameTileContent, MemoryMatchConfig } from '../../../types/games';
-import type { GameEngineRoundController } from './GameEngineHost';
-import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
+import type { GameEngineRoundController } from './gameEngineTypes';
+import { GameTile, getTileAriaText } from './GameTile';
+import { mulberry32, shuffled } from './gameEngineRandom';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 import { MathText } from '../../ui/MathText';
 

@@ -16,7 +16,8 @@ import type {
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
-import { TileContentView, type EngineController } from './StepBuilderEngine';
+import type { GameEngineRoundController as EngineController } from './gameEngineTypes';
+import { TileContentView } from './StepTileContent';
 
 // ---------------------------------------------------------------------------
 // Czyste funkcje pomocnicze (testowalne bez Reacta)

@@ -8,8 +8,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, CircleDot, X } from 'lucide-react';
 import type { GameTileContent, PairConnectConfig } from '../../../types/games';
-import type { GameEngineRoundController } from './GameEngineHost';
-import { GameTile, getTileAriaText, mulberry32, shuffled } from './GameEngineHost';
+import type { GameEngineRoundController } from './gameEngineTypes';
+import { GameTile, getTileAriaText } from './GameTile';
+import { mulberry32, shuffled } from './gameEngineRandom';
 import { TactileButton } from '../../ui/TactileButton';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -36,12 +37,16 @@ import type {
   NavTabId,
   SubjectId,
 } from '../../types/domain';
-import { CloudAccountModal } from '../auth/CloudAccountModal';
 import { JasneLogo } from '../brand/JasneLogo';
 import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { BottomSheet } from '../ui/BottomSheet';
 import { TactileButton } from '../ui/TactileButton';
+
+const CloudAccountModal = dynamic(
+  () => import('../auth/CloudAccountModal').then((module) => module.CloudAccountModal),
+  { ssr: false },
+);
 
 type StepIndex = 0 | 1 | 2;
 type ChallengeStatus = 'idle' | 'wrong' | 'correct';

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence, MotionConfig, motion, useAnimate } from 'motion/react';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { ArrowLeft } from 'lucide-react';
@@ -8,8 +9,6 @@ import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry } from '../../services/content/contentRegistry';
 import type { NavTabId } from '../../types/domain';
 import { OnboardingFlow, ProductTourModal } from '../onboarding/OnboardingFlow';
-import { CloudAccountModal } from '../auth/CloudAccountModal';
-import { GuestAccountReminder } from '../auth/GuestAccountReminder';
 import { StudyReminderController } from '../reminders/StudyReminderController';
 import { TopHud } from './TopHud';
 import { BottomTabBar } from './BottomTabBar';
@@ -24,23 +23,68 @@ import {
   type GamesReturnContext,
 } from './gameNavigation';
 import { StartView } from '../start/StartView';
-import { LearnPathView } from '../learn/LearnPathView';
-import { GamesHubView } from '../games/GamesHubView';
+import type { LearnPathViewProps } from '../learn/LearnPathView';
 import { GlobalLumiTutorHost } from '../lesson/GlobalLumiTutorHost';
-import { LessonView } from '../lesson/LessonView';
-import { VaultView } from '../vault/VaultView';
-import { ExamLobbyView } from '../exam/ExamLobbyView';
-import { RankingView } from '../ranking/RankingView';
-import { RequirementsView } from '../requirements/RequirementsView';
-import { ProfileShopView } from '../profile/ProfileShopView';
-import { FormulasBottomSheet } from '../formulas/FormulasBottomSheet';
-import { RescueMissionModal } from '../vault/RescueMissionModal';
-import { RankUpModal } from '../profile/RankUpModal';
 import { ToastHost } from '../ui/ToastHost';
 import { AppUpdateModal } from '../ui/AppUpdateModal';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 import { AppSplashLoader, SessionTransitionLoader } from '../ui/BulbLoadingScreen';
 import { formatHeartCountdown } from '../../lib/lumiCopy';
+import { DeferredCancelContext, DeferredContent, MountOnDemand, retryableImport } from '../ui/DeferredContent';
+
+type VaultViewProps = NonNullable<ComponentProps<typeof import('../vault/VaultView').VaultView>>;
+
+const LearnPathView = dynamic(
+  () => retryableImport<LearnPathViewProps>(() => import('../learn/LearnPathView').then((module) => module.LearnPathView)),
+  { loading: () => <DeferredContent /> },
+);
+const GamesHubView = dynamic(
+  () => retryableImport(() => import('../games/GamesHubView').then((module) => module.GamesHubView)),
+  { loading: () => <DeferredContent /> },
+);
+const LessonView = dynamic(() =>
+  retryableImport(() => import('../lesson/LessonView').then((module) => module.LessonView))
+);
+const VaultView = dynamic(
+  () => retryableImport<VaultViewProps>(() => import('../vault/VaultView').then((module) => module.VaultView)),
+  { loading: () => <DeferredContent /> },
+);
+const ExamLobbyView = dynamic(
+  () => retryableImport(() => import('../exam/ExamLobbyView').then((module) => module.ExamLobbyView)),
+  { loading: () => <DeferredContent /> },
+);
+const RankingView = dynamic(
+  () => retryableImport(() => import('../ranking/RankingView').then((module) => module.RankingView)),
+  { loading: () => <DeferredContent /> },
+);
+const RequirementsView = dynamic(
+  () => retryableImport(() => import('../requirements/RequirementsView').then((module) => module.RequirementsView)),
+  { loading: () => <DeferredContent /> },
+);
+const ProfileShopView = dynamic(
+  () => retryableImport(() => import('../profile/ProfileShopView').then((module) => module.ProfileShopView)),
+  { loading: () => <DeferredContent /> },
+);
+const CloudAccountModal = dynamic(
+  () => import('../auth/CloudAccountModal').then((module) => module.CloudAccountModal),
+  { ssr: false },
+);
+const FormulasBottomSheet = dynamic(
+  () => import('../formulas/FormulasBottomSheet').then((module) => module.FormulasBottomSheet),
+  { ssr: false },
+);
+const RescueMissionModal = dynamic(
+  () => import('../vault/RescueMissionModal').then((module) => module.RescueMissionModal),
+  { ssr: false },
+);
+const RankUpModal = dynamic(
+  () => import('../profile/RankUpModal').then((module) => module.RankUpModal),
+  { ssr: false },
+);
+const GuestAccountReminder = dynamic(
+  () => import('../auth/GuestAccountReminder').then((module) => module.GuestAccountReminder),
+  { ssr: false },
+);
 
 const SPLASH_SEEN_KEY = 'jasne-e8:splash-seen';
 
@@ -54,6 +98,11 @@ export function AppShell() {
     selectedLessonId,
     secondsToNextHeart,
     setRescueModalOpen,
+    rescueModalOpen,
+    formulasOpen,
+    rankUpModalRank,
+    closeLessonTheory,
+    abortActiveSession,
     lessonAccountRequired,
     dismissLessonAccount,
     continueAfterSignIn,
@@ -378,7 +427,13 @@ export function AppShell() {
               {/* Primary Content Column: max-w-[760px] on 1024-1439px, max-w-[780px] on >=1440px */}
               <main ref={mainScope} className="w-full max-w-[760px] min-[1440px]:max-w-[780px] min-w-0">
                 {lessonViewStage !== 'none' ? (
-                  <LessonView />
+                  <DeferredCancelContext.Provider
+                    value={lessonViewStage === 'theory' ? closeLessonTheory : abortActiveSession}
+                  >
+                    <Suspense fallback={<DeferredContent label="Ładowanie lekcji…" />}>
+                      <LessonView />
+                    </Suspense>
+                  </DeferredCancelContext.Provider>
                 ) : (
                   <>
                     {activeTab === 'start' && (
@@ -491,18 +546,22 @@ export function AppShell() {
           )}
 
           {/* Global Modals & Sheets */}
-          <CloudAccountModal
-            open={lessonAccountRequired}
-            onClose={dismissLessonAccount}
-            onSuccess={continueAfterSignIn}
-            subtitleOverride="Do tej lekcji potrzebne jest bezpłatne konto ucznia."
-            showPlanLink={false}
-          />
+          {lessonAccountRequired && (
+            <CloudAccountModal
+              open
+              onClose={dismissLessonAccount}
+              onSuccess={continueAfterSignIn}
+              subtitleOverride="Do tej lekcji potrzebne jest bezpłatne konto ucznia."
+              showPlanLink={false}
+            />
+          )}
           <StudyReminderController paused={focusMode} />
-          <FormulasBottomSheet />
-          <RescueMissionModal />
+          {formulasOpen && state.activeSubject === 'math' && <FormulasBottomSheet />}
+          {rescueModalOpen && <RescueMissionModal />}
           <ProductTourModal />
-          <RankUpModal />
+          <MountOnDemand open={Boolean(rankUpModalRank)}>
+            <RankUpModal />
+          </MountOnDemand>
           <AppUpdateModal suppressed={focusMode} />
           <ToastHost />
         </div>
