@@ -10,9 +10,15 @@ import {
   Trash2,
   Star,
   BookOpen,
+  ClipboardCheck,
+  Zap,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
+import {
+  contentRegistry,
+  SUBJECT_CHAPTERS,
+  useContentRegistryVersion,
+} from '../../services/content/contentRegistry';
 import { SubjectId, TaskDefinition } from '../../types/domain';
 import { MAX_FREE_RESCUE_PER_DAY, MAX_HEARTS } from '../../lib/gamification';
 import type { GamesReturnContext } from '../layout/gameNavigation';
@@ -39,7 +45,7 @@ const CARD_LIP = 'shadow-[0_3px_0_0_var(--border-3d-edge)]';
 const PILL_LIP =
   'touch-manipulation select-none shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[background-color,color,border-color,box-shadow,translate] duration-100 active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0';
 
-/** Polska odmiana: 1 zadanie, 2–4 zadania, 5+ zadań. */
+/** Polska odmiana: 1 zadanie, 2 do 4 zadania, 5 i więcej zadań. */
 function formatQuickDrillTaskCount(count: number): string {
   if (count === 1) return '1 zadanie';
   if (count >= 2 && count <= 4) return `${count} zadania`;
@@ -69,22 +75,65 @@ export function VaultView({
 
   const [vaultTab, setVaultTab] = useState<'saved' | 'bank'>('saved');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
+  const [chapterFilter, setChapterFilter] = useState<string>('all');
 
-  const filteredSaved = [...state.savedTasks]
+  const subjectSaved = [...state.savedTasks]
     .sort((a, b) => b.savedAt - a.savedAt)
     .filter(
       (entry) =>
         subjectFilter === 'all' || entry.subjectId === subjectFilter
     );
 
-  const filteredBank = [...state.mistakeBank]
+  const subjectBank = [...state.mistakeBank]
     .sort((a, b) => b.lastMistakeAt - a.lastMistakeAt)
     .filter(
       (entry) =>
         subjectFilter === 'all' || entry.subjectId === subjectFilter
     );
 
-  // Sesja „Popraw 3 błędy”: najświeższe błędy z aktywnego filtra przedmiotu
+  // Szybkie filtry działów: pokazujemy je tylko, gdy lista aktywnej zakładki
+  // obejmuje co najmniej dwa działy. Liczniki liczą się po filtrze przedmiotu.
+  void registryVersion;
+  const tabEntries = vaultTab === 'saved' ? subjectSaved : subjectBank;
+  const chapterCounts = new Map<string, number>();
+  for (const entry of tabEntries) {
+    const chapterId = contentRegistry.getTaskById(entry.taskId)?.chapterId;
+    if (chapterId) chapterCounts.set(chapterId, (chapterCounts.get(chapterId) ?? 0) + 1);
+  }
+  const chapterOrder = Object.values(SUBJECT_CHAPTERS).flat();
+  const chapterChips =
+    chapterCounts.size < 2
+      ? []
+      : [...chapterCounts]
+          .map(([id, count]) => {
+            const index = chapterOrder.findIndex((chapter) => chapter.chapterId === id);
+            const descriptor = index >= 0 ? chapterOrder[index] : undefined;
+            return {
+              id,
+              count,
+              index: index >= 0 ? index : Number.MAX_SAFE_INTEGER,
+              label: descriptor ? `Dział ${descriptor.chapterNumber}` : 'Inny dział',
+              fullTitle: descriptor?.title ?? id,
+            };
+          })
+          .sort((a, b) => a.index - b.index);
+  // Wybrany dział, który zniknął z listy (np. po zmianie przedmiotu), liczy się jako „wszystkie”.
+  const activeChapter = chapterChips.some((chip) => chip.id === chapterFilter)
+    ? chapterFilter
+    : 'all';
+  const matchesChapter = (taskId: string) =>
+    activeChapter === 'all' ||
+    contentRegistry.getTaskById(taskId)?.chapterId === activeChapter;
+
+  const filteredSaved = subjectSaved.filter((entry) => matchesChapter(entry.taskId));
+  const filteredBank = subjectBank.filter((entry) => matchesChapter(entry.taskId));
+  const filtersActive = subjectFilter !== 'all' || activeChapter !== 'all';
+  const resetFilters = () => {
+    setSubjectFilter('all');
+    setChapterFilter('all');
+  };
+
+  // Sesja „Popraw 3 błędy”: najświeższe błędy z aktywnych filtrów
   const REVIEW_BATCH_SIZE = 3;
   const reviewCandidates = filteredBank
     .filter((entry) => contentRegistry.getTaskById(entry.taskId))
@@ -100,8 +149,34 @@ export function VaultView({
     startPracticeSession('bank', subjectFilter, reviewTaskIds);
   };
 
-  // „Szybka powtórka 60s”: 5 zadań zamkniętych z działów aktywnego przedmiotu.
-  // Pula jest czysta (bez losowania) — taszenie i wybór 5 zadań dzieją się
+  // „Szybka powtórka (3)”: błędy mają pierwszeństwo, resztę dopełniają zapisane
+  // zadania. Działa też, gdy Bank Błędów jest pusty, a zakładki nie.
+  const SPRINT_SIZE = 3;
+  const sprintIds: string[] = [];
+  let sprintMistakes = 0;
+  for (const [entries, isMistake] of [
+    [filteredBank, true],
+    [filteredSaved, false],
+  ] as const) {
+    for (const entry of entries) {
+      if (sprintIds.length >= SPRINT_SIZE) break;
+      if (sprintIds.includes(entry.taskId) || !contentRegistry.getTaskById(entry.taskId)) continue;
+      sprintIds.push(entry.taskId);
+      if (isMistake) sprintMistakes += 1;
+    }
+  }
+  // Gdy sprint to dokładnie te same zadania co „Popraw błędy”, drugi przycisk byłby dublem.
+  const sprintDuplicatesReview =
+    sprintIds.length === reviewTaskIds.length &&
+    sprintIds.every((id, index) => id === reviewTaskIds[index]);
+  const showSprint = sprintIds.length > 0 && !sprintDuplicatesReview;
+
+  const handleStartSprint = () => {
+    startPracticeSession(sprintMistakes > 0 ? 'bank' : 'saved', subjectFilter, sprintIds);
+  };
+
+  // „Rozgrzewka 60 s”: 5 zadań zamkniętych z działów aktywnego przedmiotu.
+  // Pula jest czysta (bez losowania), tasowanie i wybór 5 zadań dzieją się
   // w momencie kliknięcia, dzięki czemu każda rozgrzewka ma świeży zestaw.
   const QUICK_DRILL_SIZE = 5;
   const quickDrillPool = useMemo(() => {
@@ -169,7 +244,7 @@ export function VaultView({
                   variant={state.hearts > 0 ? 'full' : 'cracked'}
                 />
                 <span>
-                  Serca {state.hearts}/{MAX_HEARTS} · misja{' '}
+                  Serca {state.hearts}/{MAX_HEARTS}, misja{' '}
                   {state.rescueMissionCurrentProgress}/2
                 </span>
               </span>
@@ -200,6 +275,7 @@ export function VaultView({
             onClick={() => {
               playSound('tabSwitch');
               setVaultTab('saved');
+              setChapterFilter('all');
             }}
             className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation"
           >
@@ -247,6 +323,7 @@ export function VaultView({
             onClick={() => {
               playSound('tabSwitch');
               setVaultTab('bank');
+              setChapterFilter('all');
             }}
             className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation"
           >
@@ -305,6 +382,7 @@ export function VaultView({
                 onClick={() => {
                   playSound('tap');
                   setSubjectFilter(f.id);
+                  setChapterFilter('all');
                 }}
                 className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-extrabold font-display cursor-pointer ${PILL_LIP} ${
                   active
@@ -317,9 +395,56 @@ export function VaultView({
             );
           })}
         </div>
+
+        {/* Szybkie filtry działów (tylko gdy lista obejmuje 2 lub więcej działów) */}
+        {chapterChips.length > 0 && (
+          <div
+            role="group"
+            aria-label="Filtr działu"
+            className="flex flex-wrap items-center gap-x-1.5 gap-y-2 pb-0.5"
+          >
+            {[{ id: 'all', label: 'Wszystkie działy', count: tabEntries.length, fullTitle: 'Wszystkie działy' }, ...chapterChips].map(
+              (chip) => {
+                const active = activeChapter === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={`${chip.fullTitle}: ${chip.count} zadań`}
+                    title={chip.fullTitle}
+                    onClick={() => {
+                      playSound('tap');
+                      setChapterFilter(chip.id);
+                    }}
+                    className={`min-h-[44px] px-3 rounded-xl border text-xs font-extrabold font-display tabular-nums cursor-pointer ${PILL_LIP} ${
+                      active
+                        ? 'bg-[var(--accent-primary)] border-[var(--accent-primary-edge)] text-[var(--on-accent)]'
+                        : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {chip.label} ({chip.count})
+                  </button>
+                );
+              }
+            )}
+          </div>
+        )}
+
+        <p
+          role="status"
+          className="text-xs font-bold text-[var(--text-secondary)] tabular-nums [overflow-wrap:anywhere]"
+        >
+          {vaultTab === 'saved' ? 'Zapisane' : 'Błędy'}:{' '}
+          {filtersActive
+            ? `${(vaultTab === 'saved' ? filteredSaved : filteredBank).length} z ${
+                vaultTab === 'saved' ? state.savedTasks.length : state.mistakeBank.length
+              }`
+            : tabEntries.length}
+        </p>
       </motion.section>
 
-      {/* Sesja „Popraw 3 błędy” — najświeższe błędy z aktywnego filtra przedmiotu */}
+      {/* Sesja „Popraw 3 błędy” i „Szybka powtórka (3)” z aktywnych filtrów */}
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="vault-review-session-heading"
@@ -336,7 +461,7 @@ export function VaultView({
               className="min-w-0 text-base font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]"
             >
               {reviewCandidates.length === 0
-                ? filteredBank.length ? 'Zadania są chwilowo niedostępne' : 'Bank błędów jest czysty'
+                ? filteredBank.length ? 'Zadania są chwilowo niedostępne' : showSprint ? 'Bank błędów jest czysty, czas na sprint' : 'Bank błędów jest czysty'
                 : reviewCandidates.length === 1
                   ? 'Popraw 1 błąd'
                   : `Popraw ${reviewCandidates.length} błędy`}
@@ -383,7 +508,7 @@ export function VaultView({
                     />
                     {entry.correctStreak}/2
                     <span className="sr-only">
-                      {task ? ` · ${task.topicTag}` : ''}
+                      {task ? ` ${task.topicTag}` : ''}
                     </span>
                   </span>
                 );
@@ -392,25 +517,39 @@ export function VaultView({
           )}
         </div>
 
-        {reviewCandidates.length > 0 && (
-          <TactileButton
-            variant="primary"
-            size="lg"
-            onClick={handleStartReviewSession}
-            className="shrink-0 w-full sm:w-auto touch-manipulation"
-          >
-            <Play className="w-5 h-5" aria-hidden="true" />
-            <span>
-              {reviewCandidates.length === 1
-                ? 'Popraw błąd'
-                : `Popraw ${reviewCandidates.length} błędy`}
-            </span>
-          </TactileButton>
+        {(reviewCandidates.length > 0 || showSprint) && (
+          <div className="shrink-0 flex flex-col gap-2.5 w-full sm:w-auto">
+            {reviewCandidates.length > 0 && (
+              <TactileButton
+                variant="primary"
+                size="lg"
+                onClick={handleStartReviewSession}
+                className="w-full sm:w-auto touch-manipulation"
+              >
+                <Play className="w-5 h-5" aria-hidden="true" />
+                <span>
+                  {reviewCandidates.length === 1
+                    ? 'Popraw błąd'
+                    : `Popraw ${reviewCandidates.length} błędy`}
+                </span>
+              </TactileButton>
+            )}
+            {showSprint && (
+              <TactileButton
+                variant={reviewCandidates.length > 0 ? 'secondary' : 'primary'}
+                size={reviewCandidates.length > 0 ? 'md' : 'lg'}
+                onClick={handleStartSprint}
+                className="w-full sm:w-auto touch-manipulation"
+              >
+                <Zap className="w-4 h-4" aria-hidden="true" />
+                <span>Szybka powtórka ({sprintIds.length})</span>
+              </TactileButton>
+            )}
+          </div>
         )}
       </motion.section>
 
-      {/* „Szybka powtórka 60s” — zawsze dostępna rozgrzewka z 5 zadań; gdy Bank
-          Błędów jest pusty, zostaje głównym CTA widoku powtórek. */}
+      {/* „Rozgrzewka 60 s”: zawsze dostępna rozgrzewka z 5 zadań z puli treści. */}
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="vault-quick-drill-heading"
@@ -426,7 +565,7 @@ export function VaultView({
               id="vault-quick-drill-heading"
               className="min-w-0 text-base font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]"
             >
-              Szybka powtórka (60 s)
+              Rozgrzewka 60 s
             </h2>
             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
               {subjectFilter === 'all' ? 'Wszystkie przedmioty' : SUBJECT_META[subjectFilter].name}
@@ -524,6 +663,25 @@ export function VaultView({
                 })}
               </div>
             </>
+          ) : state.savedTasks.length > 0 ? (
+            <div className={`study-panel p-5 sm:p-8 text-center space-y-4 min-w-0 ${CARD_LIP}`}>
+              <div>
+                <h2 className="text-lg font-extrabold font-display text-[var(--text-primary)]">
+                  Brak zapisanych zadań w tym filtrze
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-sm mx-auto">
+                  Masz {state.savedTasks.length} zapisanych w sumie. Pokaż wszystkie, żeby je zobaczyć.
+                </p>
+              </div>
+              <TactileButton
+                variant="primary"
+                size="md"
+                onClick={resetFilters}
+                className="w-full sm:w-auto touch-manipulation"
+              >
+                <span>Pokaż wszystkie</span>
+              </TactileButton>
+            </div>
           ) : (
             <div className={`study-panel p-5 sm:p-8 text-center space-y-4 min-w-0 ${CARD_LIP}`}>
               <div className="flex justify-center">
@@ -542,18 +700,29 @@ export function VaultView({
                   kliknij „Zapisz do powtórki”. Wrócisz do niego tutaj.
                 </p>
               </div>
-              <TactileButton
-                variant="primary"
-                size="md"
-                onClick={() => {
-                  setActiveTab('learn');
-                  openLessonTheory();
-                }}
-                className="w-full sm:w-auto touch-manipulation"
-              >
-                <BookOpen className="w-4 h-4" />
-                <span>Otwórz lekcję</span>
-              </TactileButton>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+                <TactileButton
+                  variant="primary"
+                  size="md"
+                  onClick={() => {
+                    setActiveTab('learn');
+                    openLessonTheory();
+                  }}
+                  className="w-full sm:w-auto touch-manipulation"
+                >
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
+                  <span>Otwórz lekcję</span>
+                </TactileButton>
+                <TactileButton
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setActiveTab('exam')}
+                  className="w-full sm:w-auto touch-manipulation"
+                >
+                  <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
+                  <span>Zrób mini-arkusz</span>
+                </TactileButton>
+              </div>
             </div>
           )}
         </motion.section>
@@ -634,6 +803,26 @@ export function VaultView({
                 })}
               </div>
             </>
+          ) : state.mistakeBank.length > 0 ? (
+            <div className={`study-panel p-5 sm:p-8 text-center space-y-4 min-w-0 ${CARD_LIP}`}>
+              <div>
+                <h2 className="text-lg font-extrabold font-display text-[var(--text-primary)]">
+                  Brak błędów w tym filtrze
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-sm mx-auto">
+                  W Banku masz {formatPolishMistakeCount(state.mistakeBank.length)} w sumie.
+                  Pokaż wszystkie, żeby je zobaczyć.
+                </p>
+              </div>
+              <TactileButton
+                variant="primary"
+                size="md"
+                onClick={resetFilters}
+                className="w-full sm:w-auto touch-manipulation"
+              >
+                <span>Pokaż wszystkie</span>
+              </TactileButton>
+            </div>
           ) : (
             <div className={`study-panel p-5 sm:p-8 text-center space-y-4 min-w-0 ${CARD_LIP}`}>
               <div className="flex justify-center">
@@ -652,6 +841,29 @@ export function VaultView({
                   albo mini-arkuszu trafi tu automatycznie, żebyś mógł je
                   spokojnie przećwiczyć.
                 </p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+                <TactileButton
+                  variant="primary"
+                  size="md"
+                  onClick={() => setActiveTab('exam')}
+                  className="w-full sm:w-auto touch-manipulation"
+                >
+                  <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
+                  <span>Zrób mini-arkusz</span>
+                </TactileButton>
+                <TactileButton
+                  variant="secondary"
+                  size="md"
+                  onClick={() => {
+                    setActiveTab('learn');
+                    openLessonTheory();
+                  }}
+                  className="w-full sm:w-auto touch-manipulation"
+                >
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
+                  <span>Trenuj w lekcji</span>
+                </TactileButton>
               </div>
             </div>
           )}
