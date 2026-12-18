@@ -425,9 +425,9 @@ const LABEL: Record<LanguageSubject, string> = {
 
 const SURFER_DESCRIPTION: Record<LanguageSubject, string> = {
   polish:
-    'Bieg bez końca po książkach i piórach — w bramkach wybieraj poprawną pisownię, część mowy albo lekturę.',
+    'Bieg bez końca po książkach i piórach. W bramkach wybieraj poprawną pisownię, część mowy albo lekturę.',
   english:
-    'Bieg bez końca po walizkach i flagach Londynu — w bramkach wybieraj poprawne słowo lub formę gramatyczną.',
+    'Bieg bez końca po walizkach i flagach Londynu. W bramkach wybieraj poprawne słowo lub formę gramatyczną.',
 };
 
 export interface LanguageGames {
@@ -542,7 +542,7 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
       id: `game_blitz_${subject}`,
       subjectId: subject,
       name: subject === 'polish' ? 'Błyskawica polska' : 'English Blitz',
-      shortDescription: `Szybkie decyzje ${LABEL[subject]} na czas — 10 pytań w 60 sekund.`,
+      shortDescription: `Szybkie decyzje ${LABEL[subject]} na czas: 10 pytań w 60 sekund.`,
       chapterIds:
         subject === 'polish'
           ? ['pol_ch04', 'pol_ch05', 'pol_ch06']
@@ -571,8 +571,8 @@ export function getLanguageGames(subject: LanguageSubject): LanguageGames {
       name: subject === 'polish' ? 'Dyktando błędów' : 'Error Hunt',
       shortDescription:
         subject === 'polish'
-          ? 'Wybierz tryb (ortografia albo interpunkcja), znajdź błędy w coraz dłuższych tekstach i poznaj reguły — 4 teksty w rundzie.'
-          : 'Wybierz tryb (pisownia i gramatyka albo interpunkcja), znajdź błędy typowe dla Polaków w angielskich tekstach i poznaj reguły — 4 teksty w rundzie.',
+          ? 'Wybierz tryb (ortografia albo interpunkcja), znajdź błędy w coraz dłuższych tekstach i poznaj reguły: 4 teksty w rundzie.'
+          : 'Wybierz tryb (pisownia i gramatyka albo interpunkcja), znajdź błędy typowe dla Polaków w angielskich tekstach i poznaj reguły: 4 teksty w rundzie.',
       chapterIds:
         subject === 'polish'
           ? ['pol_ch05', 'pol_ch06', 'pol_ch07']
