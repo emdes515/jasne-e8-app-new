@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { createInitialAppState } from '../services/storage/localStateRepo';
 import type { ActiveTaskSession } from '../types/domain';
 import { withGameStats } from '../types/gameRecords';
-import { buildCloudSyncSignature, parkActiveLesson, updateStudyDay } from './appStateHelpers';
+import {
+  buildCloudSyncSignature,
+  CHAPTER_LOCK_MESSAGE,
+  getChapterLockReason,
+  isChapterUnlocked,
+  isLessonLockedBySequence,
+  parkActiveLesson,
+  updateStudyDay,
+} from './appStateHelpers';
 
 test('sygnatura synchronizacji pomija nagrody Surfera, ale wykrywa zmianę bazowego XP', () => {
   const state = createInitialAppState();
@@ -49,4 +59,93 @@ test('nowy dzień zeruje liczniki i zużywa tarczę tylko raz', () => {
   assert.equal(again.shieldsConsumed, 0);
   assert.equal(again.state.streakDays, 5);
   assert.equal(again.state.dailyTasksChecked, 1);
+});
+
+/** Flaga QA jest stałą modułu, więc każdą wartość zmiennej sprawdzamy w osobnym procesie. */
+function readAccessRules(qaFlag: string) {
+  const helpersUrl = new URL('./appStateHelpers.ts', import.meta.url).href;
+  const script = `
+    const h = await import(${JSON.stringify(helpersUrl)});
+    console.log(JSON.stringify({
+      qa: h.QA_UNLOCK_ALL_TASKS,
+      heartsBlock: h.isSessionBlockedByHearts(0),
+      paidLessonFree: h.isLessonFreeToOpen('lesson:2.1'),
+      starterLessonFree: h.isLessonFreeToOpen('lesson:1.1'),
+      secondChapterOpen: h.isChapterUnlocked({
+        chapterIndex: 1, chapterLessonIds: [['a'], ['b']], completedLessonIds: [], hasPro: false,
+      }),
+    }));`;
+  const child = spawnSync(process.execPath, ['-e', script], {
+    cwd: fileURLToPath(new URL('../..', import.meta.url)),
+    env: { ...process.env, NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS: qaFlag },
+    encoding: 'utf8',
+  });
+  assert.equal(child.status, 0, child.stderr);
+  return JSON.parse(child.stdout.trim());
+}
+
+test('blokady lekcji, serc i działów działają domyślnie, a wyłącza je tylko wartość true', () => {
+  for (const flag of ['', 'false', '1']) {
+    assert.deepEqual(readAccessRules(flag), {
+      qa: false, heartsBlock: true, paidLessonFree: false, starterLessonFree: true, secondChapterOpen: false,
+    }, `flaga: "${flag}"`);
+  }
+  assert.deepEqual(readAccessRules('true'), {
+    qa: true, heartsBlock: false, paidLessonFree: true, starterLessonFree: true, secondChapterOpen: true,
+  });
+});
+
+const CHAPTERS = [['lesson:1.1', 'lesson:1.2'], ['lesson:2.1'], ['lesson:3.1']];
+
+test('pierwszy dział jest zawsze otwarty', () => {
+  const input = { chapterIndex: 0, chapterLessonIds: CHAPTERS, completedLessonIds: [], hasPro: false };
+  assert.equal(isChapterUnlocked(input), true);
+  assert.equal(getChapterLockReason(input), null);
+});
+
+test('kolejny dział wymaga ukończenia wszystkich lekcji poprzedniego', () => {
+  const input = { chapterIndex: 1, chapterLessonIds: CHAPTERS, hasPro: false };
+  assert.equal(isChapterUnlocked({ ...input, completedLessonIds: [] }), false);
+  assert.equal(isChapterUnlocked({ ...input, completedLessonIds: ['lesson:1.1'] }), false);
+  assert.equal(
+    getChapterLockReason({ ...input, completedLessonIds: ['lesson:1.1'] }),
+    'Ukończ poprzedni dział, aby odblokować'
+  );
+  const completedLessonIds = ['lesson:1.2', 'lesson:1.1'];
+  assert.equal(isChapterUnlocked({ ...input, completedLessonIds }), true);
+  assert.equal(getChapterLockReason({ ...input, completedLessonIds }), null);
+  assert.equal(isChapterUnlocked({ ...input, chapterIndex: 2, completedLessonIds }), false);
+});
+
+test('Pass E8 Pro otwiera każdy dział bez kolejności', () => {
+  const input = { chapterIndex: 2, chapterLessonIds: CHAPTERS, completedLessonIds: [], hasPro: true };
+  assert.equal(isChapterUnlocked(input), true);
+  assert.equal(getChapterLockReason(input), null);
+});
+
+test('dział bez lekcji nie blokuje ścieżki na stałe ani nie omija wcześniejszego działu', () => {
+  const input = { chapterIndex: 2, chapterLessonIds: [['lesson:1.1'], [], ['lesson:3.1']], hasPro: false };
+  assert.equal(isChapterUnlocked({ ...input, completedLessonIds: [] }), false);
+  assert.equal(isChapterUnlocked({ ...input, completedLessonIds: ['lesson:1.1'] }), true);
+});
+
+test('lekcja z zamkniętego działu jest zablokowana, dopóki uczeń jej wcześniej nie zaczął', () => {
+  const state = createInitialAppState();
+  const input = { lessonId: 'lesson:2.1', chapterIndex: 1, chapterLessonIds: CHAPTERS, hasPro: false };
+  const paused: ActiveTaskSession = {
+    sessionId: 'session-1', source: 'lesson', contentId: 'lesson:2.1', subjectId: 'math',
+    title: 'Algebra', taskIds: ['task-1'], currentIndex: 0, answers: {}, comboCount: 0,
+    lastAnsweredAt: null, interruptedByZeroHearts: false,
+  };
+  assert.equal(isLessonLockedBySequence(state, input), true);
+  assert.equal(isLessonLockedBySequence(state, { ...input, hasPro: true }), false);
+  assert.equal(isLessonLockedBySequence(state, { ...input, lessonId: 'lesson:1.2', chapterIndex: 0 }), false);
+  assert.equal(isLessonLockedBySequence({ ...state, completedLessonIds: ['lesson:1.1', 'lesson:1.2'] }, input), false);
+  assert.equal(isLessonLockedBySequence({ ...state, completedLessonIds: ['lesson:2.1'] }, input), false);
+  assert.equal(isLessonLockedBySequence({ ...state, pausedLessons: { 'lesson:2.1': paused } }, input), false);
+  assert.equal(isLessonLockedBySequence({ ...state, theoryCards: { 'lesson:2.1': 'essence' } }, input), false);
+});
+
+test('komunikat blokady nie zawiera myślników ani ozdobników', () => {
+  assert.doesNotMatch(CHAPTER_LOCK_MESSAGE, /[—–·•]/);
 });

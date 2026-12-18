@@ -339,7 +339,9 @@ const quotaFields = {
   purchased_pack: 'purchasedPackCredits',
 } as const;
 
-interface Charge {
+export type AiChargeKind = 'lesson_chat' | 'evaluate_open';
+
+export interface Charge {
   quotaSource: keyof typeof quotaFields;
   monthlyPlanResetAt: number | null;
   quotaRemaining: {
@@ -363,8 +365,8 @@ function counter(value: unknown): number {
   return value;
 }
 
-function references(db: Firestore, uid: string, key: string) {
-  const txId = `lesson_chat_${key}`;
+function references(db: Firestore, uid: string, key: string, kind: AiChargeKind) {
+  const txId = `${kind}_${key}`;
   return {
     txId,
     wallet: db.doc(`users/${uid}/private/entitlements`),
@@ -373,14 +375,20 @@ function references(db: Firestore, uid: string, key: string) {
   };
 }
 
-async function chargeCredit(
+/**
+ * Wspólna bramka monetyzacji AI (czat Lumi i ocena zadań otwartych): jedna
+ * transakcja obciąża pulę Pro albo dzienny darmowy limit i zapisuje wpis w `ledger`.
+ * Konto bez Pass E8 Pro po wyczerpaniu darmowych sprawdzeń dostaje `pro_required`.
+ */
+export async function chargeAiCredit(
   db: Firestore,
   uid: string,
-  input: ServerLessonChatRequest,
+  idempotencyKey: string,
+  kind: AiChargeKind,
   estimatedTokens: number,
   freeDailyChecks: number
 ): Promise<Charge> {
-  const { wallet, debit } = references(db, uid, input.idempotencyKey);
+  const { wallet, debit } = references(db, uid, idempotencyKey, kind);
   const dailyLimit = Number(process.env.AI_DAILY_LIMIT_REQUESTS ?? 2000);
   if (!Number.isSafeInteger(dailyLimit) || dailyLimit < 1) throw new LessonChatError('ai_unavailable');
   if (!Number.isSafeInteger(freeDailyChecks) || freeDailyChecks < 0) {
@@ -445,8 +453,8 @@ async function chargeCredit(
       deltaCoins: 0,
       deltaAiCredits: -1,
       quotaSource,
-      refId: 'lesson_chat',
-      idempotencyKey: input.idempotencyKey,
+      refId: kind,
+      idempotencyKey,
       createdAt: FieldValue.serverTimestamp(),
     });
     tx.set(
@@ -464,8 +472,14 @@ async function chargeCredit(
   });
 }
 
-async function refundCredit(db: Firestore, uid: string, key: string, charge: Charge) {
-  const { txId, wallet, refund } = references(db, uid, key);
+export async function refundAiCredit(
+  db: Firestore,
+  uid: string,
+  key: string,
+  kind: AiChargeKind,
+  charge: Charge
+) {
+  const { txId, wallet, refund } = references(db, uid, key, kind);
   await db.runTransaction(async (tx) => {
     const [entitlements, existingRefund] = await tx.getAll(wallet, refund);
     if (existingRefund.exists) return;
@@ -589,13 +603,20 @@ export function createLessonChatHandler(dependencies: Dependencies) {
       const { uid } = identity;
       const estimatedTokens = Buffer.byteLength(modelInput) + LESSON_CHAT_MAX_OUTPUT_TOKENS;
       const freeDailyChecks = dependencies.freeDailyAiChecks ?? LESSON_CHAT_FREE_DAILY_AI_CHECKS;
-      const charge = await chargeCredit(db, uid, input, estimatedTokens, freeDailyChecks);
+      const charge = await chargeAiCredit(
+        db,
+        uid,
+        input.idempotencyKey,
+        'lesson_chat',
+        estimatedTokens,
+        freeDailyChecks
+      );
       try {
         const answer = await answerWithTimeout(model, modelInput, request.signal, input.stage);
         return json({ answer, quotaRemaining: charge.quotaRemaining });
       } catch (error) {
         const aiError = error instanceof LessonChatError ? error : new LessonChatError('ai_failed');
-        const refund = () => refundCredit(db, uid, input.idempotencyKey, charge);
+        const refund = () => refundAiCredit(db, uid, input.idempotencyKey, 'lesson_chat', charge);
         try {
           await refund().catch(refund);
         } catch {

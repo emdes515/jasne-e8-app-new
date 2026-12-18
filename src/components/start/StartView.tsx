@@ -105,6 +105,7 @@ export function StartView({
   const {
     state,
     hasStudentAccount,
+    isLessonSequenceLocked,
     setActiveTab,
     openLessonTheory,
     startLessonTasks,
@@ -290,6 +291,7 @@ export function StartView({
       pausedLesson ??
       chapterLessons.find((item) => !state.completedLessonIds.includes(item.id)) ??
       chapterLessons[0];
+    const locked = Boolean(nextLesson && isLessonSequenceLocked(nextLesson.id));
     const masteryState: 'mastered' | 'in_progress' | 'untouched' =
       summary.status === 'completed'
         ? 'mastered'
@@ -304,8 +306,10 @@ export function StartView({
       masteryState,
       percent: summary.percent,
       totalCount: summary.totalCount,
-      statusLabel:
-        masteryState === 'mastered'
+      locked,
+      statusLabel: locked
+        ? 'Zablokowany'
+        : masteryState === 'mastered'
           ? 'Opanowany'
           : masteryState === 'in_progress'
             ? 'W trakcie'
@@ -339,7 +343,8 @@ export function StartView({
       /* Storage is optional. */
     }
 
-    if (!nextLesson) {
+    // Zamknięty dział otwieramy na ścieżce: tam jest powód blokady i przejście do Pro.
+    if (!nextLesson || isLessonSequenceLocked(nextLesson.id)) {
       if (onNavigateLearn) {
         onNavigateLearn(chapterId);
       } else {
@@ -609,6 +614,7 @@ export function StartView({
               masteryState,
               percent,
               totalCount,
+              locked,
               statusLabel,
             }) => {
               const tileStyle =
@@ -638,7 +644,7 @@ export function StartView({
                     type="button"
                     title={chapter.title}
                     aria-label={`${chapter.title}, ${statusLabel}${
-                      nextLesson
+                      nextLesson && !locked
                         ? `. Otwórz: ${nextLesson.title}`
                         : '. Przejdź do działu'
                     }`}
@@ -649,7 +655,13 @@ export function StartView({
                       <span className="font-display text-[10px] font-extrabold tabular-nums text-[var(--text-secondary)]">
                         {chapter.chapterNumber}
                       </span>
-                      {masteryState === 'mastered' ? (
+                      {locked ? (
+                        <Lock
+                          size={12}
+                          className="shrink-0 text-[var(--text-secondary)]"
+                          aria-hidden="true"
+                        />
+                      ) : masteryState === 'mastered' ? (
                         <CheckCircle2
                           size={14}
                           className="shrink-0 text-[var(--success-text)]"

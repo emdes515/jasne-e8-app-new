@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Brain,
   Check,
+  Crown,
   Flag,
   Gamepad2,
   Grid3x3,
@@ -20,6 +22,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { isLessonFreeToOpen, QA_UNLOCK_ALL_TASKS, useAppState } from '../../context/AppStateContext';
+import { CHAPTER_LOCK_MESSAGE, getChapterLockReason } from '../../context/appStateHelpers';
 import { CHAPTER_DETAILS } from '../../data/chapterDetails';
 import { getLessonAttempt, MATH_CKE_EXAMPLES, MATH_LESSON_1_1 } from '../../data/mathLessonMock';
 import {
@@ -252,6 +255,8 @@ function SubjectLearnPath({
   const {
     state,
     hasStudentAccount,
+    hasPro,
+    isLessonSequenceLocked,
     openLessonTheory,
     startLessonTasks,
     startPracticeSession,
@@ -402,19 +407,27 @@ function SubjectLearnPath({
     : -1;
   const nextChapter = activeIndex >= 0 ? chapters[activeIndex + 1] : undefined;
 
-  const chapterRows = chapters.map((chapter) => {
-    const lessons = contentRegistry.getLessonsForChapter(
-      state.activeSubject,
-      chapter.chapterId
-    );
+  const chapterLessonIds = chapters.map((chapter) =>
+    contentRegistry
+      .getLessonsForChapter(state.activeSubject, chapter.chapterId)
+      .map((lesson) => lesson.id)
+  );
+  const chapterRows = chapters.map((chapter, chapterIndex) => {
+    const lessonIds = chapterLessonIds[chapterIndex];
+    const lockReason = getChapterLockReason({
+      chapterIndex,
+      chapterLessonIds,
+      completedLessonIds: state.completedLessonIds,
+      hasPro,
+    });
     return {
       chapter,
-      progress: computeChapterProgress(
-        lessons.map((lesson) => lesson.id),
-        state.completedLessonIds
-      ),
+      // Dział z lekcją rozpoczętą przed blokadą da się otworzyć, by ją dokończyć.
+      locked: lockReason !== null && lessonIds.every(isLessonSequenceLocked),
+      progress: computeChapterProgress(lessonIds, state.completedLessonIds),
     };
   });
+  const hasLockedChapter = chapterRows.some((row) => row.locked);
   const doneChaptersCount = chapterRows.filter(
     (row) => row.progress.status === 'completed'
   ).length;
@@ -443,12 +456,21 @@ function SubjectLearnPath({
                 {SUBJECT_NAMES[state.activeSubject]} / dział{' '}
                 {activeChapter?.chapterNumber ?? 1} z {chapters.length}
               </p>
-              <QuestProgressPill
-                status={activeProgress.status}
-                percent={activeProgress.percent}
-                loading={loading}
-                hasDetails={!isMath && Boolean(activeChapter && CHAPTER_DETAILS[activeChapter.chapterId])}
-              />
+              {chapterRows[activeIndex]?.locked ? (
+                <StatusPill
+                  tone="muted"
+                  icon={<Lock className="h-3 w-3" aria-hidden="true" />}
+                >
+                  Zablokowany
+                </StatusPill>
+              ) : (
+                <QuestProgressPill
+                  status={activeProgress.status}
+                  percent={activeProgress.percent}
+                  loading={loading}
+                  hasDetails={!isMath && Boolean(activeChapter && CHAPTER_DETAILS[activeChapter.chapterId])}
+                />
+              )}
             </div>
 
             <h1 className="mt-0.5 font-display text-lg font-extrabold leading-tight tracking-tight text-[var(--text-primary)] text-pretty break-words sm:text-2xl lg:text-3xl">
@@ -502,7 +524,7 @@ function SubjectLearnPath({
             aria-label="Wybór działu"
             className="no-scrollbar -mx-1 mt-3.5 flex max-w-full gap-2 overflow-x-auto px-1 pb-1.5 sm:flex-wrap sm:overflow-visible"
           >
-            {chapterRows.map(({ chapter: ch, progress: chProgress }) => {
+            {chapterRows.map(({ chapter: ch, progress: chProgress, locked }) => {
               const isActive = ch.chapterId === activeChapter?.chapterId;
               const isDone = chProgress.status === 'completed';
 
@@ -511,9 +533,17 @@ function SubjectLearnPath({
                   key={ch.chapterId}
                   type="button"
                   onClick={() => handleSelectChapter(ch.chapterId)}
+                  disabled={locked}
+                  aria-describedby={locked ? 'learn-chapter-lock' : undefined}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer touch-manipulation active:translate-y-[2px] ${FOCUS_RING} ${
-                    isActive
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all touch-manipulation ${FOCUS_RING} ${
+                    locked ? 'cursor-not-allowed' : 'cursor-pointer active:translate-y-[2px]'
+                  } ${
+                    locked
+                      ? isActive
+                        ? 'border-[var(--accent-primary)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                      : isActive
                       ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
                       : isDone
                       ? 'border-[var(--success)]/55 bg-[var(--bg-elevated)] text-[var(--success-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--success)]'
@@ -522,14 +552,22 @@ function SubjectLearnPath({
                 >
                   <span
                     className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black tabular-nums ${
-                      isActive
+                      locked
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                        : isActive
                         ? 'bg-[var(--on-accent)]/15 text-[var(--on-accent)]'
                         : isDone
                         ? 'bg-[var(--success)] text-[var(--on-success)]'
                         : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                     }`}
                   >
-                    {isDone ? <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" /> : ch.chapterNumber}
+                    {locked ? (
+                      <Lock className="h-3 w-3" aria-hidden="true" />
+                    ) : isDone ? (
+                      <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
+                    ) : (
+                      ch.chapterNumber
+                    )}
                   </span>
                   <span className="max-w-[130px] truncate sm:max-w-[180px]">
                     {ch.title}
@@ -537,6 +575,26 @@ function SubjectLearnPath({
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {hasLockedChapter && (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <p
+              id="learn-chapter-lock"
+              className="flex min-w-0 items-center gap-2 text-xs font-bold text-[var(--text-secondary)] sm:text-sm"
+            >
+              <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {CHAPTER_LOCK_MESSAGE}
+            </p>
+            <Link
+              href="/pro"
+              onClick={() => playSound('tap')}
+              className={`inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-xl border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/15 px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] transition-colors touch-manipulation hover:border-[var(--accent-primary)] ${FOCUS_RING}`}
+            >
+              <Crown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Odblokuj wszystkie działy w Pass E8 Pro
+            </Link>
           </div>
         )}
 
@@ -654,9 +712,12 @@ function SubjectLearnPath({
                     )
                     .map((task) => task.id);
                 // QA_UNLOCK_ALL_TASKS: ścieżka i sesja stosują tę samą regułę dostępu.
-                const lockedByGuest = !isLessonFreeToOpen(lesson.id) && !hasStudentAccount;
+                const lockedBySequence = isLessonSequenceLocked(lesson.id);
+                const lockedByGuest =
+                  !lockedBySequence && !isLessonFreeToOpen(lesson.id) && !hasStudentAccount;
+                const locked = lockedBySequence || lockedByGuest;
                 const current =
-                  !done && !lockedByGuest && lesson.id === recommendedId;
+                  !done && !locked && lesson.id === recommendedId;
 
                 const answered = attempt ? Object.keys(attempt.answers).length : 0;
                 const taskTotal = attempt ? attempt.taskIds.length : lesson.tasks.length;
@@ -669,7 +730,7 @@ function SubjectLearnPath({
                   : 'Rozpocznij misję';
                 const emphasised = current || resumeTasks;
 
-                const cardFrameClass = lockedByGuest
+                const cardFrameClass = locked
                   ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 shadow-[0_3px_0_0_var(--border-3d-edge)]'
                   : done
                   ? 'border-[var(--success)]/65 bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)]'
@@ -677,7 +738,7 @@ function SubjectLearnPath({
                   ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)]';
 
-                const medallionClass = lockedByGuest
+                const medallionClass = locked
                   ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                   : done
                   ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
@@ -695,7 +756,7 @@ function SubjectLearnPath({
                         aria-hidden="true"
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base font-black tabular-nums sm:h-12 sm:w-12 sm:text-lg ${medallionClass}`}
                       >
-                        {lockedByGuest ? (
+                        {locked ? (
                           <Lock className="h-5 w-5" />
                         ) : done ? (
                           <Check className="h-6 w-6 stroke-[3]" />
@@ -707,7 +768,7 @@ function SubjectLearnPath({
                   >
                     <article
                       data-state={
-                        lockedByGuest
+                        locked
                           ? 'locked'
                           : done
                           ? 'done'
@@ -722,12 +783,12 @@ function SubjectLearnPath({
                           Misja {lesson.nodeNumber ?? lessonIndex + 1}
                         </span>
 
-                        {lockedByGuest ? (
+                        {locked ? (
                           <StatusPill
                             tone="muted"
                             icon={<Lock className="h-3 w-3" aria-hidden="true" />}
                           >
-                            Konto
+                            {lockedBySequence ? 'Zablokowana' : 'Konto'}
                           </StatusPill>
                         ) : done ? (
                           <StatusPill
@@ -757,7 +818,7 @@ function SubjectLearnPath({
                         </p>
                       )}
 
-                      {lockedByGuest ? (
+                      {lockedBySequence ? null : lockedByGuest ? (
                         <div className="mt-3">
                           <TactileButton
                             variant="info"
@@ -1047,7 +1108,7 @@ function SubjectLearnPath({
         </div>
 
         <ol className="min-w-0">
-          {chapterRows.map(({ chapter, progress: chProgress }, chapterIndex) => {
+          {chapterRows.map(({ chapter, progress: chProgress, locked }, chapterIndex) => {
             const isSelected = chapter.chapterId === activeChapter?.chapterId;
             const isDone = chProgress.status === 'completed';
             const details = !isMath ? CHAPTER_DETAILS[chapter.chapterId] : undefined;
@@ -1069,6 +1130,8 @@ function SubjectLearnPath({
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base font-black tabular-nums ${
                       isDone
                         ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
+                        : locked
+                        ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                         : isSelected
                         ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]'
@@ -1076,6 +1139,8 @@ function SubjectLearnPath({
                   >
                     {isDone ? (
                       <Check className="h-5 w-5 stroke-[3]" />
+                    ) : locked ? (
+                      <Lock className="h-5 w-5" />
                     ) : (
                       chapter.chapterNumber
                     )}
@@ -1086,25 +1151,31 @@ function SubjectLearnPath({
                   className={`min-w-0 rounded-2xl border-2 p-3.5 transition-colors touch-manipulation ${
                     isSelected
                       ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
+                      : locked
+                      ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 shadow-[0_3px_0_0_var(--border-3d-edge)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => handleSelectChapter(chapter.chapterId)}
+                    disabled={locked}
+                    aria-describedby={locked ? 'learn-chapter-lock' : undefined}
                     aria-pressed={isSelected}
-                    className={`block min-h-[44px] w-full min-w-0 cursor-pointer touch-manipulation rounded-xl text-left ${FOCUS_RING}`}
+                    className={`block min-h-[44px] w-full min-w-0 ${locked ? 'cursor-not-allowed' : 'cursor-pointer'} touch-manipulation rounded-xl text-left ${FOCUS_RING}`}
                   >
                     <span className="flex items-start justify-between gap-2">
                       <span className="min-w-0 font-display text-base font-extrabold leading-snug text-[var(--text-primary)] text-pretty break-words">
                         {chapter.title}
                       </span>
-                      <QuestProgressPill
-                        status={chProgress.status}
-                        percent={chProgress.percent}
-                        loading={loading}
-                        hasDetails={Boolean(details)}
-                      />
+                      {!locked && (
+                        <QuestProgressPill
+                          status={chProgress.status}
+                          percent={chProgress.percent}
+                          loading={loading}
+                          hasDetails={Boolean(details)}
+                        />
+                      )}
                     </span>
                     {chProgress.totalCount > 0 && (
                       <span className="mt-2 flex items-center gap-2.5">

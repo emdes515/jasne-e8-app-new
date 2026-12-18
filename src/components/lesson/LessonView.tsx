@@ -111,16 +111,24 @@ function LessonComboStreakPill({
 
 /**
  * Następna lekcja w kolejności ścieżki przedmiotu po ukończonej lekcji lub powtórce lekcji.
+ * Gdy kolejny dział jest zamknięty, wskazuje pierwszą pominiętą lekcję, która go odblokuje.
  * Misje ratunkowe i powtórki bez przypisanej lekcji nie mają „następnej misji”.
  */
-function resolveNextMission(summary: SessionCompletionSummary): NextMissionInfo | undefined {
+function resolveNextMission(
+  summary: SessionCompletionSummary,
+  completedLessonIds: readonly string[],
+  isLessonSequenceLocked: (lessonId: string) => boolean
+): NextMissionInfo | undefined {
   const completedLessonId = summary.source === 'lesson' ? summary.contentId : summary.reviewLessonId;
   if (!completedLessonId) return undefined;
   const completed = contentRegistry.getLessonById(completedLessonId);
   if (!completed) return undefined;
   const lessons = contentRegistry.getLessonsForSubject(completed.subjectId);
   const index = lessons.findIndex((lesson) => lesson.id === completed.id);
-  const next = index >= 0 ? lessons[index + 1] : undefined;
+  const following = index >= 0 ? lessons[index + 1] : undefined;
+  const next = following && isLessonSequenceLocked(following.id)
+    ? lessons.find((lesson) => !completedLessonIds.includes(lesson.id) && !isLessonSequenceLocked(lesson.id))
+    : following;
   if (!next) return undefined;
   return {
     lessonId: next.id,
@@ -134,6 +142,7 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
   const {
     state,
     lessonViewStage,
+    isLessonSequenceLocked,
     selectedLessonId,
     closeLessonTheory,
     openLessonTheory,
@@ -260,7 +269,11 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
       <LessonSummaryModal
         summary={lastSessionSummary}
         onOpenGames={onOpenGames}
-        nextMission={resolveNextMission(lastSessionSummary)}
+        nextMission={resolveNextMission(
+          lastSessionSummary,
+          state.completedLessonIds,
+          isLessonSequenceLocked
+        )}
         onStartNextMission={(lessonId) => openLessonTheory(lessonId)}
       />
     );

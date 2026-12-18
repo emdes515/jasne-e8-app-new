@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowRight, BookOpen, Check, Clock, Coins } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, BookOpen, Check, Clock, Coins, Crown } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { HEART_REFILL_PRICE, MAX_FREE_RESCUE_PER_DAY, MAX_HEARTS } from '../../lib/gamification';
 import { formatHeartCountdown } from '../../lib/lumiCopy';
@@ -103,6 +104,16 @@ export function RescueMissionModal() {
                   <TactileButton variant="info" size="md" fullWidth onClick={() => startPracticeSession('rescue')} className="touch-manipulation">
                     {progress ? 'Kontynuuj misję' : 'Rozpocznij darmową misję'} <ArrowRight size={18} aria-hidden="true" />
                   </TactileButton>
+                  <Link
+                    href="/pro"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl bg-[var(--bg-elevated)] px-3.5 py-3 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 touch-manipulation"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-extrabold text-[var(--text-primary)]">
+                      <Crown size={17} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+                      Nielimitowane serca z Pass E8 Pro
+                    </span>
+                    <span className="text-sm font-bold text-[var(--accent-text)]">Odbierz dostęp Pro</span>
+                  </Link>
                 </>
               )}
             </section>
