@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave49b-spec-qa` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`e52e878`)
+**Gałąź** `feat/wave52b-surfer-tests` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`6b541d9`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -146,6 +146,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 - **FR-49.** Silnik 3D Surfera (`surferRenderer.ts`) korzysta z palet `THEME_PALETTES` dla motywów `dark` i `light`, przekazując aktualny motyw z `LumiMathSurferEngine.tsx` (`themeRef`). Metoda `drawGatePill` rysuje 3D kapsuły bramek z cieniem rzutowanym (`gateDropShadow`), obrysem, krawędzią dolną, obwódką tekstu oraz wskaźnikiem combo i alertu ostatniej tarczy. Na wąskich ekranach (`width < 440`) skrajne kapsuły bramek rozsuwają się na zewnątrz (`outward`), a nadproża zwiększają wysokość (`isNarrow`), przy czym `LumiMathSurferEngine.tsx` ogranicza szerokość pól dotykowych (`hitW <= laneSpacing`), zapobiegając nakładaniu sąsiednich torów. Górny HUD oraz dolny gamepad dostosowano do szerokości `320 px` (`min-[360px]`, `h-11 min-h-[44px]`, `min-w-0`, `[overflow-wrap:anywhere]`, wyróżnienie ostatniej tarczy).
 - **FR-50.** W fali 50 oczyszczono teksty gier w `src/data/games/languageGames.ts` i `src/data/games/surferGame.ts` z myślników em-dash oraz zweryfikowano rozgrywkę Surfera na żywo w Chrome (`320 px`, `390 px`, `1440 px`, motywy Dark i Light). W fali 51 w `LumiMathSurferEngine.tsx` usunięto przycinanie `truncate` z przycisków `Schyl` i `Skok` / `Biegnij` na dolnym pokładzie sterowania, wyrównano proporcje przycisków (`flex-1`), zastosowano `whitespace-nowrap`, kompaktowy padding oraz ciaśniejsze odstępy wskaźnika torów (`← ••• →`), dzięki czemu pełne etykiety `↓ Schyl` oraz `↑ Skok` / `↑ Biegnij` mieszczą się bez ucinania i bez poziomego przewijania przy `320 px`, `390 px` i `1440 px`.
+- **FR-51.** W fali 52B wyeksportowano `THEME_PALETTES` oraz `SurferPalette` z `surferRenderer.ts` bez zmiany wartości i dodano testy jednostkowe `node:test` w `src/components/games/engines/surferRenderer.test.ts` obejmujące kompletność palet `dark` i `light` w `THEME_PALETTES`, konwersję LaTeX-a w `plainAnswer`, zarządzanie stałą 24-elementową pulą cząsteczek (`createSurferFxState`, `triggerSurferBurst`, `updateSurferFx`, w tym `reducedMotion`) oraz symetryczne pozycjonowanie torów w `SurferCanvasRenderer.getPlayerScreenPosition` na szerokościach `320 px`, `390 px` i `1440 px`.
 
 ## Kryteria sukcesu
 

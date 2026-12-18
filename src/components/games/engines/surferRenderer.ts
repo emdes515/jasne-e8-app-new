@@ -23,7 +23,7 @@ import {
 } from '../../../lib/surfer/engine';
 import { easeInOutCubic, easeOutBack, easeRunPhase } from './surferMotion';
 
-interface SurferPalette {
+export interface SurferPalette {
   laneDivider: string;
   laneHighlight: string;
   laneActiveTint: string;
@@ -74,7 +74,7 @@ interface SurferPalette {
   vignetteFogAlpha: number;
 }
 
-const THEME_PALETTES: Record<ThemeMode, SurferPalette> = {
+export const THEME_PALETTES: Record<ThemeMode, SurferPalette> = {
   dark: {
     laneDivider: 'rgba(255, 255, 255, 0.45)',
     laneHighlight: 'rgba(255, 255, 255, 0.18)',
