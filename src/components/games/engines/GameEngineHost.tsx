@@ -38,6 +38,7 @@ import { TactileButton } from '../../ui/TactileButton';
 import { SPRING_SNAPPY, SPRING_TACTILE } from '../../../lib/motionPresets';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 import {
+  ArrowLeft,
   Award,
   Check,
   ChevronDown,
@@ -490,6 +491,13 @@ function moveDoneSound(comboAfter: number): void {
   }
 }
 
+/** Formatuje sekundy jako M:SS (np. 75 → "1:15"). */
+function formatElapsedTime(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
 export interface RoundStatsSnapshot {
   correctMoves: number;
   wrongMoves: number;
@@ -775,6 +783,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
   const [surferSettleNotice, setSurferSettleNotice] = useState<string | null>(null);
   const [swipeMistakes, setSwipeMistakes] = useState<SpeedSwipeMistake[]>([]);
   const [showMistakes, setShowMistakes] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const statsTrackerRef = useRef(createRoundStatsTracker());
   const startedAtRef = useRef(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -790,6 +799,15 @@ export function GameEngineHost(props: GameEngineHostProps) {
       activeRunTokenRef.current += 1;
     };
   }, []);
+
+  // Licznik czasu rundy — aktualizowany co sekundę podczas aktywnej gry.
+  useEffect(() => {
+    if (stage !== 'playing') return;
+    const interval = setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [stage]);
 
   const handleSurferComplete = useCallback((payload: SurferRunCompletionPayload) => {
     surferPayloadRef.current = payload;
@@ -989,6 +1007,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     setSurferSettleNotice(null);
     setSwipeMistakes([]);
     setShowMistakes(false);
+    setElapsedSeconds(0);
     setScopeExpanded(false);
     setRoundKey((k) => k + 1);
     setStage('playing');
@@ -1200,10 +1219,20 @@ export function GameEngineHost(props: GameEngineHostProps) {
         ? 'max-w-2xl'
         : 'max-w-lg';
 
+  // Mobile full-screen game stage: when actively playing, the stage goes
+  // edge-to-edge (no outer card margins) with safe-area insets. Surfer owns
+  // 100% of the screen — no host padding at all on mobile.
+  const isPlaying = stage === 'playing';
+  const sectionClassName = isPlaying
+    ? isSurfer
+      ? 'w-full min-w-0 p-0 sm:mx-auto sm:w-full sm:min-w-0 sm:px-4 sm:py-4 sm:max-w-3xl'
+      : `mx-auto flex min-h-[100dvh] w-full min-w-0 flex-col px-0 pt-[max(12px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] sm:min-h-0 sm:px-4 sm:py-4 ${hostWidthClass}`
+    : `mx-auto w-full min-w-0 px-1.5 py-2 sm:px-4 sm:py-4 ${hostWidthClass}`;
+
   return (
     <section
       aria-label={name ? `Gra: ${name}` : 'Gra matematyczna'}
-      className={`mx-auto w-full min-w-0 px-1.5 py-2 sm:px-4 sm:py-4 ${hostWidthClass}`}
+      className={sectionClassName}
     >
       {stage === 'intro' && (
         <motion.div
@@ -1511,26 +1540,46 @@ export function GameEngineHost(props: GameEngineHostProps) {
             !isSurfer &&
             engineType !== 'memory_match' &&
             engineType !== 'speed_swipe' && (
-            <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span
-                  className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]"
-                  aria-label={`Wynik rundy: ${liveScorePercent} procent`}
-                >
-                  {liveScorePercent}%
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
-                    combo >= 2
-                      ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  Combo ×{comboMultiplier.toFixed(1)} ({combo})
-                </span>
+            <>
+              {/* Mobile: compact floating top game bar (Back/Exit, Timer, Score, Combo, Progress). */}
+              <div className="mb-2 flex shrink-0 items-center gap-2 sm:hidden">
+                {onExit && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.play('tap');
+                      onExit();
+                    }}
+                    aria-label="Wyjdź z gry"
+                    className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
+                  >
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                  </button>
+                )}
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 shadow-[0_2px_0_0_var(--border-3d-edge)]">
+                  <span
+                    className="font-display text-sm font-extrabold tabular-nums text-[var(--text-primary)]"
+                    aria-label={`Wynik rundy: ${liveScorePercent} procent`}
+                  >
+                    {liveScorePercent}%
+                  </span>
+                  <span className="text-[10px] font-bold tabular-nums text-[var(--text-secondary)]">
+                    {formatElapsedTime(elapsedSeconds)}
+                  </span>
+                  <span
+                    className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                      combo >= 2
+                        ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    ×{comboMultiplier.toFixed(1)}
+                  </span>
+                </div>
               </div>
+              {/* Mobile progress bar — thin, full-width, below the floating bar. */}
               <div
-                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+                className="mb-2 h-1.5 w-full shrink-0 overflow-hidden rounded-full bg-[var(--bg-elevated)] sm:hidden"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -1544,17 +1593,56 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   style={{ width: `${Math.round(progressFraction * 100)}%` }}
                 />
               </div>
-              <p
-                role="status"
-                aria-live="polite"
-                className="mt-2 min-h-[1.25rem] text-xs text-[var(--text-secondary)]"
-              >
-                {whyNote}
-              </p>
-            </div>
+              {/* Desktop: original card HUD. */}
+              <div className="mb-3 hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:block">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span
+                    className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]"
+                    aria-label={`Wynik rundy: ${liveScorePercent} procent`}
+                  >
+                    {liveScorePercent}%
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                      combo >= 2
+                        ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    Combo ×{comboMultiplier.toFixed(1)} ({combo})
+                  </span>
+                </div>
+                <div
+                  className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progressFraction * 100)}
+                  aria-label="Postęp rundy"
+                >
+                  <div
+                    className={`h-full rounded-full bg-[var(--success)] ${
+                      reducedMotion ? 'transition-none' : 'transition-[width] duration-300'
+                    }`}
+                    style={{ width: `${Math.round(progressFraction * 100)}%` }}
+                  />
+                </div>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="mt-2 min-h-[1.25rem] text-xs text-[var(--text-secondary)]"
+                >
+                  {whyNote}
+                </p>
+              </div>
+            </>
           )}
 
-          {stage === 'playing' && renderEngine()}
+          {stage === 'playing' && (
+            <div className={isSurfer ? undefined : 'flex min-h-0 flex-1 flex-col'}>
+              {renderEngine()}
+            </div>
+          )}
 
           {stage === 'round_feedback' && (
             <p className="py-8 text-center font-display text-lg font-extrabold text-[var(--text-primary)]">
