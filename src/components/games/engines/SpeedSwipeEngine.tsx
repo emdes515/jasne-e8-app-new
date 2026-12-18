@@ -358,12 +358,12 @@ export function SpeedSwipeEngine({
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
           animate={!reducedMotion && chosenSide ? CARD_DEPARTURE[chosenSide] : CARD_REST}
           transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.2, 0.75, 0.25, 1] }}
-          className={`flex min-h-[148px] min-w-0 flex-col justify-center rounded-2xl border-2 bg-[var(--bg-surface)] px-3 py-5 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] sm:px-5 ${
+          className={`flex min-h-[148px] min-w-0 flex-col justify-center rounded-2xl border-2 bg-[var(--bg-surface)] max-w-full px-3 py-5 text-center transition-[box-shadow,border-color] duration-200 sm:px-5 ${
             phase === 'correct'
-              ? 'border-[var(--success)]'
+              ? 'border-[var(--success)] shadow-[0_5px_0_0_var(--success)]'
               : phase === 'wrong'
-                ? 'border-[var(--danger)]'
-                : 'border-[var(--border-subtle)]'
+                ? 'border-[var(--danger)] shadow-[0_5px_0_0_var(--danger)]'
+                : 'border-[var(--border-subtle)] shadow-[0_5px_0_0_var(--border-3d-edge)]'
           }`}
         >
           <p className="text-base font-bold leading-relaxed text-[var(--text-primary)]">
@@ -382,7 +382,7 @@ export function SpeedSwipeEngine({
         </motion.div>
       </div>
       <div
-        className={`mt-6 grid gap-2 ${
+        className={`mt-6 grid gap-2 pb-1 ${
           choices.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
         }`}
       >
@@ -403,15 +403,15 @@ export function SpeedSwipeEngine({
               disabled={phase !== 'answering'}
               onClick={() => handleChoice(choice.side)}
               aria-label={`Decyzja ${choice.side === 'left' ? 'w lewo' : choice.side === 'right' ? 'w prawo' : 'środek'}: ${choice.label}`}
-              className={`flex min-h-[56px] min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2 py-2 font-display text-sm font-extrabold sm:text-base ${
-                reducedMotion ? 'transition-none' : 'transition-[transform,opacity]'
+              className={`flex min-h-[56px] min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1.5 py-2 font-display text-sm font-extrabold [-webkit-tap-highlight-color:transparent] sm:px-2 sm:text-base ${
+                reducedMotion ? 'transition-none' : 'transition-[transform,opacity,box-shadow] duration-100'
               } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
                 isCorrectChoice
-                  ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--success-text)]'
+                  ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--success-text)] shadow-[0_4px_0_0_var(--success)]'
                   : isWrongChoice
-                    ? 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)]'
+                    ? 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)] shadow-[0_4px_0_0_var(--danger)]'
                     : phase === 'answering'
-                      ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] motion-safe:active:translate-y-0.5'
+                      ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] motion-safe:active:translate-y-[3px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] opacity-55'
               }`}
             >
