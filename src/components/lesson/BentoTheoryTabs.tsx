@@ -89,7 +89,7 @@ const TAB_LABELS: Record<
   },
 };
 
-function getTabLabel(lesson: LessonDefinition, cardId: BentoTheoryCard['id']): string {
+export function getTabLabel(lesson: LessonDefinition, cardId: BentoTheoryCard['id']): string {
   if (lesson.subjectId === 'polish') {
     const isLektura =
       lesson.id.startsWith('pol_lektura_') || lesson.title.startsWith('Paszport:');
@@ -101,7 +101,7 @@ function getTabLabel(lesson: LessonDefinition, cardId: BentoTheoryCard['id']): s
   return TAB_LABELS.math[cardId];
 }
 
-function cardHasBody(card: BentoTheoryCard): boolean {
+export function cardHasBody(card: BentoTheoryCard): boolean {
   return Boolean(
     card.bullets?.length ||
       card.formulas?.length ||
@@ -111,7 +111,7 @@ function cardHasBody(card: BentoTheoryCard): boolean {
 }
 
 /** Karty bez treści są pomijane, żeby nigdy nie pokazać pustej zakładki. */
-function getRenderableCards(theory: BentoTheoryCard[]): BentoTheoryCard[] {
+export function getRenderableCards(theory: BentoTheoryCard[]): BentoTheoryCard[] {
   const withBody = theory.filter(cardHasBody);
   return withBody.length > 0 ? withBody : theory;
 }
