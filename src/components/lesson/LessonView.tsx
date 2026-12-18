@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Flame } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import {
   contentRegistry,
@@ -14,10 +16,97 @@ import { LessonSummaryModal } from './LessonSummaryModal';
 import { LessonTutorBubble } from './LessonTutorBubble';
 import { LessonTutorChatSheet } from './LessonTutorChatSheet';
 import { useLessonChatAccess } from './useLessonChatAccess';
+import { COMBO_TIMEOUT_MS, getComboMultiplier, isComboExpired } from '../../lib/gamification';
+import { SPRING_BOUNCY } from '../../lib/motionPresets';
+import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import type { OpenGamesHandler } from '../layout/gameNavigation';
 
 export interface LessonViewProps {
   onOpenGames?: OpenGamesHandler;
+}
+
+const COMBO_PILL_MIN_STREAK = 2;
+const COMBO_PILL_MAX_TIER = 4;
+
+/**
+ * Pigułka serii poprawnych odpowiedzi w sesji lekcji: `Seria x2`, `x3`, `x4+`.
+ * Korzysta z `session.comboCount` (zeruje się po błędzie, wygasa po 90 s bez odpowiedzi).
+ */
+function LessonComboStreakPill({
+  count,
+  lastAnsweredAt,
+}: {
+  count: number;
+  lastAnsweredAt: number | null;
+}) {
+  const prefersReduced = useHydrationSafeReducedMotion();
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if (count < COMBO_PILL_MIN_STREAK) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [count]);
+
+  const expired = isComboExpired(lastAnsweredAt, nowMs, false);
+  const streak = expired ? 0 : count;
+  const visible = streak >= COMBO_PILL_MIN_STREAK;
+  const tier = Math.min(streak, COMBO_PILL_MAX_TIER);
+  const multiplier = getComboMultiplier(streak);
+  const remainingPct =
+    visible && lastAnsweredAt
+      ? Math.max(0, Math.min(100, Math.round(((COMBO_TIMEOUT_MS - (nowMs - lastAnsweredAt)) / COMBO_TIMEOUT_MS) * 100)))
+      : 0;
+  const label = `Seria x${tier}${streak > COMBO_PILL_MAX_TIER - 1 ? '+' : ''}`;
+  const hot = streak >= 3;
+
+  return (
+    <AnimatePresence initial={false}>
+      {visible && (
+        <motion.div
+          key={`combo-streak-${tier}`}
+          role="status"
+          aria-label={`${label}${multiplier > 1 ? `, mnożnik XP x${multiplier.toFixed(1)}` : ''}`}
+          initial={prefersReduced ? false : { scale: 0.55, rotate: -8, opacity: 0, y: 6 }}
+          animate={{ scale: 1, rotate: 0, opacity: 1, y: 0 }}
+          exit={prefersReduced ? { opacity: 0 } : { scale: 0.7, opacity: 0, y: 4 }}
+          transition={prefersReduced ? { duration: 0.12 } : SPRING_BOUNCY}
+          style={{
+            boxShadow: hot
+              ? '0 3px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black), 0 0 14px 0 color-mix(in srgb, var(--combo-fire) 38%, transparent)'
+              : '0 3px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black)',
+          }}
+          className="relative mb-[3px] inline-flex max-w-full min-h-8 items-center gap-1.5 overflow-hidden rounded-full border-2 border-[var(--combo-fire)] bg-[var(--bg-elevated)] px-3 py-1 font-display text-xs font-extrabold tabular-nums text-[var(--combo-fire)]"
+        >
+          <motion.span
+            aria-hidden="true"
+            className="inline-flex"
+            animate={hot && !prefersReduced ? { scale: [1, 1.18, 1], rotate: [0, -6, 4, 0] } : { scale: 1 }}
+            transition={hot && !prefersReduced ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
+          >
+            <Flame className="h-3.5 w-3.5 fill-current" />
+          </motion.span>
+          <span className="whitespace-nowrap">{label}</span>
+          {multiplier > 1 && (
+            <span className="whitespace-nowrap rounded-full bg-[var(--combo-fire)]/15 px-1.5 text-[11px] leading-5">
+              XP x{multiplier.toFixed(1)}
+            </span>
+          )}
+          {remainingPct > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-3 bottom-[3px] h-[2px] overflow-hidden rounded-full bg-[var(--combo-fire)]/20"
+            >
+              <span
+                className="block h-full rounded-full bg-[var(--combo-fire)] transition-[width] duration-500 ease-linear"
+                style={{ width: `${remainingPct}%` }}
+              />
+            </span>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 }
 
 export function LessonView({ onOpenGames }: LessonViewProps = {}) {
@@ -98,7 +187,17 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
 
     return (
       <div className="space-y-4">
-        <TaskRunner key={state.activeSession?.sessionId} />
+        <TaskRunner
+          key={state.activeSession?.sessionId}
+          hudAccessory={
+            session ? (
+              <LessonComboStreakPill
+                count={session.comboCount}
+                lastAnsweredAt={session.lastAnsweredAt}
+              />
+            ) : null
+          }
+        />
         {session && currentTask && currentTaskSessionKey && (
           <>
             <LessonTutorBubble

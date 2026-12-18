@@ -6,7 +6,6 @@ import {
   Bookmark,
   BookOpen,
   Lightbulb,
-  Flame,
   ArrowRight,
   Check,
   Play,
@@ -27,7 +26,6 @@ import {
   MAX_HEARTS,
   isComboExpired,
 } from '../../lib/gamification';
-import { SPRING_BOUNCY } from '../../lib/motionPresets';
 import { formatHeartCountdown } from '../../lib/lumiCopy';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
@@ -43,13 +41,23 @@ import { fileToCompressedDataUrl } from './OpenWorkPhoto';
 import { TaskResult } from './TaskResult';
 import { EMPTY_OPEN_WORK, evaluateVisualWork, getOpenAnswer, hasNumericExpectedResult, matchesMathResult, type OpenWorkDraft } from '../../lib/openWork';
 
-export function TaskRunner() {
-  const { state: { activeSession: session } } = useAppState();
-  if (!session) return null;
-  return <TaskRunnerQuestion key={session.sessionId + ':' + session.currentIndex} />;
+export interface TaskRunnerProps {
+  /** Element HUD sesji (np. pigułka serii) renderowany w wierszu serc, po prawej stronie. */
+  hudAccessory?: React.ReactNode;
 }
 
-function TaskRunnerQuestion() {
+export function TaskRunner({ hudAccessory }: TaskRunnerProps = {}) {
+  const { state: { activeSession: session } } = useAppState();
+  if (!session) return null;
+  return (
+    <TaskRunnerQuestion
+      key={session.sessionId + ':' + session.currentIndex}
+      hudAccessory={hudAccessory}
+    />
+  );
+}
+
+function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
   const {
     state,
     secondsToNextHeart,
@@ -234,14 +242,10 @@ function TaskRunnerQuestion() {
   const currentStepNum = session.currentIndex + 1;
   const completedTaskCount = session.currentIndex + (checkedFeedback ? 1 : 0);
 
-  // Active combo count (0 if 90s expired) + live remaining % bar
+  // Active combo count (0 if 90s expired); streak pill lives in LessonView (hudAccessory)
   const comboExpired = isComboExpired(session.lastAnsweredAt, nowMs, false);
   const activeComboCount = comboExpired ? 0 : session.comboCount;
   const comboMultiplier = getComboMultiplier(activeComboCount);
-  const comboRemainingPct =
-    !comboExpired && session.lastAnsweredAt && comboMultiplier > 1.0
-      ? Math.max(0, Math.min(100, Math.round(((90_000 - (nowMs - session.lastAnsweredAt)) / 90_000) * 100)))
-      : 0;
 
   const isBookmarked = state.savedTasks.some(
     (s) => s.key === `${currentTask.id}:${currentTask.subjectId}`
@@ -441,33 +445,33 @@ function TaskRunnerQuestion() {
             aria-valuenow={completedTaskCount}
           >
             {totalTasks <= 12 ? (
-              <div className="flex gap-1.5" aria-hidden="true">
+              <div className="flex gap-1.5 pb-[2px]" aria-hidden="true">
                 {session.taskIds.map((taskId, index) => (
                   <span
                     key={taskId}
-                    className={`h-1.5 min-w-0 flex-1 rounded-sm ${
+                    className={`h-2 min-w-0 flex-1 rounded-full transition-colors duration-300 ${
                       index < completedTaskCount
-                        ? 'bg-[var(--accent-primary)]'
+                        ? 'bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
                         : index === session.currentIndex
-                          ? 'bg-[var(--accent-primary)]/30 ring-1 ring-[var(--accent-primary)]/55'
-                          : 'bg-[var(--border-subtle)]'
+                          ? 'bg-[var(--accent-primary)]/30 ring-1 ring-[var(--accent-primary)]/55 shadow-[0_2px_0_0_var(--border-3d-edge)]'
+                          : 'bg-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)]'
                     }`}
                   />
                 ))}
               </div>
             ) : (
-              <div className="h-1.5 overflow-hidden rounded-sm bg-[var(--border-subtle)]" aria-hidden="true">
-                <div className="h-full bg-[var(--accent-primary)]" style={{ width: `${completedTaskCount / totalTasks * 100}%` }} />
+              <div className="mb-[2px] h-2 overflow-hidden rounded-full bg-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)]" aria-hidden="true">
+                <div className="h-full rounded-full bg-[var(--accent-primary)] transition-[width] duration-300" style={{ width: `${completedTaskCount / totalTasks * 100}%` }} />
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <div
-              className={`min-h-8 inline-flex items-center gap-1.5 text-xs font-bold tabular-nums ${
+              className={`inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border-2 bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-bold tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)] ${
                 state.hearts === 0
-                  ? 'text-[var(--danger)]'
-                  : 'text-[var(--text-secondary)]'
+                  ? 'border-[var(--danger)]/60 text-[var(--danger)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
               }`}
               title={
                 state.hearts < 5 && secondsToNextHeart !== null
@@ -486,40 +490,7 @@ function TaskRunnerQuestion() {
                 </span>
               )}
             </div>
-            <AnimatePresence>
-              {comboMultiplier > 1.0 && (
-                <motion.div
-                  key={`combo-${comboMultiplier}`}
-                  initial={{ scale: 0.5, rotate: -6, opacity: 0 }}
-                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  exit={{ scale: 0.75, opacity: 0 }}
-                  transition={SPRING_BOUNCY}
-                  className="relative px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border-2 border-[var(--combo-fire)] flex items-center gap-1 text-xs font-extrabold font-display tabular-nums text-[var(--combo-fire)]"
-                >
-                  {comboMultiplier >= 2.0 && !prefersReduced && (
-                    <motion.span
-                      aria-hidden="true"
-                      animate={{ opacity: [0.55, 0.9, 0.55] }}
-                      transition={{ duration: 1.4, repeat: Infinity }}
-                      className="absolute inset-0 rounded-full border-2 border-[var(--combo-fire)] pointer-events-none"
-                    />
-                  )}
-                  <Flame className="w-3.5 h-3.5 fill-current" />
-                  <span>x{comboMultiplier.toFixed(1)}</span>
-                  {comboRemainingPct > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-0.5 left-2 right-2 h-[2px] rounded-full bg-[var(--bg-canvas)] overflow-hidden"
-                    >
-                      <span
-                        className="block h-full bg-[var(--combo-fire)] transition-[width] duration-500 ease-linear"
-                        style={{ width: `${comboRemainingPct}%` }}
-                      />
-                    </span>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {hudAccessory}
           </div>
         </section>
 
@@ -552,7 +523,7 @@ function TaskRunnerQuestion() {
                 <span className="text-[var(--accent-text)]">{taskTypeLabel}</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-3 pb-[3px]">
                 {/* 1. Bookmark "Zapisz do powtórki" (Choreography #7) */}
                 <motion.button
                   type="button"
@@ -571,9 +542,9 @@ function TaskRunnerQuestion() {
                     toggleTaskSaved(currentTask.id, currentTask.subjectId);
                   }}
                   aria-label="Zapisz do powtórki"
-                  className={`min-h-[44px] px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-extrabold font-display transition-colors cursor-pointer ${
+                  className={`min-h-[44px] max-w-full px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-extrabold font-display transition-[color,background-color,border-color,box-shadow,translate] cursor-pointer shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     isBookmarked
-                      ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)]'
+                      ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
                       : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -591,7 +562,7 @@ function TaskRunnerQuestion() {
                       playSound('tap');
                       setFormulasOpen(true);
                     }}
-                    className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] cursor-pointer"
+                    className="min-h-[44px] max-w-full px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] cursor-pointer transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   >
                     <BookOpen className="w-4 h-4 text-[var(--accent-text)]" />
                     <span>Wzory E8</span>
@@ -605,7 +576,7 @@ function TaskRunnerQuestion() {
                     playSound('tap');
                     setHintsSheetOpen(true);
                   }}
-                  className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--info)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--info)] cursor-pointer"
+                  className="min-h-[44px] max-w-full px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--info)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--info)] cursor-pointer transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <Lightbulb className="w-4 h-4" />
                   <span>Podpowiedzi ({hintsUsed}/3)</span>
@@ -777,7 +748,7 @@ function TaskRunnerQuestion() {
 
                 {/* Primary Check Button for Closed & Numeric Tasks */}
                 {!checkedFeedback && currentTask.type !== 'open' && (
-                  <div className="pt-2">
+                  <div className="pt-2 pb-1.5">
                     <TactileButton
                       variant="primary"
                       size="lg"
