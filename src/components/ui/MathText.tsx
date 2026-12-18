@@ -17,10 +17,11 @@ function escapeHtml(raw: string): string {
     .replace(/>/g, '&gt;');
 }
 
-function renderTextSegment(segment: string): string {
+export function renderTextSegment(segment: string): string {
   const escaped = escapeHtml(segment);
   return escaped
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(\S(?:[^*\n]*\S)?)\*/g, '<em>$1</em>')
     .replace(/\n/g, '<br />');
 }
 
@@ -125,7 +126,7 @@ function renderMarkdownTablesAndMath(text: string): string {
 
 /**
  * Renders text mixed with inline $...$ or block $$...$$ LaTeX formulas,
- * bold **text**, and Markdown tables using KaTeX offline.
+ * bold **text**, italic *text*, and Markdown tables using KaTeX offline.
  */
 export function MathText({ text, block = false, className = '' }: MathTextProps) {
   const htmlContent = useMemo(() => {
