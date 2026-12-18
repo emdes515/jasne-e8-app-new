@@ -205,7 +205,13 @@ export function GameTile({
   className?: string;
 }) {
   if (content.kind === 'math' || (content.kind === 'text' && content.value.includes('$'))) {
-    return <MathText text={content.value} className={className} />;
+    const suppressScroll = className.includes('overflow-hidden') ? '!overflow-hidden' : '';
+    return (
+      <MathText
+        text={content.value}
+        className={`leading-tight [&_.katex-display]:my-0 [&_.katex-display]:py-0 [&_.katex-display]:overflow-hidden ${suppressScroll} ${className}`.trim()}
+      />
+    );
   }
   if (content.kind === 'svg') {
     const parsed = parseSafeGameSvg(content.value);

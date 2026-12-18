@@ -435,7 +435,7 @@ function drawFittedText(
   strokeColor?: string
 ): void {
   const innerW = Math.max(8, w - 6);
-  const min = Math.max(8.5, maxFont * 0.56);
+  const min = Math.max(9.5, maxFont * 0.58);
   let font = Math.max(min, maxFont);
   const widest = (lines: string[]) => Math.max(...lines.map((l) => ctx.measureText(l).width));
   let lines = [text];
@@ -942,7 +942,6 @@ export class SurferCanvasRenderer {
             gate.outcome,
             gate.correctLane,
             palette,
-            pulseWave,
             isAnswerGate || gate.resolved ? gate.options : null,
             isAnswerGate,
             state.streak,
@@ -1209,7 +1208,6 @@ export class SurferCanvasRenderer {
     pillH: number,
     visual: GateVisual,
     palette: SurferPalette,
-    pulseWave: number,
     label: string,
     options: {
       scale: number;
@@ -1277,7 +1275,7 @@ export class SurferCanvasRenderer {
 
     if (visual === 'active' && options.showComboBadge) {
       ctx.strokeStyle = palette.comboRing;
-      ctx.lineWidth = 2.2 + 0.9 * pulseWave;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.roundRect(left - 2, top - 2, pillW + 4, pillH + lipOffset + 4, r + 2);
       ctx.stroke();
@@ -1303,7 +1301,7 @@ export class SurferCanvasRenderer {
     ctx.stroke();
 
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = visual === 'active' ? 2.1 : visual === 'idle' ? 1.5 : 1.9;
+    ctx.lineWidth = visual === 'active' ? 2.4 : visual === 'idle' ? 1.8 : 2.1;
     ctx.beginPath();
     ctx.roundRect(left, top, pillW, pillH, r);
     ctx.stroke();
@@ -1316,7 +1314,7 @@ export class SurferCanvasRenderer {
         : options.resolvedOutcome === 'miss'
           ? `✕ ${label}`
           : label;
-    drawFittedText(ctx, displayLabel, pillX, pillY, pillW, pillH, pillH * 0.58, textStroke);
+    drawFittedText(ctx, displayLabel, pillX, pillY, pillW, pillH, pillH * 0.6, textStroke);
 
     // 5. Mikrowskaźnik Combo (×1.5 / ×2.0 / ×3.0) lub ostatniej Tarczy (!) nad aktywną kapsułą
     if (options.showComboBadge && options.scale >= 0.42) {
@@ -1374,7 +1372,6 @@ export class SurferCanvasRenderer {
     outcome: 'hit' | 'miss' | undefined,
     correctLane: SurferLane,
     palette: SurferPalette,
-    pulseWave: number,
     answers: readonly string[] | null,
     isAnswerGate: boolean,
     streak: number,
@@ -1408,8 +1405,7 @@ export class SurferCanvasRenderer {
               ? 'active'
               : 'idle';
 
-      const light =
-        visual === 'idle' ? 0.12 + 0.08 * pulseWave : visual === 'active' ? 0.38 + 0.22 * pulseWave : 0.75;
+      const light = visual === 'idle' ? 0.14 : visual === 'active' ? 0.48 : 0.75;
       const top = proj.y - size * 0.94;
       const panelY = top + size * 0.24;
       drawGlow(ctx, GATE_LIGHT[visual], cx, proj.y, size * 0.62, size * 0.16, light * 0.9);
@@ -1425,7 +1421,6 @@ export class SurferCanvasRenderer {
           lane,
           visual,
           palette,
-          pulseWave,
           answers && relZ <= CREST_Z ? answers[lane] : null,
           isAnswerGate,
           resolved,
@@ -1442,15 +1437,15 @@ export class SurferCanvasRenderer {
 
       const showAnswers = Boolean(answers && relZ <= CREST_Z);
       const pillX = showAnswers && isAnswerGate ? cx + (lane - 1) * outward : cx;
-      const basePillW = size * 0.78;
+      const basePillW = size * 0.82;
       const pillW =
         showAnswers && isAnswerGate
-          ? Math.max(basePillW, laneW + outward - 4)
-          : Math.max(basePillW, laneW * 0.88);
-      const minMobileH = isNarrow ? 24 : 21;
+          ? Math.max(basePillW, laneW + outward - 2)
+          : Math.max(basePillW, laneW * 0.92);
+      const minMobileH = isNarrow ? 27 : 25;
       const pillH = showAnswers
-        ? Math.max(size * 0.36, minMobileH * Math.min(1, 0.48 + proj.p * 0.88))
-        : Math.max(size * 0.28, 15 * Math.min(1, 0.45 + proj.p * 0.85));
+        ? Math.max(size * 0.42, minMobileH * Math.min(1, 0.56 + proj.p * 0.85))
+        : Math.max(size * 0.3, 17 * Math.min(1, 0.5 + proj.p * 0.85));
       const pillY = panelY + size * 0.01;
 
       if (showAnswers && isAnswerGate && answers) {
@@ -1470,7 +1465,7 @@ export class SurferCanvasRenderer {
           : resolved && visual === 'miss'
             ? 'miss'
             : undefined;
-      this.drawGatePill(ctx, pillX, pillY, pillW, pillH, visual, palette, pulseWave, label, {
+      this.drawGatePill(ctx, pillX, pillY, pillW, pillH, visual, palette, label, {
         scale: proj.scale,
         showComboBadge: (visual === 'active' || (resolved && visual === 'hit' && outcome === 'hit')) && hasCombo,
         comboMultiplier: comboMult,
@@ -1492,7 +1487,6 @@ export class SurferCanvasRenderer {
     lane: number,
     visual: GateVisual,
     palette: SurferPalette,
-    pulseWave: number,
     answer: string | null,
     isAnswerGate: boolean,
     resolved: boolean,
@@ -1505,12 +1499,12 @@ export class SurferCanvasRenderer {
   ): void {
     const laneW = (proj.halfWidth * 2) / 3;
     const gateH = Math.max(22, 74 * proj.scale);
-    const gateW = laneW * 0.85;
+    const gateW = laneW * 0.88;
     const thickness = Math.max(2.5, 6 * proj.scale);
     const isNarrow = width < 440;
     const lintel = answer
-      ? Math.max(isNarrow ? 25 : 22, 42 * proj.scale)
-      : Math.max(14, 24 * proj.scale);
+      ? Math.max(isNarrow ? 27 : 25, 48 * proj.scale)
+      : Math.max(16, 26 * proj.scale);
     const x = cx - gateW / 2;
     const y = proj.y - gateH;
     const stroke =
@@ -1529,7 +1523,7 @@ export class SurferCanvasRenderer {
     ctx.fill();
 
     const pillX = answer && isAnswerGate ? cx + (lane - 1) * outward : cx;
-    const pillW = answer && isAnswerGate ? Math.max(gateW, laneW + outward - 4) : gateW;
+    const pillW = answer && isAnswerGate ? Math.max(gateW, laneW + outward - 2) : gateW;
     const pillY = y + lintel * 0.5;
 
     if (answer && isAnswerGate) {
@@ -1549,7 +1543,7 @@ export class SurferCanvasRenderer {
         : resolved && visual === 'miss'
           ? 'miss'
           : undefined;
-    this.drawGatePill(ctx, pillX, pillY, pillW, lintel, visual, palette, pulseWave, label, {
+    this.drawGatePill(ctx, pillX, pillY, pillW, lintel, visual, palette, label, {
       scale: proj.scale,
       showComboBadge: (visual === 'active' || (resolved && visual === 'hit' && outcome === 'hit')) && hasCombo,
       comboMultiplier: comboMult,

@@ -17,12 +17,13 @@ import {
   ArrowRight,
   ArrowUp,
   CheckCircle2,
+  Flame,
   Pause,
   Play,
   ShieldCheck,
-  Sparkles,
   X,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import type { LumiMathSurferConfig } from '../../../types/games';
 import { useAppState } from '../../../context/AppStateContext';
@@ -812,17 +813,16 @@ export function LumiMathSurferEngine({
   };
 
   const multiplier = getComboMultiplier(hud.streak);
-  const speedFactor = (hud.speed / Math.max(1, config.baseSpeed)).toFixed(1);
   const activeGate = hud.activeGate;
 
   return (
     <div
       ref={boardRef}
       aria-label="Plansza Lumi Surfer"
-      className="fixed inset-0 z-40 h-[100dvh] w-full min-w-0 overflow-hidden overscroll-none bg-[var(--bg-canvas)] md:relative md:inset-auto md:z-auto md:h-auto md:rounded-[28px] md:border-2 md:border-b-[5px] md:border-[var(--border-subtle)] md:border-b-[var(--border-3d-edge)] md:shadow-[0_6px_0_0_var(--border-3d-edge)]"
+      className="fixed inset-0 z-40 h-[100dvh] w-full min-w-0 overflow-hidden overscroll-none bg-[var(--bg-canvas)] md:relative md:inset-auto md:z-auto md:mx-auto md:h-auto md:max-w-4xl md:rounded-[28px] md:border-2 md:border-b-[5px] md:border-[var(--border-subtle)] md:border-b-[var(--border-3d-edge)] md:shadow-[0_6px_0_0_var(--border-3d-edge)]"
     >
       {/* Pełnoekranowa scena 3D (100dvh na mobile, zintegrowana arena na desktopie) z nakładanym HUD i sterowaniem */}
-      <div className="relative h-full w-full overflow-hidden md:h-[clamp(500px,72dvh,680px)]">
+      <div className="relative h-full w-full overflow-hidden md:h-[min(80dvh,760px)]">
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerDown}
@@ -899,14 +899,14 @@ export function LumiMathSurferEngine({
 
             <div className="flex min-w-0 shrink-0 items-center gap-1 min-[360px]:gap-1.5">
               <span
-                aria-label={`${formatGatesCount(hud.gatesResolved)}, mnożnik combo ${multiplier.toFixed(1)}, tempo ${speedFactor}×`}
+                aria-label={`${formatGatesCount(hud.gatesResolved)}, mnożnik combo ${multiplier.toFixed(1)}`}
                 className="inline-flex min-w-0 shrink items-center gap-1 rounded-full border border-[var(--border-control)]/70 bg-[var(--bg-surface)]/80 px-2 py-1.5 text-[11px] font-extrabold leading-none tabular-nums text-[var(--text-primary)] shadow-md backdrop-blur-md sm:gap-1.5 sm:px-3 sm:text-xs"
               >
                 <span className="truncate min-[380px]:hidden">{hud.gatesResolved} br.</span>
                 <span className="hidden truncate min-[380px]:inline">{formatGatesCount(hud.gatesResolved)}</span>
                 <span aria-hidden="true" className="shrink-0 text-[var(--border-control)]/60">·</span>
                 <span
-                  className={`font-display shrink-0 rounded-full text-[11px] font-extrabold tabular-nums leading-none sm:text-xs ${
+                  className={`font-display inline-flex shrink-0 items-center gap-0.5 rounded-full text-[11px] font-extrabold tabular-nums leading-none sm:text-xs ${
                     hud.streak > 0 && multiplier > 1
                       ? 'bg-[var(--accent-primary)] px-1.5 py-0.5 text-[var(--on-accent)] shadow-[0_1px_0_0_var(--accent-primary-edge)] sm:px-2'
                       : hud.streak > 0
@@ -915,12 +915,9 @@ export function LumiMathSurferEngine({
                   }`}
                 >
                   {hud.streak >= 3 && (
-                    <span className="hidden min-[380px]:inline">🔥 </span>
+                    <Flame aria-hidden="true" className="hidden h-3 w-3 shrink-0 min-[380px]:inline" />
                   )}
                   ×{multiplier.toFixed(1)}
-                </span>
-                <span className="hidden shrink-0 text-[var(--accent-text)] sm:inline">
-                  · {speedFactor}×
                 </span>
                 {state.gameStats.surferBestScore > 0 && (
                   <span className="hidden shrink-0 text-[var(--text-secondary)] md:inline">
@@ -946,40 +943,46 @@ export function LumiMathSurferEngine({
 
           <div className="pointer-events-auto mx-auto w-full min-w-0 max-w-2xl" aria-live="polite">
             <div
-              className={`w-full min-w-0 overflow-hidden rounded-2xl border bg-[var(--bg-surface)]/82 px-3 py-2 shadow-lg backdrop-blur-md transition-colors sm:px-4 sm:py-2.5 ${
+              className={`relative flex min-h-[68px] w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl border bg-[var(--bg-surface)]/82 px-3 py-2 shadow-lg backdrop-blur-md transition-colors sm:min-h-[76px] sm:px-4 sm:py-2.5 ${
                 hud.holding
                   ? 'border-[var(--accent-primary)]/85'
                   : 'border-[var(--border-control)]/65'
               }`}
             >
               {activeGate ? (
-                <>
-                  <p
-                    className="min-w-0 max-w-full break-words text-center font-display text-[13px] font-extrabold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] min-[360px]:text-sm sm:text-base lg:text-lg [&_.katex]:max-w-full [&_.katex]:whitespace-normal"
-                    aria-label={activeGate.promptAria}
-                  >
-                    <MathText text={activeGate.prompt} />
-                  </p>
+                <div className="flex w-full min-w-0 flex-col items-center justify-center">
+                  <div className="flex min-h-[38px] w-full min-w-0 items-center justify-center sm:min-h-[42px]">
+                    <p
+                      className="min-w-0 max-w-full break-words text-center font-display text-[13px] font-extrabold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] min-[360px]:text-sm sm:text-base lg:text-lg [&_.katex]:max-w-full [&_.katex]:whitespace-normal [&_.katex-display]:my-0"
+                      aria-label={activeGate.promptAria}
+                    >
+                      <MathText text={activeGate.prompt} />
+                    </p>
+                  </div>
                   <p
                     role="timer"
-                    hidden={!hud.holding}
-                    className="mt-1 text-center text-[11px] font-bold tabular-nums text-[var(--accent-text)] [overflow-wrap:anywhere] min-[360px]:text-xs sm:text-sm"
+                    aria-hidden={!hud.holding}
+                    className={`mt-0.5 flex h-4 items-center justify-center text-center text-[11px] font-bold leading-none tabular-nums text-[var(--accent-text)] transition-opacity min-[360px]:text-xs ${
+                      hud.holding ? 'opacity-100' : 'pointer-events-none opacity-0'
+                    }`}
                   >
-                    Czas: <span ref={gateTimerRef} className="text-sm font-extrabold min-[360px]:text-base sm:text-lg" /> s · „Biegnij” pomija czekanie
+                    Czas:&nbsp;<span ref={gateTimerRef} className="text-xs font-extrabold min-[360px]:text-sm" />&nbsp;s · „Biegnij” pomija czekanie
                   </p>
                   <div
-                    hidden={!hud.holding}
                     role="presentation"
-                    className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
+                    aria-hidden={!hud.holding}
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 h-1.5 w-full overflow-hidden bg-[var(--border-subtle)] transition-opacity ${
+                      hud.holding ? 'opacity-100' : 'opacity-0'
+                    }`}
                   >
                     <div
                       ref={gateTimerBarRef}
-                      className="h-full w-full origin-left rounded-full bg-[var(--accent-primary)] data-[urgent=true]:bg-[var(--danger)]"
+                      className="h-full w-full origin-left bg-[var(--accent-primary)] data-[urgent=true]:bg-[var(--danger)]"
                     />
                   </div>
-                </>
+                </div>
               ) : (
-                <div className="flex min-h-[44px] min-w-0 flex-col items-center justify-center text-center sm:min-h-[52px]">
+                <div className="flex w-full min-w-0 flex-col items-center justify-center text-center">
                   <p className="max-w-full font-display text-[13px] font-bold text-[var(--text-primary)] [overflow-wrap:anywhere] min-[360px]:text-sm sm:text-base">
                     {hud.ready
                       ? 'Rozpędzamy się. Następna bramka tuż przed Tobą!'
@@ -1021,7 +1024,7 @@ export function LumiMathSurferEngine({
                   ) : tile.kind === 'hit' ? (
                     <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                   ) : (
-                    <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                    <Zap aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                   )}
                   <span className="min-w-0 leading-snug [overflow-wrap:anywhere]">
                     <MathText text={tile.text} />
@@ -1095,17 +1098,6 @@ export function LumiMathSurferEngine({
               </button>
             </div>
           </div>
-
-          {/* Subtelna podpowiedź klawiatury i trybu sesji na desktopie */}
-          <div className="hidden md:flex mx-auto w-full max-w-xl items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-secondary)]">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-control)]/45 bg-[var(--bg-surface)]/70 px-2.5 py-0.5 backdrop-blur-sm">
-              <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
-              {hud.mode === 'verified' ? 'Sesja nagradzana (serwer)' : 'Tryb treningowy'}
-            </span>
-            <span className="rounded-full border border-[var(--border-control)]/45 bg-[var(--bg-surface)]/70 px-2.5 py-0.5 backdrop-blur-sm">
-              Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)
-            </span>
-          </div>
         </div>
 
         {/* Cienka świetlista linia zbliżania się bramki na dole areny */}
@@ -1162,6 +1154,17 @@ export function LumiMathSurferEngine({
             </div>
           </div>
         )}
+      </div>
+
+      {/* Pasek podpowiedzi klawiatury i trybu sesji poniżej areny na desktopie (nie zasłania linijki toru) */}
+      <div className="hidden md:flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[11px] font-medium text-[var(--text-secondary)]">
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
+          {hud.mode === 'verified' ? 'Sesja nagradzana (serwer)' : 'Tryb treningowy'}
+        </span>
+        <span>
+          Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)
+        </span>
       </div>
     </div>
   );

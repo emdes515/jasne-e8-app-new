@@ -242,7 +242,7 @@ export const MEMORY_PAIRS_BY_CHAPTER: Record<MathChapterId, MemoryPair[]> = {
     },
     {
       id: 'ch05_p2',
-      left: { kind: 'math', value: 'Romb o przekątnych $6$ i $10$', ariaLabel: 'romb o przekątnych 6 i 10' },
+      left: { kind: 'text', value: 'Romb o przekątnych 6 i 10', ariaLabel: 'romb o przekątnych 6 i 10' },
       right: { kind: 'math', value: '$P = 30$', ariaLabel: 'pole równe 30' },
       hint: 'Pole rombu to połowa iloczynu przekątnych: 6 · 10 / 2 = 30.',
     },
