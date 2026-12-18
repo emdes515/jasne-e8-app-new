@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTtlCache, __resetRankingCachesForTests } from './route';
+import { createTtlCache, __resetAllTtlCachesForTests as __resetRankingCachesForTests } from '../../../src/lib/ttlCache';
 
 test('TTL cache: cache hit - jeden fetcher call dla wielu wywolan w obrebie TTL', async () => {
   const cache = createTtlCache<number>(300_000);

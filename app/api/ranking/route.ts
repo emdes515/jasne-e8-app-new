@@ -3,6 +3,7 @@ import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
 import { getFirebaseAdminApp } from '../../../src/lib/firebaseAdmin';
 import { getRankForXp } from '../../../src/lib/gamification';
 import { readVerifiedXp, readXpRankingCandidates } from '../../../src/lib/gameRecordsServer';
+import { createTtlCache } from '../../../src/lib/ttlCache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -51,52 +52,8 @@ interface SurferRow extends Omit<PublicSurferEntryDto, 'id' | 'isMe'> {
 
 // --- TTL cache z deduplikacją w locie (in-flight promise) ---
 
-interface CacheEntry<T> {
-  at: number;
-  data: T;
-}
-
-export function createTtlCache<T>(ttlMs: number) {
-  let entry: CacheEntry<T> | null = null;
-  let inflight: Promise<T> | null = null;
-
-  return {
-    async get(fetcher: () => Promise<T>): Promise<T> {
-      const now = Date.now();
-      if (entry && now - entry.at < ttlMs) {
-        return entry.data;
-      }
-      if (inflight) {
-        return inflight;
-      }
-      const promise = fetcher()
-        .then((data) => {
-          entry = { at: Date.now(), data };
-          if (inflight === promise) inflight = null;
-          return data;
-        })
-        .catch((err) => {
-          if (inflight === promise) inflight = null;
-          throw err;
-        });
-      inflight = promise;
-      return promise;
-    },
-    reset() {
-      entry = null;
-      inflight = null;
-    },
-  };
-}
-
 const xpRankingCache = createTtlCache<XpRankingRow[]>(CACHE_TTL_MS);
 const surferRowsCache = createTtlCache<SurferRow[]>(CACHE_TTL_MS);
-
-/** Helper do testów — czyści oba cache'e. */
-export function __resetRankingCachesForTests() {
-  xpRankingCache.reset();
-  surferRowsCache.reset();
-}
 
 const LOADOUT_KEYS = [
   'colorScheme',
