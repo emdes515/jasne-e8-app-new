@@ -9,7 +9,7 @@ import { TactileButton } from '../ui/TactileButton';
 import { STAGGER_ITEM_VARIANTS } from '../../lib/motionPresets';
 
 const TILE_SHADOW =
-  'shadow-[inset_0_0_0_1.5px_var(--tile-ring),0_3px_0_0_var(--tile-edge)]';
+  'shadow-[inset_0_0_0_1.5px_var(--tile-ring),0_2px_0_0_var(--tile-edge)]';
 
 function getTileTone(claimed: boolean, completed: boolean) {
   if (claimed) {
@@ -18,7 +18,7 @@ function getTileTone(claimed: boolean, completed: boolean) {
   if (completed) {
     return 'bg-[var(--accent-primary)]/10 [--tile-ring:var(--accent-primary)] [--tile-edge:var(--accent-primary-edge)]';
   }
-  return 'bg-[var(--bg-elevated)] [--tile-ring:var(--border-subtle)] [--tile-edge:var(--border-3d-edge)]';
+  return 'bg-[var(--bg-elevated)]/85 [--tile-ring:var(--border-subtle)] [--tile-edge:var(--border-3d-edge)]';
 }
 
 const REWARD_BADGE =
@@ -41,20 +41,20 @@ export function DailyChallengesCard() {
     <motion.section
       variants={STAGGER_ITEM_VARIANTS}
       aria-label="Wyzwania na dziś"
-      className="study-panel p-4 sm:p-5"
+      className="min-w-0 rounded-2xl border border-[var(--border-subtle)]/75 bg-[var(--bg-surface)]/70 p-3.5 sm:p-4"
     >
-      {/* Mobile & Tablet (< 1440px): pełne karty wyzwań */}
-      <div className="min-[1440px]:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-4">
+      {/* Mobile & Tablet (< 1440px): podporządkowane karty wyzwań */}
+      <div className="min-[1440px]:hidden min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
+              className="grid size-8 sm:size-9 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-text)]"
               aria-hidden="true"
             >
               <Trophy className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
+              <h2 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
                 Wyzwania na dziś
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
@@ -67,7 +67,7 @@ export function DailyChallengesCard() {
           </span>
         </div>
 
-        <div className="flex flex-col gap-3 pb-[3px]">
+        <div className="flex flex-col gap-2.5 pb-[2px] min-w-0">
           {state.dailyChallenges.map((ch) => {
             const isCompleted = ch.current >= ch.target;
             const pct = Math.min(100, Math.round((ch.current / ch.target) * 100));
@@ -77,11 +77,11 @@ export function DailyChallengesCard() {
               <div
                 key={ch.challengeId}
                 data-state={ch.claimed ? 'claimed' : isCompleted ? 'completed' : 'active'}
-                className={`rounded-xl p-3 space-y-2 ${TILE_SHADOW} ${getTileTone(ch.claimed, isCompleted)}`}
+                className={`min-w-0 rounded-xl p-3 space-y-2 ${TILE_SHADOW} ${getTileTone(ch.claimed, isCompleted)}`}
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 mb-1">
-                    <h3 className="min-w-0 flex-1 basis-[10rem] text-sm font-bold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                    <h3 className="min-w-0 flex-1 basis-[8.5rem] text-sm font-bold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]">
                       {copy.title}
                     </h3>
                     <div className="shrink-0 flex items-center gap-2 text-xs font-bold tabular-nums">
@@ -141,7 +141,7 @@ export function DailyChallengesCard() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
+              className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-text)]"
               aria-hidden="true"
             >
               <Trophy className="w-4 h-4" />
