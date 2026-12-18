@@ -59,10 +59,36 @@ function LumiCoverMascot({
   mood: LumiCoverMood;
   transform: string;
 }) {
+  const uid = useId().replace(/:/g, '');
+  const auraGrad = `${uid}-lumi-aura`;
+  const domeGrad = `${uid}-lumi-dome`;
+
   return (
     <g transform={transform}>
-      {/* Miękka poświata Lumi */}
-      <circle cx="0" cy="-14" r="27" fill="var(--accent-primary)" fillOpacity="0.2" />
+      <defs>
+        <radialGradient id={auraGrad} cx="0.5" cy="0.45" r="0.5">
+          <stop offset="0%" stopColor="var(--brand-logo-highlight)" stopOpacity="0.34" />
+          <stop offset="55%" stopColor="var(--accent-primary)" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={domeGrad} cx="0.36" cy="0.28" r="0.72">
+          <stop offset="0%" stopColor="var(--brand-logo-highlight)" />
+          <stop offset="62%" stopColor="var(--accent-primary)" />
+          <stop offset="100%" stopColor="var(--accent-primary)" />
+        </radialGradient>
+      </defs>
+
+      {/* Wielowarstwowa poświata i pierścień energii Lumi */}
+      <circle cx="0" cy="-14" r="29" fill={`url(#${auraGrad})`} />
+      <circle
+        cx="0"
+        cy="-14"
+        r="23.5"
+        fill="none"
+        stroke="var(--brand-logo-highlight)"
+        strokeOpacity="0.24"
+        strokeWidth="1.1"
+      />
 
       {/* Rączki zależne od nastroju */}
       {mood === 'surfer' && (
@@ -72,10 +98,10 @@ function LumiCoverMascot({
           strokeWidth="2.5"
           strokeLinecap="round"
         >
-          <path d="M -14 -4 Q -21 -8 -23.5 -12.5" />
-          <path d="M 14 -4 Q 21 -8 23.5 -12.5" />
-          <circle cx="-24" cy="-13" r="2.6" fill="var(--accent-primary)" strokeWidth="1.7" />
-          <circle cx="24" cy="-13" r="2.6" fill="var(--accent-primary)" strokeWidth="1.7" />
+          <path d="M -14 -4 Q -21 -7 -24.5 -13.5" />
+          <path d="M 14 -4 Q 21 -9.5 23.5 -15" />
+          <circle cx="-25" cy="-14" r="2.7" fill="var(--brand-logo-highlight)" strokeWidth="1.7" />
+          <circle cx="24" cy="-15.5" r="2.7" fill="var(--brand-logo-highlight)" strokeWidth="1.7" />
         </g>
       )}
       {mood === 'happy' && (
@@ -103,7 +129,7 @@ function LumiCoverMascot({
         </g>
       )}
 
-      {/* Gwint żarówki z 3D cieniem */}
+      {/* Gwint żarówki z 3D cieniem i górnym rantem */}
       <rect
         x="-7.5"
         y="4.5"
@@ -115,49 +141,71 @@ function LumiCoverMascot({
         strokeWidth="1.6"
       />
       <path d="M -4.2 13.5 L 4.2 13.5 L 2.5 16.5 L -2.5 16.5 Z" fill="var(--border-3d-edge)" />
-      <line x1="-5.5" y1="7.8" x2="5.5" y2="9.2" stroke="var(--bg-canvas)" strokeWidth="1.4" strokeLinecap="round" />
-      <line x1="-5" y1="10.6" x2="5" y2="11.6" stroke="var(--bg-canvas)" strokeWidth="1.2" strokeLinecap="round" />
+      <line x1="-5.5" y1="6.2" x2="5.5" y2="6.2" stroke="var(--bg-surface)" strokeOpacity="0.35" strokeWidth="1" strokeLinecap="round" />
+      <line x1="-5.5" y1="8.1" x2="5.5" y2="9.5" stroke="var(--bg-canvas)" strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="-5" y1="10.9" x2="5" y2="11.9" stroke="var(--bg-canvas)" strokeWidth="1.2" strokeLinecap="round" />
 
-      {/* Płomyk na czubku Lumi */}
+      {/* Płomyk na czubku Lumi z wewnętrznym blaskiem */}
       <path
-        d="M 0 -41.5 C 3.8 -36.2, 5 -32, 0 -28.5 C -5 -32, -3.8 -36.2, 0 -41.5 Z"
+        d="M 0 -42 C 4 -36.5, 5.2 -32, 0 -28.5 C -5.2 -32, -4 -36.5, 0 -42 Z"
         fill="var(--brand-logo-highlight)"
         stroke="var(--accent-primary-edge)"
         strokeWidth="1.7"
         strokeLinejoin="round"
       />
+      <path
+        d="M 0 -38.5 C 1.8 -35.5, 2.2 -33, 0 -31 C -2.2 -33, -1.8 -35.5, 0 -38.5 Z"
+        fill="var(--accent-primary)"
+        fillOpacity="0.45"
+      />
 
-      {/* Klosz żarówki Lumi — charakterystyczna kropla */}
+      {/* Klosz żarówki Lumi — charakterystyczna kropla 3D */}
       <path
         d="M -15.2 -3.5 C -19.5 -17.5, -10.5 -27.5, 0 -33.5 C 10.5 -27.5, 19.5 -17.5, 15.2 -3.5 C 13 2, 9 4.5, 8 4.5 L -8 4.5 C -9 4.5, -13 2, -15.2 -3.5 Z"
-        fill="var(--accent-primary)"
+        fill={`url(#${domeGrad})`}
         stroke="var(--accent-primary-edge)"
         strokeWidth="2.1"
         strokeLinejoin="round"
       />
 
-      {/* Spekularny blask 3D na czole i dolna krawędź rim-light */}
+      {/* Wewnętrzny cień 3D z prawej strony i spekularny blask na czole */}
+      <path
+        d="M 11.5 -21.5 C 15.2 -15.5, 15.2 -8.5, 12.2 -2.5"
+        fill="none"
+        stroke="var(--accent-primary-edge)"
+        strokeOpacity="0.25"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M -11.8 -19.5 C -13.5 -14, -13 -8.5, -10.8 -4.5"
+        fill="none"
+        stroke="var(--brand-logo-highlight)"
+        strokeOpacity="0.6"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
       <ellipse
         cx="-6.8"
         cy="-20.5"
-        rx="4.2"
+        rx="4.3"
         ry="2.1"
         transform="rotate(-26 -6.8 -20.5)"
         fill="var(--brand-logo-highlight)"
-        fillOpacity="0.7"
+        fillOpacity="0.78"
       />
       <path
         d="M -9.5 0.5 C -4 3.5, 4 3.5, 9.5 0.5"
         fill="none"
         stroke="var(--brand-logo-highlight)"
-        strokeOpacity="0.5"
+        strokeOpacity="0.55"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
 
       {/* Rumieńce */}
-      <ellipse cx="-9.8" cy="-9.8" rx="3.2" ry="1.8" fill="var(--combo-fire)" fillOpacity="0.36" />
-      <ellipse cx="9.8" cy="-9.8" rx="3.2" ry="1.8" fill="var(--combo-fire)" fillOpacity="0.36" />
+      <ellipse cx="-9.8" cy="-9.8" rx="3.2" ry="1.8" fill="var(--combo-fire)" fillOpacity="0.34" />
+      <ellipse cx="9.8" cy="-9.8" rx="3.2" ry="1.8" fill="var(--combo-fire)" fillOpacity="0.34" />
 
       {/* Brwi dla hyped */}
       {mood === 'hyped' && (
@@ -167,11 +215,13 @@ function LumiCoverMascot({
         </g>
       )}
 
-      {/* Oczy z jasnym błyskiem z palety marki */}
-      <ellipse cx="-5.2" cy="-14.8" rx="2.3" ry="2.8" fill="var(--on-accent)" />
-      <ellipse cx="5.2" cy="-14.8" rx="2.3" ry="2.8" fill="var(--on-accent)" />
-      <circle cx="-5.9" cy="-16" r="0.95" fill="var(--brand-logo-highlight)" />
-      <circle cx="4.5" cy="-16" r="0.95" fill="var(--brand-logo-highlight)" />
+      {/* Oczy z podwójnym błyskiem z palety marki */}
+      <ellipse cx="-5.2" cy="-14.8" rx="2.35" ry="2.85" fill="var(--on-accent)" />
+      <ellipse cx="5.2" cy="-14.8" rx="2.35" ry="2.85" fill="var(--on-accent)" />
+      <circle cx="-6" cy="-16" r="1" fill="var(--brand-logo-highlight)" />
+      <circle cx="4.4" cy="-16" r="1" fill="var(--brand-logo-highlight)" />
+      <circle cx="-4.3" cy="-13.6" r="0.45" fill="var(--brand-logo-highlight)" fillOpacity="0.75" />
+      <circle cx="6.1" cy="-13.6" r="0.45" fill="var(--brand-logo-highlight)" fillOpacity="0.75" />
 
       {/* Uśmiech */}
       {mood === 'happy' ? (
@@ -201,7 +251,13 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
   const skyGrad = `${uid}-surfer-sky`;
   const horizonGlow = `${uid}-surfer-horizon`;
   const trackGrad = `${uid}-surfer-track`;
+  const centerLaneGrad = `${uid}-surfer-center-lane`;
+  const railGlow = `${uid}-surfer-rail`;
+  const centerPortalAura = `${uid}-surfer-portal-aura`;
+  const centerPortalField = `${uid}-surfer-portal-field`;
+  const sidePortalField = `${uid}-surfer-side-field`;
   const beamGrad = `${uid}-surfer-beam`;
+  const boardGrad = `${uid}-surfer-board`;
   const portals = SURFER_PORTALS[subject ?? 'math'];
 
   return (
@@ -217,19 +273,48 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
           <stop offset="55%" stopColor="var(--bg-surface)" />
           <stop offset="100%" stopColor="var(--bg-canvas)" />
         </linearGradient>
-        <radialGradient id={horizonGlow} cx="0.5" cy="0.36" r="0.48">
-          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.22" />
-          <stop offset="55%" stopColor="var(--info)" stopOpacity="0.1" />
+        <radialGradient id={horizonGlow} cx="0.5" cy="0.35" r="0.52">
+          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.24" />
+          <stop offset="52%" stopColor="var(--info)" stopOpacity="0.13" />
           <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={trackGrad} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--info)" stopOpacity="0.22" />
-          <stop offset="45%" stopColor="var(--bg-elevated)" stopOpacity="0.96" />
+          <stop offset="42%" stopColor="var(--bg-elevated)" stopOpacity="0.96" />
           <stop offset="100%" stopColor="var(--bg-surface)" />
         </linearGradient>
+        <linearGradient id={centerLaneGrad} x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stopColor="var(--success)" stopOpacity="0.18" />
+          <stop offset="45%" stopColor="var(--accent-primary)" stopOpacity="0.13" />
+          <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0.03" />
+        </linearGradient>
+        <linearGradient id={railGlow} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--info)" stopOpacity="0.5" />
+          <stop offset="55%" stopColor="var(--info)" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0.95" />
+        </linearGradient>
+        <radialGradient id={centerPortalAura} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stopColor="var(--success)" stopOpacity="0.36" />
+          <stop offset="55%" stopColor="var(--accent-primary)" stopOpacity="0.15" />
+          <stop offset="100%" stopColor="var(--success)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={centerPortalField} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--success)" stopOpacity="0.28" />
+          <stop offset="58%" stopColor="var(--info)" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" stopOpacity="0.9" />
+        </linearGradient>
+        <linearGradient id={sidePortalField} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--info)" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" stopOpacity="0.88" />
+        </linearGradient>
         <linearGradient id={beamGrad} x1="0.5" y1="1" x2="0.5" y2="0">
-          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.72" />
+          <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.78" />
+          <stop offset="60%" stopColor="var(--info)" stopOpacity="0.24" />
           <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={boardGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--bg-surface)" />
+          <stop offset="100%" stopColor="var(--bg-elevated)" />
         </linearGradient>
       </defs>
 
@@ -239,127 +324,185 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
 
       {/* Subtelne punkty gwiazd / iskier w górnej strefie */}
       <circle cx="52" cy="22" r="1.4" fill="var(--text-secondary)" fillOpacity="0.4" />
-      <circle cx="112" cy="16" r="1.2" fill="var(--accent-primary)" fillOpacity="0.55" />
-      <circle cx="246" cy="18" r="1.3" fill="var(--info)" fillOpacity="0.5" />
+      <circle cx="112" cy="16" r="1.3" fill="var(--accent-primary)" fillOpacity="0.6" />
+      <circle cx="246" cy="18" r="1.4" fill="var(--info)" fillOpacity="0.55" />
       <circle cx="312" cy="26" r="1.5" fill="var(--text-secondary)" fillOpacity="0.35" />
 
       {/* Linia horyzontu z miękkim pasmem głębi */}
-      <rect x="0" y="76" width="360" height="5" fill="var(--border-3d-edge)" fillOpacity="0.35" />
-      <line x1="0" y1="77" x2="360" y2="77" stroke="var(--border-subtle)" strokeWidth="1.5" />
+      <rect x="0" y="75" width="360" height="6" fill="var(--info)" fillOpacity="0.1" />
+      <rect x="0" y="77" width="360" height="4" fill="var(--border-3d-edge)" fillOpacity="0.32" />
+      <line x1="0" y1="78" x2="360" y2="78" stroke="var(--border-subtle)" strokeWidth="1.5" />
 
       {/* Bryły 3D na horyzoncie zależne od przedmiotu */}
       {subject === 'polish' ? (
         <>
           {/* Stos książek 3D z grzbietami i zakładką */}
           <g>
-            <rect x="18" y="61" width="48" height="15" rx="2.5" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.6" />
-            <rect x="22" y="64" width="38" height="3" rx="1" fill="var(--border-subtle)" />
-            <rect x="24" y="45" width="40" height="16" rx="2.5" fill="var(--bg-surface)" stroke="var(--info-edge)" strokeWidth="1.6" />
-            <rect x="24" y="45" width="8" height="16" rx="2" fill="var(--info)" fillOpacity="0.28" />
-            <path d="M 52 45 L 52 57 L 55.5 54 L 59 57 L 59 45 Z" fill="var(--accent-primary)" />
+            <rect x="16" y="61" width="48" height="15" rx="2.5" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.6" />
+            <rect x="20" y="64" width="38" height="3" rx="1" fill="var(--border-subtle)" />
+            <rect x="22" y="45" width="40" height="16" rx="2.5" fill="var(--bg-surface)" stroke="var(--info-edge)" strokeWidth="1.6" />
+            <rect x="22" y="45" width="8" height="16" rx="2" fill="var(--info)" fillOpacity="0.28" />
+            <path d="M 50 45 L 50 57 L 53.5 54 L 57 57 L 57 45 Z" fill="var(--accent-primary)" />
           </g>
           {/* Tomy literackie i stalówka */}
           <g>
-            <rect x="292" y="42" width="11" height="34" rx="2" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
-            <rect x="305" y="49" width="11" height="27" rx="2" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
-            <rect x="318" y="45" width="11" height="31" rx="2" fill="var(--bg-surface)" stroke="var(--accent-primary-edge)" strokeWidth="1.5" />
-            <path d="M 336 74 L 341 50 L 346 74 L 341 76 Z" fill="var(--accent-primary)" stroke="var(--accent-primary-edge)" strokeWidth="1.4" />
+            <rect x="294" y="42" width="11" height="34" rx="2" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
+            <rect x="307" y="49" width="11" height="27" rx="2" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
+            <rect x="320" y="45" width="11" height="31" rx="2" fill="var(--bg-surface)" stroke="var(--accent-primary-edge)" strokeWidth="1.5" />
+            <path d="M 338 74 L 343 50 L 348 74 L 343 76 Z" fill="var(--accent-primary)" stroke="var(--accent-primary-edge)" strokeWidth="1.4" />
           </g>
         </>
       ) : subject === 'english' ? (
         <>
           {/* Wieża zegarowa 3D (Big Ben) */}
           <g>
-            <rect x="24" y="38" width="22" height="38" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.6" />
-            <polygon points="46,38 54,42 54,76 46,76" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.4" />
-            <polygon points="22,38 35,18 48,38" fill="var(--accent-primary)" fillOpacity="0.3" stroke="var(--border-3d-edge)" strokeWidth="1.6" strokeLinejoin="round" />
-            <circle cx="35" cy="51" r="6.5" fill="var(--bg-elevated)" stroke="var(--accent-primary-edge)" strokeWidth="1.6" />
-            <polyline points="35,47 35,51 38,52.5" fill="none" stroke="var(--text-primary)" strokeWidth="1.4" strokeLinecap="round" />
+            <rect x="22" y="38" width="22" height="38" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.6" />
+            <polygon points="44,38 52,42 52,76 44,76" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.4" />
+            <polygon points="20,38 33,18 46,38" fill="var(--accent-primary)" fillOpacity="0.3" stroke="var(--border-3d-edge)" strokeWidth="1.6" strokeLinejoin="round" />
+            <circle cx="33" cy="51" r="6.5" fill="var(--bg-elevated)" stroke="var(--accent-primary-edge)" strokeWidth="1.6" />
+            <polyline points="33,47 33,51 36,52.5" fill="none" stroke="var(--text-primary)" strokeWidth="1.4" strokeLinecap="round" />
           </g>
           {/* Maszt z flagą i walizką podróżną 3D */}
           <g>
-            <line x1="296" y1="26" x2="296" y2="76" stroke="var(--border-3d-edge)" strokeWidth="2" />
-            <rect x="296" y="28" width="32" height="20" rx="2" fill="var(--bg-surface)" stroke="var(--info-edge)" strokeWidth="1.5" />
-            <line x1="296" y1="28" x2="328" y2="48" stroke="var(--danger)" strokeWidth="2" />
-            <line x1="296" y1="48" x2="328" y2="28" stroke="var(--danger)" strokeWidth="2" />
-            <line x1="312" y1="28" x2="312" y2="48" stroke="var(--danger)" strokeWidth="3" />
-            <line x1="296" y1="38" x2="328" y2="38" stroke="var(--danger)" strokeWidth="3" />
-            <rect x="308" y="59" width="26" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
-            <path d="M 317 59 L 317 55 L 325 55 L 325 59" fill="none" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
+            <line x1="298" y1="26" x2="298" y2="76" stroke="var(--border-3d-edge)" strokeWidth="2" />
+            <rect x="298" y="28" width="32" height="20" rx="2" fill="var(--bg-surface)" stroke="var(--info-edge)" strokeWidth="1.5" />
+            <line x1="298" y1="28" x2="330" y2="48" stroke="var(--danger)" strokeWidth="2" />
+            <line x1="298" y1="48" x2="330" y2="28" stroke="var(--danger)" strokeWidth="2" />
+            <line x1="314" y1="28" x2="314" y2="48" stroke="var(--danger)" strokeWidth="3" />
+            <line x1="298" y1="38" x2="330" y2="38" stroke="var(--danger)" strokeWidth="3" />
+            <rect x="310" y="59" width="26" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
+            <path d="M 319 59 L 319 55 L 327 55 L 327 59" fill="none" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
           </g>
         </>
       ) : (
         <>
           {/* Ostrosłup 3D po lewej */}
           <g>
-            <polygon points="18,76 42,38 52,76" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.6" strokeLinejoin="round" />
-            <polygon points="42,38 66,76 52,76" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.6" strokeLinejoin="round" />
-            <line x1="42" y1="38" x2="42" y2="76" stroke="var(--accent-primary)" strokeWidth="1.3" strokeDasharray="3 3" />
+            <polygon points="16,76 40,38 50,76" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.6" strokeLinejoin="round" />
+            <polygon points="40,38 64,76 50,76" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.6" strokeLinejoin="round" />
+            <line x1="40" y1="38" x2="40" y2="76" stroke="var(--accent-primary)" strokeWidth="1.3" strokeDasharray="3 3" />
           </g>
           {/* Graniastosłup 3D po prawej */}
           <g>
-            <polygon points="294,45 316,45 325,38 303,38" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.5" strokeLinejoin="round" />
-            <rect x="294" y="45" width="22" height="31" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
-            <polygon points="316,45 325,38 325,69 316,76" fill="var(--info)" fillOpacity="0.18" stroke="var(--border-3d-edge)" strokeWidth="1.5" strokeLinejoin="round" />
-            <line x1="294" y1="45" x2="316" y2="76" stroke="var(--border-subtle)" strokeWidth="1.2" strokeDasharray="3 3" />
+            <polygon points="296,45 318,45 327,38 305,38" fill="var(--bg-elevated)" stroke="var(--border-3d-edge)" strokeWidth="1.5" strokeLinejoin="round" />
+            <rect x="296" y="45" width="22" height="31" fill="var(--bg-surface)" stroke="var(--border-3d-edge)" strokeWidth="1.5" />
+            <polygon points="318,45 327,38 327,69 318,76" fill="var(--info)" fillOpacity="0.18" stroke="var(--border-3d-edge)" strokeWidth="1.5" strokeLinejoin="round" />
+            <line x1="296" y1="45" x2="318" y2="76" stroke="var(--border-subtle)" strokeWidth="1.2" strokeDasharray="3 3" />
           </g>
         </>
       )}
 
-      {/* Krawężniki 3D i perspektywa 3-torowej bieżni */}
-      <polygon points="108,77 118,77 22,220 8,220" fill="var(--info-edge)" fillOpacity="0.45" />
-      <polygon points="242,77 252,77 352,220 338,220" fill="var(--info-edge)" fillOpacity="0.45" />
-      <polygon points="118,77 242,77 338,220 22,220" fill={`url(#${trackGrad})`} />
-      <polygon points="159,77 201,77 232,220 128,220" fill="var(--accent-primary)" fillOpacity="0.1" />
+      {/* Dynamiczne szyny prędkości 3D (krawężniki, ściany boczne i perspektywa 3-torowej bieżni) */}
+      <polygon points="105,78 99,83 -7,220 0,220" fill="var(--border-3d-edge)" fillOpacity="0.72" />
+      <polygon points="255,78 261,83 367,220 360,220" fill="var(--border-3d-edge)" fillOpacity="0.72" />
+      <polygon points="105,78 116,78 18,220 0,220" fill="var(--bg-elevated)" stroke="var(--info-edge)" strokeOpacity="0.45" strokeWidth="1" />
+      <polygon points="244,78 255,78 360,220 342,220" fill="var(--bg-elevated)" stroke="var(--info-edge)" strokeOpacity="0.45" strokeWidth="1" />
 
-      {/* Krawędzie i linie podziału torów */}
-      <line x1="118" y1="77" x2="22" y2="220" stroke="var(--info)" strokeWidth="2.4" strokeOpacity="0.85" />
-      <line x1="242" y1="77" x2="338" y2="220" stroke="var(--info)" strokeWidth="2.4" strokeOpacity="0.85" />
+      {/* Główna powierzchnia bieżni i pas środkowy */}
+      <polygon points="116,78 244,78 342,220 18,220" fill={`url(#${trackGrad})`} />
+      <polygon points="158.7,78 201.3,78 233.9,220 126.1,220" fill={`url(#${centerLaneGrad})`} />
+
+      {/* Wewnętrzne skosy 3D szyn prędkości */}
+      <polygon points="116,78 120,83 25,220 18,220" fill="var(--info-edge)" fillOpacity="0.48" />
+      <polygon points="244,78 240,83 335,220 342,220" fill="var(--info-edge)" fillOpacity="0.48" />
+
+      {/* Świetliste krawędzie szyn prędkości + refleks */}
+      <line x1="116" y1="78" x2="18" y2="220" stroke={`url(#${railGlow})`} strokeWidth="2.8" strokeLinecap="round" />
+      <line x1="244" y1="78" x2="342" y2="220" stroke={`url(#${railGlow})`} strokeWidth="2.8" strokeLinecap="round" />
+      <line x1="114.5" y1="78" x2="15" y2="220" stroke="var(--brand-logo-highlight)" strokeOpacity="0.45" strokeWidth="1" />
+      <line x1="245.5" y1="78" x2="345" y2="220" stroke="var(--brand-logo-highlight)" strokeOpacity="0.45" strokeWidth="1" />
+
+      {/* Rytmiczne znaczniki prędkości na krawężnikach szyn */}
+      <g stroke="var(--info)" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round">
+        <line x1="95" y1="100" x2="103" y2="100" />
+        <line x1="78" y1="122" x2="88" y2="122" />
+        <line x1="58" y1="148" x2="70" y2="148" />
+        <line x1="34" y1="180" x2="48" y2="180" />
+        <line x1="257" y1="100" x2="265" y2="100" />
+        <line x1="272" y1="122" x2="282" y2="122" />
+        <line x1="290" y1="148" x2="302" y2="148" />
+        <line x1="312" y1="180" x2="326" y2="180" />
+      </g>
+
+      {/* Perspektywiczne linie podziału torów */}
       <line
-        x1="159"
-        y1="77"
-        x2="128"
+        x1="158.7"
+        y1="78"
+        x2="126.1"
+        y2="220"
+        stroke="var(--info)"
+        strokeOpacity="0.24"
+        strokeWidth="2.8"
+      />
+      <line
+        x1="201.3"
+        y1="78"
+        x2="233.9"
+        y2="220"
+        stroke="var(--info)"
+        strokeOpacity="0.24"
+        strokeWidth="2.8"
+      />
+      <line
+        x1="158.7"
+        y1="78"
+        x2="126.1"
         y2="220"
         stroke="var(--border-subtle)"
         strokeWidth="1.6"
         strokeDasharray="7 6"
       />
       <line
-        x1="201"
-        y1="77"
-        x2="232"
+        x1="201.3"
+        y1="78"
+        x2="233.9"
         y2="220"
         stroke="var(--border-subtle)"
         strokeWidth="1.6"
         strokeDasharray="7 6"
       />
 
-      {/* Poprzeczne znaczniki głębi i szewron prędkości na torze środkowym */}
-      <line x1="94" y1="112" x2="266" y2="112" stroke="var(--border-subtle)" strokeOpacity="0.65" strokeWidth="1.1" />
-      <line x1="68" y1="150" x2="292" y2="150" stroke="var(--border-subtle)" strokeOpacity="0.55" strokeWidth="1.2" />
-      <line x1="38" y1="192" x2="322" y2="192" stroke="var(--border-subtle)" strokeOpacity="0.45" strokeWidth="1.3" />
-      <polyline points="170,129 180,122 190,129" fill="none" stroke="var(--accent-primary)" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Geometryczne żebra głębi toru i szewrony prędkości */}
+      <line x1="106" y1="92" x2="254" y2="92" stroke="var(--border-subtle)" strokeOpacity="0.55" strokeWidth="1" />
+      <line x1="95" y1="108" x2="265" y2="108" stroke="var(--border-subtle)" strokeOpacity="0.55" strokeWidth="1.1" />
+      <line x1="81" y1="128" x2="279" y2="128" stroke="var(--border-subtle)" strokeOpacity="0.5" strokeWidth="1.2" />
+      <line x1="63" y1="154" x2="297" y2="154" stroke="var(--border-subtle)" strokeOpacity="0.45" strokeWidth="1.3" />
+      <line x1="41" y1="186" x2="319" y2="186" stroke="var(--border-subtle)" strokeOpacity="0.38" strokeWidth="1.4" />
+      <polyline points="171,123 180,116 189,123" fill="none" stroke="var(--success)" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="168,139 180,130 192,139" fill="none" stroke="var(--accent-primary)" strokeOpacity="0.5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* 3 geometryczne portale 3D bramek z dolną podstawą i filarami */}
+      {/* 3 geometryczne portale 3D bramek z poświatą na torze */}
       {/* Lewy portal */}
       <g>
+        <ellipse cx="103" cy="105" rx="28" ry="5" fill="var(--info)" fillOpacity="0.14" />
         <rect x="78" y="96" width="8" height="10" rx="2" fill="var(--info-edge)" />
         <rect x="120" y="96" width="8" height="10" rx="2" fill="var(--info-edge)" />
         <rect x="73" y="61" width="60" height="42" rx="10" fill="var(--info-edge)" />
         <rect
           x="73"
-          y="57"
+          y="56"
           width="60"
           height="42"
           rx="10"
           fill="var(--bg-surface)"
           stroke="var(--info)"
-          strokeWidth="2"
+          strokeWidth="2.1"
         />
-        <rect x="78" y="62" width="50" height="32" rx="6" fill="var(--bg-elevated)" fillOpacity="0.7" />
+        <rect
+          x="78"
+          y="61"
+          width="50"
+          height="32"
+          rx="6.5"
+          fill={`url(#${sidePortalField})`}
+          stroke="var(--info)"
+          strokeOpacity="0.35"
+          strokeWidth="1"
+        />
+        <path d="M 85 58 H 121" stroke="var(--brand-logo-highlight)" strokeOpacity="0.35" strokeWidth="1.5" strokeLinecap="round" />
         <text
           x="103"
-          y="84"
+          y="83"
           textAnchor="middle"
           fontSize="15.5"
           fontWeight="800"
@@ -372,23 +515,35 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
 
       {/* Prawy portal */}
       <g>
+        <ellipse cx="257" cy="105" rx="28" ry="5" fill="var(--info)" fillOpacity="0.14" />
         <rect x="232" y="96" width="8" height="10" rx="2" fill="var(--info-edge)" />
         <rect x="274" y="96" width="8" height="10" rx="2" fill="var(--info-edge)" />
         <rect x="227" y="61" width="60" height="42" rx="10" fill="var(--info-edge)" />
         <rect
           x="227"
-          y="57"
+          y="56"
           width="60"
           height="42"
           rx="10"
           fill="var(--bg-surface)"
           stroke="var(--info)"
-          strokeWidth="2"
+          strokeWidth="2.1"
         />
-        <rect x="232" y="62" width="50" height="32" rx="6" fill="var(--bg-elevated)" fillOpacity="0.7" />
+        <rect
+          x="232"
+          y="61"
+          width="50"
+          height="32"
+          rx="6.5"
+          fill={`url(#${sidePortalField})`}
+          stroke="var(--info)"
+          strokeOpacity="0.35"
+          strokeWidth="1"
+        />
+        <path d="M 239 58 H 275" stroke="var(--brand-logo-highlight)" strokeOpacity="0.35" strokeWidth="1.5" strokeLinecap="round" />
         <text
           x="257"
-          y="84"
+          y="83"
           textAnchor="middle"
           fontSize="15.5"
           fontWeight="800"
@@ -399,36 +554,42 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
         </text>
       </g>
 
-      {/* Środkowy portal (aktywny/poprawny) z cokołem 3D i belką statusu */}
+      {/* Środkowy portal (aktywny/poprawny) z wyraźną poświatą 3D, cokołem i belką statusu */}
       <g>
-        <rect x="152" y="94" width="10" height="11" rx="2.5" fill="var(--success-edge)" />
-        <rect x="198" y="94" width="10" height="11" rx="2.5" fill="var(--success-edge)" />
-        <rect x="146" y="52" width="68" height="48" rx="11" fill="var(--success-edge)" />
+        <ellipse cx="180" cy="71" rx="58" ry="38" fill={`url(#${centerPortalAura})`} />
+        <ellipse cx="180" cy="107" rx="38" ry="7.5" fill="var(--success)" fillOpacity="0.22" />
+        <rect x="151" y="94" width="10" height="12" rx="2.5" fill="var(--success-edge)" />
+        <rect x="199" y="94" width="10" height="12" rx="2.5" fill="var(--success-edge)" />
+        <rect x="145" y="51" width="70" height="50" rx="12" fill="var(--success-edge)" />
         <rect
-          x="146"
-          y="47"
-          width="68"
-          height="48"
-          rx="11"
+          x="145"
+          y="45"
+          width="70"
+          height="50"
+          rx="12"
           fill="var(--bg-surface)"
           stroke="var(--success)"
-          strokeWidth="2.5"
+          strokeWidth="2.6"
         />
         <rect
-          x="151"
-          y="52"
-          width="58"
-          height="38"
-          rx="7"
-          fill="var(--success)"
-          fillOpacity="0.14"
+          x="150"
+          y="50"
+          width="60"
+          height="40"
+          rx="8"
+          fill={`url(#${centerPortalField})`}
+          stroke="var(--success-text)"
+          strokeOpacity="0.45"
+          strokeWidth="1.2"
         />
-        <rect x="166" y="43" width="28" height="6" rx="3" fill="var(--success)" />
+        <path d="M 157 47.2 H 203" stroke="var(--brand-logo-highlight)" strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round" />
+        <rect x="164" y="40" width="32" height="7" rx="3.5" fill="var(--success)" />
+        <path d="M 169 42.2 H 191" stroke="var(--brand-logo-highlight)" strokeOpacity="0.65" strokeWidth="1.4" strokeLinecap="round" />
         <text
           x="180"
-          y="77"
+          y="76"
           textAnchor="middle"
-          fontSize="16.5"
+          fontSize="17"
           fontWeight="800"
           fill="var(--success-text)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
@@ -437,13 +598,22 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
         </text>
       </g>
 
-      {/* Smuga świetlna za deskolotką */}
-      <polygon points="166,184 194,184 210,220 150,220" fill={`url(#${beamGrad})`} />
+      {/* Smuga świetlna i linie pędu za deskolotką */}
+      <polygon points="164,183 196,183 216,220 144,220" fill={`url(#${beamGrad})`} />
+      <line x1="172" y1="185" x2="164" y2="220" stroke="var(--brand-logo-highlight)" strokeOpacity="0.52" strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="188" y1="185" x2="196" y2="220" stroke="var(--brand-logo-highlight)" strokeOpacity="0.52" strokeWidth="1.6" strokeLinecap="round" />
+      <g strokeLinecap="round">
+        <line x1="130" y1="152" x2="122" y2="171" stroke="var(--info)" strokeOpacity="0.5" strokeWidth="1.6" />
+        <line x1="138" y1="163" x2="133" y2="179" stroke="var(--accent-primary)" strokeOpacity="0.55" strokeWidth="1.6" />
+        <line x1="230" y1="152" x2="238" y2="171" stroke="var(--info)" strokeOpacity="0.5" strokeWidth="1.6" />
+        <line x1="222" y1="163" x2="227" y2="179" stroke="var(--accent-primary)" strokeOpacity="0.55" strokeWidth="1.6" />
+      </g>
 
       {/* Deskolotka 3D i sylwetka Lumi na środkowym torze */}
       <g transform="translate(180 160)">
         {/* Cień na torze */}
-        <ellipse cx="0" cy="29" rx="32" ry="6.5" fill="var(--border-3d-edge)" fillOpacity="0.6" />
+        <ellipse cx="0" cy="29" rx="34" ry="7" fill="var(--border-3d-edge)" fillOpacity="0.58" />
+        <ellipse cx="0" cy="28" rx="22" ry="4" fill="var(--info)" fillOpacity="0.2" />
 
         {/* Korpus deskolotki 3D */}
         <path
@@ -452,12 +622,13 @@ function SurferArtwork({ uid, subject, className }: ArtworkInnerProps) {
         />
         <path
           d="M -29 15 L 29 15 L 23 22 L -23 22 Z"
-          fill="var(--bg-elevated)"
+          fill={`url(#${boardGrad})`}
           stroke="var(--info)"
           strokeWidth="2"
           strokeLinejoin="round"
         />
-        <line x1="-17" y1="18.5" x2="17" y2="18.5" stroke="var(--accent-primary)" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="-18" y1="18.5" x2="18" y2="18.5" stroke="var(--accent-primary)" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="-8" y1="18.5" x2="8" y2="18.5" stroke="var(--brand-logo-highlight)" strokeWidth="1.4" strokeLinecap="round" />
 
         <LumiCoverMascot mood="surfer" transform="translate(0 -1) scale(1.06)" />
       </g>
