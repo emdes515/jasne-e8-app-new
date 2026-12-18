@@ -107,7 +107,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **Arkusz** wskazuje zadania po identyfikatorach. Próba ucznia przechowuje tryb, przedmiot i wynik.
 - **Sesja Surfera** łączy gracza z parametrami biegu i rozliczeniem. Statystyki gier obejmują również treningi.
 
-#### Zmiany w falach 27–34B
+#### Zmiany w falach 27–35B
 
 - **FR-27.** W lekcji kolejne poprawne odpowiedzi uruchamiają oznaczenia „Seria x2”, „Seria x3” i „Seria x4+”. Błąd lub 90 sekund bez odpowiedzi kończy serię. Baner „Twoja liga XP” w rankingu pokazuje postęp i brakujące XP dla pięciu rang. Progi to Nowicjusz E8 (0), Tropiciel (500), Taktyk (1500), Mistrz E8 (3500) i Legenda E8 (7000). Na ostatnim poziomie uczeń widzi pełny pasek i potwierdzenie najwyższej rangi. Przycisk prowadzi do Nauki.
 - **FR-28.** Gość widzi wskazówkę i zachętę do logowania. Zalogowany uczeń na darmowym planie ma trzy pytania do Lumi dziennie. Po odpowiedzi HTTP 403 z kodem `pro_required` komponent `LessonTutorChatSheet` pokazuje kartę Pass E8 Pro. Uczeń może wpisać kod w Profilu lub otworzyć `/pro`, porównać plany i przejść do zapisu na listę oczekujących.
@@ -121,6 +121,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-33A.** W `ProfileShopView` obie zakładki mają co najmniej 46 px wysokości. Przy szerokości 320 px etykiety „Profil” i „Sklep Lumi” mieszczą się w całości w jednym wierszu. Licznik monet na zakładce sklepu pojawia się od 380 px.
 - **FR-33B.** Gdy działy i paczka arkuszy `cke_sheets_math` ładują się równolegle, pierwszy odczyt sprawdza dostęp do Firestore dla obu rodzajów paczek. Po odmowie pozostałe żądania korzystają z dostępnych danych lokalnych. Po potwierdzeniu dostępu każde pobiera własną paczkę.
 - **FR-34B.** Karta wyniku 3D w `TaskResult` ma dolny cień o wysokości 3 px. Nagłówek i kolor rozróżniają poprawną odpowiedź, odpowiedź do poprawy, częściowe punkty i porównanie z kluczem bez oceny. Odznaka „+N XP” pojawia się wyłącznie dla `xpAwarded > 0`. Czytnik ekranu odczytuje liczbę zdobytych punktów doświadczenia.
+- **FR-35A.** Komponent `TaskResult` pokazuje odznakę „+N” z ikoną monety tylko wtedy, gdy `coinsEarned > 0`. Czytnik ekranu odczytuje liczbę zdobytych monet. Brak wartości oznacza zero monet.
 
 ## Kryteria sukcesu
 
@@ -142,7 +143,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 ### Architektura i infrastruktura
 
-- Główny widok PWA używa `viewport-fit=cover` i uwzględnia bezpieczne marginesy ekranu. Znaczniki `theme-color` odpowiadają systemowym preferencjom jasnego i ciemnego motywu.
+- Główny widok PWA używa `viewport-fit=cover` (ustawienie `viewportFit` w `app/layout.tsx`, fala 35B) i uwzględnia bezpieczne marginesy ekranu. Znaczniki `theme-color` odpowiadają systemowym preferencjom jasnego i ciemnego motywu.
 - Produkcyjny Service Worker zapisuje wybrane zasoby statyczne podczas ich pobierania. Przy braku sieci zwraca dla nawigacji komunikat po polsku (HTTP 503). Nie zapisuje dokumentów nawigacji ani odpowiedzi API. Pełne uruchomienie lekcji offline i natywne kompilacje Capacitor pozostają poza zakresem tej wersji.
 - Aplikacja przeglądarkowa jest projektowana najpierw na telefony (`320 px`, `390 px`) i desktop (`1440 px`), z myślą o docelowym opakowaniu Capacitor iOS/Android. Korzysta z Next.js 15, React 19, TypeScript i Tailwind CSS 4. Wdrożenia obsługuje Vercel.
 - Spójność wizualna Tactile 3D w motywach Nocturne Dark i Solar Light opiera się na tokenach CSS i płynnym obrysie 3D przez `box-shadow` (`shadow-[0_3px_0_0_...]`, `shadow-[0_4px_0_0_...]`, `shadow-[0_5px_0_0_...]`) zamiast nierównego `border-b-4`, bez przycinania narożników. Obsługa bezpiecznych stref i dotyku pod Capacitor wykorzystuje `env(safe-area-inset-top)` w `TopHud.tsx`, `env(safe-area-inset-bottom)` i `touch-manipulation` w `BottomTabBar.tsx` oraz `overscroll-behavior-y: contain` i `-webkit-tap-highlight-color: transparent` w `app/globals.css`.
