@@ -26,11 +26,11 @@ export function TaskVisualBox({ visual }: TaskVisualBoxProps) {
     const safeSvg = sanitizeInlineSvg(visual.ref);
     if (!safeSvg) return null;
     return (
-      <figure className="my-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1220] p-2">
+      <figure className="my-2 min-w-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1220] shadow-[0_3px_0_0_var(--border-3d-edge)] p-2">
         <div
           role="img"
           aria-label={visual.alt}
-          className="mx-auto w-full max-w-[520px]"
+          className="mx-auto w-full min-w-0 max-w-[min(520px,100%)] [&>svg]:mx-auto [&>svg]:h-auto [&>svg]:max-w-full"
           dangerouslySetInnerHTML={{ __html: safeSvg }}
         />
       </figure>
@@ -39,13 +39,13 @@ export function TaskVisualBox({ visual }: TaskVisualBoxProps) {
 
   if (visual.kind === 'storage_image' && visual.ref) {
     return (
-      <figure className="my-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1220] p-2">
+      <figure className="my-2 min-w-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0B1220] shadow-[0_3px_0_0_var(--border-3d-edge)] p-2">
         {/* Adresy z paczek treści mają zmienne hosty i nie zawierają wymiarów obrazu. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={visual.ref}
           alt={visual.alt}
-          className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+          className="mx-auto max-h-72 w-auto max-w-full min-w-0 rounded-lg object-contain"
           loading="lazy"
         />
       </figure>
