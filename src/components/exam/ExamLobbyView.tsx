@@ -4,11 +4,15 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BookOpen,
+  CheckCheck,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   PenLine,
   Coins,
   FileText,
+  Headphones,
   History,
   ListChecks,
   Loader2,
@@ -16,6 +20,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Zap,
 } from 'lucide-react';
 import { TactileButton } from '../ui/TactileButton';
 import { useAppState } from '../../context/AppStateContext';
@@ -52,7 +57,8 @@ import { TaskBankBrowserView } from './TaskBankBrowserView';
 import { getWeeklyExamGoals } from '../../data/dailyChallengesPool';
 import { MATH_PRACTICE_TASKS, orderPracticeTasks } from '../../data/mathExamMock';
 import { hashPlayerDay } from '../../lib/playerDay';
-import { buildSubjectTaskPool, dedupeTasks } from './examFilters';
+import { buildSubjectTaskPool, dedupeTasks, selectMiniExamTasks } from './examFilters';
+import { getLocalLanguageTaskPool } from '../../data/localLanguageLessons';
 import { formatPolishTaskCount, formatSheetPresentation } from '../../lib/sheetPresentation';
 
 const ExamRunnerView = dynamic(
@@ -86,6 +92,100 @@ const EXAM_TABS: Array<{
 ];
 
 const HISTORY_VISIBLE_LIMIT = 5;
+
+type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
+
+interface QuickSet {
+  id: string;
+  title: string;
+  description: string;
+  icon: IconComponent;
+  tasks: TaskDefinition[];
+  minutes: number;
+}
+
+const TRUE_FALSE_TYPES: ReadonlySet<TaskDefinition['type']> = new Set([
+  'true_false',
+  'true_false_multi',
+  'dual_choice',
+  'choice_with_reason',
+]);
+
+function estimateMinutes(taskCount: number, minutesPerTask: number): number {
+  return Math.max(10, Math.round((taskCount * minutesPerTask) / 5) * 5);
+}
+
+/**
+ * Gotowe zestawy do jednego kliknięcia, układane z już wylosowanej puli propozycji.
+ * Zestaw bez zadań w puli nie trafia na listę, więc każdy kafel da się uruchomić.
+ */
+function buildQuickSets(pool: readonly TaskDefinition[], subjectId: SubjectId): QuickSet[] {
+  const isLanguage = subjectId !== 'math';
+  const sets: QuickSet[] = [];
+  const push = (
+    id: string,
+    title: string,
+    description: string,
+    icon: IconComponent,
+    tasks: TaskDefinition[],
+    minutesPerTask: number,
+  ) => {
+    if (tasks.length === 0) return;
+    sets.push({ id, title, description, icon, tasks, minutes: estimateMinutes(tasks.length, minutesPerTask) });
+  };
+
+  push(
+    'warmup',
+    'Rozgrzewka E8',
+    'Pięć zadań na start: zamknięte i, jeśli są w puli, jedno otwarte.',
+    Zap,
+    selectMiniExamTasks(pool, 5),
+    3,
+  );
+  if (pool.length >= 8) {
+    push(
+      'mini8',
+      'Mini-arkusz na osiem zadań',
+      'Dłuższa seria z większą różnorodnością typów zadań.',
+      ClipboardList,
+      selectMiniExamTasks(pool, 8),
+      3,
+    );
+  }
+  push(
+    'reading',
+    'Czytanie ze zrozumieniem',
+    'Zadania oparte na fragmencie tekstu, który masz przed oczami.',
+    BookOpen,
+    pool.filter((task) => task.passage).slice(0, 3),
+    4,
+  );
+  push(
+    'listening',
+    'Słuchanie',
+    'Zadania z nagraniem audio. Transkrypcję otworzysz po odpowiedzi.',
+    Headphones,
+    pool.filter((task) => task.audioUrl).slice(0, 3),
+    4,
+  );
+  push(
+    'truefalse',
+    'Prawda, fałsz i uzasadnienia',
+    'Oceń zdania albo wybierz odpowiedź razem z uzasadnieniem.',
+    CheckCheck,
+    pool.filter((task) => TRUE_FALSE_TYPES.has(task.type)).slice(0, 5),
+    2,
+  );
+  push(
+    'open',
+    isLanguage ? 'Zadania pisemne' : 'Zadania otwarte',
+    'Odpowiadasz własnymi słowami, a Lumi sprawdza pracę w tle.',
+    PenLine,
+    pool.filter((task) => task.type === 'open').slice(0, 2),
+    10,
+  );
+  return sets;
+}
 
 function subjectLabel(subjectId: SubjectId): string {
   if (subjectId === 'polish') return 'Język polski';
@@ -143,10 +243,12 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   const subjectName = subjectLabel(state.activeSubject);
   const [shuffleCount, setShuffleCount] = useState(0);
   const baseTasks = buildSubjectTaskPool(state.activeSubject);
+  // Matematyka dokłada ćwiczenia lokalne, PL i EN zestaw zapasowy, więc lobby nie czeka na chmurę.
   const subjectTasks = state.activeSubject === 'math'
     ? dedupeTasks([...baseTasks, ...MATH_PRACTICE_TASKS])
-    : baseTasks;
+    : dedupeTasks([...baseTasks, ...getLocalLanguageTaskPool(state.activeSubject)]);
   const proposals = orderPracticeTasks(subjectTasks, hashPlayerDay(state.currentPlayerDay) + shuffleCount);
+  const quickSets = buildQuickSets(proposals, state.activeSubject);
   const weeklyGoals = getWeeklyExamGoals(state.currentPlayerDay, state.examHistory);
   const overviewRef = useRef<HTMLElement>(null);
   const [recommendation, setRecommendation] = useState<{ id?: string; revision: number }>({ revision: 0 });
@@ -213,7 +315,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
     const presentation = formatSheetPresentation(sheet, resolved.length);
     launchExam({
       title: presentation.title,
-      subtitle: `${presentation.sessionSubtitle} · ${presentation.metaSummary}`,
+      subtitle: `${presentation.sessionSubtitle}, ${presentation.metaSummary}`,
       tasks: resolved,
       durationMinutes: presentation.durationMinutes,
       mode: 'cke_sheet',
@@ -234,17 +336,27 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   function startTaskSet(tasks: TaskDefinition[], title: string) {
     launchExam({
       title,
-      subtitle: `${formatPolishTaskCount(tasks.length)} · ${tasks.length > 1 ? 20 : 10} min · bez utraty serc`,
+      subtitle: `${formatPolishTaskCount(tasks.length)}, ${tasks.length > 1 ? 20 : 10} min, bez utraty serc`,
       tasks,
       durationMinutes: tasks.length > 1 ? 20 : 10,
       mode: tasks.length > 1 ? 'mini_exam' : 'task_bank_single',
     });
   }
 
+  function startQuickSet(set: QuickSet) {
+    launchExam({
+      title: set.title,
+      subtitle: `${formatPolishTaskCount(set.tasks.length)}, ${set.minutes} min, bez utraty serc`,
+      tasks: set.tasks,
+      durationMinutes: set.minutes,
+      mode: set.tasks.length > 1 ? 'mini_exam' : 'task_bank_single',
+    });
+  }
+
   function startSingleTask(task: TaskDefinition) {
     launchExam({
-      title: `Zadanie · ${task.topicTag}`,
-      subtitle: '1 zadanie · 10 min · bez utraty serc',
+      title: `Zadanie: ${task.topicTag}`,
+      subtitle: '1 zadanie, 10 min, bez utraty serc',
       tasks: [task],
       durationMinutes: 10,
       mode: 'task_bank_single',
@@ -310,8 +422,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           <SessionTransitionLoader
             key="exam-transition-loader"
             mode="exam"
-            title={activeExamConfig?.title ?? `Miniarkusz · ${subjectName} E8`}
-            subtitle={activeExamConfig?.subtitle ?? '5 zadań · 15 minut · bez utraty serc'}
+            title={activeExamConfig?.title ?? `Miniarkusz ${subjectName} E8`}
+            subtitle={activeExamConfig?.subtitle ?? '5 zadań, 15 minut, bez utraty serc'}
             onDone={() => {
               setStartingExam(false);
               setExamMode('running');
@@ -333,10 +445,85 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           <LumiMascot mood="focused" loadout={state.loadout} size="sm" />
           <div className="min-w-0">
             <h1 className="page-heading">Baza Zadań &amp; Propozycje E8</h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
-              {subjectName} · bez utraty serc i podpowiedzi.
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="rounded-full border border-[var(--accent-primary)]/40 bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-bold font-display text-[var(--accent-text)]">
+                {subjectName}
+              </span>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                Bez utraty serc i bez podpowiedzi.
+              </p>
+            </div>
+          </div>
+        </motion.section>
+
+        <motion.section
+          variants={STAGGER_ITEM_VARIANTS}
+          aria-labelledby="exam-quick-sets-heading"
+          className="min-w-0 space-y-3"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 id="exam-quick-sets-heading" className="font-display text-base font-extrabold text-[var(--text-primary)]">
+              Szybkie zestawy E8
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+              Losowane z puli: {formatPolishTaskCount(subjectTasks.length)}
             </p>
           </div>
+          {quickSets.length === 0 ? (
+            <p className="study-panel p-4 text-sm text-[var(--text-secondary)]" role="status">
+              {sheetsLoading
+                ? `Ładuję zadania z przedmiotu ${subjectName}.`
+                : `W puli przedmiotu ${subjectName} nie ma jeszcze zadań. Odśwież arkusze w zakładce Pełny arkusz CKE.`}
+            </p>
+          ) : (
+            <ul className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {quickSets.map((set, index) => {
+                const Icon = set.icon;
+                // Pierwszy zestaw to polecany start: pełna szerokość i akcent, reszta zostaje neutralna.
+                const flagship = index === 0;
+                return (
+                  <li key={set.id} className={`min-w-0 ${flagship ? 'sm:col-span-2 xl:col-span-1' : ''}`}>
+                    <button
+                      type="button"
+                      onClick={() => startQuickSet(set)}
+                      className={`flex h-full min-h-[88px] w-full min-w-0 cursor-pointer touch-manipulation items-start gap-3 rounded-2xl border p-3.5 text-left transition-[transform,box-shadow] active:translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                        flagship
+                          ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_5px_0_var(--accent-primary-edge)] active:shadow-[0_2px_0_var(--accent-primary-edge)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:shadow-[0_1px_0_var(--border-3d-edge)]'
+                      }`}
+                    >
+                      <span
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
+                          flagship ? 'bg-[var(--on-accent)]/15' : 'bg-[var(--bg-canvas)] text-[var(--accent-text)]'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <Icon className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-sm font-extrabold leading-snug">{set.title}</span>
+                        <span
+                          className={`mt-0.5 block text-xs font-bold tabular-nums ${
+                            flagship ? 'opacity-90' : 'text-[var(--accent-text)]'
+                          }`}
+                        >
+                          {formatPolishTaskCount(set.tasks.length)}, {set.minutes} min
+                        </span>
+                        <span
+                          className={`mt-1 block text-xs leading-relaxed ${
+                            flagship ? 'opacity-90' : 'text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {set.description}
+                        </span>
+                      </span>
+                      <Play className="mt-1 size-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </motion.section>
 
         <motion.section
@@ -387,11 +574,11 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           {activeTab !== 'cke' && subjectTasks.length > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-bold text-[var(--text-primary)]" role="status">
-                Propozycja {shuffleCount + 1}
+                Propozycje zadań, losowanie {shuffleCount + 1}
               </span>
               <TactileButton variant="secondary" size="sm" onClick={() => setShuffleCount(n => n + 1)}>
                 <RefreshCw className="size-4" aria-hidden="true" />
-                Zmień zestaw
+                Wylosuj inne
               </TactileButton>
             </div>
           )}
@@ -440,7 +627,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
         </motion.section>
 
         <section className="study-panel space-y-3 p-4 shadow-[0_4px_0_var(--border-3d-edge)]">
-          <h2 className="font-display font-extrabold">Misje tygodnia · wszystkie przedmioty</h2>
+          <h2 className="font-display font-extrabold">Misje tygodnia, wszystkie przedmioty</h2>
           {weeklyGoals.map(goal => (
             <div key={goal.title} className="flex items-center justify-between gap-3 text-sm">
               <span>{goal.title}</span>
@@ -515,10 +702,10 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                     >
                       <div className="min-w-0">
                         <div className="text-sm font-bold font-display text-[var(--text-primary)]">
-                          {attemptLabel(att)} · {subjectLabel(att.subjectId)}
+                          {attemptLabel(att)}, {subjectLabel(att.subjectId)}
                         </div>
                         <div className="text-xs text-[var(--text-secondary)] tabular-nums mt-0.5">
-                          {formatAttemptDate(att.completedAt)} • Punkty CKE:{' '}
+                          {formatAttemptDate(att.completedAt)}, punkty CKE:{' '}
                           {att.pointsEarned}/{att.pointsMax}
                         </div>
                         {pendingOpen > 0 && (
@@ -566,10 +753,10 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                         <div className="space-y-1">
                           <p>
                             Dzień nauki: {att.playerDay}
-                            {durationLabel ? ` • ${durationLabel}` : ''}
+                            {durationLabel ? `, ${durationLabel}` : ''}
                           </p>
                           <p>
-                            Punkty CKE: {att.pointsEarned}/{att.pointsMax} • Zdobyte
+                            Punkty CKE: {att.pointsEarned}/{att.pointsMax}. Zdobyte
                             nagrody: +{att.xpEarned} XP
                             {att.coinsEarned > 0 ? ` i +${att.coinsEarned} monet` : ''}.
                           </p>
