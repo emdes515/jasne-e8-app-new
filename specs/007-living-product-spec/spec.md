@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave63b-vault-tab-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`de7beed`)
+**Gałąź** `feat/wave71b-offline-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`1aa7124`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -156,6 +156,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-57.** **Fala 58 · granica nagrody weryfikowana serwerowo i ochrona przed exploitami:** wyniki gier i nagrody waliduje serwer w `src/lib/surfer/server.ts`, `src/lib/gameRecordsServer.ts` i `src/lib/economyServer.ts`, reguły `firestore.rules` blokują bezpośrednie zapisy nagród i rekordów, a `app/api/ranking/route.ts` publikuje wyłącznie zweryfikowane wyniki; trening gościa nie zastępuje rekordu zalogowanego ucznia.
 - **FR-58.** **Fale 65B-1 + 66A · optymalizacja zapisów Firestore i haptyka zakładek:** `src/services/storage/cloudUserSync.ts` z dirty-subject i `writeBatch` ogranicza liczbę zapisów do Firestore, a `capacitor.config.ts` oraz `src/components/layout/BottomTabBar.tsx` dodają haptykę przy przełączaniu zakładek.
 - **FR-59.** **Fale 67B/C + 68A · poprawki rzemiosła wizualnego:** `SubjectBadgeSvg`, `LumiMathSurferEngine` i `MemoryMatchEngine` z czystą oprawą, zero `Sparkles` i zero `border-b-4` w `src/components/`, a desktopowy widok egzaminu dopracowany kontenerem `max-w-4xl`.
+- **FR-60.** **Fale 65B-2, 69B, 70A + 71B · cache rankingu, czystszy onboarding/konto, ścieżka nauki i odporność offline:** W fali 65B-2 endpoint `app/api/ranking/route.ts` buforuje wspólne zapytania Firestore w 5-minutowym TTL cache (`createTtlCache` w `src/lib/ttlCache.ts`) z deduplikacją wywołań w locie, zachowując maskowanie prywatności i własną pozycję per żądanie. W fali 69B uproszczono i ujednolicono natywnie `FamilyOnboarding.tsx` (`SubjectBadgeSvg`, `familyOnboarding.module.css`) oraz `CloudAccountModal.tsx`. W fali 70A komponent `LearnPathView.tsx` dodaje `touch-manipulation` do przełączników działów, trybów i kart lekcji/gier. W fali 71B `public/sw.js` zachowuje cache statyczny (`/_next/static/*`) oraz fallback offline HTTP 503 dla nawigacji i rozszerza strategię stale-while-revalidate na `/icons/*`, `/surfer/*`, `/audio/*` i `/assets/audio/*` (wyłącznie `GET` tego samego pochodzenia, nigdy `/api/*` ani żądań Firestore; paczki treści w IndexedDB obsługuje `src/services/content/packCache.ts`).
 
 ## Kryteria sukcesu
 
