@@ -11,6 +11,9 @@ import { TactileButton } from '../ui/TactileButton';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 import { JasneBulbMark } from '../brand/JasneLogo';
 
+const HUD_PILL =
+  'relative min-h-[44px] min-w-[44px] px-1 min-[430px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 flex items-center justify-center gap-1 min-[430px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer select-none touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--border-3d-edge)] transition-[border-color,box-shadow,translate] duration-150 ease-out motion-reduce:transition-none';
+
 function formatCompactCoins(coins: number): string {
   if (coins >= 1000) {
     const k = (coins / 1000).toFixed(1).replace('.', ',');
@@ -103,7 +106,7 @@ export function TopHud() {
                       ? 'Zsynchronizowano z chmurą'
                       : 'Synchronizacja z chmurą gotowa'
               }
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)]"
+              className="inline-flex h-7 w-4 min-[430px]:w-7 items-center justify-center rounded-lg text-[var(--text-secondary)]"
             >
               {cloudSyncStatus === 'syncing' ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none text-[var(--info)]" aria-hidden="true" />
@@ -125,7 +128,7 @@ export function TopHud() {
               setStreakInfoOpen(true);
             }}
             aria-label={`Seria dni: ${state.streakDays}. Tarcze serii: ${state.streakShields}`}
-            className="relative min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--combo-fire)] transition-colors"
+            className={`${HUD_PILL} border-[var(--border-subtle)] hover:border-[var(--combo-fire)]`}
           >
             <Flame
               className={`w-4 h-4 shrink-0 ${
@@ -174,7 +177,7 @@ export function TopHud() {
                 ? `, kolejne za ${formatCountdown(secondsToNextHeart)}`
                 : ''
             }`}
-            className={`relative min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--danger)] transition-colors ${
+            className={`${HUD_PILL} hover:border-[var(--danger)] ${
               state.hearts === 0
                 ? 'border-[var(--danger)]/70 text-[var(--danger)]'
                 : 'border-[var(--border-subtle)]'
@@ -229,7 +232,7 @@ export function TopHud() {
               setActiveTab('profile', 'shop');
             }}
             aria-label={`Monety: ${state.coins}. Kliknij, aby przejść do Sklepu Lumi`}
-            className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer hover:border-[var(--accent-primary)] transition-colors"
+            className={`${HUD_PILL} border-[var(--border-subtle)] hover:border-[var(--accent-primary)]`}
           >
             <Coins className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
             <span className="inline min-[430px]:hidden">

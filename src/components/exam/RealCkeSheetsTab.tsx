@@ -268,7 +268,7 @@ export function RealCkeSheetsTab({
             </h3>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
               {isOffline
-                ? 'Połącz się z internetem i odśwież listę — pobrane arkusze zapiszą się na tym urządzeniu.'
+                ? 'Połącz się z internetem i odśwież listę. Pobrane arkusze zapiszą się na tym urządzeniu.'
                 : 'Gdy tylko pojawią się opublikowane arkusze dla tego przedmiotu, zobaczysz je tutaj.'}
             </p>
             <div className="pt-1">

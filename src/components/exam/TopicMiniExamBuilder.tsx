@@ -257,7 +257,7 @@ export function TopicMiniExamBuilder({
         {selection.tasks.length > 0 && selection.tasks.length < length && (
           <p className="flex items-start gap-1.5 text-[11px] text-[var(--text-secondary)]">
             <Target className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-            W tym dziale jest tylko {selection.tasks.length} zadań dla wybranych filtrów — zaczniemy od nich.
+            W tym dziale jest tylko {selection.tasks.length} zadań dla wybranych filtrów. Zaczniemy od nich.
           </p>
         )}
 

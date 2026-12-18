@@ -63,13 +63,13 @@ export function BottomTabBar({
               type="button"
               onClick={() => (onSelectTab ? onSelectTab(tab.id) : setActiveTab(tab.id))}
               aria-current={isCurrentPage ? 'page' : undefined}
-              className="relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="group relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none touch-manipulation active:translate-y-[2px] transition-[translate] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {isActive && (
                 <motion.span
                   layoutId="bottom-nav-capsule"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]/14 border border-[var(--accent-primary)]/25"
+                  className="pointer-events-none absolute inset-0 rounded-xl shadow-[0_3px_0_var(--border-3d-edge)] group-active:shadow-[0_1px_0_var(--border-3d-edge)] transition-shadow duration-150 ease-out motion-reduce:transition-none bg-[var(--accent-primary)]/14 border border-[var(--accent-primary)]/25"
                 />
               )}
 
