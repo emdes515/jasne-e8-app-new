@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave42b-spec-sync-audit` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`a400d90`)
+**Gałąź** `feat/wave43b-spec-sync-wave42` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`5ed2549`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -108,7 +108,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **Arkusz** wskazuje zadania po identyfikatorach. Próba ucznia przechowuje tryb, przedmiot i wynik.
 - **Sesja Surfera** łączy gracza z parametrami biegu i rozliczeniem. Statystyki gier obejmują również treningi.
 
-#### Zmiany w falach 27–41
+#### Zmiany w falach 27–42
 
 - **FR-27.** W lekcji kolejne poprawne odpowiedzi uruchamiają oznaczenia „Seria x2”, „Seria x3” i „Seria x4+”. Błąd lub 90 sekund bez odpowiedzi kończy serię. Baner „Twoja liga XP” w rankingu pokazuje postęp i brakujące XP dla pięciu rang. Progi to Nowicjusz E8 (0), Tropiciel (500), Taktyk (1500), Mistrz E8 (3500) i Legenda E8 (7000). Na ostatnim poziomie uczeń widzi pełny pasek i potwierdzenie najwyższej rangi. Przycisk prowadzi do Nauki.
 - **FR-28.** Gość widzi wskazówkę i zachętę do logowania. Zalogowany uczeń na darmowym planie ma trzy pytania do Lumi dziennie. Po odpowiedzi HTTP 403 z kodem `pro_required` komponent `LessonTutorChatSheet` pokazuje kartę Pass E8 Pro. Uczeń może wpisać kod w Profilu lub otworzyć `/pro`, porównać plany i przejść do zapisu na listę oczekujących.
@@ -135,6 +135,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-39D.** Przed rozgrzewką i po jej ukończeniu `InlineLessonMiniGame` nadaje panelowi i ikonie efekt 3D za pomocą dolnych cieni o głębokości odpowiednio 4 i 3 px.
 - **FR-40A.** Teoria Bento w `BentoTheoryTabs.tsx` jest przedmiotowo natywna (3 studia lekcji). Na matematyce karty pozostają klasyczne: „Esencja”, „Wzory”, „Przykład”, „Pułapka E8”. Na języku polskim kicker „Studio Lektury i Klucza CKE” otwiera karty „Streszczenie” (lektury) lub „Zasady” (gramatyka), „Bohaterowie i motywy” lub „Ściąga”, „Argument na E8” / „Wzorcowy przykład” i „Pułapkę CKE”. Wariant lekturowy włącza się dla lekcji `pol_lektura_*` i tytułów zaczynających się od „Paszport:”. Na angielskim kicker „Studio Dialogu i Zwrotów” prowadzi przez „Zasady”, „Zwroty i struktury”, „Przykład” i „Pułapkę CKE”. Karty bez treści (`bullets`, `formulas`, `steps`, `trap` wszystkie puste) są pomijane, a gdy nie ma żadnej z treścią, wracają wszystkie — zakładka teorii nigdy nie jest pusta.
 - **FR-40B.** Komponenty studia w `SubjectStudioCards.tsx` są wspólne dla humanistyk. `CheckableCapsules` zamienia punkty essencji w kapsuły do zaznaczania (polski: motywy i zasady; angielski: wypowiedzi dialogu wyrównane na przemian do obu stron). `RevealDeck` odsłania tap-to-reveal klucz CKE (polski) lub użycie zwrotu „Pokaż użycie po polsku” (angielski). `ContrastDuel` zestawia w pojedynku „0 pkt (częsty błąd)” z „Max pkt (klucz CKE)” po polsku oraz „Pułapkę PL→EN (False Friend)” z „Naturalny angielski”. Pigułki postępu (`role="status"`, `aria-live="polite"`) odczytują stan „X z Y”, komunikat ukończenia pojawia się po zaznaczeniu wszystkiego, a przyciski zachowują cel dotykowy co najmniej 48 px i obsługę ograniczonego ruchu. Dane studiów pochodzą z `CHAPTER_BENTO_GUIDES` (`bentoChapterGuides.ts`): 7 działów matematyki, 7 polskich i 6 angielskich, każdy z pełnym kompletem czterech kart. Studia przedmiotowe testuje 15 testów jednostkowych w `subjectStudio.test.ts`, podnoszących pakiet testów do 414 przechodzących, a QA studii fali 41C zamyka się wynikiem 216/216 bez poziomego przewijania.
+- **FR-41.** Renderer tekstu redakcyjnego `MathText.tsx` parsuje pojedyncze gwiazdki `*kursywa*` do `<em>` obok podwójnych `**pogrubienie**` renderowanych jako `<strong>`. Segmenty matematyczne `$LaTeX$` i `$$...$$` omijają parser tekstu i trafiają bezpośrednio do KaTeX, a straż odstepów w stylu Markdown pozostawia mnożenie ze spacjami (`2 * 3`, `2 * 3 * 4`) dosłownym. Pokrycie dodaje `editorialText.test.ts` (pogrubienie, kursywa, mieszane znaczniki, nietknięte wzory i mnożenie), podnosząc pakiet testów do 420 przechodzących.
 
 ## Kryteria sukcesu
 
