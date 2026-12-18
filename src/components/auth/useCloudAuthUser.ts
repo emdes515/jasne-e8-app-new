@@ -10,7 +10,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { getFirebaseAuthClient, isFirebaseConfigured } from '../../lib/firebase';
+import { getFirebaseAuthClient, isFirebaseConfigured } from '../../lib/firebaseCore';
 import {
   createLegalConsentRecord,
   isValidAgeBracket,

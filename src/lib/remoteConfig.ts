@@ -1,6 +1,6 @@
 'use client';
 
-import { getFirebaseApp } from './firebase';
+import { getFirebaseApp } from './firebaseCore';
 
 export const CURRENT_APP_VERSION = '1.0.0';
 export const CURRENT_WEB_BUILD =
