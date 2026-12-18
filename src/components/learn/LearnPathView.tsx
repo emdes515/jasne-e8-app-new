@@ -395,7 +395,7 @@ function SubjectLearnPath({
               </span>
               <a
                 href="#learn-all-chapters"
-                className="text-xs font-extrabold text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] rounded"
+                className="text-xs font-extrabold text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] rounded touch-manipulation"
               >
                 Wszystkie ({chapters.length})
               </a>
@@ -423,7 +423,7 @@ function SubjectLearnPath({
                     type="button"
                     onClick={() => handleSelectChapter(ch.chapterId)}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer touch-manipulation active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                       isActive
                         ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
                         : isDone
@@ -472,7 +472,7 @@ function SubjectLearnPath({
               setViewMode('lessons');
             }}
             onKeyDown={(e) => handleModeTabKeyDown(e, 'lessons')}
-            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-all cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
               viewMode === 'lessons'
                 ? 'border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
                 : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
@@ -498,7 +498,7 @@ function SubjectLearnPath({
               setViewMode('games');
             }}
             onKeyDown={(e) => handleModeTabKeyDown(e, 'games')}
-            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+            className={`min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display transition-all cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
               viewMode === 'games'
                 ? 'border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
                 : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
@@ -559,7 +559,7 @@ function SubjectLearnPath({
                       state.mistakeBank.some((entry) => entry.taskId === task.id)
                     )
                     .map((task) => task.id);
-                // QA_UNLOCK_ALL_TASKS — ścieżka i sesja stosują tę samą regułę dostępu.
+                // QA_UNLOCK_ALL_TASKS: ścieżka i sesja stosują tę samą regułę dostępu.
                 const lockedByGuest = !isLessonFreeToOpen(lesson.id) && !hasStudentAccount;
                 const current =
                   !done && !lockedByGuest && lesson.id === recommendedId;
@@ -595,7 +595,7 @@ function SubjectLearnPath({
                     className="min-w-0"
                   >
                     <article
-                      className={`min-w-0 rounded-2xl border-2 p-4 sm:p-5 transition-colors ${cardFrameClass}`}
+                      className={`min-w-0 rounded-2xl border-2 p-4 sm:p-5 transition-colors touch-manipulation ${cardFrameClass}`}
                     >
                       <div className="flex items-start gap-3 sm:gap-4 min-w-0">
                         {/* Tactile 3D Stage Medallion */}
@@ -838,7 +838,7 @@ function SubjectLearnPath({
                             'games'
                           )
                         }
-                        className="group flex h-full min-h-[44px] w-full cursor-pointer flex-col overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="group flex h-full min-h-[44px] w-full cursor-pointer touch-manipulation flex-col overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <div className="mb-3 h-22 w-full overflow-hidden rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                           <GameArtwork variant={artworkVariant} subject={artworkSubject} />
@@ -935,7 +935,7 @@ function SubjectLearnPath({
             return (
               <article
                 key={chapter.chapterId}
-                className={`min-w-0 flex flex-col justify-between rounded-2xl border-2 p-4 sm:p-5 transition-colors ${
+                className={`min-w-0 flex flex-col justify-between rounded-2xl border-2 p-4 sm:p-5 transition-colors touch-manipulation ${
                   isSelected
                     ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70'
@@ -945,7 +945,7 @@ function SubjectLearnPath({
                   type="button"
                   onClick={() => handleSelectChapter(chapter.chapterId)}
                   aria-pressed={isSelected}
-                  className="w-full min-h-[44px] min-w-0 rounded-xl text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  className="w-full min-h-[44px] min-w-0 rounded-xl text-left cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -1066,7 +1066,7 @@ function SubjectLearnPath({
                             viewMode
                           )
                         }
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 text-xs font-extrabold font-display text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 text-xs font-extrabold font-display text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--accent-primary-edge)] cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Zagraj w dziale</span>
@@ -1089,7 +1089,7 @@ function SubjectLearnPath({
                                 viewMode
                               )
                             }
-                            className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-bold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                            className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-bold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                           >
                             <span className="truncate">{game.name}</span>
                             <ArrowRight
@@ -1105,7 +1105,7 @@ function SubjectLearnPath({
                           onClick={() =>
                             handleSelectChapter(chapter.chapterId, 'games')
                           }
-                          className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-extrabold text-[var(--accent-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                          className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-extrabold text-[var(--accent-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         >
                           +{extraGamesCount} więcej
                         </button>
