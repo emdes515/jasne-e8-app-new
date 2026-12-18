@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ListChecks, Play, Sparkles, Target } from 'lucide-react';
+import { ListChecks, Play, Target } from 'lucide-react';
 import type { ChapterDescriptor } from '../../services/content/contentRegistry';
 import type { TaskDefinition } from '../../types/domain';
 import { MathText } from '../ui/MathText';
@@ -200,7 +200,7 @@ export function TopicMiniExamBuilder({
       <section className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
+            <Target className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
             <h3 className="text-sm font-extrabold font-display text-[var(--text-primary)]">
               Podgląd zestawu
             </h3>

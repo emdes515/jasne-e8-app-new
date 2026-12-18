@@ -12,9 +12,9 @@ import {
   ChevronUp,
   RotateCcw,
   ArrowRight,
+  Award,
   Bot,
   Loader2,
-  Sparkles,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import {
@@ -570,7 +570,7 @@ export function ExamSummaryView({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 font-extrabold font-display text-xs text-[var(--info-text)] tabular-nums">
                           {item.aiEvaluation.isSimulatedPhase1 === false ? (
-                            <Sparkles className="w-4 h-4" aria-hidden="true" />
+                            <Award className="w-4 h-4" aria-hidden="true" />
                           ) : (
                             <Bot className="w-4 h-4" aria-hidden="true" />
                           )}
