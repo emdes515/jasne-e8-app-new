@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useAnimate } from 'motion/react';
+import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import { ArrowLeft } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry } from '../../services/content/contentRegistry';
@@ -58,7 +59,9 @@ export function AppShell() {
     continueAfterSignIn,
     setSubject,
   } = useAppState();
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useHydrationSafeReducedMotion();
+  const [mainScope, animate] = useAnimate<HTMLElement>();
+  const previousTab = useRef(activeTab);
   const [examInProgress, setExamInProgress] = useState(false);
   const [gameInProgress, setGameInProgress] = useState(false);
   const [globalTutorOpen, setGlobalTutorOpen] = useState(false);
@@ -269,9 +272,22 @@ export function AppShell() {
     };
   }, [hydrated, lessonViewStage, prefersReduced, selectedLessonId, state.activeSession?.title]);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeTab, lessonViewStage, state.onboardingCompleted, examInProgress]);
+
+  useLayoutEffect(() => {
+    const switched = previousTab.current !== activeTab;
+    previousTab.current = activeTab;
+    if (!switched || prefersReduced || focusMode || !mainScope.current) return;
+
+    const transition = animate(
+      mainScope.current,
+      { opacity: [0.85, 1], transform: ['translateY(6px)', 'none'] },
+      { duration: 0.15, ease: 'easeOut' }
+    );
+    return () => transition.cancel();
+  }, [activeTab, animate, focusMode, mainScope, prefersReduced]);
 
   if (!hydrated) {
     return (
@@ -360,7 +376,7 @@ export function AppShell() {
 
             <div className={`flex-1 w-full px-3.5 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-5 lg:pt-4 flex justify-center gap-6 ${focusMode ? 'pb-[max(1.5rem,env(safe-area-inset-bottom))]' : 'pb-[calc(140px+env(safe-area-inset-bottom))] lg:pb-20'}`}>
               {/* Primary Content Column: max-w-[760px] on 1024-1439px, max-w-[780px] on >=1440px */}
-              <main className="w-full max-w-[760px] min-[1440px]:max-w-[780px] min-w-0">
+              <main ref={mainScope} className="w-full max-w-[760px] min-[1440px]:max-w-[780px] min-w-0">
                 {lessonViewStage !== 'none' ? (
                   <LessonView />
                 ) : (
