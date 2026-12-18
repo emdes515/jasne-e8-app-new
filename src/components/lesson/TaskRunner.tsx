@@ -8,6 +8,7 @@ import {
   Lightbulb,
   Flame,
   ArrowRight,
+  Check,
   Play,
   Languages,
   ListOrdered,
@@ -652,11 +653,15 @@ function TaskRunnerQuestion() {
                   <TaskVisualBox visual={currentTask.visual} />
                 </div>
 
-                {/* Specialized Modes (wave 23b): step_order / dialogue_reply / text_evidence / glossary */}
+                {/* Specialized Modes (wave 23b / 26b): step_order / dialogue_reply / text_evidence / glossary */}
                 {currentTask.specializedMode === 'step_order' &&
                   currentTask.explanationSteps &&
                   currentTask.explanationSteps.length > 0 && (
-                    <StepOrderPreview steps={currentTask.explanationSteps} />
+                    <StepOrderPreview
+                      key={currentTask.id}
+                      steps={currentTask.explanationSteps}
+                      onStepTap={() => playSound('tap')}
+                    />
                   )}
                 {currentTask.specializedMode === 'dialogue_reply' &&
                   currentTask.dialogueContext &&
@@ -984,29 +989,29 @@ function GlossaryChips({ glossary }: { glossary: GlossaryEntries }) {
 
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/6 p-3.5"
+      className="rounded-2xl border-2 border-[var(--accent-primary)]/35 bg-[var(--accent-primary)]/6 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)]"
       aria-label="Słówka z kontekstu"
     >
-      <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide font-display text-[var(--accent-text)]">
-        <Languages className="w-4 h-4" aria-hidden="true" />
-        Słówka z kontekstu
+      <div className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide font-display text-[var(--accent-text)]">
+        <Languages className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Słówka z kontekstu</span>
       </div>
       <ul className="mt-2.5 flex flex-wrap gap-2" role="list">
         {glossary.map((entry) => {
           const isOpen = openTerms.has(entry.term);
           return (
-            <li key={entry.term}>
+            <li key={entry.term} className="max-w-full min-w-0">
               <button
                 type="button"
                 aria-pressed={isOpen}
                 onClick={() => toggleTerm(entry.term)}
-                className={`min-h-11 rounded-xl border-2 px-3 py-1.5 text-left text-sm font-bold transition-colors cursor-pointer ${
+                className={`min-h-[44px] max-w-full rounded-xl border-2 px-3 py-1.5 text-left text-sm font-bold leading-snug break-words [overflow-wrap:anywhere] transition-all cursor-pointer active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isOpen
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-text)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-text)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
                 }`}
               >
-                {entry.term}
+                <span>{entry.term}</span>
                 {isOpen && (
                   <span className="ml-1.5 font-semibold text-[var(--text-secondary)]">
                     · {entry.pl}
@@ -1025,29 +1030,31 @@ function GlossaryChips({ glossary }: { glossary: GlossaryEntries }) {
 function DialogueThread({ lines }: { lines: DialogueLines }) {
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5"
+      className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)]"
       aria-label="Rozmowa"
     >
       <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide font-display text-[var(--text-secondary)]">
-        <MessagesSquare className="w-4 h-4" aria-hidden="true" />
-        Czat
+        <MessagesSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Czat</span>
       </div>
-      <ul className="mt-2.5 space-y-2" role="list">
+      <ul className="mt-2.5 space-y-2.5" role="list">
         {lines.map((lineItem, index) => {
           const fromYou = index % 2 === 1;
           return (
-            <li key={index} className={`flex ${fromYou ? 'justify-end' : 'justify-start'}`}>
+            <li key={index} className={`flex min-w-0 ${fromYou ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[85%] rounded-2xl px-3.5 py-2 ${
+                className={`max-w-[90%] sm:max-w-[85%] min-w-0 rounded-2xl border-2 px-3.5 py-2 ${
                   fromYou
-                    ? 'rounded-br-sm border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15'
-                    : 'rounded-bl-sm border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+                    ? 'rounded-br-sm border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/14 shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                    : 'rounded-bl-sm border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[0_3px_0_0_var(--border-3d-edge)]'
                 }`}
               >
                 <div className="text-[11px] font-extrabold font-display text-[var(--text-secondary)]">
                   {lineItem.speaker}
                 </div>
-                <p className="text-sm leading-relaxed text-[var(--text-primary)]">{lineItem.line}</p>
+                <p className="text-sm leading-relaxed text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                  {lineItem.line}
+                </p>
               </div>
             </li>
           );
@@ -1057,37 +1064,186 @@ function DialogueThread({ lines }: { lines: DialogueLines }) {
   );
 }
 
-/** Wizualna sekwencja kroków z odznaką trybu (matematyka, `step_order`). */
-function StepOrderPreview({ steps }: { steps: string[] }) {
+/** Interaktywna karta kroków rozumowania z odhaczaniem Krok 1 -> 2 -> 3 (matematyka, `step_order`). */
+function StepOrderPreview({
+  steps,
+  onStepTap,
+}: {
+  steps: string[];
+  onStepTap?: () => void;
+}) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [checkedSteps, setCheckedSteps] = useState<ReadonlySet<number>>(() => new Set());
+  const stepButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const safeActiveIndex = Math.min(activeIndex, Math.max(0, steps.length - 1));
+  const activeStep = steps[safeActiveIndex] ?? '';
+  const isActiveChecked = checkedSteps.has(safeActiveIndex);
+  const completedCount = checkedSteps.size;
+  const allStepsChecked = steps.length > 0 && completedCount === steps.length;
+
+  const focusStep = (index: number) => {
+    onStepTap?.();
+    setActiveIndex(index);
+  };
+
+  const toggleStepChecked = (index: number) => {
+    onStepTap?.();
+    const wasChecked = checkedSteps.has(index);
+    setCheckedSteps((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+    if (!wasChecked && index < steps.length - 1) {
+      setActiveIndex(index + 1);
+    }
+  };
+
+  const handleStepKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    let targetIndex: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      targetIndex = (index + 1) % steps.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      targetIndex = (index - 1 + steps.length) % steps.length;
+    }
+    if (targetIndex === null) return;
+    event.preventDefault();
+    focusStep(targetIndex);
+    stepButtonRefs.current[targetIndex]?.focus();
+  };
+
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--info)]/35 bg-[var(--info)]/8 p-3.5"
+      className="rounded-2xl border-2 border-[var(--info)]/40 bg-[var(--info)]/8 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3"
       aria-label="Kolejność kroków"
     >
-      <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide font-display text-[var(--info)]">
-        <ListOrdered className="w-4 h-4" aria-hidden="true" />
-        <span className="rounded-full border border-[var(--info)]/40 bg-[var(--info)]/15 px-2 py-0.5">
-          Kolejność działań
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide font-display text-[var(--info-text)]">
+          <ListOrdered className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="rounded-full border border-[var(--info)]/40 bg-[var(--info)]/15 px-2.5 py-0.5">
+            Kolejność działań
+          </span>
+        </div>
+        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-extrabold font-display tabular-nums text-[var(--text-secondary)]">
+          {allStepsChecked ? (
+            <span className="text-[var(--success-text)]">
+              Gotowe ({completedCount}/{steps.length})
+            </span>
+          ) : (
+            <span>
+              Kroki: {completedCount}/{steps.length}
+            </span>
+          )}
         </span>
       </div>
-      <ol className="mt-2.5 flex flex-wrap items-center gap-2" role="list">
-        {steps.map((step, index) => (
-          <li key={index} className="flex items-center gap-2">
-            <span className="flex items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5">
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--info)] text-[11px] font-extrabold font-display text-[var(--bg-canvas)]"
+
+      <p className="text-xs font-semibold text-[var(--text-secondary)]">
+        Tapnij krok, aby prześledzić rozumowanie i odhaczyć kolejność.
+      </p>
+
+      <ol
+        className="flex flex-wrap items-center gap-1.5"
+        role="list"
+        aria-label="Lista kroków Krok 1 do Krok 3"
+      >
+        {steps.map((_, index) => {
+          const isFocused = safeActiveIndex === index;
+          const isChecked = checkedSteps.has(index);
+          return (
+            <li key={index} className="flex items-center gap-1.5 min-w-0">
+              <button
+                ref={(el) => {
+                  stepButtonRefs.current[index] = el;
+                }}
+                type="button"
+                aria-current={isFocused ? 'step' : undefined}
+                aria-pressed={isFocused}
+                onClick={() => focusStep(index)}
+                onKeyDown={(e) => handleStepKeyDown(e, index)}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer select-none active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  isFocused
+                    ? 'border-[var(--info)] bg-[var(--bg-surface)] text-[var(--info-text)] shadow-[0_3px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
+                    : isChecked
+                    ? 'border-[var(--success)] bg-[var(--success)]/14 text-[var(--success-text)] shadow-[0_3px_0_0_var(--success-edge)] active:shadow-[0_1px_0_0_var(--success-edge)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--info)]/70'
+                }`}
               >
-                {index + 1}
-              </span>
-              <span className="text-xs font-bold text-[var(--text-primary)]">{step}</span>
-            </span>
-            {index < steps.length - 1 && (
-              <ArrowRight className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
-            )}
-          </li>
-        ))}
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                    isChecked
+                      ? 'bg-[var(--success)] text-[var(--on-success)]'
+                      : isFocused
+                      ? 'bg-[var(--info)] text-[var(--on-info)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {isChecked ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : index + 1}
+                </span>
+                <span className="whitespace-nowrap">Krok {index + 1}</span>
+              </button>
+              {index < steps.length - 1 && (
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+              )}
+            </li>
+          );
+        })}
       </ol>
+
+      <div
+        className={`rounded-xl border-2 bg-[var(--bg-surface)] p-3 space-y-2.5 transition-colors ${
+          isActiveChecked
+            ? 'border-[var(--success)]/60 shadow-[0_3px_0_0_var(--success-edge)]'
+            : 'border-[var(--info)]/45 shadow-[0_3px_0_0_var(--border-3d-edge)]'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-extrabold font-display text-[var(--info-text)]">
+            Krok {safeActiveIndex + 1} z {steps.length}
+          </span>
+          {isActiveChecked && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--success)]/15 px-2 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
+              <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />
+              Odhaczono
+            </span>
+          )}
+        </div>
+        <p className="text-sm font-bold leading-relaxed text-[var(--text-primary)] [overflow-wrap:anywhere]">
+          <MathText text={activeStep} />
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <button
+            type="button"
+            aria-pressed={isActiveChecked}
+            onClick={() => toggleStepChecked(safeActiveIndex)}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              isActiveChecked
+                ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                : 'border-[var(--info-edge)] bg-[var(--info)] text-[var(--on-info)] shadow-[0_3px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
+            }`}
+          >
+            <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />
+            <span>
+              {isActiveChecked
+                ? `Cofnij Krok ${safeActiveIndex + 1}`
+                : safeActiveIndex < steps.length - 1
+                ? `Odhacz i dalej (Krok ${safeActiveIndex + 2})`
+                : `Odhacz Krok ${safeActiveIndex + 1}`}
+            </span>
+          </button>
+
+          {allStepsChecked && (
+            <span className="text-xs font-extrabold text-[var(--success-text)]">
+              Kolejność gotowa — wybierz odpowiedź poniżej
+            </span>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
@@ -1117,7 +1273,7 @@ function TextEvidenceExcerpt({
 
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+      className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[0_4px_0_0_var(--border-3d-edge)]"
       aria-label={passage.title}
     >
       <div className="text-xs font-extrabold uppercase tracking-wide font-display text-[var(--text-secondary)]">
@@ -1126,7 +1282,7 @@ function TextEvidenceExcerpt({
       <p className="mt-1.5 text-xs font-semibold text-[var(--accent-text)]">
         Tapnij zdanie-dowód — zaznaczysz je jako swoją odpowiedź.
       </p>
-      <ul className="mt-2.5 space-y-2" role="list">
+      <ul className="mt-2.5 space-y-2.5" role="list">
         {sentences.map((sentence, index) => {
           const option = index < options.length ? options[index] : undefined;
           const isSelected = option !== undefined && selectedOptionId === option.id;
@@ -1136,32 +1292,37 @@ function TextEvidenceExcerpt({
                 aria-hidden="true"
                 className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold font-display ${
                   isSelected
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--bg-canvas)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
                     : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
                 {String.fromCharCode(65 + index)}
               </span>
-              <span className="text-sm leading-relaxed text-[var(--text-primary)]">{sentence}</span>
+              <span className="min-w-0 flex-1 text-sm leading-relaxed text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                {sentence}
+              </span>
             </>
           );
           if (!option || disabled) {
             return (
-              <li key={index} className="flex gap-2 rounded-xl px-2 py-1.5">
+              <li
+                key={index}
+                className="flex min-w-0 items-start gap-2.5 rounded-xl border-2 border-[var(--border-subtle)]/60 bg-[var(--bg-elevated)]/40 px-2.5 py-2"
+              >
                 {content}
               </li>
             );
           }
           return (
-            <li key={index}>
+            <li key={index} className="min-w-0">
               <button
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelect(option.id)}
-                className={`flex w-full gap-2 rounded-xl border-2 px-2 py-1.5 text-left transition-colors cursor-pointer ${
+                className={`flex min-h-[44px] w-full min-w-0 items-start gap-2.5 rounded-xl border-2 px-2.5 py-2 text-left transition-all cursor-pointer active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isSelected
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10'
-                    : 'border-transparent hover:bg-[var(--bg-elevated)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                    : 'border-[var(--border-subtle)]/70 bg-[var(--bg-elevated)]/45 shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/60 hover:bg-[var(--bg-elevated)]'
                 }`}
               >
                 {content}
@@ -1171,7 +1332,7 @@ function TextEvidenceExcerpt({
         })}
       </ul>
       {passage.source && (
-        <div className="mt-2 text-xs text-[var(--text-secondary)]">Źródło: {passage.source}</div>
+        <div className="mt-2.5 text-xs text-[var(--text-secondary)]">Źródło: {passage.source}</div>
       )}
     </section>
   );
