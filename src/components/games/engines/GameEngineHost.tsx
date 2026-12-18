@@ -1016,7 +1016,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     : mixLabel;
   const startCtaAriaLabel = !chapterSelector
     ? 'GRAJ TERAZ'
-    : `GRAJ TERAZ — ${isSingleChapterSelected ? cleanChapterTitle : allowMix ? mixLabel : (name ?? 'Gra')}`;
+    : `GRAJ TERAZ: ${isSingleChapterSelected ? cleanChapterTitle : allowMix ? mixLabel : (name ?? 'Gra')}`;
   const isCompactTwoChipScope = Boolean(
     chapterSelector && !allowMix && singleChapterOptions.length <= 2
   );
@@ -1033,7 +1033,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
       : engineType === 'pair_connect'
         ? `Stuknij element z lewej, potem pasujący z prawej.${
             props.engineType === 'pair_connect' && props.config.decoys?.length
-              ? ' Uwaga: są kafelki bez pary — nie łącz ich.'
+              ? ' Uwaga: są kafelki bez pary. Nie łącz ich.'
               : ''
           } Pomyłka resetuje tylko serię.`
       : engineType === 'step_builder'
@@ -1616,8 +1616,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
                           {currentCoins >= STREAK_SHIELD_PRICE
                             ? `Masz już wystarczająco monet na Tarczę Serii (${STREAK_SHIELD_PRICE} monet) lub kosmetyki w Sklepie Lumi.`
                             : earnedCoins > 0
-                              ? `+${earnedCoins} monet przybliża Cię do celu — brakuje ${missingForShield} monet do Tarczy Serii. W Sklepie Lumi czekają też akcesoria Lumi.`
-                              : `Brakuje ${missingForShield} monet do Tarczy Serii — sprawdź też kosmetyki i akcesoria w Sklepie Lumi.`}
+                              ? `+${earnedCoins} monet przybliża Cię do celu. Brakuje ${missingForShield} monet do Tarczy Serii. W Sklepie Lumi czekają też akcesoria Lumi.`
+                              : `Brakuje ${missingForShield} monet do Tarczy Serii. Sprawdź też kosmetyki i akcesoria w Sklepie Lumi.`}
                         </p>
                         <button
                           type="button"

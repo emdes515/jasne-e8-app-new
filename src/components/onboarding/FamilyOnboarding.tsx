@@ -62,7 +62,7 @@ const SUBJECT_OPTIONS: ReadonlyArray<{
   {
     id: 'polish',
     label: 'Język polski',
-    description: 'Lektury, gramatyka i wypracowanie — sprawdź mapę tematów.',
+    description: 'Lektury, gramatyka i wypracowanie. Sprawdź mapę tematów.',
     tone: 'polish',
     icon: BookType,
   },
@@ -155,22 +155,22 @@ function getLumiSpeech(params: {
 
   if (step === 1) {
     if (starterColor === 'blue_wave') {
-      return `Błękitna Fala — pełen spokój przed egzaminem! Cel ${dailyGoalMinutes} min dziennie to świetny rytm do E8.`;
+      return `Błękitna Fala: pełen spokój przed egzaminem! Cel ${dailyGoalMinutes} min dziennie to świetny rytm do E8.`;
     }
     if (starterColor === 'emerald_pulse') {
       return `Szmaragdowy Impuls dodaje energii do zadań! Ustaw ${dailyGoalMinutes} min dziennie i wybierz ksywkę, żebym wiedział, jak się do Ciebie zwracać.`;
     }
-    return `Złota Iskra to mój klasyczny blask! Wybierz etap, cel ${dailyGoalMinutes} min dziennie i ksywkę — dopasujemy naukę pod Ciebie.`;
+    return `Złota Iskra to mój klasyczny blask! Wybierz etap, cel ${dailyGoalMinutes} min dziennie i ksywkę. Dopasujemy naukę pod Ciebie.`;
   }
 
   if (!ageBracket) {
-    return 'Ostatni krok — wybierz przedział wieku. Dopasujemy zasady startu do polskich przepisów, bez pytania o datę urodzenia.';
+    return 'Ostatni krok: wybierz przedział wieku. Dopasujemy zasady startu do polskich przepisów, bez pytania o datę urodzenia.';
   }
   if (ageBracket === 'under_13') {
     return 'Pierwszą lekcję możesz zrobić od razu lokalnie bez konta. Pełne konto założysz wspólnie z rodzicem lub opiekunem.';
   }
   if (ageBracket === 'age_13_15') {
-    return 'Możesz od razu zacząć lokalnie bez konta. Do założenia stałego konta zaprosimy rodzica lub opiekuna — tak wymagają przepisy RODO w Polsce.';
+    return 'Możesz od razu zacząć lokalnie bez konta. Do założenia stałego konta zaprosimy rodzica lub opiekuna. Tak wymagają przepisy RODO w Polsce.';
   }
   if (ageBracket === 'age_16_17') {
     return 'Masz już 16+ lat, więc darmowe konto możesz założyć samodzielnie i odblokować kolejne lekcje. Plan Pro będzie dostępny od 18 lat lub przez opiekuna.';
@@ -178,7 +178,7 @@ function getLumiSpeech(params: {
   if (adultConsentPath === 'guardian_for_minor') {
     return 'Dzień dobry! Jako rodzic lub opiekun założysz tu konto dla ucznia z pełną przejrzystością zasad nauki i prywatności.';
   }
-  return 'Wszystko masz pod pełną kontrolą — możesz od razu założyć konto i uczyć się w swoim tempie albo najpierw sprawdzić 1. lekcję.';
+  return 'Wszystko masz pod pełną kontrolą. Możesz od razu założyć konto i uczyć się w swoim tempie albo najpierw sprawdzić 1. lekcję.';
 }
 
 function loadOnboardingDraft(): Record<string, unknown> {
@@ -539,7 +539,7 @@ export function FamilyOnboarding() {
                     Egzamin Ósmoklasisty.<em>Krok po kroku z Lumi.</em>
                   </h1>
                   <p className={styles.lead}>
-                    Przygotuj się do Egzaminu Ósmoklasisty — dziś ćwiczysz matematykę z kartami
+                    Przygotuj się do Egzaminu Ósmoklasisty. Dziś ćwiczysz matematykę z kartami
                     teorii Bento i zadaniami CKE, a dla języka polskiego i angielskiego masz już
                     pełny plan działów.
                   </p>
@@ -581,7 +581,7 @@ export function FamilyOnboarding() {
 
                 <div className={styles.ctaStack}>
                   <TactileButton fullWidth size="lg" onClick={() => goTo(1)}>
-                    <span>Dalej — dopasuj swój plan</span>
+                    <span>Dalej: dopasuj swój plan</span>
                     <ArrowRight size={19} aria-hidden="true" />
                   </TactileButton>
 
@@ -723,7 +723,7 @@ export function FamilyOnboarding() {
                     </button>
                   </div>
                   <p id={nickHintId} className={styles.fieldHint}>
-                    Nie wpisuj imienia i nazwiska — użyj ksywki.
+                    Nie wpisuj imienia i nazwiska. Użyj ksywki.
                   </p>
                   {nicknameError && (
                     <p id={nickErrorId} role="alert" className={styles.fieldError}>
@@ -733,7 +733,7 @@ export function FamilyOnboarding() {
                 </div>
 
                 <TactileButton fullWidth size="lg" onClick={handleStep2Next}>
-                  <span>Dalej — wiek i zasady startu</span>
+                  <span>Dalej: wiek i zasady startu</span>
                   <ArrowRight size={19} aria-hidden="true" />
                 </TactileButton>
               </>
@@ -747,7 +747,7 @@ export function FamilyOnboarding() {
                   </h2>
                   <p className={styles.lead}>
                     Wybierz przedział wieku. Dopasujemy sposób rozpoczęcia nauki i zakładania konta
-                    do polskich przepisów (RODO i Kodeks cywilny) — bez zbierania daty urodzenia.
+                    do polskich przepisów (RODO i Kodeks cywilny), bez zbierania daty urodzenia.
                   </p>
                 </div>
 
@@ -896,7 +896,7 @@ export function FamilyOnboarding() {
                             }
                           >
                             <UserCheck size={18} aria-hidden="true" />
-                            <span>Jest ze mną rodzic — załóż konto opiekuna</span>
+                            <span>Jest ze mną rodzic: załóż konto opiekuna</span>
                           </TactileButton>
                         </>
                       )}

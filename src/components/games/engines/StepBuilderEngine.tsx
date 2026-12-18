@@ -264,7 +264,7 @@ function StepBuilderInner({
     evaluation.slotCorrect.forEach((ok, i) => {
       if (!ok) nextWrong.add(i);
     });
-    const message = `${evaluation.misplacedCount} ${evaluation.misplacedCount === 1 ? 'krok na złym miejscu' : 'kroki na złych miejscach'} — popraw zaznaczone sloty.`;
+    const message = `${evaluation.misplacedCount} ${evaluation.misplacedCount === 1 ? 'krok na złym miejscu' : 'kroki na złych miejscach'}. Popraw zaznaczone sloty.`;
     setWrongSlots(nextWrong);
     setWrongMoves((prev) => prev + evaluation.misplacedCount);
     setFeedback(message);

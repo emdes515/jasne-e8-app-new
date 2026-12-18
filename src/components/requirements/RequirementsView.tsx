@@ -365,7 +365,7 @@ export function RequirementsView() {
             <CheckRow
               key={lektura.title}
               id={`lek-${i}`}
-              label={`${lektura.title} — ${lektura.author}`}
+              label={`${lektura.title}: ${lektura.author}`}
               note={lektura.note}
               checked={!!checked[`lek-${i}`]}
               onToggle={toggle}
@@ -373,7 +373,7 @@ export function RequirementsView() {
           ))}
         </div>
         <p className="text-xs text-[var(--text-secondary)]">
-          Wypracowanie może wymagać odwołania do lektury obowiązkowej — pełna lista jest wydrukowana na początku arkusza.
+          Wypracowanie może wymagać odwołania do lektury obowiązkowej. Pełna lista jest wydrukowana na początku arkusza.
         </p>
       </section>
 
@@ -465,7 +465,7 @@ export function RequirementsView() {
               >
                 {([6, 5, 4, 3, 2] as const).map((grade) => (
                   <option key={grade} value={grade}>
-                    {grade} — {GRADE_LABELS[grade]}
+                    {grade}: {GRADE_LABELS[grade]}
                   </option>
                 ))}
               </select>
@@ -506,7 +506,7 @@ export function RequirementsView() {
           ))}
         </div>
         <p className="text-[11px] text-[var(--text-secondary)]">
-          Dwa dodatkowe przedmioty wybiera szkoła średnia. Kalkulator jest orientacyjny — progi zależą od szkoły i roku.
+          Dwa dodatkowe przedmioty wybiera szkoła średnia. Kalkulator jest orientacyjny, progi zależą od szkoły i roku.
         </p>
       </section>
 
@@ -536,7 +536,7 @@ export function RequirementsView() {
           ))}
         </ul>
         <p className="text-[11px] text-[var(--text-secondary)]">
-          Budowa arkuszy podana według egzaminu z 2026 r. — CKE może ją nieznacznie zmienić.
+          Budowa arkuszy podana według egzaminu z 2026 r. CKE może ją nieznacznie zmienić.
         </p>
       </footer>
     </div>

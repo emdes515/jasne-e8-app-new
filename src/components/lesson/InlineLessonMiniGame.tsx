@@ -71,7 +71,7 @@ export function InlineLessonMiniGame({ lesson, onFinished }: InlineLessonMiniGam
               {preset.title}
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Świetnie — teraz zastosuj to samo w zadaniach CKE. Rozgrzewka nie zabiera serc.
+              Świetnie, teraz zastosuj to samo w zadaniach CKE. Rozgrzewka nie zabiera serc.
             </p>
           </div>
         </div>

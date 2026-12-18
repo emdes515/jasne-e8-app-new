@@ -176,7 +176,7 @@ function QuickGridInner({
       setFinished(true);
       setWrongFlashId(null);
       setFeedbackTone('correct');
-      setFeedback(`Wszystkie cele znalezione — ${Math.min(finalCorrect, expectedCount)} z ${expectedCount}.`);
+      setFeedback(`Wszystkie cele znalezione: ${Math.min(finalCorrect, expectedCount)} z ${expectedCount}.`);
       const total = finalCorrect + finalWrong;
       controller?.onProgress(expectedCount, expectedCount);
       controller?.onFinish();
@@ -231,7 +231,7 @@ function QuickGridInner({
           wrongMovesRef.current += 1;
           setWrongMoves(wrongMovesRef.current);
           setWrongFlashId(tile.id);
-          const whyNote = tile.note ?? 'To nie jest ten rodzaj — poszukaj dalej.';
+          const whyNote = tile.note ?? 'To nie jest ten rodzaj. Poszukaj dalej.';
           setFeedbackTone('wrong');
           setFeedback(whyNote);
           controller?.onMoveWrong(whyNote);
@@ -266,7 +266,7 @@ function QuickGridInner({
       comboRef.current = recordComboMove(comboRef.current, false);
       wrongMovesRef.current += evaluation.wrongIds.length;
       setWrongMoves(wrongMovesRef.current);
-      const wrongMessage = `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'} — poprawione. Znaleziono ${Math.min(evaluation.correctIds.length, expectedCount)} z ${expectedCount}.`;
+      const wrongMessage = `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'}, poprawione. Znaleziono ${Math.min(evaluation.correctIds.length, expectedCount)} z ${expectedCount}.`;
       // Host liczy jeden błąd na każde wywołanie — raportuj każdą pomyłkę, jak `wrongMovesRef` wyżej.
       for (let i = 0; i < evaluation.wrongIds.length; i += 1) controller?.onMoveWrong(wrongMessage);
       // W trybie zbiorczym pomyłki zostają odznaczone, trafienia zablokowane.
@@ -339,8 +339,8 @@ function QuickGridInner({
               disabled={isLocked}
               aria-label={
                 `${tile.content.ariaLabel ?? tile.content.value}` +
-                (state === 'correct' ? ' — trafienie' : '') +
-                (state === 'wrong' ? ' — pomyłka' : '')
+                (state === 'correct' ? ': trafienie' : '') +
+                (state === 'wrong' ? ': pomyłka' : '')
               }
               className={`flex h-[78px] w-full min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 text-center tabular-nums shadow-[0_3px_0_var(--cell-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_var(--cell-edge)] motion-safe:enabled:active:translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed ${
                 state === 'correct'

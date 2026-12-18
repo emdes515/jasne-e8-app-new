@@ -259,7 +259,7 @@ function LessonTutorConversation({
         })),
     });
     if (!request) {
-      setError('Wpisz pytanie do Lumi — co najmniej 3 znaki.');
+      setError('Wpisz pytanie do Lumi: co najmniej 3 znaki.');
       return;
     }
 
@@ -439,7 +439,7 @@ function LessonTutorConversation({
                   className={`text-[11px] tabular-nums ${tooShort ? 'text-[var(--danger)]' : 'text-[var(--text-secondary)]'}`}
                 >
                   {trimmedLength}/{LESSON_CHAT_MAX_QUESTION_LENGTH} znaków
-                  {tooShort ? ' — dopisz jeszcze chwilę' : ''}
+                  {tooShort ? ', dopisz jeszcze chwilę' : ''}
                 </p>
                 <TactileButton type="submit" size="sm" disabled={submitDisabled}>
                   <Send className="size-4 shrink-0" aria-hidden="true" />

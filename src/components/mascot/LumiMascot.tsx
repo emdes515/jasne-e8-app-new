@@ -256,7 +256,7 @@ export function LumiMascot({
       style={{ width: pxSize, height: pxSize }}
       aria-hidden={decorative ? true : undefined}
       role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : `Maskotka Lumi — ${MOOD_LABELS_PL[mood]}`}
+      aria-label={decorative ? undefined : `Maskotka Lumi: ${MOOD_LABELS_PL[mood]}`}
     >
       {/* Expanded viewBox keeps jump, aura, stars & thinking bulb safely inside bounds */}
       <svg

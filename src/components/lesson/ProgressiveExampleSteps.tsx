@@ -36,8 +36,8 @@ function CheckpointCard({
   const feedback = selectedId
     ? checkpoint.feedbackByOptionId?.[selectedId] ??
       (isCorrect
-        ? 'Dobrze — możesz odsłonić wynik i porównać go ze swoją odpowiedzią.'
-        : 'Jeszcze nie — sprawdź wzór i spróbuj ponownie.')
+        ? 'Dobrze. Możesz odsłonić wynik i porównać go ze swoją odpowiedzią.'
+        : 'Jeszcze nie. Sprawdź wzór i spróbuj ponownie.')
     : null;
 
   return (
@@ -249,7 +249,7 @@ export function ProgressiveExampleSteps({
       {allRevealed && !checkpoint && (
         <p className="flex items-center gap-2 text-xs font-bold text-[var(--success)]">
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-          <span>Wszystkie kroki odsłonięte — czas sprawdzić je w zadaniu.</span>
+          <span>Wszystkie kroki odsłonięte. Czas sprawdzić je w zadaniu.</span>
         </p>
       )}
     </div>

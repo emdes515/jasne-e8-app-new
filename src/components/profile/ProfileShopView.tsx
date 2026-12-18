@@ -114,7 +114,7 @@ export function ProfileShopView() {
       setPromoStatus({
         kind: 'error',
         message:
-          'Kod ma format J8-XXXX-XXXX — sprawdź litery, cyfry i myślniki.',
+          'Kod ma format J8-XXXX-XXXX. Sprawdź litery, cyfry i myślniki.',
       });
       return;
     }
@@ -134,7 +134,7 @@ export function ProfileShopView() {
           kind: 'success',
           message:
             data?.message ??
-            'Kod aktywny! Świetnie — Pass E8 Pro czeka na Ciebie.',
+            'Kod aktywny! Świetnie, Pass E8 Pro czeka na Ciebie.',
         });
         setPromoCodeInput('');
         return;
@@ -147,7 +147,7 @@ export function ProfileShopView() {
         setPromoStatus({
           kind: 'info',
           message:
-            'Wymiana kodów ruszy razem z premierą Pass E8 Pro — spróbuj wtedy jeszcze raz.',
+            'Wymiana kodów ruszy razem z premierą Pass E8 Pro. Spróbuj wtedy jeszcze raz.',
         });
         return;
       }
@@ -160,7 +160,7 @@ export function ProfileShopView() {
       setPromoStatus({
         kind: 'error',
         message:
-          'Brak połączenia z internetem — sprawdź kod, gdy sieć wróci.',
+          'Brak połączenia z internetem. Sprawdź kod, gdy sieć wróci.',
       });
     }
   };
@@ -497,7 +497,7 @@ export function ProfileShopView() {
                       className="w-4 h-4 text-[var(--info-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Free — 0 zł</span>
+                    <span>Free: 0 zł</span>
                   </div>
                   <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
                     <li className="flex gap-1.5">
@@ -530,7 +530,7 @@ export function ProfileShopView() {
                       className="w-4 h-4 text-[var(--accent-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Pro — 29 zł/mc</span>
+                    <span>Pro: 29 zł/mc</span>
                   </div>
                   <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
                     <li className="flex gap-1.5">
@@ -539,7 +539,7 @@ export function ProfileShopView() {
                         aria-hidden="true"
                       />
                       <span>
-                        Nielimitowany Lumi AI Tutor — pomoc krok po kroku 24/7
+                        Nielimitowany Lumi AI Tutor: pomoc krok po kroku 24/7
                       </span>
                     </li>
                     <li className="flex gap-1.5">
@@ -706,7 +706,7 @@ export function ProfileShopView() {
                       aria-label={
                         owned
                           ? `Kolor Lumi: ${LUMI_COLOR_LABELS[skin.id]}`
-                          : `${LUMI_COLOR_LABELS[skin.id]} — dostępny w Sklepie Lumi`
+                          : `${LUMI_COLOR_LABELS[skin.id]}: dostępny w Sklepie Lumi`
                       }
                       onClick={() => {
                         if (!owned) {
@@ -1139,10 +1139,10 @@ function StreakShieldSpotlightCard({
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
           {shieldLimitReached
-            ? 'Masz komplet Tarcz Serii (2/2) — Twoja seria jest w pełni zabezpieczona.'
+            ? 'Masz komplet Tarcz Serii (2/2). Twoja seria jest w pełni zabezpieczona.'
             : canAfford
             ? 'Masz wystarczająco monet! Kup Tarczę Serii albo sprawdź kosmetyki Lumi.'
-            : `Brakuje ${missingCoins} monet do zakupu Tarczy Serii — zdobywaj je w lekcjach i grach.`}
+            : `Brakuje ${missingCoins} monet do zakupu Tarczy Serii. Zdobywaj je w lekcjach i grach.`}
         </p>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">

@@ -308,7 +308,7 @@ export function RankingView() {
         {(
           [
             { id: 'xp', label: 'Liga XP', icon: Trophy },
-            { id: 'surfer', label: 'Surfer — rekordy', icon: Rocket },
+            { id: 'surfer', label: 'Surfer: rekordy', icon: Rocket },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
           <button
@@ -330,7 +330,7 @@ export function RankingView() {
 
       {loadFailed && (
         <div role="alert" className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-          <span>Nie udało się pobrać rankingu na żywo{tab === 'xp' ? ' — widzisz podgląd.' : '.'}</span>
+          <span>Nie udało się pobrać rankingu na żywo{tab === 'xp' ? ', widzisz podgląd.' : '.'}</span>
           <button
             type="button"
             onClick={() => {
@@ -351,7 +351,7 @@ export function RankingView() {
           <div className="min-w-0 flex-1 basis-48">
             <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">Chcesz być w rankingu?</div>
             <p className="text-xs text-[var(--text-secondary)]">
-              Załóż darmowe konto ucznia — Twój nick i wyniki pojawią się w tabeli.
+              Załóż darmowe konto ucznia. Twój nick i wyniki pojawią się w tabeli.
             </p>
           </div>
           <TactileButton variant="primary" size="sm" onClick={() => setAccountOpen(true)}>

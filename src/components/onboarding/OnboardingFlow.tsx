@@ -94,7 +94,7 @@ const SUBJECT_OPTIONS: readonly SubjectOption[] = [
     shortLabel: 'Matma',
     scope: 'Liczby, potęgi, algebra i geometria',
     reaction:
-      'Cześć! Jestem Lumi. Wybrałeś matematykę — rozgrzejmy się w 15-sekundowym wyzwaniu E8!',
+      'Cześć! Jestem Lumi. Wybrałeś matematykę, rozgrzejmy się w 15-sekundowym wyzwaniu E8!',
     mood: 'happy',
     icon: Calculator,
   },
@@ -104,7 +104,7 @@ const SUBJECT_OPTIONS: readonly SubjectOption[] = [
     shortLabel: 'Polski',
     scope: 'Lektury, środki stylistyczne i gramatyka',
     reaction:
-      'Świetny wybór! Lektury i gramatyka E8 potrafią być szybkie i konkretne — sprawdź się w mini-wyzwaniu!',
+      'Świetny wybór! Lektury i gramatyka E8 potrafią być szybkie i konkretne, sprawdź się w mini-wyzwaniu!',
     mood: 'cool',
     icon: BookType,
   },
@@ -138,7 +138,7 @@ const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
     badge: 'Język polski E8 · Środki stylistyczne',
     prompt: 'Które wyrażenie jest porównaniem?',
     hint: 'Podpowiedź Lumi: szukaj dwuczłonowego zestawienia połączonego słowem „jak”.',
-    explanation: '„Biały jak śnieg” zestawia dwie cechy za pomocą słowa „jak” — to klasyczne porównanie.',
+    explanation: '„Biały jak śnieg” zestawia dwie cechy za pomocą słowa „jak”. To klasyczne porównanie.',
     correctOptionId: 'a',
     options: [
       { id: 'a', keycap: 'A', label: '„Biały jak śnieg”' },
@@ -149,7 +149,7 @@ const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
   },
   english: {
     badge: 'Język angielski E8 · Reakcje',
-    prompt: 'Uzupełnij dialog: — How about going to the cinema?',
+    prompt: 'Uzupełnij dialog: „How about going to the cinema?”',
     hint: 'Podpowiedź Lumi: rozmówca proponuje wspólne wyjście do kina. Wybierz naturalną zgodę.',
     explanation: '„Sounds great!” to naturalna reakcja na propozycję wyjścia w zadaniach E8.',
     correctOptionId: 'c',
@@ -195,7 +195,7 @@ const PLAN_PREVIEWS = [
   {
     id: 'surfer',
     title: 'Surfer 3D i Mini-Gry',
-    description: 'Szybkie rundy zręcznościowe bez utraty serc — idealna rozgrzewka.',
+    description: 'Szybkie rundy zręcznościowe bez utraty serc, idealna rozgrzewka.',
     icon: Gamepad2,
     toneClass: 'text-[var(--info-text)] bg-[var(--info)]/15 border-[var(--info)]/35',
   },
@@ -364,13 +364,13 @@ export function OnboardingFlow() {
     if (step === 0) return activeSubjectMeta.reaction;
     if (step === 1) {
       if (challengeStatus === 'correct') {
-        return 'Strzał w dziesiątkę! Zgarniasz podgląd +10 monet i +20 XP — dokładnie tak działa nauka w JASNE E8.';
+        return 'Strzał w dziesiątkę! Zgarniasz podgląd +10 monet i +20 XP. Dokładnie tak działa nauka w JASNE E8.';
       }
       if (challengeStatus === 'wrong') {
         return activeChallenge.hint;
       }
       if (secondsLeft === 0) {
-        return 'Spokojnie, wybierz odpowiedź w swoim tempie — liczy się dobry tok myślenia!';
+        return 'Spokojnie, wybierz odpowiedź w swoim tempie, liczy się dobry tok myślenia!';
       }
       return `Masz ${secondsLeft} s na szybki strzał z przedmiotu ${activeSubjectMeta.label}. Wybierz jedną odpowiedź!`;
     }
@@ -636,7 +636,7 @@ export function OnboardingFlow() {
                       size="lg"
                       onClick={() => goToStep(1)}
                     >
-                      <span>Start — 15s mini-wyzwanie</span>
+                      <span>Start: 15s mini-wyzwanie</span>
                       <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                     </TactileButton>
 
@@ -848,7 +848,7 @@ export function OnboardingFlow() {
                         <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
                           {activeChallenge.explanation}{' '}
                           <span className="text-[var(--text-secondary)]">
-                            (Podgląd nagrody — w aplikacji startujesz ze 120 monetami i 5 sercami).
+                            (Podgląd nagrody: w aplikacji startujesz ze 120 monetami i 5 sercami).
                           </span>
                         </p>
 
@@ -859,7 +859,7 @@ export function OnboardingFlow() {
                             size="lg"
                             onClick={() => goToStep(2)}
                           >
-                            <span>Dalej — ustaw cel dzienny</span>
+                            <span>Dalej: ustaw cel dzienny</span>
                             <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                           </TactileButton>
                         </div>
@@ -929,7 +929,7 @@ export function OnboardingFlow() {
                       Twój plan na E8
                     </h1>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      Wybierz codzienny cel — zmienisz go w każdej chwili w Profilu.
+                      Wybierz codzienny cel, zmienisz go w każdej chwili w Profilu.
                     </p>
                   </div>
 

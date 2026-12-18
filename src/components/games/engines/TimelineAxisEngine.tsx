@@ -163,7 +163,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
       if (!ok) wrong.add(i);
     });
     wrongMovesRef.current += evaluation.misplacedCount;
-    const message = `${evaluation.misplacedCount} ${evaluation.misplacedCount === 1 ? 'kafelek na złym miejscu' : 'kafelki na złych miejscach'} — popraw zaznaczone węzły osi.`;
+    const message = `${evaluation.misplacedCount} ${evaluation.misplacedCount === 1 ? 'kafelek na złym miejscu' : 'kafelki na złych miejscach'}. Popraw zaznaczone węzły osi.`;
     setWrongSlots(wrong);
     setFeedback(message);
     controller?.onMoveWrong(message);
