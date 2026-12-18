@@ -162,7 +162,7 @@ export function VaultView({
               <span
                 role="status"
                 aria-label={`Serca: ${state.hearts} z ${MAX_HEARTS}. Misja ratunkowa: ${state.rescueMissionCurrentProgress} z 2 zadań, dziś ukończono ${state.rescueMissionsCompletedToday} z ${MAX_FREE_RESCUE_PER_DAY}.`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)] tabular-nums"
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold tabular-nums ${state.hearts === 0 ? 'bg-[var(--danger)]/15 border-2 border-[var(--danger)]/45 text-[var(--danger-text)]' : 'bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}
               >
                 <TactileHeartIcon
                   size={16}
@@ -175,11 +175,12 @@ export function VaultView({
               </span>
 
               <TactileButton
-                variant="info"
-                size="sm"
+                variant={state.hearts === 0 ? 'danger' : 'info'}
+                size={state.hearts === 0 ? 'md' : 'sm'}
                 onClick={() => setRescueModalOpen(true)}
+                className="touch-manipulation"
               >
-                <span>Misja ratunkowa</span>
+                <span>{state.hearts === 0 ? 'Odzyskaj serca' : 'Misja ratunkowa'}</span>
               </TactileButton>
             </div>
           )}
@@ -298,7 +299,7 @@ export function VaultView({
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="vault-review-session-heading"
-        className={`study-feature p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 min-w-0 ${CARD_LIP}`}
+        className={`study-feature p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 ${CARD_LIP}`}
       >
         <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-2">
@@ -370,11 +371,11 @@ export function VaultView({
         {reviewCandidates.length > 0 && (
           <TactileButton
             variant="primary"
-            size="md"
+            size="lg"
             onClick={handleStartReviewSession}
             className="shrink-0 w-full sm:w-auto touch-manipulation"
           >
-            <Play className="w-4 h-4" aria-hidden="true" />
+            <Play className="w-5 h-5" aria-hidden="true" />
             <span>
               {reviewCandidates.length === 1
                 ? 'Popraw błąd'
