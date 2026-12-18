@@ -280,8 +280,8 @@ export function SpeedSwipeEngine({
   const urgent = remainingSec !== null && remainingSec < 15;
 
   return (
-    <div className="min-w-0">
-      <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
+    <div className="flex min-h-0 w-full min-w-0 flex-col">
+      <div className="mb-4 flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-bold tabular-nums text-[var(--text-secondary)]">
           Karta {index + 1}/{config.cards.length}
         </span>
@@ -319,8 +319,10 @@ export function SpeedSwipeEngine({
           )}
         </div>
       </div>
+      {/* Elastyczny środek: karta wypełnia wolne miejsce, przyciski zostają w strefie kciuka. */}
+      <div className="flex min-h-0 flex-1 items-center justify-center py-2">
       <div
-        className="relative isolate touch-none"
+        className="relative isolate w-full touch-none"
         onTouchStart={(event) => {
           const touch = event.touches.length === 1 ? event.touches[0] : null;
           touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
@@ -381,8 +383,9 @@ export function SpeedSwipeEngine({
           )}
         </motion.div>
       </div>
+      </div>
       <div
-        className={`mt-6 grid gap-2 pb-1 ${
+        className={`mt-4 grid shrink-0 gap-2 pb-1 ${
           choices.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
         }`}
       >
@@ -429,7 +432,7 @@ export function SpeedSwipeEngine({
       </div>
       <div
         role="status"
-        className={`mt-3 flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+        className={`mt-3 flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
           phase === 'wrong'
             ? 'border-[var(--danger)] bg-[var(--danger)]/8 font-semibold text-[var(--danger-text)]'
             : phase === 'correct'
@@ -449,7 +452,7 @@ export function SpeedSwipeEngine({
           </>
         ) : null}
       </div>
-      <p className="text-center text-xs text-[var(--text-secondary)]">
+      <p className="shrink-0 text-center text-xs text-[var(--text-secondary)]">
         Przesuń kartę lub użyj strzałek ← / →{choices.length === 3 ? ' / ↑' : ''}.
       </p>
     </div>
