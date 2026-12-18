@@ -28,6 +28,15 @@ import { ProgressiveExampleSteps } from './ProgressiveExampleSteps';
 import { InlineLessonMiniGame } from './InlineLessonMiniGame';
 import { LessonTutorBubble } from './LessonTutorBubble';
 import { LessonTutorChatSheet } from './LessonTutorChatSheet';
+import {
+  CheckableCapsules,
+  ContrastDuel,
+  RevealDeck,
+  STUDIO_META,
+  StudioKicker,
+  StudioSectionHeading,
+  type StudioSubject,
+} from './SubjectStudioCards';
 import type { LessonChatAccessState } from './useLessonChatAccess';
 
 interface BentoTheoryTabsProps {
@@ -92,6 +101,28 @@ function getTabLabel(lesson: LessonDefinition, cardId: BentoTheoryCard['id']): s
   return TAB_LABELS.math[cardId];
 }
 
+function cardHasBody(card: BentoTheoryCard): boolean {
+  return Boolean(
+    card.bullets?.length ||
+      card.formulas?.length ||
+      card.steps?.length ||
+      card.trap
+  );
+}
+
+/** Karty bez treści są pomijane, żeby nigdy nie pokazać pustej zakładki. */
+function getRenderableCards(theory: BentoTheoryCard[]): BentoTheoryCard[] {
+  const withBody = theory.filter(cardHasBody);
+  return withBody.length > 0 ? withBody : theory;
+}
+
+const TAB_GRID_COLS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3 sm:grid-cols-3',
+  4: 'grid-cols-2 sm:grid-cols-4',
+};
+
 /**
  * Płynne odsłanianie przykładu, mikro-checkpoint i osadzona rozgrzewka
  * składają się na aktywną naukę zamiast biernego czytania kart.
@@ -114,30 +145,34 @@ export function BentoTheoryTabs({
     playSound,
   } = useAppState();
 
+  const cards = getRenderableCards(lesson.theory);
   const [cardIndex, setCardIndex] = useState(() =>
-    Math.max(0, lesson.theory.findIndex((card) => card.id === savedCard))
+    Math.max(0, cards.findIndex((card) => card.id === savedCard))
   );
   const reducedMotion = useReducedMotion();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusNextHeading = useRef(false);
-  const currentCard = lesson.theory[cardIndex];
-  const isLastCard = cardIndex === lesson.theory.length - 1;
+  // Indeks jest zawsze w zakresie 0..cards.length-1 (1–4 karty teorii).
+  const safeIndex = Math.min(Math.max(cardIndex, 0), Math.max(cards.length - 1, 0));
+  const currentCard: BentoTheoryCard | undefined = cards[safeIndex];
+  const isLastCard = safeIndex === cards.length - 1;
 
   const [tutorOpen, setTutorOpen] = useState(false);
-  const activeTabTitle = getTabLabel(lesson, currentCard.id);
-  const freeHint =
-    currentCard.trap?.rightNote ||
-    currentCard.bullets?.[0] ||
-    currentCard.formulas?.[0]?.whenToUse ||
-    currentCard.steps?.[0]?.content ||
-    currentCard.subtitle;
+  const activeTabTitle = currentCard ? getTabLabel(lesson, currentCard.id) : lesson.title;
+  const freeHint = currentCard
+    ? currentCard.trap?.rightNote ||
+      currentCard.bullets?.[0] ||
+      currentCard.formulas?.[0]?.whenToUse ||
+      currentCard.steps?.[0]?.content ||
+      currentCard.subtitle
+    : lesson.subtitle;
 
   const selectCard = (index: number, moveFocus = false) => {
-    if (index === cardIndex) return;
+    if (index === safeIndex || !cards[index]) return;
     focusNextHeading.current = moveFocus;
     playSound('tabSwitch');
     setCardIndex(index);
-    onCardChange(lesson.theory[index].id);
+    onCardChange(cards[index].id);
   };
 
   useLayoutEffect(() => {
@@ -146,11 +181,42 @@ export function BentoTheoryTabs({
       focusNextHeading.current = false;
       headingRef.current?.focus({ preventScroll: true });
     }
-  }, [cardIndex]);
+  }, [safeIndex]);
 
   const isZeroHearts = state.hearts <= 0;
   const isHumanities =
     lesson.subjectId === 'polish' || lesson.subjectId === 'english';
+  const studio: StudioSubject | null =
+    lesson.subjectId === 'polish' || lesson.subjectId === 'english'
+      ? lesson.subjectId
+      : null;
+
+  if (!currentCard) {
+    return (
+      <div className="space-y-3.5 sm:space-y-4 pb-5">
+        <div className="study-panel space-y-3 p-4">
+          <h1 className="text-base sm:text-lg font-extrabold font-display text-[var(--text-primary)] break-words">
+            {lesson.title}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Ta lekcja nie ma jeszcze kart teorii — przejdź od razu do zadań.
+          </p>
+          <div className="flex gap-3">
+            <TactileButton variant="secondary" onClick={() => onClose()}>
+              <ArrowLeft className="size-4 shrink-0" />
+              <span>Wróć</span>
+            </TactileButton>
+            {!review && (
+              <TactileButton variant="primary" fullWidth disabled={isZeroHearts} onClick={onStartTasks}>
+                <Play className="size-4 shrink-0" />
+                <span>Przejdź do zadań</span>
+              </TactileButton>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3.5 sm:space-y-4 pb-5">
@@ -198,12 +264,12 @@ export function BentoTheoryTabs({
         role="tablist"
         aria-label="Karty teorii"
         onKeyDown={(event) => {
-          const total = lesson.theory.length;
+          const total = cards.length;
           if (total === 0) return;
           let nextIdx: number | null = null;
-          if (event.key === 'ArrowRight') nextIdx = (cardIndex + 1) % total;
+          if (event.key === 'ArrowRight') nextIdx = (safeIndex + 1) % total;
           else if (event.key === 'ArrowLeft')
-            nextIdx = (cardIndex - 1 + total) % total;
+            nextIdx = (safeIndex - 1 + total) % total;
           else if (event.key === 'Home') nextIdx = 0;
           else if (event.key === 'End') nextIdx = total - 1;
           if (nextIdx !== null) {
@@ -211,12 +277,12 @@ export function BentoTheoryTabs({
             selectCard(nextIdx);
           }
         }}
-        className="grid min-w-0 grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+        className={`grid min-w-0 ${TAB_GRID_COLS[Math.min(Math.max(cards.length, 1), 4)]} gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)]`}
       >
-        {lesson.theory.map((card, index) => {
+        {cards.map((card, index) => {
           const IconComp = TAB_ICONS[card.id];
           const label = getTabLabel(lesson, card.id);
-          const isSelected = index === cardIndex;
+          const isSelected = index === safeIndex;
           return (
             <button
               key={card.id}
@@ -269,6 +335,11 @@ export function BentoTheoryTabs({
         className="study-panel min-w-0 max-w-full touch-manipulation p-4 sm:p-5 space-y-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)]"
       >
         <div>
+          {studio && (
+            <div className="mb-2">
+              <StudioKicker subject={studio} />
+            </div>
+          )}
           <h2 ref={headingRef} tabIndex={-1} className="text-lg sm:text-xl font-extrabold font-display text-[var(--text-primary)]">
             <MathText text={currentCard.title} />
           </h2>
@@ -277,8 +348,15 @@ export function BentoTheoryTabs({
           </p>
         </div>
 
-        {/* 1. Essence Bullets */}
-        {currentCard.bullets && (
+        {/* 1. Essence — kapsuły do zaznaczania (PL/EN) lub klasyczne punkty (matematyka) */}
+        {studio && currentCard.bullets && currentCard.bullets.length > 0 && (
+          <CheckableCapsules
+            subject={studio}
+            items={currentCard.bullets}
+            onToggle={() => playSound('tap')}
+          />
+        )}
+        {!studio && currentCard.bullets && (
           <div className="space-y-3">
             {currentCard.bullets.map((b, i) => (
               <div
@@ -297,7 +375,14 @@ export function BentoTheoryTabs({
         )}
 
         {/* 2. Formulas Cassetons / Editorial Note Cards */}
-        {currentCard.formulas && (
+        {studio && currentCard.formulas && currentCard.formulas.length > 0 && (
+          <RevealDeck
+            subject={studio}
+            items={currentCard.formulas}
+            onReveal={() => playSound('tap')}
+          />
+        )}
+        {!studio && currentCard.formulas && (
           <div className="space-y-3">
             {currentCard.formulas.map((f, i) =>
               isHumanities ? (
@@ -345,6 +430,11 @@ export function BentoTheoryTabs({
         )}
 
         {/* 3. Example — progresywne odsłanianie kroków + mikro-checkpoint */}
+        {currentCard.steps && studio && (
+          <StudioSectionHeading>
+            {STUDIO_META[studio].exampleHeading}
+          </StudioSectionHeading>
+        )}
         {currentCard.steps && (
           <ProgressiveExampleSteps
             steps={currentCard.steps}
@@ -355,7 +445,10 @@ export function BentoTheoryTabs({
         )}
 
         {/* 4. Trap E8 (ŹLE vs DOBRZE) */}
-        {currentCard.trap && (
+        {currentCard.trap && studio && (
+          <ContrastDuel subject={studio} trap={currentCard.trap} />
+        )}
+        {currentCard.trap && !studio && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* WRONG */}
             <div className="min-w-0 p-4 rounded-2xl bg-[var(--danger)]/10 border-2 border-[var(--danger)] space-y-2.5 shadow-[0_3px_0_0_var(--danger)]">
@@ -453,11 +546,11 @@ export function BentoTheoryTabs({
         )}
 
         <p className="text-sm tabular-nums text-[var(--text-secondary)]">
-          Karta {cardIndex + 1} z {lesson.theory.length}
+          Karta {safeIndex + 1} z {cards.length}
         </p>
         <div className="flex gap-3">
-          {cardIndex > 0 && (
-            <TactileButton variant="secondary" onClick={() => selectCard(cardIndex - 1, true)}>
+          {safeIndex > 0 && (
+            <TactileButton variant="secondary" onClick={() => selectCard(safeIndex - 1, true)}>
               <ArrowLeft className="size-4 shrink-0" />
               <span>Wstecz</span>
             </TactileButton>
@@ -470,7 +563,7 @@ export function BentoTheoryTabs({
               <span>{state.completedLessonIds.includes(lesson.id) ? 'Rozwiąż zadania ponownie' : 'Przejdź do zadań'}</span>
             </TactileButton>
           ) : (
-            <TactileButton variant="primary" fullWidth onClick={() => selectCard(cardIndex + 1, true)}>
+            <TactileButton variant="primary" fullWidth onClick={() => selectCard(safeIndex + 1, true)}>
               <span>Dalej</span>
               <ArrowRight className="size-4 shrink-0" />
             </TactileButton>
