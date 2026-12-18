@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave71b-offline-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`1aa7124`)
+**Gałąź** `feat/wave73b-spec-fr61` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`a36b447`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -157,6 +157,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-58.** **Fale 65B-1 + 66A · optymalizacja zapisów Firestore i haptyka zakładek:** `src/services/storage/cloudUserSync.ts` z dirty-subject i `writeBatch` ogranicza liczbę zapisów do Firestore, a `capacitor.config.ts` oraz `src/components/layout/BottomTabBar.tsx` dodają haptykę przy przełączaniu zakładek.
 - **FR-59.** **Fale 67B/C + 68A · poprawki rzemiosła wizualnego:** `SubjectBadgeSvg`, `LumiMathSurferEngine` i `MemoryMatchEngine` z czystą oprawą, zero `Sparkles` i zero `border-b-4` w `src/components/`, a desktopowy widok egzaminu dopracowany kontenerem `max-w-4xl`.
 - **FR-60.** **Fale 65B-2, 69B, 70A + 71B · cache rankingu, czystszy onboarding/konto, ścieżka nauki i odporność offline:** W fali 65B-2 endpoint `app/api/ranking/route.ts` buforuje wspólne zapytania Firestore w 5-minutowym TTL cache (`createTtlCache` w `src/lib/ttlCache.ts`) z deduplikacją wywołań w locie, zachowując maskowanie prywatności i własną pozycję per żądanie. W fali 69B uproszczono i ujednolicono natywnie `FamilyOnboarding.tsx` (`SubjectBadgeSvg`, `familyOnboarding.module.css`) oraz `CloudAccountModal.tsx`. W fali 70A komponent `LearnPathView.tsx` dodaje `touch-manipulation` do przełączników działów, trybów i kart lekcji/gier. W fali 71B `public/sw.js` zachowuje cache statyczny (`/_next/static/*`) oraz fallback offline HTTP 503 dla nawigacji i rozszerza strategię stale-while-revalidate na `/icons/*`, `/surfer/*`, `/audio/*` i `/assets/audio/*` (wyłącznie `GET` tego samego pochodzenia, nigdy `/api/*` ani żądań Firestore; paczki treści w IndexedDB obsługuje `src/services/content/packCache.ts`).
+- **FR-61.** **Fale 72A + 72B · desktopowa rama sceny gier i optymalizacja limitów waitlisty:** W fali 72A `GameEngineHost.tsx` otrzymuje desktopową ramę Tactile 3D (`md:max-w-4xl` dla kontenerów sceny oraz `md:rounded-3xl`, `md:border-2` i `md:shadow-[0_5px_0_0_var(--border-3d-edge)]` na panelu gry) oraz czytelny `introHint` z zasadami każdego silnika nad przyciskiem startu. W fali 72B `src/lib/waitlistRateLimit.ts` (`checkSharedWaitlistRateLimit`) najpierw odrzuca wyczerpane lokalne okna z licznika w pamięci (0 operacji Firestore), a transakcję współdzielonego licznika Firestore pomija, gdy lokalny licznik nie osiągnął progu 80% limitu; zakresy `promo:*` i opcja `strictShared` wymuszają pełną egzekucję współdzieloną. Wynik testów: 461 przechodzących, 4 pominięte.
 
 ## Kryteria sukcesu
 
