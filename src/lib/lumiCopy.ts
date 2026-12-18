@@ -17,35 +17,35 @@ export function getLumiCompanionMessage(
   if (state.hearts <= 0) {
     return {
       mood: 'supportive',
-      message: 'Zero serc? Poczytaj teorię albo odzyskaj +1 serce w Misji Ratunkowej.',
+      message: 'Zero serc? Odblokuj +1 w Misji Ratunkowej',
     };
   }
   if (dailyGoalPercent >= 100) {
     return {
       mood: 'celebrate',
-      message: 'Cel na dziś zaliczony! Świetna robota przed E8.',
+      message: 'Cel na dziś zaliczony! Mocna robota',
     };
   }
   if (state.activeSession && state.taskSessionPaused) {
     return {
       mood: 'happy',
-      message: 'Twoja lekcja jest zapisana. Dokończymy ją razem?',
+      message: 'Lekcja zapisana. Dokończymy razem?',
     };
   }
   if (state.streakDays >= 3) {
     return {
       mood: 'happy',
-      message: `Seria ${state.streakDays} dni z rzędu! Trzymaj to tempo.`,
+      message: `Seria ${state.streakDays} dni! Trzymaj tempo`,
     };
   }
   if (state.totalTasksSolved > 0) {
     return {
       mood: 'happy',
-      message: 'Krótka runda 5 minut dziennie buduje pewność na egzaminie.',
+      message: '5 minut dziennie daje pewność na E8',
     };
   }
   return {
     mood: 'idle',
-    message: 'Zacznij od pierwszej lekcji. Krok po kroku ogarniemy E8!',
+    message: 'Zacznij od pierwszej lekcji. Ogarniemy E8!',
   };
 }

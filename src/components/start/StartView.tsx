@@ -170,11 +170,11 @@ export function StartView({
     : (fallbackChapter?.title ?? `Polecana lekcja (${subjectShortLabel})`);
   const heroSubtitle = hasSubjectLesson
     ? (requiresAccount
-        ? 'Do tej lekcji potrzebne jest bezpłatne konto ucznia.'
+        ? 'Wymaga bezpłatnego konta ucznia'
         : formatLessonSubtitle(lesson.subtitle))
     : subjectContentLoading
-      ? `Ładuję polecaną lekcję z przedmiotu ${subjectFullLabel.toLowerCase()}.`
-      : (fallbackChapter?.subtitle ?? 'Przejdź do mapy działów, aby rozpocząć.');
+      ? `Ładuję lekcję: ${subjectFullLabel.toLowerCase()}`
+      : (fallbackChapter?.subtitle ?? 'Wybierz dział na mapie');
 
   const heroStatusBadge = !hasSubjectLesson
     ? subjectContentLoading
@@ -189,16 +189,16 @@ export function StartView({
           : 'Następny krok';
 
   const lumiHeroCue = !hasSubjectLesson
-    ? 'Lumi dobiera kolejny krok dla wybranego przedmiotu.'
+    ? 'Lumi: Dobieram Ci kolejny krok'
     : requiresAccount
-      ? 'Lumi: załóż bezpłatne konto ucznia, aby odblokować ten dział.'
+      ? 'Lumi: Załóż konto i odblokuj dział'
       : hasPausedTasks && !hasPausedTheory
-        ? 'Lumi: wracasz dokładnie do zapisanego zadania.'
+        ? 'Lumi: Wracasz dokładnie do zadania'
         : hasPausedTheory
-          ? 'Lumi: Twoje karty teorii czekają na dokończenie.'
+          ? 'Lumi: Karty teorii czekają na finał'
           : completed
-            ? 'Lumi: świetna okazja na szybką powtórkę przed E8.'
-            : 'Lumi: jeden skupiony krok na dziś wystarczy, żeby ruszyć.';
+            ? 'Lumi: Czas na szybką powtórkę'
+            : 'Lumi: Jeden krok na dziś wystarczy';
 
   const heroCtaLabel = !hasSubjectLesson
     ? subjectContentLoading
