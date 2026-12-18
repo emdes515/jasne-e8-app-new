@@ -114,7 +114,7 @@ const TimelineAxisEngine = dynamic(() =>
 );
 
 // ---------------------------------------------------------------------------
-// Punktacja rundy (czysta funkcja — testowalna bez Reacta)
+// Punktacja rundy (czysta funkcja - testowalna bez Reacta)
 // ---------------------------------------------------------------------------
 
 export const GAME_XP_PER_CORRECT_MOVE = 4;
@@ -129,7 +129,7 @@ export function computeRoundResult(params: {
   bestCombo: number;
   startedAt: number;
   completedAt: number;
-  /** Liczba zadań w rundzie — nieodpowiedziane liczą się jako błędne. */
+  /** Liczba zadań w rundzie - nieodpowiedziane liczą się jako błędne. */
   totalQuestions?: number;
 }): GameRoundResult {
   const total = Math.max(params.correctMoves + params.wrongMoves, params.totalQuestions ?? 0);
@@ -176,7 +176,7 @@ export interface GameChapterSelectorProps {
   selectedChapterId: string | null;
   onSelectChapter: (chapterId: string | null) => void;
   options?: readonly GameChapterOption[];
-  /** false: bez opcji miksu — uczeń zawsze wybiera jedną pozycję (Memory z polskiego i angielskiego). */
+  /** false: bez opcji miksu - uczeń zawsze wybiera jedną pozycję (Memory z polskiego i angielskiego). */
   allowMix?: boolean;
   groupLabel?: string;
 }
@@ -230,7 +230,7 @@ export interface GameEngineHostBaseProps {
 }
 
 /**
- * Dyskryminowany związek silnika z jego konfiguracją — pełny katalog 21 gier
+ * Dyskryminowany związek silnika z jego konfiguracją - pełny katalog 21 gier
  * (flagowy Lumi Math Surfer + 20 mini-gier w 6 silnikach).
  */
 export type GameEngineHostProps = GameEngineHostBaseProps &
@@ -279,7 +279,7 @@ export interface RoundStatsSnapshot {
 }
 
 /**
- * Synchroniczny rejestr statystyk rundy — gwarantuje, że `onFinish()` wywołane
+ * Synchroniczny rejestr statystyk rundy - gwarantuje, że `onFinish()` wywołane
  * w tym samym zdarzeniu co ostatni ruch zawsze widzi zaktualizowane liczniki.
  */
 export function createRoundStatsTracker() {
@@ -362,7 +362,7 @@ function getGameSummaryTier(scorePercent: number): GameSummaryTier {
     return {
       key: 'great',
       label: 'Świetna runda',
-      hint: 'Solidna celność — jeszcze chwila i wejdziesz na poziom mistrza.',
+      hint: 'Solidna celność, jeszcze chwila i wejdziesz na poziom mistrza.',
       Icon: Award,
       ringColorClass: 'text-[var(--accent-text)]',
       badgeClass:
@@ -490,7 +490,7 @@ function PickerOption({
 }) {
   return (
     <label
-      className={`relative flex min-h-11 min-w-0 cursor-pointer items-center rounded-xl border font-bold select-none
+      className={`relative flex min-h-11 min-w-0 cursor-pointer touch-manipulation items-center rounded-xl border font-bold select-none
         has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)]
         motion-safe:transition-all motion-safe:duration-100 motion-safe:active:translate-y-0.5 ${className} ${
         selected
@@ -530,7 +530,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     onNextAction,
   } = props;
   const difficulty = difficultySelector?.value;
-  // Rekord gry sprzed rundy — snapshot stanem w `startRound`, bo zapis wyniku
+  // Rekord gry sprzed rundy - snapshot stanem w `startRound`, bo zapis wyniku
   // podnosi `bestScore` natychmiast, a plakietka porównuje wynik ze stanem
   // sprzed rundy. Stan (nie ref), żeby odczyt w podsumowaniu był czysty.
   const { state: appState, setActiveTab } = useAppState();
@@ -583,7 +583,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
     };
   }, []);
 
-  // Licznik czasu rundy — aktualizowany co sekundę podczas aktywnej gry.
+  // Licznik czasu rundy - aktualizowany co sekundę podczas aktywnej gry.
   useEffect(() => {
     if (stage !== 'playing') return;
     const interval = setInterval(() => {
@@ -627,7 +627,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
       const next = statsTrackerRef.current.recordWrong();
       setStats(next);
       setWhyNote(note ?? 'Pudło! Combo startuje od nowa, ale serca zostają.');
-      // Jeden check może zgłosić kilka pomyłek naraz — dźwięk gra najwyżej raz na ~150 ms.
+      // Jeden check może zgłosić kilka pomyłek naraz - dźwięk gra najwyżej raz na ~150 ms.
       const nowMs = Date.now();
       if (nowMs - lastWrongSoundAtRef.current >= 150) {
         lastWrongSoundAtRef.current = nowMs;
@@ -680,7 +680,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
       setSurferSettleNotice(null);
 
       if (surferPayload.mode === 'verified' && surferPayload.pendingVerification) {
-        // Rozliczenie przez endpoint Surfera — pomija ogólny zapis rundy, a nagrodę
+        // Rozliczenie przez endpoint Surfera - pomija ogólny zapis rundy, a nagrodę
         // wyświetla dopiero po potwierdzeniu przez serwer.
         setSurferSettling(true);
         void surferPayload.pendingVerification.then(async ({ uid, settlement }) => {
@@ -715,7 +715,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
             soundEngine.play('coin', { coins: settlement.coinsAwarded });
             onComplete(verifiedResult, verifiedReward);
           } else {
-            // Brak połączenia / błąd weryfikacji — bezpieczny fallback do rekordu treningowego
+            // Brak połączenia / błąd weryfikacji - bezpieczny fallback do rekordu treningowego
             const practiceResult: GameRoundResult = {
               ...baseResult,
               surferMode: 'practice',
@@ -736,7 +736,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
           }
         });
       } else {
-        // Tryb treningowy (gość / offline) — zapisuje rekord treningowy bez XP/monet
+        // Tryb treningowy (gość / offline) - zapisuje rekord treningowy bez XP/monet
         setSurferSettling(false);
         const practiceResult: GameRoundResult = {
           ...baseResult,
@@ -1037,24 +1037,28 @@ export function GameEngineHost(props: GameEngineHostProps) {
           : 'Kliknij wyrazy napisane błędnie i poznaj regułę. W grach zachowujesz serca.'
         : engineType === 'speed_swipe'
         ? 'Oceń wyrażenie w locie: przesuń kartę w lewo, w prawo lub w górę. W grach zachowujesz serca.'
-        : `${ENGINE_LABELS[engineType]} · w grach zachowujesz serca.`;
+        : engineType === 'scale_and_axis'
+          ? 'Równoważ wagę albo wskaż wynik na osi i układzie współrzędnych. W grach zachowujesz serca.'
+          : engineType === 'quick_calculation_grid'
+            ? 'Zaznacz w siatce wszystkie pasujące wyrażenia i wyniki. W grach zachowujesz serca.'
+            : 'W grach zachowujesz serca, a pomyłka resetuje tylko serię.';
 
   const hostWidthClass =
     stage === 'playing'
-      ? isSurfer || engineType === 'memory_match'
-        ? 'max-w-3xl'
-        : 'max-w-xl'
+      ? isSurfer
+        ? 'max-w-3xl md:max-w-4xl'
+        : 'max-w-full sm:max-w-3xl md:max-w-4xl'
       : stage === 'intro' && chapterSelector
-        ? 'max-w-2xl'
-        : 'max-w-lg';
+        ? 'max-w-2xl md:max-w-4xl'
+        : 'max-w-lg md:max-w-2xl';
 
   // Mobile full-screen game stage: when actively playing, the stage goes
   // edge-to-edge (no outer card margins) with safe-area insets. Surfer owns
-  // 100% of the screen — no host padding at all on mobile.
+  // 100% of the screen - no host padding at all on mobile.
   const isPlaying = stage === 'playing';
   const sectionClassName = isPlaying
     ? isSurfer
-      ? 'w-full min-w-0 p-0 sm:mx-auto sm:w-full sm:min-w-0 sm:px-4 sm:py-4 sm:max-w-3xl'
+      ? 'w-full min-w-0 p-0 sm:mx-auto sm:w-full sm:min-w-0 sm:px-4 sm:py-4 sm:max-w-3xl md:max-w-4xl'
       : `mx-auto flex min-h-[100dvh] w-full min-w-0 flex-col px-0 pt-[max(12px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] sm:min-h-0 sm:px-4 sm:py-4 ${hostWidthClass}`
     : `mx-auto w-full min-w-0 px-1.5 py-2 sm:px-4 sm:py-4 ${hostWidthClass}`;
 
@@ -1071,7 +1075,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
           className="overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_5px_0_0_var(--border-3d-edge)] sm:p-6"
         >
           {/* Lively Arcade Hero Header */}
-          <div className="flex flex-col items-center gap-3 text-center sm:grid sm:grid-cols-[1fr_216px] sm:items-center sm:gap-5 sm:text-left">
+          <div className="flex flex-col items-center gap-3 text-center sm:grid sm:grid-cols-[1fr_216px] sm:items-center sm:gap-5 sm:text-left md:grid-cols-[1fr_236px] md:gap-6">
             <motion.div
               initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1166,7 +1170,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       return (
                         <label
                           key={level}
-                          className={`relative flex min-h-[46px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl px-1 py-1.5 text-center select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)] motion-safe:transition-transform motion-safe:duration-100 motion-safe:active:scale-[0.97] ${
+                          className={`relative flex min-h-[46px] min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center rounded-xl px-1 py-1.5 text-center select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)] motion-safe:transition-transform motion-safe:duration-100 motion-safe:active:scale-[0.97] ${
                             selected
                               ? 'text-[var(--on-accent)]'
                               : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
@@ -1246,7 +1250,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                           soundEngine.play('tap');
                           setScopeExpanded((prev) => !prev);
                         }}
-                        className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]"
+                        className="flex min-h-[46px] w-full cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]"
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
                           <span className="grid size-7 shrink-0 place-items-center rounded-xl border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/16 text-[var(--accent-text)]">
@@ -1380,7 +1384,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       onExit();
                     }}
                     aria-label="Wyjdź z gry"
-                    className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
+                    className="grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
                   >
                     <ArrowLeft aria-hidden="true" className="size-4" />
                   </button>
@@ -1406,7 +1410,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   </span>
                 </div>
               </div>
-              {/* Mobile progress bar — thin, full-width, below the floating bar. */}
+              {/* Mobile progress bar - thin, full-width, below the floating bar. */}
               <div
                 className="mb-2 h-1.5 w-full shrink-0 overflow-hidden rounded-full bg-[var(--bg-elevated)] sm:hidden"
                 role="progressbar"
@@ -1422,19 +1426,24 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   style={{ width: `${Math.round(progressFraction * 100)}%` }}
                 />
               </div>
-              {/* Desktop: original card HUD. */}
-              <div className="mb-3 hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:block">
+              {/* Desktop: Tactile 3D card HUD. */}
+              <div className="mb-3 hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:block md:mb-4 md:px-5 md:py-3.5">
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span
-                    className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]"
-                    aria-label={`Wynik rundy: ${liveScorePercent} procent`}
-                  >
-                    {liveScorePercent}%
-                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="font-display text-lg font-extrabold tabular-nums text-[var(--text-primary)]"
+                      aria-label={`Wynik rundy: ${liveScorePercent} procent`}
+                    >
+                      {liveScorePercent}%
+                    </span>
+                    <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+                      {formatElapsedTime(elapsedSeconds)}
+                    </span>
+                  </div>
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
                       combo >= 2
-                        ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                        ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
                         : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     }`}
                   >
@@ -1468,7 +1477,13 @@ export function GameEngineHost(props: GameEngineHostProps) {
           )}
 
           {stage === 'playing' && (
-            <div className={isSurfer ? undefined : 'flex min-h-0 flex-1 flex-col'}>
+            <div
+              className={
+                isSurfer
+                  ? undefined
+                  : 'flex min-h-0 flex-1 flex-col md:rounded-3xl md:border-2 md:border-[var(--border-subtle)] md:bg-[var(--bg-surface)] md:p-6 md:shadow-[0_5px_0_0_var(--border-3d-edge)]'
+              }
+            >
               <DeferredCancelContext.Provider value={onExit}>
                 <Suspense fallback={<DeferredContent label="Ładowanie gry…" />}>
                   {renderEngine()}
