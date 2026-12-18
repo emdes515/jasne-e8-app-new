@@ -7,6 +7,7 @@ import * as firestore from 'firebase/firestore';
 import * as firebase from '../../lib/firebase';
 import type { ExamAttemptRecord, MistakeBankEntry, SavedTaskEntry, SubjectId } from '../../types/domain';
 import {
+  __clearSubjectSignatureCacheForTests,
   fetchAndMergeCloudUserState,
   recordExamAttemptInCloud,
   syncUserProgressToCloud,
@@ -66,6 +67,7 @@ async function withFirestore(
     transactions: unknown[];
   }) => Promise<void>,
 ) {
+  __clearSubjectSignatureCacheForTests();
   const app = initializeApp({ projectId: 'cloud-user-sync-test' }, 'cloud-user-sync-test');
   const db = firestore.getFirestore(app);
   const reads: string[] = [];
@@ -75,6 +77,7 @@ async function withFirestore(
   const getDoc = spyOn(firestore, 'getDoc');
   const setDoc = spyOn(firestore, 'setDoc');
   const runTransaction = spyOn(firestore, 'runTransaction');
+  const writeBatch = spyOn(firestore, 'writeBatch');
 
   try {
     getDb.mockImplementation(() => db);
@@ -92,8 +95,19 @@ async function withFirestore(
       transactions.push(update);
       throw new Error('Nieoczekiwana transakcja Firestore w teście.');
     });
+    writeBatch.mockImplementation(() => {
+      const batch = {
+        set(ref: firestore.DocumentReference, data: firestore.DocumentData, options?: firestore.SetOptions) {
+          writes.push({ path: ref.path, data, options });
+          return batch;
+        },
+        commit: async () => {},
+      };
+      return batch as unknown as firestore.WriteBatch;
+    });
     await verify({ reads, writes, transactions });
   } finally {
+    writeBatch.mockRestore();
     runTransaction.mockRestore();
     setDoc.mockRestore();
     getDoc.mockRestore();
@@ -249,6 +263,58 @@ test('zapisuje rzeczywiste sheetId, mode i durationSeconds dla arkusza CKE', asy
       pointsMax: 25,
       durationSec: 4230,
     });
+  });
+});
+
+test('pomija zapis niezmienionych przedmiotów po pierwszym zapisie', async () => {
+  const state = {
+    ...createInitialAppState(),
+    completedLessonIds: ['lesson:1.1', 'lesson:p1.1', 'lesson:e1.1'],
+  };
+
+  await withFirestore({}, async ({ writes }) => {
+    // First sync: all 3 subjects are dirty -> 4 writes (userRef + 3 progress).
+    assert.equal(await syncUserProgressToCloud(user, state), true);
+    assert.equal(writes.length, 4);
+    writes.length = 0;
+
+    // Second sync with identical state: only userRef is written.
+    assert.equal(await syncUserProgressToCloud(user, state), true);
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].path, userPath);
+    writes.length = 0;
+
+    // Third sync: only math changed -> userRef + progress/math = 2 writes.
+    const updated = { ...state, completedLessonIds: [...state.completedLessonIds, 'lesson:2.1'] };
+    assert.equal(await syncUserProgressToCloud(user, updated), true);
+    assert.equal(writes.length, 2);
+    const paths = writes.map((w) => w.path).sort();
+    assert.deepEqual(paths, [userPath, `${userPath}/progress/math`].sort());
+  });
+});
+
+test('seeduje podpisy z pobranych dokumentów, aby uniknąć redundantnych zapisów', async () => {
+  const cloudMath = ['lesson:1.1', 'lesson:1.2'];
+  const cloudPolish = ['lesson:p1.1'];
+  const local = {
+    ...createInitialAppState(),
+    completedLessonIds: [...cloudMath, ...cloudPolish],
+  };
+
+  await withFirestore({
+    [userPath]: { gamificationPublic: { xp: 50 } },
+    [`${userPath}/progress/math`]: { completedLessonIds: cloudMath },
+    [`${userPath}/progress/polish`]: { completedLessonIds: cloudPolish },
+    [`${userPath}/progress/english`]: { completedLessonIds: [] },
+  }, async ({ writes }) => {
+    const merged = await fetchAndMergeCloudUserState(user, local);
+    assert.ok(merged);
+    writes.length = 0;
+
+    // Merged state matches cloud exactly -> only userRef is written.
+    assert.equal(await syncUserProgressToCloud(user, merged), true);
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].path, userPath);
   });
 });
 

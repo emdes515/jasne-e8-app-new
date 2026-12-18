@@ -6,6 +6,7 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { getDb } from '../../lib/firebase';
@@ -24,6 +25,66 @@ function lessonSubject(lessonId: string): SubjectId {
   if (lessonId.startsWith('lesson:p')) return 'polish';
   if (lessonId.startsWith('lesson:e')) return 'english';
   return 'math';
+}
+
+/**
+ * In-memory cache of per-subject serialized signatures, keyed by uid then subject.
+ * Used to skip writing progress/{subject} docs whose payload has not changed
+ * since the last successful sync or fetch.
+ */
+const subjectSignatureCache = new Map<string, Map<SubjectId, string>>();
+
+interface SubjectProgressPayload {
+  completedLessonIds: string[];
+  mistakeBank: MistakeBankEntry[];
+  savedTaskIds: string[];
+}
+
+function computeSubjectPayload(state: AppState, sub: SubjectId): SubjectProgressPayload {
+  return {
+    completedLessonIds: state.completedLessonIds
+      .filter((lid) => lessonSubject(lid) === sub)
+      .slice(0, 500),
+    mistakeBank: state.mistakeBank
+      .filter((m) => m.subjectId === sub)
+      .slice(0, 500),
+    savedTaskIds: state.savedTasks
+      .filter((s) => s.subjectId === sub)
+      .map((s) => s.taskId)
+      .slice(0, 500),
+  };
+}
+
+function signatureOf(payload: SubjectProgressPayload): string {
+  return JSON.stringify(payload);
+}
+
+function getSignatureCache(uid: string): Map<SubjectId, string> {
+  let cache = subjectSignatureCache.get(uid);
+  if (!cache) {
+    cache = new Map();
+    subjectSignatureCache.set(uid, cache);
+  }
+  return cache;
+}
+
+function payloadFromFirestoreData(data: Record<string, unknown>): SubjectProgressPayload {
+  return {
+    completedLessonIds: Array.isArray(data.completedLessonIds)
+      ? (data.completedLessonIds.filter((x): x is string => typeof x === 'string').slice(0, 500))
+      : [],
+    mistakeBank: Array.isArray(data.mistakeBank)
+      ? (data.mistakeBank.slice(0, 500) as MistakeBankEntry[])
+      : [],
+    savedTaskIds: Array.isArray(data.savedTaskIds)
+      ? (data.savedTaskIds.filter((x): x is string => typeof x === 'string').slice(0, 500))
+      : [],
+  };
+}
+
+/** @internal Test-only: clears the in-memory signature cache. */
+export function __clearSubjectSignatureCacheForTests(): void {
+  subjectSignatureCache.clear();
 }
 
 function buildUserRootPayload(state: AppState) {
@@ -185,10 +246,18 @@ export async function fetchAndMergeCloudUserState(
       local.savedTasks.map((s) => [s.key, s])
     );
 
+    // Seed the per-subject signature cache from fetched cloud docs so that
+    // the next sync does not rewrite subjects whose payload is unchanged.
+    const signatureCache = getSignatureCache(user.uid);
+
     subjects.forEach((sub, idx) => {
       const snap = progressSnaps[idx];
-      if (!snap.exists()) return;
+      if (!snap.exists()) {
+        signatureCache.delete(sub);
+        return;
+      }
       const data = snap.data() as Record<string, unknown>;
+      signatureCache.set(sub, signatureOf(payloadFromFirestoreData(data)));
 
       if (Array.isArray(data.completedLessonIds)) {
         for (const lid of data.completedLessonIds) {
@@ -262,6 +331,9 @@ export async function fetchAndMergeCloudUserState(
 
 /**
  * Zapisuje zaktualizowany profil oraz postępy przedmiotowe ucznia do Cloud Firestore.
+ * Używa writeBatch dla atomowego zapisu. Zapisuje dokumenty progress/{subject}
+ * tylko dla przedmiotów, których payload się zmienił od ostatniego udanego
+ * zapisu lub pobrania (śledzone przez podpisy w pamięci).
  */
 export async function syncUserProgressToCloud(
   user: User,
@@ -273,34 +345,34 @@ export async function syncUserProgressToCloud(
 
   try {
     const userRef = doc(db, 'users', user.uid);
-    await setDoc(userRef, buildUserRootPayload(state), { merge: true });
+    const batch = writeBatch(db);
+    batch.set(userRef, buildUserRootPayload(state), { merge: true });
 
     const subjects: SubjectId[] = ['math', 'polish', 'english'];
-    await Promise.all(
-      subjects.map((sub) => {
-        const completedForSub = state.completedLessonIds
-          .filter((lid) => lessonSubject(lid) === sub)
-          .slice(0, 500);
-        const mistakesForSub = state.mistakeBank
-          .filter((m) => m.subjectId === sub)
-          .slice(0, 500);
-        const savedForSub = state.savedTasks
-          .filter((s) => s.subjectId === sub)
-          .map((s) => s.taskId)
-          .slice(0, 500);
+    const cache = getSignatureCache(user.uid);
+    const newSignatures = new Map<SubjectId, string>();
 
-        return setDoc(
+    for (const sub of subjects) {
+      const payload = computeSubjectPayload(state, sub);
+      const sig = signatureOf(payload);
+      newSignatures.set(sub, sig);
+
+      if (cache.get(sub) !== sig) {
+        batch.set(
           doc(db, 'users', user.uid, 'progress', sub),
           {
-            completedLessonIds: completedForSub,
-            mistakeBank: mistakesForSub,
-            savedTaskIds: savedForSub,
+            ...payload,
             updatedAt: serverTimestamp(),
           },
           { merge: true }
         );
-      })
-    );
+      }
+    }
+
+    await batch.commit();
+
+    // Update cache only after successful commit.
+    subjectSignatureCache.set(user.uid, newSignatures);
     return true;
   } catch {
     return false;
