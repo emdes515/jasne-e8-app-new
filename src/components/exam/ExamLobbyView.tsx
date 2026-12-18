@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
@@ -37,7 +38,7 @@ import {
 } from '../../lib/motionPresets';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { SessionTransitionLoader } from '../ui/BulbLoadingScreen';
-import { ExamRunnerView } from './ExamRunnerView';
+import { DeferredCancelContext, DeferredContent, retryableImport } from '../ui/DeferredContent';
 import {
   ExamSummaryView,
   ExamTaskEvaluationDetail,
@@ -50,6 +51,11 @@ import {
 import { TaskBankBrowserView } from './TaskBankBrowserView';
 import { buildSubjectTaskPool } from './examFilters';
 import { formatSheetPresentation } from '../../lib/sheetPresentation';
+
+const ExamRunnerView = dynamic(
+  () => retryableImport(() => import('./ExamRunnerView').then((module) => module.ExamRunnerView)),
+  { loading: () => <DeferredContent label="Ładowanie egzaminu…" /> },
+);
 
 type ExamTab = 'cke' | 'mini' | 'bank';
 
@@ -240,20 +246,34 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
     return () => onRunningChange(false);
   }, [examMode, onRunningChange]);
 
+  const restoreLobbyFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (examMode === 'lobby' && restoreLobbyFocus.current) {
+      restoreLobbyFocus.current = false;
+      document.getElementById(`exam-tab-${activeTab}`)?.focus({ preventScroll: true });
+    }
+  }, [activeTab, examMode]);
+
   if (examMode === 'running') {
+    const abortExam = () => {
+      restoreLobbyFocus.current = true;
+      setExamMode('lobby');
+    };
     return (
-      <ExamRunnerView
-        tasks={activeExamConfig?.tasks}
-        durationMinutes={activeExamConfig?.durationMinutes}
-        mode={activeExamConfig?.mode}
-        sheetId={activeExamConfig?.sheetId}
-        onAbortExam={() => setExamMode('lobby')}
-        onFinishExam={(record, details) => {
-          setLastRecord(record);
-          setLastDetails(details);
-          setExamMode('summary');
-        }}
-      />
+      <DeferredCancelContext.Provider value={abortExam}>
+        <ExamRunnerView
+          tasks={activeExamConfig?.tasks}
+          durationMinutes={activeExamConfig?.durationMinutes}
+          mode={activeExamConfig?.mode}
+          sheetId={activeExamConfig?.sheetId}
+          onAbortExam={abortExam}
+          onFinishExam={(record, details) => {
+            setLastRecord(record);
+            setLastDetails(details);
+            setExamMode('summary');
+          }}
+        />
+      </DeferredCancelContext.Provider>
     );
   }
 

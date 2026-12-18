@@ -13,103 +13,35 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react';
 import type {
   GameRoundResult,
-  GameTileContent,
   StepBuilderConfig,
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
 import { TactileButton } from '../../ui/TactileButton';
 
-// ---------------------------------------------------------------------------
-// Czyste funkcje pomocnicze (testowalne bez Reacta)
-// ---------------------------------------------------------------------------
+import { TileContentView } from './StepTileContent';
+import { mulberry32 } from './gameEngineRandom';
+import type { GameEngineRoundController as EngineController } from './gameEngineTypes';
+import {
+  buildStepPool,
+  evaluateStepOrder,
+  getStepPlacementSignature,
+  movePlacedStep,
+  placeStepInFirstFreeSlot,
+  type StepTile,
+} from './stepBuilderLogic';
 
-export interface StepTile {
-  id: string;
-  content: GameTileContent;
-}
-
-/** Tasowanie bez mutacji wejścia (Fisher–Yates na kopii). */
-export function shuffled<T>(items: readonly T[], rng: () => number = Math.random): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    const tmp = out[i];
-    out[i] = out[j];
-    out[j] = tmp;
-  }
-  return out;
-}
-
-/**
- * Pula kafelków do ułożenia: kroki + opcjonalne dystraktory, wymieszane.
- * Dystraktory trafiają na sloty ponad liczbę właściwych kroków — układanka
- * ma zawsze tyle slotów, ile wynosi `steps.length`.
- */
-export function buildStepPool(
-  steps: StepBuilderConfig['steps'],
-  distractorSteps: StepBuilderConfig['distractorSteps'],
-  rng: () => number = Math.random
-): StepTile[] {
-  return shuffled([...steps, ...(distractorSteps ?? [])], rng);
-}
-
-/** Wstawia kafelek na pierwszy wolny slot; duplikat lub pełna plansza zwraca stan bez zmian. */
-export function placeStepInFirstFreeSlot(
-  placed: Array<StepTile | null>,
-  tile: StepTile
-): Array<StepTile | null> {
-  if (placed.some((slot) => slot?.id === tile.id)) return placed;
-  const freeIndex = placed.findIndex((slot) => slot === null);
-  if (freeIndex === -1) return placed;
-  const next = [...placed];
-  next[freeIndex] = tile;
-  return next;
-}
-
-/** Sygnatura aktualnego ułożenia slotów (do wykrywania powtórnego sprawdzenia bez zmian). */
-export function getStepPlacementSignature(placed: Array<StepTile | null>): string {
-  return placed.map((slot) => slot?.id ?? '_').join('|');
-}
-
-/**
- * Zamienia miejscami slot `index` z sąsiadem w kierunku `delta` (-1 w górę,
- * +1 w dół). Wejście poza granicami zwraca stan bez zmian.
- */
-export function movePlacedStep(
-  placed: Array<StepTile | null>,
-  index: number,
-  delta: -1 | 1
-): Array<StepTile | null> {
-  const target = index + delta;
-  if (index < 0 || index >= placed.length) return placed;
-  if (target < 0 || target >= placed.length) return placed;
-  const next = [...placed];
-  const tmp = next[index];
-  next[index] = next[target];
-  next[target] = tmp;
-  return next;
-}
-
-export interface StepOrderEvaluation {
-  /** `slotCorrect[i]` — czy slot `i` ma właściwy krok (pusty slot = fałsz). */
-  slotCorrect: boolean[];
-  misplacedCount: number;
-  allCorrect: boolean;
-}
-
-/** Ocena ułożonej kolejności względem właściwych kroków. */
-export function evaluateStepOrder(
-  placed: Array<StepTile | null>,
-  steps: StepBuilderConfig['steps']
-): StepOrderEvaluation {
-  const slotCorrect = placed.map((slot, i) => slot?.id === steps[i]?.id);
-  const misplacedCount = slotCorrect.filter((ok) => !ok).length;
-  return {
-    slotCorrect,
-    misplacedCount,
-    allCorrect: misplacedCount === 0 && placed.length === steps.length,
-  };
-}
+export type { GameEngineRoundController as EngineController } from './gameEngineTypes';
+export { shuffled } from './gameEngineRandom';
+export { TileContentView, parseSafeSvgMarkup } from './StepTileContent';
+export {
+  buildStepPool,
+  evaluateStepOrder,
+  getStepPlacementSignature,
+  movePlacedStep,
+  placeStepInFirstFreeSlot,
+  type StepOrderEvaluation,
+  type StepTile,
+} from './stepBuilderLogic';
 
 /** Wynik rundy przekazywany do hosta (host ubogaca go o gameId/XP). */
 export type StepBuilderRoundResult = Pick<
@@ -120,14 +52,6 @@ export type StepBuilderRoundResult = Pick<
 // ---------------------------------------------------------------------------
 // Komponent silnika
 // ---------------------------------------------------------------------------
-
-/** Kontroler rundy zgodny strukturalnie z `GameEngineRoundController` z `GameEngineHost`. */
-export interface EngineController {
-  onMoveCorrect(): void;
-  onMoveWrong(whyNote?: string): void;
-  onProgress(completed: number, total: number): void;
-  onFinish(): void;
-}
 
 export interface StepBuilderEngineProps {
   config: StepBuilderConfig;
@@ -411,225 +335,5 @@ function StepBuilderInner({
         </p>
       </div>
     </section>
-  );
-}
-
-/** Deterministyczny PRNG (mulberry32) — te same ziarno, ten sam układ kafelków. */
-function mulberry32(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Bezpieczny renderer treści kafelka (`math`, `text`, `svg` bez dangerouslySetInnerHTML)
-// ---------------------------------------------------------------------------
-
-const ALLOWED_SVG_TAGS = new Set([
-  'svg',
-  'path',
-  'circle',
-  'rect',
-  'line',
-  'polyline',
-  'polygon',
-  'g',
-  'text',
-]);
-
-const SVG_ATTR_MAP: Record<string, string> = {
-  viewbox: 'viewBox',
-  width: 'width',
-  height: 'height',
-  x: 'x',
-  y: 'y',
-  x1: 'x1',
-  y1: 'y1',
-  x2: 'x2',
-  y2: 'y2',
-  cx: 'cx',
-  cy: 'cy',
-  r: 'r',
-  rx: 'rx',
-  ry: 'ry',
-  d: 'd',
-  points: 'points',
-  fill: 'fill',
-  stroke: 'stroke',
-  'stroke-width': 'strokeWidth',
-  'stroke-linecap': 'strokeLinecap',
-  'stroke-linejoin': 'strokeLinejoin',
-  'stroke-dasharray': 'strokeDasharray',
-  opacity: 'opacity',
-  'fill-opacity': 'fillOpacity',
-  'stroke-opacity': 'strokeOpacity',
-  transform: 'transform',
-  'text-anchor': 'textAnchor',
-  'dominant-baseline': 'dominantBaseline',
-  'font-size': 'fontSize',
-  'font-weight': 'fontWeight',
-  'font-family': 'fontFamily',
-  xmlns: 'xmlns',
-  class: 'className',
-  'aria-hidden': 'aria-hidden',
-};
-
-interface SafeSvgNode {
-  tag: string;
-  attrs: Record<string, string>;
-  children: Array<SafeSvgNode | string>;
-}
-
-function decodeXmlEntities(text: string): string {
-  return text
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&amp;/g, '&');
-}
-
-function isSafeSvgAttrValue(value: string): boolean {
-  const normalized = value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
-  return !(
-    normalized.includes('javascript:') ||
-    normalized.includes('vbscript:') ||
-    normalized.includes('data:') ||
-    normalized.includes('expression(') ||
-    normalized.includes('url(')
-  );
-}
-
-function parseSvgAttributes(rawAttrs: string): Record<string, string> | null {
-  const attrs: Record<string, string> = {};
-  const attrRegex = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = attrRegex.exec(rawAttrs)) !== null) {
-    if (rawAttrs.slice(lastIndex, match.index).trim().length > 0) return null;
-    lastIndex = attrRegex.lastIndex;
-
-    const rawName = match[1].toLowerCase();
-    if (rawName.startsWith('on') || rawName === 'style' || rawName === 'href' || rawName.endsWith(':href')) {
-      return null;
-    }
-    const mappedName = SVG_ATTR_MAP[rawName];
-    if (!mappedName) return null;
-
-    const rawValue = decodeXmlEntities(match[2] ?? match[3] ?? '');
-    if (!isSafeSvgAttrValue(rawValue)) return null;
-
-    attrs[mappedName] = rawValue;
-  }
-
-  if (rawAttrs.slice(lastIndex).trim().length > 0) return null;
-  return attrs;
-}
-
-export function parseSafeSvgMarkup(svg: string): SafeSvgNode | null {
-  const trimmed = svg.trim();
-  if (!trimmed || trimmed.includes('<!') || trimmed.includes('<?')) {
-    return null;
-  }
-
-  const tokenRegex = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)([^>]*?)(\/?)>/g;
-  const stack: SafeSvgNode[] = [];
-  let root: SafeSvgNode | null = null;
-  let cursor = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = tokenRegex.exec(trimmed)) !== null) {
-    const textBetween = trimmed.slice(cursor, match.index);
-    cursor = tokenRegex.lastIndex;
-
-    if (textBetween.length > 0) {
-      if (stack.length === 0) {
-        if (textBetween.trim().length > 0) return null;
-      } else {
-        const current = stack[stack.length - 1];
-        if (current.tag === 'text') {
-          current.children.push(decodeXmlEntities(textBetween));
-        } else if (textBetween.trim().length > 0) {
-          return null;
-        }
-      }
-    }
-
-    const isClosing = match[1] === '/';
-    const tag = match[2].toLowerCase();
-    const rawAttrs = match[3] ?? '';
-    const isSelfClosing = match[4] === '/';
-
-    if (!ALLOWED_SVG_TAGS.has(tag)) return null;
-
-    if (isClosing) {
-      if (isSelfClosing || rawAttrs.trim().length > 0) return null;
-      const top = stack.pop();
-      if (!top || top.tag !== tag) return null;
-      continue;
-    }
-
-    const attrs = parseSvgAttributes(rawAttrs);
-    if (!attrs) return null;
-
-    const node: SafeSvgNode = { tag, attrs, children: [] };
-    if (stack.length === 0) {
-      if (root !== null || tag !== 'svg') return null;
-      root = node;
-    } else {
-      stack[stack.length - 1].children.push(node);
-    }
-
-    if (!isSelfClosing) {
-      stack.push(node);
-    }
-  }
-
-  if (trimmed.slice(cursor).trim().length > 0) return null;
-  if (stack.length !== 0) return null;
-  return root;
-}
-
-function renderSafeSvgNode(node: SafeSvgNode, key: number): React.ReactElement {
-  const children = node.children.map((child, idx) =>
-    typeof child === 'string' ? child : renderSafeSvgNode(child, idx)
-  );
-  return React.createElement(node.tag, { ...node.attrs, key }, ...children);
-}
-
-/** Renderuje ustrukturyzowaną treść kafelka (`math`, `text`, `svg`). */
-export function TileContentView({
-  content,
-  className = '',
-}: {
-  content: GameTileContent;
-  className?: string;
-}) {
-  if (content.kind === 'math' || content.value.includes('$')) {
-    return <MathText text={content.value} className={className} />;
-  }
-  if (content.kind === 'svg') {
-    const parsed = parseSafeSvgMarkup(content.value);
-    if (!parsed) return null;
-    return (
-      <span
-        role="img"
-        aria-label={content.ariaLabel ?? 'Ilustracja matematyczna'}
-        className={`inline-flex max-w-full items-center justify-center overflow-hidden ${className}`}
-      >
-        {renderSafeSvgNode(parsed, 0)}
-      </span>
-    );
-  }
-  return (
-    <span aria-label={content.ariaLabel} className={`inline-block ${className}`}>
-      {content.value}
-    </span>
   );
 }

@@ -59,7 +59,7 @@ import {
   updateSurferFx,
   type SurferFxState,
 } from './surferRenderer';
-import type { GameEngineRoundController } from './GameEngineHost';
+import type { GameEngineRoundController } from './gameEngineTypes';
 
 const MAX_FRAME_S = 0.25;
 const TILE_EXIT_MS = 260;

@@ -9,6 +9,7 @@
 // - Pełna zgodność z kontraktami `GamesHubLaunchIntent` i `state.gameStats`.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Brain,
   Clock,
@@ -25,11 +26,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import {
-  GameEngineHost,
-  type GameChapterOption,
-  type GameEngineHostBaseProps,
-  type GameRewardResult,
+import type {
+  GameChapterOption,
+  GameEngineHostBaseProps,
+  GameRewardResult,
 } from './engines/GameEngineHost';
 import {
   GAME_BLITZ_E8,
@@ -62,8 +62,14 @@ import {
 import type { GameStats } from '../../types/gameRecords';
 import { GameArtwork, type GameArtworkVariant } from './GameArtwork';
 import { soundEngine } from '../../services/audio/soundEngine';
+import { DeferredContent, retryableImport } from '../ui/DeferredContent';
 
 export type { GamesHubLaunchIntent };
+
+const GameEngineHost = dynamic(
+  () => retryableImport(() => import('./engines/GameEngineHost').then((module) => module.GameEngineHost)),
+  { loading: () => <DeferredContent label="Ładowanie gry…" /> },
+);
 
 export interface GamesHubViewProps {
   /** Opcjonalna intencja wejścia z innego widoku (Start, Nauka, Powtórki). */

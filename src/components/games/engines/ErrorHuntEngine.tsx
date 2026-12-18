@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { ErrorHuntConfig } from '../../../types/games';
-import type { GameEngineRoundController } from './GameEngineHost';
+import type { GameEngineRoundController } from './gameEngineTypes';
 import { TactileButton } from '../../ui/TactileButton';
 
 type HuntText = ErrorHuntConfig['texts'][number];

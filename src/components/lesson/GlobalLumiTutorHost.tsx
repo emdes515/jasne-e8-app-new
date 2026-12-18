@@ -5,7 +5,8 @@
 // Zgodnie z twardą regułą anty-ściągawkową AC-X4 jest całkowicie ukryty i odmontowany,
 // gdy `focusMode === true` (w trakcie egzaminu oraz aktywnej lekcji).
 
-import React from 'react';
+import React, { Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useAppState } from '../../context/AppStateContext';
 import {
   getGeneralChatContext,
@@ -14,8 +15,12 @@ import {
   shouldShowGlobalLumiTutor,
 } from '../../lib/lessonChat';
 import { LumiMascot } from '../mascot/LumiMascot';
-import { LessonTutorChatSheet } from './LessonTutorChatSheet';
+import { DeferredCancelContext, DeferredContent, MountOnDemand, retryableImport } from '../ui/DeferredContent';
 import { useLessonChatAccess } from './useLessonChatAccess';
+
+const LessonTutorChatSheet = dynamic(() =>
+  retryableImport(() => import('./LessonTutorChatSheet').then((module) => module.LessonTutorChatSheet))
+);
 
 interface GlobalLumiTutorHostProps {
   focusMode: boolean;
@@ -88,15 +93,23 @@ export function GlobalLumiTutorHost({
         </button>
       </div>
 
-      <LessonTutorChatSheet
-        open={open}
-        onClose={onClose}
-        context={getGeneralChatContext(state.activeSubject)}
-        subjectId={state.activeSubject}
-        stage="general"
-        {...tutorAccess}
-        freeHint={getGeneralChatFreeHint(state.activeSubject)}
-      />
+      <MountOnDemand open={open}>
+        <div hidden={!open}>
+          <DeferredCancelContext.Provider value={onClose}>
+            <Suspense fallback={<DeferredContent label="Ładowanie czatu…" />}>
+              <LessonTutorChatSheet
+                open={open}
+                onClose={onClose}
+                context={getGeneralChatContext(state.activeSubject)}
+                subjectId={state.activeSubject}
+                stage="general"
+                {...tutorAccess}
+                freeHint={getGeneralChatFreeHint(state.activeSubject)}
+              />
+            </Suspense>
+          </DeferredCancelContext.Provider>
+        </div>
+      </MountOnDemand>
     </>
   );
 }

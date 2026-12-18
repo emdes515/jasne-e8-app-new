@@ -10,16 +10,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react';
 import type { StepBuilderConfig } from '../../../types/games';
 import { TactileButton } from '../../ui/TactileButton';
-import { mulberry32 } from './GameEngineHost';
+import { mulberry32 } from './gameEngineRandom';
+import type { GameEngineRoundController as EngineController } from './gameEngineTypes';
 import {
   buildStepPool,
   evaluateStepOrder,
   getStepPlacementSignature,
   movePlacedStep,
   placeStepInFirstFreeSlot,
-  type EngineController,
   type StepTile,
-} from './StepBuilderEngine';
+} from './stepBuilderLogic';
 
 type Placed = Array<StepTile | null>;
 const DRAG_THRESHOLD_PX = 6;
