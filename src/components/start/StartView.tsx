@@ -13,10 +13,10 @@ import {
   Lightbulb,
   Play,
   ScrollText,
-  Sparkles,
   Target,
   Timer,
   Trophy,
+  Zap,
 } from 'lucide-react';
 import { isLessonFreeToOpen, useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt } from '../../data/mathLessonMock';
@@ -371,7 +371,7 @@ export function StartView({
         </div>
         <div className="welcome-orbit min-[1440px]:hidden" aria-hidden="true">
           <span className="welcome-track" />
-          <Sparkles aria-hidden="true" className="welcome-spark h-4 w-4" />
+          <Zap aria-hidden="true" className="welcome-spark h-4 w-4" />
           <LumiMascot
             mood={lumiBanner.mood}
             loadout={state.loadout}
