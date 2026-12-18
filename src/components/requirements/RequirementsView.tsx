@@ -6,6 +6,7 @@ import {
   BookOpenCheck,
   Calculator,
   CalendarDays,
+  Check,
   ChevronDown,
   Clock3,
   ExternalLink,
@@ -17,6 +18,7 @@ import {
   PenLine,
   Ruler,
   ScrollText,
+  Target,
 } from 'lucide-react';
 import {
   computeRecruitmentPoints,
@@ -33,6 +35,7 @@ import {
   type E8SubjectKey,
   type SchoolGrade,
 } from '../../data/e8Requirements';
+import { triggerHaptic } from '../../lib/haptics';
 import { LumiMascot } from '../mascot/LumiMascot';
 
 /** Tactile 3D: miękka krawędź (lip) kart i pigułek; bez poziomego wystawania. */
@@ -133,13 +136,184 @@ function ProgressBar({ done, total, label }: { done: number; total: number; labe
       <div className="flex justify-between text-xs font-bold text-[var(--text-secondary)]">
         <span>{label}</span>
         <span className="tabular-nums">
-          {done}/{total} · {percent}%
+          {done}/{total} ({percent}%)
         </span>
       </div>
       <div className="h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
         <div className="h-full rounded-full bg-[var(--success)] transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
     </div>
+  );
+}
+
+const MAX_TOTAL = 200;
+const TARGET_PRESETS = [120, 150, 170, 185] as const;
+const TOGGLE_LIP =
+  'touch-manipulation select-none cursor-pointer transition-[background-color,color,box-shadow,translate] duration-100 active:translate-y-[1px] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
+
+const formatPoints = (value: number) => value.toLocaleString('pl-PL', { maximumFractionDigits: 2 });
+
+/** Jeden z dwóch członów punktacji: etykieta, wartość z 100 i mini pasek. */
+function PartTile({ label, value, fill }: { label: string; value: number; fill: string }) {
+  return (
+    <div className="min-w-0 rounded-xl bg-[var(--bg-surface)] p-2.5 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
+      <div className="min-w-0 truncate text-xs font-bold text-[var(--text-secondary)]">{label}</div>
+      <div className="mt-1 flex items-baseline gap-1 text-[var(--text-primary)]">
+        <span className="text-xl font-extrabold font-display tabular-nums">{formatPoints(value)}</span>
+        <span className="text-xs font-bold text-[var(--text-secondary)]">z 100</span>
+      </div>
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--bg-elevated)]" aria-hidden="true">
+        <div className="h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${value}%`, background: fill }} />
+      </div>
+    </div>
+  );
+}
+
+/** Taktylny miernik 0–200 pkt: łączny wynik, pasek warstwowy (egzamin + świadectwo) i status celu. */
+function RecruitmentGauge({
+  exam,
+  certificate,
+  total,
+  target,
+  onTarget,
+}: {
+  exam: number;
+  certificate: number;
+  total: number;
+  target: number;
+  onTarget: (value: number) => void;
+}) {
+  const reached = total >= target;
+  const gap = Math.round(Math.abs(target - total) * 100) / 100;
+  const examLeft = Math.round((100 - exam) * 100) / 100;
+  const certLeft = Math.round((100 - certificate) * 100) / 100;
+  const biggest = examLeft >= certLeft ? { name: 'na egzaminie', value: examLeft } : { name: 'na świadectwie', value: certLeft };
+  const pct = (value: number) => `${Math.min(100, Math.max(0, (value / MAX_TOTAL) * 100))}%`;
+
+  return (
+    <div className="min-w-0 space-y-3 rounded-2xl bg-[var(--bg-elevated)] p-3 sm:p-4 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2" aria-live="polite">
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-[var(--text-secondary)]">Twój wynik rekrutacyjny</div>
+          <div className="flex items-baseline gap-1.5 text-[var(--text-primary)]">
+            <span className="text-4xl sm:text-5xl font-extrabold font-display tabular-nums leading-none">{formatPoints(total)}</span>
+            <span className="text-sm font-extrabold font-display text-[var(--text-secondary)]">z {MAX_TOTAL} pkt</span>
+          </div>
+        </div>
+        <div
+          className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold font-display ${
+            reached
+              ? 'bg-[var(--success)] text-white shadow-[0_2px_0_0_var(--success-edge)]'
+              : 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'
+          }`}
+        >
+          {reached ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <Target className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />}
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            {reached ? (gap > 0 ? `Cel ${target} pkt osiągnięty, zapas ${formatPoints(gap)}` : `Cel ${target} pkt osiągnięty`) : `Do celu ${target} pkt brakuje ${formatPoints(gap)}`}
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <div className="relative py-1.5">
+          <div
+            role="progressbar"
+            aria-label="Punkty rekrutacyjne"
+            aria-valuemin={0}
+            aria-valuemax={MAX_TOTAL}
+            aria-valuenow={Math.round(total * 100) / 100}
+            aria-valuetext={`${formatPoints(total)} z ${MAX_TOTAL} punktów: egzamin ${formatPoints(exam)}, świadectwo ${formatPoints(certificate)}`}
+            className="flex h-6 overflow-hidden rounded-full bg-[var(--bg-surface)] shadow-[inset_0_2px_0_0_var(--border-3d-edge),inset_0_0_0_1.5px_var(--border-subtle)]"
+          >
+            <div
+              className="h-full shrink-0 bg-[var(--accent-primary)] shadow-[inset_0_-3px_0_0_var(--accent-primary-edge)] transition-[width] duration-300 motion-reduce:transition-none"
+              style={{ width: pct(exam) }}
+            />
+            <div
+              className="h-full shrink-0 bg-[var(--info)] shadow-[inset_0_-3px_0_0_var(--info-edge)] transition-[width] duration-300 motion-reduce:transition-none"
+              style={{ width: pct(certificate) }}
+            />
+          </div>
+          <span aria-hidden="true" className="pointer-events-none absolute top-1.5 bottom-1.5 left-1/2 w-px -translate-x-1/2 bg-[var(--bg-surface)] opacity-70" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 bottom-0 w-[3px] -translate-x-1/2 rounded-full bg-[var(--text-primary)] shadow-[0_0_0_1.5px_var(--bg-elevated)] transition-[left] duration-300 motion-reduce:transition-none"
+            style={{ left: pct(target) }}
+          />
+        </div>
+        <div className="mt-0.5 flex justify-between text-[10px] font-bold tabular-nums text-[var(--text-secondary)]" aria-hidden="true">
+          <span>0</span>
+          <span>100</span>
+          <span>200</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <PartTile label="Egzamin" value={exam} fill="var(--accent-primary)" />
+        <PartTile label="Świadectwo" value={certificate} fill="var(--info)" />
+      </div>
+
+      <p className="text-xs text-[var(--text-secondary)]">
+        {examLeft === 0 && certLeft === 0
+          ? 'Pełna pula punktów. Lepiej już się nie da.'
+          : `Najwięcej zostało do zdobycia ${biggest.name}: ${formatPoints(biggest.value)} pkt.`}
+      </p>
+
+      <div role="group" aria-label="Cel rekrutacyjny" className="space-y-1.5">
+        <div className="text-xs font-bold text-[var(--text-secondary)]">Cel z wybranej szkoły (orientacyjnie)</div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {TARGET_PRESETS.map((preset) => {
+            const active = preset === target;
+            return (
+              <button
+                key={preset}
+                type="button"
+                aria-pressed={active}
+                aria-label={`Cel ${preset} punktów`}
+                onClick={() => {
+                  triggerHaptic('tap');
+                  onTarget(preset);
+                }}
+                className={`min-h-11 min-w-0 rounded-xl px-1 text-sm font-extrabold font-display tabular-nums ${TOGGLE_LIP} ${
+                  active
+                    ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {preset}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Przełącznik dodatkowych punktów ze świadectwa (kciukowy cel dotyku, haptyczny tap). */
+function BonusToggle({ label, bonus, on, onChange }: { label: string; bonus: string; on: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => {
+        triggerHaptic('tap');
+        onChange(!on);
+      }}
+      className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-bold ${TOGGLE_LIP} ${
+        on
+          ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+          : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'
+      }`}
+    >
+      <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+      <span className="flex shrink-0 items-center gap-1.5 font-extrabold font-display tabular-nums">
+        {bonus}
+        <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-md ${on ? 'bg-[var(--on-accent)] text-[var(--accent-primary)]' : 'bg-[var(--bg-surface)] shadow-[inset_0_0_0_1.5px_var(--border-control)]'}`}>
+          {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -196,6 +370,7 @@ export function RequirementsView() {
     volunteering: false,
     contestPoints: 0,
   });
+  const [target, setTarget] = useState<number>(150);
   const points = computeRecruitmentPoints(calc);
 
   return (
@@ -424,6 +599,7 @@ export function RequirementsView() {
         <p className="text-xs text-[var(--text-secondary)]">
           Maksymalnie 200 pkt: do 100 z egzaminu (polski i matematyka × 0,35, język obcy × 0,3) i do 100 ze świadectwa.
         </p>
+        <RecruitmentGauge exam={points.exam} certificate={points.certificate} total={points.total} target={target} onTarget={setTarget} />
         <div className="space-y-3">
           {(
             [
@@ -472,38 +648,21 @@ export function RequirementsView() {
             </label>
           ))}
         </div>
-        <div className="flex flex-wrap gap-x-4 min-w-0">
-          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] cursor-pointer touch-manipulation">
-            <input type="checkbox" className="w-5 h-5 accent-[var(--accent-primary)]" checked={calc.honours} onChange={(e) => setCalc((p) => ({ ...p, honours: e.target.checked }))} />
-            Świadectwo z wyróżnieniem (+7)
-          </label>
-          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] cursor-pointer touch-manipulation">
-            <input type="checkbox" className="w-5 h-5 accent-[var(--accent-primary)]" checked={calc.volunteering} onChange={(e) => setCalc((p) => ({ ...p, volunteering: e.target.checked }))} />
-            Wolontariat (+3)
-          </label>
-          <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] touch-manipulation">
-            Konkursy (0–18)
+        <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+          <BonusToggle label="Świadectwo z wyróżnieniem" bonus="+7" on={calc.honours} onChange={(next) => setCalc((p) => ({ ...p, honours: next }))} />
+          <BonusToggle label="Wolontariat" bonus="+3" on={calc.volunteering} onChange={(next) => setCalc((p) => ({ ...p, volunteering: next }))} />
+          <label className="flex min-h-11 min-w-0 items-center justify-between gap-2 text-sm font-bold text-[var(--text-primary)] touch-manipulation sm:col-span-2">
+            Konkursy (0 do 18 pkt)
             <input
               type="number"
+              inputMode="numeric"
               min={0}
               max={18}
               value={calc.contestPoints}
               onChange={(e) => setCalc((p) => ({ ...p, contestPoints: Number(e.target.value) }))}
-              className="w-16 min-h-11 rounded-xl border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 text-sm tabular-nums"
+              className="w-20 min-h-11 shrink-0 rounded-xl border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 text-sm tabular-nums text-[var(--text-primary)]"
             />
           </label>
-        </div>
-        <div className="grid grid-cols-3 gap-2 text-center" aria-live="polite">
-          {[
-            ['Egzamin', points.exam],
-            ['Świadectwo', points.certificate],
-            ['Razem', points.total],
-          ].map(([label, value]) => (
-            <div key={label} className={`min-w-0 rounded-xl p-3 ${label === 'Razem' ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]' : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'}`}>
-              <div className="text-xl font-extrabold font-display tabular-nums">{value}</div>
-              <div className="text-[11px] font-bold opacity-80">{label}</div>
-            </div>
-          ))}
         </div>
         <p className="text-[11px] text-[var(--text-secondary)]">
           Dwa dodatkowe przedmioty wybiera szkoła średnia. Kalkulator jest orientacyjny, progi zależą od szkoły i roku.

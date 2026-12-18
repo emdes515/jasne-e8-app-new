@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave91c-spec-fr72` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`b33cfed`)
+**Gałąź** `feat/wave92c-spec-fr73` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`a0e43d6`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -169,6 +169,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-70.** **Fala 88 · VaultView z filtrem działów, sprint „Szybka powtórka (3)” i puste stany z CTA:** W fali 88 `VaultView.tsx` otrzymuje filtr działów (chapter filter), 3-zadaniowy sprint „Szybka powtórka (3)” oraz puste stany z wezwaniami do działania (empty-state CTAs). Pakiet testów: `486 pass / 4 skip`. First Load JS strony `/`: `417 kB`.
 - **FR-71.** **Fala 89 · BulbLoadingScreen z centrowaniem portalu, interaktywne popovery TopHud z haptyką i sklep MascotDressingRoom Tactile 3D:** W fali 89 `BulbLoadingScreen.tsx` centruje portal przez `createPortal` na `document.body`, `TopHud.tsx` zyskuje interaktywne popovery pigułek Coins/Streak z haptyką, a `MascotDressingRoom.tsx` (Profil → Sklep Lumi) renderuje karty Tactile 3D z paskiem postępu portfela.
 - **FR-72.** **Fala 90 · zegar E8 zależny od przedmiotu, konsolidacja fontu Plus Jakarta Sans i purge kropek:** W fali 90A `ExamCountdownCard.tsx` pobiera etykietę i liczbę dni z `examSubjectDate.ts` zależnie od aktywnego przedmiotu — terminy polskiego i angielskiego są liczone od daty matematyki z Remote Config, a `ExamLobbyOverview.tsx` korzysta z tej samej logiki. Separatory z kropką w `StartStreakPanel.tsx` i opisie lekcji w `StartView.tsx` zastąpiono interpunkcją. W fali 90B usunięto rodzinę Inter z `app/layout.tsx` i `app/globals.css`; `--font-display` i `--font-body` wskazują na jedną rodzinę Plus Jakarta Sans w wagach 400–800. Pakiet testów: `489 pass / 4 skip`.
+- **FR-73.** **Fala 91 · purge kropek w Exam/contentRegistry, fonty SVG GameArtwork i 1-tap „Następna misja”:** W fali 91 usunięto dekoracyjne separatory kropkowe (`·` / `•`) z komponentów `Exam` oraz `contentRegistry`, zastępując je czystą interpunkcją lub odstępami. W `GameArtwork.tsx` grafiki SVG korzystają z rodziny `Plus Jakarta Sans` dla tekstów wewnątrz ilustracji, spójnie z resztą aplikacji. `LessonSummaryModal` otrzymuje 1-tap przycisk *„Następna misja”* prowadzący bezpośrednio do kolejnego kroku. Pakiet testów: `489 pass / 4 skip`.
 
 ## Kryteria sukcesu
 
