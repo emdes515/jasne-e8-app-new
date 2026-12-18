@@ -67,7 +67,7 @@ function SheetDialog({
         onDragEnd={(_, info) => {
           if (info.offset.y > 110 || info.velocity.y > 480) onClose();
         }}
-        className={`w-full ${maxWidthClass} max-h-[min(86dvh,55rem)] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]`}
+        className={`w-full ${maxWidthClass} max-h-[min(86dvh,55rem)] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_-3px_0_0_var(--border-3d-edge),0_16px_40px_-16px_rgba(0,0,0,0.5)]`}
       >
         {!reducedMotion && (
           <div
@@ -88,12 +88,12 @@ function SheetDialog({
             type="button"
             onClick={onClose}
             aria-label="Zamknij panel"
-            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="grid size-11 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-xl bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[color,box-shadow,translate] duration-100 ease-out hover:text-[var(--text-primary)] motion-safe:active:translate-y-[1px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]"
           >
             <X size={20} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-5">
           {children}
         </div>
       </motion.div>
