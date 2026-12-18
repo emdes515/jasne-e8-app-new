@@ -91,7 +91,7 @@ function LockedPredictor({
       </div>
 
       <p className="mt-2 text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
-        Musisz się jeszcze poduczyć — potrzebuję więcej danych, żeby uczciwie oszacować Twój
+        Musisz się jeszcze poduczyć, bo potrzebuję więcej danych, żeby uczciwie oszacować Twój
         wynik E8.
       </p>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">{hint}</p>
@@ -176,7 +176,7 @@ function ReadyPredictor({
 
       {result.sample.topicOnly && (
         <p className="mt-2 text-[11px] font-semibold text-[var(--info-text)]">
-          Same mini-arkusze tematyczne dają niską pewność — pełny arkusz ją wzmocni.
+          Same mini-arkusze tematyczne dają niską pewność. Pełny arkusz ją wzmocni.
         </p>
       )}
 
