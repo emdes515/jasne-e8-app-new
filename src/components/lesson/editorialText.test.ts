@@ -45,3 +45,21 @@ test('cleanEditorialText zachowuje segmenty $...$ bez zmian', () => {
   assert.equal(cleanEditorialText('Pole $\\text{kwadratu}$: $a^2$'), 'Pole $\\text{kwadratu}$: $a^2$');
   assert.equal(cleanEditorialText('**Uwaga** i *wzór* $x$'), '**Uwaga** i *wzór* $x$');
 });
+
+test('Parsuje *kursywę* wewnątrz polskich cudzysłowów', () => {
+  assert.equal(
+    renderTextSegment('Bohaterka powiedziała: „*Nie poddam się!*”'),
+    'Bohaterka powiedziała: „<em>Nie poddam się!</em>”'
+  );
+  assert.equal(
+    renderTextSegment('*„Zawsze warto próbować”* — dodał narrator.'),
+    '<em>„Zawsze warto próbować”</em> — dodał narrator.'
+  );
+});
+
+test('Parsuje wiele fragmentów *kursywy* w dialogu angielskim', () => {
+  assert.equal(
+    renderTextSegment('Anna: *Excuse me*, where is the station? Ben: *Right over there.*'),
+    'Anna: <em>Excuse me</em>, where is the station? Ben: <em>Right over there.</em>'
+  );
+});
