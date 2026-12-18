@@ -17,17 +17,17 @@ export interface StatTileProps {
 export function StatTile({ value, label, icon, className = '' }: StatTileProps) {
   return (
     <div
-      className={`rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-2.5 text-center ${className}`}
+      className={`min-w-0 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] px-2 py-2.5 text-center ${className}`}
     >
       {icon && (
         <div className="flex justify-center mb-0.5 text-[var(--accent-text)]">
           {icon}
         </div>
       )}
-      <div className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)] tabular-nums leading-tight">
+      <div className="min-w-0 text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)] tabular-nums leading-tight break-words">
         {value}
       </div>
-      <div className="text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">
+      <div className="min-w-0 text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5 break-words">
         {label}
       </div>
     </div>

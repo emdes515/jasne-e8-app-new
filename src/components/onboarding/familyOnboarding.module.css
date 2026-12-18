@@ -76,6 +76,7 @@
   font-weight: 700;
   border-radius: 0.625rem;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 @media (hover: hover) {
@@ -285,9 +286,12 @@
   border: 1.5px solid var(--border-subtle);
   border-radius: 0.95rem;
   background: var(--bg-elevated);
+  /* Tactile 3D: miękka krawędź (lip) zamiast ostrego dolnego borderu. */
+  box-shadow: 0 3px 0 0 var(--border-3d-edge);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.14s ease, translate 0.14s ease;
 }
 
 .subjectCard[data-tone='polish'] {
@@ -312,7 +316,8 @@
 }
 
 .subjectCard:active {
-  transform: translateY(1px);
+  translate: 0 2px;
+  box-shadow: 0 1px 0 0 var(--border-3d-edge);
 }
 
 .subjectIcon {
@@ -391,6 +396,7 @@
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 @media (hover: hover) {
@@ -417,22 +423,31 @@
   border: 1.5px solid var(--border-subtle);
   border-radius: 0.85rem;
   background: var(--bg-elevated);
+  box-shadow: 0 3px 0 0 var(--border-3d-edge);
   color: var(--text-primary);
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.14s ease, translate 0.14s ease;
 }
 
 .choiceButton strong {
   font-size: 0.875rem;
   font-weight: 750;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .choiceButton small {
   font-size: 0.72rem;
   color: var(--text-secondary);
   line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.choiceButton:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 0 var(--border-3d-edge);
 }
 
 .choiceButton[aria-pressed='true'] {
@@ -466,12 +481,24 @@
   border: 1.5px solid var(--border-subtle);
   border-radius: 0.85rem;
   background: var(--bg-elevated);
+  box-shadow: 0 3px 0 0 var(--border-3d-edge);
   color: var(--text-primary);
   font-size: 0.84rem;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.14s ease, translate 0.14s ease;
+}
+
+.colorButton:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 0 var(--border-3d-edge);
+}
+
+.colorButton > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .colorButton[data-tone='blue'] {
@@ -550,12 +577,19 @@
   border: 1.5px solid var(--border-subtle);
   border-radius: 0.8rem;
   background: var(--bg-elevated);
+  box-shadow: 0 3px 0 0 var(--border-3d-edge);
   color: var(--text-primary);
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.18s ease;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, box-shadow 0.14s ease, translate 0.14s ease;
+}
+
+.randomBtn:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 0 var(--border-3d-edge);
 }
 
 @media (hover: hover) {
@@ -596,9 +630,16 @@
   border: 1.5px solid var(--border-subtle);
   border-radius: 0.9rem;
   background: var(--bg-elevated);
+  box-shadow: 0 3px 0 0 var(--border-3d-edge);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.14s ease, translate 0.14s ease;
+}
+
+.ageOption:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 0 var(--border-3d-edge);
 }
 
 .ageOption[aria-checked='true'] {
@@ -657,6 +698,7 @@
   color: var(--text-secondary);
   font-size: 0.78rem;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .neutralNotice {
@@ -754,6 +796,7 @@
   font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: none;
+  touch-action: manipulation;
 }
 
 @media (hover: hover) {
@@ -855,7 +898,11 @@
     transition: none;
   }
 
-  .subjectCard:active {
-    transform: none;
+  .subjectCard:active,
+  .choiceButton:active,
+  .colorButton:active,
+  .randomBtn:active,
+  .ageOption:active {
+    translate: none;
   }
 }
