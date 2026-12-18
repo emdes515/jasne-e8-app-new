@@ -191,3 +191,41 @@ test('evaluateOpenTaskWithClient gościa i anonimowego konta kieruje na ocenę o
     authState.currentUser = null;
   }
 });
+
+test('evaluateOpenTaskWithClient przy 403 pro_required płynnie wraca do oceny lokalnej', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    return new Response(
+      JSON.stringify({ error: 'Wymagany Pass E8 Pro.', code: 'pro_required', fallback: true }),
+      { status: 403, headers: { 'Content-Type': 'application/json' } },
+    );
+  }) as typeof fetch;
+
+  try {
+    authState.currentUser = {
+      uid: 'free',
+      isAnonymous: false,
+      getIdToken: async () => 'free-token',
+    };
+    const result = await evaluateOpenTaskWithClient(
+      {
+        subjectId: 'math',
+        prompt: 'Oblicz obwód prostokąta.',
+        studentAnswer:
+          'Obliczam obwód: dodaję długości wszystkich boków, sprawdzam pole i otrzymuję wynik 24.',
+        expectedResult: '24',
+        explanationSteps: [],
+      },
+      mathRubric,
+    );
+    assert.equal(calls, 1);
+    assert.equal(result.score, 2);
+    assert.notEqual(result.label, 'Ocena AI Tutora');
+    assert.equal(result.isSimulatedPhase1, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    authState.currentUser = null;
+  }
+});

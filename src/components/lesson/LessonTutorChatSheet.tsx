@@ -2,7 +2,7 @@
 
 // src/components/lesson/LessonTutorChatSheet.tsx
 // Czat z Lumi dla lekcji (`theory` / `tasks`) oraz trybu ogólnego (`general`).
-// Konta z Pass E8 Pro i zalogowane konta darmowe (dzienny limit 3 pytań) wysyłają
+// Konta z Pass E8 Pro i zalogowane konta darmowe (dzienny limit: 1 pytanie) wysyłają
 // pytanie do BFF `/api/ai/lesson-chat`; po wyczerpaniu limitu serwer zwraca
 // 403 `pro_required` i czat płynnie przechodzi na kartę Pass E8 Pro. Goście
 // widzą darmową wskazówkę i zachętę do zalogowania.
@@ -23,6 +23,7 @@ import {
   LESSON_CHAT_MAX_QUESTION_LENGTH,
   LESSON_CHAT_MIN_QUESTION_LENGTH,
   buildLessonChatRequest,
+  formatFreeQuestionCount,
   formatLessonChatFreeBadge,
   getLessonChatStarterPrompts,
   getLessonChatSubjectLabel,
@@ -87,23 +88,25 @@ function AccessNotice({
       {access === 'sign_in' ? (
         <p className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
           <LogIn className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          Zaloguj się, żeby zadać Lumi {LESSON_CHAT_FREE_DAILY_AI_CHECKS} pytania dziennie za darmo.
+          Zaloguj się, żeby zadać Lumi {formatFreeQuestionCount(LESSON_CHAT_FREE_DAILY_AI_CHECKS)} dziennie za darmo.
         </p>
       ) : (
         <section className="space-y-3 rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--bg-surface)] p-4 shadow-[0_4px_0_var(--border-subtle)]">
           <p role="status" className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Darmowe pytania na dziś się skończyły. Jutro możesz zadać kolejne {LESSON_CHAT_FREE_DAILY_AI_CHECKS}.
+            Darmowe pytanie na dziś wykorzystane. Jutro wraca {formatFreeQuestionCount(LESSON_CHAT_FREE_DAILY_AI_CHECKS)} dziennie.
           </p>
-          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display font-extrabold text-[var(--text-primary)]">
-            <Crown aria-hidden="true" className="size-5 text-[var(--accent-text)]" />
-            Pass E8 Pro
-            <span className="whitespace-nowrap text-sm text-[var(--accent-text)]">29 zł/mc</span>
+          <h3 className="flex items-start gap-2 font-display font-extrabold text-[var(--text-primary)]">
+            <Crown aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[var(--accent-text)]" />
+            Odblokuj Lumi AI Tutora w Pass E8 Pro
           </h3>
           <p className="text-sm text-[var(--text-secondary)]">
-            W Pro możesz pytać Lumi o każdy krok rozwiązania bez dziennego limitu pytań.
+            W Pro pytasz Lumi o każdy krok i dostajesz ocenę AI zadań otwartych bez dziennego limitu.
+          </p>
+          <p className="text-sm font-bold text-[var(--text-primary)]">
+            Na razie dostęp Pro na kod J8-
           </p>
           <Link href="/pro" className={`${action} bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_var(--accent-primary-edge)]`}>
-            Odblokuj Pass E8 Pro · 29 zł/mc
+            Zobacz Pass E8 Pro
           </Link>
           <button
             type="button"
@@ -129,14 +132,14 @@ function formatContextBadge(
   taskContext?: LessonChatTaskContext
 ): string {
   if (stage === 'general') {
-    return `Tryb ogólny E8 · ${getLessonChatSubjectLabel(subjectId)}`;
+    return `Tryb ogólny E8: ${getLessonChatSubjectLabel(subjectId)}`;
   }
   if (stage === 'tasks') {
     const detail = taskContext?.topicTag || context.chapterTitle;
-    return detail ? `${context.activeTabTitle} · ${detail}` : context.activeTabTitle;
+    return detail ? `${context.activeTabTitle}: ${detail}` : context.activeTabTitle;
   }
   return context.chapterTitle
-    ? `${context.activeTabTitle} · ${context.chapterTitle}`
+    ? `${context.activeTabTitle}: ${context.chapterTitle}`
     : context.activeTabTitle;
 }
 

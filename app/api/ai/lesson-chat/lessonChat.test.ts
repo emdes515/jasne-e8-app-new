@@ -7,6 +7,7 @@ import {
   validateLessonChatRequest,
 } from '../../../../src/lib/aiLessonChat';
 import { scrubAiPii } from '../../../../src/lib/aiPiiScrubber';
+import { LESSON_CHAT_FREE_DAILY_AI_CHECKS } from '../../../../src/lib/lessonChat';
 import { POST } from './route';
 
 const requestBody = {
@@ -165,32 +166,32 @@ test('Konto bez aktywnego Pass E8 Pro korzysta z darmowego dziennego limitu', as
     const { post, documents } = setup(wallet);
     const response = await post(request({ ...requestBody, idempotencyKey: 'free-fallback' }));
     assert.equal(response.status, 200);
-    assert.equal((await response.json()).quotaRemaining.dailyFreeRemaining, 2);
+    assert.equal((await response.json()).quotaRemaining.dailyFreeRemaining, 0);
     const quota = documents.get(walletPath)!.aiQuota as Record<string, unknown>;
     assert.equal(quota.dailyFreeUsed, 1);
     assert.equal(quota.dailyFreeDay, today);
   }
 });
 
-test('Zalogowany darmowy kont dostaje 3 dzienne sprawdzenia, czwarte wymaga Pass E8 Pro', async () => {
+test('Zalogowany darmowy konto dostaje 1 dzienne sprawdzenie, drugie wymaga Pass E8 Pro', async () => {
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format();
+  assert.equal(LESSON_CHAT_FREE_DAILY_AI_CHECKS, 1);
   const { post, documents } = setup({
     plan: 'free',
     planStatus: 'none',
     planExpiresAt: null,
     aiQuota: { dailyFreeUsed: 0 },
   });
-  for (let i = 0; i < 3; i += 1) {
-    const response = await post(request({ ...requestBody, idempotencyKey: `free-daily-${i}` }));
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).quotaRemaining.dailyFreeRemaining, 2 - i);
-  }
+  const first = await post(request({ ...requestBody, idempotencyKey: 'free-daily-0' }));
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).quotaRemaining.dailyFreeRemaining, 0);
   const quota = documents.get(walletPath)!.aiQuota as Record<string, unknown>;
-  assert.equal(quota.dailyFreeUsed, 3);
+  assert.equal(quota.dailyFreeUsed, 1);
   assert.equal(quota.dailyFreeDay, today);
-  const fourth = await post(request({ ...requestBody, idempotencyKey: 'free-daily-3' }));
-  assert.equal(fourth.status, 403);
-  assert.equal((await fourth.json()).code, 'pro_required');
+  const second = await post(request({ ...requestBody, idempotencyKey: 'free-daily-1' }));
+  assert.equal(second.status, 403);
+  assert.equal((await second.json()).code, 'pro_required');
+  assert.equal(documents.has('users/uczen/ledger/lesson_chat_free-daily-1'), false);
 });
 
 test('Licznik darmowych sprawdzeń resetuje się po zmianie dnia (Europe/Warsaw)', async () => {
@@ -209,7 +210,7 @@ test('Awaria AI zwraca darmowe dzienne sprawdzenie do licznika', async () => {
     plan: 'free',
     planStatus: 'none',
     planExpiresAt: null,
-    aiQuota: { dailyFreeUsed: 2, dailyFreeDay: today },
+    aiQuota: { dailyFreeUsed: 0, dailyFreeDay: today },
   });
   dependencies.getModel = () => async () => {
     throw new Error('Awaria AI');
@@ -218,7 +219,7 @@ test('Awaria AI zwraca darmowe dzienne sprawdzenie do licznika', async () => {
   assert.equal(failure.status, 502);
   assert.equal((await failure.json()).refunded, true);
   const quota = documents.get(walletPath)!.aiQuota as Record<string, unknown>;
-  assert.equal(quota.dailyFreeUsed, 2);
+  assert.equal(quota.dailyFreeUsed, 0);
   assert.equal(quota.dailyFreeDay, today);
   const refund = documents.get('users/uczen/ledger/refund_lesson_chat_free-refund');
   assert.equal(refund?.quotaSource, 'daily_free');
