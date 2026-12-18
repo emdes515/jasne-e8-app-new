@@ -17,6 +17,7 @@ import { getWarsawPlayerDay } from '../../lib/playerDay';
 import { createGameStats, normalizeGameStats } from '../../types/gameRecords';
 
 export const STORAGE_KEY = 'jasne-e8-app:state';
+export const HAPTICS_ENABLED_STORAGE_KEY = 'jasne-e8-app:haptics-enabled';
 export const CURRENT_SCHEMA_VERSION = 1;
 const SOFT_BYTE_LIMIT = 3 * 1024 * 1024; // 3 MB
 
@@ -278,3 +279,35 @@ export class LocalAppStateRepository implements IAppStateRepository {
 }
 
 export const localStateRepo = new LocalAppStateRepository();
+
+/**
+ * Odczytuje preferencję wibracji dotykowych z `localStorage` (domyślnie `true`).
+ * Bezpieczne w SSR i trybie prywatnym.
+ */
+export function getHapticsEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(HAPTICS_ENABLED_STORAGE_KEY);
+    if (raw === null) return true;
+    if (raw === 'false' || raw === '0') return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Zapisuje preferencję wibracji dotykowych w `localStorage` niezależnie od `sfxEnabled`.
+ * Bezpieczne w SSR i trybie prywatnym.
+ */
+export function setHapticsEnabled(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      HAPTICS_ENABLED_STORAGE_KEY,
+      enabled ? 'true' : 'false'
+    );
+  } catch {
+    // Brak dostępu do pamięci przeglądarki (tryb prywatny / limit pamięci)
+  }
+}
