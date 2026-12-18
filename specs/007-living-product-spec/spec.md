@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave19a-spec-ocr-tests` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`787efaf`)
+**Gałąź** `feat/wave26b-interactive-steps-shop` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`4583cb7`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -26,7 +26,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 ### Przypadki brzegowe
 
-- Gdy Firebase Storage zwraca HTTP 402 lub Firestore odczyt paczek `permission-denied` (403), aplikacja po pierwszym błędzie skraca ścieżkę na całą sesję (`contentPackService.ts`): nie ponawia zapytań i korzysta z zapisanej paczki — konsola nie dostaje powtarzalnych 402/403. Paczki pobiera się z Firestore jako pojedynczy dokument `content/packs/{packId}` (1 odczyt na paczkę), więc bieżące treści nie generują błędów 402 na planie Spark. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
+- Gdy Firebase Storage zwraca HTTP 402 lub Firestore odczyt paczek `permission-denied` (403), aplikacja po pierwszym błędzie skraca ścieżkę na całą sesję (`contentPackService.ts`): nie ponawia zapytań i korzysta z zapisanej paczki — konsola nie dostaje powtarzalnych 402/403. Współdzielony probe (`inFlightFirestorePackProbe`) sprawia, że równoległe wywołania `Promise.all` przy starcie sesji gościa (403) wykonują dokładnie 1 żądanie Firestore zamiast fali N błędów `permission-denied`. Paczki pobiera się z Firestore jako pojedynczy dokument `content/packs/{packId}` (1 odczyt na paczkę), więc bieżące treści nie generują błędów 402 na planie Spark. Dla niedostępnych działów językowych ma też lokalny zapas: po 5 zadań w formacie CKE na każdy z 13 działów (65 łącznie), z ustalonymi ID `local:*`, statycznymi wskazówkami i wyjaśnieniem krok po kroku; zapas zasila też Bazy zadań i Mini-arkusz. Pierwszy dział każdego języka zachowuje kanoniczne ID lekcji startowej. Zachowuje dostępne materiały z chmury i pamięci urządzenia.
 - Gdy filtr mini-arkusza zwraca za mało zadań, uczeń może uruchomić krótszy zestaw. Przy zerze wyników przycisk startu jest nieaktywny.
 - Ponowne przesłanie zakończenia tej samej rozliczonej sesji Surfera zwraca poprzedni wynik bez powtórnej nagrody.
 
@@ -36,7 +36,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 #### Przedmioty, zadania i dostęp
 
-- **FR-01.** Aktywny przedmiot określa ścieżkę Nauki, katalog Gier i pulę Egzaminu. Matematyka (`math`) ma 7 działów, język polski (`polish`) 7, a język angielski (`english`) 6.
+- **FR-01.** Aktywny przedmiot określa ścieżkę Nauki, katalog Gier i pulę Egzaminu. Matematyka (`math`) ma 7 działów, język polski (`polish`) 7, a język angielski (`english`) 6. Dolny pasek mobilny (`BottomTabBar.tsx` / `gameNavigation.ts`) prezentuje 5 zakładek (`Start`, `Nauka`, `Gry`, `Egzamin`, `Profil`), a `Powtórki`, `Ranking` i `Wymagania E8` pozostają dostępne ze Startu, Profilu oraz nawigacji desktopowej (`requirements` podświetla na mobile zakładkę `Egzamin`). Przełącznik przedmiotów (`SubjectSwitcher.tsx`) i ścieżka misji w Nauce (`LearnPathView.tsx`) korzystają z wektorowych emblematów 3D SVG (`SubjectBadgeSvg`) oraz wektorowych flag Polski i Wielkiej Brytanii (`SubjectFlagSvg`).
 - **FR-02.** Paczki obsługują siedem typów zadań CKE. Matematyka zawiera przykłady wszystkich siedmiu.
 
 | Typ w paczce | Odpowiedź ucznia |
@@ -55,7 +55,8 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 #### Nauka
 
-- **FR-06.** Teoria Bento obejmuje cztery karty. Na matematyce są to „Esencja”, „Wzory”, „Przykład” i „Pułapka E8”. Na językach nazwy zależą od materiału, np. lektura ma streszczenie, bohaterów i motywy, argument oraz pułapkę.
+- **FR-06.** Metodyka nauczania opisana jest w `docs/E8_LEARNING_METHODOLOGY.md` (SSOT 4-Step E8 Learning Framework + kroki 5–6: Mini-gra i Samodzielne zadania). Teoria Bento obejmuje cztery karty (`essence`, `formulas`, `example`, `trap` w `bentoChapterGuides.ts`). Na matematyce są to „Esencja”, „Wzory”, „Przykład” i „Pułapka E8”; na języku polskim i angielskim tytuły i treść odpowiadają sytuacjom z życia, lekturom, wzorcom i pułapkom PL-EN.
+- **FR-06b.** `TaskRunner.tsx` obsługuje specjalistyczne tryby zadań (`specializedMode`) i słowniczek kontekstowy (`glossary`): `step_order` (matematyka — interaktywna karta tap-to-step z odhaczaniem `Krok 1 → Krok 2 → Krok 3` w `StepOrderPreview`), `text_evidence` (polski — klikalne zdania fragmentu w `TextEvidenceExcerpt` mapowane na opcje odpowiedzi), `dialogue_reply` (angielski — rozmowa w dymkach czatu `DialogueThread`) oraz chipy Tap-to-Translate (`GlossaryChips`).
 - **FR-07.** Na ostatniej karcie poza trybem powtórki aplikacja osadza minigrę, jeśli dział ma przypisaną rozgrzewkę. Obecne zestawy par dotyczą matematyki. Działy językowe mają własne gry działowe w Nauce i katalogu Gier (Memory, Blitz, Error Hunt, Pary, Oś czasu oraz Surfer z pulą pytań językowych). Uruchomienie gry zapamiętuje przedmiot i dział, a powrót przywraca widok źródłowy, wybrany dział i fokus klawiatury. Podsumowanie lekcji (`LessonSummaryModal`) ma podstawowy przycisk „Zagraj w grę z tego działu”, który deep-linkiem uruchamia polecaną grę działu z zapamiętanym przedmiotem i działem.
 - **FR-08.** Uczeń może skorzystać z gotowych wskazówek. Czat z Lumi (AI Tutor) wymaga konta ucznia; uczeń bez Pass E8 Pro ma 3 darmowe sprawdzenia AI na dzień (wg strefy Europa/Warszawa): serwer zlicza je w `users/{uid}/private/entitlements` (`aiQuota.dailyFreeUsed` ważne w dniu `dailyFreeDay`), a interfejs pokazuje licznik „Darmowe pytania dziś: X z 3”. Uwzględnia kontekst teorii lub zadania. Odblokowanie QA nie przyznaje Pro.
 
@@ -74,13 +75,13 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 - **FR-10.** Gra zapamiętuje lokalnie poziom łatwy, średni (domyślny) lub trudny. Zależnie od gry zmienia się tempo, liczba elementów, czas lub dostępność podpowiedzi. Blitz daje odpowiednio 80, 60 lub 45 sekund i gra sygnał `timerWarning` raz na rundę, gdy zostanie 15 sekund.
 - **FR-11.** Surfer ma trzy tory. Gracz zaczyna z trzema tarczami, a co pięć trafień z rzędu odzyskuje jedną do limitu trzech. Utrata ostatniej kończy rundę. Gość lub gracz offline trenuje bez nagród serwerowych.
-- **FR-12.** Serwer odtwarza bieg z zapisu akcji, wartości początkowej generatora, wersji puli i poziomu trudności. Wylicza wynik, aktualizuje rekordy i rozlicza XP oraz monety z uwzględnieniem dziennego limitu. Dźwięk monet gra tylko przy rzeczywistej nagrodzie, a powtórzone wyzwolenia w ciągu 600 ms scalają się w jeden.
+- **FR-12.** Serwer odtwarza bieg z zapisu akcji, wartości początkowej generatora, wersji puli i poziomu trudności. Wylicza wynik, aktualizuje rekordy i rozlicza XP oraz monety z uwzględnieniem dziennego limitu. Dźwięk monet gra tylko przy rzeczywistej nagrodzie, a powtórzone wyzwolenia w ciągu 600 ms scalają się w jeden. Katalog gier (`GamesHubView.tsx`) prezentuje pasek korzyści („Co zyskujesz z gier?”: monety → Tarcza Serii & Sklep Lumi, XP → Liga E8, 0 utraty serc) ze skrótem do Sklepu Lumi, a podsumowanie po rundzie (`GameEngineHost.tsx`) wyświetla pasek postępu monet `currentCoins / 450` do Tarczy Serii i szybkie przejście do sklepu.
 
 #### Start i regularność nauki
 
 - **FR-13.** Kalendarz 3D pokazuje siedem dni bieżącego tygodnia (Pn–Nd), dzisiejszy dzień i postęp serii. „Następny krok” stosuje kolejność ze scenariusza 1. Podsumowanie dnia zlicza gry, sprawdzone zadania i ukończone wyzwania.
 - **FR-14.** Na każdy dzień gracza aplikacja wybiera trzy różne wyzwania z puli. Karta pokazuje postęp, cel i nagrodę w monetach.
-- **FR-15.** Tarcza Serii kosztuje 450 monet. Uczeń może mieć dwie. Jeśli zapas pokrywa całą przerwę, aplikacja zużywa po jednej za opuszczony dzień. W przeciwnym razie zeruje serię i zachowuje tarcze.
+- **FR-15.** Tarcza Serii kosztuje 450 monet. Uczeń może mieć dwie. Jeśli zapas pokrywa całą przerwę, aplikacja zużywa po jednej za opuszczony dzień. W przeciwnym razie zeruje serię i zachowuje tarcze. Widok Profilu i Sklepu Lumi (`ProfileShopView.tsx`) wyróżnia kartę Tarczy Serii z paskiem postępu `currentCoins / 450`, aktualnym stanem zapasu (`0–2/2`) oraz taktylnym przyciskiem zakupu lub czytelnym stanem brakujących monet.
 
 #### Egzamin, Ranking i Wymagania E8
 
@@ -113,13 +114,14 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **SC-03.** Katalog pokazuje 3 gry na matematyce, 6 na polskim i 5 na angielskim. Po powrocie do gry na tym samym urządzeniu uczeń widzi wybrany poziom.
 - **SC-04.** Na obu tablicach drugi użytkownik widzi zamaskowany profil piętnastolatka. Trening z wyższym wynikiem nie zastępuje zweryfikowanego rekordu.
 - **SC-05.** Trzy wyniki po 100% dają 100 pkt z egzaminu. Maksymalne oceny i dodatki podnoszą sumę do 200 pkt.
-- **SC-06.** Nowy uczeń przechodzi interaktywny onboarding poniżej 30 sekund. Ekran Start i widok Pro renderują się bez błędów HTTP 402, poziomego przewijania i wyjątków JS.
+- **SC-06.** Nowy uczeń przechodzi interaktywny onboarding poniżej 30 sekund. Ekran Start, Profil/Sklep Lumi i widok Pro renderują się bez powtarzalnych błędów HTTP 402/403 (równoległe odczyty paczek w sesji 403 współdzielą pojedynczy probe), poziomego przewijania przy `320 px` / `390 px` / `1440 px` i wyjątków JS.
 
 ## Założenia i granice opisu
 
 ### Architektura i infrastruktura
 
-- Aplikacja przeglądarkowa jest projektowana najpierw na telefony. Korzysta z Next.js 15, React 19, TypeScript i Tailwind CSS 4. Wdrożenia obsługuje Vercel.
+- Aplikacja przeglądarkowa jest projektowana najpierw na telefony (`320 px`, `390 px`) i desktop (`1440 px`), z myślą o docelowym opakowaniu Capacitor iOS/Android. Korzysta z Next.js 15, React 19, TypeScript i Tailwind CSS 4. Wdrożenia obsługuje Vercel.
+- Spójność wizualna Tactile 3D w motywach Nocturne Dark i Solar Light opiera się na tokenach CSS i płynnym obrysie 3D przez `box-shadow` (`shadow-[0_3px_0_0_...]`, `shadow-[0_4px_0_0_...]`, `shadow-[0_5px_0_0_...]`) zamiast nierównego `border-b-4`, bez przycinania narożników. Obsługa bezpiecznych stref i dotyku pod Capacitor wykorzystuje `env(safe-area-inset-top)` w `TopHud.tsx`, `env(safe-area-inset-bottom)` i `touch-manipulation` w `BottomTabBar.tsx` oraz `overscroll-behavior-y: contain` i `-webkit-tap-highlight-color: transparent` w `app/globals.css`.
 - Firebase Auth identyfikuje użytkownika. Firestore przechowuje m.in. profile, postępy, sesje i rozliczenia. Serwer korzysta z Firebase Admin SDK.
 - Remote Config udostępnia `contentManifestVersion`. Manifest Firestore `meta/content_manifest` wskazuje paczki działów i arkuszy. Każdą paczkę pobiera się jako jeden dokument `content/packs/{packId}` (1 odczyt na paczkę), więc treści działają na planie Spark bez błędów 402 ze Storage. Klient przechowuje je w IndexedDB.
 - Otwarte odpowiedzi, OCR i czat Lumi przechodzą przez bramkę Mistral w `src/lib/mistralAi.ts`; nagrania Listening wygenerowano z edge-tts do `public/assets/audio/english/`.

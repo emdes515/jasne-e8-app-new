@@ -21,6 +21,7 @@ import {
   Trophy,
   BookOpen,
   Ticket,
+  Coins,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAppState } from '../../context/AppStateContext';
@@ -37,9 +38,12 @@ import {
 } from '../../data/shopCatalog';
 import {
   getRankForXp,
+  MAX_STREAK_SHIELDS,
   RANKS_E8,
+  STREAK_SHIELD_PRICE,
   validateNickname,
 } from '../../lib/gamification';
+import type { ShopItemDefinition } from '../../types/domain';
 import {
   SPRING_SNAPPY,
   STAGGER_CONTAINER_VARIANTS,
@@ -187,7 +191,7 @@ export function ProfileShopView() {
           variants={STAGGER_ITEM_VARIANTS}
           role="tablist"
           aria-label="Sekcje Profilu i Sklepu"
-          className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)]"
+          className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
         >
           <button
             type="button"
@@ -197,24 +201,24 @@ export function ProfileShopView() {
               playSound('tabSwitch');
               setSectionTab('profile');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] min-w-0 px-2.5 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             {sectionTab === 'profile' && (
               <motion.span
                 layoutId="profile-shop-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
               />
             )}
             <User
-              className={`relative z-10 w-4 h-4 ${
+              className={`relative z-10 w-4 h-4 shrink-0 ${
                 sectionTab === 'profile'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--accent-text)]'
               }`}
             />
             <span
-              className={`relative z-10 ${
+              className={`relative z-10 truncate ${
                 sectionTab === 'profile'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
@@ -232,24 +236,24 @@ export function ProfileShopView() {
               playSound('tabSwitch');
               setSectionTab('shop');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] min-w-0 px-2.5 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             {sectionTab === 'shop' && (
               <motion.span
                 layoutId="profile-shop-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
+                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
               />
             )}
             <ShoppingBag
-              className={`relative z-10 w-4 h-4 ${
+              className={`relative z-10 w-4 h-4 shrink-0 ${
                 sectionTab === 'shop'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--accent-text)]'
               }`}
             />
             <span
-              className={`relative z-10 ${
+              className={`relative z-10 truncate tabular-nums ${
                 sectionTab === 'shop'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
@@ -261,19 +265,30 @@ export function ProfileShopView() {
         </motion.div>
 
         {sectionTab === 'shop' ? (
-          <MascotDressingRoom catalog={shopCatalog} />
+          <div className="space-y-5">
+            <StreakShieldSpotlightCard
+              coins={state.coins}
+              streakShields={state.streakShields}
+              shieldItem={
+                shopCatalog.find((it) => it.boosterKind === 'streak_shield') ??
+                SHOP_CATALOG.find((it) => it.id === 'booster_streak_shield')
+              }
+              onBuy={(item) => purchaseOrEquipShopItem(item)}
+            />
+            <MascotDressingRoom catalog={shopCatalog} />
+          </div>
         ) : (
           <div className="space-y-5">
             {/* Hero Player Card */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Karta Gracza"
-              className={`rounded-3xl bg-[var(--bg-surface)] border-2 p-5 sm:p-6 ${getFrameBorderClass(
+              className={`rounded-3xl bg-[var(--bg-surface)] border-2 p-4 sm:p-6 ${getFrameBorderClass(
                 state.loadout.profileFrame
               )}`}
             >
               <div className="flex flex-col sm:flex-row items-center gap-5">
-                <div className="p-3 rounded-3xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shrink-0">
+                <div className="p-3 rounded-3xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)] shrink-0">
                   <LumiMascot
                     mood="happy"
                     loadout={state.loadout}
@@ -281,12 +296,12 @@ export function ProfileShopView() {
                   />
                 </div>
 
-                <div className="flex-1 w-full text-center sm:text-left space-y-2">
+                <div className="flex-1 w-full min-w-0 text-center sm:text-left space-y-2">
                   <div>
                     <div className="text-xs font-extrabold font-display text-[var(--accent-text)]">
                       {PLAYER_TITLE_LABELS[state.loadout.playerTitle]}
                     </div>
-                    <h1 className="text-2xl font-extrabold font-display text-[var(--text-primary)]">
+                    <h1 className="text-2xl font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]">
                       {state.nickname}
                     </h1>
                     <div className="text-xs text-[var(--text-secondary)]">
@@ -297,10 +312,10 @@ export function ProfileShopView() {
                   </div>
 
                   {/* Rank E8 Progress */}
-                  <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-left">
-                    <div className="flex items-center justify-between text-xs font-bold mb-1">
+                  <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] text-left">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-1">
                       <span className="flex items-center gap-1.5 font-extrabold font-display text-[var(--text-primary)]">
-                        <Crown className="w-4 h-4 text-[var(--accent-text)]" />
+                        <Crown className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
                         <span>Ranga: {rankInfo.currentRank.name}</span>
                       </span>
                       <span className="tabular-nums font-extrabold text-[var(--accent-text)]">
@@ -322,9 +337,9 @@ export function ProfileShopView() {
 
                   {/* Streak Shields & Quick Shop CTA */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--info)] tabular-nums">
-                      <Shield className="w-4 h-4" />
-                      <span>Tarcze Serii: {state.streakShields}/2</span>
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] text-xs font-bold text-[var(--info-text)] tabular-nums">
+                      <Shield className="w-4 h-4 shrink-0" />
+                      <span>Tarcze Serii: {state.streakShields}/{MAX_STREAK_SHIELDS}</span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -349,7 +364,7 @@ export function ProfileShopView() {
                         }}
                       >
                         <ShoppingBag className="w-4 h-4" />
-                        <span>Przejdź do Sklepu Lumi</span>
+                        <span>Sklep Lumi</span>
                       </TactileButton>
                     </div>
                   </div>
@@ -357,10 +372,27 @@ export function ProfileShopView() {
               </div>
             </motion.section>
 
+            {/* Featured Sklep Lumi & Tarcza Serii (450 monet) */}
+            <motion.div variants={STAGGER_ITEM_VARIANTS}>
+              <StreakShieldSpotlightCard
+                coins={state.coins}
+                streakShields={state.streakShields}
+                shieldItem={
+                  shopCatalog.find((it) => it.boosterKind === 'streak_shield') ??
+                  SHOP_CATALOG.find((it) => it.id === 'booster_streak_shield')
+                }
+                onBuy={(item) => purchaseOrEquipShopItem(item)}
+                onOpenShop={() => {
+                  playSound('tap');
+                  setSectionTab('shop');
+                }}
+              />
+            </motion.div>
+
             {/* Cloud Sync & Login Card */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
-              className="study-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
             >
               <div className="flex items-start gap-3 min-w-0">
                 <div
@@ -420,7 +452,7 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Pass E8 Pro"
-              className="study-panel p-5 space-y-4"
+              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -481,7 +513,7 @@ export function ProfileShopView() {
                   </ul>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--accent-primary)] space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)] space-y-2">
                   <div className="text-xs font-extrabold font-display text-[var(--text-primary)] flex items-center gap-1.5">
                     <Crown
                       className="w-4 h-4 text-[var(--accent-text)] shrink-0"
@@ -554,7 +586,7 @@ export function ProfileShopView() {
                   />
                   <span>Mam kod J8-XXXX-XXXX</span>
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col min-[380px]:flex-row gap-2">
                   <input
                     id="promo-code-input"
                     type="text"
@@ -613,7 +645,7 @@ export function ProfileShopView() {
             {/* Quick Starter Color Switcher */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
-              className="study-panel p-5 space-y-3"
+              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                 Kolor Lumi
@@ -678,10 +710,10 @@ export function ProfileShopView() {
                           purchaseOrEquipShopItem(catalogItem);
                         }
                       }}
-                      className={`min-h-[48px] p-2 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                      className={`min-h-[48px] p-2 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 text-xs font-bold transition-all active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
                         active
-                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]'
-                          : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] cursor-pointer hover:border-[var(--text-secondary)]'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                          : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer hover:border-[var(--text-secondary)]'
                       }`}
                     >
                       <span
@@ -706,7 +738,7 @@ export function ProfileShopView() {
             {/* Ranks E8 Ladder Reference */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
-              className="study-panel p-5 space-y-3"
+              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                 Rangi i progi XP
@@ -719,7 +751,7 @@ export function ProfileShopView() {
                       key={r.id}
                       className={`p-3 rounded-2xl border-2 text-center ${
                         unlocked
-                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)]'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
                           : 'bg-[var(--bg-canvas)]/60 border-dashed border-[var(--border-subtle)]'
                       }`}
                     >
@@ -745,7 +777,7 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Ustawienia nauki"
-              className="study-panel p-5 space-y-5"
+              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-5"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                 Nauka i przypomnienia
@@ -758,7 +790,7 @@ export function ProfileShopView() {
                 <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
                   Dzienny cel nauki
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2">
                   {([5, 10, 15] as DailyGoalMinutes[]).map((mins) => {
                     const active = state.dailyGoalMinutes === mins;
                     return (
@@ -783,7 +815,7 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Ustawienia aplikacji"
-              className="study-panel p-5 space-y-5"
+              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-5"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                 Aplikacja
@@ -816,7 +848,7 @@ export function ProfileShopView() {
               </div>
 
               {/* 2. SFX Web Audio Toggle */}
-              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
                 <div>
                   <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
                     Dźwięki
@@ -1007,5 +1039,138 @@ export function ProfileShopView() {
         onClose={() => setAccountModalOpen(false)}
       />
     </>
+  );
+}
+
+/** Wyróżniona sekcja Tarczy Serii (450 monet) i postępu monet w Sklepie Lumi / Profilu. */
+function StreakShieldSpotlightCard({
+  coins,
+  streakShields,
+  shieldItem,
+  onBuy,
+  onOpenShop,
+}: {
+  coins: number;
+  streakShields: number;
+  shieldItem?: ShopItemDefinition;
+  onBuy: (item: ShopItemDefinition) => void;
+  onOpenShop?: () => void;
+}) {
+  const targetPrice = shieldItem?.price ?? STREAK_SHIELD_PRICE;
+  const missingCoins = Math.max(0, targetPrice - coins);
+  const canAfford = missingCoins === 0;
+  const shieldLimitReached = streakShields >= MAX_STREAK_SHIELDS;
+  const progressPercent = Math.min(100, Math.round((coins / targetPrice) * 100));
+
+  return (
+    <section
+      aria-label={`Tarcza Serii (${targetPrice} monet)`}
+      className={`rounded-3xl border-2 bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 transition-colors ${
+        !shieldLimitReached && canAfford
+          ? 'border-[var(--accent-primary)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
+          : 'border-[var(--border-subtle)] shadow-[0_5px_0_0_var(--border-3d-edge)]'
+      }`}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-3 min-w-0">
+          <div
+            aria-hidden="true"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--info)]/50 bg-[var(--info)]/12 shadow-[0_3px_0_0_var(--info-edge)]"
+          >
+            <Shield className="h-6 w-6 text-[var(--info-text)]" />
+          </div>
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
+                Tarcza Serii ({targetPrice} monet)
+              </h2>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--info)]/40 bg-[var(--info)]/12 px-2 py-0.5 text-[11px] font-extrabold font-display tabular-nums text-[var(--info-text)]">
+                Zapas: {streakShields}/{MAX_STREAK_SHIELDS}
+              </span>
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Chroni Twoją dzienną serię przez 1 pominięty dzień. Maksymalnie 2 sztuki w zapasie.
+            </p>
+          </div>
+        </div>
+
+        <div className="inline-flex self-start items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-extrabold font-display tabular-nums text-[var(--accent-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] shrink-0">
+          <Coins className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {coins} / {targetPrice}
+          </span>
+        </div>
+      </div>
+
+      {/* Coin Progress Bar toward 450 coins */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold font-display">
+          <span className="text-[var(--text-secondary)]">Postęp do Tarczy Serii</span>
+          <span className="tabular-nums text-[var(--accent-text)]">{progressPercent}%</span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Postęp monet do Tarczy Serii"
+          aria-valuemin={0}
+          aria-valuemax={targetPrice}
+          aria-valuenow={Math.min(coins, targetPrice)}
+          className="h-3 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+        >
+          <div
+            className={`h-full rounded-full transition-[width] duration-300 ${
+              canAfford ? 'bg-[var(--success)]' : 'bg-[var(--accent-primary)]'
+            }`}
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+          {shieldLimitReached
+            ? 'Masz komplet Tarcz Serii (2/2) — Twoja seria jest w pełni zabezpieczona.'
+            : canAfford
+            ? 'Masz wystarczająco monet! Kup Tarczę Serii albo sprawdź kosmetyki Lumi.'
+            : `Brakuje ${missingCoins} monet do zakupu Tarczy Serii — zdobywaj je w lekcjach i grach.`}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {onOpenShop && (
+            <TactileButton variant="secondary" size="sm" onClick={onOpenShop}>
+              <ShoppingBag className="w-4 h-4 text-[var(--accent-text)]" />
+              <span>Sklep Lumi</span>
+            </TactileButton>
+          )}
+
+          {shieldItem && (
+            shieldLimitReached ? (
+              <TactileButton variant="secondary" size="sm" disabled>
+                <Check className="w-4 h-4 text-[var(--success-text)]" />
+                <span>Limit tarcz (2/2)</span>
+              </TactileButton>
+            ) : canAfford ? (
+              <TactileButton
+                variant="primary"
+                size="sm"
+                onClick={() => onBuy(shieldItem)}
+              >
+                <Shield className="w-4 h-4" />
+                <span className="tabular-nums">Kup Tarczę ({targetPrice})</span>
+              </TactileButton>
+            ) : (
+              <button
+                type="button"
+                aria-disabled="true"
+                onClick={() => onBuy(shieldItem)}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Brakuje {missingCoins} monet</span>
+              </button>
+            )
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
