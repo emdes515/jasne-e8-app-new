@@ -50,7 +50,7 @@ export const POLISH_READINGS: readonly PolishReading[] = [
     epochOrGenre: 'Komedia',
     summary:
       'Dwaj zwaśnieni sąsiedzi w jednym zamku spierają się o naprawę muru granicznego. Konflikt kończy się niespodziewanym ślubem Wacława i Klary oraz zgodą.',
-    keyCharacters: ['Cześnik Raptusiewicz', 'Rejent Milczek', 'Papkin', 'Klara', 'Wacław'],
+    keyCharacters: ['Cześnik Raptusiewicz', 'Rejent Milczek', 'Papkin', 'Klara'],
     motifs: ['konflikt', 'przebaczenie', 'miłość', 'komizm'],
     ckeHook:
       'W „Zemście” szukaj kontrastu charakterów (gwałtowny Cześnik i cichy Rejent) oraz komizmu postaci Papkina.',
@@ -63,7 +63,7 @@ export const POLISH_READINGS: readonly PolishReading[] = [
     epochOrGenre: 'Dramat romantyczny',
     summary:
       'Żądna władzy Balladyna zabija siostrę Alinę przy zbieraniu malin i brnie w kolejne zbrodnie. Na końcu jako królowa wydaje wyrok na samą siebie i ginie od pioruna.',
-    keyCharacters: ['Balladyna', 'Alina', 'Kirkor', 'Goplana', 'Fon Kostryn'],
+    keyCharacters: ['Balladyna', 'Alina', 'Kirkor', 'Goplana'],
     motifs: ['zbrodnia', 'kara', 'władza', 'wyrzuty sumienia'],
     ckeHook:
       'Na E8 ważny jest motyw nieuchronnej kary za zbrodnię i symbolika krwawej plamy na czole Balladyny.',
@@ -89,7 +89,7 @@ export const POLISH_READINGS: readonly PolishReading[] = [
     epochOrGenre: 'Epopeja narodowa',
     summary:
       'Historia sporu o zamek w Soplicowie i przemiany Jacka Soplicy w księdza Robaka na tle roku 1811 i 1812. Utwór ukazuje polską tradycję i nadzieję na odzyskanie niepodległości.',
-    keyCharacters: ['Tadeusz Soplica', 'Ksiądz Robak', 'Sędzia', 'Zosia', 'Hrabia'],
+    keyCharacters: ['Tadeusz Soplica', 'Ksiądz Robak', 'Sędzia', 'Zosia'],
     motifs: ['ojczyzna', 'tradycja', 'przemiana', 'zgoda narodowa'],
     ckeHook:
       'Zwróć uwagę na przemianę Jacka Soplicy z hulaki w cichego emisariusza księdza Robaka oraz rolę Inwokacji.',
@@ -128,7 +128,7 @@ export const POLISH_READINGS: readonly PolishReading[] = [
     epochOrGenre: 'Powieść historyczna',
     summary:
       'Rzymski patrycjusz Marek Winicjusz zakochuje się w chrześcijance Ligii w czasach prześladowań za Nerona. Dzięki miłości i naukom świętego Piotra przechodzi głęboką przemianę.',
-    keyCharacters: ['Marek Winicjusz', 'Ligia', 'Petroniusz', 'Neron', 'Święty Piotr'],
+    keyCharacters: ['Marek Winicjusz', 'Ligia', 'Petroniusz', 'Neron'],
     motifs: ['miłość', 'wiara', 'przemiana', 'dobro i zło'],
     ckeHook:
       'Zwróć uwagę na kontrast między zepsutym dworem Nerona a wspólnotą chrześcijan oraz przemianę dumnego Winicjusza.',
