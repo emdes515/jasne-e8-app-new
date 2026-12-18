@@ -17,7 +17,7 @@ import { CHAPTER_BENTO_GUIDES } from './bentoChapterGuides';
  * Dla każdego z 13 działów (pol_ch01..07, eng_ch01..06) dostarcza 5 zróżnicowanych
  * zadań w formacie CKE: wybór ABCD, zestaw P/F oraz wybór z uzasadnieniem.
  * Wszystkie zadania mają stabilne ID, `origin: 'jasne_original'`, statyczne wskazówki
- * i wyjaśnienie krok po kroku — dzięki temu Mini-Egzamin i Baza Zadań działają od razu.
+ * i wyjaśnienie krok po kroku, dzięki temu Mini-Egzamin i Baza Zadań działają od razu.
  */
 
 type LocalTaskKind = 'single_choice' | 'true_false_multi' | 'choice_with_reason' | 'open';
@@ -134,7 +134,7 @@ const POL_CH01: LocalTaskSeed[] = [
     ],
     finalAnswer: 'C — hojne gesty wobec Cratchitów dowodzą przemiany.',
     hints: [
-      'Skup się na finale — przemianę pokazują czyny.',
+      'Skup się na finale: przemianę pokazują czyny.',
       'Trzy odpowiedzi opisują skąpca sprzed przemiany.',
       'Zapytaj: które zachowanie świadczy o trosce o innych?',
     ],
@@ -152,7 +152,7 @@ const POL_CH01: LocalTaskSeed[] = [
     correctAnswer: 'B',
     steps: [
       'Alei Szucha to miejsce przesłuchań Gestapo, w którym Rudy był torturowany.',
-      'Bohaterstwo Rudy to milczenie i lojalność — nikogo nie zdradził mimo cierpienia.',
+      'Bohaterstwo Rudy to milczenie i lojalność: nikogo nie zdradził mimo cierpienia.',
     ],
     finalAnswer: 'B — Rudy przetrwał tortury, nie wydając nikogo z konspiracji.',
     hints: [
@@ -175,7 +175,7 @@ const POL_CH01: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B2',
     steps: [
-      'Lisek uczy, że „oswajać” znaczy „tworzyć więzi” — dzięki temu róża jest wyjątkowa.',
+      'Lisek uczy, że „oswajać” znaczy „tworzyć więzi”, dzięki temu róża jest wyjątkowa.',
       'Lisek dodaje: „stajesz się odpowiedzialny na zawsze za to, co oswoiłeś”.',
     ],
     finalAnswer: 'B2 — przyjaźń rodzi się z oswojenia i zobowiązuje do odpowiedzialności.',
@@ -220,12 +220,12 @@ const POL_CH01: LocalTaskSeed[] = [
     correctAnswer: 'A',
     steps: [
       'Kogut podaje się za lwa; Dyrektor każe mu zaryczeć, żeby sprawdzić umiejętności.',
-      'Dyrektor proponuje pracę — ale w roli koguta. Kogut oburza się, że nie będzie „udawał ptaka”, i rezygnuje.',
+      'Dyrektor proponuje pracę, ale w roli koguta. Kogut oburza się, że nie będzie „udawał ptaka”, i rezygnuje.',
     ],
     finalAnswer: 'A — Kogut odrzuca propozycję występu jako kogut, więc nie pracuje w cyrku.',
     hints: [
       'Przypomnij sobie, za kogo podaje się Kogut i jak kończy się przesłuchanie.',
-      'Uwaga: Koguta nikt nie wyrzuca — to on sam odmawia propozycji Dyrektora.',
+      'Uwaga: Koguta nikt nie wyrzuca; to on sam odmawia propozycji Dyrektora.',
       'Satyra Mrożka śmieje się z ambicji przerastających realne możliwości bohatera.',
     ],
     difficulty: 3,
@@ -238,7 +238,7 @@ const POL_CH01: LocalTaskSeed[] = [
     passage: {
       id: 'passage:pol_ch01:06',
       title: 'Zima w miasteczku',
-      text: 'Przez całą zimę Stasia uważała ją za najgorszą porę roku: mróz zgrzeał policzki, a krótkie dni kończyły się, zanim zdążyła odrobić lekcje. Wszystko zmieniło się w sobotę, gdy babcia zawołała ją na podwórko. Na płocie siedział kos, zgarbiony i zmarznięty. Stasia przyniosła okruchy chleba, a potem — dzień po dniu — ptak czekał już o tej samej porze. Kiedy w lutym przyszła odwilż, dziewczynka po raz pierwszy uznała, że zima bywa także porą spotkań.',
+      text: 'Przez całą zimę Stasia uważała ją za najgorszą porę roku: mróz zgrzeał policzki, a krótkie dni kończyły się, zanim zdążyła odrobić lekcje. Wszystko zmieniło się w sobotę, gdy babcia zawołała ją na podwórko. Na płocie siedział kos, zgarbiony i zmarznięty. Stasia przyniosła okruchy chleba, a potem, dzień po dniu, ptak czekał już o tej samej porze. Kiedy w lutym przyszła odwilż, dziewczynka po raz pierwszy uznała, że zima bywa także porą spotkań.',
       source: 'tekst własny ćwiczeniowy',
     },
     options: [
@@ -249,13 +249,13 @@ const POL_CH01: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B',
     steps: [
-      'Kluczowy jest zwrot „dzień po dniu — ptak czekał już o tej samej porze”.',
+      'Kluczowy jest zwrot „dzień po dniu, ptak czekał już o tej samej porze”.',
       'Zakończenie fragmentu nazywa zimę „porą spotkań”, co odsyła do codziennych wizyt przy płocie.',
     ],
     finalAnswer: 'B — to codzienne spotkania z kosiem zmieniły nastawienie Stasi.',
     hints: [
       'Zwróć uwagę, co bohaterka robiła „dzień po dniu”.',
-      'Ostatnie zdanie nazywa zimę w nowy sposób — poszukaj jego przyczyny.',
+      'Ostatnie zdanie nazywa zimę w nowy sposób: poszukaj jego przyczyny.',
       'Odrzuć informacje, których fragment w ogóle nie podaje.',
     ],
     difficulty: 2,
@@ -271,7 +271,7 @@ const POL_CH01: LocalTaskSeed[] = [
       'Rozwinięcie: dwa argumenty z przykładami z lektury.',
       'Zakończenie: potwierdź tezę wnioskiem.',
     ],
-    finalAnswer: 'Praca pisemna oceniana według rubryki — pełna ocena merytoryczna wymaga nauczyciela.',
+    finalAnswer: 'Praca pisemna oceniana według rubryki. Pełna ocena merytoryczna wymaga nauczyciela.',
     hints: [
       'Zacznij od sformułowania tezy w pierwszym akapicie.',
       'Każdy argument poprzyj konkretnym wydarzeniem z lektury.',
@@ -311,7 +311,7 @@ const POL_CH02: LocalTaskSeed[] = [
     hints: [
       'Przypomnij sobie scenę z murarzami.',
       'Co rozdziela części zamku zajmowane przez bohaterów?',
-      'Odrzuć wątki ślubne — to one nie rozpoczynają konfliktu.',
+      'Odrzuć wątki ślubne: to one nie rozpoczynają konfliktu.',
     ],
     difficulty: 1,
   },
@@ -334,7 +334,7 @@ const POL_CH02: LocalTaskSeed[] = [
     hints: [
       'Przypomnij sobie scenę zbierania malin.',
       'Co Balladyna trzyma w dłoni, gdy Alina pokazuje jej dzban?',
-      'Zweryfikuj odpowiedź ze znakiem winy — plamą na czole.',
+      'Zweryfikuj odpowiedź ze znakiem winy: plamą na czole.',
     ],
     difficulty: 1,
   },
@@ -397,7 +397,7 @@ const POL_CH02: LocalTaskSeed[] = [
     correctAnswer: 'D',
     steps: [
       'Treny to cykl poświęcony zmarłej córce poety.',
-      '„Pan Tadeusz” i „Dziady” to Mickiewicz, „Balladyna” — Słowacki; Kochanowski to renesans.',
+      '„Pan Tadeusz” i „Dziady” to Mickiewicz, „Balladyna” to Słowacki; Kochanowski to renesans.',
     ],
     finalAnswer: 'D — Treny opłakują Urszulkę, córkę poety.',
     hints: [
@@ -435,7 +435,7 @@ const POL_CH02: LocalTaskSeed[] = [
     hints: [
       'Szukaj zdania o czynie Hrabiego, a nie o poczynaniach innych postaci.',
       'Które zdanie mówi wprost o zatrzymaniu pracy murarzy?',
-      'Odrzuć zdania opisujące tło wydarzeń — obchód zamku, Protazego i obiad.',
+      'Odrzuć zdania opisujące tło wydarzeń: obchód zamku, Protazego i obiad.',
     ],
     difficulty: 2,
   },
@@ -501,7 +501,7 @@ const POL_CH03: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B1',
     steps: [
-      'Prometeusz daje ludziom ogień — symbol wiedzy i cywilizacji.',
+      'Prometeusz daje ludziom ogień, symbol wiedzy i cywilizacji.',
       'Kara Zeusa (orzeł dziobający wątrobę) pokazuje ofiarę poniesioną dla dobra innych.',
     ],
     finalAnswer: 'B1 — Prometeusz cierpi za dar ognia dla ludzi.',
@@ -523,7 +523,7 @@ const POL_CH03: LocalTaskSeed[] = [
     ],
     correctAnswer: 'A',
     steps: [
-      'Dedal przestrzega syna: leć środkową drogą — niżej zrosi skrzydła, wyżej topi je słońce.',
+      'Dedal przestrzega syna: leć środkową drogą. Niżej zrosi skrzydła, wyżej topi je słońce.',
       'Ikar w zachwycie wznosi się coraz wyżej, aż wosk topnieje; to przestroga przed pychą.',
     ],
     finalAnswer: 'A — Ikar nie słucha ostrzeżeń ojca i leci zbyt wysoko.',
@@ -572,13 +572,13 @@ const POL_CH04: LocalTaskSeed[] = [
     correctAnswer: 'C',
     steps: [
       'Porównanie ma łącznik: jak, jakby, niczym, niby.',
-      'Metafora zrównuje obrazy bezpośrednio (np. „kamienne serce”) — bez łącznika.',
+      'Metafora zrównuje obrazy bezpośrednio (np. „kamienne serce”), bez łącznika.',
     ],
     finalAnswer: 'C — „jak” to łącznik porównania.',
     hints: [
       'Szukaj słowa-łącznika między dwoma obrazami.',
       'Porównanie i metafora różnią się łącznikiem.',
-      'Uosobienie wymaga cech ludzkich, epitet — przymiotnika.',
+      'Uosobienie wymaga cech ludzkich, a epitet przymiotnika.',
     ],
     difficulty: 1,
   },
@@ -594,7 +594,7 @@ const POL_CH04: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B',
     steps: [
-      'Wyć potrafi pies lub wilk — to cecha istoty żywej, nie człowieka.',
+      'Wyć potrafi pies lub wilk: to cecha istoty żywej, nie człowieka.',
       'Uosobienie przypisuje cechy ludzkie („las szepcze”); onomatopeja to dźwiękonaśladownictwo.',
     ],
     finalAnswer: 'B — „wyje” to cecha istoty żywej, więc jest to ożywienie.',
@@ -619,12 +619,12 @@ const POL_CH04: LocalTaskSeed[] = [
     ],
     correctAnswer: 'A2',
     steps: [
-      'Fakt da się zweryfikować — punkt topnienia lodu to stała wielkość fizyczna.',
+      'Fakt da się zweryfikować: punkt topnienia lodu to stała wielkość fizyczna.',
       'Opinia zawiera ocenę („najgorsza”) i zależy od uczuć mówiącego.',
     ],
     finalAnswer: 'A2 — zdanie o topnieniu lodu da się sprawdzić.',
     hints: [
-      'Szukaj słów oceniających — sygnalizują opinię.',
+      'Szukaj słów oceniających: sygnalizują opinię.',
       'Zapytaj, czy twierdzenie da się udowodnić niezależnie od uczuć.',
       'Sprawdź parowanie odpowiedzi z uzasadnieniem.',
     ],
@@ -729,8 +729,8 @@ const POL_CH05: LocalTaskSeed[] = [
     prompt: 'Wybierz poprawne określenie imiesłowu wraz z uzasadnieniem.',
     kind: 'choice_with_reason',
     options: [
-      ['A', '„czytający” — imiesłów przymiotnikowy czynny.'],
-      ['B', '„czytany” — imiesłów przymiotnikowy czynny.'],
+      ['A', '„czytający”: imiesłów przymiotnikowy czynny.'],
+      ['B', '„czytany”: imiesłów przymiotnikowy czynny.'],
     ],
     reasons: [
       ['1', 'bo wskazuje na wykonawcę czynności i powstaje od czasownika niedokonanego za pomocą przyrostka -ący.'],
@@ -785,7 +785,7 @@ const POL_CH05: LocalTaskSeed[] = [
     correctAnswer: 'C',
     steps: [
       'Liczebniki główne odpowiadają na pytanie „ile?” (pięć, dwanaście).',
-      'Pierwszy/drugi — porządkowe; podwójny/trojaki — mnożne; oboje/dwoje — zbiorowe.',
+      'Pierwszy/drugi: porządkowe; podwójny/trojaki: mnożne; oboje/dwoje: zbiorowe.',
     ],
     finalAnswer: 'C — „pięć” i „dwanaście” to liczebniki główne.',
     hints: [
@@ -803,7 +803,7 @@ const POL_CH06: LocalTaskSeed[] = [
     prompt: 'Jaki jest podmiot w zdaniu „W ogrodzie śpiewały wróble”?',
     kind: 'single_choice',
     options: [
-      ['A', 'podmiot domyślny — my'],
+      ['A', 'podmiot domyślny: my'],
       ['B', 'ogrodzie'],
       ['C', 'śpiewały'],
       ['D', 'wróble'],
@@ -811,13 +811,13 @@ const POL_CH06: LocalTaskSeed[] = [
     correctAnswer: 'D',
     steps: [
       'Podmiot odpowiada na pytanie „kto? co?” wykonywał czynność orzeczenia.',
-      'Śpiewały wróble — podmiotem jest „wróble”, a „w ogrodzie” to okoliczność miejsca.',
+      'Śpiewały wróble: podmiotem jest „wróble”, a „w ogrodzie” to okoliczność miejsca.',
     ],
     finalAnswer: 'D — podmiotem są „wróble”.',
     hints: [
       'Zadaj pytanie „kto? co?” do orzeczenia „śpiewały”.',
       'Podmiot zwykle stoi w mianowniku.',
-      'Odrzuć wyrazy z przyimkami — to okoliczności.',
+      'Odrzuć wyrazy z przyimkami: to okoliczności.',
     ],
     difficulty: 1,
   },
@@ -826,9 +826,9 @@ const POL_CH06: LocalTaskSeed[] = [
     prompt: 'Ile orzeczeń ma zdanie „Poszedłem do sklepu i kupiłem chleb”?',
     kind: 'single_choice',
     options: [
-      ['A', 'Dwa — „poszedłem” i „kupiłem”.'],
-      ['B', 'Jedno — „poszedłem kupiłem”.'],
-      ['C', 'Trzy — wraz z „do sklepu”.'],
+      ['A', 'Dwa: „poszedłem” i „kupiłem”.'],
+      ['B', 'Jedno: „poszedłem kupiłem”.'],
+      ['C', 'Trzy, wraz z „do sklepu”.'],
       ['D', 'Zero, bo nie ma jawnego podmiotu.'],
     ],
     correctAnswer: 'A',
@@ -863,7 +863,7 @@ const POL_CH06: LocalTaskSeed[] = [
     ],
     finalAnswer: 'B2 — zdanie przydawkowe wydzielamy przecinkami z obu stron.',
     hints: [
-      'Przeczytaj zdanie bez wtrącenia — jeśli sens się zachowuje, wydziel je przecinkami.',
+      'Przeczytaj zdanie bez wtrącenia. Jeśli sens się zachowuje, wydziel je przecinkami.',
       'Sprawdź, czy przecinki otwierają i zamykają zdanie podrzędne.',
       'Przyporządkuj uzasadnienie do właściwej wersji.',
     ],
@@ -977,7 +977,7 @@ const POL_CH07: LocalTaskSeed[] = [
     ],
     correctAnswer: 'D',
     steps: [
-      'We wstępie formułujemy tezę — stanowisko, które dowodzimy.',
+      'We wstępie formułujemy tezę: stanowisko, które dowodzimy.',
       'W rozwinięciu każdy akapit wnosi argument poparty przykładem; zakończenie podsumowuje.',
     ],
     finalAnswer: 'D — teza to stanowisko, argumenty je dowodzą.',
@@ -1073,10 +1073,10 @@ const POL_CH07: LocalTaskSeed[] = [
       'Podaj wszystkie informacje: kto, co, kiedy, gdzie.',
       'Zakończ podpisem zapraszających.',
     ],
-    finalAnswer: 'Praca pisemna oceniana według rubryki — pełna ocena merytoryczna wymaga nauczyciela.',
+    finalAnswer: 'Praca pisemna oceniana według rubryki. Pełna ocena merytoryczna wymaga nauczyciela.',
     hints: [
       'Wypisz najpierw wszystkie wymagane elementy i sprawdź je po napisaniu.',
-      'Nie zapomnij o dacie, godzinie i miejscu — to najczęstsze braki.',
+      'Nie zapomnij o dacie, godzinie i miejscu: to najczęstsze braki.',
       'Podpis zawsze zamyka zaproszenie.',
     ],
     writingRubric: {
@@ -1105,12 +1105,12 @@ const ENG_CH01: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B',
     steps: [
-      'Jake mówi o zwyczaju brata — „after school” to rutyna, więc potrzebny jest Present Simple.',
+      'Jake mówi o zwyczaju brata: „after school” to rutyna, więc potrzebny jest Present Simple.',
       'W 3. osobie l.poj. (he) czasownik dostaje końcówkę -s: play → plays.',
     ],
     finalAnswer: 'B — „plays” (Present Simple, rutyna po szkole).',
     hints: [
-      'Jake opisuje, co brat robi regularnie — jaki czas opisuje zwyczaje?',
+      'Jake opisuje, co brat robi regularnie. Jaki czas opisuje zwyczaje?',
       'Po „he” czasownik dostaje końcówkę -s.',
       'Formy z -ing opisują czynność „teraz”, a tu chodzi o nawyk.',
     ],
@@ -1128,8 +1128,8 @@ const ENG_CH01: LocalTaskSeed[] = [
     ],
     correctAnswer: 'C',
     steps: [
-      '„Last Saturday” to zamknięty moment w przeszłości — potrzebny jest Past Simple.',
-      'Win jest nieregularne: win — won — won. Forma „have won” nie łączy się z konkretnym dniem w przeszłości.',
+      '„Last Saturday” to zamknięty moment w przeszłości: potrzebny jest Past Simple.',
+      'Win jest nieregularne: win, won, won. Forma „have won” nie łączy się z konkretnym dniem w przeszłości.',
     ],
     finalAnswer: 'C — „won” (Past Simple z określeniem „last Saturday”).',
     hints: [
@@ -1148,7 +1148,7 @@ const ENG_CH01: LocalTaskSeed[] = [
       ['B', 'I wrote a test when my phone was ringing.'],
     ],
     reasons: [
-      ['1', 'bo „was writing” to czynność trwająca w tle, a „rang” — krótkie zdarzenie, które ją przerwało.'],
+      ['1', 'bo „was writing” to czynność trwająca w tle, a „rang” to krótkie zdarzenie, które ją przerwało.'],
       ['2', 'bo Past Simple zawsze opisuje tło, a Past Continuous jednorazowe zdarzenie.'],
     ],
     correctAnswer: 'A1',
@@ -1172,16 +1172,16 @@ const ENG_CH01: LocalTaskSeed[] = [
       '„I’m writing” opisuje czynność dziejącą się w momencie pisania.',
       '„We arrived” odnosi się do zdarzenia z przeszłości.',
       '„It’s raining” to forma Present Perfect.',
-      '„We arrived yesterday” to błąd — z „yesterday” trzeba użyć Present Perfect.',
+      '„We arrived yesterday” to błąd: z „yesterday” trzeba użyć Present Perfect.',
     ],
     correctAnswer: 'PPFF',
     steps: [
-      '„I’m writing” i „it’s raining” to am/is/are + -ing, czyli Present Continuous — czynność „teraz”.',
+      '„I’m writing” i „it’s raining” to am/is/are + -ing, czyli Present Continuous: czynność „teraz”.',
       '„We arrived” to Past Simple, a właśnie Past Simple (nie Present Perfect) łączy się z „yesterday”.',
     ],
     finalAnswer: 'Sekwencja: P, P, F, F.',
     hints: [
-      'Forma am/is/are + -ing opisuje „teraz”, a druga forma czasownika — przeszłość.',
+      'Forma am/is/are + -ing opisuje „teraz”, a druga forma czasownika opisuje przeszłość.',
       'Uważaj na nazwy czasów: „is raining” to Present Continuous, nie Present Perfect.',
       'Sprawdź każdą literę sekwencji przed zatwierdzeniem.',
     ],
@@ -1199,7 +1199,7 @@ const ENG_CH01: LocalTaskSeed[] = [
     ],
     correctAnswer: 'D',
     steps: [
-      'Alex nie może teraz wejść do domu — skutek zagubienia kluczy jest widoczny w tej chwili.',
+      'Alex nie może teraz wejść do domu: skutek zagubienia kluczy jest widoczny w tej chwili.',
       'Present Perfect (have + III forma) łączy przeszłą czynność z obecnym skutkiem: have lost.',
     ],
     finalAnswer: 'D — „have lost” (Present Perfect, skutek widoczny teraz).',
@@ -1226,7 +1226,7 @@ const ENG_CH01: LocalTaskSeed[] = [
     correctAnswer: 'A',
     steps: [
       'W nagraniu pada: „We\'re meeting outside the main gate at half past eight”.',
-      '„Half past eight” to 8:30 — „nine o\'clock” dotyczy odjazdu autobusu, nie zbiórki.',
+      '„Half past eight” to 8:30; „nine o\'clock” dotyczy odjazdu autobusu, nie zbiórki.',
       'Sala 12 pojawia się tylko jako miejsce, gdzie można zadawać pytania.',
     ],
     finalAnswer: 'A — przed główną bramą o 8:30 („meeting outside the main gate at half past eight”).',
@@ -1252,13 +1252,13 @@ const ENG_CH02: LocalTaskSeed[] = [
     ],
     correctAnswer: 'A',
     steps: [
-      'Porównujemy dwie rzeczy (książkę i film), a sygnałem jest słowo „than” — potrzebny stopień wyższy.',
+      'Porównujemy dwie rzeczy (książkę i film), a sygnałem jest słowo „than”: potrzebny stopień wyższy.',
       '„Interesting” ma cztery sylaby, więc długie przymiotniki stopniujemy przez „more”, nie końcówką -er.',
     ],
     finalAnswer: 'A — „more interesting” (stopień wyższy).',
     hints: [
       'Policz sylaby: krótkie przymiotniki dostają -er, długie łączą się z „more”.',
-      '„Than” występuje tylko przy porównaniach — szukaj stopnia wyższego.',
+      '„Than” występuje tylko przy porównaniach. Szukaj stopnia wyższego.',
       'Stopień najwyższy (the most…) nie pasuje do porównania dwóch rzeczy.',
     ],
     difficulty: 1,
@@ -1281,7 +1281,7 @@ const ENG_CH02: LocalTaskSeed[] = [
     finalAnswer: 'A — „not as dangerous as” (nie tak niebezpieczne jak).',
     hints: [
       'Chodzi o porównanie równości: „tak samo niebezpieczne”.',
-      'Konstrukcja as … as ma dwa słówka „as” — jedno przed przymiotnikiem, drugie po nim.',
+      'Konstrukcja as … as ma dwa słówka „as”: jedno przed przymiotnikiem, drugie po nim.',
       '„Than” zostaw stopniowi wyższemu: bigger than, more dangerous than.',
     ],
     difficulty: 1,
@@ -1295,13 +1295,13 @@ const ENG_CH02: LocalTaskSeed[] = [
       ['B', 'You mustn’t smoke on the bus.'],
     ],
     reasons: [
-      ['1', 'bo „shouldn’t” to tylko rada — odradzamy, ale niczego nie zabraniamy.'],
+      ['1', 'bo „shouldn’t” to tylko rada: odradzamy, ale niczego nie zabraniamy.'],
       ['2', 'bo „mustn’t” oznacza, że czegoś nie wolno robić w ogóle.'],
     ],
     correctAnswer: 'B2',
     steps: [
-      '„Strictly forbidden” znaczy „surowo wzbronione” — mamy do czynienia z zakazem.',
-      'Zakaz wyrażamy „mustn’t”; should to rada, a needn’t — brak konieczności.',
+      '„Strictly forbidden” znaczy „surowo wzbronione”. Mamy do czynienia z zakazem.',
+      'Zakaz wyrażamy „mustn’t”; should to rada, a needn’t to brak konieczności.',
     ],
     finalAnswer: 'B2 — zakaz wyrażamy „mustn’t”.',
     hints: [
@@ -1323,7 +1323,7 @@ const ENG_CH02: LocalTaskSeed[] = [
     ],
     correctAnswer: 'PFPF',
     steps: [
-      '„Have to” to obowiązek, „mustn’t” — zakaz, a „should” — rada.',
+      '„Have to” to obowiązek, „mustn’t” to zakaz, a „should” to rada.',
       '„Needn’t” znaczy „nie musisz”, czyli dokładnie odwrotność obowiązku.',
     ],
     finalAnswer: 'Sekwencja: P, F, P, F.',
@@ -1347,7 +1347,7 @@ const ENG_CH02: LocalTaskSeed[] = [
     correctAnswer: 'C',
     steps: [
       'Regulamin wymaga co najmniej 1.40 m wzrostu; Marta jest niższa, więc nie może wsiąść.',
-      '„Too + przymiotnik” znaczy „zbyt/za bardzo” — zbyt niska, żeby jechać.',
+      '„Too + przymiotnik” znaczy „zbyt/za bardzo”: zbyt niska, żeby jechać.',
     ],
     finalAnswer: 'C — „too short to ride” (zbyt niska, żeby wsiąść).',
     hints: [
@@ -1363,7 +1363,7 @@ const ENG_CH02: LocalTaskSeed[] = [
     kind: 'true_false_multi',
     audioUrl: '/assets/audio/english/eng-listen-02.mp3',
     audioTranscript:
-      "Hi Tom, it's Sarah. I'm just calling about Saturday. A few of us are going to the new skate park in the afternoon, and we'd love you to come along. We're meeting at two o'clock near the bus station. I know you said you might have to help your dad in the morning, so if you're running late, just text me, no problem. Oh, and don't forget your helmet — you can't get in without one. Hope you can make it. See you on Saturday!",
+      "Hi Tom, it's Sarah. I'm just calling about Saturday. A few of us are going to the new skate park in the afternoon, and we'd love you to come along. We're meeting at two o'clock near the bus station. I know you said you might have to help your dad in the morning, so if you're running late, just text me, no problem. Oh, and don't forget your helmet. You can't get in without one. Hope you can make it. See you on Saturday!",
     statements: [
       'Sarah dzwoni w sprawie planów na niedzielę.',
       'Grupa spotyka się o 14:00 w pobliżu przystanku autobusowego.',
@@ -1372,15 +1372,15 @@ const ENG_CH02: LocalTaskSeed[] = [
     ],
     correctAnswer: 'FPPF',
     steps: [
-      'Sarah mówi: „I\'m just calling about Saturday” — chodzi o sobotę, nie niedzielę.',
-      '„We\'re meeting at two o\'clock near the bus station” — 14:00 przy przystanku.',
-      '„You can\'t get in without one” (bez kasku) — wejście wymaga kasku.',
+      'Sarah mówi: „I\'m just calling about Saturday”. Chodzi o sobotę, nie niedzielę.',
+      '„We\'re meeting at two o\'clock near the bus station”: 14:00 przy przystanku.',
+      '„You can\'t get in without one” (bez kasku): wejście wymaga kasku.',
       'Sarah prosi o SMS-a („just text me”), nie o oddzwonienie.',
     ],
     finalAnswer: 'FPPF — sobota, 14:00 przy przystanku, kask wymagany, prośba o SMS-a.',
     hints: [
       'Uwaga na dni tygodnia: which day does Sarah mention?',
-      '„You can\'t get in without one” — „one” odnosi się do kasku.',
+      '„You can\'t get in without one”: „one” odnosi się do kasku.',
       'Text me znaczy „napisz SMS-a”, nie „oddzwonij”.',
     ],
     difficulty: 2,
@@ -1393,14 +1393,14 @@ const ENG_CH03: LocalTaskSeed[] = [
     prompt: 'Ola pisze do koleżanki:\n„I did a mistake in the maths test. So annoying!”\nCo jest w tym zdaniu nie tak? Wybierz poprawną wersję.',
     kind: 'single_choice',
     options: [
-      ['A', 'make a mistake — z „mistake” łączymy „make”.'],
-      ['B', 'do a mistake — z „mistake” zawsze łączymy „do”.'],
-      ['C', 'take a mistake — zdjęcia też się „bierze”, więc pasuje.'],
-      ['D', 'make the bus — tak się łapie autobus.'],
+      ['A', 'make a mistake: z „mistake” łączymy „make”.'],
+      ['B', 'do a mistake: z „mistake” zawsze łączymy „do”.'],
+      ['C', 'take a mistake: zdjęcia też się „bierze”, więc pasuje.'],
+      ['D', 'make the bus: tak się łapie autobus.'],
     ],
     correctAnswer: 'A',
     steps: [
-      'Kolokacje to stałe połączenia wyrazów: mistake łączymy z make — make a mistake.',
+      'Kolokacje to stałe połączenia wyrazów: mistake łączymy z make, czyli make a mistake.',
       'Inne przydatne pary: do homework, take a photo, catch the bus.',
     ],
     finalAnswer: 'A — poprawnie: „I made a mistake”.',
@@ -1424,11 +1424,11 @@ const ENG_CH03: LocalTaskSeed[] = [
     correctAnswer: 'A',
     steps: [
       'Look after = take care of, czyli opiekować się kimś lub czymś.',
-      'Szukać to look for — łatwo pomylić z look after; partykuła „after” wskazuje opiekę.',
+      'Szukać to look for: łatwo pomylić z look after; partykuła „after” wskazuje opiekę.',
     ],
     finalAnswer: 'A — „look after” znaczy opiekować się.',
     hints: [
-      'Porównaj „look after” i „look for” — partykuła zmienia znaczenie.',
+      'Porównaj „look after” i „look for”: partykuła zmienia znaczenie.',
       'Wezwałbyś pomoc w poszukiwaniu psa, gdyby kolega był cały dzień na meczu?',
       'Wybierz odpowiedź, która ma sens w sytuacji z wiadomości.',
     ],
@@ -1443,7 +1443,7 @@ const ENG_CH03: LocalTaskSeed[] = [
       ['B', 'Can you borrow me your pen?'],
     ],
     reasons: [
-      ['1', 'bo „lend” znaczy pożyczać komuś — to kolega ma coś oddać tobie.'],
+      ['1', 'bo „lend” znaczy pożyczać komuś: to kolega ma coś oddać tobie.'],
       ['2', 'bo „borrow” znaczy pożyczać komuś i znaczy dokładnie to samo co „lend”.'],
     ],
     correctAnswer: 'A1',
@@ -1454,7 +1454,7 @@ const ENG_CH03: LocalTaskSeed[] = [
     finalAnswer: 'A1 — „Can you lend me your pen?” jest poprawne.',
     hints: [
       'Zdecyduj, kto oddaje przedmiot: kolega tobie (lend) czy ty koledze (borrow).',
-      'Polskie „pożyczyć” ma oba kierunki — angielski rozdziela je na lend i borrow.',
+      'Polskie „pożyczyć” ma oba kierunki: angielski rozdziela je na lend i borrow.',
       'Dopasuj uzasadnienie do wybranego zdania.',
     ],
     difficulty: 2,
@@ -1471,12 +1471,12 @@ const ENG_CH03: LocalTaskSeed[] = [
     ],
     correctAnswer: 'FPPP',
     steps: [
-      '„Actually” znaczy „właściwie”, „tak naprawdę” — „aktualnie” to „at the moment” albo „currently”.',
+      '„Actually” znaczy „właściwie”, „tak naprawdę”; „aktualnie” to „at the moment” albo „currently”.',
       'Zdjęcia „robimy”: take a photo; get up = wstawać, give up = poddawać się.',
     ],
     finalAnswer: 'Sekwencja: F, P, P, P.',
     hints: [
-      '„Actually” to klasyczny fałszywy przyjaciel — nie myl go z polskim „aktualnie”.',
+      '„Actually” to klasyczny fałszywy przyjaciel: nie myl go z polskim „aktualnie”.',
       'Przypomnij sobie pary make/do oraz znaczenia phrasal verbs.',
       'Sprawdź sekwencję liter przed zatwierdzeniem.',
     ],
@@ -1494,8 +1494,8 @@ const ENG_CH03: LocalTaskSeed[] = [
     ],
     correctAnswer: 'C',
     steps: [
-      'Wardrobe to szafa na ubrania — w wiadomości Emma mówi o ubraniach, więc szafa stoi w jej pokoju.',
-      'Garden to ogród, bathroom łazienka, garage garaż — ubrań tam nie przechowujemy.',
+      'Wardrobe to szafa na ubrania: w wiadomości Emma mówi o ubraniach, więc szafa stoi w jej pokoju.',
+      'Garden to ogród, bathroom łazienka, garage garaż. Ubrań tam nie przechowujemy.',
     ],
     finalAnswer: 'C — wardrobe to szafa, więc sypialnia.',
     hints: [
@@ -1533,9 +1533,9 @@ const ENG_CH03: LocalTaskSeed[] = [
     ],
     finalAnswer: 'B — Mia proponuje spotkanie na smoothie po teście z matematyki.',
     hints: [
-      'Skup się na ostatniej wypowiedzi Mii — tam jest propozycja.',
+      'Skup się na ostatniej wypowiedzi Mii: tam jest propozycja.',
       '„What about…?” to sposób proponowania planu.',
-      'Odrzuć odpowiedzi o odwołaniu targów i pomocy w nauce — Mia tego nie mówi.',
+      'Odrzuć odpowiedzi o odwołaniu targów i pomocy w nauce: Mia tego nie mówi.',
     ],
     difficulty: 2,
   },
@@ -1559,7 +1559,7 @@ const ENG_CH04: LocalTaskSeed[] = [
     ],
     finalAnswer: 'B — „good at skateboarding”.',
     hints: [
-      'Przypomnij sobie kolokację be good at — przyimek jest stały.',
+      'Przypomnij sobie kolokację be good at: przyimek jest stały.',
       'Nie tłumacz przyimka z polskiego („dobry w czymś”).',
       'Sprawdź, która opcja tworzy naturalne wyrażenie.',
     ],
@@ -1625,13 +1625,13 @@ const ENG_CH04: LocalTaskSeed[] = [
     ],
     correctAnswer: 'PPFF',
     steps: [
-      'Want i would like łączą się z „to”; po let czasownik stoi bezpośrednio — let me stay.',
+      'Want i would like łączą się z „to”; po let czasownik stoi bezpośrednio: let me stay.',
       'Po have to (i must) czasownik ma formę podstawową, a „must” to obowiązek, nie brak konieczności.',
     ],
     finalAnswer: 'Sekwencja: P, P, F, F.',
     hints: [
       'Zapamiętaj wyjątki: let i make łączą się z bezokolicznikiem bez „to”.',
-      '„Must” i „have to” wyrażają obowiązek — brak konieczności to „needn’t”.',
+      '„Must” i „have to” wyrażają obowiązek: brak konieczności to „needn’t”.',
       'Sprawdź sekwencję liter przed zatwierdzeniem.',
     ],
     difficulty: 2,
@@ -1649,7 +1649,7 @@ const ENG_CH04: LocalTaskSeed[] = [
     correctAnswer: 'A',
     steps: [
       'Przysłówki częstotliwości (usually, always, never) stawiamy przed czasownikiem głównym.',
-      'Frazy typu „go to bed” nie rozbijamy — całość pozostaje razem.',
+      'Frazy typu „go to bed” nie rozbijamy: całość pozostaje razem.',
     ],
     finalAnswer: 'A — „I usually go to bed at ten.”',
     hints: [
@@ -1680,7 +1680,7 @@ const ENG_CH05: LocalTaskSeed[] = [
     finalAnswer: 'D — Lena missed the bus.',
     hints: [
       'Przetłumacz kluczowe zdanie: the bus had just pulled away.',
-      'Odpowiadaj tylko na podstawie tekstu — nie dorabiaj szczegółów.',
+      'Odpowiadaj tylko na podstawie tekstu: nie dorabiaj szczegółów.',
       'Odrzuć opcje z informacjami, których w tekście nie ma.',
     ],
     difficulty: 1,
@@ -1697,7 +1697,7 @@ const ENG_CH05: LocalTaskSeed[] = [
     ],
     correctAnswer: 'FPFP',
     steps: [
-      '„Lena overslept” — nie obudziła się na czas; biegła na przystanek, więc chciała zdążyć.',
+      '„Lena overslept”: nie obudziła się na czas; biegła na przystanek, więc chciała zdążyć.',
       'Autobus odjechał tuż przed jej przyjściem, więc na przystanku już nie czekał; ostatnie zdanie potwierdza tekst.',
     ],
     finalAnswer: 'Sekwencja: F, P, F, P.',
@@ -1745,7 +1745,7 @@ const ENG_CH05: LocalTaskSeed[] = [
     ],
     correctAnswer: 'B2',
     steps: [
-      'I’m afraid to stały zwrot łagodzący odmowę lub złą wiadomość — tu nie ma mowy o strachu.',
+      'I’m afraid to stały zwrot łagodzący odmowę lub złą wiadomość: tu nie ma mowy o strachu.',
       'Powód („I have to study”) dodatkowo potwierdza, że Kasia odmawia.',
     ],
     finalAnswer: 'B2 — to uprzejma odmowa, nie strach.',
@@ -1768,7 +1768,7 @@ const ENG_CH05: LocalTaskSeed[] = [
     ],
     correctAnswer: 'C',
     steps: [
-      'Wyrażenie „After finishing her homework” odnosi się do podmiotu zdania głównego — Zofii.',
+      'Wyrażenie „After finishing her homework” odnosi się do podmiotu zdania głównego, czyli Zofii.',
       'Nina tylko dostaje tablet; wykonawczynią czynności jest Zofia.',
     ],
     finalAnswer: 'C — Zofia skończyła odrabiać pracę domową i dlatego pożycza tablet.',
@@ -1786,7 +1786,7 @@ const ENG_CH05: LocalTaskSeed[] = [
     passage: {
       id: 'passage:eng_ch05:06',
       title: 'A new look at the city',
-      text: 'When we moved to the city, I was sure I would hate it. In my old town I knew every street, and my best friend lived next door. The first weeks were hard: the school was huge, and nobody waited for me after class. Then I joined the photography club. Taking pictures of the city taught me to look at it differently — the noise became rhythm, and strangers became stories. Last month I visited my old town and realised something strange: it felt smaller than my memories, and I was happy to come back to the city.',
+      text: 'When we moved to the city, I was sure I would hate it. In my old town I knew every street, and my best friend lived next door. The first weeks were hard: the school was huge, and nobody waited for me after class. Then I joined the photography club. Taking pictures of the city taught me to look at it differently: the noise became rhythm, and strangers became stories. Last month I visited my old town and realised something strange: it felt smaller than my memories, and I was happy to come back to the city.',
       source: 'practice text',
     },
     options: [
@@ -1798,12 +1798,12 @@ const ENG_CH05: LocalTaskSeed[] = [
     correctAnswer: 'B',
     steps: [
       'The key sentence is: „Taking pictures of the city taught me to look at it differently”.',
-      'The ending shows he is now happy to return to the city — the change is in his perception.',
+      'The ending shows he is now happy to return to the city: the change is in his perception.',
     ],
     finalAnswer: 'B — photography changed how the writer sees the city.',
     hints: [
       'Find the sentence that describes what photography taught the writer.',
-      'The correct answer paraphrases the text — it rarely repeats it word for word.',
+      'The correct answer paraphrases the text: it rarely repeats it word for word.',
       'Reject options with facts the text does not mention.',
     ],
     difficulty: 2,
@@ -1819,9 +1819,9 @@ const ENG_CH05: LocalTaskSeed[] = [
       'Cover all three bullet points in separate short paragraphs.',
       'Finish with a closing phrase (Best wishes,) and your name.',
     ],
-    finalAnswer: 'Written work assessed with the writing rubric — full content assessment needs a teacher.',
+    finalAnswer: 'Written work assessed with the writing rubric. Full content assessment needs a teacher.',
     hints: [
-      'Check off each bullet point as you write it — all three are required.',
+      'Check off each bullet point as you write it: all three are required.',
       'Use past tenses to describe the trip.',
       'An email needs both a greeting and a closing phrase.',
     ],
@@ -1853,13 +1853,13 @@ const ENG_CH05: LocalTaskSeed[] = [
     steps: [
       'W nagraniu pada: „try to get at least eight hours of sleep”.',
       'Zdrowy sen uzasadniony jest zdaniem: „Your brain works much better after a good night\'s rest”.',
-      'Woda jest zalecana ZAMIAST napojów gazowanych, a wystarczy 20-minutowy spacer — nie siłownia ani godzina.',
+      'Woda jest zalecana ZAMIAST napojów gazowanych, a wystarczy 20-minutowy spacer, nie siłownia ani godzina.',
     ],
     finalAnswer: 'A — co najmniej osiem godzin snu, bo po odpoczynku mózg pracuje lepiej.',
     hints: [
       'Szukaj liczby godzin snu wymienionej w nagraniu.',
-      '„Fizzy drinks” to napoje gazowane — czy autor je poleca?',
-      '„Even a twenty-minute walk really counts” — ile trwa polecany spacer?',
+      '„Fizzy drinks” to napoje gazowane. Czy autor je poleca?',
+      '„Even a twenty-minute walk really counts”. Ile trwa polecany spacer?',
     ],
     difficulty: 2,
   },
@@ -1949,7 +1949,7 @@ const ENG_CH06: LocalTaskSeed[] = [
     ],
     correctAnswer: 'PPPF',
     steps: [
-      'Fancy + -ing to potoczne zaproszenie, a I’d love to! — chętna zgoda.',
+      'Fancy + -ing to potoczne zaproszenie, a I’d love to! to chętna zgoda.',
       'I’m afraid I can’t to uprzejma odmowa, a „maybe another time” odracza spotkanie.',
     ],
     finalAnswer: 'Sekwencja: P, P, P, F.',
@@ -1973,7 +1973,7 @@ const ENG_CH06: LocalTaskSeed[] = [
     correctAnswer: 'C',
     steps: [
       'Reakcją na przeprosiny jest wybaczenie: Never mind, No problem, It’s OK.',
-      'Reakcja musi pasować do intencji rozmówcy — tu do przeprosin.',
+      'Reakcja musi pasować do intencji rozmówcy, tu do przeprosin.',
     ],
     finalAnswer: 'C — „Never mind, it was old.”',
     hints: [
@@ -1990,7 +1990,7 @@ const ENG_CH06: LocalTaskSeed[] = [
     passage: {
       id: 'passage:eng_ch06:06',
       title: 'A note in class',
-      text: 'Hi Mia,\n\nI found a jacket in the library yesterday. It is dark blue with a small badge. I think it might be yours because you wore something similar on Monday. I have put it in the lost property box in the office. If it is not yours, please tell Emma from class 7B — she lost hers at the swimming pool.\n\nSam',
+      text: 'Hi Mia,\n\nI found a jacket in the library yesterday. It is dark blue with a small badge. I think it might be yours because you wore something similar on Monday. I have put it in the lost property box in the office. If it is not yours, please tell Emma from class 7B. She lost hers at the swimming pool.\n\nSam',
       source: 'practice text',
     },
     options: [
@@ -2006,7 +2006,7 @@ const ENG_CH06: LocalTaskSeed[] = [
     ],
     finalAnswer: 'C — because Mia wore something similar on Monday.',
     hints: [
-      'Find the word „because” in the message — it introduces the reason.',
+      'Find the word „because” in the message: it introduces the reason.',
       'Check who lost a jacket at the swimming pool.',
       'The correct answer paraphrases one sentence of the note.',
     ],
@@ -2023,9 +2023,9 @@ const ENG_CH06: LocalTaskSeed[] = [
       'Cover all three bullet points: date/time/place, what to bring, how to get there.',
       'Finish with a closing phrase (See you soon,) and your name.',
     ],
-    finalAnswer: 'Written work assessed with the writing rubric — full content assessment needs a teacher.',
+    finalAnswer: 'Written work assessed with the writing rubric. Full content assessment needs a teacher.',
     hints: [
-      'All three bullet points are required — tick them off as you write.',
+      'All three bullet points are required. Tick them off as you write.',
       'Use future forms (will, going to) to write about plans.',
       'Give clear directions so your friend can actually find the place.',
     ],
