@@ -228,10 +228,9 @@ export function ProfileShopView() {
                     <h1 className="text-2xl font-extrabold font-display text-[var(--text-primary)]">
                       {state.nickname}
                     </h1>
-                    <div className="text-xs text-[var(--text-secondary)]">
-                      Ramka: {PROFILE_FRAME_LABELS[state.loadout.profileFrame]}{' '}
-                      · Kolor Lumi:{' '}
-                      {LUMI_COLOR_LABELS[state.loadout.colorScheme]}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)]">
+                      <span>Ramka: {PROFILE_FRAME_LABELS[state.loadout.profileFrame]}</span>
+                      <span>Kolor Lumi: {LUMI_COLOR_LABELS[state.loadout.colorScheme]}</span>
                     </div>
                   </div>
 
@@ -551,7 +550,7 @@ export function ProfileShopView() {
                   htmlFor="profile-nickname-input"
                   className="block text-sm font-extrabold font-display text-[var(--text-primary)]"
                 >
-                  Ksywka gracza (2–20 znaków)
+                  Ksywka gracza (2-20 znaków)
                 </label>
                 <div className="flex gap-2">
                   <input
