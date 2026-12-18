@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Flame } from 'lucide-react';
-import { useAppState } from '../../context/AppStateContext';
+import { type SessionCompletionSummary, useAppState } from '../../context/AppStateContext';
 import {
   contentRegistry,
   SUBJECT_CHAPTERS,
@@ -12,7 +12,7 @@ import {
 import { buildLessonTaskContext } from '../../lib/lessonChat';
 import { BentoTheoryTabs } from './BentoTheoryTabs';
 import { TaskRunner } from './TaskRunner';
-import { LessonSummaryModal } from './LessonSummaryModal';
+import { LessonSummaryModal, type NextMissionInfo } from './LessonSummaryModal';
 import { LessonTutorBubble } from './LessonTutorBubble';
 import { LessonTutorChatSheet } from './LessonTutorChatSheet';
 import { useLessonChatAccess } from './useLessonChatAccess';
@@ -109,12 +109,34 @@ function LessonComboStreakPill({
   );
 }
 
+/**
+ * Następna lekcja w kolejności ścieżki przedmiotu po ukończonej lekcji lub powtórce lekcji.
+ * Misje ratunkowe i powtórki bez przypisanej lekcji nie mają „następnej misji”.
+ */
+function resolveNextMission(summary: SessionCompletionSummary): NextMissionInfo | undefined {
+  const completedLessonId = summary.source === 'lesson' ? summary.contentId : summary.reviewLessonId;
+  if (!completedLessonId) return undefined;
+  const completed = contentRegistry.getLessonById(completedLessonId);
+  if (!completed) return undefined;
+  const lessons = contentRegistry.getLessonsForSubject(completed.subjectId);
+  const index = lessons.findIndex((lesson) => lesson.id === completed.id);
+  const next = index >= 0 ? lessons[index + 1] : undefined;
+  if (!next) return undefined;
+  return {
+    lessonId: next.id,
+    nodeNumber: next.nodeNumber,
+    title: next.title,
+    chapterTitle: next.chapterTitle,
+  };
+}
+
 export function LessonView({ onOpenGames }: LessonViewProps = {}) {
   const {
     state,
     lessonViewStage,
     selectedLessonId,
     closeLessonTheory,
+    openLessonTheory,
     saveTheoryCard,
     startLessonTasks,
     lastSessionSummary,
@@ -234,7 +256,14 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
   }
 
   if (lessonViewStage === 'summary' && lastSessionSummary) {
-    return <LessonSummaryModal summary={lastSessionSummary} onOpenGames={onOpenGames} />;
+    return (
+      <LessonSummaryModal
+        summary={lastSessionSummary}
+        onOpenGames={onOpenGames}
+        nextMission={resolveNextMission(lastSessionSummary)}
+        onStartNextMission={(lessonId) => openLessonTheory(lessonId)}
+      />
+    );
   }
 
   return null;

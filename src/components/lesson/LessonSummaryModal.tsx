@@ -19,7 +19,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { type SessionCompletionSummary, useAppState } from '../../context/AppStateContext';
+import { isLessonFreeToOpen, type SessionCompletionSummary, useAppState } from '../../context/AppStateContext';
 import { contentRegistry, SUBJECT_CHAPTERS } from '../../services/content/contentRegistry';
 import { getRankForXp } from '../../lib/gamification';
 import { triggerHaptic } from '../../lib/haptics';
@@ -36,9 +36,19 @@ import {
 import { LumiMascot } from '../mascot/LumiMascot';
 import { TactileButton } from '../ui/TactileButton';
 
+export interface NextMissionInfo {
+  lessonId: string;
+  nodeNumber: string;
+  title: string;
+  chapterTitle: string;
+}
+
 interface LessonSummaryModalProps {
   summary: SessionCompletionSummary;
   onOpenGames?: OpenGamesHandler;
+  /** Następna lekcja w ścieżce przedmiotu (brak = ostatnia lekcja lub misja ratunkowa). */
+  nextMission?: NextMissionInfo;
+  onStartNextMission?: (lessonId: string) => void;
 }
 
 const RANK_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -53,24 +63,42 @@ function dayLabel(count: number): string {
   return count === 1 ? 'dzień' : 'dni';
 }
 
+function tapHaptic(reducedMotion: boolean) {
+  triggerHaptic('tap', { enabled: getHapticsEnabled(), reducedMotion });
+}
+
 function SummaryMetricTile({
   icon,
   iconClassName,
   value,
   label,
+  highlight = false,
 }: {
   icon: React.ReactNode;
   iconClassName: string;
   value: React.ReactNode;
   label: string;
+  highlight?: boolean;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-3 text-center shadow-[0_4px_0_0_var(--border-3d-edge)]">
-      <div className={`mb-1 flex justify-center ${iconClassName}`}>{icon}</div>
-      <div className="truncate font-display text-base sm:text-lg font-extrabold text-[var(--text-primary)] leading-tight tabular-nums">
+    <div
+      className={`flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-3 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] sm:min-h-[112px] sm:px-3 ${
+        highlight
+          ? 'border-[var(--accent-primary-edge)]/45 bg-[var(--accent-primary)]/10'
+          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+      }`}
+    >
+      <span
+        className={`grid size-8 shrink-0 place-items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)] sm:size-9 ${iconClassName}`}
+      >
+        {icon}
+      </span>
+      <div className="w-full truncate font-display text-[15px] font-extrabold leading-tight tabular-nums text-[var(--text-primary)] min-[360px]:text-base sm:text-lg">
         {value}
       </div>
-      <div className="mt-0.5 truncate text-[11px] font-semibold text-[var(--text-secondary)]">{label}</div>
+      <div className="w-full text-balance text-[11px] font-semibold leading-snug text-[var(--text-secondary)]">
+        {label}
+      </div>
     </div>
   );
 }
@@ -222,7 +250,12 @@ function AccuracyRing({
   );
 }
 
-export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalProps) {
+export function LessonSummaryModal({
+  summary,
+  onOpenGames,
+  nextMission,
+  onStartNextMission,
+}: LessonSummaryModalProps) {
   const {
     state,
     hasStudentAccount,
@@ -249,9 +282,10 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
 
   const isLesson = summary.source === 'lesson';
   const isRescue = summary.source === 'rescue';
-  const subjectLessons = contentRegistry.getLessonsForSubject(state.activeSubject);
-  const lessonIndex = subjectLessons.findIndex((lesson) => lesson.id === summary.contentId);
-  const nextLesson = isLesson && lessonIndex >= 0 ? subjectLessons[lessonIndex + 1] : undefined;
+  const nextMissionLocked = nextMission
+    ? !isLessonFreeToOpen(nextMission.lessonId) && !hasStudentAccount
+    : false;
+  const canStartNextMission = Boolean(nextMission && onStartNextMission);
 
   const hasReview = isLesson && summary.reviewTaskIds.length > 0;
   const assessedCount = summary.totalCount - summary.ungradedCount;
@@ -290,11 +324,19 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
         : 'happy';
 
   function leaveSummary(targetTab?: 'start' | 'learn' | 'vault') {
+    tapHaptic(prefersReduced);
     clearSessionSummary();
     setActiveTab(targetTab ?? (isLesson ? 'start' : summary.reviewLessonId ? 'learn' : 'vault'));
   }
 
+  function startNextMission() {
+    if (!nextMission || !onStartNextMission) return;
+    tapHaptic(prefersReduced);
+    onStartNextMission(nextMission.lessonId);
+  }
+
   function playChapterGame() {
+    tapHaptic(prefersReduced);
     playSound('tap');
     clearSessionSummary();
     if (onOpenGames) {
@@ -320,8 +362,8 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
 
   const chapterContextLine = featuredChapterGame
     ? chapterMeta
-      ? `${featuredChapterGame.name} · Dział ${chapterMeta.chapterNumber} · Bez utraty serc`
-      : `${featuredChapterGame.name} · Szybka runda z tego działu`
+      ? `${featuredChapterGame.name}, dział ${chapterMeta.chapterNumber}, bez utraty serc`
+      : `${featuredChapterGame.name}, szybka runda z tego działu`
     : 'Szybka runda treningowa bez utraty serc';
 
   return (
@@ -397,7 +439,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
         {/* Animated Metrics Strip (XP, Monety, Seria, Ranga) */}
         <div
           aria-labelledby="lesson-diagnosis"
-          className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
+          className="grid grid-cols-2 gap-2.5 min-[720px]:grid-cols-4 sm:gap-3"
         >
           <h2 id="lesson-diagnosis" className="sr-only">
             Podsumowanie wyników sesji
@@ -408,6 +450,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             iconClassName="text-[var(--accent-text)]"
             value={<AnimatedSummaryNumber value={summary.xpEarned} prefix="+" suffix=" XP" durationMs={650} />}
             label="Zdobyte XP"
+            highlight
           />
 
           <SummaryMetricTile
@@ -415,6 +458,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             iconClassName="text-[var(--accent-text)]"
             value={<AnimatedSummaryNumber value={summary.coinsEarned} prefix="+" durationMs={650} />}
             label="Monety"
+            highlight
           />
 
           <SummaryMetricTile
@@ -449,8 +493,8 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             <span className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
               {state.xp} XP
               {rank.nextRank
-                ? ` · ${rank.xpToNext} XP do ${rank.nextRank.name}`
-                : ' · Najwyższa ranga'}
+                ? `, ${rank.xpToNext} XP do rangi ${rank.nextRank.name}`
+                : ', najwyższa ranga'}
             </span>
           </div>
 
@@ -494,19 +538,22 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
           <div className="space-y-3 rounded-2xl border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4">
             <div>
               <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
-                Zadania do poprawy · {summary.reviewTaskIds.length}
+                Zadania do poprawy: {summary.reviewTaskIds.length}
               </h3>
               {reviewTopics.length > 0 && (
                 <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-                  {reviewTopics.slice(0, 3).join(' · ')}
-                  {reviewTopics.length > 3 && ` · +${reviewTopics.length - 3}`}
+                  {reviewTopics.slice(0, 3).join(', ')}
+                  {reviewTopics.length > 3 && `, +${reviewTopics.length - 3}`}
                 </p>
               )}
             </div>
             <TactileButton
               variant="info"
               fullWidth
-              onClick={() => startPracticeSession('bank', 'all', summary.reviewTaskIds, summary.contentId)}
+              onClick={() => {
+                tapHaptic(prefersReduced);
+                startPracticeSession('bank', 'all', summary.reviewTaskIds, summary.contentId);
+              }}
             >
               <RotateCcw size={17} aria-hidden="true" />
               <span>Powtórz błędy</span>
@@ -526,15 +573,57 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             Co dalej?
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Jeszcze tylko 1 krok. Utrwal wiedzę w grze z tego działu albo przejdź dalej.
+            Jeszcze tylko 1 krok. Przejdź do następnej misji albo utrwal wiedzę w grze z tego działu.
           </p>
         </div>
 
-        {/* Primary CTA: Zagraj w grę z tego działu */}
-        <div className="space-y-2 rounded-2xl border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10 p-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-3.5">
+        {/* Primary CTA: Następna misja (zostajemy w flow bez wracania do mapy) */}
+        {nextMission && (
+          <div
+            data-next-mission={nextMission.lessonId}
+            className="space-y-2.5 rounded-2xl border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10 p-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-3.5"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
+                Następna misja
+              </p>
+              <p className="break-words font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base">
+                {nextMission.nodeNumber} {nextMission.title}
+              </p>
+              <p className="break-words text-xs text-[var(--text-secondary)]">{nextMission.chapterTitle}</p>
+            </div>
+            {nextMissionLocked && (
+              <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
+                {state.ageBracket && requiresGuardianConsent(state.ageBracket)
+                  ? 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta przez rodzica lub opiekuna.'
+                  : 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta ucznia.'}
+              </p>
+            )}
+            <TactileButton
+              variant="primary"
+              size="lg"
+              fullWidth
+              disabled={!canStartNextMission}
+              onClick={startNextMission}
+              className="px-4 text-[15px] sm:px-6 sm:text-base touch-manipulation"
+            >
+              <span>{nextMissionLocked ? 'Odblokuj następną misję' : 'Następna misja'}</span>
+              <ArrowRight size={17} className="shrink-0" aria-hidden="true" />
+            </TactileButton>
+          </div>
+        )}
+
+        {/* Gra z tego działu: główne CTA, gdy nie ma następnej misji */}
+        <div
+          className={`space-y-2 rounded-2xl border-2 p-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-3.5 ${
+            nextMission
+              ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+              : 'border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10'
+          }`}
+        >
           <TactileButton
-            variant="primary"
-            size="lg"
+            variant={nextMission ? 'success' : 'primary'}
+            size={nextMission ? 'md' : 'lg'}
             fullWidth
             onClick={playChapterGame}
             className="px-4 text-[15px] sm:px-6 sm:text-base touch-manipulation"
@@ -543,32 +632,10 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
             <span>Zagraj w grę z tego działu</span>
             <ArrowRight size={17} className="shrink-0" aria-hidden="true" />
           </TactileButton>
-          <p className="min-w-0 break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-center text-xs font-semibold text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:text-left">
+          <p className="min-w-0 break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-center text-xs font-semibold text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:text-left">
             {chapterContextLine}
           </p>
         </div>
-
-        {/* Next Lesson CTA (if available) */}
-        {nextLesson && (
-          <div className="space-y-2 pt-1">
-            {!hasStudentAccount && (
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-                {state.ageBracket && requiresGuardianConsent(state.ageBracket)
-                  ? 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta przez rodzica lub opiekuna.'
-                  : 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta ucznia.'}
-              </p>
-            )}
-            <TactileButton
-              variant="success"
-              size="md"
-              fullWidth
-              onClick={() => openLessonTheory(nextLesson.id)}
-            >
-              <span>{hasStudentAccount ? 'Następna lekcja' : 'Odblokuj kolejną lekcję'}</span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </TactileButton>
-          </div>
-        )}
 
         {/* Secondary Actions */}
         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
@@ -577,6 +644,7 @@ export function LessonSummaryModal({ summary, onOpenGames }: LessonSummaryModalP
               variant="secondary"
               fullWidth
               onClick={() => {
+                tapHaptic(prefersReduced);
                 clearSessionSummary();
                 openLessonTheory(summary.contentId, true);
               }}
