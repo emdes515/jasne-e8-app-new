@@ -180,8 +180,8 @@ export function MemoryMatchEngine({
   );
 
   return (
-    <div>
-      <div className="mb-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4">
+    <div className="flex min-h-0 w-full min-w-0 flex-col">
+      <div className="mb-3 shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold tabular-nums">
           <span className="text-[var(--text-primary)]">{matchedPairIds.size}/{totalPairs} par</span>
           <span className="text-[var(--text-secondary)]">Ruchy: {moves}</span>
@@ -203,12 +203,12 @@ export function MemoryMatchEngine({
         </div>
       </div>
       {peeking && (
-        <p role="status" className="mb-2 text-center text-sm font-bold text-[var(--accent-text)]">
+        <p role="status" className="mb-2 shrink-0 text-center text-sm font-bold text-[var(--accent-text)]">
           Zapamiętaj karty, za chwilę zostaną zakryte.
         </p>
       )}
       <ul
-        className={`grid gap-2.5 sm:gap-3 ${
+        className={`grid min-h-0 flex-1 content-center gap-2.5 sm:gap-3 ${
           preset.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'
         }`}
       >
@@ -219,7 +219,7 @@ export function MemoryMatchEngine({
           const cardAriaText = getTileAriaText(card.content);
           return (
             <li key={card.key} className="min-w-0">
-              <motion.button
+              <button
                 type="button"
                 onClick={() => handleCardClick(card)}
                 disabled={isMatched}
@@ -231,22 +231,31 @@ export function MemoryMatchEngine({
                       ? `Karta ${index + 1}: ${cardAriaText} (odkryta)`
                       : `Karta ${index + 1}: zakryta`
                 }
-                className="relative block min-h-[76px] w-full min-w-0 touch-manipulation select-none rounded-xl pb-1 font-display font-extrabold enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:min-h-[104px] lg:min-h-[116px]"
+                className={`relative block min-h-[76px] w-full min-w-0 touch-manipulation select-none rounded-xl pb-1 font-display font-extrabold enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:min-h-[104px] lg:min-h-[116px] ${
+                  reducedMotion ? 'transition-none' : 'transition-transform duration-100'
+                } enabled:active:translate-y-[2px]`}
                 style={{ perspective: '1000px', WebkitTapHighlightColor: 'transparent' }}
-                whileTap={reducedMotion || isMatched ? undefined : { y: 3, scale: 0.98 }}
-                animate={{ x: isMismatch && !reducedMotion ? [0, -4, 4, -2, 0] : 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.24, delay: isMismatch && !reducedMotion ? 0.22 : 0 }}
               >
                 <motion.span
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 bottom-1 block"
                   style={{ transformStyle: 'preserve-3d' }}
                   initial={false}
-                  animate={{ rotateY: isFaceUp && !reducedMotion ? 180 : 0 }}
-                  transition={reducedMotion ? { duration: 0 } : { type: 'spring', visualDuration: 0.32, bounce: 0.13 }}
+                  animate={{
+                    rotateY: isFaceUp && !reducedMotion ? 180 : 0,
+                    x: isMismatch && !reducedMotion ? [0, -4, 4, -2, 0] : 0,
+                  }}
+                  transition={
+                    reducedMotion
+                      ? { duration: 0 }
+                      : {
+                          rotateY: { type: 'spring', visualDuration: 0.32, bounce: 0.13 },
+                          x: { duration: 0.24, delay: 0.22, ease: 'easeInOut' },
+                        }
+                  }
                 >
                   <span
-                    className="absolute inset-0 overflow-hidden rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)] transition-[color,border-color] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] [backface-visibility:hidden]"
+                    className="absolute inset-0 overflow-hidden rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[color,border-color] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] [backface-visibility:hidden]"
                     style={{ opacity: reducedMotion && isFaceUp ? 0 : 1 }}
                   >
                     <svg className="absolute inset-0 h-full w-full" viewBox="0 0 96 76" preserveAspectRatio="xMidYMid slice" fill="none">
@@ -259,10 +268,10 @@ export function MemoryMatchEngine({
                   <span
                     className={`absolute inset-0 flex items-center justify-center rounded-xl border-2 px-1.5 pt-1.5 pb-2 text-center text-[var(--text-primary)] [backface-visibility:hidden] ${
                       isMatched
-                        ? 'border-[var(--success)] bg-[var(--success)]/12 shadow-[0_4px_0_0_var(--success)]'
+                        ? 'border-[var(--success)] bg-[var(--success)]/12 shadow-[0_3px_0_0_var(--success)]'
                         : isMismatch
-                          ? 'border-[var(--danger)] bg-[var(--danger)]/10 shadow-[0_4px_0_0_var(--danger)]'
-                          : 'border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--accent-primary-edge)]'
+                          ? 'border-[var(--danger)] bg-[var(--danger)]/10 shadow-[0_3px_0_0_var(--danger)]'
+                          : 'border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
                     }`}
                     style={{
                       transform: reducedMotion ? undefined : 'rotateY(180deg)',
@@ -285,12 +294,12 @@ export function MemoryMatchEngine({
                     />
                   </span>
                 </motion.span>
-              </motion.button>
+              </button>
             </li>
           );
         })}
       </ul>
-      <p role="status" className="mt-3 min-h-5 text-sm text-[var(--text-secondary)]">
+      <p role="status" className="mt-3 min-h-5 shrink-0 text-sm text-[var(--text-secondary)]">
         {hint && <MathText text={`Pudło. ${hint}`} />}
       </p>
     </div>

@@ -12,6 +12,7 @@ import {
   Languages,
   ListOrdered,
   MessagesSquare,
+  X,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry, useContentRegistryVersion } from '../../services/content/contentRegistry';
@@ -185,7 +186,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
   // Check if session was interrupted by reaching 0 hearts (Section 6.5 Step C.1 & AC-H7)
   if (session.interruptedByZeroHearts && (!checkedFeedback || showRecovery)) {
     return (
-      <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--danger)]/70 shadow-[0_6px_0_0_var(--danger-edge)] p-5 sm:p-8 text-center space-y-5">
+      <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--danger)]/70 shadow-[0_6px_0_0_var(--danger-edge)] p-4 sm:p-8 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-8 text-center space-y-5">
         <div className="flex justify-center">
           <LumiMascot mood="supportive" loadout={state.loadout} size="lg" />
         </div>
@@ -413,29 +414,23 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
 
   return (
     <>
-      <div className={hasResult ? "space-y-3" : "space-y-3 sm:space-y-3.5 pb-6"}>
-        <section className="study-panel space-y-3 p-3.5 sm:p-4" aria-label="Postęp sesji">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold text-[var(--accent-text)]">
-                {session.source === 'rescue' ? `Misja Ratunkowa · ${state.rescueMissionCurrentProgress}/2 do +1 serca` : `Zadanie ${currentStepNum} z ${totalTasks}`}
-              </p>
-              <p className="mt-0.5 text-base font-extrabold leading-snug text-[var(--text-primary)] sm:text-lg">
-                {currentTask.topicTag}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                playSound('tap');
-                setExitConfirmOpen(true);
-              }}
-              aria-label="Przerwij sesję"
-              className="min-h-11 shrink-0 rounded-lg px-2.5 text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-            >
-              Wyjdź
-            </button>
-          </div>
+      <div className={hasResult ? "space-y-3" : "space-y-3 sm:space-y-3.5 pb-1 sm:pb-4"}>
+        <section
+          className="sticky top-0 z-20 -mx-3 -mt-[max(0.875rem,env(safe-area-inset-top))] grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_95%,transparent)] px-3 pt-[max(8px,env(safe-area-inset-top))] pb-2.5 shadow-[0_3px_0_0_var(--border-3d-edge)] backdrop-blur-md sm:static sm:mx-0 sm:mt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-x-3 sm:gap-y-3 sm:rounded-[1.125rem] sm:border sm:bg-[var(--bg-surface)] sm:p-4 sm:shadow-none sm:backdrop-blur-none"
+          aria-label="Postęp sesji"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              playSound('tap');
+              setExitConfirmOpen(true);
+            }}
+            aria-label="Przerwij sesję"
+            className="col-start-1 row-start-1 inline-flex h-11 w-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[color,background-color,box-shadow,translate] duration-100 hover:text-[var(--text-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] sm:col-start-2 sm:row-start-1 sm:h-auto sm:w-auto sm:min-h-11 sm:justify-self-end sm:rounded-lg sm:border-0 sm:bg-transparent sm:px-2.5 sm:text-xs sm:font-bold sm:shadow-none sm:hover:bg-[var(--bg-elevated)] sm:active:translate-y-0"
+          >
+            <X className="h-5 w-5 sm:hidden" aria-hidden="true" />
+            <span className="hidden sm:inline">Wyjdź</span>
+          </button>
 
           <div
             role="progressbar"
@@ -443,13 +438,14 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
             aria-valuemin={0}
             aria-valuemax={totalTasks}
             aria-valuenow={completedTaskCount}
+            className="col-start-2 row-start-1 min-w-0 sm:col-span-2 sm:col-start-1 sm:row-start-2"
           >
             {totalTasks <= 12 ? (
-              <div className="flex gap-1.5 pb-[2px]" aria-hidden="true">
+              <div className="flex gap-1 pb-[2px] sm:gap-1.5" aria-hidden="true">
                 {session.taskIds.map((taskId, index) => (
                   <span
                     key={taskId}
-                    className={`h-2 min-w-0 flex-1 rounded-full transition-colors duration-300 ${
+                    className={`h-2.5 min-w-0 flex-1 rounded-full transition-colors duration-300 sm:h-2 ${
                       index < completedTaskCount
                         ? 'bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
                         : index === session.currentIndex
@@ -460,70 +456,89 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                 ))}
               </div>
             ) : (
-              <div className="mb-[2px] h-2 overflow-hidden rounded-full bg-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)]" aria-hidden="true">
+              <div className="mb-[2px] h-2.5 overflow-hidden rounded-full bg-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] sm:h-2" aria-hidden="true">
                 <div className="h-full rounded-full bg-[var(--accent-primary)] transition-[width] duration-300" style={{ width: `${completedTaskCount / totalTasks * 100}%` }} />
               </div>
             )}
           </div>
 
-          <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-            <div
-              className={`inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border-2 bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-bold tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)] ${
-                state.hearts === 0
-                  ? 'border-[var(--danger)]/60 text-[var(--danger)]'
-                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
-              }`}
-              title={
-                state.hearts < 5 && secondsToNextHeart !== null
-                  ? `Kolejne serce za ${formatHeartCountdown(secondsToNextHeart)}`
-                  : 'Pełny zapas serc'
-              }
-            >
-              <TactileHeartIcon
-                size={17}
-                variant={state.hearts > 0 ? 'full' : 'cracked'}
-              />
-              <span>{state.hearts} / 5 serc</span>
-              {state.hearts < 5 && secondsToNextHeart !== null && (
-                <span className="text-[11px] font-bold text-[var(--text-secondary)]">
-                  · {formatHeartCountdown(secondsToNextHeart)}
-                </span>
-              )}
+          <div
+            className={`col-start-3 row-start-1 justify-self-end inline-flex min-h-9 max-w-full items-center gap-1 rounded-full border-2 bg-[var(--bg-elevated)] px-2 py-0.5 text-xs font-extrabold tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)] sm:col-start-1 sm:row-start-3 sm:min-h-8 sm:justify-self-start sm:self-center sm:gap-1.5 sm:px-2.5 sm:font-bold ${
+              state.hearts === 0
+                ? 'border-[var(--danger)]/60 text-[var(--danger)]'
+                : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+            }`}
+            title={
+              state.hearts < 5 && secondsToNextHeart !== null
+                ? `Kolejne serce za ${formatHeartCountdown(secondsToNextHeart)}`
+                : 'Pełny zapas serc'
+            }
+          >
+            <TactileHeartIcon
+              size={17}
+              variant={state.hearts > 0 ? 'full' : 'cracked'}
+            />
+            <span>
+              {state.hearts}
+              <span className="hidden sm:inline"> / 5 serc</span>
+              <span className="sr-only sm:hidden"> z 5 serc</span>
+            </span>
+            {state.hearts < 5 && secondsToNextHeart !== null && (
+              <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                · {formatHeartCountdown(secondsToNextHeart)}
+              </span>
+            )}
+          </div>
+
+          <div className="col-span-3 row-start-2 flex min-w-0 items-center gap-2 sm:contents">
+            <div className="min-w-0 flex-1 sm:col-start-1 sm:row-start-1">
+              <p className="text-[11px] font-extrabold leading-tight text-[var(--accent-text)] sm:text-xs">
+                {session.source === 'rescue' ? `Misja Ratunkowa · ${state.rescueMissionCurrentProgress}/2 do +1 serca` : `Zadanie ${currentStepNum} z ${totalTasks}`}
+              </p>
+              <p className="mt-0.5 truncate text-xs font-extrabold leading-snug text-[var(--text-primary)] sm:whitespace-normal sm:text-lg">
+                {currentTask.topicTag}
+              </p>
             </div>
-            {hudAccessory}
+            {hudAccessory && (
+              <div className="shrink-0 empty:hidden sm:col-start-2 sm:row-start-3 sm:justify-self-end sm:self-center">
+                {hudAccessory}
+              </div>
+            )}
           </div>
         </section>
 
         {checkedFeedback ? (
-          <TaskResult
-            task={currentTask}
-            headingRef={resultHeading}
-            outcome={checkedFeedback.outcome}
-            xpAwarded={checkedFeedback.xpAwarded}
-            comboMultiplier={comboMultiplier}
-            loadout={state.loadout}
-            userAnswer={priorAnswer?.userAnswer}
-            tutorScore={aiEvaluation?.score ?? priorAnswer?.aiScore}
-            tutorFeedback={aiEvaluation?.feedback ?? priorAnswer?.aiFeedback}
-            tutorLabel={aiEvaluation?.label}
-            isSaved={isBookmarked}
-            onToggleSaved={() => toggleTaskSaved(currentTask.id, currentTask.subjectId)}
-            onContinue={() => {
-              if (session.interruptedByZeroHearts) setShowRecovery(true);
-              else advanceSessionTaskOrFinish();
-            }}
-            continueLabel={session.interruptedByZeroHearts ? 'Odzyskaj serce' : currentStepNum < totalTasks ? 'Dalej' : 'Zobacz podsumowanie'}
-            visualWork={openWork}
-          />
+          <div className="[&_.task-result]:overflow-visible [&_.task-result-action]:sticky [&_.task-result-action]:bottom-0 [&_.task-result-action]:z-20 [&_.task-result-action]:border-t [&_.task-result-action]:border-[var(--border-subtle)] [&_.task-result-action]:bg-[color-mix(in_srgb,var(--bg-surface)_95%,transparent)] [&_.task-result-action]:pt-2.5 [&_.task-result-action]:pb-[max(12px,env(safe-area-inset-bottom))] [&_.task-result-action]:backdrop-blur-md [&_.task-result-action]:touch-manipulation sm:[&_.task-result-action]:static sm:[&_.task-result-action]:border-t-0 sm:[&_.task-result-action]:bg-[var(--bg-surface)] sm:[&_.task-result-action]:pt-1 sm:[&_.task-result-action]:pb-5 sm:[&_.task-result-action]:backdrop-blur-none">
+            <TaskResult
+              task={currentTask}
+              headingRef={resultHeading}
+              outcome={checkedFeedback.outcome}
+              xpAwarded={checkedFeedback.xpAwarded}
+              comboMultiplier={comboMultiplier}
+              loadout={state.loadout}
+              userAnswer={priorAnswer?.userAnswer}
+              tutorScore={aiEvaluation?.score ?? priorAnswer?.aiScore}
+              tutorFeedback={aiEvaluation?.feedback ?? priorAnswer?.aiFeedback}
+              tutorLabel={aiEvaluation?.label}
+              isSaved={isBookmarked}
+              onToggleSaved={() => toggleTaskSaved(currentTask.id, currentTask.subjectId)}
+              onContinue={() => {
+                if (session.interruptedByZeroHearts) setShowRecovery(true);
+                else advanceSessionTaskOrFinish();
+              }}
+              continueLabel={session.interruptedByZeroHearts ? 'Odzyskaj serce' : currentStepNum < totalTasks ? 'Dalej' : 'Zobacz podsumowanie'}
+              visualWork={openWork}
+            />
+          </div>
         ) : (
           <>
             {/* Task Toolbar (No scratchpad! Bookmark "Zapisz do powtórki" + Wzory E8 + Podpowiedź AI) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="text-xs font-bold text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 px-0.5 sm:px-1">
+              <div className="text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">
                 <span className="text-[var(--accent-text)]">{taskTypeLabel}</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-3 pb-[3px]">
+              <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-2 pb-[3px]">
                 {/* 1. Bookmark "Zapisz do powtórki" (Choreography #7) */}
                 <motion.button
                   type="button"
@@ -541,17 +556,18 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                     setBookmarkAnimTick(Date.now());
                     toggleTaskSaved(currentTask.id, currentTask.subjectId);
                   }}
-                  aria-label="Zapisz do powtórki"
-                  className={`min-h-[44px] max-w-full px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-extrabold font-display transition-[color,background-color,border-color,box-shadow,translate] cursor-pointer shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  aria-pressed={isBookmarked}
+                  aria-label={isBookmarked ? 'Usuń z powtórki' : 'Zapisz do powtórki'}
+                  className={`min-h-[44px] w-11 sm:w-auto max-w-full px-0 sm:px-3 rounded-xl border-2 flex items-center justify-center gap-1.5 text-xs font-extrabold font-display transition-[color,background-color,border-color,box-shadow,translate] cursor-pointer touch-manipulation shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     isBookmarked
                       ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
                       : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Bookmark
-                    className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`}
+                    className={`w-4 h-4 shrink-0 ${isBookmarked ? 'fill-current' : ''}`}
                   />
-                  <span>{isBookmarked ? 'Zapisane' : 'Zapisz do powtórki'}</span>
+                  <span className="hidden sm:inline">{isBookmarked ? 'Zapisane' : 'Zapisz do powtórki'}</span>
                 </motion.button>
 
                 {/* 2. "Wzory E8" strictly only for Math (AC-G4) */}
@@ -562,10 +578,12 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                       playSound('tap');
                       setFormulasOpen(true);
                     }}
-                    className="min-h-[44px] max-w-full px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] cursor-pointer transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                    className="min-h-[44px] max-w-full px-2.5 sm:px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] cursor-pointer touch-manipulation transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   >
-                    <BookOpen className="w-4 h-4 text-[var(--accent-text)]" />
-                    <span>Wzory E8</span>
+                    <BookOpen className="w-4 h-4 shrink-0 text-[var(--accent-text)]" />
+                    <span>
+                      Wzory<span className="hidden sm:inline"> E8</span>
+                    </span>
                   </button>
                 )}
 
@@ -576,9 +594,9 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                     playSound('tap');
                     setHintsSheetOpen(true);
                   }}
-                  className="min-h-[44px] max-w-full px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--info)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--info)] cursor-pointer transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  className="min-h-[44px] max-w-full px-2.5 sm:px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--info)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--info)] cursor-pointer touch-manipulation transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
-                  <Lightbulb className="w-4 h-4" />
+                  <Lightbulb className="w-4 h-4 shrink-0" />
                   <span>Podpowiedzi ({hintsUsed}/3)</span>
                 </button>
               </div>
@@ -592,12 +610,12 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -28 }}
                 transition={{ duration: 0.18 }}
-                className="study-panel p-4 sm:p-5 space-y-4"
+                className="study-panel p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 shadow-[0_3px_0_0_var(--border-3d-edge)] sm:shadow-none"
               >
                 {/* Topic Kicker & Question Prompt */}
                 <div>
                   {currentTask.passage && currentTask.specializedMode !== 'text_evidence' && (
-                    <div className="mb-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                    <div className="mb-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[0_3px_0_0_var(--border-3d-edge)]">
                       <div className="text-xs font-extrabold uppercase tracking-wide font-display text-[var(--text-secondary)]">
                         {currentTask.passage.title}
                       </div>
@@ -746,30 +764,31 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                   </p>
                 )}
 
-                {/* Primary Check Button for Closed & Numeric Tasks */}
-                {!checkedFeedback && currentTask.type !== 'open' && (
-                  <div className="pt-2 pb-1.5">
-                    <TactileButton
-                      variant="primary"
-                      size="lg"
-                      fullWidth
-                      disabled={
-                        Boolean(revealPhase) ||
-                        (currentTask.type === 'numeric'
-                          ? !numericAnswer.trim()
-                          : !isCompositeAnswerComplete(currentTask, selectedOption))
-                      }
-                      onClick={handleCheckClosedOrNumeric}
-                    >
-                      Sprawdź odpowiedź
-                    </TactileButton>
-                  </div>
-                )}
               </motion.div>
             </AnimatePresence>
 
+            {/* Primary Check Button for Closed & Numeric Tasks */}
+            {!checkedFeedback && currentTask.type !== 'open' && (
+              <div className="sticky bottom-0 z-20 -mx-3 px-3 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] touch-manipulation bg-[color-mix(in_srgb,var(--bg-surface)_95%,transparent)] backdrop-blur-md border-t border-[var(--border-subtle)] shadow-[0_-4px_16px_-8px_rgba(0,0,0,0.35)] sm:static sm:mx-0 sm:px-0 sm:pt-1 sm:pb-0 sm:bg-transparent sm:backdrop-blur-none sm:border-t-0 sm:shadow-none">
+                <TactileButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  disabled={
+                    Boolean(revealPhase) ||
+                    (currentTask.type === 'numeric'
+                      ? !numericAnswer.trim()
+                      : !isCompositeAnswerComplete(currentTask, selectedOption))
+                  }
+                  onClick={handleCheckClosedOrNumeric}
+                >
+                  Sprawdź odpowiedź
+                </TactileButton>
+              </div>
+            )}
+
             {comparing && !checkedFeedback && (
-              <section className="study-panel space-y-3 p-4" aria-labelledby="self-review-heading">
+              <section className="study-panel space-y-3 p-4 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-4 shadow-[0_3px_0_0_var(--border-3d-edge)] sm:shadow-none touch-manipulation" aria-labelledby="self-review-heading">
                 <h3 id="self-review-heading" className="font-extrabold">Porównaj swoje rozwiązanie z kluczem CKE</h3>
                 {currentTask.explanationSteps && currentTask.explanationSteps.length > 0 && (
                   <ol className="list-decimal pl-5 space-y-1.5 text-sm text-[var(--text-primary)]">
@@ -976,7 +995,7 @@ function GlossaryChips({ glossary }: { glossary: GlossaryEntries }) {
                 type="button"
                 aria-pressed={isOpen}
                 onClick={() => toggleTerm(entry.term)}
-                className={`min-h-[44px] max-w-full rounded-xl border-2 px-3 py-1.5 text-left text-sm font-bold leading-snug break-words [overflow-wrap:anywhere] transition-all cursor-pointer active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                className={`min-h-[44px] max-w-full rounded-xl border-2 px-3 py-1.5 text-left text-sm font-bold leading-snug break-words [overflow-wrap:anywhere] transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isOpen
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-text)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
@@ -1136,7 +1155,7 @@ function StepOrderPreview({
                 aria-pressed={isFocused}
                 onClick={() => focusStep(index)}
                 onKeyDown={(e) => handleStepKeyDown(e, index)}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer select-none active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer select-none touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isFocused
                     ? 'border-[var(--info)] bg-[var(--bg-surface)] text-[var(--info-text)] shadow-[0_3px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
                     : isChecked
@@ -1192,7 +1211,7 @@ function StepOrderPreview({
             type="button"
             aria-pressed={isActiveChecked}
             onClick={() => toggleStepChecked(safeActiveIndex)}
-            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
               isActiveChecked
                 ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                 : 'border-[var(--info-edge)] bg-[var(--info)] text-[var(--on-info)] shadow-[0_3px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
@@ -1290,7 +1309,7 @@ function TextEvidenceExcerpt({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelect(option.id)}
-                className={`flex min-h-[44px] w-full min-w-0 items-start gap-2.5 rounded-xl border-2 px-2.5 py-2 text-left transition-all cursor-pointer active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                className={`flex min-h-[44px] w-full min-w-0 items-start gap-2.5 rounded-xl border-2 px-2.5 py-2 text-left transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isSelected
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
                     : 'border-[var(--border-subtle)]/70 bg-[var(--bg-elevated)]/45 shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/60 hover:bg-[var(--bg-elevated)]'
