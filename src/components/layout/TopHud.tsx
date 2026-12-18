@@ -47,7 +47,7 @@ export function TopHud() {
 
   return (
     <>
-      <header className="h-14 w-full bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-1.5 min-[360px]:px-3 sm:px-5 flex items-center justify-between gap-1 min-[360px]:gap-2">
+      <header className="w-full bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-1.5 min-[360px]:px-3 sm:px-5 pt-[env(safe-area-inset-top)] lg:pt-0 h-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:h-14 flex items-center justify-between gap-1 min-[360px]:gap-2">
         {/* Left: Brand Mark on non-start mobile views (>=430px), Subject Switcher + Optional Math Formulas quick trigger on tablet */}
         <div className="flex items-center gap-1 min-[360px]:gap-2 shrink-0">
           {activeTab !== 'start' && (
