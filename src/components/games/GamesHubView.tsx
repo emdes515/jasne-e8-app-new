@@ -371,7 +371,7 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-sm font-bold text-[var(--text-secondary)]">
             {session.isQuickRound
-              ? `Szybka runda · gra ${stepIndex} z ${session.totalInMix}`
+              ? `Szybka runda, gra ${stepIndex} z ${session.totalInMix}`
               : game.name}
           </p>
           <button
@@ -423,7 +423,7 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
             Średni wynik z {mixSummary.entries.length} mini-gier
           </p>
           <p className="mt-3 text-sm font-bold text-[var(--accent-text)]">
-            +{mixSummary.totalXp} XP · +{mixSummary.totalCoins} monet
+            +{mixSummary.totalXp} XP, +{mixSummary.totalCoins} monet
           </p>
           {mixSummary.dailyRewardLimit ? (
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -625,8 +625,8 @@ export function GamesHubView({ launch, onExitToSource }: GamesHubViewProps) {
             </h2>
             <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
               {activeChapterLabel
-                ? `3 mini-gry (dział: ${activeChapterLabel}) · ok. 3 min`
-                : '3 losowe mini-gry ze wszystkich działów · ok. 3 min'}
+                ? `3 mini-gry (dział: ${activeChapterLabel}), ok. 3 min`
+                : '3 losowe mini-gry ze wszystkich działów, ok. 3 min'}
             </p>
           </div>
         </div>

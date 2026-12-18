@@ -150,7 +150,7 @@ export function RankingView() {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
             <Trophy className="w-4 h-4" />
-            <span>{isCloudMode ? 'Liga E8 · Ranking na żywo' : 'Liga E8 · Podgląd rankingu'}</span>
+            <span>{isCloudMode ? 'Liga E8, Ranking na żywo' : 'Liga E8, Podgląd rankingu'}</span>
           </div>
           <h1 className="page-heading">Ranking uczniów</h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -256,10 +256,10 @@ export function RankingView() {
       <BottomSheet
         open={selectedPlayer !== null}
         onClose={() => setSelectedPlayer(null)}
-        title={selectedPlayer ? `${selectedPlayer.nickname} · #${selectedPlayer.rank}` : 'Profil gracza'}
+        title={selectedPlayer ? `${selectedPlayer.nickname}, #${selectedPlayer.rank}` : 'Profil gracza'}
         subtitle={
           selectedPlayer
-            ? `${PLAYER_TITLE_LABELS[selectedPlayer.loadout.playerTitle]} · ${getRankForXp(selectedPlayer.xp).currentRank.name}`
+            ? `${PLAYER_TITLE_LABELS[selectedPlayer.loadout.playerTitle]}, ${getRankForXp(selectedPlayer.xp).currentRank.name}`
             : undefined
         }
       >
@@ -279,7 +279,7 @@ export function RankingView() {
                   {selectedPlayer.rating} pkt E8
                 </div>
                 <div className="text-xs text-[var(--text-secondary)] tabular-nums">
-                  {selectedPlayer.xp} XP · {PLAYER_TITLE_LABELS[selectedPlayer.loadout.playerTitle]}
+                  {selectedPlayer.xp} XP, {PLAYER_TITLE_LABELS[selectedPlayer.loadout.playerTitle]}
                 </div>
               </div>
             </div>

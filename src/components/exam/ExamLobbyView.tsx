@@ -122,7 +122,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
     const presentation = formatSheetPresentation(sheet, resolved.length);
     launchExam({
       title: presentation.title,
-      subtitle: `${presentation.sessionSubtitle} · ${presentation.metaSummary}`,
+      subtitle: `${presentation.sessionSubtitle}, ${presentation.metaSummary}`,
       tasks: resolved,
       durationMinutes: presentation.durationMinutes,
       mode: 'cke_sheet',
@@ -143,7 +143,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
   function startTaskSet(tasks: TaskDefinition[], title: string) {
     launchExam({
       title,
-      subtitle: `${tasks.length} zadań · ${tasks.length > 1 ? 20 : 10} min · bez utraty serc`,
+      subtitle: `${tasks.length} zadań, ${tasks.length > 1 ? 20 : 10} min, bez utraty serc`,
       tasks,
       durationMinutes: tasks.length > 1 ? 20 : 10,
       mode: tasks.length > 1 ? 'mini_exam' : 'task_bank_single',
@@ -152,8 +152,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
 
   function startSingleTask(task: TaskDefinition) {
     launchExam({
-      title: `Zadanie · ${task.topicTag}`,
-      subtitle: '1 zadanie · 10 min · bez utraty serc',
+      title: `Zadanie: ${task.topicTag}`,
+      subtitle: '1 zadanie, 10 min, bez utraty serc',
       tasks: [task],
       durationMinutes: 10,
       mode: 'task_bank_single',
@@ -205,8 +205,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           <SessionTransitionLoader
             key="exam-transition-loader"
             mode="exam"
-            title={activeExamConfig?.title ?? `Miniarkusz · ${subjectName} E8`}
-            subtitle={activeExamConfig?.subtitle ?? '5 zadań · 15 minut · bez utraty serc'}
+            title={activeExamConfig?.title ?? `Miniarkusz: ${subjectName} E8`}
+            subtitle={activeExamConfig?.subtitle ?? '5 zadań, 15 minut, bez utraty serc'}
             onDone={() => {
               setStartingExam(false);
               setExamMode('running');
@@ -354,10 +354,10 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                   >
                     <div className="min-w-0">
                       <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                        {attemptLabel(att)} · {subjectLabel(att.subjectId)}
+                        {attemptLabel(att)}, {subjectLabel(att.subjectId)}
                       </div>
                       <div className="text-xs text-[var(--text-secondary)] tabular-nums">
-                        Dzień: {att.playerDay} • Punkty CKE: {att.pointsEarned}/{att.pointsMax}
+                        Dzień: {att.playerDay}, Punkty CKE: {att.pointsEarned}/{att.pointsMax}
                       </div>
                       {pendingOpen > 0 && (
                         <div
