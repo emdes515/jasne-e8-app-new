@@ -377,9 +377,9 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                     setActiveTab(tab.id);
                     playSound('tap');
                   }}
-                  className={`min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-[11px] sm:text-xs font-bold font-display transition-colors cursor-pointer border ${
+                  className={`min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-[11px] sm:text-xs font-bold font-display transition-colors cursor-pointer touch-manipulation select-none border ${
                     active
-                      ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 shadow-[0_2px_0_0_var(--border-subtle)]'
+                      ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 shadow-[0_2px_0_0_var(--border-3d-edge)]'
                       : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -444,7 +444,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                   <button
                     type="button"
                     onClick={() => void refreshSheets()}
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-extrabold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer touch-manipulation shadow-[0_2px_0_0_var(--border-3d-edge)]"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Odśwież</span>
@@ -525,7 +525,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                       onClick={() =>
                         setExpandedAttemptId((prev) => (prev === att.id ? null : att.id))
                       }
-                      className="w-full p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--bg-canvas)]/60 transition-colors"
+                      className="w-full p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer touch-manipulation hover:bg-[var(--bg-canvas)]/60 transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="text-sm font-bold font-display text-[var(--text-primary)]">
@@ -623,7 +623,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                     setShowAllHistory((prev) => !prev);
                   }}
                   aria-expanded={showAllHistory}
-                  className="w-full min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer touch-manipulation shadow-[0_2px_0_0_var(--border-3d-edge)]"
                 >
                   {showAllHistory
                     ? 'Pokaż mniej'

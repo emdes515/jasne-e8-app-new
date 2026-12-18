@@ -196,6 +196,14 @@ export function getTileAriaText(content: GameTileContent): string {
   return content.value.replace(/\$/g, '').trim();
 }
 
+/** Scala krótkie sąsiednie wyrażenia rozdzielone spójnikiem „i” (np. `$6$ i $10$` -> `$6\text{ i }10$`), by zachować czytelne odstępy na wąskich kafelkach. */
+function normalizeTileMathText(value: string): string {
+  return value.replace(
+    /\$([^$\n]{1,24}?)\$\s+i\s+\$([^$\n]{1,24}?)\$/g,
+    (_, left: string, right: string) => `$${left}\\text{ i }${right}$`
+  );
+}
+
 /** Renderuje ustrukturyzowaną treść kafelka: `math` (KaTeX), `text` lub `svg`. */
 export function GameTile({
   content,
@@ -205,7 +213,15 @@ export function GameTile({
   className?: string;
 }) {
   if (content.kind === 'math' || (content.kind === 'text' && content.value.includes('$'))) {
-    return <MathText text={content.value} className={className} />;
+    const overflowClass = className.includes('overflow-x-auto')
+      ? ''
+      : 'overflow-hidden overflow-x-hidden overflow-y-hidden';
+    return (
+      <MathText
+        text={normalizeTileMathText(content.value)}
+        className={`${overflowClass} leading-tight [&_.katex-display]:my-0 [&_.katex-display]:overflow-hidden ${className}`.trim()}
+      />
+    );
   }
   if (content.kind === 'svg') {
     const parsed = parseSafeGameSvg(content.value);

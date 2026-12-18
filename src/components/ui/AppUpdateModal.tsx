@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { fetchAppUpdatePolicy, type UpdateCheckResult } from '../../lib/remoteConfig';
 import { LumiMascot } from '../mascot/LumiMascot';
@@ -82,7 +82,7 @@ export function AppUpdateModal({ suppressed }: { suppressed: boolean }) {
           <ul className="min-w-0 text-left space-y-2 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] p-4 text-sm text-[var(--text-primary)]">
             {highlights.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent-text)]" />
+                <Download className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent-text)]" />
                 <span>{item}</span>
               </li>
             ))}

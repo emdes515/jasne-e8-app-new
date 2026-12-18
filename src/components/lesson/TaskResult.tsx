@@ -12,8 +12,8 @@ import {
   Flame,
   Lightbulb,
   ShieldAlert,
-  Sparkles,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import type { LumiLoadout, LumiMood, TaskDefinition, TaskEvalOutcome } from '../../types/domain';
 import { hasVisualWork, type OpenWorkDraft } from '../../lib/openWork';
@@ -289,7 +289,7 @@ export function TaskResult({
                     className="inline-flex min-h-7 items-center gap-1 rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-extrabold font-display text-[var(--on-accent)] tabular-nums shadow-[0_2px_0_var(--accent-primary-edge)]"
                     aria-label={`Zdobyto ${xpAwarded} punktów doświadczenia`}
                   >
-                    <Sparkles size={12} aria-hidden="true" />
+                    <Zap size={12} aria-hidden="true" />
                     +{xpAwarded} XP
                   </span>
                 )}
