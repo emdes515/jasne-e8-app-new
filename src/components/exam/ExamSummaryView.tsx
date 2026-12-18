@@ -12,6 +12,8 @@ import {
   ChevronUp,
   RotateCcw,
   ArrowRight,
+  Target,
+  Wrench,
   Award,
   Bot,
   Loader2,
@@ -106,7 +108,7 @@ function splitPairSelection(task: TaskDefinition, value?: string): [string, stri
 function formatOptionLabel(options: TaskDefinition['options'], id: string): string {
   if (!id) return '';
   const found = options?.find((o) => o.id === id);
-  return found ? `${found.id} · ${found.label}` : id;
+  return found ? `${found.id}. ${found.label}` : id;
 }
 
 function CompositeExamAnswerComparison({
@@ -165,13 +167,13 @@ function CompositeExamAnswerComparison({
 
     const parts = [
       {
-        title: task.type === 'choice_with_reason' ? 'Część 1 · Odpowiedź' : 'Część 1 · Pierwsza luka',
+        title: task.type === 'choice_with_reason' ? 'Część 1: odpowiedź' : 'Część 1: pierwsza luka',
         userLabel: formatOptionLabel(task.options, userFirst),
         correctLabel: formatOptionLabel(task.options, correctFirst),
         isMatch: Boolean(userFirst && correctFirst && userFirst === correctFirst),
       },
       {
-        title: task.type === 'choice_with_reason' ? 'Część 2 · Uzasadnienie' : 'Część 2 · Druga luka',
+        title: task.type === 'choice_with_reason' ? 'Część 2: uzasadnienie' : 'Część 2: druga luka',
         userLabel: formatOptionLabel(task.reasons, userSecond),
         correctLabel: formatOptionLabel(task.reasons, correctSecond),
         isMatch: Boolean(userSecond && correctSecond && userSecond === correctSecond),
@@ -235,7 +237,7 @@ export function ExamSummaryView({
   onBackToLobby,
   onRetryExam,
 }: ExamSummaryViewProps) {
-  const { state, setActiveTab, playSound } = useAppState();
+  const { state, setActiveTab, playSound, startPracticeSession } = useAppState();
   useOpenTaskGradingVersion();
   const [expandedTaskIds, setExpandedTaskIds] = useState<Record<string, boolean>>({});
 
@@ -276,6 +278,34 @@ export function ExamSummaryView({
   const mistakesAddedCount = liveDetails.filter(
     (d) => d.outcome === 'wrong' && d.gradingStatus !== 'pending'
   ).length;
+
+  const wrongDetails = liveDetails.filter(
+    (d) => d.outcome === 'wrong' && d.gradingStatus !== 'pending'
+  );
+  const wrongTaskIds = wrongDetails.map((d) => d.task.id);
+  const wrongByTopic = new Map<string, string[]>();
+  for (const d of wrongDetails) {
+    const ids = wrongByTopic.get(d.task.topicTag) ?? [];
+    ids.push(d.task.id);
+    wrongByTopic.set(d.task.topicTag, ids);
+  }
+  let weakestTopic: string | null = null;
+  let weakestTopicIds: string[] = [];
+  for (const [topic, ids] of wrongByTopic) {
+    if (ids.length > weakestTopicIds.length) {
+      weakestTopic = topic;
+      weakestTopicIds = ids;
+    }
+  }
+  const showWeakestTopic = wrongByTopic.size > 1 && weakestTopic !== null;
+
+  const startMistakePractice = (taskIds: string[]) => {
+    startPracticeSession(
+      'bank',
+      record.subjectId,
+      taskIds
+    );
+  };
 
   const toggleExpand = (taskId: string) => {
     playSound('tap');
@@ -326,7 +356,7 @@ export function ExamSummaryView({
 
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
-            Wynik arkusza:{' '}
+            Wynik:{' '}
             <CountUpNumber
               value={record.scorePercent}
               durationMs={700}
@@ -390,8 +420,7 @@ export function ExamSummaryView({
 
         {mistakesAddedCount > 0 ? (
           <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)] text-xs font-bold text-[var(--text-primary)]">
-            Błędne zadania ({mistakesAddedCount}) zostały automatycznie dodane
-            do Banku Błędów.
+            Błędy ({mistakesAddedCount}) czekają w Banku Błędów.
           </div>
         ) : pendingOpenCount > 0 ? (
           <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
@@ -399,31 +428,82 @@ export function ExamSummaryView({
           </div>
         ) : (
           <div className="p-3.5 rounded-2xl bg-[var(--success)]/12 border border-[var(--success)] text-xs font-bold text-[var(--success)]">
-            Nie dodano nowych zadań do banku błędów.
+            Bez błędów. Bank Błędów bez zmian.
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <TactileButton
-            variant="secondary"
-            size="md"
-            fullWidth
-            className={secondaryAction}
-            onClick={onRetryExam}
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Rozwiąż ponownie</span>
-          </TactileButton>
-          <TactileButton
-            variant="primary"
-            size="md"
-            fullWidth
-            className={summaryAction}
-            onClick={onBackToLobby}
-          >
-            <span>Wróć do egzaminu</span>
-            <ArrowRight className="w-4 h-4" />
-          </TactileButton>
+        <div className="space-y-3 pt-2">
+          {wrongTaskIds.length > 0 ? (
+            <TactileButton
+              variant="primary"
+              size="lg"
+              fullWidth
+              className={summaryAction}
+              onClick={() => startMistakePractice(wrongTaskIds)}
+            >
+              <Wrench className="w-4 h-4" aria-hidden="true" />
+              <span>Popraw błędy ({wrongTaskIds.length})</span>
+            </TactileButton>
+          ) : (
+            <TactileButton
+              variant="primary"
+              size="lg"
+              fullWidth
+              className={summaryAction}
+              onClick={onBackToLobby}
+            >
+              <span>Następny zestaw</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </TactileButton>
+          )}
+          {showWeakestTopic && (
+            <TactileButton
+              variant="secondary"
+              size="md"
+              fullWidth
+              className={secondaryAction}
+              onClick={() => startMistakePractice(weakestTopicIds)}
+            >
+              <Target className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 truncate">
+                Najsłabszy dział: {weakestTopic}
+              </span>
+            </TactileButton>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <TactileButton
+              variant="secondary"
+              size="md"
+              fullWidth
+              className={secondaryAction}
+              onClick={onRetryExam}
+            >
+              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Jeszcze raz</span>
+            </TactileButton>
+            {wrongTaskIds.length > 0 ? (
+              <TactileButton
+                variant="secondary"
+                size="md"
+                fullWidth
+                className={secondaryAction}
+                onClick={onBackToLobby}
+              >
+                <span>Następny zestaw</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </TactileButton>
+            ) : (
+              <TactileButton
+                variant="secondary"
+                size="md"
+                fullWidth
+                className={secondaryAction}
+                onClick={() => setActiveTab('vault')}
+              >
+                <span>Bank Błędów</span>
+              </TactileButton>
+            )}
+          </div>
         </div>
       </motion.section>
 
@@ -443,7 +523,7 @@ export function ExamSummaryView({
               onClick={() => setActiveTab('vault')}
               className={secondaryAction}
             >
-              Otwórz powtórki
+              Otwórz Bank Błędów
             </TactileButton>
           )}
         </div>
@@ -478,7 +558,7 @@ export function ExamSummaryView({
                   )}
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-[var(--text-primary)]">
-                      Zadanie {idx + 1} · {item.task.topicTag}
+                      Zadanie {idx + 1}: {item.task.topicTag}
                     </div>
                   </div>
                 </div>
