@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
@@ -132,6 +132,54 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
 
   const subjectName = subjectLabel(state.activeSubject);
   const subjectTasks = buildSubjectTaskPool(state.activeSubject);
+  const overviewRef = useRef<HTMLElement>(null);
+  const [recommendation, setRecommendation] = useState<{ id?: string; revision: number }>({ revision: 0 });
+  const recommended = chapters.find((chapter) => chapter.chapterId === recommendation.id);
+
+  function chooseExam(tab: 'mini' | 'cke', chapterId?: string) {
+    setRecommendation((previous) => ({ id: chapterId, revision: previous.revision + 1 }));
+    setActiveTab(tab);
+    playSound('tap');
+    const target = document.getElementById(`exam-tab-${tab}`);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'center' });
+  }
+
+  // Predyktor udostępnia listę działów jako tekst. Zachowujemy jej kolejność i liczniki błędów.
+  const recommendationItems = () =>
+    overviewRef.current?.querySelectorAll<HTMLElement>('section[aria-label="Predyktor wyniku E8"] li') ?? [];
+
+  function chapterForItem(item: HTMLElement) {
+    const title = item.querySelector('span > span')?.textContent;
+    return chapters.find((chapter) => chapter.title === title);
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const enhanced: HTMLElement[] = [];
+    for (const item of recommendationItems()) {
+      const chapter = chapterForItem(item);
+      if (!chapter) continue;
+      const open = () => chooseExam('mini', chapter.chapterId);
+      item.tabIndex = 0;
+      item.setAttribute('role', 'button');
+      enhanced.push(item);
+      item.addEventListener('click', open, { signal: controller.signal });
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      }, { signal: controller.signal });
+    }
+    return () => {
+      controller.abort();
+      for (const item of enhanced) {
+        item.removeAttribute('tabindex');
+        item.removeAttribute('role');
+      }
+    };
+  });
 
   function launchExam(config: ExamConfig) {
     if (config.tasks.length === 0) return;
@@ -246,7 +294,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
         variants={STAGGER_CONTAINER_VARIANTS}
         initial={false}
         animate="visible"
-        className="space-y-5"
+        className="min-w-0 space-y-5 pb-6"
       >
         <motion.section
           variants={STAGGER_ITEM_VARIANTS}
@@ -262,19 +310,26 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           </div>
         </motion.section>
 
-        <motion.section variants={STAGGER_ITEM_VARIANTS}>
+        <motion.section
+          ref={overviewRef}
+          variants={STAGGER_ITEM_VARIANTS}
+          className="min-w-0 pb-1 [&_section]:shadow-[0_4px_0_var(--border-subtle)]
+            [&_ul]:grid [&_ul]:gap-3 [&_ul]:space-y-0 [&_ul]:pb-1
+            [&_li]:min-h-11 [&_li]:items-center [&_li]:rounded-2xl [&_li]:border
+            [&_li]:border-[var(--border-subtle)] [&_li]:bg-[var(--bg-elevated)]
+            [&_li]:px-3 [&_li]:py-2 [&_li]:wrap-anywhere [&_li]:shadow-[0_3px_0_var(--border-subtle)]
+            [&_li[role=button]]:cursor-pointer [&_li[role=button]:active]:translate-y-0.5
+            [&_li:focus-visible]:outline-2 [&_li:focus-visible]:outline-[var(--focus-ring)]"
+        >
           <ExamLobbyOverview
-            taskPool={contentRegistry.getFilteredTasks(state.activeSubject, {})}
+            taskPool={subjectTasks}
             chapters={chapters}
             fullSheets={cloudSheets}
             onChooseMiniExam={() => {
-              setActiveTab('mini');
-              playSound('tap');
+              const first = recommendationItems()[0];
+              chooseExam('mini', first ? chapterForItem(first)?.chapterId : undefined);
             }}
-            onChooseFullSheet={() => {
-              setActiveTab('cke');
-              playSound('tap');
-            }}
+            onChooseFullSheet={() => chooseExam('cke')}
           />
         </motion.section>
 
@@ -394,8 +449,9 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
 
           {activeTab === 'mini' && (
             <TopicMiniExamBuilder
+              key={recommendation.revision}
               tasks={subjectTasks}
-              chapters={chapters}
+              chapters={recommended ? [recommended, ...chapters.filter((item) => item !== recommended)] : chapters}
               onStart={startTopicMiniExam}
             />
           )}

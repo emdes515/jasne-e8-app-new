@@ -81,6 +81,56 @@ const MEDAL_ARIA_LABELS: Record<number, string> = {
   3: 'Brązowy medal · 3. miejsce',
 };
 
+const podiumColors: Record<number, string> = {
+  1: 'var(--medal-gold)',
+  2: 'var(--medal-silver)',
+  3: 'var(--medal-bronze)',
+};
+
+function rowStyle(rank: number, isMe?: boolean) {
+  const color = isMe ? 'var(--accent-primary)' : podiumColors[rank];
+  const edge = color ? `color-mix(in srgb, ${color} 55%, var(--border-subtle))` : 'var(--border-subtle)';
+  return {
+    borderColor: edge,
+    background: color
+      ? `linear-gradient(110deg, color-mix(in srgb, ${color} 14%, var(--bg-surface)), var(--bg-surface) 75%)`
+      : 'var(--bg-surface)',
+    boxShadow: `0 3px 0 ${edge}, 0 6px 10px rgb(0 0 0 / 6%)`,
+  };
+}
+
+function LeagueBanner({ xp, onLearn }: { xp: number; onLearn: () => void }) {
+  const { currentRank, nextRank, progressPercent, xpToNext } = getRankForXp(xp);
+  return (
+    <section
+      aria-label="Twoja liga XP"
+      className="rounded-3xl border p-4 sm:p-5 flex flex-wrap items-center gap-4"
+      style={rowStyle(1, true)}
+    >
+      <div className="flex flex-1 basis-60 min-w-0 items-center gap-3">
+        <div className="grid size-12 sm:size-16 shrink-0 place-items-center rounded-2xl bg-[var(--bg-surface)] text-[var(--medal-gold)] shadow-[0_4px_0_var(--border-subtle)]">
+          <Trophy className="size-7 sm:size-9" aria-hidden="true" />
+        </div>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <h2 className="font-display font-extrabold text-lg text-[var(--text-primary)]">{currentRank.name}</h2>
+            <span className="text-xs font-bold tabular-nums text-[var(--accent-text)]">{xp} XP</span>
+          </div>
+          <div aria-hidden="true" className="h-2.5 rounded-full bg-[var(--bg-canvas)] shadow-inner">
+            <div className="h-full rounded-full bg-[var(--accent-primary)] motion-safe:transition-[width]" style={{ width: `${progressPercent}%` }} />
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            {nextRank ? `Do awansu na poziom „${nextRank.name}” brakuje ${xpToNext} XP.` : 'Masz najwyższą rangę w lidze!'}
+          </p>
+        </div>
+      </div>
+      <TactileButton size="sm" onClick={onLearn} className="w-full sm:w-auto">
+        <Zap className="size-4" aria-hidden="true" /> Zdobywaj XP w Nauce
+      </TactileButton>
+    </section>
+  );
+}
+
 function RankBadge({ rank }: { rank: number }) {
   const medalColor =
     rank === 1
@@ -118,8 +168,8 @@ function RankingSkeletonRows() {
           <div className="w-7 h-7 rounded-lg bg-[var(--bg-elevated)] shrink-0 animate-pulse motion-reduce:animate-none" />
           <div className="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] shrink-0 animate-pulse motion-reduce:animate-none" />
           <div className="flex-1 min-w-0 space-y-1.5">
-            <div className="h-4 w-28 rounded-lg bg-[var(--bg-elevated)] animate-pulse motion-reduce:animate-none" />
-            <div className="h-3 w-40 rounded-lg bg-[var(--bg-elevated)] animate-pulse motion-reduce:animate-none" />
+            <div className="h-4 w-28 max-w-full rounded-lg bg-[var(--bg-elevated)] animate-pulse motion-reduce:animate-none" />
+            <div className="h-3 w-40 max-w-full rounded-lg bg-[var(--bg-elevated)] animate-pulse motion-reduce:animate-none" />
           </div>
           <div className="h-4 w-12 rounded-lg bg-[var(--bg-elevated)] shrink-0 animate-pulse motion-reduce:animate-none" />
         </div>
@@ -237,8 +287,7 @@ export function RankingView() {
   const mySurferBest = mySurferIndex >= 0 ? surferEntries[mySurferIndex].score : payload?.me?.surferBestScore ?? null;
 
   return (
-    <div className="space-y-4">
-      {/* Header Card */}
+    <div className="mx-auto max-w-3xl space-y-5 pb-5">
       <header className="study-feature p-4 sm:p-5 space-y-1">
         <div className="inline-flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
           <Trophy className="w-4 h-4" />
@@ -251,6 +300,8 @@ export function RankingView() {
             : 'Zobacz swój wynik na tle przykładowych graczy. Punkty E8 łączą XP, serię dni i skuteczność.'}
         </p>
       </header>
+
+      {tab === 'xp' && <LeagueBanner xp={state.xp} onLearn={() => setActiveTab('learn')} />}
 
       {/* Segment: XP / Surfer */}
       <div role="group" aria-label="Rodzaj rankingu" className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[var(--bg-elevated)] p-1">
@@ -272,7 +323,7 @@ export function RankingView() {
             }`}
           >
             <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{label}</span>
+            <span className="leading-tight">{label}</span>
           </button>
         ))}
       </div>
@@ -346,7 +397,7 @@ export function RankingView() {
       {tab === 'xp' ? (
       <section
         aria-label="Tabela rankingu"
-        className="study-panel divide-y divide-[var(--border-subtle)] overflow-hidden"
+        className="space-y-3 pb-1"
         aria-busy={isRankingLoading}
       >
         {isRankingLoading ? (
@@ -358,13 +409,10 @@ export function RankingView() {
               key={player.uid}
               type="button"
               onClick={() => setSelectedPlayer(player)}
-              className={`w-full px-3.5 sm:px-5 py-3 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                player.isCurrentUser
-                  ? 'bg-[var(--accent-primary)]/10 hover:bg-[var(--accent-primary)]/15'
-                  : 'hover:bg-[var(--bg-elevated)]/70'
-              }`}
+              style={rowStyle(player.rank, player.isCurrentUser)}
+              className="w-full rounded-2xl border px-2 sm:px-5 py-3 flex items-center justify-between gap-2 sm:gap-3 text-left cursor-pointer motion-safe:transition-transform hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
                 <RankBadge rank={player.rank} />
 
                 <div className="shrink-0">
@@ -419,7 +467,7 @@ export function RankingView() {
       ) : (
       <section
         aria-label="Rekordy Lumi Surfer"
-        className="study-panel divide-y divide-[var(--border-subtle)] overflow-hidden"
+        className="space-y-3 pb-1"
         aria-busy={isRankingLoading}
       >
         {isRankingLoading ? (
@@ -441,11 +489,10 @@ export function RankingView() {
           surferEntries.map((entry, index) => (
             <div
               key={entry.id}
-              className={`px-3.5 sm:px-5 py-3 flex items-center justify-between gap-3 ${
-                entry.isMe ? 'bg-[var(--accent-primary)]/10' : ''
-              }`}
+              style={rowStyle(index + 1, entry.isMe)}
+              className="rounded-2xl border px-2 sm:px-5 py-3 flex items-center justify-between gap-2 sm:gap-3"
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
                 <RankBadge rank={index + 1} />
                 <div className="shrink-0">
                   <LumiMascot mood={index === 0 ? 'celebrate' : 'happy'} loadout={normalizeLoadout(entry.avatarLoadout)} size="xs" />
