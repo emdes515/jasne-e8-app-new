@@ -3,7 +3,11 @@ import test from 'node:test';
 import { createInitialAppState } from '../services/storage/localStateRepo';
 import type { ExamAttemptRecord, MistakeBankEntry } from '../types/domain';
 import {
+  SEEN_ACHIEVEMENTS_STORAGE_KEY,
+  detectNewlyUnlockedAchievements,
   evaluateAchievements,
+  getSeenAchievementIds,
+  saveSeenAchievementIds,
   summarizeAchievements,
   type AchievementIconKey,
 } from './achievements';
@@ -251,4 +255,149 @@ test('Mistrz Gier sumuje rozegrane rundy ze wszystkich gier i chroni przed ujemn
   assert.equal(combo?.current, 0);
   assert.equal(surfer?.current, 0);
   assert.equal(corrupted.unlockedCount, 1);
+});
+
+function withWindowOverride(value: unknown, run: () => void): void {
+  const prevWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  if (value === undefined) {
+    Reflect.deleteProperty(globalThis, 'window');
+  } else {
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      writable: true,
+      value,
+    });
+  }
+
+  try {
+    run();
+  } finally {
+    if (prevWindow) {
+      Object.defineProperty(globalThis, 'window', prevWindow);
+    } else {
+      Reflect.deleteProperty(globalThis, 'window');
+    }
+  }
+}
+
+function createMemoryStorage(initial: Record<string, string> = {}) {
+  const map = new Map<string, string>(Object.entries(initial));
+  return {
+    getItem(key: string): string | null {
+      return map.has(key) ? map.get(key)! : null;
+    },
+    setItem(key: string, value: string): void {
+      map.set(key, value);
+    },
+  };
+}
+
+test('detectNewlyUnlockedAchievements wykrywa tylko nowo odblokowane odznaki i zachowuje historię widzianych', () => {
+  const base = createInitialAppState();
+  const initialBadges = evaluateAchievements(base);
+
+  const emptyResult = detectNewlyUnlockedAchievements(initialBadges, []);
+  assert.deepEqual(emptyResult.newlyUnlocked, []);
+  assert.deepEqual(emptyResult.nextSeenIds, []);
+
+  const withOneBadge = evaluateAchievements({
+    ...base,
+    completedLessonIds: ['lesson:1.1'],
+  });
+  const firstUnlock = detectNewlyUnlockedAchievements(withOneBadge, []);
+  assert.deepEqual(
+    firstUnlock.newlyUnlocked.map((b) => b.id),
+    ['first_mission'],
+  );
+  assert.deepEqual(firstUnlock.nextSeenIds, ['first_mission']);
+
+  const withMoreBadges = evaluateAchievements({
+    ...base,
+    completedLessonIds: ['lesson:1.1'],
+    bestCombo: 5,
+    streakDays: 3,
+  });
+  const secondUnlock = detectNewlyUnlockedAchievements(
+    withMoreBadges,
+    firstUnlock.nextSeenIds,
+  );
+  assert.deepEqual(
+    secondUnlock.newlyUnlocked.map((b) => b.id),
+    ['streak_3', 'combo_5'],
+  );
+  assert.deepEqual(secondUnlock.nextSeenIds, [
+    'first_mission',
+    'streak_3',
+    'combo_5',
+  ]);
+
+  const noNewUnlock = detectNewlyUnlockedAchievements(
+    withMoreBadges,
+    new Set(secondUnlock.nextSeenIds),
+  );
+  assert.deepEqual(noNewUnlock.newlyUnlocked, []);
+  assert.deepEqual(noNewUnlock.nextSeenIds, [
+    'first_mission',
+    'streak_3',
+    'combo_5',
+  ]);
+
+  // Zachowuje wcześniej widziane ID nawet jeśli stan chwilowo cofa warunek odznaki (np. nowy błąd w clean_vault)
+  const relockedVault = evaluateAchievements({
+    ...base,
+    completedLessonIds: ['lesson:1.1'],
+    mistakeBank: [makeMistake('task-1')],
+  });
+  const preservedSeen = detectNewlyUnlockedAchievements(relockedVault, [
+    'first_mission',
+    'clean_vault',
+  ]);
+  assert.deepEqual(preservedSeen.newlyUnlocked, []);
+  assert.deepEqual(preservedSeen.nextSeenIds, ['first_mission', 'clean_vault']);
+});
+
+test('getSeenAchievementIds i saveSeenAchievementIds są odporne na SSR, błędny JSON i tryb prywatny', () => {
+  withWindowOverride(undefined, () => {
+    assert.deepEqual(getSeenAchievementIds(), []);
+    assert.doesNotThrow(() => saveSeenAchievementIds(['first_mission']));
+  });
+
+  const storage = createMemoryStorage();
+  withWindowOverride({ localStorage: storage }, () => {
+    assert.deepEqual(getSeenAchievementIds(), []);
+
+    saveSeenAchievementIds(['first_mission', 'combo_5', 'first_mission']);
+    assert.deepEqual(
+      JSON.parse(storage.getItem(SEEN_ACHIEVEMENTS_STORAGE_KEY) ?? '[]'),
+      ['first_mission', 'combo_5'],
+    );
+    assert.deepEqual(getSeenAchievementIds(), ['first_mission', 'combo_5']);
+
+    storage.setItem(SEEN_ACHIEVEMENTS_STORAGE_KEY, '{uszkodzony-json');
+    assert.deepEqual(getSeenAchievementIds(), []);
+
+    storage.setItem(SEEN_ACHIEVEMENTS_STORAGE_KEY, JSON.stringify({ id: 'first_mission' }));
+    assert.deepEqual(getSeenAchievementIds(), []);
+
+    storage.setItem(
+      SEEN_ACHIEVEMENTS_STORAGE_KEY,
+      JSON.stringify(['first_mission', 42, '', '   ', null, 'combo_5', 'first_mission']),
+    );
+    assert.deepEqual(getSeenAchievementIds(), ['first_mission', 'combo_5']);
+  });
+
+  const throwingWindow = {
+    localStorage: {
+      getItem() {
+        throw new Error('SecurityError');
+      },
+      setItem() {
+        throw new Error('QuotaExceededError');
+      },
+    },
+  };
+  withWindowOverride(throwingWindow, () => {
+    assert.deepEqual(getSeenAchievementIds(), []);
+    assert.doesNotThrow(() => saveSeenAchievementIds(['streak_3']));
+  });
 });
