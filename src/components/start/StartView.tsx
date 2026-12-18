@@ -3,8 +3,6 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
-  BookmarkCheck,
   CheckCircle2,
   Circle,
   Flame,
@@ -12,9 +10,7 @@ import {
   Lock,
   Lightbulb,
   Play,
-  ScrollText,
   Target,
-  Timer,
   Trophy,
   Zap,
 } from 'lucide-react';
@@ -36,6 +32,7 @@ import { LumiMascot } from '../mascot/LumiMascot';
 import { JasneLogo } from '../brand/JasneLogo';
 import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { TactileButton } from '../ui/TactileButton';
+import { QuickActionBadgeSvg } from './QuickActionBadgeSvg';
 import { DailyChallengesCard, type ChallengeDestination } from './DailyChallengesCard';
 import { StartStreakPanel } from './StartStreakPanel';
 import { resumeOrOpenLesson } from './resumeOrOpenLesson';
@@ -718,20 +715,20 @@ export function StartView({
 
       <section aria-labelledby="start-tools" className="pt-1">
         <h2 id="start-tools" className="mb-2.5 text-base font-extrabold font-display">Do ćwiczenia</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-[3px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-[3px] [&>.study-link]:grid-cols-[2.5rem_minmax(0,1fr)_auto_1rem]! [&>.study-link]:py-2! [&>.study-link]:gap-2! [&_small]:text-balance max-[359px]:[&_small]:max-w-20!">
           <button
             className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0"
             data-games-return-id="start-games-shortcut"
             onClick={handleOpenMathGames}
             type="button"
           >
-            <Gamepad2 size={20} />
+            <QuickActionBadgeSvg kind="games" />
             <span>{isMath ? 'Zagraj w matematykę' : state.activeSubject === 'polish' ? 'Zagraj w polski' : 'Zagraj w angielski'}</span>
             <small>{isMath ? 'Gry E8' : 'Gry'}</small>
             <ArrowRight size={16} />
           </button>
           <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('vault')} type="button">
-            <BookmarkCheck size={20} />
+            <QuickActionBadgeSvg kind="vault" />
             <span>Powtórki</span>
             <small>{reviewCount}</small>
             <ArrowRight size={16} />
@@ -739,26 +736,26 @@ export function StartView({
           {isMath && (
             <>
               <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('exam')} type="button">
-                <Timer size={20} />
+                <QuickActionBadgeSvg kind="mini_exam" />
                 <span>Miniarkusz</span>
                 <small>5 zadań, 15 min</small>
                 <ArrowRight size={16} />
               </button>
               <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => { playSound('tap'); setFormulasOpen(true); }} type="button">
-                <BookOpen size={20} />
+                <QuickActionBadgeSvg kind="formulas" />
                 <span>Wzory E8</span>
                 <ArrowRight size={16} />
               </button>
             </>
           )}
           <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('ranking')} type="button">
-            <Trophy size={20} />
+            <QuickActionBadgeSvg kind="ranking" />
             <span>Ranking E8</span>
             <small>Liga</small>
             <ArrowRight size={16} />
           </button>
           <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('requirements')} type="button">
-            <ScrollText size={20} />
+            <QuickActionBadgeSvg kind="requirements" />
             <span>Wymagania E8</span>
             <small>Terminy, lektury</small>
             <ArrowRight size={16} />
