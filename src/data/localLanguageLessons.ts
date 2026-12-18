@@ -2065,6 +2065,24 @@ export const LOCAL_LANGUAGE_FALLBACK_TASKS: Record<string, TaskDefinition[]> = O
   ])
 );
 
+const LOCAL_LANGUAGE_POOL_BY_SUBJECT: Partial<Record<SubjectId, TaskDefinition[]>> = {
+  polish: Object.entries(LOCAL_LANGUAGE_FALLBACK_TASKS)
+    .filter(([chapterId]) => chapterId.startsWith('pol_'))
+    .flatMap(([, tasks]) => tasks),
+  english: Object.entries(LOCAL_LANGUAGE_FALLBACK_TASKS)
+    .filter(([chapterId]) => chapterId.startsWith('eng_'))
+    .flatMap(([, tasks]) => tasks),
+};
+
+/**
+ * Lokalna pula zadań jednego języka (PL lub EN), gotowa do gry bez paczek z chmury.
+ * Zawiera zadania zamknięte, czytanie ze zrozumieniem, słuchanie (EN) i prace pisemne,
+ * więc Szybkie zestawy E8 w lobby egzaminu mają z czego układać propozycje od pierwszej sekundy.
+ */
+export function getLocalLanguageTaskPool(subjectId: SubjectId): TaskDefinition[] {
+  return LOCAL_LANGUAGE_POOL_BY_SUBJECT[subjectId] ?? [];
+}
+
 export interface LocalChapterMeta {
   chapterId: string;
   chapterNumber: number;
