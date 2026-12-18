@@ -84,9 +84,9 @@ interface DailyGoalOption {
 }
 
 const STEP_LABELS = [
-  'Przedmiot E8',
-  'Mini-wyzwanie 15s',
-  'Cel i plan',
+  'Przedmiot',
+  'Rozgrzewka',
+  'Cel dzienny',
 ] as const;
 
 const SUBJECT_OPTIONS: readonly SubjectOption[] = [
@@ -94,37 +94,34 @@ const SUBJECT_OPTIONS: readonly SubjectOption[] = [
     id: 'math',
     label: 'Matematyka',
     shortLabel: 'Matma',
-    scope: 'Liczby, potęgi, algebra i geometria',
-    reaction:
-      'Cześć! Jestem Lumi. Wybrałeś matematykę, rozgrzejmy się w 15-sekundowym wyzwaniu E8!',
+    scope: 'Liczby i geometria',
+    reaction: 'Cześć! Wybierz przedmiot, a ruszymy od razu.',
     mood: 'happy',
   },
   {
     id: 'polish',
     label: 'Język polski',
     shortLabel: 'Polski',
-    scope: 'Lektury, środki stylistyczne i gramatyka',
-    reaction:
-      'Świetny wybór! Lektury i gramatyka E8 potrafią być szybkie i konkretne, sprawdź się w mini-wyzwaniu!',
+    scope: 'Lektury i pisanie',
+    reaction: 'Świetny wybór! Zaczynamy rozgrzewkę z polskiego.',
     mood: 'cool',
   },
   {
     id: 'english',
     label: 'Język angielski',
     shortLabel: 'Angielski',
-    scope: 'Reakcje językowe, czasy i słownictwo',
-    reaction:
-      'Nice choice! Przetestujmy Twój refleks z języka angielskiego w jednym szybkim zadaniu E8.',
+    scope: 'Słownictwo i dialogi',
+    reaction: 'Nice! Czas na szybką rozgrzewkę z angielskiego.',
     mood: 'supportive',
   },
 ];
 
 const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
   math: {
-    badge: 'Matematyka E8 · Liczby',
+    badge: 'Matematyka · Procenty',
     prompt: 'Ile wynosi 25% liczby 80?',
-    hint: 'Podpowiedź Lumi: 25% to dokładnie jedna czwarta całości (80 : 4).',
-    explanation: '25% to 1/4, a 80 : 4 = 20. Szybkie procenty dają pewne punkty na E8!',
+    hint: '25% to jedna czwarta całości (80 : 4).',
+    explanation: '25% to 1/4, czyli 80 : 4 = 20.',
     correctOptionId: 'b',
     options: [
       { id: 'a', keycap: 'A', label: '16' },
@@ -134,10 +131,10 @@ const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
     ],
   },
   polish: {
-    badge: 'Język polski E8 · Środki stylistyczne',
+    badge: 'Język polski · Stylistyka',
     prompt: 'Które wyrażenie jest porównaniem?',
-    hint: 'Podpowiedź Lumi: szukaj dwuczłonowego zestawienia połączonego słowem „jak”.',
-    explanation: '„Biały jak śnieg” zestawia dwie cechy za pomocą słowa „jak”. To klasyczne porównanie.',
+    hint: 'Szukaj zestawienia połączonego słowem „jak”.',
+    explanation: '„Biały jak śnieg” zestawia cechy przez słowo „jak”.',
     correctOptionId: 'a',
     options: [
       { id: 'a', keycap: 'A', label: '„Biały jak śnieg”' },
@@ -147,10 +144,10 @@ const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
     ],
   },
   english: {
-    badge: 'Język angielski E8 · Reakcje',
-    prompt: 'Uzupełnij dialog: „How about going to the cinema?”',
-    hint: 'Podpowiedź Lumi: rozmówca proponuje wspólne wyjście do kina. Wybierz naturalną zgodę.',
-    explanation: '„Sounds great!” to naturalna reakcja na propozycję wyjścia w zadaniach E8.',
+    badge: 'Język angielski · Reakcje',
+    prompt: 'Uzupełnij: „How about going to the cinema?”',
+    hint: 'Wybierz naturalną zgodę na propozycję wyjścia.',
+    explanation: '„Sounds great!” to naturalna zgoda na propozycję.',
     correctOptionId: 'c',
     options: [
       { id: 'a', keycap: 'A', label: 'Yes, I went.' },
@@ -165,20 +162,20 @@ const DAILY_GOALS: readonly DailyGoalOption[] = [
   {
     minutes: 5,
     label: '5 min',
-    pace: 'Spokojny rytm',
+    pace: 'Spokojnie',
     lessonsLabel: '1 lekcja',
   },
   {
     minutes: 10,
     label: '10 min',
-    pace: 'Optimum E8',
+    pace: 'Optimum',
     lessonsLabel: '2 lekcje',
     recommended: true,
   },
   {
     minutes: 15,
     label: '15 min',
-    pace: 'Szybki progres',
+    pace: 'Szybko',
     lessonsLabel: '3 lekcje',
   },
 ];
@@ -186,22 +183,22 @@ const DAILY_GOALS: readonly DailyGoalOption[] = [
 const PLAN_PREVIEWS = [
   {
     id: 'learn',
-    title: 'Nauka · Lekcje Bento',
-    description: '4 karty teorii i 7 typów zadań CKE z podpowiedziami krok po kroku.',
+    title: 'Lekcje Bento',
+    description: 'Krótka teoria i 7 typów zadań CKE',
     icon: BookOpen,
     toneClass: 'text-[var(--accent-text)] bg-[var(--accent-primary)]/15 border-[var(--accent-primary)]/35',
   },
   {
     id: 'surfer',
-    title: 'Surfer 3D i Mini-Gry',
-    description: 'Szybkie rundy zręcznościowe bez utraty serc, idealna rozgrzewka.',
+    title: 'Surfer 3D i gry',
+    description: 'Szybkie powtórki bez utraty serc',
     icon: Gamepad2,
     toneClass: 'text-[var(--info-text)] bg-[var(--info)]/15 border-[var(--info)]/35',
   },
   {
     id: 'pro',
-    title: 'Pass E8 Pro (opcjonalnie)',
-    description: 'Nielimitowane serca, AI Tutor krok po kroku i pełne arkusze audio.',
+    title: 'Arkusze i AI Tutor',
+    description: 'Wskazówki krok po kroku i tryb Pro',
     icon: Crown,
     toneClass: 'text-[var(--success-text)] bg-[var(--success)]/15 border-[var(--success)]/35',
   },
@@ -363,20 +360,19 @@ export function OnboardingFlow() {
     if (step === 0) return activeSubjectMeta.reaction;
     if (step === 1) {
       if (challengeStatus === 'correct') {
-        return 'Strzał w dziesiątkę! Zgarniasz podgląd +10 monet i +20 XP. Dokładnie tak działa nauka w JASNE E8.';
+        return 'Brawo! +10 monet i +20 XP na dobry start.';
       }
       if (challengeStatus === 'wrong') {
         return activeChallenge.hint;
       }
       if (secondsLeft === 0) {
-        return 'Spokojnie, wybierz odpowiedź w swoim tempie, liczy się dobry tok myślenia!';
+        return 'Spokojnie, wybierz odpowiedź w swoim tempie.';
       }
-      return `Masz ${secondsLeft} s na szybki strzał z przedmiotu ${activeSubjectMeta.label}. Wybierz jedną odpowiedź!`;
+      return 'Krótka rozgrzewka. Wybierz poprawną odpowiedź!';
     }
-    return `Cel ${dailyGoalMinutes} min dziennie ustawiony! Czekają na Ciebie Lekcje Bento, Surfer 3D i Twój plan na E8.`;
+    return `Cel ${dailyGoalMinutes} min dziennie gotowy. Możesz zaczynać!`;
   }, [
     activeChallenge.hint,
-    activeSubjectMeta.label,
     activeSubjectMeta.reaction,
     challengeStatus,
     dailyGoalMinutes,
@@ -456,12 +452,12 @@ export function OnboardingFlow() {
           </div>
         </header>
 
-        {/* Main Workspace: Mobile stacked above-the-fold, Desktop 2-column Gaming Stage */}
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[330px_minmax(0,1fr)] lg:gap-6">
+        {/* Main Workspace: Mobile stacked above-the-fold, Desktop 2-column Stage */}
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[290px_minmax(0,1fr)] lg:gap-6">
           {/* Lumi Companion Stage */}
           <aside
             aria-label="Przewodnik Lumi"
-            className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4 lg:p-5"
+            className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_3px_0_0_var(--border-3d-edge)] sm:p-4 lg:p-5"
           >
             <div className="flex items-center gap-3 lg:flex-col lg:items-center lg:text-center">
               <motion.div
@@ -500,46 +496,14 @@ export function OnboardingFlow() {
               <div className="min-w-0 flex-1 lg:w-full">
                 <div
                   aria-live="polite"
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-left"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-left lg:text-center"
                 >
-                  <p className="text-xs leading-relaxed font-medium text-[var(--text-primary)] sm:text-sm">
+                  <p className="text-xs leading-snug font-semibold text-[var(--text-primary)] sm:text-sm">
                     {lumiSpeech}
                   </p>
                 </div>
               </div>
             </div>
-
-            {/* Live Setup Summary (Desktop + Tablet detail) */}
-            <dl className="mt-4 hidden grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-3.5 sm:grid lg:grid-cols-1 lg:gap-2.5">
-              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
-                <dt className="text-[11px] font-bold text-[var(--text-secondary)]">
-                  Przedmiot
-                </dt>
-                <dd className="truncate text-xs font-extrabold font-display text-[var(--text-primary)] sm:text-sm">
-                  {activeSubjectMeta.label}
-                </dd>
-              </div>
-              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
-                <dt className="text-[11px] font-bold text-[var(--text-secondary)]">
-                  Mini-wyzwanie
-                </dt>
-                <dd className="truncate text-xs font-extrabold font-display text-[var(--text-primary)] sm:text-sm">
-                  {challengeStatus === 'correct' ? (
-                    <span className="text-[var(--success-text)]">Ukończone (+20 XP)</span>
-                  ) : (
-                    <span>Gotowe (15 s)</span>
-                  )}
-                </dd>
-              </div>
-              <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
-                <dt className="text-[11px] font-bold text-[var(--text-secondary)]">
-                  Cel dzienny
-                </dt>
-                <dd className="truncate text-xs font-extrabold font-display tabular-nums text-[var(--text-primary)] sm:text-sm">
-                  {dailyGoalMinutes} min / dzień
-                </dd>
-              </div>
-            </dl>
           </aside>
 
           {/* Interactive Step Card */}
@@ -551,26 +515,20 @@ export function OnboardingFlow() {
               animate={{ opacity: 1, x: 0 }}
               exit={prefersReduced ? undefined : { opacity: 0, x: -10 }}
               transition={prefersReduced ? { duration: 0 } : SPRING_SNAPPY}
-              className="min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-6"
+              className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-6"
             >
               {/* STEP 1: Welcome + Interactive Subject Picker */}
               {step === 0 && (
-                <div className="space-y-4 sm:space-y-5">
-                  <div>
-                    <h1
-                      id="onboarding-heading-0"
-                      data-step={0}
-                      tabIndex={-1}
-                      ref={setHeadingRef}
-                      className="page-heading font-display text-[var(--text-primary)] focus:outline-none"
-                    >
-                      Egzamin Ósmoklasisty w{' '}
-                      <span className="text-[var(--accent-text)]">30 sekund</span>
-                    </h1>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      Wybierz przedmiot na start, rozgrzej się krótkim pytaniem i ustaw dzienny rytm z Lumi.
-                    </p>
-                  </div>
+                <div className="space-y-4">
+                  <h1
+                    id="onboarding-heading-0"
+                    data-step={0}
+                    tabIndex={-1}
+                    ref={setHeadingRef}
+                    className="page-heading font-display text-[var(--text-primary)] focus:outline-none"
+                  >
+                    Wybierz przedmiot na start
+                  </h1>
 
                   <div
                     role="group"
@@ -587,15 +545,15 @@ export function OnboardingFlow() {
                           whileTap={prefersReduced ? undefined : { y: 2 }}
                           transition={SPRING_TACTILE}
                           onClick={() => handleSelectSubject(subject.id)}
-                          className={`flex min-h-[68px] w-full min-w-0 cursor-pointer touch-manipulation select-none items-center gap-3 rounded-2xl border-2 px-3 py-3 text-left transition-[transform,box-shadow,border-color,background-color] duration-150 active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] min-[380px]:px-3.5 ${
+                          className={`flex min-h-[64px] w-full min-w-0 cursor-pointer touch-manipulation select-none items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-150 active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] min-[380px]:px-3.5 ${
                             active
-                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                           }`}
                         >
                           <SubjectBadgeSvg
                             subject={subject.id}
-                            size={44}
+                            size={42}
                             className="shrink-0"
                           />
 
@@ -610,27 +568,27 @@ export function OnboardingFlow() {
 
                           <span
                             aria-hidden="true"
-                            className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${
+                            className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
                               active
                                 ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
                                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-transparent'
                             }`}
                           >
-                            <Check className="h-4 w-4 stroke-[3]" />
+                            <Check className="h-3.5 w-3.5 stroke-[3]" />
                           </span>
                         </motion.button>
                       );
                     })}
                   </div>
 
-                  <div className="space-y-2.5 pt-1">
+                  <div className="space-y-2 pt-1">
                     <TactileButton
                       fullWidth
                       size="lg"
                       onClick={() => goToStep(1)}
                       className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
-                      <span>Start: 15s mini-wyzwanie</span>
+                      <span>Szybka rozgrzewka</span>
                       <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                     </TactileButton>
 
@@ -643,7 +601,7 @@ export function OnboardingFlow() {
                             openTab: selectedSubject !== 'math' ? 'learn' : 'start',
                           })
                         }
-                        className="min-h-[44px] cursor-pointer touch-manipulation rounded-xl px-2.5 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="min-h-[44px] cursor-pointer touch-manipulation rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         Pomiń rozgrzewkę
                       </button>
@@ -654,7 +612,7 @@ export function OnboardingFlow() {
                           soundEngine.play('tap');
                           setLoginModalOpen(true);
                         }}
-                        className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[var(--info-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl px-2 text-xs font-bold text-[var(--info-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Mam już konto</span>
@@ -664,17 +622,17 @@ export function OnboardingFlow() {
                 </div>
               )}
 
-              {/* STEP 2: 15-second Interactive Mini-Challenge */}
+              {/* STEP 2: Interactive Warmup Quiz */}
               {step === 1 && (
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex min-w-0 max-w-full items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] break-words">
+                    <span className="inline-flex min-w-0 max-w-full items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold font-display text-[var(--accent-text)] break-words">
                       {activeChallenge.badge}
                     </span>
 
                     <div
                       aria-label={`Pozostało ${secondsLeft} sekund`}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)] ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold tabular-nums ${
                         challengeStatus === 'correct'
                           ? 'border-[var(--success)]/50 bg-[var(--success)]/15 text-[var(--success-text)]'
                           : secondsLeft <= 5
@@ -685,16 +643,16 @@ export function OnboardingFlow() {
                       <Timer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         {challengeStatus === 'correct'
-                          ? 'Rozwiązane!'
+                          ? 'Gotowe!'
                           : `${secondsLeft}s`}
                       </span>
                     </div>
                   </div>
 
-                  {/* Tactile Countdown Bar */}
+                  {/* Countdown Bar */}
                   <div
                     aria-hidden="true"
-                    className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
                   >
                     <div
                       className={`h-full rounded-full transition-[width] duration-700 ease-linear ${
@@ -713,22 +671,20 @@ export function OnboardingFlow() {
                     />
                   </div>
 
-                  <div>
-                    <h1
-                      id="onboarding-heading-1"
-                      data-step={1}
-                      tabIndex={-1}
-                      ref={setHeadingRef}
-                      className="text-lg font-extrabold font-display leading-snug text-[var(--text-primary)] focus:outline-none sm:text-xl"
-                    >
-                      {activeChallenge.prompt}
-                    </h1>
-                  </div>
+                  <h1
+                    id="onboarding-heading-1"
+                    data-step={1}
+                    tabIndex={-1}
+                    ref={setHeadingRef}
+                    className="text-lg font-extrabold font-display leading-snug text-[var(--text-primary)] focus:outline-none sm:text-xl"
+                  >
+                    {activeChallenge.prompt}
+                  </h1>
 
                   {/* 4 Tactile Answer Tiles */}
                   <div
                     role="group"
-                    aria-label="Odpowiedzi do mini-wyzwania"
+                    aria-label="Odpowiedzi do rozgrzewki"
                     className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2"
                   >
                     {activeChallenge.options.map((option) => {
@@ -757,19 +713,19 @@ export function OnboardingFlow() {
                           }
                           transition={SPRING_TACTILE}
                           onClick={() => handleAnswerOption(option.id)}
-                          className={`flex min-h-[54px] w-full min-w-0 touch-manipulation select-none items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                          className={`flex min-h-[52px] w-full min-w-0 touch-manipulation select-none items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                             isCorrectOption
-                              ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)] shadow-[0_4px_0_0_var(--success-edge)]'
+                              ? 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--success-edge)]'
                               : isWrongPicked
-                                ? 'cursor-not-allowed border-[var(--danger)]/60 bg-[var(--danger)]/10 text-[var(--text-secondary)] opacity-75 shadow-[0_3px_0_0_var(--danger-edge)]'
+                                ? 'cursor-not-allowed border-[var(--danger)]/60 bg-[var(--danger)]/10 text-[var(--text-secondary)] opacity-75 shadow-[0_2px_0_0_var(--danger-edge)]'
                                 : challengeStatus === 'correct'
-                                  ? 'cursor-default border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 text-[var(--text-secondary)] opacity-60 shadow-[0_3px_0_0_var(--border-3d-edge)]'
-                                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                                  ? 'cursor-default border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 text-[var(--text-secondary)] opacity-60 shadow-[0_2px_0_0_var(--border-3d-edge)]'
+                                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                           }`}
                         >
                           <span
                             aria-hidden="true"
-                            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-extrabold font-display ${
+                            className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border text-xs font-extrabold font-display ${
                               isCorrectOption
                                 ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)]'
                                 : isWrongPicked
@@ -778,9 +734,9 @@ export function OnboardingFlow() {
                             }`}
                           >
                             {isCorrectOption ? (
-                              <Check className="h-4 w-4 stroke-[3]" />
+                              <Check className="h-3.5 w-3.5 stroke-[3]" />
                             ) : isWrongPicked ? (
-                              <XCircle className="h-4 w-4" />
+                              <XCircle className="h-3.5 w-3.5" />
                             ) : (
                               option.keycap
                             )}
@@ -794,7 +750,7 @@ export function OnboardingFlow() {
                     })}
                   </div>
 
-                  {/* Instant Dopamine Celebration OR Retry Hint */}
+                  {/* Celebration OR Retry Hint */}
                   <AnimatePresence mode="wait">
                     {challengeStatus === 'correct' && (
                       <motion.div
@@ -804,7 +760,7 @@ export function OnboardingFlow() {
                         initial={prefersReduced ? false : { opacity: 0, y: 8, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         transition={SPRING_BOUNCY}
-                        className="relative overflow-hidden rounded-2xl border-2 border-[var(--success)]/60 bg-[var(--success)]/12 p-3.5 shadow-[0_4px_0_0_var(--success-edge)] sm:p-4"
+                        className="relative overflow-hidden rounded-2xl border-2 border-[var(--success)]/60 bg-[var(--success)]/12 p-3.5 sm:p-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -813,7 +769,7 @@ export function OnboardingFlow() {
                               aria-hidden="true"
                             />
                             <span className="text-sm font-extrabold font-display text-[var(--success-text)]">
-                              Brawo! Bezbłędna odpowiedź
+                              Brawo!
                             </span>
                           </div>
 
@@ -840,10 +796,7 @@ export function OnboardingFlow() {
                         </div>
 
                         <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
-                          {activeChallenge.explanation}{' '}
-                          <span className="text-[var(--text-secondary)]">
-                            (Podgląd nagrody: w aplikacji startujesz ze 120 monetami i 5 sercami).
-                          </span>
+                          {activeChallenge.explanation}
                         </p>
 
                         <div className="mt-3">
@@ -854,7 +807,7 @@ export function OnboardingFlow() {
                             onClick={() => goToStep(2)}
                             className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                           >
-                            <span>Dalej: ustaw cel dzienny</span>
+                            <span>Dalej: cel dzienny</span>
                             <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                           </TactileButton>
                         </div>
@@ -869,7 +822,7 @@ export function OnboardingFlow() {
                         initial={prefersReduced ? false : { opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={SPRING_SNAPPY}
-                        className="rounded-2xl border border-[var(--danger)]/45 bg-[var(--danger)]/10 p-3.5 shadow-[0_3px_0_0_var(--danger-edge)]"
+                        className="rounded-2xl border border-[var(--danger)]/45 bg-[var(--danger)]/10 p-3.5"
                       >
                         <p className="text-xs font-semibold leading-relaxed text-[var(--text-primary)] sm:text-sm">
                           {activeChallenge.hint}
@@ -881,7 +834,7 @@ export function OnboardingFlow() {
                             className="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                           >
                             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>Resetuj pytanie</span>
+                            <span>Spróbuj ponownie</span>
                           </button>
 
                           <button
@@ -889,7 +842,7 @@ export function OnboardingFlow() {
                             onClick={() => goToStep(2)}
                             className="min-h-[44px] cursor-pointer touch-manipulation rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                           >
-                            Przejdź do celu
+                            Pomiń
                           </button>
                         </div>
                       </motion.div>
@@ -903,16 +856,16 @@ export function OnboardingFlow() {
                         onClick={() => goToStep(2)}
                         className="min-h-[44px] cursor-pointer touch-manipulation rounded-xl px-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
-                        Pomiń mini-wyzwanie
+                        Pomiń
                       </button>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* STEP 3: Daily Goal & Ecosystem Plan -> Enter App */}
+              {/* STEP 3: Daily Goal & Start */}
               {step === 2 && (
-                <div className="space-y-4 sm:space-y-5">
+                <div className="space-y-4">
                   <div>
                     <h1
                       id="onboarding-heading-2"
@@ -921,10 +874,10 @@ export function OnboardingFlow() {
                       ref={setHeadingRef}
                       className="page-heading font-display text-[var(--text-primary)] focus:outline-none"
                     >
-                      Twój plan na E8
+                      Ustaw cel dzienny
                     </h1>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      Wybierz codzienny cel, zmienisz go w każdej chwili w Profilu.
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                      Zmienisz go później w Profilu.
                     </p>
                   </div>
 
@@ -944,10 +897,10 @@ export function OnboardingFlow() {
                           whileTap={prefersReduced ? undefined : { y: 2 }}
                           transition={SPRING_TACTILE}
                           onClick={() => handleSelectGoal(goal.minutes)}
-                          className={`relative flex min-h-[84px] min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center justify-center rounded-2xl border-2 px-1.5 py-2.5 text-center transition-[transform,box-shadow,border-color,background-color] duration-150 active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:px-3 ${
+                          className={`relative flex min-h-[82px] min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center justify-center rounded-2xl border-2 px-1.5 py-2.5 text-center transition-[transform,box-shadow,border-color,background-color] duration-150 active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:px-3 ${
                             active
-                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                              ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                           }`}
                         >
                           {goal.recommended && (
@@ -966,44 +919,39 @@ export function OnboardingFlow() {
                     })}
                   </div>
 
-                  {/* Ecosystem Preview: Nauka + Surfer 3D + Pass E8 Pro */}
-                  <div
-                    aria-label="Co czeka na Ciebie w aplikacji"
-                    className="min-w-0 space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3 shadow-[0_3px_0_0_var(--border-3d-edge)] sm:p-3.5"
+                  {/* Compact Feature Strip */}
+                  <ul
+                    aria-label="Co zawiera aplikacja"
+                    className="grid grid-cols-1 gap-2 pt-1"
                   >
-                    <p className="text-xs font-extrabold font-display text-[var(--text-secondary)]">
-                      Co czeka na Ciebie w aplikacji
-                    </p>
-                    <ul className="space-y-2">
-                      {PLAN_PREVIEWS.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <li
-                            key={item.id}
-                            className="flex min-w-0 items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 shadow-[0_2px_0_0_var(--border-3d-edge)]"
+                    {PLAN_PREVIEWS.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <li
+                          key={item.id}
+                          className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3 py-2"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${item.toneClass}`}
                           >
-                            <span
-                              aria-hidden="true"
-                              className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border ${item.toneClass}`}
-                            >
-                              <Icon className="h-4 w-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <strong className="block text-xs font-extrabold font-display text-[var(--text-primary)] break-words sm:text-sm">
-                                {item.title}
-                              </strong>
-                              <p className="mt-0.5 text-xs leading-snug text-[var(--text-secondary)] break-words">
-                                {item.description}
-                              </p>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <strong className="block text-xs font-extrabold font-display text-[var(--text-primary)] break-words sm:text-sm">
+                              {item.title}
+                            </strong>
+                            <p className="text-xs leading-snug text-[var(--text-secondary)] break-words">
+                              {item.description}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
 
                   {/* Primary & Secondary CTAs */}
-                  <div className="space-y-2.5 pt-1">
+                  <div className="space-y-2 pt-1">
                     <TactileButton
                       fullWidth
                       size="lg"
@@ -1018,8 +966,8 @@ export function OnboardingFlow() {
                       <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
                       <span>
                         {selectedSubject === 'math'
-                          ? 'Wejdź i zacznij 1. lekcję'
-                          : `Wejdź do planu: ${activeSubjectMeta.label}`}
+                          ? 'Zacznij teraz'
+                          : `Otwórz plan: ${activeSubjectMeta.label}`}
                       </span>
                     </TactileButton>
 
@@ -1035,7 +983,7 @@ export function OnboardingFlow() {
                       }
                       className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4"
                     >
-                      <span>Otwórz ekran główny Start</span>
+                      <span>Przejdź do ekranu Start</span>
                       <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </TactileButton>
                   </div>
@@ -1077,7 +1025,7 @@ const TOUR_SLIDES = [
     id: 'aitutor',
     title: 'Zadania otwarte i wzory',
     description:
-      'W trakcie nauki możesz odsłonić podpowiedzi lub zajrzeć do Wzorów E8. Ocena zadań otwartych jest symulowana w skali 0–2 pkt.',
+      'W trakcie nauki możesz odsłonić podpowiedzi lub zajrzeć do Wzorów E8. Ocena zadań otwartych jest symulowana w skali od 0 do 2 pkt.',
     icon: Bot,
   },
   {
