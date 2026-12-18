@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave52b-surfer-tests` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`6b541d9`)
+**Gałąź** `feat/wave62a-gameshub-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`594caf2`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -148,7 +148,10 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-50.** W fali 50 oczyszczono teksty gier w `src/data/games/languageGames.ts` i `src/data/games/surferGame.ts` z myślników em-dash oraz zweryfikowano rozgrywkę Surfera na żywo w Chrome (`320 px`, `390 px`, `1440 px`, motywy Dark i Light). W fali 51 w `LumiMathSurferEngine.tsx` usunięto przycinanie `truncate` z przycisków `Schyl` i `Skok` / `Biegnij` na dolnym pokładzie sterowania, wyrównano proporcje przycisków (`flex-1`), zastosowano `whitespace-nowrap`, kompaktowy padding oraz ciaśniejsze odstępy wskaźnika torów (`← ••• →`), dzięki czemu pełne etykiety `↓ Schyl` oraz `↑ Skok` / `↑ Biegnij` mieszczą się bez ucinania i bez poziomego przewijania przy `320 px`, `390 px` i `1440 px`.
 - **FR-51.** W fali 52B wyeksportowano `THEME_PALETTES` oraz `SurferPalette` z `surferRenderer.ts` bez zmiany wartości i dodano testy jednostkowe `node:test` w `src/components/games/engines/surferRenderer.test.ts` obejmujące kompletność palet `dark` i `light` w `THEME_PALETTES`, konwersję LaTeX-a w `plainAnswer`, zarządzanie stałą 24-elementową pulą cząsteczek (`createSurferFxState`, `triggerSurferBurst`, `updateSurferFx`, w tym `reducedMotion`) oraz symetryczne pozycjonowanie torów w `SurferCanvasRenderer.getPlayerScreenPosition` na szerokościach `320 px`, `390 px` i `1440 px`.
 
-- **FR-52.** **Full-Screen Native Mobile Game Architecture:** na mobile `GameEngineHost.tsx` renderuje pełnoekranową scenę gry `full-bleed` o wysokości `100dvh`. `LumiMathSurferEngine.tsx` nakłada na scenę canvas sterowanie kierunkowe w stylu Subway Surfers oraz pływający HUD; nakładki respektują `env(safe-area-inset-top)`, `env(safe-area-inset-right)`, `env(safe-area-inset-bottom)` i `env(safe-area-inset-left)`, zachowując dotykowe cele i brak przewijania poziomego. Testy `surferMotion.test.ts` obejmują szybkie zmiany toru i skoki na proporcjach mobilnych.
+- **FR-52.** **Fale 53–54 · pełnoekranowy natywny tryb gry na mobile:** na mobile `GameEngineHost.tsx` renderuje pełnoekranowy tryb gry `full-bleed` o wysokości `100dvh` dla silników `LumiMathSurferEngine`, `MemoryMatchEngine` i `SpeedSwipeEngine`. Nakładki sterowania i pływający HUD respektują `env(safe-area-inset-top)`, `env(safe-area-inset-right)`, `env(safe-area-inset-bottom)` i `env(safe-area-inset-left)`, zachowując dotykowe cele i brak przewijania poziomego. W `LessonView` i `TaskRunner` działa tryb skupienia na mobile.
+- **FR-53.** **Fala 55 · code-splitting:** `next/dynamic` dzieli kod w `AppShell.tsx` i `GameEngineHost.tsx`. First Load JS strony `/` spada z `824 kB` do `552 kB` (−33%).
+- **FR-54.** **Fale 56A+57 · haptyka i lejek Pro:** adapter haptyki `src/lib/haptics.ts` razem z `localStateRepo.ts` i przełącznikiem w `ProfileShopView.tsx`. Spójny lejek `Pass E8 Pro` (`29 zł/mc`) i kodu pilotowego `J8-` w całej aplikacji, w tym w `/pro` i `LessonTutorChatSheet.tsx`.
+- **FR-55.** **Fala 59 · hero ekranu Start:** `StartView.tsx` pokazuje 1-klikowy hero „Następny krok” nad zgięciem przy `320×568`, a `StartStreakPanel` i `DailyChallengesCard` są podporządkowane.
 
 ## Kryteria sukcesu
 
