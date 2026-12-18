@@ -601,8 +601,8 @@ export function RankingView() {
           <h1 className="page-heading">Ranking ósmoklasistów</h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
             {isCloudMode
-              ? 'Najlepsi uczniowie przygotowujący się do egzaminu ósmoklasisty. Kolejność wyznacza liczba XP.'
-              : 'Zobacz swój wynik na tle przykładowych graczy. Punkty E8 łączą XP, serię dni i skuteczność.'}
+              ? 'Top uczniów przed E8'
+              : 'Twoje punkty vs gracze'}
           </p>
         </div>
 
