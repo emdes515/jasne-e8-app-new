@@ -17,7 +17,7 @@ import { contentRegistry, SUBJECT_CHAPTERS } from './contentRegistry';
 
 const ContentRegistry = contentRegistry.constructor as new () => typeof contentRegistry;
 
-test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych samych 78 zadań PL i EN', async () => {
+test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych samych 90 zadań PL i EN', async () => {
   const registry = new ContentRegistry();
   const chapters = mock.method(contentPackService, 'loadChapterPack', async () => {
     throw new Error('HTTP 402');
@@ -59,7 +59,7 @@ test('Po błędzie pobierania lekcje, powtórki i egzamin korzystają z tych sam
         }
       }
     }
-    assert.equal(ids.size, 78);
+    assert.equal(ids.size, 90);
     assert.deepEqual([...answers].sort(), ['A', 'B', 'C', 'D']);
     const savedId = 'local:eng_ch01:check';
     assert.equal(registry.getTaskById(savedId)?.subjectId, 'english');

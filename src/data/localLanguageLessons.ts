@@ -289,6 +289,35 @@ const POL_CH01: LocalTaskSeed[] = [
       maxWords: 300,
     },
   },
+  {
+    tag: 'czytanie_postawa',
+    prompt: 'Przeczytaj fragment i wybierz poprawne dokończenie zdania: Z tekstu wynika, że Franek',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:pol_ch01:08',
+      title: 'Pożyczony rower',
+      text: 'Franek pożyczył od Julka rower na jedno popołudnie. Przy moście skręcił w gruntową drogę i przebił dętkę o kawałek szkła. Pierwsza myśl była prosta: zostawić rower w krzakach i powiedzieć, że ktoś go ukradł. Przez kilka minut stał nad kołem i słuchał, jak woda szumi pod mostem. Potem poprowadził rower do warsztatu na rogu, oddał swoje kieszonkowe za naprawę i dopiero wtedy poszedł do Julka. Opowiedział mu wszystko od początku.',
+      source: 'tekst własny ćwiczeniowy',
+    },
+    options: [
+      ['A', 'mimo pokusy kłamstwa naprawił szkodę i powiedział prawdę.'],
+      ['B', 'ukrył rower i obwinił nieznajomego o kradzież.'],
+      ['C', 'zostawił uszkodzony rower przy moście i wrócił do domu.'],
+      ['D', 'zażądał od Julka zwrotu pieniędzy za naprawę.'],
+    ],
+    correctAnswer: 'A',
+    steps: [
+      'Pokusa kłamstwa pojawia się w zdaniu o ukryciu roweru w krzakach.',
+      'Franek jednak odprowadza rower do warsztatu, płaci z własnych pieniędzy i opowiada Julkowi całą historię.',
+    ],
+    finalAnswer: 'A — Franek naprawił szkodę i przyznał się Julkowi.',
+    hints: [
+      'Sprawdź, co bohater zrobił po chwili namysłu, a nie co przyszło mu do głowy na początku.',
+      'Pomysł z kradzieżą to tylko pierwsza myśl: tekst nie mówi, że Franek go zrealizował.',
+      'Odrzuć odpowiedzi, które przeczą ostatnim zdaniom fragmentu.',
+    ],
+    difficulty: 2,
+  },
 ];
 
 const POL_CH02: LocalTaskSeed[] = [
@@ -439,6 +468,38 @@ const POL_CH02: LocalTaskSeed[] = [
     ],
     difficulty: 2,
   },
+  {
+    tag: 'zemsta_dowod',
+    prompt: 'Przeczytaj fragment. Które zdanie z tekstu dowodzi, że Papkin jest tchórzem?',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:pol_ch02:07',
+      title: 'Przechwałki Papkina',
+      text:
+        'Papkin przechwalał się przed Cześnikiem swoją odwagą i opowiadał o wojennych wyczynach. Gdy tylko za drzwiami ktoś zastukał, zbladł i schował się za stołem. Cześnik w tym czasie przeglądał listę swoich krzywd. Dyndalski wnosił do izby świeżo upieczony chleb.',
+      source: 'tekst własny na motywach „Zemsty” Aleksandra Fredry',
+    },
+    options: [
+      ['A', 'Papkin przechwalał się przed Cześnikiem swoją odwagą i opowiadał o wojennych wyczynach.'],
+      ['B', 'Gdy tylko za drzwiami ktoś zastukał, zbladł i schował się za stołem.'],
+      ['C', 'Cześnik w tym czasie przeglądał listę swoich krzywd.'],
+      ['D', 'Dyndalski wnosił do izby świeżo upieczony chleb.'],
+    ],
+    correctAnswer: 'B',
+    specializedMode: 'text_evidence',
+    steps: [
+      'Tchórzostwo widać w zachowaniu bohatera w chwili zagrożenia, a nie w jego słowach.',
+      'Zbladnięcie i ukrycie się za stołem po zwykłym stukaniu to czyn człowieka, który się boi.',
+      'Pierwsze zdanie pokazuje przechwałki, więc działa jako kontrast, a nie dowód tchórzostwa.',
+    ],
+    finalAnswer: 'B — Papkin blednie i chowa się za stołem.',
+    hints: [
+      'Szukaj zdania o reakcji Papkina, a nie o tym, co on mówi.',
+      'Przechwałki i prawdziwa odwaga to dwie różne rzeczy: sprawdź, które zdanie opisuje zachowanie w razie niebezpieczeństwa.',
+      'Zdania o Cześniku i Dyndalskim dotyczą innych postaci.',
+    ],
+    difficulty: 2,
+  },
 ];
 
 const POL_CH03: LocalTaskSeed[] = [
@@ -555,6 +616,36 @@ const POL_CH03: LocalTaskSeed[] = [
       'Nie pomyl dowódcy zbójcerzy z kasztelanem.',
       'Zatwierdź dopiero wtedy, gdy sekwencja P/F ma tyle liter, ile zdań.',
     ],
+  },
+  {
+    tag: 'czytanie_cecha_bohatera',
+    prompt: 'Przeczytaj fragment. Jaką cechę bohaterki najlepiej pokazuje jej zachowanie na kładce?',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:pol_ch03:06',
+      title: 'Kładka nad jeziorem',
+      text: 'Mia stała na brzegu jeziora i patrzyła, jak mgła zasłania drugą stronę. Mapa od dziadka kończyła się dokładnie w tym miejscu. Nie miała łodzi ani latarki, tylko kompas i chleb na jeden dzień. Weszła na kładkę z desek, które trzeszczały pod jej stopami. Ostatnia deska była mokra i śliska, ale Mia nie zawróciła. Gdy dotarła na przeciwny brzeg, mgła zaczęła się rozpraszać.',
+      source: 'tekst własny ćwiczeniowy',
+    },
+    options: [
+      ['A', 'Lekkomyślność, bo nie obchodzi jej, co się stanie.'],
+      ['B', 'Strach, który każe jej uciekać do domu.'],
+      ['C', 'Determinację, bo idzie dalej mimo trudnych warunków.'],
+      ['D', 'Zazdrość o kogoś, kto przeszedł tędy przed nią.'],
+    ],
+    correctAnswer: 'C',
+    steps: [
+      'Cechę bohatera wnioskujemy z jego czynów w trudnej sytuacji.',
+      'Mia ma mało zapasów, kładka trzeszczy i jest śliska, a mimo to „nie zawróciła”.',
+      'Tekst nie wspomina o zazdrości ani o ucieczce, a bohaterka ma ze sobą kompas i mapę, więc nie działa bezmyślnie.',
+    ],
+    finalAnswer: 'C — Mia pokazuje determinację, bo nie zawraca mimo trudności.',
+    hints: [
+      'Cechę poznajesz po tym, co bohaterka robi, gdy jest trudno.',
+      'Zwróć uwagę na zdanie z negacją „nie zawróciła”.',
+      'Odrzuć cechy, o których fragment w ogóle nie wspomina.',
+    ],
+    difficulty: 2,
   },
 ];
 
@@ -675,6 +766,34 @@ const POL_CH04: LocalTaskSeed[] = [
     ],
     difficulty: 1,
   },
+  {
+    tag: 'personifikacja_uzasadnienie',
+    prompt: 'Przeczytaj zdanie: „Wiatr szeptał jej do ucha o dawnych czasach”. Wybierz nazwę środka stylistycznego, a potem uzasadnienie.',
+    kind: 'choice_with_reason',
+    options: [
+      ['A', 'porównanie'],
+      ['B', 'ożywienie (personifikacja)'],
+      ['C', 'epitet'],
+    ],
+    reasons: [
+      ['1', 'bo wiatr został zestawiony z człowiekiem za pomocą słowa „jak”.'],
+      ['2', 'bo wiatrowi przypisano czynność właściwą człowiekowi: szeptanie do ucha.'],
+      ['3', 'bo zdanie zawiera przymiotnik, który określa rzeczownik.'],
+    ],
+    correctAnswer: 'B2',
+    steps: [
+      'Ożywienie polega na przypisaniu cech lub czynności człowieka zjawisku, przedmiotowi albo zwierzęciu.',
+      'Wiatr nie może szeptać, więc to cecha ludzka przeniesiona na zjawisko przyrody.',
+      'W zdaniu nie ma słowa „jak”, więc to nie porównanie, i nie ma przymiotnika przy rzeczowniku, więc to nie epitet.',
+    ],
+    finalAnswer: 'B2 — wiatrowi przypisano ludzką czynność, więc to ożywienie.',
+    hints: [
+      'Zapytaj, czy wiatr może naprawdę szeptać.',
+      'Porównanie zawsze ma łącznik, na przykład „jak” albo „niczym”.',
+      'Dopasuj uzasadnienie do wybranej nazwy środka.',
+    ],
+    difficulty: 2,
+  },
 ];
 
 const POL_CH05: LocalTaskSeed[] = [
@@ -792,6 +911,29 @@ const POL_CH05: LocalTaskSeed[] = [
       'Przypomnij sobie pytania: ile? który z kolei? ile razy?',
       'Zwróć uwagę na końcówki porządkowe (-szy, -ty).',
       'Zbiorowe łączą się z rzeczownikami typu „dzieci”.',
+    ],
+    difficulty: 2,
+  },
+  {
+    tag: 'fleksja_prawda_falsz',
+    prompt: 'Zdecyduj, czy zdania o częściach mowy i ich odmianie są prawdziwe (P), czy fałszywe (F).',
+    kind: 'true_false_multi',
+    statements: [
+      'W zdaniu „Czytam książkę” wyraz „książkę” występuje w bierniku.',
+      'Wyraz „dobrze” jest przysłówkiem i odmienia się przez przypadki.',
+      'Rzeczownik „oczy” w zdaniu „Mam niebieskie oczy” jest w liczbie mnogiej.',
+      'Wyraz „pływając” to imiesłów przymiotnikowy czynny.',
+    ],
+    correctAnswer: 'PFPF',
+    steps: [
+      'Pytanie „czytam co?” prowadzi do biernika; „oczy” to liczba mnoga od „oko”.',
+      'Przysłówek jest nieodmienny, a „pływając” to imiesłów przysłówkowy współczesny, bo odpowiada na pytanie „jak?”.',
+    ],
+    finalAnswer: 'Sekwencja: P, F, P, F.',
+    hints: [
+      'Do każdego zdania ułóż pytanie przypadka: kogo? co?, komu? czemu? i tak dalej.',
+      'Uważaj: przysłówki nie odmieniają się przez przypadki ani liczby.',
+      'Imiesłów zakończony na „-ąc” to imiesłów przysłówkowy współczesny.',
     ],
     difficulty: 2,
   },
@@ -1090,6 +1232,38 @@ const POL_CH07: LocalTaskSeed[] = [
       maxWords: 80,
     },
   },
+  {
+    tag: 'ogloszenie_dowod',
+    prompt: 'Przeczytaj ogłoszenie. Które zdanie z tekstu informuje, co uczestnik warsztatów musi zabrać ze sobą?',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:pol_ch07:08',
+      title: 'Warsztaty fotograficzne',
+      text:
+        'Szkolne Koło Fotograficzne zaprasza uczniów klas piątych i starszych na warsztaty w sobotę w sali 12. Zajęcia zaczynają się o 10.00 i trwają dwie godziny. Uczestnicy powinni zabrać własny aparat lub telefon. Zapisy przyjmuje pani Nowak do piątku w bibliotece szkolnej. Udział jest bezpłatny.',
+      source: 'tekst własny ćwiczeniowy',
+    },
+    options: [
+      ['A', 'Zajęcia zaczynają się o 10.00 i trwają dwie godziny.'],
+      ['B', 'Zapisy przyjmuje pani Nowak do piątku w bibliotece szkolnej.'],
+      ['C', 'Uczestnicy powinni zabrać własny aparat lub telefon.'],
+      ['D', 'Udział jest bezpłatny.'],
+    ],
+    correctAnswer: 'C',
+    specializedMode: 'text_evidence',
+    steps: [
+      'Szukasz informacji o przedmiotach, które trzeba przynieść, a nie o czasie, zapisach czy opłacie.',
+      'Zdanie z czasownikiem „zabrać” mówi wprost o aparacie lub telefonie.',
+      'Pozostałe zdania podają godzinę, miejsce zapisów i warunki udziału.',
+    ],
+    finalAnswer: 'C — uczestnicy mają zabrać własny aparat lub telefon.',
+    hints: [
+      'Zadanie pyta o przedmiot, więc szukaj rzeczownika, który coś nazywa.',
+      'Czas trwania, zapisy i opłata to inne informacje z ogłoszenia.',
+      'Sprawdź czasownik: który wyraz oznacza „przynieść ze sobą”?',
+    ],
+    difficulty: 1,
+  },
 ];
 
 const ENG_CH01: LocalTaskSeed[] = [
@@ -1385,6 +1559,32 @@ const ENG_CH02: LocalTaskSeed[] = [
     ],
     difficulty: 2,
   },
+  {
+    tag: 'porownania_plakat',
+    prompt: 'Na plakacie w kinie czytasz:\n„Tickets are cheaper on Tuesday than at the weekend.”\nWybierz zdanie zgodne z plakatem, a potem uzasadnienie.',
+    kind: 'choice_with_reason',
+    options: [
+      ['A', 'Tickets cost more on Tuesday.'],
+      ['B', 'Tickets cost less on Tuesday.'],
+      ['C', 'Tickets cost the same every day.'],
+    ],
+    reasons: [
+      ['1', 'bo „cheaper than” oznacza „tańszy niż”, więc cena we wtorek jest niższa.'],
+      ['2', 'bo „than” wprowadza przyczynę, a nie porównanie.'],
+    ],
+    correctAnswer: 'B1',
+    steps: [
+      '„Cheaper” to stopień wyższy od „cheap”, a „than” łączy dwie porównywane rzeczy.',
+      'Skoro bilety są tańsze we wtorek niż w weekend, we wtorek płacimy mniej.',
+    ],
+    finalAnswer: 'B1 — „cheaper than” oznacza niższą cenę we wtorek.',
+    hints: [
+      'Zwróć uwagę na końcówkę „-er” i słowo „than”.',
+      'Czy „cheaper” znaczy „droższy”, czy „tańszy”?',
+      'Dopasuj uzasadnienie do wybranego zdania.',
+    ],
+    difficulty: 1,
+  },
 ];
 
 const ENG_CH03: LocalTaskSeed[] = [
@@ -1539,6 +1739,63 @@ const ENG_CH03: LocalTaskSeed[] = [
     ],
     difficulty: 2,
   },
+  {
+    tag: 'czat_pozyczanie',
+    prompt: 'Read the chat. When will Tom give the calculator back?',
+    kind: 'single_choice',
+    specializedMode: 'dialogue_reply',
+    dialogueContext: [
+      { speaker: 'Tom', line: 'Hi! Could you lend me your calculator for tomorrow’s test?' },
+      { speaker: 'You', line: 'Sure, but I need it back by Friday.' },
+      { speaker: 'Tom', line: 'No problem. I’ll give it back to you right after the test.' },
+    ],
+    glossary: [
+      { term: 'lend', pl: 'pożyczyć komuś' },
+      { term: 'calculator', pl: 'kalkulator' },
+      { term: 'give back', pl: 'oddać' },
+    ],
+    options: [
+      ['A', 'Before the test.'],
+      ['B', 'On Friday evening.'],
+      ['C', 'Right after the test.'],
+      ['D', 'He will keep it.'],
+    ],
+    correctAnswer: 'C',
+    steps: [
+      'Tom prosi o pożyczenie kalkulatora na jutrzejszy test.',
+      'W ostatniej wypowiedzi mówi: „I’ll give it back to you right after the test”, czyli oddaje go zaraz po teście.',
+    ],
+    finalAnswer: 'C — Tom odda kalkulator zaraz po teście.',
+    hints: [
+      'Szukaj odpowiedzi w ostatniej wypowiedzi Toma.',
+      'Piątek to termin, który podaje druga osoba, a nie obietnica Toma.',
+      'Wyrażenie „give back” znaczy „oddać”.',
+    ],
+    difficulty: 1,
+  },
+  {
+    tag: 'phrasal_verbs_prawda_falsz',
+    prompt: 'Zdecyduj, czy tłumaczenia czasowników złożonych są prawdziwe (P), czy fałszywe (F).',
+    kind: 'true_false_multi',
+    statements: [
+      '„Look after your little brother” oznacza „szukaj swojego młodszego brata”.',
+      '„Turn off the light” oznacza „wyłącz światło”.',
+      '„Give up” oznacza „kontynuować mimo trudności”.',
+      '„Wake up” oznacza „obudzić się”.',
+    ],
+    correctAnswer: 'FPFP',
+    steps: [
+      '„Look after” to „opiekować się”, a „look for” to „szukać”.',
+      '„Turn off” to „wyłączyć”, a „wake up” to „obudzić się”; „give up” to „poddać się”.',
+    ],
+    finalAnswer: 'Sekwencja: F, P, F, P.',
+    hints: [
+      'Przy czasownikach złożonych liczy się przyimek, bo zmienia znaczenie.',
+      'Nie tłumacz słowo w słowo: „look after” nie znaczy „patrzeć za”.',
+      'Sprawdź, czy sekwencja ma cztery litery.',
+    ],
+    difficulty: 2,
+  },
 ];
 
 const ENG_CH04: LocalTaskSeed[] = [
@@ -1656,6 +1913,29 @@ const ENG_CH04: LocalTaskSeed[] = [
       'Przysłówki częstotliwości stawiaj przed czasownikiem głównym.',
       'Zachowaj frazę go to bed w całości.',
       'Odrzuć zdania z przeniesionym czasownikiem na koniec.',
+    ],
+    difficulty: 2,
+  },
+  {
+    tag: 'poprawnosc_zdan',
+    prompt: 'Zdecyduj, czy zdania są poprawne gramatycznie (P), czy zawierają błąd (F).',
+    kind: 'true_false_multi',
+    statements: [
+      '„Where did you go yesterday?”',
+      '„What you are doing?”',
+      '„She is good in maths.”',
+      '„He enjoys playing football.”',
+    ],
+    correctAnswer: 'PFFP',
+    steps: [
+      'W pytaniu po słowie pytającym stawiamy operator „did” lub „are” przed podmiotem: „What are you doing?”.',
+      'Mówimy „good at”, nie „good in”, a po „enjoy” używamy formy z „-ing”.',
+    ],
+    finalAnswer: 'Sekwencja: P, F, F, P.',
+    hints: [
+      'W pytaniach po słowie pytającym zwykle następuje operator, a dopiero potem podmiot.',
+      'Przyimek często jest związany z przymiotnikiem: good at, interested in.',
+      'Po czasowniku „enjoy” następuje forma z „-ing”.',
     ],
     difficulty: 2,
   },
@@ -1863,6 +2143,35 @@ const ENG_CH05: LocalTaskSeed[] = [
     ],
     difficulty: 2,
   },
+  {
+    tag: 'reading_library_hours',
+    prompt: 'Read the text and choose the correct answer: Why did the head teacher keep the new library hours?',
+    kind: 'single_choice',
+    passage: {
+      id: 'passage:eng_ch05:09',
+      title: 'A longer day in the library',
+      text: 'The school library used to close at four o’clock, so most students could never use it after lessons. In September, a group of pupils asked the head teacher to keep it open until six. She agreed to a trial: if at least twenty students came each day for a month, the new hours would stay. By the end of October, the library had an average of thirty visitors a day. Some students came to study, others just to read comics or play chess. The head teacher announced that the library would stay open until six for the whole year.',
+      source: 'practice text',
+    },
+    options: [
+      ['A', 'The teachers wanted a quiet room for meetings.'],
+      ['B', 'The library bought new comics and chess sets.'],
+      ['C', 'The pupils paid for extra staff.'],
+      ['D', 'More students came than the head teacher had asked for.'],
+    ],
+    correctAnswer: 'D',
+    steps: [
+      'The head teacher’s condition was at least twenty students a day.',
+      'The library had an average of thirty visitors, so the condition was met, and the new hours stayed.',
+    ],
+    finalAnswer: 'D — the library had more visitors than the required twenty.',
+    hints: [
+      'Find the condition the head teacher set for the trial.',
+      'Compare the number in the condition with the number of actual visitors.',
+      'Reject options with facts the text does not mention.',
+    ],
+    difficulty: 2,
+  },
 ];
 
 const ENG_CH06: LocalTaskSeed[] = [
@@ -2039,6 +2348,40 @@ const ENG_CH06: LocalTaskSeed[] = [
       minWords: 50,
       maxWords: 120,
     },
+  },
+  {
+    tag: 'czat_przeprosiny',
+    prompt: 'Read the chat. What does Ola offer to do?',
+    kind: 'single_choice',
+    specializedMode: 'dialogue_reply',
+    dialogueContext: [
+      { speaker: 'Ola', line: 'I’m really sorry I missed your party. I had to look after my little brother.' },
+      { speaker: 'You', line: 'No worries. We can celebrate again next week.' },
+      { speaker: 'Ola', line: 'Great idea! Shall I bring a cake?' },
+    ],
+    glossary: [
+      { term: 'look after', pl: 'opiekować się' },
+      { term: 'no worries', pl: 'nie ma sprawy' },
+      { term: 'Shall I…?', pl: 'Czy mam…? (propozycja)' },
+    ],
+    options: [
+      ['A', 'To bring a cake next week.'],
+      ['B', 'To look after Your little brother.'],
+      ['C', 'To cancel the party.'],
+      ['D', 'To buy You a present.'],
+    ],
+    correctAnswer: 'A',
+    steps: [
+      'Ola przeprasza za nieobecność i dostaje zaproszenie na kolejne świętowanie.',
+      '„Shall I bring a cake?” to propozycja z jej strony: oferuje przyniesienie ciasta.',
+    ],
+    finalAnswer: 'A — Ola proponuje, że przyniesie ciasto.',
+    hints: [
+      'Szukaj formy „Shall I…?”, która służy do składania propozycji.',
+      'Opieka nad bratem dotyczy Oli, a nie rozmówcy.',
+      'Odrzuć odpowiedzi o odwołaniu przyjęcia i prezencie: Ola o nich nie mówi.',
+    ],
+    difficulty: 1,
   },
 ];
 

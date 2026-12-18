@@ -35,7 +35,7 @@ test('13 działów PL/EN ma po co najmniej 5 lokalnych zadań zapasowych', () =>
     );
   }
   assert.equal(Object.keys(LOCAL_LANGUAGE_FALLBACK_TASKS).length, EXPECTED_CHAPTERS.length);
-  assert.equal(allTasks().length, 78);
+  assert.equal(allTasks().length, 90);
 });
 
 test('każde zadanie ma unikalne ID, origin jasne_original i niepuste wskazówki', () => {
@@ -124,7 +124,7 @@ test('zadania czytania mają niepusty fragment, a pisemne rubrykę — w każdym
   const passageTasks = allTasks().filter(([, task]) => task.passage);
   const writingTasks = allTasks().filter(([, task]) => task.writingRubric);
 
-  assert.equal(passageTasks.length, 5, 'oczekiwano 5 zadań czytania ze fragmentem');
+  assert.equal(passageTasks.length, 10, 'oczekiwano 10 zadań czytania ze fragmentem');
   assert.equal(writingTasks.length, 4, 'oczekiwano 4 zadań pisemnych z rubryką');
 
   for (const [, task] of passageTasks) {
@@ -181,10 +181,10 @@ test('zadania słuchania mają nagranie i transkrypcję — po jednym w 3 dział
 test('zadania specjalistyczne mają spójny kontekst (text_evidence, dialogue_reply, glossary)', () => {
   const specialized = allTasks().filter(([, task]) => task.specializedMode);
 
-  assert.equal(specialized.length, 2, 'oczekiwano 2 zadań z trybem specjalistycznym');
+  assert.equal(specialized.length, 6, 'oczekiwano 6 zadań z trybem specjalistycznym');
 
   const textEvidence = specialized.filter(([, task]) => task.specializedMode === 'text_evidence');
-  assert.equal(textEvidence.length, 1);
+  assert.equal(textEvidence.length, 3);
   for (const [, task] of textEvidence) {
     assert.equal(task.subjectId, 'polish', 'text_evidence jest trybem polskim');
     assert.ok(task.passage, `${task.id}: text_evidence bez fragmentu`);
@@ -196,7 +196,7 @@ test('zadania specjalistyczne mają spójny kontekst (text_evidence, dialogue_re
   }
 
   const dialogueReply = specialized.filter(([, task]) => task.specializedMode === 'dialogue_reply');
-  assert.equal(dialogueReply.length, 1);
+  assert.equal(dialogueReply.length, 3);
   for (const [, task] of dialogueReply) {
     assert.equal(task.subjectId, 'english', 'dialogue_reply jest trybem angielskim');
     assert.ok(
