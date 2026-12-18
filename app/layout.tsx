@@ -45,6 +45,7 @@ const initializeTheme = `(() => {
 })();`;
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: dark)', color: '#080C16' },
     { media: '(prefers-color-scheme: light)', color: '#FAF8F2' },

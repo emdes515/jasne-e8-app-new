@@ -8,6 +8,7 @@ import {
   Bookmark,
   CheckCircle2,
   ChevronDown,
+  Coins,
   Flame,
   Lightbulb,
   ShieldAlert,
@@ -201,6 +202,7 @@ export function TaskResult({
   headingRef,
   outcome,
   xpAwarded,
+  coinsEarned = 0,
   comboMultiplier = 1,
   loadout,
   userAnswer,
@@ -217,6 +219,8 @@ export function TaskResult({
   headingRef: Ref<HTMLHeadingElement>;
   outcome: TaskEvalOutcome;
   xpAwarded: number;
+  /** Opcjonalnie: monety zdobyte za to zadanie (brak lub 0 ukrywa plakietkę). */
+  coinsEarned?: number;
   comboMultiplier?: number;
   loadout?: LumiLoadout;
   userAnswer?: string;
@@ -287,6 +291,15 @@ export function TaskResult({
                   >
                     <Sparkles size={12} aria-hidden="true" />
                     +{xpAwarded} XP
+                  </span>
+                )}
+                {coinsEarned > 0 && (
+                  <span
+                    className="inline-flex min-h-7 items-center gap-1 rounded-full border border-[var(--accent-primary)]/60 bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs font-extrabold font-display text-[var(--accent-text)] tabular-nums shadow-[0_2px_0_var(--accent-primary-edge)]"
+                    aria-label={`Zdobyto ${coinsEarned} monet`}
+                  >
+                    <Coins size={12} aria-hidden="true" />
+                    +{coinsEarned}
                   </span>
                 )}
               </div>

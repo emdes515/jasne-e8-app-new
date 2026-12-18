@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave33b-zero403-sheets-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`945d741`)
+**Gałąź** `feat/wave35b-pwa-capacitor-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`f37e161`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -9,7 +9,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 ### 1. Uczeń wraca do nauki (P1)
 
 1. Uczeń wybiera przedmiot, otwiera lekcję i przerywa ją na karcie teorii. Po powrocie „Następny krok” na ekranie Start pozwala wznowić lekcję.
-2. Po przejściu przez cztery karty uczeń rozwiązuje zadania. W lekcji matematyki z rozgrzewką może wcześniej połączyć pary bez utraty serc.
+2. Po przejściu przez cztery karty uczeń rozwiązuje zadania. W lekcji matematyki z rozgrzewką może wcześniej połączyć pary bez utraty serc. Po sprawdzeniu odpowiedzi odczytuje wynik z karty i widzi odznakę, jeśli zdobył XP.
 3. Jeżeli nie ma rozpoczętej rekomendowanej lekcji, uczeń z błędami otrzymuje skrót do powtórki. Przy pustym Banku błędów widzi propozycję rundy Surfera.
 
 4. Po dwóch trafieniach uczeń widzi serię. Po lekcji sprawdza w Lidze XP, ile brakuje mu do awansu. Gdy wyczerpie darmowe pytania do Lumi, może porównać plany lub przejść do wpisania kodu w Profilu.
@@ -107,7 +107,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **Arkusz** wskazuje zadania po identyfikatorach. Próba ucznia przechowuje tryb, przedmiot i wynik.
 - **Sesja Surfera** łączy gracza z parametrami biegu i rozliczeniem. Statystyki gier obejmują również treningi.
 
-#### Zmiany w falach 27–30B
+#### Zmiany w falach 27–34B
 
 - **FR-27.** W lekcji kolejne poprawne odpowiedzi uruchamiają oznaczenia „Seria x2”, „Seria x3” i „Seria x4+”. Błąd lub 90 sekund bez odpowiedzi kończy serię. Baner „Twoja liga XP” w rankingu pokazuje postęp i brakujące XP dla pięciu rang. Progi to Nowicjusz E8 (0), Tropiciel (500), Taktyk (1500), Mistrz E8 (3500) i Legenda E8 (7000). Na ostatnim poziomie uczeń widzi pełny pasek i potwierdzenie najwyższej rangi. Przycisk prowadzi do Nauki.
 - **FR-28.** Gość widzi wskazówkę i zachętę do logowania. Zalogowany uczeń na darmowym planie ma trzy pytania do Lumi dziennie. Po odpowiedzi HTTP 403 z kodem `pro_required` komponent `LessonTutorChatSheet` pokazuje kartę Pass E8 Pro. Uczeń może wpisać kod w Profilu lub otworzyć `/pro`, porównać plany i przejść do zapisu na listę oczekujących.
@@ -118,6 +118,10 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-31A.** W obu motywach elementy interaktywne siedmiu silników gier (`MemoryMatchEngine`, `SpeedSwipeEngine`, `ErrorHuntEngine`, `PairConnectEngine`, `StepBuilderEngine`, `QuickCalculationGridEngine` i `TimelineAxisEngine`) wykorzystują `box-shadow` do rysowania krawędzi 3D. Ten sam wzorzec obejmuje wagę i oś liczbową w `InteractiveScaleAndAxisEngine`. Lista komponentów obejmuje także ćwiczenia spoza katalogu opisanego w FR-09.
 - **FR-32B.** Wariant `secondary` komponentu `TactileButton` ma dolną krawędź 3 px. Po naciśnięciu przycisk przesuwa się o 2 px w dół, a krawędź maleje do 1 px. W `OpenWorkInput` wybrana zakładka sposobu pracy („Odręcznie”, „Klawiatura” lub „Zdjęcie”) pozostaje w pozycji wciśniętej. Pozostałe dostępne zakładki mają krawędź 3 px.
 
+- **FR-33A.** W `ProfileShopView` obie zakładki mają co najmniej 46 px wysokości. Przy szerokości 320 px etykiety „Profil” i „Sklep Lumi” mieszczą się w całości w jednym wierszu. Licznik monet na zakładce sklepu pojawia się od 380 px.
+- **FR-33B.** Gdy działy i paczka arkuszy `cke_sheets_math` ładują się równolegle, pierwszy odczyt sprawdza dostęp do Firestore dla obu rodzajów paczek. Po odmowie pozostałe żądania korzystają z dostępnych danych lokalnych. Po potwierdzeniu dostępu każde pobiera własną paczkę.
+- **FR-34B.** Karta wyniku 3D w `TaskResult` ma dolny cień o wysokości 3 px. Nagłówek i kolor rozróżniają poprawną odpowiedź, odpowiedź do poprawy, częściowe punkty i porównanie z kluczem bez oceny. Odznaka „+N XP” pojawia się wyłącznie dla `xpAwarded > 0`. Czytnik ekranu odczytuje liczbę zdobytych punktów doświadczenia.
+
 ## Kryteria sukcesu
 
 ### Mierzalne wyniki
@@ -127,15 +131,19 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **SC-03.** Katalog pokazuje 3 gry na matematyce, 6 na polskim i 5 na angielskim. Po powrocie do gry na tym samym urządzeniu uczeń widzi wybrany poziom.
 - **SC-04.** Na obu tablicach drugi użytkownik widzi zamaskowany profil piętnastolatka. Trening z wyższym wynikiem nie zastępuje zweryfikowanego rekordu.
 - **SC-05.** Trzy wyniki po 100% dają 100 pkt z egzaminu. Maksymalne oceny i dodatki podnoszą sumę do 200 pkt.
-- **SC-06.** Nowy uczeń przechodzi interaktywny onboarding poniżej 30 sekund. Ekran Start, Profil/Sklep Lumi i widok Pro renderują się bez powtarzalnych błędów HTTP 402/403 (równoległe odczyty paczek w sesji 403 współdzielą pojedynczy probe), poziomego przewijania przy `320 px` / `390 px` / `1440 px` i wyjątków JS.
-
+- **SC-06.** Nowy uczeń przechodzi interaktywny onboarding poniżej 30 sekund. Ekran Start, Profil/Sklep Lumi i widok Pro działają bez wyjątków JS, powtarzających się błędów HTTP 402/403 i poziomego przewijania przy szerokościach 320, 390 i 1440 px. W obu motywach przy 320 px widać pełne nazwy zakładek i przycisku „Zapisz nick”.
 - **SC-07.** Po czterech trafieniach widnieje „Seria x4+”, po błędzie oznaczenie znika. Przy 499 XP baner wskazuje brak 1 XP do awansu, a przy 7000 XP najwyższą rangę. Po wyczerpaniu pytań oba przyciski karty Pro prowadzą do właściwych miejsc.
 - **SC-08.** Przy 320, 390 i 1440 px w Nocturne Dark oraz Solar Light linki do nauki i podsumowanie arkusza mieszczą się bez przewijania poziomego, także po rozwinięciu rozwiązania i podczas oczekiwania na ocenę.
+
+- **SC-09.** W nowej sesji gościa z odmową dostępu równoległe pobieranie działów i `cke_sheets_math` kończy się łącznie jednym błędem 403 odczytu paczki, niezależnie od kolejności żądań. Odświeżenie manifestu nie wywołuje kolejnej próby.
+- **SC-10.** Dla każdego z czterech stanów karty wyniku sprawdzamy nagłówek i cień. Przy 0 XP odznaka jest ukryta, a przy dodatniej nagrodzie pokazuje dokładnie przyznaną liczbę XP.
 
 ## Założenia i granice opisu
 
 ### Architektura i infrastruktura
 
+- Główny widok PWA używa `viewport-fit=cover` i uwzględnia bezpieczne marginesy ekranu. Znaczniki `theme-color` odpowiadają systemowym preferencjom jasnego i ciemnego motywu.
+- Produkcyjny Service Worker zapisuje wybrane zasoby statyczne podczas ich pobierania. Przy braku sieci zwraca dla nawigacji komunikat po polsku (HTTP 503). Nie zapisuje dokumentów nawigacji ani odpowiedzi API. Pełne uruchomienie lekcji offline i natywne kompilacje Capacitor pozostają poza zakresem tej wersji.
 - Aplikacja przeglądarkowa jest projektowana najpierw na telefony (`320 px`, `390 px`) i desktop (`1440 px`), z myślą o docelowym opakowaniu Capacitor iOS/Android. Korzysta z Next.js 15, React 19, TypeScript i Tailwind CSS 4. Wdrożenia obsługuje Vercel.
 - Spójność wizualna Tactile 3D w motywach Nocturne Dark i Solar Light opiera się na tokenach CSS i płynnym obrysie 3D przez `box-shadow` (`shadow-[0_3px_0_0_...]`, `shadow-[0_4px_0_0_...]`, `shadow-[0_5px_0_0_...]`) zamiast nierównego `border-b-4`, bez przycinania narożników. Obsługa bezpiecznych stref i dotyku pod Capacitor wykorzystuje `env(safe-area-inset-top)` w `TopHud.tsx`, `env(safe-area-inset-bottom)` i `touch-manipulation` w `BottomTabBar.tsx` oraz `overscroll-behavior-y: contain` i `-webkit-tap-highlight-color: transparent` w `app/globals.css`.
 - Firebase Auth identyfikuje użytkownika. Firestore przechowuje m.in. profile, postępy, sesje i rozliczenia. Serwer korzysta z Firebase Admin SDK.
