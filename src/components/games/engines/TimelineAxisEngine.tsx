@@ -170,17 +170,17 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
   }, [placed, config.steps, slotCount, controller]);
 
   const tileClass =
-    'touch-none select-none cursor-grab rounded-xl border-2 px-3 py-2 text-left text-sm sm:text-base focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]';
+    'min-h-11 min-w-0 touch-none select-none cursor-grab active:cursor-grabbing rounded-xl border-2 px-2 py-2 text-left text-sm font-semibold sm:px-3 sm:text-base focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]';
 
   return (
-    <section aria-label="Oś czasu" className="flex w-full min-w-0 flex-col gap-4">
+    <section aria-label="Oś czasu" className="flex w-full min-w-0 flex-col [overflow-wrap:anywhere] gap-4">
       <p className="text-sm font-semibold text-[var(--text-primary)] sm:text-base">{config.prompt}</p>
       <p className="text-xs text-[var(--text-secondary)]">
         Przeciągnij kafelek na oś albo stuknij go, żeby trafił na pierwszy wolny węzeł. Lata przy osi są
         tylko orientacyjne.
       </p>
 
-      <div className="relative ml-14">
+      <div className="relative ml-14 min-w-0">
         {/* Oś z orientacyjnymi latami */}
         <div aria-hidden="true" className="absolute inset-y-0 -left-14 flex w-12 flex-col items-end justify-between py-1 text-[10px] font-bold text-[var(--text-secondary)]">
           <span>▲ starsze</span>
@@ -191,7 +191,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
           ))}
           <span>nowsze ▼</span>
         </div>
-        <ol aria-label="Węzły osi czasu, od najstarszego do najnowszego" className="flex flex-col gap-2 border-l-4 border-[var(--accent-primary)] pl-5">
+        <ol aria-label="Węzły osi czasu, od najstarszego do najnowszego" className="flex flex-col gap-3 border-l-4 border-[var(--accent-primary)] pl-3 sm:pl-5">
           {placed.map((slot, i) => {
             const wrong = wrongSlots.has(i);
             const isOver = drag?.over === i;
@@ -199,21 +199,21 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
               <li key={i} data-axis-slot={i} className="relative min-w-0">
                 <span
                   aria-hidden="true"
-                  className={`absolute -left-[31px] top-1/2 size-4 -translate-y-1/2 rounded-full border-4 border-[var(--accent-primary)] ${
+                  className={`absolute -left-[22px] sm:-left-[30px] top-1/2 size-4 -translate-y-1/2 rounded-full border-4 border-[var(--accent-primary)] ${
                     slot ? 'bg-[var(--accent-primary)]' : 'bg-[var(--bg-canvas)]'
                   }`}
                 />
                 <div
-                  className={`flex min-h-14 items-center gap-2 rounded-xl border-2 p-1.5 transition-colors motion-reduce:transition-none ${
+                  className={`flex min-h-14 min-w-0 flex-wrap items-center gap-1 rounded-xl border-2 p-1.5 transition-colors motion-reduce:transition-none ${
                     finished
-                      ? 'border-[var(--success)] bg-[var(--success)]/12'
+                      ? 'shadow-[0_3px_0_var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
                       : wrong
-                        ? 'border-[var(--danger)] bg-[var(--danger)]/10'
+                        ? 'shadow-[0_3px_0_var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/10'
                         : isOver
-                          ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+                          ? 'shadow-[0_3px_0_var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
                           : slot
-                            ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
-                            : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+                            ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_3px_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                            : 'shadow-[inset_0_2px_0_var(--border-3d-edge)] border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
                   }`}
                 >
                   {slot ? (
@@ -232,12 +232,12 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
                         }
                       }}
                       aria-label={`Węzeł ${i + 1}: ${slot.content.value}. Stuknij, żeby zwrócić do puli, strzałki zmieniają miejsce`}
-                      className={`${tileClass} min-w-0 flex-1 border-transparent bg-transparent text-[var(--text-primary)] ${drag?.tile.id === slot.id ? 'opacity-40' : ''}`}
+                      className={`${tileClass} flex-auto basis-28 border-transparent bg-transparent text-[var(--text-primary)] ${drag?.tile.id === slot.id ? 'opacity-40' : ''}`}
                     >
                       {slot.content.value}
                     </button>
                   ) : (
-                    <span className="flex-1 px-3 text-sm text-[var(--text-secondary)]">
+                    <span className="min-w-0 flex-1 px-2 text-sm text-[var(--text-secondary)]">
                       <span className="sr-only">Węzeł {i + 1}: </span>Upuść tu kafelek
                     </span>
                   )}
@@ -258,7 +258,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
 
       <div>
         <p className="mb-2 text-xs font-bold text-[var(--text-secondary)]">Kafelki do ułożenia ({remaining.length})</p>
-        <div className="flex w-full min-w-0 flex-wrap gap-2">
+        <div className="flex w-full min-w-0 flex-wrap gap-3">
           {remaining.map((tile) => (
             <button
               key={tile.id}
@@ -269,7 +269,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
                 if (suppressClickRef.current) return;
                 change((prev) => placeStepInFirstFreeSlot(prev, tile));
               }}
-              className={`${tileClass} max-w-full border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] ${drag?.tile.id === tile.id ? 'opacity-40' : ''}`}
+              className={`${tileClass} max-w-full shadow-[0_3px_0_var(--border-3d-edge)] active:shadow-[0_1px_0_var(--border-3d-edge)] border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] ${drag?.tile.id === tile.id ? 'opacity-40' : ''}`}
             >
               {tile.content.value}
             </button>
@@ -278,8 +278,8 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <TactileButton size="md" onClick={handleCheck} disabled={filledCount !== slotCount || finished}>
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+        <TactileButton size="md" className="w-full min-w-0 touch-manipulation sm:w-auto" onClick={handleCheck} disabled={filledCount !== slotCount || finished}>
           Sprawdź kolejność
         </TactileButton>
         <p aria-live="polite" role="status" className="min-w-0 flex-1 text-sm font-semibold text-[var(--text-primary)]">
@@ -290,7 +290,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
       {drag && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed z-50 max-w-[16rem] rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] shadow-lg"
+          className="pointer-events-none fixed z-50 max-w-[min(16rem,90vw)] rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] shadow-lg"
           style={{ left: drag.x, top: drag.y, transform: 'translate(-50%, -50%)' }}
         >
           {drag.tile.content.value}
