@@ -34,6 +34,11 @@ export interface VaultViewProps {
   onReturnContextRestored?: () => void;
 }
 
+/** Tactile 3D: miękka krawędź (lip) kart i pigułek, bez poziomego wystawania. */
+const CARD_LIP = 'shadow-[0_3px_0_0_var(--border-3d-edge)]';
+const PILL_LIP =
+  'touch-manipulation select-none shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[background-color,color,border-color,box-shadow,translate] duration-100 active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0';
+
 /** Polska odmiana: 1 zadanie, 2–4 zadania, 5+ zadań. */
 function formatQuickDrillTaskCount(count: number): string {
   if (count === 1) return '1 zadanie';
@@ -143,10 +148,10 @@ export function VaultView({
       {/* Top 2-state Switcher with Shared layoutId Capsule: Zapisane (N) | Bank błędów (M) */}
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
-        className="study-panel p-5 space-y-4"
+        className={`study-panel p-4 sm:p-5 space-y-4 min-w-0 ${CARD_LIP}`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="page-heading">
               Powtórki
             </h1>
@@ -194,7 +199,7 @@ export function VaultView({
               playSound('tabSwitch');
               setVaultTab('saved');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation min-w-0"
           >
             {vaultTab === 'saved' && (
               <motion.span
@@ -211,7 +216,7 @@ export function VaultView({
               }`}
             />
             <span
-              className={`relative z-10 tabular-nums ${
+              className={`relative z-10 tabular-nums min-w-0 truncate ${
                 vaultTab === 'saved'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
@@ -229,7 +234,7 @@ export function VaultView({
               playSound('tabSwitch');
               setVaultTab('bank');
             }}
-            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none"
+            className="relative min-h-[46px] px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation min-w-0"
           >
             {vaultTab === 'bank' && (
               <motion.span
@@ -246,7 +251,7 @@ export function VaultView({
               }`}
             />
             <span
-              className={`relative z-10 tabular-nums ${
+              className={`relative z-10 tabular-nums min-w-0 truncate ${
                 vaultTab === 'bank'
                   ? 'text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)]'
@@ -258,7 +263,7 @@ export function VaultView({
         </div>
 
         {/* Subject Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 pb-0.5">
           {(
             [
               { id: 'all', label: 'Wszystkie' },
@@ -276,7 +281,7 @@ export function VaultView({
                   playSound('tap');
                   setSubjectFilter(f.id);
                 }}
-                className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-extrabold font-display transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-extrabold font-display cursor-pointer ${PILL_LIP} ${
                   active
                     ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] text-[var(--accent-text)]'
                     : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -293,9 +298,9 @@ export function VaultView({
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="vault-review-session-heading"
-        className="study-feature p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+        className={`study-feature p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 min-w-0 ${CARD_LIP}`}
       >
-        <div className="min-w-0 space-y-1.5">
+        <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-2">
             <ShieldAlert
               className="h-4 w-4 shrink-0 text-[var(--danger)]"
@@ -303,7 +308,7 @@ export function VaultView({
             />
             <h2
               id="vault-review-session-heading"
-              className="text-base font-extrabold font-display text-[var(--text-primary)]"
+              className="min-w-0 text-base font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]"
             >
               {reviewCandidates.length === 0
                 ? filteredBank.length ? 'Zadania są chwilowo niedostępne' : 'Bank błędów jest czysty'
@@ -367,7 +372,7 @@ export function VaultView({
             variant="primary"
             size="md"
             onClick={handleStartReviewSession}
-            className="shrink-0 w-full sm:w-auto"
+            className="shrink-0 w-full sm:w-auto touch-manipulation"
           >
             <Play className="w-4 h-4" aria-hidden="true" />
             <span>
@@ -384,9 +389,9 @@ export function VaultView({
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="vault-quick-drill-heading"
-        className="study-panel p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+        className={`study-panel p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 min-w-0 ${CARD_LIP}`}
       >
-        <div className="min-w-0 space-y-1.5">
+        <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-2">
             <Timer
               className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
@@ -394,7 +399,7 @@ export function VaultView({
             />
             <h2
               id="vault-quick-drill-heading"
-              className="text-base font-extrabold font-display text-[var(--text-primary)]"
+              className="min-w-0 text-base font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]"
             >
               Szybka powtórka (60 s)
             </h2>
@@ -421,7 +426,7 @@ export function VaultView({
           size="md"
           disabled={quickDrillPool.length === 0}
           onClick={handleStartQuickDrill}
-          className="shrink-0 w-full sm:w-auto"
+          className="shrink-0 w-full sm:w-auto touch-manipulation"
         >
           <Play className="w-4 h-4" aria-hidden="true" />
           <span>Start 60 s</span>
@@ -436,8 +441,8 @@ export function VaultView({
         >
           {filteredSaved.length > 0 ? (
             <>
-              <div className="p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
+              <div className={`p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 ${CARD_LIP}`}>
+                <div className="min-w-0">
                   <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                     Trening z zapisanych zadań
                   </h2>
@@ -451,13 +456,14 @@ export function VaultView({
                   onClick={() =>
                     startPracticeSession('saved', subjectFilter)
                   }
+                  className="shrink-0 w-full sm:w-auto touch-manipulation"
                 >
                   <Play className="w-4 h-4" />
                   <span>Rozwiąż zapisane ({filteredSaved.length})</span>
                 </TactileButton>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-3.5 pb-[3px]">
                 {filteredSaved.map((entry) => {
                   const task = contentRegistry.getTaskById(entry.taskId);
                   if (!task) return null;
@@ -466,9 +472,9 @@ export function VaultView({
                   return (
                     <div
                       key={entry.key}
-                      className="p-4 study-panel flex items-start justify-between gap-3"
+                      className={`p-4 study-panel flex items-start justify-between gap-3 min-w-0 ${CARD_LIP}`}
                     >
-                      <div className="space-y-1.5 min-w-0">
+                      <div className="space-y-1.5 min-w-0 [overflow-wrap:anywhere]">
                         <div className="text-xs font-bold text-[var(--text-secondary)]">
                           <span className="text-[var(--accent-text)]">
                             {subMeta.name}
@@ -485,7 +491,7 @@ export function VaultView({
                         type="button"
                         onClick={() => removeSavedTask(entry.key)}
                         aria-label={`Usuń zakładkę zadania ${task.topicTag}`}
-                        className="min-w-[44px] min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer shrink-0"
+                        className={`min-w-[44px] min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--danger)] cursor-pointer shrink-0 ${PILL_LIP}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -495,7 +501,7 @@ export function VaultView({
               </div>
             </>
           ) : (
-            <div className="study-panel p-8 text-center space-y-4">
+            <div className={`study-panel p-5 sm:p-8 text-center space-y-4 min-w-0 ${CARD_LIP}`}>
               <div className="flex justify-center">
                 <LumiMascot
                   mood="supportive"
@@ -519,6 +525,7 @@ export function VaultView({
                   setActiveTab('learn');
                   openLessonTheory();
                 }}
+                className="w-full sm:w-auto touch-manipulation"
               >
                 <BookOpen className="w-4 h-4" />
                 <span>Otwórz lekcję</span>
@@ -536,8 +543,8 @@ export function VaultView({
         >
           {filteredBank.length > 0 ? (
             <>
-              <div className="p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
+              <div className={`p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 ${CARD_LIP}`}>
+                <div className="min-w-0">
                   <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                     Opanuj swoje błędy (2 dobre odpowiedzi z rzędu)
                   </h2>
@@ -550,13 +557,14 @@ export function VaultView({
                   variant="primary"
                   size="md"
                   onClick={() => startPracticeSession('bank', subjectFilter)}
+                  className="shrink-0 w-full sm:w-auto touch-manipulation"
                 >
                   <Play className="w-4 h-4" />
                   <span>Wyczyść błędy ({filteredBank.length})</span>
                 </TactileButton>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-3.5 pb-[3px]">
                 {filteredBank.map((entry) => {
                   const task = contentRegistry.getTaskById(entry.taskId);
                   if (!task) return null;
@@ -565,9 +573,9 @@ export function VaultView({
                   return (
                     <div
                       key={entry.key}
-                      className="p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className={`p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 ${CARD_LIP}`}
                     >
-                      <div className="space-y-1.5 min-w-0">
+                      <div className="space-y-1.5 min-w-0 [overflow-wrap:anywhere]">
                         <div className="text-xs font-bold text-[var(--text-secondary)]">
                           <span className="text-[var(--danger)]">
                             {subMeta.name}
@@ -604,7 +612,7 @@ export function VaultView({
               </div>
             </>
           ) : (
-            <div className="study-panel p-8 text-center space-y-4">
+            <div className={`study-panel p-5 sm:p-8 text-center space-y-4 min-w-0 ${CARD_LIP}`}>
               <div className="flex justify-center">
                 <LumiMascot
                   mood="celebrate"

@@ -35,6 +35,11 @@ import {
 } from '../../data/e8Requirements';
 import { LumiMascot } from '../mascot/LumiMascot';
 
+/** Tactile 3D: miękka krawędź (lip) kart i pigułek; bez poziomego wystawania. */
+const CARD = 'min-w-0 shadow-[0_3px_0_0_var(--border-3d-edge)]';
+const PILL_LIP =
+  'touch-manipulation select-none shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[background-color,color,box-shadow,translate] duration-100 active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0';
+
 const CHECKS_KEY = 'jasne-e8-requirements-checks';
 
 /** Odhaczone umiejętności, lektury i przybory — tylko wygoda w tej przeglądarce. */
@@ -106,14 +111,14 @@ function SectionHeading({ icon: Icon, children }: { icon: React.ComponentType<{ 
 
 function CheckRow({ id, label, note, checked, onToggle }: { id: string; label: string; note?: string; checked: boolean; onToggle: (id: string) => void }) {
   return (
-    <label className="flex items-start gap-3 min-h-11 py-2 cursor-pointer">
+    <label className="flex items-start gap-3 min-h-11 py-2 cursor-pointer touch-manipulation">
       <input
         type="checkbox"
         checked={checked}
         onChange={() => onToggle(id)}
         className="mt-0.5 w-5 h-5 shrink-0 accent-[var(--success)] cursor-pointer"
       />
-      <span className={`text-sm leading-snug ${checked ? 'text-[var(--text-secondary)] line-through' : 'text-[var(--text-primary)]'}`}>
+      <span className={`min-w-0 text-sm leading-snug [overflow-wrap:anywhere] ${checked ? 'text-[var(--text-secondary)] line-through' : 'text-[var(--text-primary)]'}`}>
         {label}
         {note && <span className="block text-xs text-[var(--text-secondary)] no-underline">{note}</span>}
       </span>
@@ -194,26 +199,26 @@ export function RequirementsView() {
   const points = computeRecruitmentPoints(calc);
 
   return (
-    <div className="space-y-4">
-      <header className="study-feature p-4 sm:p-5 flex items-center gap-4">
+    <div className="space-y-4 pb-[3px]">
+      <header className={`study-feature p-4 sm:p-5 flex items-center gap-4 ${CARD}`}>
         <div className="flex-1 min-w-0 space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
             <ScrollText className="w-4 h-4" aria-hidden="true" />
             <span>Przewodnik po egzaminie</span>
           </div>
-          <h1 className="page-heading">Wymagania E8 2027</h1>
+          <h1 className="page-heading [overflow-wrap:anywhere]">Wymagania E8 2027</h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
             Wszystko o egzaminie ósmoklasisty w jednym miejscu: terminy, co trzeba umieć, lektury, zasady na sali i punkty do liceum.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-2" aria-live="polite">
             {countdown ? (
-              <div className="grid grid-cols-3 gap-2 sm:w-auto">
+              <div className="grid grid-cols-3 gap-2 min-w-0 sm:w-auto">
                 {[
                   [countdown.days, 'dni'],
                   [countdown.hours, 'godz.'],
                   [countdown.minutes, 'min'],
                 ].map(([value, unit]) => (
-                  <div key={unit} className="rounded-xl bg-[var(--bg-elevated)] px-2 sm:px-3 py-1.5 text-center sm:min-w-16">
+                  <div key={unit} className="min-w-0 rounded-xl bg-[var(--bg-elevated)] px-2 sm:px-3 py-1.5 text-center sm:min-w-16 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
                     <div className="text-lg font-extrabold font-display tabular-nums text-[var(--text-primary)]">{value}</div>
                     <div className="text-[10px] font-bold uppercase text-[var(--text-secondary)]">{unit}</div>
                   </div>
@@ -228,19 +233,19 @@ export function RequirementsView() {
         <LumiMascot mood="focused" size="md" decorative className="hidden sm:block shrink-0" />
       </header>
 
-      <nav aria-label="Sekcje przewodnika" className="flex flex-wrap gap-1.5">
+      <nav aria-label="Sekcje przewodnika" className="flex flex-wrap gap-x-1.5 gap-y-2 pb-0.5">
         {SECTIONS.map((section) => (
           <a
             key={section.id}
             href={`#${section.id}`}
-            className="shrink-0 min-h-11 inline-flex items-center rounded-xl bg-[var(--bg-elevated)] px-3 text-xs font-extrabold font-display text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            className={`min-h-11 inline-flex items-center rounded-xl bg-[var(--bg-elevated)] px-3 text-xs font-extrabold font-display text-[var(--text-secondary)] hover:text-[var(--text-primary)] ${PILL_LIP} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]`}
           >
             {section.label}
           </a>
         ))}
       </nav>
 
-      <section id="e8-terminy" className="study-feature p-4 sm:p-5 space-y-3 scroll-mt-20">
+      <section id="e8-terminy" className={`study-feature p-4 sm:p-5 space-y-3 scroll-mt-20 ${CARD}`}>
         <SectionHeading icon={CalendarDays}>Harmonogram 2027</SectionHeading>
         <ol className="relative space-y-2 border-l-2 border-[var(--border-subtle)] ml-2 pl-4">
           {E8_SCHEDULE.map((entry) => (
@@ -266,9 +271,9 @@ export function RequirementsView() {
         </p>
       </section>
 
-      <section id="e8-przedmioty" className="study-feature p-4 sm:p-5 space-y-4 scroll-mt-20">
+      <section id="e8-przedmioty" className={`study-feature p-4 sm:p-5 space-y-4 scroll-mt-20 ${CARD}`}>
         <SectionHeading icon={GraduationCap}>Co trzeba umieć</SectionHeading>
-        <div role="tablist" aria-label="Przedmiot" className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[var(--bg-elevated)] p-1">
+        <div role="tablist" aria-label="Przedmiot" className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[var(--bg-elevated)] p-1 min-w-0">
           {E8_SUBJECTS.map((s) => (
             <button
               key={s.key}
@@ -276,8 +281,8 @@ export function RequirementsView() {
               role="tab"
               aria-selected={subjectKey === s.key}
               onClick={() => setSubjectKey(s.key)}
-              className={`min-h-11 rounded-xl px-1 text-xs sm:text-sm font-extrabold font-display cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-                subjectKey === s.key ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              className={`min-h-11 min-w-0 rounded-xl px-1 text-xs sm:text-sm font-extrabold font-display cursor-pointer touch-manipulation select-none transition-[background-color,color,box-shadow] duration-100 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                subjectKey === s.key ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {s.name.replace('Język ', '')}
@@ -287,12 +292,12 @@ export function RequirementsView() {
 
         <div role="tabpanel" aria-label={subject.name} className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-[var(--bg-elevated)] p-3">
+            <div className="min-w-0 rounded-xl bg-[var(--bg-elevated)] p-3 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
               <Clock3 className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
               <div className="mt-1 text-xl font-extrabold font-display tabular-nums text-[var(--text-primary)]">{subject.minutes} min</div>
               <div className="text-xs text-[var(--text-secondary)]">z dostosowaniem do {subject.extendedMinutes} min</div>
             </div>
-            <div className="rounded-xl bg-[var(--bg-elevated)] p-3">
+            <div className="min-w-0 rounded-xl bg-[var(--bg-elevated)] p-3 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
               <PenLine className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
               <ul className="mt-1 space-y-0.5 text-xs text-[var(--text-primary)]">
                 {subject.tools.map((tool) => (
@@ -323,10 +328,10 @@ export function RequirementsView() {
 
           <div className="space-y-2">
             {subject.groups.map((group, g) => (
-              <details key={group.title} className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" open={g === 0}>
-                <summary className="min-h-11 px-3 flex items-center justify-between gap-2 cursor-pointer list-none text-sm font-extrabold font-display text-[var(--text-primary)]">
-                  <span>{group.title}</span>
-                  <span className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <details key={group.title} className="group min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)]" open={g === 0}>
+                <summary className="min-h-11 px-3 flex items-center justify-between gap-2 cursor-pointer touch-manipulation select-none list-none text-sm font-extrabold font-display text-[var(--text-primary)]">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{group.title}</span>
+                  <span className="flex shrink-0 items-center gap-2 text-xs text-[var(--text-secondary)]">
                     {group.items.filter((_, i) => checked[`${subject.key}-${g}-${i}`]).length}/{group.items.length}
                     <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
                   </span>
@@ -352,7 +357,7 @@ export function RequirementsView() {
         </div>
       </section>
 
-      <section id="e8-lektury" className="study-feature p-4 sm:p-5 space-y-3 scroll-mt-20">
+      <section id="e8-lektury" className={`study-feature p-4 sm:p-5 space-y-3 scroll-mt-20 ${CARD}`}>
         <SectionHeading icon={BookOpenCheck}>Lektury obowiązkowe (klasy VII–VIII)</SectionHeading>
         <ProgressBar done={lekturyDone} total={E8_LEKTURY.length} label="Przeczytane i powtórzone" />
         <div className="grid sm:grid-cols-2 gap-x-4 divide-y sm:divide-y-0 divide-[var(--border-subtle)]">
@@ -372,7 +377,7 @@ export function RequirementsView() {
         </p>
       </section>
 
-      <section id="e8-sala" className="study-feature p-4 sm:p-5 space-y-4 scroll-mt-20">
+      <section id="e8-sala" className={`study-feature p-4 sm:p-5 space-y-4 scroll-mt-20 ${CARD}`}>
         <SectionHeading icon={ListChecks}>Dzień egzaminu</SectionHeading>
         <ExamDeskIllustration />
         <div className="grid sm:grid-cols-2 gap-4">
@@ -414,7 +419,7 @@ export function RequirementsView() {
         </div>
       </section>
 
-      <section id="e8-punkty" className="study-feature p-4 sm:p-5 space-y-4 scroll-mt-20">
+      <section id="e8-punkty" className={`study-feature p-4 sm:p-5 space-y-4 scroll-mt-20 ${CARD}`}>
         <SectionHeading icon={Calculator}>Kalkulator punktów do szkoły średniej</SectionHeading>
         <p className="text-xs text-[var(--text-secondary)]">
           Maksymalnie 200 pkt: do 100 z egzaminu (polski i matematyka × 0,35, język obcy × 0,3) i do 100 ze świadectwa.
@@ -467,7 +472,7 @@ export function RequirementsView() {
             </label>
           ))}
         </div>
-        <div className="flex flex-wrap gap-x-4">
+        <div className="flex flex-wrap gap-x-4 min-w-0">
           <label className="flex items-center gap-2 min-h-11 text-sm text-[var(--text-primary)] cursor-pointer">
             <input type="checkbox" className="w-5 h-5 accent-[var(--accent-primary)]" checked={calc.honours} onChange={(e) => setCalc((p) => ({ ...p, honours: e.target.checked }))} />
             Świadectwo z wyróżnieniem (+7)
@@ -494,7 +499,7 @@ export function RequirementsView() {
             ['Świadectwo', points.certificate],
             ['Razem', points.total],
           ].map(([label, value]) => (
-            <div key={label} className={`rounded-xl p-3 ${label === 'Razem' ? 'bg-[var(--accent-primary)] text-[var(--on-accent)]' : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'}`}>
+            <div key={label} className={`min-w-0 rounded-xl p-3 ${label === 'Razem' ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]' : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'}`}>
               <div className="text-xl font-extrabold font-display tabular-nums">{value}</div>
               <div className="text-[11px] font-bold opacity-80">{label}</div>
             </div>
@@ -505,11 +510,11 @@ export function RequirementsView() {
         </p>
       </section>
 
-      <section id="e8-faq" className="study-feature p-4 sm:p-5 space-y-2 scroll-mt-20">
+      <section id="e8-faq" className={`study-feature p-4 sm:p-5 space-y-2 scroll-mt-20 ${CARD}`}>
         <SectionHeading icon={ScrollText}>Najczęstsze pytania</SectionHeading>
         {E8_FAQ.map((item) => (
-          <details key={item.q} className="group rounded-xl border border-[var(--border-subtle)]">
-            <summary className="min-h-11 px-3 flex items-center justify-between gap-2 cursor-pointer list-none text-sm font-bold text-[var(--text-primary)]">
+          <details key={item.q} className="group min-w-0 rounded-xl border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)]">
+            <summary className="min-h-11 px-3 flex items-center justify-between gap-2 cursor-pointer touch-manipulation select-none list-none py-1 text-sm font-bold text-[var(--text-primary)] [overflow-wrap:anywhere]">
               {item.q}
               <ChevronDown className="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
