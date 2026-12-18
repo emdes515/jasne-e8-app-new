@@ -103,9 +103,9 @@ function normalizeLoadout(raw: Partial<LumiLoadout> | null | undefined): LumiLoa
 const RANKING_SKELETON_ROWS = 3;
 
 const MEDAL_ARIA_LABELS: Record<number, string> = {
-  1: 'Złoty medal · 1. miejsce',
-  2: 'Srebrny medal · 2. miejsce',
-  3: 'Brązowy medal · 3. miejsce',
+  1: 'Złoty medal, 1. miejsce',
+  2: 'Srebrny medal, 2. miejsce',
+  3: 'Brązowy medal, 3. miejsce',
 };
 
 const PODIUM_COLORS: Record<number, string> = {
@@ -563,8 +563,8 @@ export function RankingView() {
       scoreValue: isCloudMode ? player.xp : player.rating,
       scoreLabel: isCloudMode ? 'XP' : 'pkt E8',
       metaPrimary: isCloudMode
-        ? `${player.streakDays} dni · ${player.bestCombo ?? 0} combo`
-        : `${player.streakDays} dni · ${player.accuracyPercent}% cel.`,
+        ? `${player.streakDays} dni, ${player.bestCombo ?? 0} combo`
+        : `${player.streakDays} dni, ${player.accuracyPercent}% cel.`,
       onSelect: () => setSelectedPlayer(player),
     }));
     const podiumData = slicePodium(items);
@@ -596,7 +596,7 @@ export function RankingView() {
         <div className="min-w-0 flex-1 basis-56 space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
             <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{isCloudMode ? 'Liga E8 · Ranking na żywo' : 'Liga E8 · Podgląd rankingu'}</span>
+            <span>{isCloudMode ? 'Liga E8, ranking na żywo' : 'Liga E8, podgląd rankingu'}</span>
           </div>
           <h1 className="page-heading">Ranking ósmoklasistów</h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -904,14 +904,14 @@ export function RankingView() {
         onClose={() => setSelectedPlayer(null)}
         title={
           selectedPlayer
-            ? `${selectedPlayer.nickname} · #${selectedPlayer.rank}${
+            ? `${selectedPlayer.nickname}, #${selectedPlayer.rank}${
                 selectedPlayer.isTied ? ' (remis)' : ''
               }`
             : 'Profil gracza'
         }
         subtitle={
           selectedPlayer
-            ? `${PLAYER_TITLE_LABELS[selectedPlayer.loadout.playerTitle]} · ${getRankForXp(selectedPlayer.xp).currentRank.name}`
+            ? `${PLAYER_TITLE_LABELS[selectedPlayer.loadout.playerTitle]}, ${getRankForXp(selectedPlayer.xp).currentRank.name}`
             : undefined
         }
       >

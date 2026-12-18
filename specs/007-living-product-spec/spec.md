@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave79b-spec-fr64` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`1b41990`)
+**Gałąź** `feat/wave81c-dot-purge-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`34b443d`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -161,6 +161,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-62.** **Fala 74A · czysty natywny onboarding `OnboardingFlow.tsx`:** W fali 74A `OnboardingFlow.tsx` przechodzi na czysty natywny widok powitalny: usunięto 3 lewe kolumnowe podsumowania (bloki `Przedmiot` / `Mini-wyzwanie` / `Cel dzienny` w `<dl>`), wypowiedź Lumi skrócono do 1 linii, dodano etykiety „Wybierz przedmiot na start” i „Szybka rozgrzewka”, a w całym komponencie wyeliminowano myślniki em/en, ikony `Sparkles` oraz klasę `border-b-4`.
 - **FR-63.** **Fale 76A, 76B, 77A · rzemiosło katalogu gier, optymalizacja bundle'a i zero emoji:** W fali 76A `GamesHubView.tsx` otrzymuje dopracowaną oprawę hero oraz `BentoTheoryTabs.tsx` zoptymalizowano pod kątem czytelności szyny postępu. W fali 76B rozmiar strony `/` spadł z `389 kB` do `243 kB`, a First Load JS z `552 kB` do `406 kB` dzięki wyodrębnieniu `appStateHelpers.ts` oraz leniwemu ładowaniu Firebase Core i Firestore; pakiet testów osiągnął 464 przechodzące. W fali 77A wprowadzono regułę `§5.5 Zero Emojis`, usunięto emoji z 8 plików i zastąpiono ikonę `Sparkles` ikoną `Zap` w `StartView.tsx`.
 - **FR-64.** **Fala 78 · pełny skok produktu:** `/pro` otrzymuje listę oczekujących na darmową betę 500 użytkowników z kodami `J8-`; `GamesHubView.tsx` i `GameEngineHost.tsx` zyskują gamifikowany launcher; `LearnPathView.tsx` przechodzi na narrację opartą na historii; rozszerzono bank zadań `mathExamMock` + `dailyChallengesPool` + `ExamLobbyView`; pakiet testów: 471 przechodzących, 4 pominięte; First Load JS strony `/` spadł do `415 kB`.
+- **FR-65.** **Fale 79A, 79B, 80, 81C ·QA na żywo, ShareGuardianInfoButton, czyszczenie `/pro` i purge dekoracyjnych kropek:** W fali 79A przeprowadzono 6/6 live Chrome QA z wynikiem `0` overflow na szerokościach `320 px`, `390 px` i `1440 px` w obu motywach. W fali 79B dodano `ShareGuardianInfoButton` oraz zsynchronizowano specyfikację z `FR-64`. W fali 80 usunięto przyszłe copy cenowe z `/pro` i zastąpiono je tekstem `"Na razie dostajesz dostęp Pro"`. W fali 81C usunięto dekoracyjne separatory kropek (`·` / `•`) z `StartView.tsx`, `RankingView.tsx` i `GameEngineHost.tsx`, zastępując je przecinkami lub odstępami (`gap-2`).
 
 ## Kryteria sukcesu
 
