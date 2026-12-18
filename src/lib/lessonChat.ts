@@ -16,7 +16,17 @@ export const LESSON_CHAT_ENDPOINT = '/api/ai/lesson-chat';
  * Dzienny limit darmowych sprawdzeń AI dla zalogowanego użytkownika bez Pass E8 Pro
  * (licznik `aiQuota.dailyFreeUsed` + `aiQuota.dailyFreeDay` w `users/{uid}/private/entitlements`).
  */
-export const LESSON_CHAT_FREE_DAILY_AI_CHECKS = 3;
+export const LESSON_CHAT_FREE_DAILY_AI_CHECKS = 1;
+
+/** Polska odmiana „N pytanie / pytania / pytań” dla komunikatów o dziennym limicie. */
+export function formatFreeQuestionCount(count: number): string {
+  if (count === 1) return '1 pytanie';
+  const lastTwo = count % 100;
+  const last = count % 10;
+  return last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)
+    ? `${count} pytania`
+    : `${count} pytań`;
+}
 export const LESSON_CHAT_MIN_QUESTION_LENGTH = 3;
 export const LESSON_CHAT_MAX_QUESTION_LENGTH = 500;
 export const LESSON_CHAT_MAX_ANSWER_LENGTH = 4_000;
@@ -211,7 +221,7 @@ export function getLessonChatSubjectLabel(subjectId: LessonChatSubjectId): strin
 
 export function getGeneralChatContext(subjectId: LessonChatSubjectId): LessonChatContext {
   return {
-    chapterTitle: `Tryb ogólny E8 · ${SUBJECT_LABELS[subjectId]}`,
+    chapterTitle: `Tryb ogólny E8: ${SUBJECT_LABELS[subjectId]}`,
     activeTabTitle: 'Tryb ogólny E8',
   };
 }
@@ -842,5 +852,5 @@ export function formatLessonChatFreeBadge(
   remaining: number,
   limit: number = LESSON_CHAT_FREE_DAILY_AI_CHECKS
 ): string {
-  return `Darmowe pytania dziś: ${remaining} z ${limit} · Pass E8 Pro bez limitu`;
+  return `Darmowe pytania dziś: ${remaining} z ${limit}. Pass E8 Pro bez limitu`;
 }

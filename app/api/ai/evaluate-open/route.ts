@@ -1,6 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { scrubAiPii } from '../../../../src/lib/aiPiiScrubber';
-import { getFirebaseAdminApp } from '../../../../src/lib/firebaseAdmin';
+import { chargeOpenEvaluation } from '../../../../src/lib/aiOpenEvalGate';
+import { getFirebaseAdminApp, getFirebaseAdminFirestore } from '../../../../src/lib/firebaseAdmin';
 import { evaluateWithMistral, getMistralApiKey } from '../../../../src/lib/mistralAi';
 import { checkSharedWaitlistRateLimit } from '../../../../src/lib/waitlistRateLimit';
 import {
@@ -145,6 +146,56 @@ export async function POST(request: Request) {
     explanationSteps: explanationSteps.map((step) => scrubAiPii(step)),
   };
 
+  // Bramka monetyzacji: darmowe konto ma 1 sprawdzenie dziennie, potem 403 `pro_required`
+  // (klient oceni lokalnie). Kredyt wraca, gdy żaden dostawca AI nie zwróci oceny.
+  const gate = await chargeOpenEvaluation(getFirebaseAdminFirestore(adminApp), uid, {
+    estimatedTokens: Buffer.byteLength(JSON.stringify(scrubbedPayload)) + 384,
+  });
+  if (!gate.allowed) return json(gate.body, gate.status);
+
+  let evaluation: Awaited<ReturnType<typeof evaluateWithProviders>> = null;
+  try {
+    evaluation = await evaluateWithProviders({
+      apiKey,
+      mistralApiKey,
+      imageBase64,
+      subjectId,
+      openKind,
+      scrubbedPayload,
+      signal: request.signal,
+    });
+  } finally {
+    if (!evaluation) await gate.refund();
+  }
+  if (evaluation) return json(evaluation);
+  return json({ fallback: true }, 502);
+}
+
+interface ProviderInput {
+  apiKey: string | undefined;
+  mistralApiKey: string | null | undefined;
+  imageBase64: string | undefined;
+  subjectId: EvaluateOpenPayload['subjectId'];
+  openKind: EvaluateOpenPayload['openKind'];
+  scrubbedPayload: {
+    openKind: EvaluateOpenPayload['openKind'];
+    prompt: string;
+    studentAnswer: string;
+    expectedResult: string;
+    explanationSteps: string[];
+  };
+  signal: AbortSignal;
+}
+
+async function evaluateWithProviders({
+  apiKey,
+  mistralApiKey,
+  imageBase64,
+  subjectId,
+  openKind,
+  scrubbedPayload,
+  signal,
+}: ProviderInput) {
   if (apiKey && !imageBase64) {
     try {
       const ai = new GoogleGenAI({ apiKey, vertexai: false });
@@ -152,7 +203,7 @@ export async function POST(request: Request) {
         model: 'gemini-2.5-flash-lite',
         contents: JSON.stringify(scrubbedPayload),
         config: {
-          abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(7_000)]),
+          abortSignal: AbortSignal.any([signal, AbortSignal.timeout(7_000)]),
           thinkingConfig: { thinkingBudget: 0 },
           maxOutputTokens: 384,
           systemInstruction: [
@@ -178,11 +229,11 @@ export async function POST(request: Request) {
       });
       const result: unknown = JSON.parse(response.text ?? 'null');
       if (isEvaluateOpenResponse(result)) {
-        return json({
+        return {
           score: result.score,
           feedback: scrubAiPii(result.feedback),
           expectedResultFound: result.expectedResultFound,
-        });
+        };
       }
     } catch {
       // Gdy Gemini jest niedostępny, spróbuj oceny przez Mistral, jeśli jest skonfigurowany.
@@ -202,19 +253,19 @@ export async function POST(request: Request) {
           expectedResult: scrubbedPayload.expectedResult,
           explanationSteps: scrubbedPayload.explanationSteps,
         },
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(8_000)]),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
       });
       if (isEvaluateOpenResponse(result)) {
-        return json({
+        return {
           score: result.score,
           feedback: scrubAiPii(result.feedback),
           expectedResultFound: result.expectedResultFound,
-        });
+        };
       }
     } catch {
       // Klient oceni odpowiedź lokalnie, gdy usługa Mistral jest niedostępna.
     }
   }
 
-  return json({ fallback: true }, 502);
+  return null;
 }

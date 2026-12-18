@@ -19,6 +19,7 @@ import {
   buildLessonChatRequest,
   buildLessonTaskContext,
   classifyLessonChatHttpError,
+  formatFreeQuestionCount,
   formatLessonChatFreeBadge,
   getLessonChatStarterPrompts,
   isLessonChatResponse,
@@ -292,18 +293,25 @@ test('czyta dzienny licznik darmowych sprawdzeń z dokumentu entitlements', () =
   );
 });
 
+test('polska odmiana licznika darmowych pytań', () => {
+  assert.equal(formatFreeQuestionCount(1), '1 pytanie');
+  assert.equal(formatFreeQuestionCount(3), '3 pytania');
+  assert.equal(formatFreeQuestionCount(5), '5 pytań');
+  assert.equal(formatFreeQuestionCount(12), '12 pytań');
+});
+
 test('plakietka dziennego limitu podaje pozostałe pytania i opcję Pro', () => {
   assert.equal(
     formatLessonChatFreeBadge(LESSON_CHAT_FREE_DAILY_AI_CHECKS),
-    `Darmowe pytania dziś: ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} · Pass E8 Pro bez limitu`
+    `Darmowe pytania dziś: ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS}. Pass E8 Pro bez limitu`
   );
   assert.equal(
     formatLessonChatFreeBadge(1),
-    `Darmowe pytania dziś: 1 z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} · Pass E8 Pro bez limitu`
+    `Darmowe pytania dziś: 1 z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS}. Pass E8 Pro bez limitu`
   );
   assert.equal(
     formatLessonChatFreeBadge(0),
-    `Darmowe pytania dziś: 0 z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} · Pass E8 Pro bez limitu`
+    `Darmowe pytania dziś: 0 z ${LESSON_CHAT_FREE_DAILY_AI_CHECKS}. Pass E8 Pro bez limitu`
   );
 });
 
@@ -388,7 +396,7 @@ test('buduje zapytanie w trybie general bez lessonId i odrzuca niedozwolone pola
   assert.equal(general.stage, 'general');
   assert.equal(general.subjectId, 'polish');
   assert.equal(general.lessonId, undefined);
-  assert.equal(general.chapterTitle, 'Tryb ogólny E8 · Język polski');
+  assert.equal(general.chapterTitle, 'Tryb ogólny E8: Język polski');
   assert.equal(general.cardId, undefined);
   assert.equal(general.taskId, undefined);
 
