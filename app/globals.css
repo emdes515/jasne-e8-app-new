@@ -426,15 +426,44 @@ h4,
   text-align: left;
   font-size: 0.875rem;
   font-weight: 650;
+  line-height: 1.25;
   cursor: pointer;
+  /* Tactile 3D: miękka krawędź (lip) zamiast ostrego borderu + natychmiastowy tap. */
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1.5px var(--border-subtle), 0 3px 0 0 var(--border-3d-edge);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 100ms, box-shadow 100ms, translate 100ms;
 }
 
-.study-link svg { color: var(--accent-text); }
+.study-link svg { color: var(--accent-text); flex-shrink: 0; }
 .study-link svg:last-child { grid-column: 4; color: var(--text-secondary); }
-.study-link small { color: var(--text-secondary); }
+/* Etykiety i podtytuły mogą się zawijać (320 px: „5 zadań, 15 min”, „Terminy, lektury”). */
+.study-link > span { min-width: 0; overflow-wrap: anywhere; }
+.study-link small {
+  min-width: 0;
+  max-width: 6.5rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.study-link:active {
+  translate: 0 2px;
+  box-shadow: inset 0 0 0 1.5px var(--border-subtle), 0 1px 0 0 var(--border-3d-edge);
+}
 
 @media (hover: hover) {
   .study-link:hover { background: var(--bg-elevated); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-link { transition: none; }
+  .study-link:active { translate: none; }
 }
 
 /* Wskaźnik fokusu ma pierwszeństwo przed narzędziowymi kolorami i outline-none. */
