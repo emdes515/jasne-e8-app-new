@@ -42,6 +42,7 @@ import {
 } from '../layout/gameNavigation';
 import { useReturnFocus } from '../layout/useReturnFocus';
 import { TactileButton } from '../ui/TactileButton';
+import { EnglishTensesDeck } from './EnglishTensesDeck';
 import { PolishReadingsDeck } from './PolishReadingsDeck';
 
 const SUBJECT_NAMES = {
@@ -432,6 +433,20 @@ function SubjectLearnPath({
   const doneChaptersCount = chapterRows.filter(
     (row) => row.progress.status === 'completed'
   ).length;
+
+  const deckChapters = chapterRows.map(({ chapter, locked }) => ({
+    chapterId: chapter.chapterId,
+    chapterNumber: chapter.chapterNumber,
+    title: chapter.title,
+    locked,
+  }));
+  const practiceChapterFromDeck = (chapterId: string) => {
+    handleSelectChapter(chapterId, 'lessons');
+    // Widok przewija się na górę, więc fokus klawiatury idzie za nim.
+    document
+      .getElementById('learn-mode-tab-lessons')
+      ?.focus({ preventScroll: true });
+  };
 
   const modeTabClass = (active: boolean) =>
     `min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-sm font-extrabold font-display transition-all cursor-pointer touch-manipulation ${FOCUS_RING} ${
@@ -1092,19 +1107,16 @@ function SubjectLearnPath({
 
       {state.activeSubject === 'polish' && (
         <PolishReadingsDeck
-          chapters={chapterRows.map(({ chapter, locked }) => ({
-            chapterId: chapter.chapterId,
-            chapterNumber: chapter.chapterNumber,
-            title: chapter.title,
-            locked,
-          }))}
-          onPracticeChapter={(chapterId) => {
-            handleSelectChapter(chapterId, 'lessons');
-            // Widok przewija się na górę, więc fokus klawiatury idzie za nim.
-            document
-              .getElementById('learn-mode-tab-lessons')
-              ?.focus({ preventScroll: true });
-          }}
+          chapters={deckChapters}
+          onPracticeChapter={practiceChapterFromDeck}
+          onToggleSound={() => playSound('tap')}
+        />
+      )}
+
+      {state.activeSubject === 'english' && (
+        <EnglishTensesDeck
+          chapters={deckChapters}
+          onPracticeChapter={practiceChapterFromDeck}
           onToggleSound={() => playSound('tap')}
         />
       )}
