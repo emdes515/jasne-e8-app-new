@@ -118,7 +118,7 @@ const SUBJECT_OPTIONS: readonly SubjectOption[] = [
 
 const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
   math: {
-    badge: 'Matematyka · Procenty',
+    badge: 'Matematyka: procenty',
     prompt: 'Ile wynosi 25% liczby 80?',
     hint: '25% to jedna czwarta całości (80 : 4).',
     explanation: '25% to 1/4, czyli 80 : 4 = 20.',
@@ -131,7 +131,7 @@ const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
     ],
   },
   polish: {
-    badge: 'Język polski · Stylistyka',
+    badge: 'Język polski: stylistyka',
     prompt: 'Które wyrażenie jest porównaniem?',
     hint: 'Szukaj zestawienia połączonego słowem „jak”.',
     explanation: '„Biały jak śnieg” zestawia cechy przez słowo „jak”.',
@@ -144,7 +144,7 @@ const MINI_CHALLENGES: Record<SubjectId, MiniChallenge> = {
     ],
   },
   english: {
-    badge: 'Język angielski · Reakcje',
+    badge: 'Język angielski: reakcje',
     prompt: 'Uzupełnij: „How about going to the cinema?”',
     hint: 'Wybierz naturalną zgodę na propozycję wyjścia.',
     explanation: '„Sounds great!” to naturalna zgoda na propozycję.',
@@ -1017,22 +1017,19 @@ const TOUR_SLIDES = [
   {
     id: 'bento',
     title: 'Lekcja i powtórki',
-    description:
-      'Przejrzyj teorię i rozwiąż 5 zadań. Trudniejsze zadania możesz zapisać w Powtórkach.',
+    description: 'Krótka teoria, 5 zadań i powtórka tych trudnych',
     icon: Bookmark,
   },
   {
     id: 'aitutor',
     title: 'Zadania otwarte i wzory',
-    description:
-      'W trakcie nauki możesz odsłonić podpowiedzi lub zajrzeć do Wzorów E8. Ocena zadań otwartych jest symulowana w skali od 0 do 2 pkt.',
+    description: 'Podpowiedzi krok po kroku i ściąga ze wzorami',
     icon: Bot,
   },
   {
     id: 'hearts',
     title: 'Serca i monety',
-    description:
-      'Zaczynasz z 5 sercami i 120 monetami. Serca odzyskasz w misji ratunkowej. Za monety możesz kupić akcesoria Lumi lub tarczę serii.',
+    description: '5 serc + monety na akcesoria Lumi',
     icon: Heart,
   },
 ];

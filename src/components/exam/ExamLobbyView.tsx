@@ -137,7 +137,7 @@ function buildQuickSets(pool: readonly TaskDefinition[], subjectId: SubjectId): 
   push(
     'warmup',
     'Rozgrzewka E8',
-    'Pięć zadań na start: zamknięte i, jeśli są w puli, jedno otwarte.',
+    '5 zadań na rozgrzewkę',
     Zap,
     selectMiniExamTasks(pool, 5),
     3,
@@ -146,7 +146,7 @@ function buildQuickSets(pool: readonly TaskDefinition[], subjectId: SubjectId): 
     push(
       'mini8',
       'Mini-arkusz na osiem zadań',
-      'Dłuższa seria z większą różnorodnością typów zadań.',
+      '8 zadań, różne typy',
       ClipboardList,
       selectMiniExamTasks(pool, 8),
       3,
@@ -155,7 +155,7 @@ function buildQuickSets(pool: readonly TaskDefinition[], subjectId: SubjectId): 
   push(
     'reading',
     'Czytanie ze zrozumieniem',
-    'Zadania oparte na fragmencie tekstu, który masz przed oczami.',
+    'Czytanie tekstu i zadania',
     BookOpen,
     pool.filter((task) => task.passage).slice(0, 3),
     4,
@@ -163,7 +163,7 @@ function buildQuickSets(pool: readonly TaskDefinition[], subjectId: SubjectId): 
   push(
     'listening',
     'Słuchanie',
-    'Zadania z nagraniem audio. Transkrypcję otworzysz po odpowiedzi.',
+    'Słuchaj nagrania i odpowiadaj',
     Headphones,
     pool.filter((task) => task.audioUrl).slice(0, 3),
     4,
@@ -171,7 +171,7 @@ function buildQuickSets(pool: readonly TaskDefinition[], subjectId: SubjectId): 
   push(
     'truefalse',
     'Prawda, fałsz i uzasadnienia',
-    'Oceń zdania albo wybierz odpowiedź razem z uzasadnieniem.',
+    'Oceń zdania i uzasadnij wybór',
     CheckCheck,
     pool.filter((task) => TRUE_FALSE_TYPES.has(task.type)).slice(0, 5),
     2,
@@ -179,7 +179,7 @@ function buildQuickSets(pool: readonly TaskDefinition[], subjectId: SubjectId): 
   push(
     'open',
     isLanguage ? 'Zadania pisemne' : 'Zadania otwarte',
-    'Odpowiadasz własnymi słowami, a Lumi sprawdza pracę w tle.',
+    'Pisz własnymi słowami, Lumi sprawdzi',
     PenLine,
     pool.filter((task) => task.type === 'open').slice(0, 2),
     10,

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Calculator, BookType, Globe, ChevronDown, Check } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { SubjectId } from '../../types/domain';
-import { SubjectBadgeSvg, SubjectFlagSvg } from '../brand/SubjectBadgeSvg';
+import { SubjectBadgeSvg } from '../brand/SubjectBadgeSvg';
 import { BottomSheet } from '../ui/BottomSheet';
 import { TactileButton } from '../ui/TactileButton';
 
@@ -17,7 +17,7 @@ export const SUBJECT_META: Record<
     mediumName: string;
     accentColor: string;
     accentTextClass: string;
-    statusLabel: string;
+    topicsLabel: string;
     icon: React.ComponentType<{ className?: string }>;
   }
 > = {
@@ -28,7 +28,7 @@ export const SUBJECT_META: Record<
     mediumName: 'Matma',
     accentColor: 'var(--accent-primary)',
     accentTextClass: 'text-[var(--on-accent)]',
-    statusLabel: 'Lekcja i miniarkusz',
+    topicsLabel: 'Liczby, algebra, geometria',
     icon: Calculator,
   },
   polish: {
@@ -38,7 +38,7 @@ export const SUBJECT_META: Record<
     mediumName: 'Polski',
     accentColor: 'var(--danger)',
     accentTextClass: 'text-[var(--on-danger)]',
-    statusLabel: 'Plan działów',
+    topicsLabel: 'Lektury, gramatyka, pisanie',
     icon: BookType,
   },
   english: {
@@ -48,7 +48,7 @@ export const SUBJECT_META: Record<
     mediumName: 'Angielski',
     accentColor: 'var(--success)',
     accentTextClass: 'text-[var(--on-success)]',
-    statusLabel: 'Plan działów',
+    topicsLabel: 'Słownictwo, czasy, dialogi',
     icon: Globe,
   },
 };
@@ -174,16 +174,11 @@ export function SubjectSwitcher() {
                   <div className="flex items-center gap-3 min-[360px]:gap-3.5 min-w-0">
                     <SubjectBadgeSvg subject={subId} size={46} className="shrink-0" />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-sm font-extrabold font-display text-[var(--text-primary)] leading-tight break-words min-w-0">
-                          {meta.name}
-                        </span>
-                        <span className="shrink-0 inline-flex items-center" aria-hidden="true">
-                          <SubjectFlagSvg subject={subId} width={20} height={14} />
-                        </span>
+                      <div className="text-sm font-extrabold font-display text-[var(--text-primary)] leading-tight break-words">
+                        {meta.name}
                       </div>
-                      <div className="text-xs font-medium text-[var(--text-secondary)] truncate">
-                        {meta.statusLabel}
+                      <div className="mt-0.5 text-xs font-medium leading-snug text-[var(--text-secondary)] break-words">
+                        {meta.topicsLabel}
                       </div>
                     </div>
                   </div>
