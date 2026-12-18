@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { JasneBulbMark } from '../brand/JasneLogo';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
@@ -65,10 +66,10 @@ export function AppSplashLoader({
   return (
     <div
       onClick={allowSkip && onSkip ? onSkip : undefined}
-      className={`relative overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center px-3 py-5 min-[360px]:px-4 min-[360px]:py-6 sm:px-6 sm:py-8 select-none ${
+      className={`relative box-border grid w-full max-w-full min-w-0 place-items-center overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] px-3 py-5 min-[360px]:px-4 min-[360px]:py-6 sm:px-6 sm:py-8 select-none ${
         fullscreen
-          ? 'min-h-dvh w-full'
-          : 'min-h-[360px] sm:min-h-[380px] w-full rounded-3xl border-2 border-[var(--border-subtle)] shadow-[0_6px_0_0_var(--border-3d-edge)]'
+          ? 'min-h-dvh'
+          : 'min-h-[360px] sm:min-h-[380px] rounded-3xl border-2 border-[var(--border-subtle)] shadow-[0_6px_0_0_var(--border-3d-edge)]'
       } ${allowSkip && onSkip ? 'cursor-pointer' : ''} ${className}`}
     >
       {/* Spokojna poświata sceny (bezpieczna dla Nocturne Dark i Solar Light) */}
@@ -77,8 +78,8 @@ export function AppSplashLoader({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,color-mix(in_srgb,var(--accent-primary)_10%,transparent),transparent_68%)]"
       />
 
-      {/* Wyśrodkowana ramka Tactile 3D (320px / 390px / 1440px) */}
-      <div className="@container relative isolate flex w-full max-w-[344px] sm:max-w-[392px] min-w-0 flex-col items-center text-center rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-6 min-[360px]:px-4 min-[360px]:py-7 sm:px-7 sm:py-8 shadow-[0_6px_0_0_var(--border-3d-edge)]">
+      {/* Wyśrodkowana ramka Tactile 3D (320px / 390px / 1440px): siatka place-items-center + szerokość ograniczona do 100% kontenera */}
+      <div className="@container relative isolate mx-auto box-border flex w-full max-w-[min(344px,100%)] sm:max-w-[min(392px,100%)] min-w-0 flex-col items-center text-center rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-6 min-[360px]:px-4 min-[360px]:py-7 sm:px-7 sm:py-8 shadow-[0_6px_0_0_var(--border-3d-edge)]">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[var(--brand-logo-highlight)]/45 to-transparent"
@@ -171,6 +172,19 @@ export function AppSplashLoader({
   );
 }
 
+const subscribeNoop = () => () => {};
+
+/**
+ * `true` wyłącznie po stronie klienta (bez niezgodności hydratacji).
+ */
+function useIsClient(): boolean {
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+}
+
 export interface SessionTransitionLoaderProps {
   mode: 'lesson' | 'exam';
   title: string;
@@ -190,6 +204,7 @@ export function SessionTransitionLoader({
   onDone,
 }: SessionTransitionLoaderProps) {
   const prefersReduced = useHydrationSafeReducedMotion();
+  const isClient = useIsClient();
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
 
@@ -228,12 +243,14 @@ export function SessionTransitionLoader({
     onDoneRef.current();
   };
 
-  return (
+  // Portal do <body>: przodek z `transform` (np. animowany widok karty) zamieniałby
+  // `position: fixed` w pozycjonowanie względem siebie, co przesuwało kartę w prawo na 390px.
+  const overlay = (
     <motion.div
       initial={prefersReduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: prefersReduced ? 0 : 0.16, ease: EASE_OUT_CUBIC }}
-      className="fixed inset-0 z-50"
+      className="fixed inset-0 z-50 w-full max-w-[100vw] overflow-x-hidden overflow-y-auto overscroll-contain"
     >
       <AppSplashLoader
         variant={mode}
@@ -250,6 +267,9 @@ export function SessionTransitionLoader({
       />
     </motion.div>
   );
+
+  if (!isClient) return null;
+  return createPortal(overlay, document.body);
 }
 
 export interface BulbContentSkeletonProps {
