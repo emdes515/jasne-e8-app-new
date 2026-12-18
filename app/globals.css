@@ -101,13 +101,19 @@
   to { stroke-dashoffset: 0; }
 }
 
+/* Jedna rodzina fontów (Plus Jakarta Sans 400–800, font-display: swap z @fontsource). */
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-display);
+}
+
 html { scroll-padding-block: 4rem 5rem; }
 
 html,
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font-body);
   overflow-x: clip;
   overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
@@ -118,7 +124,7 @@ h2,
 h3,
 h4,
 .font-display {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-display);
 }
 
 /* Shine sweep animation for shop card purchase */
