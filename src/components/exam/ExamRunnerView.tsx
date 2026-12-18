@@ -323,10 +323,10 @@ export function ExamRunnerView({
 
   return (
     <>
-      <div className="min-w-0 space-y-4 pb-8">
+      <div className="mx-auto w-full min-w-0 max-w-4xl space-y-4 pb-8 md:space-y-5">
         {/* Top Exam Bar: Exit | Timer (deadline - Date.now()) | Question Grid */}
         {/* Note: "Wzory E8" button is STRICTLY OMITTED in Exam Mode per Section 6.6 & AC-X4! */}
-        <div className="study-panel flex items-center justify-between gap-1 p-2 pb-3 sm:p-4 shadow-[0_4px_0_var(--border-3d-edge)]">
+        <div className="study-panel flex items-center justify-between gap-1 sm:gap-2 md:gap-3 p-2 pb-3 sm:p-4 md:px-5 shadow-[0_4px_0_var(--border-3d-edge)]">
           <button
             type="button"
             onClick={() => {
@@ -379,7 +379,7 @@ export function ExamRunnerView({
         </div>
 
         {/* Quick Question Step Strip */}
-        <div className={tasks.length <= 5 ? 'grid grid-cols-5 gap-1.5 sm:gap-2' : 'flex gap-2 overflow-x-auto px-1 pt-1 pb-2'}>
+        <div className={tasks.length <= 5 ? 'grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-3' : 'flex gap-2 overflow-x-auto px-1 pt-1 pb-2 md:gap-3'}>
           {tasks.map((t, idx) => {
             const active = idx === currentIndex;
             const answered = (answers[t.id] ?? '').trim().length > 0;
@@ -394,7 +394,7 @@ export function ExamRunnerView({
                 }}
                 aria-current={active ? 'step' : undefined}
                 aria-label={`Zadanie ${idx + 1}${answered ? ', udzielono odpowiedzi' : ''}`}
-                className={`${raisedControl} min-h-11 ${tasks.length > 5 ? 'min-w-11 shrink-0 px-3' : 'min-w-0'} rounded-xl border-2 text-xs font-extrabold font-display tabular-nums ${
+                className={`${raisedControl} min-h-11 md:min-h-12 ${tasks.length > 5 ? 'min-w-11 shrink-0 px-3' : 'min-w-0'} rounded-xl border-2 text-xs font-extrabold font-display tabular-nums ${
                   active
                     ? '[--lip:var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
                     : answered
@@ -409,7 +409,7 @@ export function ExamRunnerView({
         </div>
 
         {/* Task Toolbar (Only Bookmark "Zapisz do powtórki" — NO AI Hints and NO Formulas E8 in Exam Mode!) */}
-        <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 sm:px-4 shadow-[0_3px_0_var(--border-3d-edge)]">
+        <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 sm:px-4 md:px-5 shadow-[0_3px_0_var(--border-3d-edge)]">
           <div className="text-xs font-bold text-[var(--text-secondary)]">
             <span>
               Zadanie {currentIndex + 1} z {tasks.length}
@@ -455,13 +455,13 @@ export function ExamRunnerView({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -24 }}
             transition={{ duration: 0.16 }}
-            className="study-panel min-w-0 p-3 min-[390px]:p-5 sm:p-6 space-y-5 shadow-[0_4px_0_var(--border-3d-edge)]"
+            className="study-panel min-w-0 p-3 min-[390px]:p-5 sm:p-6 md:p-8 space-y-5 md:space-y-6 shadow-[0_4px_0_var(--border-3d-edge)]"
           >
             <div>
               <div className="text-xs font-bold text-[var(--text-secondary)] mb-1">
                 {currentTask.topicTag}
               </div>
-              <div className="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-relaxed">
+              <div className="text-base sm:text-lg md:text-xl font-bold text-[var(--text-primary)] leading-relaxed">
                 <MathText text={currentTask.prompt} />
               </div>
               <TaskVisualBox visual={currentTask.visual} />
@@ -471,7 +471,7 @@ export function ExamRunnerView({
             {(currentTask.type === 'abcd' ||
               currentTask.type === 'true_false') &&
               currentTask.options && (
-                <div className="space-y-2.5">
+                <div className="space-y-2.5 md:space-y-3">
                   {currentTask.options.map((opt) => {
                     const selected = currentAnswer === opt.id;
                     const badgeLabel =
@@ -489,7 +489,7 @@ export function ExamRunnerView({
                           playSound('tap');
                           setTaskAnswer(opt.id);
                         }}
-                        className={`${raisedControl} w-full min-h-14 px-2 sm:px-4 py-3 rounded-2xl border-2 flex items-center gap-2 sm:gap-3.5 text-left ${
+                        className={`${raisedControl} w-full min-h-14 px-2 sm:px-4 md:px-5 py-3 rounded-2xl border-2 flex items-center gap-2 sm:gap-3.5 text-left ${
                           selected
                             ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] [--lip:var(--accent-primary-edge)]'
                             : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] hover:border-[var(--text-secondary)]'
@@ -563,7 +563,7 @@ export function ExamRunnerView({
             )}
 
             {/* Bottom Navigation Prev / Next / Submit — rigid 2-col grid so 320px never wraps */}
-            <div className="grid grid-cols-2 gap-2 pt-2">
+            <div className="grid grid-cols-2 gap-2 pt-2 md:gap-3">
               <TactileButton
                 variant="secondary"
                 size="md"
