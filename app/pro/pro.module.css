@@ -2,6 +2,8 @@
   min-height: 100svh;
   background: var(--bg-canvas);
   color: var(--text-primary);
+  overflow-x: clip;
+  overflow-wrap: anywhere;
 }
 
 .content, .frame {

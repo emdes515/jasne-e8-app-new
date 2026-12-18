@@ -93,13 +93,13 @@ export default function ProPage() {
           </section>
 
           <section id="kod" aria-labelledby="code-title" className={`${styles.card} ${cardDepth} mt-8`}>
-            <h2 id="code-title" className="font-display text-lg font-extrabold">Jak użyć kodu?</h2>
+            <h2 id="code-title" className="font-display text-lg font-extrabold">Jak aktywować kod J8-?</h2>
             <p className={styles.cardSubtitle}>
-              Zaloguj się w aplikacji i otwórz Profil. W sekcji Pass E8 Pro wpisz kod
-              w polu „Mam kod J8-XXXX-XXXX” i wybierz „Aktywuj kod”.
+              Kod pilotażowy J8-XXXX-XXXX odblokowuje Pass E8 Pro na 30 dni. Zaloguj się, otwórz zakładkę Profil
+              i przejdź do sekcji Pass E8 Pro. Wpisz kod w polu „Mam kod J8-XXXX-XXXX” i wybierz „Aktywuj kod”.
             </p>
             <Link href="/" className={`${styles.jump} mt-4`}>
-              Wróć do aplikacji <ArrowRight size={17} aria-hidden="true" />
+              Otwórz aplikację i przejdź do Profilu <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </section>
 
@@ -109,11 +109,11 @@ export default function ProPage() {
                 Informacje dla opiekunów
               </h2>
               <p className={styles.cardSubtitle}>
-                Od premiery pierwszą lekcję będzie można wypróbować bez konta. Postępy zostaną na urządzeniu.
+                Pierwszą lekcję możesz wypróbować bez konta. Postępy zostaną na urządzeniu.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny. Do zakupu Pass E8 Pro po premierze
-                trzeba mieć ukończone 18 lat. Dla młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
+                Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny. Do zakupu Pass E8 Pro trzeba mieć
+                ukończone 18 lat. Dla młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
               </p>
               <div className="flex flex-wrap items-start gap-3 pt-3">
                 <ShareGuardianInfoButton />
