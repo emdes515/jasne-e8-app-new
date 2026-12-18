@@ -407,7 +407,7 @@ export function StartView({
                   <span className="hidden min-[360px]:inline">{subjectFullLabel}</span>
                 </span>
                 <span className="text-xs font-semibold text-[var(--text-secondary)] truncate">
-                  · {heroChapterLabel}
+                  {heroChapterLabel}
                 </span>
               </div>
 
@@ -545,7 +545,7 @@ export function StartView({
                 Gotowość E8
               </h2>
               <p className="text-xs text-[var(--text-secondary)] tabular-nums">
-                {subjectShortLabel} · {masteredChaptersCount}/{totalChaptersCount} działów
+                {subjectShortLabel}, {masteredChaptersCount}/{totalChaptersCount} działów
               </p>
             </div>
           </div>

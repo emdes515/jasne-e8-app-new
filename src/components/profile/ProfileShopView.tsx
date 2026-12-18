@@ -24,6 +24,11 @@ import {
   Coins,
   Vibrate,
   VibrateOff,
+  Award,
+  Zap,
+  Target,
+  Gamepad2,
+  type LucideIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAppState } from '../../context/AppStateContext';
@@ -61,6 +66,11 @@ import { fetchShopCatalog } from '../../services/content/shopCatalogService';
 import { MascotDressingRoom } from './MascotDressingRoom';
 import { getHapticsEnabled, setHapticsEnabled } from '../../services/storage/localStateRepo';
 import { triggerHaptic } from '../../lib/haptics';
+import {
+  summarizeAchievements,
+  type AchievementIconKey,
+  type AchievementsSummary,
+} from '../../lib/achievements';
 
 const PROMO_CODE_PATTERN = /^J8-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
@@ -167,6 +177,7 @@ export function ProfileShopView() {
   };
 
   const rankInfo = getRankForXp(state.xp);
+  const achievementsSummary = summarizeAchievements(state);
 
   const handleSaveNickname = (e: React.FormEvent) => {
     e.preventDefault();
@@ -392,6 +403,11 @@ export function ProfileShopView() {
                 </div>
               </div>
             </motion.section>
+
+            {/* Odznaki E8 */}
+            <motion.div variants={STAGGER_ITEM_VARIANTS}>
+              <AchievementsShowcaseSection summary={achievementsSummary} />
+            </motion.div>
 
             {/* Featured Sklep Lumi & Tarcza Serii (450 monet) */}
             <motion.div variants={STAGGER_ITEM_VARIANTS}>
@@ -1222,6 +1238,150 @@ function StreakShieldSpotlightCard({
             )
           )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+const ACHIEVEMENT_ICONS: Record<AchievementIconKey, LucideIcon> = {
+  Award,
+  Flame,
+  Zap,
+  Shield,
+  Trophy,
+  Target,
+  Gamepad2,
+};
+
+/** Sekcja Odznaki E8 na zakładce Profil z licznikiem postępu i kartami 3D. */
+function AchievementsShowcaseSection({
+  summary,
+}: {
+  summary: AchievementsSummary;
+}) {
+  return (
+    <section
+      aria-labelledby="profile-achievements-heading"
+      className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3.5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="min-w-0 space-y-0.5">
+          <h2
+            id="profile-achievements-heading"
+            className="text-base font-extrabold font-display text-[var(--text-primary)] flex items-center gap-2"
+          >
+            <Award
+              className="w-5 h-5 text-[var(--accent-text)] shrink-0"
+              aria-hidden="true"
+            />
+            <span>Odznaki E8</span>
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Kamienie milowe za lekcje, serie, gry i arkusze E8.
+          </p>
+        </div>
+
+        <span
+          aria-label={`Odblokowane odznaki: ${summary.unlockedCount} z ${summary.totalCount}`}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/12 px-3 py-1 text-xs font-extrabold font-display tabular-nums text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)]"
+        >
+          <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {summary.unlockedCount}/{summary.totalCount}
+          </span>
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {summary.items.map((badge) => {
+          const IconComponent = ACHIEVEMENT_ICONS[badge.icon];
+          return (
+            <article
+              key={badge.id}
+              className={`min-w-0 rounded-2xl border-2 p-3 flex flex-col justify-between gap-2.5 transition-colors ${
+                badge.unlocked
+                  ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                  : 'bg-[var(--bg-canvas)]/60 border-dashed border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)]'
+              }`}
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div
+                  aria-hidden="true"
+                  className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center shrink-0 ${
+                    badge.unlocked
+                      ? 'border-[var(--accent-primary)]/65 bg-[var(--accent-primary)]/15 text-[var(--accent-text)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <IconComponent className="w-5 h-5" />
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <h3 className="text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] leading-snug">
+                      {badge.title}
+                    </h3>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold font-display shrink-0 ${
+                        badge.unlocked
+                          ? 'border-[var(--success)]/40 bg-[var(--success)]/15 text-[var(--success-text)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {badge.unlocked ? (
+                        <>
+                          <Check className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>Zdobyta</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                          <span>W toku</span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-[var(--text-secondary)] [overflow-wrap:anywhere]">
+                    {badge.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold font-display tabular-nums">
+                  <span className="text-[var(--text-secondary)]">Postęp</span>
+                  <span
+                    className={
+                      badge.unlocked
+                        ? 'text-[var(--success-text)]'
+                        : 'text-[var(--accent-text)]'
+                    }
+                  >
+                    {badge.progressLabel}
+                  </span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label={`${badge.title}: postęp ${badge.progressLabel}`}
+                  aria-valuemin={0}
+                  aria-valuemax={badge.target}
+                  aria-valuenow={badge.current}
+                  className="h-2 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                >
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-300 ${
+                      badge.unlocked
+                        ? 'bg-[var(--success)]'
+                        : 'bg-[var(--accent-primary)]'
+                    }`}
+                    style={{ width: `${badge.progressPercent}%` }}
+                  />
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

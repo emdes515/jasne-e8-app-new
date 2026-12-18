@@ -1,0 +1,174 @@
+// src/lib/achievements.ts
+
+import type { AppState, ExamAttemptRecord } from '../types/domain';
+
+export type AchievementIconKey =
+  | 'Award'
+  | 'Flame'
+  | 'Zap'
+  | 'Shield'
+  | 'Trophy'
+  | 'Target'
+  | 'Gamepad2';
+
+export type AchievementId =
+  | 'first_mission'
+  | 'streak_3'
+  | 'combo_5'
+  | 'clean_vault'
+  | 'surfer_ace'
+  | 'mock_exam'
+  | 'game_master';
+
+export interface AchievementStatus {
+  id: AchievementId;
+  title: string;
+  description: string;
+  icon: AchievementIconKey;
+  current: number;
+  target: number;
+  progressPercent: number;
+  unlocked: boolean;
+  progressLabel: string;
+}
+
+export interface AchievementsSummary {
+  items: AchievementStatus[];
+  unlockedCount: number;
+  totalCount: number;
+}
+
+function safeNonNegativeInt(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Math.floor(value);
+}
+
+function isMockExamAttempt(attempt: ExamAttemptRecord): boolean {
+  return attempt.mode !== 'task_bank_single' && attempt.mode !== 'single_task';
+}
+
+function buildAchievement(params: {
+  id: AchievementId;
+  title: string;
+  description: string;
+  icon: AchievementIconKey;
+  rawCurrent: number;
+  target: number;
+  unlocked?: boolean;
+}): AchievementStatus {
+  const safeTarget = Math.max(1, safeNonNegativeInt(params.target));
+  const clamped = Math.min(safeTarget, safeNonNegativeInt(params.rawCurrent));
+  const unlocked = params.unlocked ?? clamped >= safeTarget;
+  const current = unlocked ? safeTarget : clamped;
+  const progressPercent = Math.min(100, Math.round((current / safeTarget) * 100));
+
+  return {
+    id: params.id,
+    title: params.title,
+    description: params.description,
+    icon: params.icon,
+    current,
+    target: safeTarget,
+    progressPercent,
+    unlocked,
+    progressLabel: `${current}/${safeTarget}`,
+  };
+}
+
+/**
+ * Czysty ewaluator 7 odznak E8 obliczanych lokalnie z AppState bez zapytań do backendu.
+ */
+export function evaluateAchievements(state: AppState): AchievementStatus[] {
+  const uniqueCompletedLessons = new Set(
+    state.completedLessonIds.filter(
+      (id) => typeof id === 'string' && id.trim().length > 0,
+    ),
+  ).size;
+
+  const solvedTasks = safeNonNegativeInt(state.totalTasksSolved);
+  const rescueCompleted = safeNonNegativeInt(state.rescueMissionsCompletedToday) >= 1;
+  const hasCleanMistakeBank = state.mistakeBank.length === 0;
+  const vaultUnlocked = rescueCompleted || (hasCleanMistakeBank && solvedTasks >= 5);
+  const vaultRawCurrent = vaultUnlocked
+    ? 5
+    : hasCleanMistakeBank
+      ? solvedTasks
+      : Math.min(4, solvedTasks);
+
+  const surferBestScore = safeNonNegativeInt(state.gameStats?.surferBestScore ?? 0);
+  const mockExamsCompleted = state.examHistory.filter(isMockExamAttempt).length;
+  const totalGameRounds = Object.values(state.gameStats?.records ?? {}).reduce(
+    (sum, record) => sum + safeNonNegativeInt(record.playsCount),
+    0,
+  );
+
+  return [
+    buildAchievement({
+      id: 'first_mission',
+      title: 'Pierwsza Misja',
+      description: 'Ukończ pierwszą lekcję z dowolnego przedmiotu.',
+      icon: 'Award',
+      rawCurrent: uniqueCompletedLessons,
+      target: 1,
+    }),
+    buildAchievement({
+      id: 'streak_3',
+      title: 'Seria 3 Dni',
+      description: 'Utrzymuj codzienną serię nauki przez 3 dni.',
+      icon: 'Flame',
+      rawCurrent: state.streakDays,
+      target: 3,
+    }),
+    buildAchievement({
+      id: 'combo_5',
+      title: 'Combo x5',
+      description: 'Zdobądź serię 5 poprawnych odpowiedzi z rzędu.',
+      icon: 'Zap',
+      rawCurrent: state.bestCombo,
+      target: 5,
+    }),
+    buildAchievement({
+      id: 'clean_vault',
+      title: 'Pogromca Błędów',
+      description: 'Rozwiąż 5 zadań z czystym Bankiem Błędów lub ukończ misję ratunkową.',
+      icon: 'Shield',
+      rawCurrent: vaultRawCurrent,
+      target: 5,
+      unlocked: vaultUnlocked,
+    }),
+    buildAchievement({
+      id: 'surfer_ace',
+      title: 'As Surfera',
+      description: 'Zdobądź co najmniej 1000 punktów w grze Lumi Surfer.',
+      icon: 'Trophy',
+      rawCurrent: surferBestScore,
+      target: 1000,
+    }),
+    buildAchievement({
+      id: 'mock_exam',
+      title: 'Próbny E8',
+      description: 'Ukończ pierwszy arkusz lub mini-arkusz próbny E8.',
+      icon: 'Target',
+      rawCurrent: mockExamsCompleted,
+      target: 1,
+    }),
+    buildAchievement({
+      id: 'game_master',
+      title: 'Mistrz Gier',
+      description: 'Rozegraj łącznie 5 rund w grach edukacyjnych E8.',
+      icon: 'Gamepad2',
+      rawCurrent: totalGameRounds,
+      target: 5,
+    }),
+  ];
+}
+
+export function summarizeAchievements(state: AppState): AchievementsSummary {
+  const items = evaluateAchievements(state);
+  const unlockedCount = items.filter((item) => item.unlocked).length;
+  return {
+    items,
+    unlockedCount,
+    totalCount: items.length,
+  };
+}
