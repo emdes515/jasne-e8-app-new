@@ -1,6 +1,6 @@
 # JASNE E8 — specyfikacja aplikacji ucznia
 
-**Gałąź** `feat/wave35b-pwa-capacitor-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`f37e161`)
+**Gałąź** `feat/wave38b-start-copy-qa-spec` · **Stan** 18 grudnia 2026 r. · **Baza** `origin/main` (`9874d1b`)
 
 Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produktu należy zaktualizować odpowiadający jej scenariusz, wymaganie i kryterium odbioru.
 
@@ -107,7 +107,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **Arkusz** wskazuje zadania po identyfikatorach. Próba ucznia przechowuje tryb, przedmiot i wynik.
 - **Sesja Surfera** łączy gracza z parametrami biegu i rozliczeniem. Statystyki gier obejmują również treningi.
 
-#### Zmiany w falach 27–35B
+#### Zmiany w falach 27–38B
 
 - **FR-27.** W lekcji kolejne poprawne odpowiedzi uruchamiają oznaczenia „Seria x2”, „Seria x3” i „Seria x4+”. Błąd lub 90 sekund bez odpowiedzi kończy serię. Baner „Twoja liga XP” w rankingu pokazuje postęp i brakujące XP dla pięciu rang. Progi to Nowicjusz E8 (0), Tropiciel (500), Taktyk (1500), Mistrz E8 (3500) i Legenda E8 (7000). Na ostatnim poziomie uczeń widzi pełny pasek i potwierdzenie najwyższej rangi. Przycisk prowadzi do Nauki.
 - **FR-28.** Gość widzi wskazówkę i zachętę do logowania. Zalogowany uczeń na darmowym planie ma trzy pytania do Lumi dziennie. Po odpowiedzi HTTP 403 z kodem `pro_required` komponent `LessonTutorChatSheet` pokazuje kartę Pass E8 Pro. Uczeń może wpisać kod w Profilu lub otworzyć `/pro`, porównać plany i przejść do zapisu na listę oczekujących.
@@ -122,6 +122,11 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 - **FR-33B.** Gdy działy i paczka arkuszy `cke_sheets_math` ładują się równolegle, pierwszy odczyt sprawdza dostęp do Firestore dla obu rodzajów paczek. Po odmowie pozostałe żądania korzystają z dostępnych danych lokalnych. Po potwierdzeniu dostępu każde pobiera własną paczkę.
 - **FR-34B.** Karta wyniku 3D w `TaskResult` ma dolny cień o wysokości 3 px. Nagłówek i kolor rozróżniają poprawną odpowiedź, odpowiedź do poprawy, częściowe punkty i porównanie z kluczem bez oceny. Odznaka „+N XP” pojawia się wyłącznie dla `xpAwarded > 0`. Czytnik ekranu odczytuje liczbę zdobytych punktów doświadczenia.
 - **FR-35A.** Komponent `TaskResult` pokazuje odznakę „+N” z ikoną monety tylko wtedy, gdy `coinsEarned > 0`. Czytnik ekranu odczytuje liczbę zdobytych monet. Brak wartości oznacza zero monet.
+
+- **FR-36A.** W zakładce Egzamin komunikaty o prognozie wyniku, oddaniu i przerwaniu próby, sprawdzaniu odpowiedzi, pobieraniu arkuszy CKE oraz liczbie dostępnych zadań używają kropek, przecinków i dwukropków zamiast pauz. Przed oddaniem pracy uczeń widzi liczbę odpowiedzi i pytanie „Oddać?”.
+- **FR-36B.** Przyciski zasobów w `TopHud` i aktywna zakładka w `BottomTabBar` mają dolną krawędź 3D o wysokości 3 px. Przy naciśnięciu element przesuwa się o 2 px w dół, a cień maleje do 1 px.
+- **FR-37B.** Na ekranie Start uczeń sprawdza w `StartStreakPanel` aktywność od poniedziałku do niedzieli na kafelkach 3D, liczbę Tarcz Serii (x/2) i postęp do kolejnego celu. Pierwszy cel to 3 dni, następne to 7, 14, 21 dni i kolejne wielokrotności tygodnia. Pasek `role="progressbar"` udostępnia czytnikom ekranu liczbę dni i cel. Przycisk i opcje w `SubjectSwitcher` mają wypukłe krawędzie i reagują na naciśnięcie. Wybrany przedmiot ma `aria-pressed="true"`.
+- **FR-38B.** W dymkach Lumi na ekranie Start kropka oddziela zachętę do pierwszej lekcji od słów „Krok po kroku ogarniemy E8!” oraz informację o zapisanej lekcji od pytania „Dokończymy ją razem?”.
 
 ## Kryteria sukcesu
 
@@ -138,6 +143,8 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 
 - **SC-09.** W nowej sesji gościa z odmową dostępu równoległe pobieranie działów i `cke_sheets_math` kończy się łącznie jednym błędem 403 odczytu paczki, niezależnie od kolejności żądań. Odświeżenie manifestu nie wywołuje kolejnej próby.
 - **SC-10.** Dla każdego z czterech stanów karty wyniku sprawdzamy nagłówek i cień. Przy 0 XP odznaka jest ukryta, a przy dodatniej nagrodzie pokazuje dokładnie przyznaną liczbę XP.
+
+- **SC-11.** Przy szerokości 320 i 390 px w motywach Solar Light i Nocturne Dark uczeń widzi wszystkie siedem dni, odznakę tarcz i pasek celu. Otwarcie listy przedmiotów nie powoduje przewijania strony w poziomie.
 
 ## Założenia i granice opisu
 
