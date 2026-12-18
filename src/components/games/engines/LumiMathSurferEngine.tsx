@@ -997,7 +997,7 @@ export function LumiMathSurferEngine({
           role="group"
           aria-label="Sterowanie Lumi"
         >
-          <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-[var(--border-control)]/55 bg-[var(--bg-canvas)]/85 p-1">
+          <div className="flex shrink-0 items-center gap-0.5 rounded-2xl border border-[var(--border-control)]/55 bg-[var(--bg-canvas)]/85 p-0.5 min-[360px]:gap-1 min-[360px]:p-1">
             <button
               type="button"
               disabled={paused || !hud.ready}
@@ -1008,7 +1008,7 @@ export function LumiMathSurferEngine({
               <ArrowLeft aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
             </button>
 
-            <div className="hidden items-center gap-1 px-0.5 min-[380px]:flex" aria-hidden="true">
+            <div className="hidden items-center gap-0.5 px-0.5 min-[380px]:flex sm:gap-1" aria-hidden="true">
               {([0, 1, 2] as const).map((laneIdx) => (
                 <span
                   key={laneIdx}
@@ -1032,26 +1032,26 @@ export function LumiMathSurferEngine({
             </button>
           </div>
 
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2.5">
             <button
               type="button"
               disabled={paused || !hud.ready || hud.holding}
               onClick={() => enqueueAction('duck')}
               aria-label="Schyl się pod przeszkodą"
-              className="inline-flex h-11 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none items-center justify-center gap-1 rounded-xl border-2 border-[var(--border-control)]/60 border-b-[3px] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-1.5 font-display text-[13px] font-extrabold tracking-tight text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+              className="inline-flex h-11 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-[var(--border-control)]/60 border-b-[3px] border-b-[var(--border-3d-edge)] bg-[var(--bg-elevated)] px-1.5 font-display text-xs font-extrabold tracking-tight text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-[52px] sm:rounded-2xl sm:px-3.5 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
             >
-              <ArrowDown aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-              <span className="truncate">Schyl</span>
+              <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0 min-[360px]:h-4 min-[360px]:w-4 sm:h-5 sm:w-5" />
+              <span className="whitespace-nowrap">Schyl</span>
             </button>
             <button
               type="button"
               disabled={paused || !hud.ready}
               onClick={() => enqueueAction('jump')}
               aria-label={hud.holding ? 'Biegnij dalej' : 'Skok nad przeszkodą'}
-              className="inline-flex h-11 min-h-[44px] min-w-0 flex-[1.25] cursor-pointer touch-manipulation select-none items-center justify-center gap-1 rounded-xl border-2 border-[var(--accent-primary-edge)] border-b-[3px] bg-[var(--accent-primary)] px-2 font-display text-[13px] font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-[52px] sm:rounded-2xl sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+              className="inline-flex h-11 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-[var(--accent-primary-edge)] border-b-[3px] bg-[var(--accent-primary)] px-1.5 font-display text-xs font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-safe:transition-transform motion-safe:active:translate-y-[2px] motion-safe:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-[52px] sm:rounded-2xl sm:px-3.5 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
             >
-              <ArrowUp aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-              <span className="truncate">{hud.holding ? 'Biegnij' : 'Skok'}</span>
+              <ArrowUp aria-hidden="true" className="h-3.5 w-3.5 shrink-0 min-[360px]:h-4 min-[360px]:w-4 sm:h-5 sm:w-5" />
+              <span className="whitespace-nowrap">{hud.holding ? 'Biegnij' : 'Skok'}</span>
             </button>
           </div>
         </div>
