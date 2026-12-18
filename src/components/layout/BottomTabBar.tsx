@@ -6,6 +6,9 @@ import { Home, Map, Gamepad2, BookmarkCheck, Timer, Trophy, ScrollText, User } f
 import { useAppState } from '../../context/AppStateContext';
 import { NavTabId } from '../../types/domain';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
+import { triggerHaptic } from '../../lib/haptics';
+import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
+import { getHapticsEnabled } from '../../services/storage/localStateRepo';
 import {
   isMobileNavTab,
   resolveMobileActiveTab,
@@ -44,14 +47,26 @@ export function BottomTabBar({
   onSelectTab,
 }: BottomTabBarProps = {}) {
   const { activeTab, setActiveTab } = useAppState();
+  const reducedMotion = useHydrationSafeReducedMotion();
   const highlightedTab = resolveMobileActiveTab(activeTab, gamesSourceTab);
+
+  const handleSelectTab = (tabId: NavTabId) => {
+    if (tabId !== activeTab) {
+      triggerHaptic('tap', { enabled: getHapticsEnabled(), reducedMotion });
+    }
+    if (onSelectTab) {
+      onSelectTab(tabId);
+    } else {
+      setActiveTab(tabId);
+    }
+  };
 
   return (
     <nav
       aria-label="Główna nawigacja dolna"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))] touch-manipulation"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] pl-[max(6px,env(safe-area-inset-left,0px))] pr-[max(6px,env(safe-area-inset-right,0px))] min-[390px]:pl-[max(10px,env(safe-area-inset-left,0px))] min-[390px]:pr-[max(10px,env(safe-area-inset-right,0px))] pt-1.5 pb-[max(10px,env(safe-area-inset-bottom,0px))] touch-manipulation"
     >
-      <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
+      <div className="grid grid-cols-5 gap-1 min-[390px]:gap-1.5 max-w-md mx-auto">
         {MOBILE_NAV_TABS.map((tab) => {
           const IconComp = tab.icon;
           const isActive = highlightedTab === tab.id;
@@ -61,14 +76,14 @@ export function BottomTabBar({
             <button
               key={tab.id}
               type="button"
-              onClick={() => (onSelectTab ? onSelectTab(tab.id) : setActiveTab(tab.id))}
+              onClick={() => handleSelectTab(tab.id)}
               aria-current={isCurrentPage ? 'page' : undefined}
-              className="group relative min-h-[48px] min-w-[44px] rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none touch-manipulation active:translate-y-[2px] transition-[translate] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="group relative min-h-[48px] min-w-[44px] w-full rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none touch-manipulation active:translate-y-[2px] transition-[translate] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {isActive && (
                 <motion.span
                   layoutId="bottom-nav-capsule"
-                  transition={SPRING_SNAPPY}
+                  transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
                   className="pointer-events-none absolute inset-0 rounded-xl shadow-[0_3px_0_var(--border-3d-edge)] group-active:shadow-[0_1px_0_var(--border-3d-edge)] transition-shadow duration-150 ease-out motion-reduce:transition-none bg-[var(--accent-primary)]/14 border border-[var(--accent-primary)]/25"
                 />
               )}
@@ -76,8 +91,8 @@ export function BottomTabBar({
               <motion.div
                 key={isActive ? `${tab.id}-active` : `${tab.id}-idle`}
                 initial={isActive ? { scale: 1 } : false}
-                animate={isActive ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-                transition={{ duration: 0.22 }}
+                animate={!reducedMotion && isActive ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+                transition={reducedMotion ? { duration: 0 } : { duration: 0.22 }}
                 className="relative z-10 flex items-center justify-center"
               >
                 <IconComp
