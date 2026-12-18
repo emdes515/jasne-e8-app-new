@@ -107,9 +107,9 @@ export function AppUpdateModal({ suppressed }: { suppressed: boolean }) {
       <div className="space-y-4">
         <div className="flex min-w-0 items-center gap-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] p-3.5">
           <LumiMascot mood="happy" loadout={state.loadout} size="xs" />
-          <ul className="space-y-1 text-xs sm:text-sm text-[var(--text-primary)]">
+          <ul className="space-y-1 text-xs sm:text-sm text-[var(--text-primary)] list-disc pl-4">
             {highlights.map((item, idx) => (
-              <li key={idx}>• {item}</li>
+              <li key={idx}>{item}</li>
             ))}
           </ul>
         </div>

@@ -410,11 +410,10 @@ export function ExamRunnerView({
 
         {/* Task Toolbar (Only Bookmark "Zapisz do powtórki" — NO AI Hints and NO Formulas E8 in Exam Mode!) */}
         <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 sm:px-4 md:px-5 shadow-[0_3px_0_var(--border-3d-edge)]">
-          <div className="text-xs font-bold text-[var(--text-secondary)]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
             <span>
               Zadanie {currentIndex + 1} z {tasks.length}
             </span>
-            <span aria-hidden="true"> · </span>
             <span className="text-[var(--accent-text)]">
               {currentTask.type === 'open' ? '2 pkt CKE' : '1 pkt CKE'}
             </span>

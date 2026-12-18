@@ -232,13 +232,9 @@ export function TopicMiniExamBuilder({
                       <ListChecks className="w-3 h-3" aria-hidden="true" />
                       {getTaskTypeLabel(task.type)}
                     </span>
-                    <span aria-hidden="true">·</span>
                     <span>{getTaskPoints(task)} pkt</span>
                     {task.examBadge && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-[var(--accent-text)]">{task.examBadge.label}</span>
-                      </>
+                      <span className="text-[var(--accent-text)]">{task.examBadge.label}</span>
                     )}
                   </div>
                   <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] line-clamp-2">

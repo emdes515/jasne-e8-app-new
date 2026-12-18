@@ -108,11 +108,9 @@ function TaskBankItem({
               {getTaskOriginLabel(task)}
             </span>
             <span className="text-[var(--text-secondary)]">{task.topicTag}</span>
-            <span aria-hidden="true" className="text-[var(--text-secondary)]">·</span>
             <span className="text-[var(--text-secondary)]">
               {getTaskTypeLabel(task.type)}
             </span>
-            <span aria-hidden="true" className="text-[var(--text-secondary)]">·</span>
             <span className="font-bold text-[var(--text-secondary)] tabular-nums">
               {getTaskPoints(task)} pkt
             </span>

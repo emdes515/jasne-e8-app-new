@@ -904,7 +904,6 @@ export function LumiMathSurferEngine({
               >
                 <span className="truncate min-[380px]:hidden">{hud.gatesResolved} br.</span>
                 <span className="hidden truncate min-[380px]:inline">{formatGatesCount(hud.gatesResolved)}</span>
-                <span aria-hidden="true" className="shrink-0 text-[var(--border-control)]/60">·</span>
                 <span
                   className={`font-display shrink-0 rounded-full text-[11px] font-extrabold tabular-nums leading-none sm:text-xs ${
                     hud.streak > 0 && multiplier > 1
@@ -921,7 +920,7 @@ export function LumiMathSurferEngine({
                 </span>
                 {state.gameStats.surferBestScore > 0 && (
                   <span className="hidden shrink-0 text-[var(--text-secondary)] md:inline">
-                    · rekord {state.gameStats.surferBestScore}
+                    Rekord {state.gameStats.surferBestScore}
                   </span>
                 )}
               </span>
