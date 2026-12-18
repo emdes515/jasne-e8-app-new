@@ -97,6 +97,11 @@ Lokalizacja skarbca: `C:\Users\mateu\SecondBrain`
 4. **Grafiki i identyfikacja wizualna:**
    - **Kategoryczny zakaz generowania grafik przez API** (DALL-E, OpenAI, OpenRouter, subagenty `image-generator` itp.).
    - Przygotowuj wyłącznie gotowe, produkcyjne **prompty pod Google Flow** (z podziałem na *Action & Scenery*, *Lighting & Mood*, *Negative Prompt* oraz wytyczne kompozycyjne zgodne z estetyką projektu).
+5. **§5.5 Zakaz emotek (emoji) w całym UI i tekstach aplikacji:**
+   - **Kategoryczny zakaz używania emoji** (znaki z zakresów Unicode `U+1F300–U+1FAFF`, `U+2600–U+27BF` oraz inne piktograficzne) w jakimkolwiek kodzie user-facing: JSX, stringi UI, `src/data/**`, `src/lib/**`, napisy na canvasie/SVG.
+   - Zamiast emoji używaj: ikon **lucide-react** (w JSX/SVG) lub czystego tekstu polskiego (w data/stringach). Na canvasie rysuj wskaźniki wektorowo (ścieżki), nie znakami Unicode.
+   - Dozwolone są wyłącznie symbole matematyczne/typograficzne (`×`, `÷`, `±`, `≤`, `≥`, `√`, `π`, `°`, `•`) i strzałki (`←`, `→`, `↑`, `↓`) oraz notacja KaTeX.
+   - Przed commitem przeskanuj zmienione pliki pod kątem emoji (regex `\p{Extended_Pictographic}`).
 
 ---
 
