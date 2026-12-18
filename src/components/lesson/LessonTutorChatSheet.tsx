@@ -47,7 +47,7 @@ export interface LessonTutorChatSheetProps extends LessonChatAccessState {
   cardContext?: LessonChatCardContext;
   taskId?: string;
   taskContext?: LessonChatTaskContext;
-  /** Statyczna wskazówka z bieżącej karty teorii, zadania lub przedmiotu — zawsze darmowa. */
+  /** Statyczna wskazówka z bieżącej karty teorii, zadania lub przedmiotu: zawsze darmowa. */
   freeHint: string;
 }
 
@@ -103,18 +103,18 @@ function AccessNotice({
             W Pro możesz pytać Lumi o każdy krok rozwiązania bez dziennego limitu pytań.
           </p>
           <Link href="/pro" className={`${action} bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_var(--accent-primary-edge)]`}>
-            Zobacz Pass E8 Pro
+            Odblokuj Pass E8 Pro · 29 zł/mc
           </Link>
           <button
             type="button"
             onClick={() => {
               onClose();
-              setActiveTab('profile');
+              setActiveTab('profile', 'shop');
             }}
             className={`${action} flex-col bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_var(--border-control)]`}
           >
-            Wpisz kod w Profilu
-            <span className="font-mono text-xs text-[var(--text-secondary)]">J8-XXXX-XXXX</span>
+            Mam kod J8-
+            <span className="text-xs text-[var(--text-secondary)]">Wpisz kod w Profilu</span>
           </button>
         </section>
       )}

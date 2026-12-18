@@ -24,7 +24,7 @@ export function WaitlistPageHeader({ page }: { page: 'pro' | 'privacy' }) {
   return (
     <header className={styles.top}>
       <div className={styles.frame}>
-        <Link href="/" aria-label="Jasne. E8 — aplikacja ucznia" className="shrink-0 rounded-xl">
+        <Link href="/" aria-label="Jasne. E8, aplikacja ucznia" className="shrink-0 rounded-xl">
           <JasneLogo size="sm" animated="none" showSubtitle hideSubtitleOnMobile />
         </Link>
         <nav aria-label="Nawigacja główna" className={styles.topLinks}>
@@ -50,7 +50,7 @@ export function WaitlistPageFooter() {
         <div className={styles.footerCopy}>
           <JasneLogo size="sm" animated="none" showSubtitle />
           <p>
-            JASNE E8 — krótkie lekcje Bento, zadania CKE, Bank błędów i AI Tutor do egzaminu ósmoklasisty.
+            JASNE E8 · krótkie lekcje Bento, zadania CKE, Bank błędów i AI Tutor do egzaminu ósmoklasisty.
           </p>
         </div>
         <nav aria-label="Linki w stopce" className={styles.footerLinks}>
