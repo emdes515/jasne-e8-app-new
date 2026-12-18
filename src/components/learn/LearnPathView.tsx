@@ -42,6 +42,7 @@ import {
 } from '../layout/gameNavigation';
 import { useReturnFocus } from '../layout/useReturnFocus';
 import { TactileButton } from '../ui/TactileButton';
+import { PolishReadingsDeck } from './PolishReadingsDeck';
 
 const SUBJECT_NAMES = {
   math: 'Matematyka',
@@ -64,7 +65,7 @@ const ENGINE_META: Record<
   step_builder: { label: 'Ułóż kroki', icon: ListOrdered, minutes: 2 },
   scale_and_axis: { label: 'Waga i oś', icon: Scale, minutes: 2 },
   quick_calculation_grid: { label: 'Siatka obliczeń', icon: Grid3x3, minutes: 1 },
-  lumi_math_surfer: { label: '3-torowy runner', icon: Zap, minutes: 2 },
+  lumi_math_surfer: { label: 'Wyścig 3-torowy', icon: Zap, minutes: 2 },
 };
 
 const FOCUS_RING =
@@ -727,7 +728,7 @@ function SubjectLearnPath({
                   ? 'Kontynuuj'
                   : done
                   ? 'Powtórz'
-                  : 'Rozpocznij misję';
+                  : 'Zacznij lekcję';
                 const emphasised = current || resumeTasks;
 
                 const cardFrameClass = locked
@@ -980,7 +981,7 @@ function SubjectLearnPath({
                   className="shrink-0"
                 >
                   <Play className="h-4 w-4" aria-hidden="true" />
-                  <span>Szybka runda</span>
+                  <span>Szybka gra</span>
                 </TactileButton>
               </div>
 
@@ -1087,6 +1088,25 @@ function SubjectLearnPath({
             </div>
           )}
         </section>
+      )}
+
+      {state.activeSubject === 'polish' && (
+        <PolishReadingsDeck
+          chapters={chapterRows.map(({ chapter, locked }) => ({
+            chapterId: chapter.chapterId,
+            chapterNumber: chapter.chapterNumber,
+            title: chapter.title,
+            locked,
+          }))}
+          onPracticeChapter={(chapterId) => {
+            handleSelectChapter(chapterId, 'lessons');
+            // Widok przewija się na górę, więc fokus klawiatury idzie za nim.
+            document
+              .getElementById('learn-mode-tab-lessons')
+              ?.focus({ preventScroll: true });
+          }}
+          onToggleSound={() => playSound('tap')}
+        />
       )}
 
       {/* Szlak E8: wszystkie działy */}
