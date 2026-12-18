@@ -151,6 +151,7 @@ function artworkVariantForGame(game: MathGameDefinition): GameArtworkVariant {
 export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesHubViewProps) {
   const {
     state,
+    hasStudentAccount,
     setActiveTab,
     recordGameResult,
     applyVerifiedGameStats,
@@ -504,14 +505,14 @@ export function GamesHubView({ launch, onExitToSource, onPlayingChange }: GamesH
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-bold text-[var(--text-primary)]">
             <span className="inline-flex items-center gap-1.5">
               <Coins aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
-              <span>Monety → Tarcza Serii &amp; Sklep Lumi</span>
+              <span>{hasStudentAccount ? 'Monety Surfera do Sklepu Lumi' : 'Monety lokalne do Sklepu Lumi'}</span>
             </span>
             <span aria-hidden="true" className="hidden text-[var(--border-subtle)] sm:inline">
               ·
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Zap aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" />
-              <span>XP → Liga E8</span>
+              <span>Potwierdzone XP Surfera do Ligi E8</span>
             </span>
             <span aria-hidden="true" className="hidden text-[var(--border-subtle)] sm:inline">
               ·

@@ -60,7 +60,8 @@ interface CloudSurferEntry {
 interface RankingPayload {
   players: CloudRankingPlayer[];
   surfer: CloudSurferEntry[];
-  me: { surferBestScore: number | null } | null;
+  me: { xp: number | null; surferBestScore: number | null } | null;
+  source?: string;
 }
 
 type BoardTab = 'xp' | 'surfer';
@@ -154,7 +155,7 @@ function ownCardStyle(placement: OwnPlacement) {
   };
 }
 
-function LeagueBanner({ xp, onLearn }: { xp: number; onLearn: () => void }) {
+function LeagueBanner({ xp, live, onAction }: { xp: number; live: boolean; onAction: () => void }) {
   const { currentRank, nextRank, progressPercent, xpToNext } = getRankForXp(xp);
   return (
     <section
@@ -191,9 +192,9 @@ function LeagueBanner({ xp, onLearn }: { xp: number; onLearn: () => void }) {
           </p>
         </div>
       </div>
-      <TactileButton size="sm" onClick={onLearn} className="w-full sm:w-auto">
+      <TactileButton size="sm" onClick={onAction} className="w-full sm:w-auto">
         <Zap className="size-4 shrink-0" aria-hidden="true" />
-        <span>Zdobywaj XP w Nauce</span>
+        <span>{live ? 'Zdobywaj XP w Surferze' : 'Zdobywaj XP w Nauce'}</span>
       </TactileButton>
     </section>
   );
@@ -410,6 +411,7 @@ export function RankingView() {
         players: data.source === 'firestore' && Array.isArray(data.players) ? data.players : [],
         surfer: data.source === 'firestore' && Array.isArray(data.surfer) ? data.surfer : [],
         me: data.me ?? null,
+        source: data.source,
       });
     })().catch(() => {
       if (controller.signal.aborted) return;
@@ -422,7 +424,9 @@ export function RankingView() {
   }, [authLoading, accountUser, reloadKey]);
 
   const cloudPlayers = useMemo(() => payload?.players ?? [], [payload]);
-  const isCloudMode = cloudPlayers.length > 0;
+  const isCloudMode = payload?.source === 'firestore';
+  const verifiedXp = payload?.me?.xp ?? 0;
+  const displayXp = isCloudMode ? verifiedXp : state.xp;
   const isRankingLoading = payload === null;
   // Gosc przy wlaczonej chmurze nie trafia do tablicy: zachecamy do konta.
   const isGuest = cloudConfigured && !authLoading && !accountUser;
@@ -459,11 +463,11 @@ export function RankingView() {
       isCloudEntry: true,
       rating: rating(Math.max(0, p.xp), Math.max(0, p.streakDays), 0),
     }));
-    const me: Omit<LeaderboardEntry, 'rank' | 'isTied'> | null = accountUid
+    const me: Omit<LeaderboardEntry, 'rank' | 'isTied'> | null = accountUid && verifiedXp > 0
       ? {
           uid: accountUid,
           nickname: formatDisplayNickname(state.nickname, 'Ty'),
-          xp: state.xp,
+          xp: verifiedXp,
           streakDays: state.streakDays,
           totalTasksSolved: state.totalTasksSolved,
           accuracyPercent,
@@ -473,11 +477,11 @@ export function RankingView() {
           isMe: true,
           isMasked: false,
           isCloudEntry: false,
-          rating: rating(state.xp, state.streakDays, accuracyPercent),
+          rating: rating(verifiedXp, state.streakDays, accuracyPercent),
         }
       : null;
     return buildXpBoard(cloud, me);
-  }, [isCloudMode, cloudPlayers, accountUid, state, accuracyPercent]);
+  }, [isCloudMode, cloudPlayers, accountUid, state, accuracyPercent, verifiedXp]);
 
   const leaderboard: LeaderboardEntry[] = xpBoard ? xpBoard.rows : mockBoard;
   const myEntry = leaderboard.find((p) => p.isCurrentUser);
@@ -514,7 +518,7 @@ export function RankingView() {
         myRank: myXpRank,
         isTied: myXpTied,
         missingXp: xpBoard ? xpBoard.missingXp : null,
-        xp: state.xp,
+        xp: displayXp,
         rating: myEntry?.rating,
       });
     }
@@ -537,7 +541,7 @@ export function RankingView() {
     myXpRank,
     myXpTied,
     xpBoard,
-    state.xp,
+    displayXp,
     myEntry?.rating,
     accountUid,
     mySurferRank,
@@ -620,7 +624,7 @@ export function RankingView() {
         </button>
       </header>
 
-      {tab === 'xp' && <LeagueBanner xp={state.xp} onLearn={() => setActiveTab('learn')} />}
+      {tab === 'xp' && <LeagueBanner xp={displayXp} live={isCloudMode} onAction={() => setActiveTab(isCloudMode ? 'games' : 'learn')} />}
 
       {/* Segment: XP / Surfer */}
       <div
@@ -705,10 +709,10 @@ export function RankingView() {
                 Brak wyników w lidze XP
               </p>
               <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto">
-                Rozwiąż pierwszą lekcję lub zadanie, aby otworzyć tabelę.
+                Zdobądź pierwsze potwierdzone XP w Lumi Surferze.
               </p>
-              <TactileButton variant="primary" size="sm" onClick={() => setActiveTab('learn')}>
-                Przejdź do Nauki
+              <TactileButton variant="primary" size="sm" onClick={() => setActiveTab('games')}>
+                Przejdź do Gier
               </TactileButton>
             </div>
           ) : (

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
 import { getFirebaseAdminApp } from '../../../src/lib/firebaseAdmin';
+import { getRankForXp } from '../../../src/lib/gamification';
+import { readVerifiedXp, readXpRankingCandidates } from '../../../src/lib/gameRecordsServer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -170,32 +172,29 @@ export async function GET(request: Request) {
     const databaseId = process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || '(default)';
     const db = getFirestore(app, databaseId);
 
-    const snapshot = await db
-      .collection('users')
-      .orderBy('gamificationPublic.xp', 'desc')
-      .limit(40)
-      .get();
+    const snapshot = await readXpRankingCandidates(db);
 
     const callerUid = await readCallerUid(request, app);
 
     const players: PublicRankingPlayerDto[] = snapshot.docs
       .filter((doc) => {
         const account = asRecord(doc.data()?.account);
-        return account?.isAnonymous !== true;
+        return account?.isAnonymous !== true && readVerifiedXp(doc) > 0;
       })
       .slice(0, 20)
       .map((doc, index) => {
         const data = doc.data() ?? {};
         const profile = asRecord(data.profile);
         const gamification = asRecord(data.gamificationPublic);
+        const xp = readVerifiedXp(doc);
 
         return {
           id: `rank-${index + 1}`,
           nickname: asNonEmptyString(profile?.nickname) ?? 'Uczeń E8',
-          xp: asFiniteNumber(gamification?.xp, 0),
+          xp,
           streakDays: asFiniteNumber(gamification?.streakDays, 0),
           bestCombo: asFiniteNumber(gamification?.bestCombo, 0),
-          rankId: asNonEmptyString(gamification?.rankId),
+          rankId: getRankForXp(xp).currentRank.id,
           avatarLoadout: sanitizeAvatarLoadout(profile?.avatarLoadout),
           ...(callerUid !== doc.id && isRankingProfilePrivate(asRecord(data.account), profile) && maskedIdentity),
           ...(callerUid && doc.id === callerUid && { isMe: true }),
@@ -214,12 +213,15 @@ export async function GET(request: Request) {
       callerUid && !surfer.some((entry) => entry.isMe)
         ? await readVerifiedSurferBest(db.collection('users').doc(callerUid)).catch(() => null)
         : null;
+    const myXp = callerUid
+      ? players.find((player) => player.isMe)?.xp ?? readVerifiedXp(await db.doc(`users/${callerUid}`).get())
+      : null;
 
     return NextResponse.json(
       {
         players,
         surfer,
-        me: callerUid ? { surferBestScore: myBest?.score ?? null } : null,
+        me: callerUid ? { xp: myXp, surferBestScore: myBest?.score ?? null } : null,
         source: 'firestore' as const,
       },
       { headers: { 'Cache-Control': 'no-store' } }
