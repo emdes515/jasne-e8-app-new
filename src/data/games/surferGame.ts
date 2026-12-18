@@ -14,7 +14,7 @@ export const LUMI_MATH_SURFER_GAME: Extract<
   subjectId: 'math',
   name: 'Lumi Surfer',
   shortDescription:
-    'Bieg bez końca po 3 torach — biegniesz, dopóki masz tarcze. Rosnące tempo i prawdziwe zadania E8.',
+    'Bieg bez końca po 3 torach: biegniesz, dopóki masz tarcze. Rosnące tempo i prawdziwe zadania E8.',
   chapterIds: [...ALL_MATH_CHAPTER_IDS],
   featured: true,
   engineType: 'lumi_math_surfer',
