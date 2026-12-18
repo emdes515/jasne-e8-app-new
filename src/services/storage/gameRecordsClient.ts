@@ -1,5 +1,5 @@
 import { getAppCheckToken } from '../../lib/appCheckClient';
-import { getFirebaseAuthClient } from '../../lib/firebase';
+import { getFirebaseAuthClient } from '../../lib/firebaseCore';
 import {
   applyGameRecordEvent,
   createGameStats,

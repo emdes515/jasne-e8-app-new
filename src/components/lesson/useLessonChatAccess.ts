@@ -7,9 +7,8 @@
 // dzienny limit darmowych pytań, którego ostateczne pilnowanie należy do serwera.
 
 import { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { readFirestoreDocument } from '../../lib/readFirestoreDocument';
 import type { User } from 'firebase/auth';
-import { getDb } from '../../lib/firebase';
 import { useCloudAuthUser } from '../auth/useCloudAuthUser';
 import {
   LESSON_CHAT_FREE_DAILY_AI_CHECKS,
@@ -54,19 +53,16 @@ export function useLessonChatAccess(): LessonChatAccessState {
       .then((result) => isPassE8ProClaim(result.claims))
       .catch(() => false);
 
-    const db = getDb();
-    const entitlementPromise = db
-      ? getDoc(doc(db, 'users', user.uid, 'private', 'entitlements'))
-          .then((snap) => {
-            if (!snap.exists()) return { hasProPass: false, dailyFreeChecksUsed: null };
-            const data = snap.data();
-            return {
-              hasProPass: isPassE8ProEntitlement(data),
-              dailyFreeChecksUsed: readDailyFreeChecksUsed(data),
-            };
-          })
-          .catch(() => ({ hasProPass: false, dailyFreeChecksUsed: null }))
-      : Promise.resolve({ hasProPass: false, dailyFreeChecksUsed: null });
+    const entitlementPromise = readFirestoreDocument('users', user.uid, 'private', 'entitlements')
+      .then((snap) => {
+        if (!snap?.exists()) return { hasProPass: false, dailyFreeChecksUsed: null };
+        const data = snap.data();
+        return {
+          hasProPass: isPassE8ProEntitlement(data),
+          dailyFreeChecksUsed: readDailyFreeChecksUsed(data),
+        };
+      })
+      .catch(() => ({ hasProPass: false, dailyFreeChecksUsed: null }));
 
     void Promise.all([claimsPromise, entitlementPromise]).then(
       ([hasClaimPro, entitlement]) => {

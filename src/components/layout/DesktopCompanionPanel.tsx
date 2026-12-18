@@ -133,7 +133,7 @@ export function DesktopCompanionPanel({
                 {ch.claimed ? (
                   <div className="text-[11px] font-extrabold text-[var(--success-text)] flex items-center gap-1">
                     <Check className="w-3.5 h-3.5" />
-                    <span>Odebrane ✓</span>
+                    <span>Odebrane</span>
                   </div>
                 ) : done ? (
                   <TactileButton

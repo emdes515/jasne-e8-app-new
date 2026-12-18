@@ -240,7 +240,13 @@ export function OpenTaskAiBox({
                 <strong className="text-[var(--text-primary)]">
                   Poprawny wynik końcowy w odpowiedzi:
                 </strong>{' '}
-                {evaluation.expectedResultFound ? 'Tak ✓' : 'Nie wykryto'}
+                {evaluation.expectedResultFound ? (
+                  <span className="inline-flex items-center gap-1">
+                    Tak <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                ) : (
+                  'Nie wykryto'
+                )}
               </div>
             </div>}
           </motion.div>

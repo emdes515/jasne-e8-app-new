@@ -1,4 +1,4 @@
-import { getFirebaseAuthClient } from '../../lib/firebase';
+import { getFirebaseAuthClient } from '../../lib/firebaseCore';
 import type { OpenTaskKind, OpenTaskRubric, SubjectId, WritingRubric } from '../../types/domain';
 import type { AiTutorEvaluationResult } from '../../types/repositories';
 import { aiTutorService } from './aiTutorMock';

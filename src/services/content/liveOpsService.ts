@@ -1,5 +1,4 @@
-import { doc, getDoc } from 'firebase/firestore';
-import { getDb } from '../../lib/firebase';
+import { readFirestoreDocument } from '../../lib/readFirestoreDocument';
 import {
   DEFAULT_EXAM_DATE_ISO,
   fetchExamDateIso,
@@ -150,12 +149,9 @@ function loadFirestoreLiveOps(): Promise<LiveOpsConfig | null> {
     const cached = readSession<LiveOpsConfig>(SESSION_CACHE_KEY);
     if (cached) return sanitizeLiveOpsConfig(cached);
 
-    const db = getDb();
-    if (!db) return null;
-
     try {
-      const snap = await getDoc(doc(db, 'config', 'live_ops'));
-      if (!snap.exists()) return null;
+      const snap = await readFirestoreDocument('config', 'live_ops');
+      if (!snap?.exists()) return null;
       const config = sanitizeLiveOpsConfig(snap.data());
       writeSession(SESSION_CACHE_KEY, config);
       return config;
