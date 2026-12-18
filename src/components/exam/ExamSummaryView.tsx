@@ -148,7 +148,7 @@ function CompositeExamAnswerComparison({
                 </span>
                 {!isMatch && (
                   <span className="text-[var(--success)]">
-                    Poprawna: {correct || '—'}
+                    Poprawna: {correct || 'brak'}
                   </span>
                 )}
               </div>
@@ -560,7 +560,7 @@ export function ExamSummaryView({
                         aria-hidden="true"
                       />
                       <p className="leading-relaxed">
-                        Lumi sprawdza Twoje zadanie otwarte w tle. Możesz przeglądać pozostałe zadania lub wrócić do ekranu Egzamin — wynik zaktualizuje się automatycznie.
+                        Lumi sprawdza Twoje zadanie otwarte w tle. Możesz przeglądać pozostałe zadania lub wrócić do ekranu Egzamin. Wynik zaktualizuje się automatycznie.
                       </p>
                     </div>
                   )}

@@ -630,7 +630,7 @@ export function ExamRunnerView({
         open={submitModalOpen}
         onClose={() => setSubmitModalOpen(false)}
         title="Oddać arkusz do oceny?"
-        subtitle={`Odpowiedziałeś na ${answeredCount} z ${tasks.length} zadań — oddać?`}
+        subtitle={`Odpowiedziałeś na ${answeredCount} z ${tasks.length} zadań. Oddać?`}
       >
         <div className="space-y-4">
           <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -665,7 +665,7 @@ export function ExamRunnerView({
         open={abortModalOpen}
         onClose={() => setAbortModalOpen(false)}
         title="Przerwać próbę egzaminu?"
-        subtitle="Przerwiesz próbę — niezapisane odpowiedzi zostaną utracone"
+        subtitle="Przerwiesz próbę, niezapisane odpowiedzi zostaną utracone"
       >
         <div className="space-y-4">
           <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
