@@ -35,7 +35,7 @@ export function ExamQuestionGrid({
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="Siatka pytań Mini-Arkusza (1–5)"
+      title="Siatka pytań Mini-Arkusza"
       subtitle={`Odpowiedziano na ${answeredCount} z ${tasks.length} zadań`}
     >
       <div className="space-y-5">

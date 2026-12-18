@@ -2458,7 +2458,7 @@ export function buildLocalLanguageLessons(chapter: LocalChapterMeta): LessonDefi
       chapterNumber: chapter.chapterNumber,
       chapterTitle: chapter.title,
       title: chapter.title,
-      subtitle: `Trening lokalny · ${tasks.length} zadań (paczki chmurowe niedostępne)`,
+      subtitle: `Trening lokalny, ${tasks.length} zadań (paczki chmurowe niedostępne)`,
       rewardCoins: 0,
       theory: CHAPTER_BENTO_GUIDES[chapter.chapterId] ?? [],
       tasks,

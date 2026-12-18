@@ -785,7 +785,7 @@ function MemoryArtwork({ uid, subject, className }: ArtworkInnerProps) {
               fontSize="9.5"
               fontWeight="800"
               fill="var(--text-secondary)"
-              fontFamily="Inter, sans-serif"
+              fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
             >
               {MEMORY_FACES[subject][1]}
             </text>
@@ -1075,7 +1075,7 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
           fontSize="10"
           fontWeight="700"
           fill="var(--text-secondary)"
-          fontFamily="Inter, sans-serif"
+          fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
         >
           {subject === 'english' ? 'False' : 'Fałsz'}
         </text>
@@ -1107,7 +1107,7 @@ function BlitzArtwork({ uid, subject, className }: ArtworkInnerProps) {
           fontSize="10"
           fontWeight="800"
           fill="var(--success-text)"
-          fontFamily="Inter, sans-serif"
+          fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
         >
           {subject === 'english' ? 'True' : 'Prawda'}
         </text>
