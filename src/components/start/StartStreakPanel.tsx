@@ -91,7 +91,7 @@ export function StartStreakPanel() {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <h2 id="today-streak" className="text-sm sm:text-base font-extrabold font-display">
-              Seria nauki · {days} {dayLabel(days)}
+              Seria nauki: {days} {dayLabel(days)}
             </h2>
             <span className="text-xs font-semibold text-[var(--text-secondary)]">
               Cel: {target} {dayLabel(target)}

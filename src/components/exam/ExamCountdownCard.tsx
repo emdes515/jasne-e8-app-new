@@ -3,9 +3,18 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarClock } from 'lucide-react';
 import { computeExamCountdown, type ExamCountdown } from '../../services/content/liveOpsService';
+import type { SubjectId } from '../../types/domain';
+import {
+  EXAM_COMPACT_LABEL,
+  EXAM_SUBJECT_GENITIVE,
+  EXAM_SUBJECT_NAME,
+  getSubjectExamDateIso,
+} from './examSubjectDate';
 
 export interface ExamCountdownCardProps {
   variant: 'compact' | 'lobby';
+  subjectId: SubjectId;
+  /** Termin matematyki z Remote Config lub LiveOps. Terminy pozostałych przedmiotów są liczone od niego. */
   examDateIso?: string | null;
   onOpenExam?: () => void;
 }
@@ -45,13 +54,14 @@ function formatTarget(targetMs: number): string {
   }).format(new Date(targetMs));
 }
 
-function phaseMessage(phase: ExamCountdown['phase']): string | null {
-  if (phase === 'started') return 'Termin główny z matematyki już się rozpoczął';
-  if (phase === 'past') return 'Termin główny z matematyki już minął';
+function phaseMessage(phase: ExamCountdown['phase'], subjectId: SubjectId): string | null {
+  const subject = EXAM_SUBJECT_GENITIVE[subjectId];
+  if (phase === 'started') return `Termin główny z ${subject} już się rozpoczął`;
+  if (phase === 'past') return `Termin główny z ${subject} już minął`;
   return null;
 }
 
-function useCountdown(examDateIso?: string | null): ExamCountdown | null {
+function useCountdown(examDateIso: string): ExamCountdown | null {
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -72,13 +82,17 @@ function useCountdown(examDateIso?: string | null): ExamCountdown | null {
 }
 
 function CompactCountdown({
+  subjectId,
+  examDateIso,
   countdown,
   onOpenExam,
 }: {
+  subjectId: SubjectId;
+  examDateIso: string;
   countdown: ExamCountdown | null;
   onOpenExam?: () => void;
 }) {
-  const targetLabel = countdown ? formatTarget(countdown.targetMs) : '11 maja 2027, 09:00';
+  const targetLabel = formatTarget(Date.parse(examDateIso));
   const started = countdown?.phase === 'started';
   const past = countdown?.phase === 'past';
   const weeks = countdown ? Math.floor(countdown.days / 7) : null;
@@ -88,17 +102,21 @@ function CompactCountdown({
       ? 'Po terminie'
       : countdown
         ? `${countdown.days} ${dayLabel(countdown.days)}`
-        : '—';
+        : null;
+  const examLabel = EXAM_COMPACT_LABEL[subjectId];
+  const accessibleLabel = `${examLabel}${headline ? ` ${headline}` : ''}, termin: ${targetLabel}`;
 
   const content = (
     <>
       <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
         <CalendarClock className="size-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-        <span>E8 Matematyka</span>
+        <span>{examLabel}</span>
       </span>
       <span className="flex items-center gap-2">
         <span className="font-display text-lg font-extrabold leading-none tabular-nums text-[var(--accent-text)]">
-          {headline}
+          {headline ?? (
+            <span className="block h-[1em] w-16 rounded-md bg-[var(--border-subtle)]" aria-hidden="true" />
+          )}
         </span>
         {!started && !past && weeks !== null && (
           <span className="hidden text-[11px] font-semibold text-[var(--text-secondary)] sm:inline">
@@ -120,7 +138,7 @@ function CompactCountdown({
 
   if (!onOpenExam) {
     return (
-      <div className={className} aria-label={`Egzamin E8: ${targetLabel}`}>
+      <div className={className} role="group" aria-label={accessibleLabel}>
         {content}
       </div>
     );
@@ -131,21 +149,34 @@ function CompactCountdown({
       type="button"
       onClick={onOpenExam}
       className={`${className} cursor-pointer transition-colors hover:border-[var(--accent-primary)]/50 focus-visible:outline-none`}
-      aria-label={`Egzamin E8: ${targetLabel}. Przejdź do zakładki Egzamin`}
+      aria-label={`${accessibleLabel}. Przejdź do zakładki Egzamin`}
     >
       {content}
     </button>
   );
 }
 
-export function ExamCountdownCard({ variant, examDateIso, onOpenExam }: ExamCountdownCardProps) {
-  const countdown = useCountdown(examDateIso);
+export function ExamCountdownCard({
+  variant,
+  subjectId,
+  examDateIso,
+  onOpenExam,
+}: ExamCountdownCardProps) {
+  const subjectExamDateIso = getSubjectExamDateIso(subjectId, examDateIso);
+  const countdown = useCountdown(subjectExamDateIso);
 
   if (variant === 'compact') {
-    return <CompactCountdown countdown={countdown} onOpenExam={onOpenExam} />;
+    return (
+      <CompactCountdown
+        subjectId={subjectId}
+        examDateIso={subjectExamDateIso}
+        countdown={countdown}
+        onOpenExam={onOpenExam}
+      />
+    );
   }
 
-  const message = countdown ? phaseMessage(countdown.phase) : null;
+  const message = countdown ? phaseMessage(countdown.phase, subjectId) : null;
   const weeks = countdown ? Math.floor(countdown.days / 7) : 0;
   const remainderDays = countdown ? countdown.days % 7 : 0;
 
@@ -165,14 +196,12 @@ export function ExamCountdownCard({ variant, examDateIso, onOpenExam }: ExamCoun
       </div>
 
       <h2 className="mt-1 font-display text-lg font-extrabold text-[var(--text-primary)]">
-        Matematyka 2027
+        {EXAM_SUBJECT_NAME[subjectId]} 2027
       </h2>
 
       {countdown === null ? (
         <div className="mt-4" aria-hidden="true">
-          <span className="font-display text-5xl font-extrabold leading-none tabular-nums text-[var(--accent-text)]">
-            —
-          </span>
+          <span className="block h-12 w-24 rounded-xl bg-[var(--border-subtle)]" />
           <p className="mt-1 text-xs text-[var(--text-secondary)]">Liczę dni do egzaminu…</p>
         </div>
       ) : message ? (
@@ -215,8 +244,8 @@ export function ExamCountdownCard({ variant, examDateIso, onOpenExam }: ExamCoun
 
       <p className="mt-3 text-sm text-[var(--text-secondary)]">
         Egzamin:{' '}
-        <time dateTime={countdown?.targetIso ?? '2027-05-11T09:00:00+02:00'} className="font-semibold text-[var(--text-primary)]">
-          {formatTarget(countdown?.targetMs ?? Date.parse('2027-05-11T09:00:00+02:00'))}
+        <time dateTime={subjectExamDateIso} className="font-semibold text-[var(--text-primary)]">
+          {formatTarget(Date.parse(subjectExamDateIso))}
         </time>
       </p>
 
