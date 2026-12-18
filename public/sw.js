@@ -1,6 +1,7 @@
 const CACHE_PREFIX = 'jasne-e8-static-';
-const STATIC_CACHE = `${CACHE_PREFIX}v8`;
+const STATIC_CACHE = `${CACHE_PREFIX}v9`;
 const STATIC_DESTINATIONS = new Set(['font', 'image', 'script', 'style']);
+const STALE_WHILE_REVALIDATE_PREFIXES = ['/icons/', '/surfer/', '/audio/', '/assets/audio/'];
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -33,7 +34,7 @@ self.addEventListener('fetch', (event) => {
 
   if (/^\/(?:app|waitlist\/potwierdz)(?:\/|$)/i.test(url.pathname)) return;
 
-  if (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/surfer/')) {
+  if (STALE_WHILE_REVALIDATE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     const cache = openStaticCache();
     const refreshed = cache.then((storage) => fetchAndCache(request, storage, { cache: 'no-cache' }));
     event.waitUntil(refreshed.catch(() => {}));
