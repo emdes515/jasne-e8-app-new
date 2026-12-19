@@ -11,6 +11,8 @@ import {
   Crown,
   Flame,
   Gamepad2,
+  Home,
+  Map as MapIcon,
   RotateCcw,
   Sprout,
   Swords,
@@ -59,48 +61,24 @@ const RANK_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>>
   Flame,
 };
 
+/**
+ * Bilet nagrody: złoty obrys 2 px, twarda dolna krawędź i miękki cień otoczenia
+ * (krawędź z cienia, nie z obramowania). Te same tokeny działają w Nocturne Dark i Solar Light.
+ */
+const TICKET_TONE = '[--tkt:var(--accent-primary)] [--tkt-edge:var(--accent-primary-edge)]';
+const TICKET_SHELL =
+  'relative overflow-hidden rounded-[26px] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--tkt)_16%,var(--bg-surface))_0%,var(--bg-surface)_56%)] shadow-[inset_0_0_0_2px_var(--tkt),inset_0_4px_0_0_rgb(255_255_255/0.07),0_8px_0_0_var(--tkt-edge),0_26px_40px_-22px_color-mix(in_srgb,var(--tkt)_60%,transparent)]';
+const INSET_PANEL =
+  'rounded-2xl bg-[var(--bg-canvas)]/55 shadow-[inset_0_0_0_1.5px_var(--border-subtle)]';
+const PERFORATION_NOTCH =
+  'pointer-events-none absolute -top-3 size-6 rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_var(--tkt)]';
+
 function dayLabel(count: number): string {
   return count === 1 ? 'dzień' : 'dni';
 }
 
 function tapHaptic(reducedMotion: boolean) {
   triggerHaptic('tap', { enabled: getHapticsEnabled(), reducedMotion });
-}
-
-function SummaryMetricTile({
-  icon,
-  iconClassName,
-  value,
-  label,
-  highlight = false,
-}: {
-  icon: React.ReactNode;
-  iconClassName: string;
-  value: React.ReactNode;
-  label: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div
-      className={`flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-3 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] sm:min-h-[112px] sm:px-3 ${
-        highlight
-          ? 'border-[var(--accent-primary-edge)]/45 bg-[var(--accent-primary)]/10'
-          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
-      }`}
-    >
-      <span
-        className={`grid size-8 shrink-0 place-items-center rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)] sm:size-9 ${iconClassName}`}
-      >
-        {icon}
-      </span>
-      <div className="w-full truncate font-display text-[15px] font-extrabold leading-tight tabular-nums text-[var(--text-primary)] min-[360px]:text-base sm:text-lg">
-        {value}
-      </div>
-      <div className="w-full text-balance text-[11px] font-semibold leading-snug text-[var(--text-secondary)]">
-        {label}
-      </div>
-    </div>
-  );
 }
 
 function AnimatedSummaryNumber({
@@ -165,7 +143,8 @@ function getAccuracyTier(accuracyPercent: number, assessedCount: number): Accura
       hint: 'Porównałeś odpowiedzi z kluczem CKE.',
       Icon: Target,
       colorClass: 'text-[var(--accent-text)]',
-      badgeClass: 'border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/14 text-[var(--accent-text)]',
+      badgeClass:
+        'bg-[var(--accent-primary)]/14 text-[var(--accent-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent-primary)_55%,transparent)]',
     };
   }
   if (accuracyPercent >= 90) {
@@ -175,7 +154,8 @@ function getAccuracyTier(accuracyPercent: number, assessedCount: number): Accura
       hint: 'Prawie bezbłędnie, tak trzymaj!',
       Icon: Trophy,
       colorClass: 'text-[var(--success-text)]',
-      badgeClass: 'border-[var(--success-text)]/40 bg-[var(--success-text)]/12 text-[var(--success-text)]',
+      badgeClass:
+        'bg-[var(--success)]/15 text-[var(--success-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--success)_55%,transparent)]',
     };
   }
   if (accuracyPercent >= 70) {
@@ -185,7 +165,8 @@ function getAccuracyTier(accuracyPercent: number, assessedCount: number): Accura
       hint: 'Solidna podstawa, jeszcze kilka powtórek.',
       Icon: Award,
       colorClass: 'text-[var(--success-text)]',
-      badgeClass: 'border-[var(--success-text)]/40 bg-[var(--success-text)]/12 text-[var(--success-text)]',
+      badgeClass:
+        'bg-[var(--success)]/15 text-[var(--success-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--success)_55%,transparent)]',
     };
   }
   return {
@@ -194,13 +175,15 @@ function getAccuracyTier(accuracyPercent: number, assessedCount: number): Accura
     hint: 'Powtórz błędy, a wynik szybko wzrośnie.',
     Icon: TrendingUp,
     colorClass: 'text-[var(--accent-text)]',
-    badgeClass: 'border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/14 text-[var(--accent-text)]',
+    badgeClass:
+      'bg-[var(--accent-primary)]/14 text-[var(--accent-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent-primary)_55%,transparent)]',
   };
 }
 
-const RING_RADIUS = 42;
+const RING_RADIUS = 40;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+/** Mini pierścień skuteczności: ikona żetonu „Skuteczność”. */
 function AccuracyRing({
   percent,
   assessed,
@@ -211,18 +194,18 @@ function AccuracyRing({
   colorClass: string;
 }) {
   const prefersReduced = useHydrationSafeReducedMotion();
-  const clamped = assessed ? Math.min(100, Math.max(0, percent)) : 0;
+  const clamped = assessed ? Math.min(100, Math.max(0, percent)) : 100;
   const targetOffset = RING_CIRCUMFERENCE * (1 - clamped / 100);
 
   return (
-    <div className={`relative size-24 shrink-0 sm:size-28 ${colorClass}`} aria-hidden="true">
-      <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+    <span className={`relative grid size-8 shrink-0 place-items-center sm:size-9 ${colorClass}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90">
         <circle
           cx="50"
           cy="50"
           r={RING_RADIUS}
           fill="none"
-          strokeWidth="9"
+          strokeWidth="14"
           className="stroke-[var(--border-subtle)]"
         />
         <motion.circle
@@ -231,7 +214,7 @@ function AccuracyRing({
           r={RING_RADIUS}
           fill="none"
           stroke="currentColor"
-          strokeWidth="9"
+          strokeWidth="14"
           strokeLinecap="round"
           strokeDasharray={RING_CIRCUMFERENCE}
           initial={{ strokeDashoffset: prefersReduced ? targetOffset : RING_CIRCUMFERENCE }}
@@ -239,13 +222,38 @@ function AccuracyRing({
           transition={prefersReduced ? { duration: 0 } : { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
         />
       </svg>
-      <div className="absolute inset-0 grid place-items-center font-display text-xl font-extrabold tabular-nums text-[var(--text-primary)] sm:text-2xl">
-        {assessed ? (
-          <AnimatedSummaryNumber value={percent} suffix="%" durationMs={900} />
-        ) : (
-          <Check className="size-7 sm:size-8" strokeWidth={2.75} aria-hidden="true" />
-        )}
-      </div>
+      {!assessed && <Check className="relative size-4" strokeWidth={3} />}
+    </span>
+  );
+}
+
+/** Żeton nagrody na bilecie: ikona, duża wartość, etykieta. */
+function RewardToken({
+  icon,
+  value,
+  label,
+  highlight = false,
+}: {
+  icon: React.ReactNode;
+  value: React.ReactNode;
+  label: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1.5 py-2.5 text-center min-[390px]:px-2 sm:py-3 ${
+        highlight
+          ? 'bg-[color-mix(in_srgb,var(--tkt)_14%,var(--bg-canvas))] shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--tkt)_55%,transparent),0_3px_0_0_var(--tkt-edge)]'
+          : 'bg-[var(--bg-canvas)]/60 shadow-[inset_0_0_0_2px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]'
+      }`}
+    >
+      <span className="order-1 grid place-items-center" aria-hidden="true">
+        {icon}
+      </span>
+      <dt className="order-3 w-full truncate text-[11px] font-bold text-[var(--text-secondary)]">{label}</dt>
+      <dd className="order-2 w-full truncate font-display text-base font-extrabold leading-tight tabular-nums text-[var(--text-primary)] min-[390px]:text-lg sm:text-xl">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -366,307 +374,329 @@ export function LessonSummaryModal({
       : `${featuredChapterGame.name}, szybka runda z tego działu`
     : 'Szybka runda treningowa bez utraty serc';
 
+  // Ścieżka powrotu: lekcja wraca do mapy nauki, powtórka do lekcji źródłowej lub do Powtórek.
+  const pathLabel = isLesson || summary.reviewLessonId ? 'Wróć do ścieżki' : 'Wróć do powtórek';
+  const leavePath = () => leaveSummary(isLesson ? 'learn' : undefined);
+
+  const completionLabel = isLesson
+    ? 'Lekcja ukończona'
+    : isRescue
+      ? 'Misja ratunkowa ukończona'
+      : 'Powtórka ukończona';
+
   return (
     <motion.section
       variants={STAGGER_CONTAINER_VARIANTS}
       initial={prefersReduced ? false : 'hidden'}
       animate="visible"
       aria-labelledby="lesson-summary-title"
-      className="w-full min-w-0 space-y-4 pb-[max(16px,env(safe-area-inset-bottom))] touch-manipulation sm:space-y-5 sm:pb-2"
+      className="mx-auto w-full min-w-0 max-w-2xl pb-[max(16px,env(safe-area-inset-bottom))] touch-manipulation sm:pb-2"
     >
-      {/* 1. Tactile 3D Hero Celebration */}
-      <motion.div
+      {/* Bilet nagrody: górny odcinek z nagrodami, perforacja, dolny odcinek z akcją. */}
+      <motion.article
         variants={STAGGER_ITEM_VARIANTS}
-        className="min-w-0 rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-7 space-y-5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
+        data-reward-ticket={accuracyTier.key}
+        className={`${TICKET_TONE} ${TICKET_SHELL}`}
       >
-        <header className="flex flex-col-reverse items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/14 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
-              {isLesson ? 'Lekcja ukończona' : isRescue ? 'Misja ratunkowa ukończona' : 'Powtórka ukończona'}
-            </span>
-            <h1
-              id="lesson-summary-title"
-              className="break-words text-balance font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl"
-            >
-              {summary.title}
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              {assessedCount > 0
-                ? `${summary.correctCount} z ${assessedCount} ocenionych zadań w pełni poprawnie`
-                : 'Rozwiązania porównane samodzielnie z kluczem CKE.'}
-            </p>
-            {summary.ungradedCount > 0 && assessedCount > 0 && (
-              <p className="text-xs text-[var(--text-secondary)]">
-                Samodzielnie porównane zadania ({summary.ungradedCount}) są poza wynikiem punktowym.
+        {/* 1. Odcinek nagrody */}
+        <div className="space-y-4 p-3.5 min-[390px]:p-4 sm:space-y-5 sm:p-6">
+          <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:gap-5">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[color-mix(in_srgb,var(--tkt)_20%,transparent)] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--tkt)_60%,transparent)]">
+                  <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                  {completionLabel}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${accuracyTier.badgeClass}`}
+                >
+                  <AccuracyTierIcon className="size-3.5" aria-hidden="true" />
+                  {accuracyTier.label}
+                </span>
+              </div>
+              <h1
+                id="lesson-summary-title"
+                className="font-display text-[1.3125rem] font-extrabold leading-[1.18] tracking-[-0.025em] text-balance text-[var(--text-primary)] [overflow-wrap:anywhere] min-[390px]:text-[1.4375rem] sm:text-[1.75rem]"
+              >
+                {summary.title}
+              </h1>
+              <p className="text-sm leading-snug text-[var(--text-secondary)]">
+                {assessedCount > 0
+                  ? `${summary.correctCount} z ${assessedCount} ocenionych zadań w pełni poprawnie`
+                  : 'Rozwiązania porównane samodzielnie z kluczem CKE.'}
               </p>
-            )}
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="shrink-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 sm:p-3 shadow-[0_4px_0_0_var(--border-3d-edge)]"
-          >
-            <LumiMascot mood={lumiMood} loadout={state.loadout} size="md" />
-          </div>
-        </header>
-
-        {/* Accuracy ring + 3-tier badge */}
-        <div
-          data-accuracy-tier={accuracyTier.key}
-          className="flex flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] min-[400px]:flex-row min-[400px]:text-left sm:gap-5 sm:p-4"
-        >
-          <AccuracyRing
-            percent={summary.accuracyPercent}
-            assessed={assessedCount > 0}
-            colorClass={accuracyTier.colorClass}
-          />
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide shadow-[0_2px_0_0_var(--border-3d-edge)] ${accuracyTier.badgeClass}`}
-            >
-              <AccuracyTierIcon className="h-4 w-4" aria-hidden="true" />
-              {accuracyTier.label}
-            </span>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
-              {assessedCount > 0
-                ? `Skuteczność: ${summary.accuracyPercent}%`
-                : 'Wynik bez oceny punktowej'}
-            </p>
-            <p className="text-xs text-[var(--text-secondary)]">{accuracyTier.hint}</p>
-          </div>
-        </div>
-
-        {/* Animated Metrics Strip (XP, Monety, Seria, Ranga) */}
-        <div
-          aria-labelledby="lesson-diagnosis"
-          className="grid grid-cols-2 gap-2.5 min-[720px]:grid-cols-4 sm:gap-3"
-        >
-          <h2 id="lesson-diagnosis" className="sr-only">
-            Podsumowanie wyników sesji
-          </h2>
-
-          <SummaryMetricTile
-            icon={<Zap className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />}
-            iconClassName="text-[var(--accent-text)]"
-            value={<AnimatedSummaryNumber value={summary.xpEarned} prefix="+" suffix=" XP" durationMs={650} />}
-            label="Zdobyte XP"
-            highlight
-          />
-
-          <SummaryMetricTile
-            icon={<Coins className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />}
-            iconClassName="text-[var(--accent-text)]"
-            value={<AnimatedSummaryNumber value={summary.coinsEarned} prefix="+" durationMs={650} />}
-            label="Monety"
-            highlight
-          />
-
-          <SummaryMetricTile
-            icon={<Flame className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />}
-            iconClassName="text-[var(--combo-fire)]"
-            value={`${state.streakDays} ${dayLabel(state.streakDays)}`}
-            label="Seria nauki"
-          />
-
-          <SummaryMetricTile
-            icon={<RankIcon className="h-4 w-4 sm:h-5 sm:w-5" />}
-            iconClassName="text-[var(--accent-text)]"
-            value={rank.currentRank.name}
-            label={rank.nextRank ? `${rank.xpToNext} XP do awansu` : 'Najwyższa ranga'}
-          />
-        </div>
-
-        {/* Streak & Rank Progress */}
-        <section
-          aria-labelledby="lesson-rewards"
-          className="space-y-2.5 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2 min-w-0">
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/16 text-[var(--accent-text)]">
-                <RankIcon className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <h2 id="lesson-rewards" className="text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] truncate">
-                Ranga: {rank.currentRank.name}
-              </h2>
-            </div>
-            <span className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
-              {state.xp} XP
-              {rank.nextRank
-                ? `, ${rank.xpToNext} XP do rangi ${rank.nextRank.name}`
-                : ', najwyższa ranga'}
-            </span>
-          </div>
-
-          <progress
-            className="study-progress"
-            aria-label="Postęp rangi E8"
-            max={100}
-            value={rank.progressPercent}
-          />
-
-          <div className="space-y-1 text-xs text-[var(--text-secondary)]">
-            {todayDone && state.streakDays > 0 && (
-              <p className="font-semibold text-[var(--text-primary)]">
-                Dzisiejszy dzień serii zaliczony ({state.streakDays} {dayLabel(state.streakDays)} z rzędu).
-              </p>
-            )}
-            {summary.streakMilestoneCoins > 0 && (
-              <p className="font-bold text-[var(--accent-text)]">
-                Bonus za serię: +{summary.streakMilestoneCoins} monet.
-              </p>
-            )}
-            {isRescue && summary.rescueHeartEarned && (
-              <p className="font-bold text-[var(--success-text)]">Odzyskano serce.</p>
-            )}
-            {!isLesson && summary.masteredMistakesCount > 0 && (
-              <p className="font-semibold text-[var(--success-text)]">
-                Opanowane zadania z powtórki: {summary.masteredMistakesCount}.
-              </p>
-            )}
-            {isLesson && summary.isRepeatToday && (
-              <p>
-                Przy powtórce tej samej lekcji dziś zdobywasz 30% XP. Monety są przyznawane raz dziennie.
-              </p>
-            )}
-            {!isLesson && <p>W trybie powtórkowym zdobywasz 50% bazowego XP zadań.</p>}
-          </div>
-        </section>
-
-        {/* Mistake Review Callout when errors occurred */}
-        {hasReview && (
-          <div className="space-y-3 rounded-2xl border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4">
-            <div>
-              <h3 className="font-display text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
-                Zadania do poprawy: {summary.reviewTaskIds.length}
-              </h3>
-              {reviewTopics.length > 0 && (
-                <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-                  {reviewTopics.slice(0, 3).join(', ')}
-                  {reviewTopics.length > 3 && `, +${reviewTopics.length - 3}`}
+              {summary.ungradedCount > 0 && assessedCount > 0 && (
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Samodzielnie porównane zadania ({summary.ungradedCount}) są poza wynikiem punktowym.
                 </p>
               )}
             </div>
-            <TactileButton
-              variant="info"
-              fullWidth
-              onClick={() => {
-                tapHaptic(prefersReduced);
-                startPracticeSession('bank', 'all', summary.reviewTaskIds, summary.contentId);
-              }}
-            >
-              <RotateCcw size={17} aria-hidden="true" />
-              <span>Powtórz błędy</span>
-            </TactileButton>
-          </div>
-        )}
-      </motion.div>
 
-      {/* 2. Retention Action Strip: „Co dalej?” */}
-      <motion.section
-        variants={STAGGER_ITEM_VARIANTS}
-        aria-labelledby="lesson-next-steps"
-        className="min-w-0 rounded-2xl sm:rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-3.5 shadow-[0_5px_0_0_var(--border-3d-edge)]"
-      >
-        <div className="space-y-0.5">
-          <h2 id="lesson-next-steps" className="font-display text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
-            Co dalej?
-          </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Jeszcze tylko 1 krok. Przejdź do następnej misji albo utrwal wiedzę w grze z tego działu.
+            <span
+              aria-hidden="true"
+              className="grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--tkt)_60%,transparent),0_4px_0_0_var(--tkt-edge)] min-[390px]:size-[88px] sm:size-[120px]"
+            >
+              <span className="sm:hidden">
+                <LumiMascot mood={lumiMood} loadout={state.loadout} size="sm" />
+              </span>
+              <span className="hidden sm:block">
+                <LumiMascot mood={lumiMood} loadout={state.loadout} size="md" />
+              </span>
+            </span>
+          </header>
+
+          {/* Żetony nagrody: XP, Monety, Skuteczność */}
+          <dl aria-label="Nagrody za sesję" className="grid grid-cols-3 gap-2 min-[390px]:gap-2.5 sm:gap-3">
+            <RewardToken
+              highlight
+              icon={<Zap className="size-6 text-[var(--accent-text)] sm:size-7" strokeWidth={2.5} aria-hidden="true" />}
+              value={<AnimatedSummaryNumber value={summary.xpEarned} prefix="+" durationMs={650} />}
+              label="XP"
+            />
+            <RewardToken
+              highlight
+              icon={<Coins className="size-6 text-[var(--accent-text)] sm:size-7" strokeWidth={2.5} aria-hidden="true" />}
+              value={<AnimatedSummaryNumber value={summary.coinsEarned} prefix="+" durationMs={650} />}
+              label="Monety"
+            />
+            <RewardToken
+              icon={
+                <AccuracyRing
+                  percent={summary.accuracyPercent}
+                  assessed={assessedCount > 0}
+                  colorClass={accuracyTier.colorClass}
+                />
+              }
+              value={
+                assessedCount > 0 ? (
+                  <AnimatedSummaryNumber value={summary.accuracyPercent} suffix="%" durationMs={900} />
+                ) : (
+                  'Własna'
+                )
+              }
+              label="Skuteczność"
+            />
+          </dl>
+
+          {/* Lumi komentuje wynik jak postać z dialogu gry */}
+          <p className="rounded-2xl bg-[var(--bg-elevated)] px-3 py-2 text-[13px] font-bold leading-snug text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)] [overflow-wrap:anywhere]">
+            <span className="sr-only">Lumi: </span>
+            {accuracyTier.hint}
           </p>
+
+          {/* Ranga i seria */}
+          <section aria-labelledby="lesson-rewards" className={`space-y-2.5 p-3 sm:p-3.5 ${INSET_PANEL}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex min-w-0 items-center gap-2">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--accent-primary)]/16 text-[var(--accent-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent-primary)_45%,transparent)]">
+                  <RankIcon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2
+                  id="lesson-rewards"
+                  className="truncate font-display text-xs font-extrabold text-[var(--text-primary)] sm:text-sm"
+                >
+                  Ranga: {rank.currentRank.name}
+                </h2>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-extrabold tabular-nums text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]">
+                <Flame className="size-3.5 text-[var(--combo-fire)]" aria-hidden="true" />
+                Seria: {state.streakDays} {dayLabel(state.streakDays)}
+              </span>
+            </div>
+
+            <progress
+              className="study-progress"
+              aria-label="Postęp rangi E8"
+              max={100}
+              value={rank.progressPercent}
+            />
+
+            <div className="space-y-1 text-xs text-[var(--text-secondary)]">
+              <p className="font-bold tabular-nums">
+                {state.xp} XP
+                {rank.nextRank
+                  ? `, ${rank.xpToNext} XP do rangi ${rank.nextRank.name}`
+                  : ', najwyższa ranga'}
+              </p>
+              {todayDone && state.streakDays > 0 && (
+                <p className="font-semibold text-[var(--text-primary)]">
+                  Dzisiejszy dzień serii zaliczony ({state.streakDays} {dayLabel(state.streakDays)} z rzędu).
+                </p>
+              )}
+              {summary.streakMilestoneCoins > 0 && (
+                <p className="font-bold text-[var(--accent-text)]">
+                  Bonus za serię: +{summary.streakMilestoneCoins} monet.
+                </p>
+              )}
+              {isRescue && summary.rescueHeartEarned && (
+                <p className="font-bold text-[var(--success-text)]">Odzyskano serce.</p>
+              )}
+              {!isLesson && summary.masteredMistakesCount > 0 && (
+                <p className="font-semibold text-[var(--success-text)]">
+                  Opanowane zadania z powtórki: {summary.masteredMistakesCount}.
+                </p>
+              )}
+              {isLesson && summary.isRepeatToday && (
+                <p>
+                  Przy powtórce tej samej lekcji dziś zdobywasz 30% XP. Monety są przyznawane raz dziennie.
+                </p>
+              )}
+              {!isLesson && <p>W trybie powtórkowym zdobywasz 50% bazowego XP zadań.</p>}
+            </div>
+          </section>
+
+          {/* Zadania do poprawy, gdy pojawiły się błędy */}
+          {hasReview && (
+            <div className="space-y-3 rounded-2xl bg-[var(--info)]/8 p-3 shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--info)_40%,transparent)] sm:p-3.5">
+              <div>
+                <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)] sm:text-base">
+                  Zadania do poprawy: {summary.reviewTaskIds.length}
+                </h3>
+                {reviewTopics.length > 0 && (
+                  <p className="mt-1 text-xs text-[var(--text-secondary)] sm:text-sm">
+                    {reviewTopics.slice(0, 3).join(', ')}
+                    {reviewTopics.length > 3 && `, +${reviewTopics.length - 3}`}
+                  </p>
+                )}
+              </div>
+              <TactileButton
+                variant="info"
+                fullWidth
+                onClick={() => {
+                  tapHaptic(prefersReduced);
+                  startPracticeSession('bank', 'all', summary.reviewTaskIds, summary.contentId);
+                }}
+                className="touch-manipulation"
+              >
+                <RotateCcw size={17} aria-hidden="true" />
+                <span>Powtórz błędy</span>
+              </TactileButton>
+            </div>
+          )}
         </div>
 
-        {/* Primary CTA: Następna misja (zostajemy w flow bez wracania do mapy) */}
-        {nextMission && (
-          <div
-            data-next-mission={nextMission.lessonId}
-            className="space-y-2.5 rounded-2xl border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10 p-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-3.5"
-          >
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
-                Następna misja
-              </p>
-              <p className="break-words font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] sm:text-base">
-                {nextMission.nodeNumber} {nextMission.title}
-              </p>
-              <p className="break-words text-xs text-[var(--text-secondary)]">{nextMission.chapterTitle}</p>
+        {/* 2. Perforacja z wycięciami oddziela nagrody od akcji */}
+        <section
+          aria-labelledby="lesson-next-steps"
+          className="relative space-y-3 border-t-2 border-dashed border-[color-mix(in_srgb,var(--tkt)_45%,transparent)] px-3.5 pt-4 pb-4 min-[390px]:px-4 min-[390px]:pb-5 sm:px-6 sm:pb-6"
+        >
+          <span aria-hidden="true" className={`${PERFORATION_NOTCH} -left-3`} />
+          <span aria-hidden="true" className={`${PERFORATION_NOTCH} -right-3`} />
+
+          <h2 id="lesson-next-steps" className="sr-only">
+            Co dalej?
+          </h2>
+
+          {nextMission ? (
+            <div data-next-mission={nextMission.lessonId} className="space-y-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--bg-canvas)] font-display text-sm font-extrabold tabular-nums text-[var(--accent-text)] shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--tkt)_60%,transparent),0_3px_0_0_var(--tkt-edge)]"
+                >
+                  {nextMission.nodeNumber}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
+                    Następna misja
+                  </p>
+                  <p className="font-display text-sm font-extrabold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] sm:text-base">
+                    <span className="sr-only">{nextMission.nodeNumber} </span>
+                    {nextMission.title}
+                  </p>
+                  <p className="truncate text-xs text-[var(--text-secondary)]">{nextMission.chapterTitle}</p>
+                </div>
+              </div>
+              {nextMissionLocked && (
+                <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
+                  {state.ageBracket && requiresGuardianConsent(state.ageBracket)
+                    ? 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta przez rodzica lub opiekuna.'
+                    : 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta ucznia.'}
+                </p>
+              )}
+              <TactileButton
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={!canStartNextMission}
+                onClick={startNextMission}
+                className="min-h-[56px] px-4 text-base touch-manipulation sm:px-6 sm:text-lg"
+              >
+                <span>{nextMissionLocked ? 'Odblokuj następną misję' : 'Następna misja'}</span>
+                <ArrowRight size={19} strokeWidth={2.5} className="shrink-0" aria-hidden="true" />
+              </TactileButton>
             </div>
-            {nextMissionLocked && (
-              <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
-                {state.ageBracket && requiresGuardianConsent(state.ageBracket)
-                  ? 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta przez rodzica lub opiekuna.'
-                  : 'Kolejne lekcje odblokujesz po założeniu bezpłatnego konta ucznia.'}
-              </p>
-            )}
+          ) : (
             <TactileButton
               variant="primary"
               size="lg"
               fullWidth
-              disabled={!canStartNextMission}
-              onClick={startNextMission}
-              className="px-4 text-[15px] sm:px-6 sm:text-base touch-manipulation"
+              onClick={playChapterGame}
+              className="min-h-[56px] px-4 text-base touch-manipulation sm:px-6 sm:text-lg"
             >
-              <span>{nextMissionLocked ? 'Odblokuj następną misję' : 'Następna misja'}</span>
-              <ArrowRight size={17} className="shrink-0" aria-hidden="true" />
+              <Gamepad2 size={20} strokeWidth={2.5} className="shrink-0" aria-hidden="true" />
+              <span>Zagraj w grę z tego działu</span>
             </TactileButton>
-          </div>
-        )}
+          )}
 
-        {/* Gra z tego działu: główne CTA, gdy nie ma następnej misji */}
-        <div
-          className={`space-y-2 rounded-2xl border-2 p-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-3.5 ${
-            nextMission
-              ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
-              : 'border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10'
-          }`}
-        >
-          <TactileButton
-            variant={nextMission ? 'success' : 'primary'}
-            size={nextMission ? 'md' : 'lg'}
-            fullWidth
-            onClick={playChapterGame}
-            className="px-4 text-[15px] sm:px-6 sm:text-base touch-manipulation"
-          >
-            <Gamepad2 size={19} className="shrink-0" aria-hidden="true" />
-            <span>Zagraj w grę z tego działu</span>
-            <ArrowRight size={17} className="shrink-0" aria-hidden="true" />
-          </TactileButton>
-          <p className="min-w-0 break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-center text-xs font-semibold text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:text-left">
-            {chapterContextLine}
-          </p>
-        </div>
-
-        {/* Secondary Actions */}
-        <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-          {isLesson && (
+          {/* Akcje wtórne: gra z działu i powrót do ścieżki */}
+          <div className={`grid gap-2 ${nextMission ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {nextMission && (
+              <TactileButton
+                variant="secondary"
+                fullWidth
+                onClick={playChapterGame}
+                className="px-2 touch-manipulation min-[390px]:px-3"
+              >
+                <Gamepad2 size={17} className="hidden shrink-0 min-[360px]:block" aria-hidden="true" />
+                <span className="truncate">Zagraj w grę</span>
+              </TactileButton>
+            )}
             <TactileButton
               variant="secondary"
               fullWidth
-              onClick={() => {
-                tapHaptic(prefersReduced);
-                clearSessionSummary();
-                openLessonTheory(summary.contentId, true);
-              }}
+              onClick={leavePath}
+              className="px-2 touch-manipulation min-[390px]:px-3"
             >
-              <RotateCcw size={16} aria-hidden="true" />
-              <span>Powtórz materiał</span>
+              <MapIcon size={17} className="hidden shrink-0 min-[360px]:block" aria-hidden="true" />
+              <span className="truncate">{pathLabel}</span>
             </TactileButton>
-          )}
+          </div>
 
-          {!isLesson && (
-            <TactileButton variant="secondary" fullWidth onClick={() => leaveSummary()}>
-              <span>{summary.reviewLessonId ? 'Wróć do ścieżki nauki' : 'Wróć do powtórek'}</span>
-              <ArrowRight size={17} aria-hidden="true" />
+          <p className="min-w-0 text-center text-xs font-semibold text-[var(--text-secondary)] [overflow-wrap:anywhere]">
+            <span className="sr-only">Gra z tego działu: </span>
+            {chapterContextLine}
+          </p>
+
+          {/* Akcje trzeciorzędne */}
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            {isLesson && (
+              <TactileButton
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  tapHaptic(prefersReduced);
+                  clearSessionSummary();
+                  openLessonTheory(summary.contentId, true);
+                }}
+                className="touch-manipulation"
+              >
+                <RotateCcw size={15} aria-hidden="true" />
+                <span>Powtórz materiał</span>
+              </TactileButton>
+            )}
+            <TactileButton
+              variant="ghost"
+              size="sm"
+              onClick={() => leaveSummary('start')}
+              className="touch-manipulation"
+            >
+              <Home size={15} aria-hidden="true" />
+              <span>Wróć na Start</span>
             </TactileButton>
-          )}
-
-          <TactileButton variant="secondary" fullWidth onClick={() => leaveSummary('start')}>
-            <span>Wróć na Start</span>
-            <ArrowRight size={17} aria-hidden="true" />
-          </TactileButton>
-        </div>
-      </motion.section>
+          </div>
+        </section>
+      </motion.article>
     </motion.section>
   );
 }
