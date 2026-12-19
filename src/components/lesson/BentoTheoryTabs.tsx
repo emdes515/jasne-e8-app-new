@@ -14,12 +14,15 @@ import {
   CheckCircle2,
   XCircle,
   Quote,
+  MessageCircle,
+  Calculator,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { BentoTheoryCard, LessonDefinition } from '../../types/domain';
 import { SPRING_SNAPPY } from '../../lib/motionPresets';
 import { buildLessonCardContext } from '../../lib/lessonChat';
 import { formatHeartCountdown } from '../../lib/lumiCopy';
+import { triggerHaptic } from '../../lib/haptics';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
@@ -32,9 +35,6 @@ import {
   CheckableCapsules,
   ContrastDuel,
   RevealDeck,
-  STUDIO_META,
-  StudioKicker,
-  StudioSectionHeading,
   type StudioSubject,
 } from './SubjectStudioCards';
 import type { LessonChatAccessState } from './useLessonChatAccess';
@@ -123,6 +123,75 @@ const TAB_GRID_COLS: Record<number, string> = {
   4: 'grid-cols-2 sm:grid-cols-4',
 };
 
+/** Lekka ramka mobilna: 1px obwódki i płytki cień 2px zamiast grubych krawędzi 3D. */
+const SOFT_EDGE = 'border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)]';
+const PRESSABLE =
+  'min-h-[44px] cursor-pointer select-none touch-manipulation transition-[transform,box-shadow] duration-100 motion-reduce:transition-none motion-safe:active:translate-y-[1px] motion-safe:active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]';
+
+type LeadSubject = 'math' | StudioSubject;
+
+/**
+ * Krótkie, naturalne podpisy bloku przewodniego karty przykładu. Matematyka
+ * pokazuje treść zadania, polski tezę albo cytat, angielski zwrot w użyciu.
+ */
+const LEAD_LABEL: Record<LeadSubject, string> = {
+  math: 'Zadanie',
+  polish: 'Cytat',
+  english: 'Tak to brzmi',
+};
+
+const THESIS_PREFIX = /^\s*teza\s*:\s*/i;
+
+function SubjectLead({ subject, text }: { subject: LeadSubject; text: string }) {
+  if (subject === 'math') {
+    return (
+      <div className="min-w-0 rounded-2xl border border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/8 p-4 shadow-[0_2px_0_0_var(--accent-primary-edge)]">
+        <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
+          <Calculator className="size-4 shrink-0" aria-hidden="true" />
+          <span>{LEAD_LABEL.math}</span>
+        </div>
+        <div className="min-w-0 break-words text-[15px] leading-relaxed text-[var(--text-primary)] sm:text-base">
+          <MathText text={text} />
+        </div>
+      </div>
+    );
+  }
+
+  const isThesis = subject === 'polish' && THESIS_PREFIX.test(text);
+  const body = isThesis ? text.replace(THESIS_PREFIX, '') : text;
+  const label = isThesis ? 'Twoja teza' : LEAD_LABEL[subject];
+  const Icon = subject === 'polish' ? Quote : MessageCircle;
+
+  return (
+    <figure className="min-w-0 rounded-2xl border border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/8 p-4 shadow-[0_2px_0_0_var(--accent-primary-edge)]">
+      <figcaption className="mb-2 flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <span>{label}</span>
+      </figcaption>
+      <blockquote
+        className={`min-w-0 break-words text-base leading-relaxed text-[var(--text-primary)] sm:text-lg ${
+          subject === 'polish' ? 'font-display font-bold' : 'font-semibold'
+        }`}
+      >
+        <EditorialText text={body} />
+      </blockquote>
+    </figure>
+  );
+}
+
+/** Krótki haczyk CKE na karcie pułapki z polskiego: jedno zdanie, o co łapie egzaminator. */
+function PolishHook({ text }: { text: string }) {
+  return (
+    <div className="flex min-w-0 items-start gap-2.5 rounded-2xl border border-[var(--danger)]/45 bg-[var(--danger)]/8 p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)]">
+      <ShieldAlert className="mt-0.5 size-5 shrink-0 text-[var(--danger-text)]" aria-hidden="true" />
+      <p className="min-w-0 break-words text-sm leading-relaxed text-[var(--text-primary)]">
+        <strong className="font-extrabold font-display">Haczyk CKE: </strong>
+        <EditorialText text={text} />
+      </p>
+    </div>
+  );
+}
+
 /**
  * Płynne odsłanianie przykładu, mikro-checkpoint i osadzona rozgrzewka
  * składają się na aktywną naukę zamiast biernego czytania kart.
@@ -152,7 +221,7 @@ export function BentoTheoryTabs({
   const reducedMotion = useReducedMotion();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusNextHeading = useRef(false);
-  // Indeks jest zawsze w zakresie 0..cards.length-1 (1–4 karty teorii).
+  // Indeks jest zawsze w zakresie 0..cards.length-1 (od 1 do 4 kart teorii).
   const safeIndex = Math.min(Math.max(cardIndex, 0), Math.max(cards.length - 1, 0));
   const currentCard: BentoTheoryCard | undefined = cards[safeIndex];
   const isLastCard = safeIndex === cards.length - 1;
@@ -167,10 +236,16 @@ export function BentoTheoryTabs({
       currentCard.subtitle
     : lesson.subtitle;
 
+  const tapFeedback = () => {
+    playSound('tap');
+    triggerHaptic('tap');
+  };
+
   const selectCard = (index: number, moveFocus = false) => {
     if (index === safeIndex || !cards[index]) return;
     focusNextHeading.current = moveFocus;
     playSound('tabSwitch');
+    triggerHaptic('tap');
     setCardIndex(index);
     onCardChange(cards[index].id);
   };
@@ -190,6 +265,19 @@ export function BentoTheoryTabs({
     lesson.subjectId === 'polish' || lesson.subjectId === 'english'
       ? lesson.subjectId
       : null;
+  const leadSubject: LeadSubject = studio ?? 'math';
+  const startTasksLabel = state.completedLessonIds.includes(lesson.id)
+    ? 'Zadania jeszcze raz'
+    : 'Do zadań';
+
+  const closeLesson = (completed?: boolean) => {
+    triggerHaptic('tap');
+    onClose(completed);
+  };
+  const startTasks = () => {
+    triggerHaptic('tap');
+    onStartTasks();
+  };
 
   if (!currentCard) {
     return (
@@ -199,17 +287,17 @@ export function BentoTheoryTabs({
             {lesson.title}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            Ta lekcja nie ma jeszcze kart teorii. Przejdź od razu do zadań.
+            Tu jeszcze nie ma teorii. Możesz od razu robić zadania.
           </p>
           <div className="flex gap-3">
-            <TactileButton variant="secondary" onClick={() => onClose()}>
+            <TactileButton variant="secondary" onClick={() => closeLesson()}>
               <ArrowLeft className="size-4 shrink-0" />
               <span>Wróć</span>
             </TactileButton>
             {!review && (
-              <TactileButton variant="primary" fullWidth disabled={isZeroHearts} onClick={onStartTasks}>
+              <TactileButton variant="primary" fullWidth disabled={isZeroHearts} onClick={startTasks}>
                 <Play className="size-4 shrink-0" />
-                <span>Przejdź do zadań</span>
+                <span>Do zadań</span>
               </TactileButton>
             )}
           </div>
@@ -218,48 +306,48 @@ export function BentoTheoryTabs({
     );
   }
 
+  const isExampleCard = currentCard.id === 'example';
+  const subtitle = currentCard.subtitle?.trim() ?? '';
+  // Na karcie przykładu podtytuł to treść zadania, teza albo zwrot: pokazujemy go jako blok przewodni.
+  const showLead = isExampleCard && subtitle.length > 0;
+  // Na pułapce z polskiego podtytuł staje się krótkim haczykiem CKE.
+  const showPolishHook = studio === 'polish' && Boolean(currentCard.trap) && subtitle.length > 0;
+  const showPlainSubtitle = subtitle.length > 0 && !showLead && !showPolishHook;
+
   return (
     <div className="space-y-3.5 sm:space-y-4 pb-5">
-      {/* Top Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 study-panel">
-        <div className="flex items-center justify-between gap-2 sm:contents">
+      {/* Pasek górny: zamknięcie, tytuł lekcji i karta wzorów (tylko matematyka) */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 p-3 sm:flex-nowrap sm:p-4 study-panel">
+        <button
+          type="button"
+          onClick={() => closeLesson()}
+          aria-label="Zamknij lekcję"
+          className={`${PRESSABLE} min-w-[44px] rounded-xl bg-[var(--bg-elevated)] ${SOFT_EDGE} flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0`}
+        >
+          <X className="w-5 h-5" aria-hidden="true" />
+        </button>
+
+        <h1 className="order-last min-w-0 basis-full text-base sm:order-none sm:basis-auto sm:flex-1 sm:text-lg font-extrabold font-display leading-tight text-[var(--text-primary)] break-words">
+          {lesson.title}
+        </h1>
+
+        {state.activeSubject === 'math' && (
           <button
             type="button"
-            onClick={() => onClose()}
-            aria-label="Wróć z lekcji"
-            className="sm:order-1 min-w-[44px] min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0 touch-manipulation shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]"
+            onClick={() => {
+              tapFeedback();
+              setFormulasOpen(true);
+            }}
+            aria-label="Otwórz kartę wzorów"
+            className={`${PRESSABLE} shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 ${SOFT_EDGE} text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)]`}
           >
-            <X className="w-5 h-5" />
+            <BookOpen className="size-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+            <span>Wzory E8</span>
           </button>
-
-          {/* "Wzory E8" strictly only when activeSubject === 'math' */}
-          {state.activeSubject === 'math' && (
-            <TactileButton
-              variant="secondary"
-              size="sm"
-              className="sm:order-3 shrink-0"
-              onClick={() => {
-                playSound('tap');
-                setFormulasOpen(true);
-              }}
-            >
-              <BookOpen className="w-4 h-4 text-[var(--accent-text)]" />
-              <span>Wzory E8</span>
-            </TactileButton>
-          )}
-        </div>
-
-        <div className="min-w-0 sm:order-2 sm:flex-1 sm:px-2">
-          <div className="text-xs font-extrabold font-display text-[var(--accent-text)]">
-            Lekcja {lesson.nodeNumber}
-          </div>
-          <h1 className="text-base sm:text-lg font-extrabold font-display text-[var(--text-primary)] break-words">
-            {lesson.title}
-          </h1>
-        </div>
+        )}
       </div>
 
-      {/* 4 Pill Tabs with Shared layoutId Capsule */}
+      {/* Zakładki kart teorii ze wspólną kapsułą layoutId */}
       <div
         role="tablist"
         aria-label="Karty teorii"
@@ -277,7 +365,7 @@ export function BentoTheoryTabs({
             selectCard(nextIdx);
           }
         }}
-        className={`grid min-w-0 ${TAB_GRID_COLS[Math.min(Math.max(cards.length, 1), 4)]} gap-1 p-1 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] sm:gap-1.5 sm:p-1.5`}
+        className={`grid min-w-0 ${TAB_GRID_COLS[Math.min(Math.max(cards.length, 1), 4)]} gap-1 p-1 rounded-2xl bg-[var(--bg-surface)] ${SOFT_EDGE} sm:gap-1.5 sm:p-1.5`}
       >
         {cards.map((card, index) => {
           const IconComp = TAB_ICONS[card.id];
@@ -293,7 +381,7 @@ export function BentoTheoryTabs({
               aria-selected={isSelected}
               aria-controls={`bento-panel-${card.id}`}
               onClick={() => selectCard(index)}
-              className={`relative min-h-[48px] min-w-0 px-2 sm:px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation transition-[transform,background-color] duration-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-text)] motion-safe:active:scale-[0.97] ${
+              className={`relative min-h-[44px] min-w-0 px-2 sm:px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display cursor-pointer select-none touch-manipulation transition-[transform,background-color] duration-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-text)] motion-safe:active:scale-[0.97] ${
                 isSelected ? '' : 'hover:bg-[var(--bg-elevated)]'
               }`}
             >
@@ -325,7 +413,7 @@ export function BentoTheoryTabs({
         })}
       </div>
 
-      {/* Active Bento Card Content */}
+      {/* Aktywna karta teorii */}
       <motion.div
         key={currentCard.id}
         id={`bento-panel-${currentCard.id}`}
@@ -334,159 +422,121 @@ export function BentoTheoryTabs({
         initial={reducedMotion ? false : { opacity: 0, x: 14, scale: 0.99 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
         transition={reducedMotion ? { duration: 0.1 } : SPRING_SNAPPY}
-        className="study-panel min-w-0 max-w-full touch-manipulation p-4 sm:p-5 space-y-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)]"
+        className="study-panel min-w-0 max-w-full touch-manipulation p-4 sm:p-5 space-y-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)]"
       >
         <div>
-          {studio && (
-            <div className="mb-2">
-              <StudioKicker subject={studio} />
-            </div>
-          )}
-          <h2 ref={headingRef} tabIndex={-1} className="text-lg sm:text-xl font-extrabold font-display text-[var(--text-primary)]">
+          <h2 ref={headingRef} tabIndex={-1} className="text-lg sm:text-xl font-extrabold font-display leading-snug text-[var(--text-primary)]">
             <MathText text={currentCard.title} />
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            <MathText text={currentCard.subtitle} />
-          </p>
+          {showPlainSubtitle && (
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+              <MathText text={subtitle} />
+            </p>
+          )}
         </div>
 
-        {/* 1. Essence — kapsuły do zaznaczania (PL/EN) lub klasyczne punkty (matematyka) */}
+        {/* Blok przewodni karty przykładu: zadanie (matematyka), teza lub cytat (polski), zwrot (angielski) */}
+        {showLead && <SubjectLead subject={leadSubject} text={subtitle} />}
+
+        {/* 1. Najważniejsze punkty: kapsuły do zaznaczania (PL/EN) lub numerowane punkty (matematyka) */}
         {studio && currentCard.bullets && currentCard.bullets.length > 0 && (
           <CheckableCapsules
             subject={studio}
             items={currentCard.bullets}
-            onToggle={() => playSound('tap')}
+            onToggle={tapFeedback}
           />
         )}
         {!studio && currentCard.bullets && (
-          <div className="space-y-3">
+          <ol className="space-y-2.5">
             {currentCard.bullets.map((b, i) => (
-              <div
+              <li
                 key={i}
-                className="min-w-0 p-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-start gap-3 text-sm sm:text-base text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]"
+                className={`min-w-0 p-3.5 sm:p-4 rounded-2xl bg-[var(--bg-elevated)] ${SOFT_EDGE} flex items-start gap-3 text-sm sm:text-base text-[var(--text-primary)]`}
               >
-                <span className="w-6 h-6 rounded-lg bg-[var(--accent-primary)] text-[var(--on-accent)] font-extrabold font-display text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                <span
+                  aria-hidden="true"
+                  className="w-6 h-6 rounded-lg bg-[var(--accent-primary)] text-[var(--on-accent)] font-extrabold font-display text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums"
+                >
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1 break-words leading-relaxed">
                   <MathText text={b} />
                 </div>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {/* 2. Wzory (matematyka) lub zwroty i motywy w talii do odsłaniania (PL/EN) */}
+        {studio && currentCard.formulas && currentCard.formulas.length > 0 && (
+          <RevealDeck
+            subject={studio}
+            items={currentCard.formulas}
+            onReveal={tapFeedback}
+          />
+        )}
+        {!studio && currentCard.formulas && (
+          <div className="space-y-3">
+            {currentCard.formulas.map((f, i) => (
+              <div
+                key={i}
+                className={`min-w-0 rounded-2xl bg-[var(--bg-elevated)] ${SOFT_EDGE} p-3.5 sm:p-4 space-y-2.5`}
+              >
+                <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                  {f.name}
+                </div>
+                <div className="max-w-full overflow-x-auto rounded-xl border border-[var(--accent-primary)]/45 bg-[var(--bg-canvas)] px-3 py-3.5 text-center text-base shadow-[0_2px_0_0_var(--accent-primary-edge)] sm:text-lg">
+                  <MathText text={f.latex} block />
+                </div>
+                {f.whenToUse && (
+                  <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <strong className="font-extrabold text-[var(--accent-text)]">Kiedy: </strong>
+                    <MathText text={f.whenToUse} />
+                  </p>
+                )}
               </div>
             ))}
           </div>
         )}
 
-        {/* 2. Formulas Cassetons / Editorial Note Cards */}
-        {studio && currentCard.formulas && currentCard.formulas.length > 0 && (
-          <RevealDeck
-            subject={studio}
-            items={currentCard.formulas}
-            onReveal={() => playSound('tap')}
-          />
-        )}
-        {!studio && currentCard.formulas && (
-          <div className="space-y-3">
-            {currentCard.formulas.map((f, i) =>
-              isHumanities ? (
-                <div
-                  key={i}
-                  className="min-w-0 p-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2.5 shadow-[0_3px_0_0_var(--border-3d-edge)]"
-                >
-                  <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
-                    <span className="w-6 h-6 rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-text)] flex items-center justify-center shrink-0">
-                      <Quote className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
-                    <span>{f.name}</span>
-                  </div>
-                  <div className="px-3.5 py-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent-primary)] text-sm sm:text-[15px] leading-relaxed text-[var(--text-primary)]">
-                    <EditorialText text={f.latex} />
-                  </div>
-                  <div className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                    <strong className="text-[var(--accent-text)]">
-                      Kiedy użyć:
-                    </strong>{' '}
-                    <EditorialText text={f.whenToUse} />
-                  </div>
-                </div>
-              ) : (
-                <div
-                  key={i}
-                  className="min-w-0 p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] space-y-2 shadow-[0_3px_0_0_var(--border-3d-edge)]"
-                >
-                  <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                    {f.name}
-                  </div>
-                  <div className="max-w-full overflow-x-auto p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
-                    <MathText text={f.latex} block />
-                  </div>
-                  <div className="text-xs text-[var(--text-secondary)]">
-                    <strong className="text-[var(--accent-text)]">
-                      Kiedy użyć:
-                    </strong>{' '}
-                    <MathText text={f.whenToUse} />
-                  </div>
-                </div>
-              )
-            )}
-          </div>
-        )}
-
-        {/* 3. Example — progresywne odsłanianie kroków + mikro-checkpoint */}
-        {currentCard.steps && studio && (
-          <StudioSectionHeading>
-            {STUDIO_META[studio].exampleHeading}
-          </StudioSectionHeading>
-        )}
+        {/* 3. Przykład: kroki odsłaniane po kolei z mini-sprawdzianem */}
         {currentCard.steps && (
           <ProgressiveExampleSteps
             steps={currentCard.steps}
             checkpoint={currentCard.checkpoint}
             isHumanities={isHumanities}
-            onReveal={() => playSound('tap')}
+            onReveal={tapFeedback}
           />
         )}
 
-        {/* 4. Trap E8 (ŹLE vs DOBRZE) */}
+        {/* 4. Pułapka: źle kontra dobrze */}
+        {showPolishHook && <PolishHook text={subtitle} />}
         {currentCard.trap && studio && (
           <ContrastDuel subject={studio} trap={currentCard.trap} />
         )}
         {currentCard.trap && !studio && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {/* WRONG */}
-            <div className="min-w-0 p-4 rounded-2xl bg-[var(--danger)]/10 border-2 border-[var(--danger)] space-y-2.5 shadow-[0_3px_0_0_var(--danger)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="min-w-0 p-3.5 sm:p-4 rounded-2xl bg-[var(--danger)]/8 border border-[var(--danger)]/60 space-y-2.5 shadow-[0_2px_0_0_var(--danger-edge)]">
               <div className="flex items-center gap-2 text-sm font-extrabold font-display">
-                <XCircle className="w-5 h-5 shrink-0 text-[var(--danger)]" />
+                <XCircle className="w-5 h-5 shrink-0 text-[var(--danger-text)]" aria-hidden="true" />
                 <span className="text-[var(--text-primary)]">{currentCard.trap.wrongTitle}</span>
               </div>
-              {isHumanities ? (
-                <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--danger)] text-left text-sm leading-relaxed text-[var(--text-primary)]">
-                  <EditorialText text={currentCard.trap.wrongMath} />
-                </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
-                  <MathText text={currentCard.trap.wrongMath} block />
-                </div>
-              )}
+              <div className="max-w-full overflow-x-auto p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+                <MathText text={currentCard.trap.wrongMath} block />
+              </div>
               <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
                 <MathText text={currentCard.trap.wrongNote} />
               </p>
             </div>
 
-            {/* RIGHT */}
-            <div className="min-w-0 p-4 rounded-2xl bg-[var(--success)]/10 border-2 border-[var(--success)] space-y-2.5 shadow-[0_3px_0_0_var(--success)]">
-              <div className="flex items-center gap-2 text-sm font-extrabold font-display text-[var(--success)]">
-                <CheckCircle2 className="w-5 h-5 shrink-0" />
+            <div className="min-w-0 p-3.5 sm:p-4 rounded-2xl bg-[var(--success)]/8 border border-[var(--success)]/60 space-y-2.5 shadow-[0_2px_0_0_var(--success-edge)]">
+              <div className="flex items-center gap-2 text-sm font-extrabold font-display text-[var(--success-text)]">
+                <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>{currentCard.trap.rightTitle}</span>
               </div>
-              {isHumanities ? (
-                <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--success)] text-left text-sm leading-relaxed text-[var(--text-primary)]">
-                  <EditorialText text={currentCard.trap.rightMath} />
-                </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
-                  <MathText text={currentCard.trap.rightMath} block />
-                </div>
-              )}
+              <div className="max-w-full overflow-x-auto p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center">
+                <MathText text={currentCard.trap.rightMath} block />
+              </div>
               <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
                 <MathText text={currentCard.trap.rightNote} />
               </p>
@@ -495,32 +545,33 @@ export function BentoTheoryTabs({
         )}
       </motion.div>
 
-      {/* Rozgrzewka wplecona w lekcję — zamiast pustego przejścia do zadań */}
+      {/* Rozgrzewka wpleciona w lekcję zamiast pustego przejścia do zadań */}
       {isLastCard && !review && (
         <InlineLessonMiniGame lesson={lesson} />
       )}
 
       {/* Pływający czat Lumi tuż nad paskiem akcji (poza warstwą `fixed`) */}
       <LessonTutorBubble
+        subtitle="Nie łapiesz? Wytłumaczy inaczej"
         onOpen={() => {
-          playSound('tap');
+          tapFeedback();
           setTutorOpen(true);
         }}
       />
 
-      {/* Bottom Sticky Action Area (Respects AC-H2 & AC-H3 when 0 hearts!) */}
-      <div className="sticky bottom-2 z-10 space-y-3 touch-manipulation p-3.5 sm:p-4 study-panel !bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-md shadow-[0_3px_0_0_var(--border-3d-edge),0_10px_0_0_var(--bg-canvas)] sm:static sm:shadow-[0_4px_0_0_var(--border-3d-edge)] sm:backdrop-blur-none">
+      {/* Dolny pasek akcji (przy 0 serc blokuje start zadań, AC-H2 i AC-H3) */}
+      <div className="sticky bottom-2 z-10 space-y-3 touch-manipulation p-3 sm:p-4 study-panel !bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-md shadow-[0_2px_0_0_var(--border-3d-edge),0_10px_0_0_var(--bg-canvas)] sm:static sm:shadow-[0_2px_0_0_var(--border-3d-edge)] sm:backdrop-blur-none">
         {isLastCard && isZeroHearts && !review && (
-          <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl bg-[var(--danger)]/10 border border-[var(--danger)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs">
               <TactileHeartIcon size={20} variant="cracked" className="mt-0.5" />
               <div className="space-y-0.5">
                 <div className="font-bold text-[var(--text-primary)]">
-                  Masz 0 serc. Odzyskaj serce, żeby rozwiązywać zadania
+                  Brak serc. Odzyskaj jedno i wracasz do zadań.
                 </div>
                 {secondsToNextHeart !== null && (
-                  <div className="font-extrabold tabular-nums text-[var(--danger)]">
-                    Kolejne darmowe serce za {formatHeartCountdown(secondsToNextHeart)}
+                  <div className="font-extrabold tabular-nums text-[var(--danger-text)]">
+                    Nowe serce za {formatHeartCountdown(secondsToNextHeart)}
                   </div>
                 )}
               </div>
@@ -529,7 +580,10 @@ export function BentoTheoryTabs({
               <TactileButton
                 variant="info"
                 size="sm"
-                onClick={() => setRescueModalOpen(true)}
+                onClick={() => {
+                  triggerHaptic('tap');
+                  setRescueModalOpen(true);
+                }}
               >
                 Misja Ratunkowa
               </TactileButton>
@@ -537,20 +591,25 @@ export function BentoTheoryTabs({
                 variant="secondary"
                 size="sm"
                 onClick={() => {
-                  onClose();
+                  closeLesson();
                   setActiveTab('profile', 'shop');
                 }}
               >
-                Sklep (80 monet)
+                Kup za 80 monet
               </TactileButton>
             </div>
           </div>
         )}
 
-        <div className="flex items-center gap-3">
-          <p className="shrink-0 text-xs font-extrabold tabular-nums text-[var(--text-secondary)] sm:text-sm">
-            Karta {safeIndex + 1} z {cards.length}
-          </p>
+        <div
+          role="progressbar"
+          aria-label="Postęp teorii"
+          aria-valuemin={1}
+          aria-valuemax={cards.length}
+          aria-valuenow={safeIndex + 1}
+          aria-valuetext={`Karta ${safeIndex + 1} z ${cards.length}`}
+          className="flex items-center gap-2.5"
+        >
           <div aria-hidden="true" className="flex min-w-0 flex-1 gap-1">
             {cards.map((card, index) => (
               <span
@@ -561,22 +620,25 @@ export function BentoTheoryTabs({
               />
             ))}
           </div>
+          <span aria-hidden="true" className="shrink-0 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
+            {safeIndex + 1}/{cards.length}
+          </span>
         </div>
         <div className="flex gap-3 sm:justify-end">
           {safeIndex > 0 && (
-            <TactileButton variant="secondary" onClick={() => selectCard(safeIndex - 1, true)}>
+            <TactileButton variant="secondary" aria-label="Poprzednia karta" onClick={() => selectCard(safeIndex - 1, true)}>
               <ArrowLeft className="size-4 shrink-0" />
               <span>Wstecz</span>
             </TactileButton>
           )}
           {isLastCard && review ? (
-            <TactileButton fullWidth className="sm:!w-auto sm:min-w-[260px]" onClick={() => onClose(true)}>
-              Zakończ powtórkę materiału
+            <TactileButton fullWidth className="sm:!w-auto sm:min-w-[220px]" onClick={() => closeLesson(true)}>
+              Koniec powtórki
             </TactileButton>
           ) : isLastCard ? (
-            <TactileButton variant="primary" fullWidth disabled={isZeroHearts} className="sm:!w-auto sm:min-w-[260px]" onClick={onStartTasks}>
+            <TactileButton variant="primary" fullWidth disabled={isZeroHearts} className="whitespace-nowrap sm:!w-auto sm:min-w-[220px]" onClick={startTasks}>
               <Play className="size-4 shrink-0" />
-              <span>{state.completedLessonIds.includes(lesson.id) ? 'Rozwiąż zadania ponownie' : 'Przejdź do zadań'}</span>
+              <span>{startTasksLabel}</span>
             </TactileButton>
           ) : (
             <TactileButton variant="primary" fullWidth className="sm:!w-auto sm:min-w-[220px]" onClick={() => selectCard(safeIndex + 1, true)}>

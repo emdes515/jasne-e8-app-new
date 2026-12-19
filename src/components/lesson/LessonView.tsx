@@ -18,6 +18,7 @@ import { LessonTutorChatSheet } from './LessonTutorChatSheet';
 import { useLessonChatAccess } from './useLessonChatAccess';
 import { COMBO_TIMEOUT_MS, getComboMultiplier, isComboExpired } from '../../lib/gamification';
 import { SPRING_BOUNCY } from '../../lib/motionPresets';
+import { triggerHaptic } from '../../lib/haptics';
 import { useHydrationSafeReducedMotion } from '../../lib/useHydrationSafeReducedMotion';
 import type { OpenGamesHandler } from '../layout/gameNavigation';
 
@@ -73,10 +74,10 @@ function LessonComboStreakPill({
           transition={prefersReduced ? { duration: 0.12 } : SPRING_BOUNCY}
           style={{
             boxShadow: hot
-              ? '0 3px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black), 0 0 14px 0 color-mix(in srgb, var(--combo-fire) 38%, transparent)'
-              : '0 3px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black)',
+              ? '0 2px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black), 0 0 14px 0 color-mix(in srgb, var(--combo-fire) 38%, transparent)'
+              : '0 2px 0 0 color-mix(in srgb, var(--combo-fire) 55%, black)',
           }}
-          className="relative mb-[2px] sm:mb-[3px] inline-flex max-w-full min-h-7 sm:min-h-8 items-center gap-1 sm:gap-1.5 overflow-hidden rounded-full border-2 border-[var(--combo-fire)] bg-[var(--bg-elevated)] px-2 sm:px-3 py-0.5 sm:py-1 font-display text-[11px] sm:text-xs font-extrabold tabular-nums text-[var(--combo-fire)]"
+          className="relative mb-[2px] sm:mb-[3px] inline-flex max-w-full min-h-7 sm:min-h-8 items-center gap-1 sm:gap-1.5 overflow-hidden rounded-full border border-[var(--combo-fire)] bg-[var(--bg-elevated)] px-2 sm:px-3 py-0.5 sm:py-1 font-display text-[11px] sm:text-xs font-extrabold tabular-nums text-[var(--combo-fire)]"
         >
           <motion.span
             aria-hidden="true"
@@ -163,17 +164,20 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
         <div className="mx-auto max-w-md py-8">
           <div className="study-panel p-6 text-center space-y-3">
             <h1 className="font-display text-lg font-extrabold text-[var(--text-primary)]">
-              Nie udało się wczytać tej lekcji
+              Ta lekcja się nie wczytała
             </h1>
             <p className="text-sm text-[var(--text-secondary)]">
-              Wróć do ścieżki nauki i wybierz temat ponownie.
+              Wróć do mapy i otwórz ją jeszcze raz.
             </p>
             <button
               type="button"
-              onClick={() => closeLessonTheory()}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-bold text-[var(--on-accent)] cursor-pointer"
+              onClick={() => {
+                triggerHaptic('tap');
+                closeLessonTheory();
+              }}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-4 text-sm font-extrabold font-display text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] cursor-pointer select-none touch-manipulation transition-[transform,box-shadow] duration-100 motion-reduce:transition-none motion-safe:active:translate-y-[1px] motion-safe:active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
             >
-              Wróć do nauki
+              Wróć
             </button>
           </div>
         </div>
@@ -232,10 +236,11 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
         {session && currentTask && currentTaskSessionKey && (
           <>
             <LessonTutorBubble
-              subtitle="Wskazówka do zadania"
+              subtitle="Podpowie, od czego zacząć"
               ariaLabel="Zapytaj Lumi o to zadanie"
               onOpen={() => {
                 playSound('tap');
+                triggerHaptic('tap');
                 setOpenTutorTaskKey(currentTaskSessionKey);
               }}
             />
@@ -255,7 +260,7 @@ export function LessonView({ onOpenGames }: LessonViewProps = {}) {
               {...tutorAccess}
               freeHint={
                 currentTask.hints[0] ??
-                'Wypisz dane z treści zadania i sprawdź, o co dokładnie pyta polecenie.'
+                'Wypisz, co już wiesz z treści, i sprawdź, o co pyta polecenie.'
               }
             />
           </>
