@@ -88,7 +88,7 @@ function ShopItemVisualThumbnail({
     };
 
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] flex items-center justify-center shrink-0 overflow-hidden">
+      <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 overflow-hidden">
         <LumiMascot mood="cool" loadout={previewLoadout} size="xs" />
       </div>
     );
@@ -121,7 +121,7 @@ function ShopItemVisualThumbnail({
 
   if (item.boosterKind === 'streak_shield') {
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--info)]/12 border-2 border-[var(--info)]/45 flex items-center justify-center shrink-0">
+      <div className="w-16 h-16 rounded-2xl bg-[var(--info)]/12 border border-[var(--info)]/45 flex items-center justify-center shrink-0">
         <Shield className="w-8 h-8 text-[var(--info)] fill-[var(--info)]/20" />
       </div>
     );
@@ -129,14 +129,14 @@ function ShopItemVisualThumbnail({
 
   if (item.boosterKind === 'heart_refill') {
     return (
-      <div className="w-16 h-16 rounded-2xl bg-[var(--danger)]/12 border-2 border-[var(--danger)]/45 flex items-center justify-center shrink-0">
+      <div className="w-16 h-16 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)]/45 flex items-center justify-center shrink-0">
         <TactileHeartIcon size={34} variant="full" />
       </div>
     );
   }
 
   return (
-    <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary)]/12 border-2 border-[var(--accent-primary)]/45 flex items-center justify-center shrink-0">
+    <div className="w-16 h-16 rounded-2xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/45 flex items-center justify-center shrink-0">
       <Coins className="w-8 h-8 text-[var(--accent-text)]" />
     </div>
   );
@@ -252,7 +252,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
       {/* Live Interactive Dressing Room Stage */}
       <section
         aria-label="Przymierzalnia maskotki Lumi"
-        className={`rounded-3xl bg-[var(--bg-surface)] border-2 p-4 min-[390px]:p-5 sm:p-6 shadow-[0_5px_0_0_var(--border-3d-edge)] transition-all ${getFrameBorderClass(
+        className={`rounded-3xl bg-[var(--bg-surface)] border p-4 min-[390px]:p-5 sm:p-6 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] transition-all ${getFrameBorderClass(
           effectiveLoadout.profileFrame
         )}`}
       >
@@ -266,7 +266,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                   : {}
               }
               transition={{ duration: 0.42, ease: 'easeOut' }}
-              className="relative p-3 rounded-3xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)]"
+              className="relative p-3 rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)]"
             >
               <LumiMascot
                 mood={celebrateTick > 0 ? 'celebrate' : 'cool'}
@@ -292,10 +292,6 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                 <span>{PROFILE_FRAME_LABELS[effectiveLoadout.profileFrame]}</span>
               </div>
 
-              <p className="text-xs text-[var(--text-secondary)] mt-2 max-w-md">
-                Wybierz „Podgląd”, żeby przymierzyć akcesorium.
-              </p>
-
               {hasPreview && (
                 <div className="mt-3">
                   <TactileButton
@@ -304,7 +300,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                     onClick={resetPreview}
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Przywróć założony strój</span>
+                    <span>Wróć do swojego stroju</span>
                   </TactileButton>
                 </div>
               )}
@@ -312,10 +308,10 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
           </div>
 
           {/* Wallet Balance */}
-          <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)] flex flex-col items-center shrink-0 min-w-[130px] w-full sm:w-auto">
+          <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] flex flex-col items-center shrink-0 min-w-[130px] w-full sm:w-auto">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] mb-1">
               <Coins className="w-4 h-4 text-[var(--accent-text)]" />
-              <span>Twój portfel</span>
+              <span>Portfel</span>
             </div>
             <div className="text-2xl font-extrabold font-display text-[var(--accent-text)] tabular-nums">
               <CountUpNumber value={state.coins} durationMs={500} />
@@ -331,7 +327,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
       <div
         role="tablist"
         aria-label="Kategorie Sklepu Lumi"
-        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)]"
       >
         {SHOP_CATEGORIES.map((cat) => {
           const isSelected = activeCategory === cat.id;
@@ -353,7 +349,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                 <motion.span
                   layoutId="shop-category-capsule"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
+                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]"
                 />
               )}
               <span
@@ -381,8 +377,8 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
 
       {activeCategory === 'premium' && (
         <section className="study-panel space-y-2 p-5">
-          <h2 className="text-lg font-extrabold">Pass E8 Pro jest w przygotowaniu</h2>
-          <p className="text-sm text-[var(--text-secondary)]">Sprawdź obecny zakres darmowego konta i zobacz, jakie funkcje planujemy w Pro.</p>
+          <h2 className="text-lg font-extrabold">Pass E8 Pro</h2>
+          <p className="text-sm text-[var(--text-secondary)]">Zobacz, co masz w Free i co daje Pro.</p>
           <Link href="/pro" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--info)] hover:underline">
             Porównaj plany <ArrowRight size={17} aria-hidden="true" />
           </Link>
@@ -424,17 +420,17 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
 
           // Trzy czytelne stany karty: Założone, Odblokowane, Do kupienia.
           const cardStateClass = isEquipped
-            ? 'border-[var(--accent-primary)] shadow-[0_4px_0_0_var(--accent-primary-edge),0_0_22px_-8px_var(--accent-primary)]'
+            ? 'border-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_0_22px_-8px_var(--accent-primary)]'
             : isPreviewed
-              ? 'border-[var(--info)] shadow-[0_4px_0_0_var(--border-3d-edge)]'
+              ? 'border-[var(--info)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
               : isOwned
-                ? 'border-[var(--success)]/45 shadow-[0_4px_0_0_var(--border-3d-edge)]'
-                : 'border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)]';
+                ? 'border-[var(--success)]/45 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
+                : 'border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]';
 
           return (
             <div
               key={item.id}
-              className={`relative overflow-hidden rounded-2xl bg-[var(--bg-surface)] border-2 p-4 min-[390px]:p-5 flex flex-col justify-between gap-4 transition-[border-color,box-shadow] duration-150 ${cardStateClass}`}
+              className={`relative overflow-hidden rounded-2xl bg-[var(--bg-surface)] border p-4 min-[390px]:p-5 flex flex-col justify-between gap-4 transition-[border-color,box-shadow] duration-150 ${cardStateClass}`}
             >
               {/* Diagonal Shine Sweep on Purchase (Choreography #9) */}
               {showShine && !prefersReduced && (
@@ -470,7 +466,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                     ) : isOwned ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--success)]/15 border border-[var(--success)]/40 px-2 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
                         <Check className="w-3 h-3" />
-                        Odblokowane
+                        Masz
                       </span>
                     ) : cannotAfford ? (
                       <span
@@ -535,12 +531,12 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                 {item.comingSoon ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
                     <Lock className="w-3.5 h-3.5" />
-                    W przygotowaniu
+                    Jeszcze niedostępne
                   </span>
                 ) : isEquipped ? (
                   <div
                     role="status"
-                    className="flex-1 min-w-[8.5rem] min-h-[44px] px-4 rounded-xl bg-[var(--accent-primary)]/12 border-2 border-[var(--accent-primary)] text-[var(--accent-text)] text-xs font-extrabold font-display flex items-center justify-center gap-1.5"
+                    className="flex-1 min-w-[8.5rem] min-h-[44px] px-4 rounded-xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)] text-[var(--accent-text)] text-xs font-extrabold font-display flex items-center justify-center gap-1.5"
                   >
                     <Check className="w-4 h-4" />
                     <span>Założone</span>
@@ -561,7 +557,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                     className="flex-1 min-w-[8.5rem]"
                     disabled
                   >
-                    <span>Osiągnięto limit 2/2</span>
+                    <span>Masz komplet (2/2)</span>
                   </TactileButton>
                 ) : heartsFull ? (
                   <TactileButton
@@ -578,7 +574,7 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
                     type="button"
                     aria-disabled="true"
                     onClick={() => handleBuyOrEquip(item)}
-                    className="flex-1 min-w-[8.5rem] min-h-[44px] px-3.5 py-1.5 rounded-xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-extrabold font-display cursor-pointer select-none touch-manipulation tabular-nums flex flex-col items-stretch justify-center gap-1 active:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                    className="flex-1 min-w-[8.5rem] min-h-[44px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-extrabold font-display cursor-pointer select-none touch-manipulation tabular-nums flex flex-col items-stretch justify-center gap-1 active:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   >
                     <span className="inline-flex items-center justify-center gap-1.5">
                       <Lock className="w-3.5 h-3.5" aria-hidden="true" />

@@ -212,7 +212,7 @@ export function ProfileShopView() {
           variants={STAGGER_ITEM_VARIANTS}
           role="tablist"
           aria-label="Sekcje Profilu i Sklepu"
-          className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+          className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]"
         >
           <button
             type="button"
@@ -228,7 +228,7 @@ export function ProfileShopView() {
               <motion.span
                 layoutId="profile-shop-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
+                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]"
               />
             )}
             <User
@@ -263,7 +263,7 @@ export function ProfileShopView() {
               <motion.span
                 layoutId="profile-shop-main-capsule"
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
+                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]"
               />
             )}
             <ShoppingBag
@@ -315,12 +315,12 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Karta Gracza"
-              className={`rounded-3xl bg-[var(--bg-surface)] border-2 p-4 sm:p-6 ${getFrameBorderClass(
+              className={`rounded-3xl bg-[var(--bg-surface)] border p-4 sm:p-6 ${getFrameBorderClass(
                 state.loadout.profileFrame
               )}`}
             >
               <div className="flex flex-col sm:flex-row items-center gap-5">
-                <div className="p-3 rounded-3xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_0_var(--border-3d-edge)] shrink-0">
+                <div className="p-3 rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] shrink-0">
                   <LumiMascot
                     mood="happy"
                     loadout={state.loadout}
@@ -337,13 +337,13 @@ export function ProfileShopView() {
                       {state.nickname}
                     </h1>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)]">
-                      <span>Ramka: {PROFILE_FRAME_LABELS[state.loadout.profileFrame]}</span>
-                      <span>Kolor Lumi: {LUMI_COLOR_LABELS[state.loadout.colorScheme]}</span>
+                      <span>{PROFILE_FRAME_LABELS[state.loadout.profileFrame]}</span>
+                      <span>{LUMI_COLOR_LABELS[state.loadout.colorScheme]}</span>
                     </div>
                   </div>
 
                   {/* Rank E8 Progress */}
-                  <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] text-left">
+                  <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] text-left">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-1">
                       <span className="flex items-center gap-1.5 font-extrabold font-display text-[var(--text-primary)]">
                         <Crown className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
@@ -361,8 +361,8 @@ export function ProfileShopView() {
                     </div>
                     <div className="text-[11px] text-[var(--text-secondary)] mt-1 tabular-nums">
                       {rankInfo.nextRank
-                        ? `Do rangi ${rankInfo.nextRank.name} (${rankInfo.nextRank.minXp} XP) brakuje ${rankInfo.xpToNext} XP`
-                        : 'Osiągnięto najwyższą rangę Legenda E8 (7000+ XP)!'}
+                        ? `Do rangi ${rankInfo.nextRank.name} brakuje ${rankInfo.xpToNext} XP`
+                        : 'Masz najwyższą rangę: Legenda E8!'}
                     </div>
                   </div>
 
@@ -428,7 +428,7 @@ export function ProfileShopView() {
             {/* Cloud Sync & Login Card */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
-              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+              className="study-panel p-4 sm:p-5 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
             >
               <div className="flex items-start gap-3 min-w-0">
                 <div
@@ -442,17 +442,17 @@ export function ProfileShopView() {
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-sm sm:text-base font-extrabold font-display text-[var(--text-primary)]">
-                    Konto ucznia
+                    Konto
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed [overflow-wrap:anywhere]">
                     {cloudUser
                       ? cloudUser.email ?? 'Konto aktywne'
-                      : 'Uczysz się lokalnie jako Gość. Konto ucznia odblokowuje kolejne lekcje; w pilotażu postępy zapisują się na tym urządzeniu.'}
+                      : 'Grasz jako Gość. Postępy zapisują się na tym urządzeniu.'}
                   </p>
                   {((state.legalConsent && (!state.legalConsent.uid || (cloudUser && state.legalConsent.uid === cloudUser.uid))) || isValidAgeBracket(state.ageBracket)) && (
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {state.legalConsent && (!state.legalConsent.uid || (cloudUser && state.legalConsent.uid === cloudUser.uid))
-                        ? `Zgoda RODO zapisana (v${state.legalConsent.policyVersion})`
+                        ? 'Zgoda RODO zapisana'
                         : isValidAgeBracket(state.ageBracket) && getAgeBracketRule(state.ageBracket).label}
                     </p>
                   )}
@@ -464,14 +464,14 @@ export function ProfileShopView() {
                   size="sm"
                   onClick={() => router.push('/pro#opiekunowie')}
                 >
-                  Informacje dla opiekunów
+                  Dla opiekunów
                 </TactileButton>
                 <TactileButton
                   variant="ghost"
                   size="sm"
                   onClick={() => router.push('/prywatnosc')}
                 >
-                  Prywatność i RODO
+                  Prywatność
                 </TactileButton>
                 <TactileButton
                   variant={cloudUser ? 'secondary' : 'info'}
@@ -479,7 +479,7 @@ export function ProfileShopView() {
                   className="shrink-0"
                   onClick={() => setAccountModalOpen(true)}
                 >
-                  {cloudUser ? 'Zarządzaj kontem' : 'Przejdź do konta'}
+                  Moje konto
                 </TactileButton>
               </div>
             </motion.section>
@@ -488,7 +488,7 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Pass E8 Pro"
-              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-4"
+              className="study-panel p-4 sm:p-5 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] space-y-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -500,18 +500,18 @@ export function ProfileShopView() {
                     <span>Pass E8 Pro</span>
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Na razie dostajesz dostęp Pro za darmo! Kod J8-XXXX-XXXX
-                    odblokowuje Pass E8 Pro na 30 dni, bez podawania karty.
+                    Pro jest teraz za darmo. Kod J8-XXXX-XXXX daje 30 dni bez
+                    karty.
                   </p>
                 </div>
                 <span className="shrink-0 pt-0.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
-                  Dostęp testowy
+                  Beta
                 </span>
               </div>
 
               {/* Free vs Pro comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div className="p-3.5 rounded-2xl bg-[var(--bg-canvas)]/60 border-2 border-dashed border-[var(--border-subtle)] space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-canvas)]/60 border border-dashed border-[var(--border-subtle)] space-y-2">
                   <div className="text-xs font-extrabold font-display text-[var(--text-primary)] flex items-center gap-1.5">
                     <BookOpen
                       className="w-4 h-4 text-[var(--info-text)] shrink-0"
@@ -525,32 +525,32 @@ export function ProfileShopView() {
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--info-text)]"
                         aria-hidden="true"
                       />
-                      <span>3 przedmioty: matematyka, polski, angielski</span>
+                      <span>Matma, polski i angielski</span>
                     </li>
                     <li className="flex gap-1.5">
                       <Check
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--info-text)]"
                         aria-hidden="true"
                       />
-                      <span>Lekcje Bento i zadania z Banku błędów</span>
+                      <span>Lekcje i Bank błędów</span>
                     </li>
                     <li className="flex gap-1.5">
                       <Check
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--info-text)]"
                         aria-hidden="true"
                       />
-                      <span>Gry 3D w ramach powtórek</span>
+                      <span>Gry do powtórek</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)] space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] space-y-2">
                   <div className="text-xs font-extrabold font-display text-[var(--text-primary)] flex items-center gap-1.5">
                     <Crown
                       className="w-4 h-4 text-[var(--accent-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Pro: za darmo z kodem J8-</span>
+                    <span>Pro: z kodem J8-</span>
                   </div>
                   <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
                     <li className="flex gap-1.5">
@@ -558,25 +558,21 @@ export function ProfileShopView() {
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
                         aria-hidden="true"
                       />
-                      <span>
-                        Lumi AI Tutor: pomoc krok po kroku w ramach puli AI
-                      </span>
+                      <span>Lumi AI Tutor krok po kroku</span>
                     </li>
                     <li className="flex gap-1.5">
                       <Check
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
                         aria-hidden="true"
                       />
-                      <span>OCR zdjęć pisma odręcznego</span>
+                      <span>Zdjęcia pisma odręcznego</span>
                     </li>
                     <li className="flex gap-1.5">
                       <Check
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
                         aria-hidden="true"
                       />
-                      <span>
-                        Pełne sprawdzanie wypracowań wg kryteriów CKE
-                      </span>
+                      <span>Sprawdzanie prac wg kryteriów CKE</span>
                     </li>
                     <li className="flex gap-1.5">
                       <Check
@@ -599,7 +595,7 @@ export function ProfileShopView() {
                 }}
               >
                 <Crown className="w-4 h-4" />
-                <span>Poznaj Pass E8 Pro</span>
+                <span>Zobacz Pass E8 Pro</span>
               </TactileButton>
 
               {/* Promo code redemption */}
@@ -631,7 +627,7 @@ export function ProfileShopView() {
                       setPromoStatus({ kind: 'idle' });
                     }}
                     placeholder="J8-2FK9-M4XP"
-                    className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-extrabold font-display uppercase tracking-wide text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] placeholder:font-bold placeholder:normal-case"
+                    className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-extrabold font-display uppercase tracking-wide text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] placeholder:font-bold placeholder:normal-case"
                   />
                   <TactileButton
                     type="submit"
@@ -676,7 +672,7 @@ export function ProfileShopView() {
             {/* Quick Starter Color Switcher */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
-              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3"
+              className="study-panel p-4 sm:p-5 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] space-y-3"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                 Kolor Lumi
@@ -741,10 +737,10 @@ export function ProfileShopView() {
                           purchaseOrEquipShopItem(catalogItem);
                         }
                       }}
-                      className={`min-h-[48px] p-2 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 text-xs font-bold transition-all active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
+                      className={`min-h-[48px] p-2 rounded-2xl border flex flex-col items-center justify-center gap-1 text-xs font-bold transition-all active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${
                         active
-                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
-                          : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer hover:border-[var(--text-secondary)]'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                          : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer hover:border-[var(--text-secondary)]'
                       }`}
                     >
                       <span
@@ -769,10 +765,10 @@ export function ProfileShopView() {
             {/* Ranks E8 Ladder Reference */}
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
-              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3"
+              className="study-panel p-4 sm:p-5 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] space-y-3"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
-                Rangi i progi XP
+                Rangi
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 {RANKS_E8.map((r) => {
@@ -780,9 +776,9 @@ export function ProfileShopView() {
                   return (
                     <div
                       key={r.id}
-                      className={`p-3 rounded-2xl border-2 text-center ${
+                      className={`p-3 rounded-2xl border text-center ${
                         unlocked
-                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
                           : 'bg-[var(--bg-canvas)]/60 border-dashed border-[var(--border-subtle)]'
                       }`}
                     >
@@ -808,7 +804,7 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Ustawienia nauki"
-              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-5"
+              className="study-panel p-4 sm:p-5 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] space-y-5"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                 Nauka i przypomnienia
@@ -846,7 +842,7 @@ export function ProfileShopView() {
             <motion.section
               variants={STAGGER_ITEM_VARIANTS}
               aria-label="Ustawienia aplikacji"
-              className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-5"
+              className="study-panel p-4 sm:p-5 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] space-y-5"
             >
               <h2 className="text-base font-extrabold font-display text-[var(--text-primary)]">
                 Aplikacja
@@ -880,13 +876,8 @@ export function ProfileShopView() {
 
               {/* 2. SFX Web Audio Toggle */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
-                <div>
-                  <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                    Dźwięki
-                  </div>
-                  <div className="text-xs text-[var(--text-secondary)]">
-                    Kliknięcia, poprawne odpowiedzi i awanse
-                  </div>
+                <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                  Dźwięki
                 </div>
 
                 <TactileButton
@@ -910,13 +901,8 @@ export function ProfileShopView() {
 
               {/* 3. Haptics Vibration Toggle */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
-                <div>
-                  <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
-                    Haptyka (wibracje)
-                  </div>
-                  <div className="text-xs text-[var(--text-secondary)]">
-                    Delikatne wibracje przy dotknięciach
-                  </div>
+                <div className="text-sm font-extrabold font-display text-[var(--text-primary)]">
+                  Haptyka (wibracje)
                 </div>
 
                 <TactileButton
@@ -960,7 +946,7 @@ export function ProfileShopView() {
                       setNickInput(e.target.value);
                       setNickError(null);
                     }}
-                    className="min-w-0 flex-1 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-bold text-[var(--text-primary)]"
+                    className="min-w-0 flex-1 min-h-[44px] px-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:outline-none text-sm font-bold text-[var(--text-primary)]"
                   />
                   <TactileButton type="submit" variant="primary" size="sm">
                     <Check className="w-4 h-4" />
@@ -1015,16 +1001,16 @@ export function ProfileShopView() {
         title={
           resetStep === 1
             ? 'Usunąć wszystkie postępy?'
-            : 'Potwierdź reset wpisując słowo RESET'
+            : 'Wpisz RESET, żeby potwierdzić'
         }
-        subtitle="Usuniesz postępy i zakupy z tego urządzenia. Po resecie wrócisz do kreatora profilu."
+        subtitle="Skasujesz postępy i zakupy z tego urządzenia."
       >
         {resetStep === 1 ? (
           <div className="space-y-4">
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              Stracisz wszystkie lokalne XP, monety, serię, kupione kosmetyki
-              Lumi, Zapisane zadania i historię egzaminów. Motyw i dźwięki SFX
-              również wrócą do wartości domyślnych.
+              Zniknie lokalne XP, monety, seria, kosmetyki Lumi, zapisane
+              zadania i historia egzaminów. Motyw i dźwięki wrócą do
+              domyślnych.
             </p>
             <div className="flex gap-3">
               <TactileButton
@@ -1044,7 +1030,7 @@ export function ProfileShopView() {
                   setResetStep(2);
                 }}
               >
-                Dalej (Krok 2/2)
+                Dalej
               </TactileButton>
             </div>
           </div>
@@ -1055,9 +1041,9 @@ export function ProfileShopView() {
                 htmlFor="reset-confirm-input"
                 className="block text-xs font-extrabold font-display text-[var(--text-secondary)] mb-1.5"
               >
-                Wpisz wielkimi literami słowo{' '}
-                <strong className="text-[var(--danger)]">RESET</strong>, aby
-                potwierdzić:
+                Wpisz{' '}
+                <strong className="text-[var(--danger)]">RESET</strong>{' '}
+                wielkimi literami:
               </label>
               <input
                 id="reset-confirm-input"
@@ -1065,7 +1051,7 @@ export function ProfileShopView() {
                 value={resetConfirmWord}
                 onChange={(e) => setResetConfirmWord(e.target.value)}
                 placeholder="RESET"
-                className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] focus:border-[var(--danger)] focus:outline-none text-base font-extrabold font-display text-[var(--text-primary)]"
+                className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] focus:border-[var(--danger)] focus:outline-none text-base font-extrabold font-display text-[var(--text-primary)]"
               />
             </div>
 
@@ -1127,17 +1113,17 @@ function StreakShieldSpotlightCard({
   return (
     <section
       aria-label={`Tarcza Serii (${targetPrice} monet)`}
-      className={`rounded-3xl border-2 bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 transition-colors ${
+      className={`rounded-3xl border bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 transition-colors ${
         !shieldLimitReached && canAfford
-          ? 'border-[var(--accent-primary)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
-          : 'border-[var(--border-subtle)] shadow-[0_5px_0_0_var(--border-3d-edge)]'
+          ? 'border-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
+          : 'border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
       }`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3 min-w-0">
           <div
             aria-hidden="true"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--info)]/50 bg-[var(--info)]/12 shadow-[0_3px_0_0_var(--info-edge)]"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--info)]/50 bg-[var(--info)]/12 shadow-[0_2px_0_0_var(--info-edge)]"
           >
             <Shield className="h-6 w-6 text-[var(--info-text)]" />
           </div>
@@ -1151,12 +1137,12 @@ function StreakShieldSpotlightCard({
               </span>
             </div>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Chroni Twoją dzienną serię przez 1 pominięty dzień. Maksymalnie 2 sztuki w zapasie.
+              Ratuje serię, gdy pominiesz dzień. Max 2 w zapasie.
             </p>
           </div>
         </div>
 
-        <div className="inline-flex self-start items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-extrabold font-display tabular-nums text-[var(--accent-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] shrink-0">
+        <div className="inline-flex self-start items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-extrabold font-display tabular-nums text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] shrink-0">
           <Coins className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {coins} / {targetPrice}
@@ -1167,7 +1153,7 @@ function StreakShieldSpotlightCard({
       {/* Coin Progress Bar toward 450 coins */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold font-display">
-          <span className="text-[var(--text-secondary)]">Postęp do Tarczy Serii</span>
+          <span className="text-[var(--text-secondary)]">Do Tarczy Serii</span>
           <span className="tabular-nums text-[var(--accent-text)]">{progressPercent}%</span>
         </div>
         <div
@@ -1190,10 +1176,10 @@ function StreakShieldSpotlightCard({
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
           {shieldLimitReached
-            ? 'Masz komplet Tarcz Serii (2/2). Twoja seria jest w pełni zabezpieczona.'
+            ? 'Masz komplet tarcz. Seria jest bezpieczna.'
             : canAfford
-            ? 'Masz wystarczająco monet! Kup Tarczę Serii albo sprawdź kosmetyki Lumi.'
-            : `Brakuje ${missingCoins} monet do zakupu Tarczy Serii. Zdobywaj je w lekcjach i grach.`}
+            ? 'Stać Cię na Tarczę Serii. Możesz też zajrzeć po kosmetyki Lumi.'
+            : `Brakuje ${missingCoins} monet. Zbierzesz je w lekcjach i grach.`}
         </p>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1224,7 +1210,7 @@ function StreakShieldSpotlightCard({
                 type="button"
                 aria-disabled="true"
                 onClick={() => onBuy(shieldItem)}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-all active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-extrabold font-display tabular-nums text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Brakuje {missingCoins} monet</span>
@@ -1256,7 +1242,7 @@ function AchievementsShowcaseSection({
   return (
     <section
       aria-labelledby="profile-achievements-heading"
-      className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3.5"
+      className="study-panel p-4 sm:p-5 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] space-y-3.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="min-w-0 space-y-0.5">
@@ -1270,9 +1256,7 @@ function AchievementsShowcaseSection({
             />
             <span>Odznaki E8</span>
           </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Kamienie milowe za lekcje, serie, gry i arkusze E8.
-          </p>
+
         </div>
 
         <span
@@ -1292,16 +1276,16 @@ function AchievementsShowcaseSection({
           return (
             <article
               key={badge.id}
-              className={`min-w-0 rounded-2xl border-2 p-3 flex flex-col justify-between gap-2.5 transition-colors ${
+              className={`min-w-0 rounded-2xl border p-3 flex flex-col justify-between gap-2.5 transition-colors ${
                 badge.unlocked
-                  ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                  : 'bg-[var(--bg-canvas)]/60 border-dashed border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)]'
+                  ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
+                  : 'bg-[var(--bg-canvas)]/60 border-dashed border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
               }`}
             >
               <div className="flex items-start gap-2.5 min-w-0">
                 <div
                   aria-hidden="true"
-                  className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center shrink-0 ${
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
                     badge.unlocked
                       ? 'border-[var(--accent-primary)]/65 bg-[var(--accent-primary)]/15 text-[var(--accent-text)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
