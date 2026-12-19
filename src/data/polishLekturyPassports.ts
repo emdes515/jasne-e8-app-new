@@ -153,7 +153,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 3,
             title: 'Sformułuj wniosek częściowy',
-            content: 'Alek zginął od ran odniesionych w akcji ratowania Rudego. Dla przyjaciela zaryzykował wszystko.',
+            content: 'Alek zginął od ran odniesionych w Akcji pod Arsenałem, gdzie osłaniał odwrót kolegów. Dla przyjaciela zaryzykował wszystko.',
             equations: ['Wniosek: Postawa bohaterów dowodzi, że przyjaźń bywa cenniejsza niż własne bezpieczeństwo.'],
           },
         ],
