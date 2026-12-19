@@ -35,7 +35,7 @@ test('13 działów PL/EN ma po co najmniej 5 lokalnych zadań zapasowych', () =>
     );
   }
   assert.equal(Object.keys(LOCAL_LANGUAGE_FALLBACK_TASKS).length, EXPECTED_CHAPTERS.length);
-  assert.equal(allTasks().length, 90);
+  assert.equal(allTasks().length, 96);
 });
 
 test('każde zadanie ma unikalne ID, origin jasne_original i niepuste wskazówki', () => {
@@ -94,6 +94,27 @@ test('odpowiedzi i opcje są poprawne dla typu zadania', () => {
         reasonIds.includes(match[1]),
         `${task.id}: część uzasadnienia spoza listy uzasadnień`
       );
+    } else if (task.type === 'dual_choice') {
+      assert.equal(optionIds.length, 2, `${task.id}: pierwsza luka ma mieć 2 opcje`);
+      assert.equal(reasonIds.length, 2, `${task.id}: druga luka ma mieć 2 opcje`);
+      assert.equal(task.correctAnswer.length, 2, `${task.id}: odpowiedź ma mieć 2 litery`);
+      assert.ok(
+        optionIds.includes(task.correctAnswer[0]),
+        `${task.id}: odpowiedź do pierwszej luki spoza opcji`
+      );
+      assert.ok(
+        reasonIds.includes(task.correctAnswer[1]),
+        `${task.id}: odpowiedź do drugiej luki spoza opcji`
+      );
+      assert.equal(
+        new Set([...optionIds, ...reasonIds]).size,
+        4,
+        `${task.id}: litery opcji w obu lukach muszą być różne`
+      );
+      assert.ok(
+        (task.prompt.match(/_{3}/g) ?? []).length >= 2,
+        `${task.id}: polecenie ma zawierać dwie luki ___`
+      );
     } else if (task.type === 'open') {
       assert.ok(task.writingRubric, `${task.id}: zadanie otwarte bez writingRubric`);
       assert.ok(
@@ -125,7 +146,7 @@ test('zadania czytania mają niepusty fragment, a pisemne rubrykę — w każdym
   const writingTasks = allTasks().filter(([, task]) => task.writingRubric);
 
   assert.equal(passageTasks.length, 10, 'oczekiwano 10 zadań czytania ze fragmentem');
-  assert.equal(writingTasks.length, 4, 'oczekiwano 4 zadań pisemnych z rubryką');
+  assert.equal(writingTasks.length, 6, 'oczekiwano 6 zadań pisemnych z rubryką');
 
   for (const [, task] of passageTasks) {
     assert.ok(task.passage!.text.trim().length >= 200, `${task.id}: fragment czytania zbyt krótki`);
@@ -211,4 +232,21 @@ test('zadania specjalistyczne mają spójny kontekst (text_evidence, dialogue_re
       assert.ok(entry.term.trim() && entry.pl.trim(), `${task.id}: puste słówko w słowniku`);
     }
   }
+});
+
+test('zadania dual_choice: po 2 dla PL i EN, za 1 punkt', () => {
+  const dualTasks = allTasks().filter(([, task]) => task.type === 'dual_choice');
+  assert.equal(dualTasks.length, 4, 'oczekiwano 4 zadań dual_choice');
+  assert.equal(dualTasks.filter(([, task]) => task.subjectId === 'polish').length, 2);
+  assert.equal(dualTasks.filter(([, task]) => task.subjectId === 'english').length, 2);
+  for (const [, task] of dualTasks) {
+    assert.equal(task.maxPoints, 1, `${task.id}: dual_choice jest za 1 punkt`);
+    assert.ok(task.explanation.startsWith(`${task.correctAnswer} `), `${task.id}: wyjaśnienie bez klucza`);
+  }
+});
+
+test('zadania pisemne z rubryką: po 3 w PL i EN', () => {
+  const writing = allTasks().filter(([, task]) => task.writingRubric);
+  assert.equal(writing.filter(([, task]) => task.subjectId === 'polish').length, 3);
+  assert.equal(writing.filter(([, task]) => task.subjectId === 'english').length, 3);
 });

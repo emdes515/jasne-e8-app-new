@@ -15,19 +15,27 @@ import { CHAPTER_BENTO_GUIDES } from './bentoChapterGuides';
 /**
  * Lokalny zapas treści PL/EN (fallback HTTP 402 / brak paczek w chmurze i cache).
  * Dla każdego z 13 działów (pol_ch01..07, eng_ch01..06) dostarcza 5 zróżnicowanych
- * zadań w formacie CKE: wybór ABCD, zestaw P/F oraz wybór z uzasadnieniem.
+ * zadań w formacie CKE: wybór ABCD, zestaw P/F, wybór z uzasadnieniem, dwie luki
+ * (`dual_choice`) oraz krótkie prace pisemne z rubryką.
  * Wszystkie zadania mają stabilne ID, `origin: 'jasne_original'`, statyczne wskazówki
  * i wyjaśnienie krok po kroku, dzięki temu Mini-Egzamin i Baza Zadań działają od razu.
  */
 
-type LocalTaskKind = 'single_choice' | 'true_false_multi' | 'choice_with_reason' | 'open';
+type LocalTaskKind =
+  | 'single_choice'
+  | 'true_false_multi'
+  | 'dual_choice'
+  | 'choice_with_reason'
+  | 'open';
 
 interface LocalTaskSeed {
   tag: string;
   prompt: string;
   kind: LocalTaskKind;
+  /** Opcje ABCD albo opcje pierwszej luki (`dual_choice`). */
   options?: Array<[string, string]>;
   statements?: string[];
+  /** Uzasadnienia (`choice_with_reason`) albo opcje drugiej luki (`dual_choice`). */
   reasons?: Array<[string, string]>;
   correctAnswer: string;
   steps: string[];
@@ -72,7 +80,7 @@ function buildLocalTask(chapterId: string, seq: number, seed: LocalTaskSeed): Re
     origin: { kind: 'jasne_original' },
     taxonomy: { primaryChapterId: chapterId, lessonIds: [chapterId], skillTags: [seed.tag] },
     difficulty: seed.difficulty ?? 2,
-    maxPoints: seed.kind === 'single_choice' ? 1 : 2,
+    maxPoints: seed.kind === 'single_choice' || seed.kind === 'dual_choice' ? 1 : 2,
     estimatedSec: seed.kind === 'open' ? 420 : 75,
     examEligible: true,
     lessonEligible: true,
@@ -500,6 +508,31 @@ const POL_CH02: LocalTaskSeed[] = [
     ],
     difficulty: 2,
   },
+  {
+    tag: 'pan_tadeusz_epoka_gatunek',
+    prompt:
+      'Uzupełnij zdanie. Wybierz odpowiedź spośród A i B oraz spośród C i D. „Pan Tadeusz” Adama Mickiewicza powstał w epoce ___, a pod względem gatunku jest ___.',
+    kind: 'dual_choice',
+    options: [
+      ['A', 'romantyzmu'],
+      ['B', 'oświecenia'],
+    ],
+    reasons: [
+      ['C', 'tragedią'],
+      ['D', 'epopeją'],
+    ],
+    correctAnswer: 'AD',
+    steps: [
+      'Mickiewicz to najważniejszy polski poeta romantyzmu. „Pan Tadeusz” ukazał się w 1834 roku w Paryżu.',
+      'Epopeja to długi utwór wierszem, który pokazuje losy bohaterów na tle ważnych wydarzeń z dziejów narodu. Tragedia jest utworem scenicznym, a „Pan Tadeusz” ma narratora i nie powstał dla teatru.',
+    ],
+    finalAnswer: 'AD — romantyzm i epopeja narodowa.',
+    hints: [
+      'Najpierw ustal, w którym wieku żył Mickiewicz i z jaką epoką kojarzy się jego twórczość.',
+      'Tragedia to dramat pisany na scenę. Zastanów się, czy w „Panu Tadeuszu” jest narrator.',
+      'Sprawdź obie luki osobno. W CKE punkt dostajesz tylko wtedy, gdy obie są poprawne.',
+    ],
+  },
 ];
 
 const POL_CH03: LocalTaskSeed[] = [
@@ -793,6 +826,31 @@ const POL_CH04: LocalTaskSeed[] = [
       'Dopasuj uzasadnienie do wybranej nazwy środka.',
     ],
     difficulty: 2,
+  },
+  {
+    tag: 'porownanie_funkcja',
+    prompt:
+      'Przeczytaj zdanie: „Niebo nad miastem było ciężkie jak ołów”. Uzupełnij zdanie. Wybierz odpowiedź spośród A i B oraz spośród C i D. Wyrażenie „ciężkie jak ołów” to ___, a jego funkcją jest ___.',
+    kind: 'dual_choice',
+    options: [
+      ['A', 'metafora'],
+      ['B', 'porównanie'],
+    ],
+    reasons: [
+      ['C', 'zbudowanie ponurego, przytłaczającego nastroju'],
+      ['D', 'podanie dokładnej pory dnia, w której dzieje się akcja'],
+    ],
+    correctAnswer: 'BC',
+    steps: [
+      'Porównanie zestawia dwie rzeczy za pomocą wyrazów „jak”, „niby”, „jakby”. Tutaj niebo zestawiono z ołowiem przez „jak”.',
+      'Ołów jest szary i bardzo ciężki, więc niebo wydaje się ciemne i przygniatające. To buduje ponury nastrój. O porze dnia zdanie nic nie mówi.',
+    ],
+    finalAnswer: 'BC — porównanie, które buduje ponury nastrój.',
+    hints: [
+      'Poszukaj w wyrażeniu małego słowa, które łączy dwie rzeczy.',
+      'Metafora nie ma wyrazu „jak”: mówi wprost, że coś jest czymś innym.',
+      'Pomyśl, jak wygląda i ile waży ołów. Jakie uczucie budzi takie niebo?',
+    ],
   },
 ];
 
@@ -1263,6 +1321,34 @@ const POL_CH07: LocalTaskSeed[] = [
       'Sprawdź czasownik: który wyraz oznacza „przynieść ze sobą”?',
     ],
     difficulty: 1,
+  },
+  {
+    tag: 'ogloszenie_pisanie',
+    prompt:
+      'Samorząd Uczniowski organizuje zbiórkę książek dla szkolnej biblioteki. Napisz ogłoszenie (od 40 do 80 słów). Podaj: jakie książki zbieracie, gdzie i do kiedy można je przynosić oraz kto zbiera książki.',
+    kind: 'open',
+    correctAnswer: 'Ogłoszenie z trzema informacjami: jakie książki, gdzie i do kiedy, kto organizuje.',
+    steps: [
+      'Zacznij od tytułu, który od razu mówi, o co chodzi, na przykład „Zbiórka książek”.',
+      'Podaj wszystkie trzy informacje z polecenia: jakie książki, gdzie i do kiedy, kto zbiera.',
+      'Pisz krótko i rzeczowo. Ogłoszenie nie potrzebuje zwrotu powitalnego jak list, ale musi wskazywać organizatora.',
+    ],
+    finalAnswer: 'Praca pisemna oceniana według rubryki. Pełna ocena merytoryczna wymaga nauczyciela.',
+    hints: [
+      'Zanim zaczniesz, wypisz trzy informacje, które musisz podać.',
+      'Najczęstszy błąd to brak terminu albo miejsca. Sprawdź, czy w tekście są dzień i sala.',
+      'Przeczytaj ogłoszenie jak uczeń z innej klasy: czy wie, co i gdzie ma przynieść?',
+    ],
+    writingRubric: {
+      criteria: [
+        'trzy informacje z polecenia: jakie książki, gdzie i do kiedy, kto organizuje',
+        'forma ogłoszenia: tytuł, zwięzłe zdania, wskazany organizator',
+        'poprawność językowa, ortograficzna i interpunkcyjna',
+      ],
+      maxPoints: 2,
+      minWords: 40,
+      maxWords: 80,
+    },
   },
 ];
 
@@ -1796,6 +1882,31 @@ const ENG_CH03: LocalTaskSeed[] = [
     ],
     difficulty: 2,
   },
+  {
+    tag: 'borrow_lend_luki',
+    prompt:
+      'Complete the chat. Choose A or B and C or D. Jake: Could you ___ me your bike on Saturday? Mia: Sure, but please ___ it back on Sunday morning.',
+    kind: 'dual_choice',
+    options: [
+      ['A', 'borrow'],
+      ['B', 'lend'],
+    ],
+    reasons: [
+      ['C', 'give'],
+      ['D', 'take'],
+    ],
+    correctAnswer: 'BC',
+    steps: [
+      '„Lend somebody something” znaczy pożyczyć komuś. Jake prosi Mię, żeby to ona dała mu rower, więc pasuje „lend me”.',
+      '„Give it back” znaczy oddać właścicielowi. „Take it back” użyjesz raczej o oddaniu rzeczy do sklepu, więc tu nie pasuje.',
+    ],
+    finalAnswer: 'BC — Could you lend me your bike? Please give it back.',
+    hints: [
+      'Kto daje rower, a kto go dostaje? Po „me” stoi osoba, która dostaje.',
+      '„Borrow” znaczy pożyczyć od kogoś, więc nie łączy się z „me” w tym miejscu.',
+      'W drugiej luce chodzi o oddanie roweru Mii, nie o zaniesienie go gdzieś.',
+    ],
+  },
 ];
 
 const ENG_CH04: LocalTaskSeed[] = [
@@ -1938,6 +2049,31 @@ const ENG_CH04: LocalTaskSeed[] = [
       'Po czasowniku „enjoy” następuje forma z „-ing”.',
     ],
     difficulty: 2,
+  },
+  {
+    tag: 'przyimek_czas_luki',
+    prompt:
+      'Complete the dialogue. Choose A or B and C or D. Tom: Where were you ___ Monday? Ana: I ___ my grandma in Kraków.',
+    kind: 'dual_choice',
+    options: [
+      ['A', 'on'],
+      ['B', 'in'],
+    ],
+    reasons: [
+      ['C', 'visited'],
+      ['D', 'have visited'],
+    ],
+    correctAnswer: 'AC',
+    steps: [
+      'Przed dniami tygodnia stawiamy „on”: on Monday, on Friday. „In” łączy się z miesiącami, porami roku i latami.',
+      'Tom pyta o konkretny dzień, który już minął („were”). Dla zakończonego czasu w przeszłości używamy past simple: visited.',
+    ],
+    finalAnswer: 'AC — Where were you on Monday? I visited my grandma.',
+    hints: [
+      'Dni tygodnia: on Monday. Miesiące i lata: in May, in 2025.',
+      'Słowo „were” w pytaniu pokazuje, że rozmowa dotyczy przeszłości.',
+      'Present perfect nie łączy się z konkretnym, zakończonym momentem, takim jak „on Monday”.',
+    ],
   },
 ];
 
@@ -2382,6 +2518,34 @@ const ENG_CH06: LocalTaskSeed[] = [
       'Odrzuć odpowiedzi o odwołaniu przyjęcia i prezencie: Ola o nich nie mówi.',
     ],
     difficulty: 1,
+  },
+  {
+    tag: 'message_cancel_training',
+    prompt:
+      'You can’t come to football training on Saturday. Write a message to your coach, Mr Evans (50 to 100 words). In your message: say why you can’t come, ask what you should practise at home, suggest when you can make up for the missed training.',
+    kind: 'open',
+    correctAnswer: 'A message to the coach that covers all three points: reason, question about practice, suggestion.',
+    steps: [
+      'Start with a polite greeting, for example Dear Mr Evans or Hello Mr Evans.',
+      'Cover all three points: the reason, a question about practice at home, a suggestion for another day.',
+      'Finish with a polite closing, for example Thank you or Best wishes, and your name.',
+    ],
+    finalAnswer: 'Written work assessed with the writing rubric. Full content assessment needs a teacher.',
+    hints: [
+      'Write the three points as a short list first and tick them off as you write.',
+      'Use polite questions: Could you tell me…? What should I practise…?',
+      'For the suggestion, use phrases like: Can I come on…? or Maybe I could…',
+    ],
+    writingRubric: {
+      criteria: [
+        'all three points covered: reason, question about practice, suggestion',
+        'message structure: polite greeting and closing',
+        'correct grammar and polite forms (Could you…?, Can I…?)',
+      ],
+      maxPoints: 2,
+      minWords: 50,
+      maxWords: 100,
+    },
   },
 ];
 
