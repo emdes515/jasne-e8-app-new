@@ -11,6 +11,12 @@ import { BottomSheet } from '../ui/BottomSheet';
 import { TactileButton } from '../ui/TactileButton';
 import { TactileHeartIcon } from '../ui/TactileHeartIcon';
 
+function formatMissionsLabel(count: number): string {
+  if (count === 1) return 'misja';
+  if (count >= 2 && count <= 4) return 'misje';
+  return 'misji';
+}
+
 export function RescueMissionModal() {
   const {
     state,
@@ -36,7 +42,7 @@ export function RescueMissionModal() {
   return (
     <BottomSheet open onClose={() => setRescueModalOpen(false)} title="Serca i Misja ratunkowa" maxWidthClass="max-w-lg">
       <div className="space-y-3.5">
-        <div className="flex items-center gap-3 rounded-2xl bg-[var(--bg-elevated)] p-3 sm:px-4 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]">
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 shadow-[0_2px_0_0_var(--border-3d-edge)] sm:px-4">
           <div className="shrink-0" aria-hidden="true">
             <LumiMascot mood={heartsFull ? 'happy' : 'supportive'} loadout={state.loadout} size="sm" />
           </div>
@@ -47,7 +53,7 @@ export function RescueMissionModal() {
             </div>
             {!heartsFull && (
               <p className="flex items-center gap-1.5 text-sm tabular-nums text-[var(--text-secondary)]">
-                <Clock size={15} className="shrink-0 text-[var(--info)]" aria-hidden="true" />
+                <Clock size={15} className="shrink-0 text-[var(--info-text)]" aria-hidden="true" />
                 {nextHeart}
               </p>
             )}
@@ -56,13 +62,13 @@ export function RescueMissionModal() {
 
         {!heartsFull && (
           <>
-            <section className="space-y-3 rounded-2xl bg-gradient-to-br from-[var(--info)]/10 to-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--info)_45%,transparent),0_3px_0_0_var(--border-3d-edge)]" aria-labelledby="rescue-mission-title">
+            <section className="space-y-3 rounded-2xl border border-[var(--info)]/40 bg-[var(--bg-elevated)] p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)] sm:p-4" aria-labelledby="rescue-mission-title">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 id="rescue-mission-title" className="text-lg font-extrabold tracking-tight">Odzyskaj serce w powtórce</h3>
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">Rozwiąż poprawnie dwa różne zadania.</p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-extrabold text-[var(--info)]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-extrabold text-[var(--info-text)]">
                   <span aria-hidden="true"><TactileHeartIcon size={14} /></span> +1 serce
                 </span>
               </div>
@@ -70,13 +76,13 @@ export function RescueMissionModal() {
               <div className="space-y-2">
                 <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs font-bold text-[var(--text-secondary)] tabular-nums">
                   <span>Poprawne zadania {progress}/2</span>
-                  <span>Dostępne dziś {missionsLeft}/{MAX_FREE_RESCUE_PER_DAY} misje</span>
+                  <span>Dostępne dziś: {missionsLeft}/{MAX_FREE_RESCUE_PER_DAY} {formatMissionsLabel(missionsLeft)}</span>
                 </div>
                 <div aria-hidden="true" className="grid grid-cols-2 gap-2">
                   {[1, 2].map((step) => (
-                    <div key={step} className={`grid h-8 place-items-center rounded-xl text-xs font-extrabold shadow-[inset_0_0_0_1.5px_var(--border-subtle)] ${progress >= step
-                      ? 'bg-[var(--success)]/10 text-[var(--success)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--success)_45%,transparent)]'
-                      : 'border-dashed bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                    <div key={step} className={`grid h-8 place-items-center rounded-xl border text-xs font-extrabold ${progress >= step
+                      ? 'border-[var(--success)]/50 bg-[var(--success)]/12 text-[var(--success-text)]'
+                      : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                     }`}>
                       {progress >= step ? <Check size={15} /> : step}
                     </div>
@@ -85,10 +91,10 @@ export function RescueMissionModal() {
               </div>
 
               {missionsLeft === 0 ? (
-                <p className="text-sm text-[var(--text-secondary)]">Wszystkie dzisiejsze misje zostały wykorzystane. Kolejne będą dostępne jutro.</p>
+                <p className="text-sm text-[var(--text-secondary)]">Na dziś to wszystkie misje. Kolejne wrócą jutro.</p>
               ) : taskCount === 0 ? (
                 <>
-                  <p className="text-sm text-[var(--text-secondary)]">Brak kolejnych zadań do tej misji w Banku błędów i Zapisanych. W czasie oczekiwania możesz powtórzyć teorię.</p>
+                  <p className="text-sm text-[var(--text-secondary)]">Nie masz więcej zadań w Banku błędów ani Zapisanych. W międzyczasie powtórz teorię.</p>
                   <TactileButton variant="secondary" size="md" fullWidth onClick={() => {
                     setRescueModalOpen(false);
                     openLessonTheory();
@@ -99,14 +105,14 @@ export function RescueMissionModal() {
               ) : (
                 <>
                   {taskCount < 2 - progress && (
-                    <p className="text-sm text-[var(--text-secondary)]">Możesz zrobić jedno zadanie teraz. Do ukończenia misji potrzebne będzie jeszcze jedno inne zadanie.</p>
+                    <p className="text-sm text-[var(--text-secondary)]">Jedno zadanie czeka już teraz. Do pełnego serca dorzuć jeszcze jedno inne.</p>
                   )}
                   <TactileButton variant="info" size="md" fullWidth onClick={() => startPracticeSession('rescue')} className="touch-manipulation">
                     {progress ? 'Kontynuuj misję' : 'Rozpocznij darmową misję'} <ArrowRight size={18} aria-hidden="true" />
                   </TactileButton>
                   <Link
                     href="/pro"
-                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl bg-[var(--bg-elevated)] px-3.5 py-3 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 touch-manipulation"
+                    className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3 shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[background-color,border-color,box-shadow,translate] duration-100 hover:border-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] motion-safe:active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none touch-manipulation"
                   >
                     <span className="flex items-center gap-2 text-sm font-extrabold text-[var(--text-primary)]">
                       <Crown size={17} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
@@ -118,14 +124,14 @@ export function RescueMissionModal() {
               )}
             </section>
 
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5 sm:p-4 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]" aria-labelledby="rescue-coins-title">
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)] sm:p-4" aria-labelledby="rescue-coins-title">
               <div>
                 <h3 id="rescue-coins-title" className="flex items-center gap-2 text-sm font-extrabold">
                   <Coins size={17} className="text-[var(--accent-text)]" aria-hidden="true" />
                   Serce za monety z gry
                 </h3>
                 <p className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">
-                  Koszt {HEART_REFILL_PRICE} · saldo {state.coins}
+                  Koszt: {HEART_REFILL_PRICE} monet, masz {state.coins}
                 </p>
               </div>
               {missingCoins > 0 ? (

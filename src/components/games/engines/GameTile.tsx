@@ -5,7 +5,7 @@ import type { GameTileContent } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
 
 // ---------------------------------------------------------------------------
-// Bezpieczny parser mini-SVG (biała lista tagów i atrybutów — zero dangerouslySetInnerHTML)
+// Bezpieczny parser mini-SVG (biała lista tagów i atrybutów, zero dangerouslySetInnerHTML)
 // ---------------------------------------------------------------------------
 
 const ALLOWED_SVG_TAGS = new Set([
@@ -213,13 +213,14 @@ export function GameTile({
   className?: string;
 }) {
   if (content.kind === 'math' || (content.kind === 'text' && content.value.includes('$'))) {
-    const overflowClass = className.includes('overflow-x-auto')
+    const allowsScroll = className.includes('overflow-x-auto');
+    const overflowClass = allowsScroll
       ? ''
-      : 'overflow-hidden overflow-x-hidden overflow-y-hidden';
+      : 'overflow-hidden overflow-x-hidden overflow-y-hidden [&_.katex-display]:overflow-hidden';
     return (
       <MathText
         text={normalizeTileMathText(content.value)}
-        className={`${overflowClass} leading-tight [&_.katex-display]:my-0 [&_.katex-display]:overflow-hidden ${className}`.trim()}
+        className={`${overflowClass} leading-tight [&_.katex-display]:my-0 ${className}`.trim()}
       />
     );
   }
