@@ -19,8 +19,8 @@ import {
   formatSheetPresentation,
 } from '../../lib/sheetPresentation';
 
-const sheetCardStyle = 'min-w-0 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_4px_0_var(--border-3d-edge)] p-3 min-[390px]:p-4 sm:p-5 flex flex-col gap-4';
-const refreshStyle = 'touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] enabled:active:shadow-[0_1px_0_var(--border-3d-edge)]';
+const sheetCardStyle = 'min-w-0 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_2px_0_var(--border-3d-edge)] p-3 min-[390px]:p-4 sm:p-5 flex flex-col gap-4';
+const refreshStyle = 'touch-manipulation shadow-[0_2px_0_var(--border-3d-edge)] enabled:active:shadow-[0_1px_0_var(--border-3d-edge)]';
 
 function SheetSkeletonCard() {
   return (
@@ -79,7 +79,7 @@ function SheetCard({
             <span>{presentation.sessionSubtitle}</span>
           </p>
         </div>
-        <div className="shrink-0 w-10 h-10 shadow-[0_3px_0_var(--border-3d-edge)] rounded-xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 flex items-center justify-center">
+        <div className="shrink-0 w-10 h-10 shadow-[0_2px_0_var(--border-3d-edge)] rounded-xl bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/30 flex items-center justify-center">
           <FileText className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />
         </div>
       </div>
@@ -235,7 +235,7 @@ export function RealCkeSheetsTab({
       ))}
 
       {!loading && sheets.length === 0 && (
-        <div className="rounded-2xl bg-[var(--bg-surface)] border-2 shadow-[0_4px_0_var(--border-3d-edge)] border-[var(--border-subtle)] p-4 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <div className="rounded-2xl bg-[var(--bg-surface)] border shadow-[0_2px_0_var(--border-3d-edge)] border-[var(--border-subtle)] p-4 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
           <LumiMascot mood="focused" size="sm" />
           <div className="flex-1 min-w-0 space-y-2">
             <h3 className="text-base font-extrabold font-display text-[var(--text-primary)]">

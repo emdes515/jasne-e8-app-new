@@ -91,9 +91,9 @@ export function ErrorHuntEngine({ config, controller }: ErrorHuntEngineProps) {
   return (
     <div className="min-w-0 space-y-3">
       <p className="text-xs font-bold uppercase leading-snug tracking-wide text-[var(--text-secondary)]">
-        Tekst {textIndex + 1} z {config.texts.length} · znaleziono {found.size} z {errorsInText} błędów
+        Tekst {textIndex + 1} z {config.texts.length}, znaleziono {found.size} z {errorsInText} błędów
       </p>
-      <p lang={config.lang} className={`min-w-0 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-base text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] [overflow-wrap:anywhere] sm:p-4 sm:text-lg ${punct ? 'leading-[3rem]' : 'leading-10'}`}>
+      <p lang={config.lang} className={`min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-base text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] [overflow-wrap:anywhere] sm:p-4 sm:text-lg ${punct ? 'leading-[3rem]' : 'leading-10'}`}>
         {text.tokens.map((token) => {
           const isFound = found.has(token.id);
           return (

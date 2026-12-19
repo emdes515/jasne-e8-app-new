@@ -170,7 +170,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
   }, [placed, config.steps, slotCount, controller]);
 
   const tileClass =
-    'min-h-11 min-w-0 touch-none select-none cursor-grab active:cursor-grabbing rounded-xl border-2 px-2 py-2 text-left text-sm font-semibold sm:px-3 sm:text-base focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]';
+    'min-h-11 min-w-0 touch-none select-none cursor-grab active:cursor-grabbing rounded-xl border px-2 py-2 text-left text-sm font-semibold sm:px-3 sm:text-base focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]';
 
   return (
     <section aria-label="Oś czasu" className="flex w-full min-w-0 flex-col [overflow-wrap:anywhere] gap-4">
@@ -204,15 +204,15 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
                   }`}
                 />
                 <div
-                  className={`flex min-h-14 min-w-0 flex-wrap items-center gap-1 rounded-xl border-2 p-1.5 transition-colors motion-reduce:transition-none ${
+                  className={`flex min-h-14 min-w-0 flex-wrap items-center gap-1 rounded-xl border p-1.5 transition-colors motion-reduce:transition-none ${
                     finished
-                      ? 'shadow-[0_3px_0_var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
+                      ? 'shadow-[0_2px_0_var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
                       : wrong
-                        ? 'shadow-[0_3px_0_var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/10'
+                        ? 'shadow-[0_2px_0_var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/10'
                         : isOver
-                          ? 'shadow-[0_3px_0_var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+                          ? 'shadow-[0_2px_0_var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
                           : slot
-                            ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_3px_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                            ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
                             : 'shadow-[inset_0_2px_0_var(--border-3d-edge)] border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
                   }`}
                 >
@@ -269,7 +269,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
                 if (suppressClickRef.current) return;
                 change((prev) => placeStepInFirstFreeSlot(prev, tile));
               }}
-              className={`${tileClass} max-w-full shadow-[0_3px_0_var(--border-3d-edge)] active:shadow-[0_1px_0_var(--border-3d-edge)] border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] ${drag?.tile.id === tile.id ? 'opacity-40' : ''}`}
+              className={`${tileClass} max-w-full shadow-[0_2px_0_var(--border-3d-edge)] active:shadow-[0_1px_0_var(--border-3d-edge)] border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] ${drag?.tile.id === tile.id ? 'opacity-40' : ''}`}
             >
               {tile.content.value}
             </button>
@@ -290,7 +290,7 @@ export function TimelineAxisEngine({ config, controller, roundKey = 0 }: Timelin
       {drag && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed z-50 max-w-[min(16rem,90vw)] rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] shadow-lg"
+          className="pointer-events-none fixed z-50 max-w-[min(16rem,90vw)] rounded-xl border border-[var(--accent-primary)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] shadow-[0_2px_0_var(--accent-primary-edge),0_8px_20px_-8px_rgba(0,0,0,0.28)]"
           style={{ left: drag.x, top: drag.y, transform: 'translate(-50%, -50%)' }}
         >
           {drag.tile.content.value}

@@ -452,7 +452,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
       >
         <motion.section
           variants={STAGGER_ITEM_VARIANTS}
-          className="study-panel p-3 sm:p-5 flex items-center gap-3 shadow-[0_4px_0_var(--border-3d-edge)]"
+          className="study-panel p-3 sm:p-5 flex items-center gap-3 shadow-[0_2px_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]"
         >
           <LumiMascot mood="focused" loadout={state.loadout} size="sm" />
           <div className="min-w-0">
@@ -503,8 +503,8 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                       }}
                       className={`flex h-full w-full min-w-0 cursor-pointer touch-manipulation select-none text-left transition-[translate,box-shadow,border-color] duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                         flagship
-                          ? 'min-h-[112px] flex-col gap-3 rounded-3xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] p-4 text-[var(--on-accent)] shadow-[0_6px_0_var(--accent-primary-edge)] active:translate-y-[2px] active:shadow-[0_4px_0_var(--accent-primary-edge)] sm:flex-row sm:items-center sm:gap-4 sm:p-5'
-                          : 'min-h-[44px] items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-[var(--text-primary)] shadow-[0_4px_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:translate-y-[2px] active:shadow-[0_2px_0_var(--border-3d-edge)]'
+                          ? 'min-h-[112px] flex-col gap-3 rounded-3xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] p-4 text-[var(--on-accent)] shadow-[0_2px_0_var(--accent-primary-edge),0_10px_22px_-12px_rgba(0,0,0,0.32)] active:translate-y-[1px] active:shadow-[0_1px_0_var(--accent-primary-edge)] sm:flex-row sm:items-center sm:gap-4 sm:p-5'
+                          : 'min-h-[44px] items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-[var(--text-primary)] shadow-[0_2px_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:translate-y-[1px] active:shadow-[0_1px_0_var(--border-3d-edge)]'
                       }`}
                     >
                       {flagship ? (
@@ -532,7 +532,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                             </span>
                           </span>
                           <span
-                            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-[var(--on-accent)]/40 bg-[var(--on-accent)]/15 px-5 font-display text-sm font-extrabold sm:w-auto"
+                            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--on-accent)]/40 bg-[var(--on-accent)]/15 px-5 font-display text-sm font-extrabold sm:w-auto"
                             aria-hidden="true"
                           >
                             <Play className="size-4" />
@@ -571,7 +571,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           <motion.section
             variants={STAGGER_ITEM_VARIANTS}
             aria-labelledby="exam-pro-heading"
-            className="study-feature flex min-w-0 flex-col gap-4 p-4 shadow-[0_4px_0_var(--border-3d-edge)] sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
+            className="study-feature flex min-w-0 flex-col gap-4 p-4 shadow-[0_2px_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
           >
             <div className="min-w-0 space-y-3">
               <div className="flex items-center gap-3">
@@ -605,7 +605,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                 playSound('tap');
                 triggerHaptic('tap');
               }}
-              className="inline-flex min-h-12 w-full shrink-0 touch-manipulation select-none items-center justify-center rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 text-center font-display text-sm font-bold text-[var(--on-accent)] shadow-[0_4px_0_var(--accent-primary-edge)] transition-[translate,box-shadow] duration-100 active:translate-y-[2px] active:shadow-[0_2px_0_var(--accent-primary-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 sm:w-auto sm:self-start lg:self-center"
+              className="inline-flex min-h-12 w-full shrink-0 touch-manipulation select-none items-center justify-center rounded-2xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 text-center font-display text-sm font-bold text-[var(--on-accent)] shadow-[0_2px_0_var(--accent-primary-edge)] transition-[translate,box-shadow] duration-100 active:translate-y-[1px] active:shadow-[0_1px_0_var(--accent-primary-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 sm:w-auto sm:self-start lg:self-center"
             >
               Odbierz dostęp Pro
             </Link>
@@ -637,10 +637,10 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                     playSound('tap');
                     triggerHaptic('tap');
                   }}
-                  className={`min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-xs leading-tight font-bold font-display transition-[color,translate,box-shadow] duration-100 cursor-pointer touch-manipulation select-none border active:translate-y-[2px] active:shadow-[0_1px_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+                  className={`min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-xs leading-tight font-bold font-display transition-[color,translate,box-shadow] duration-100 cursor-pointer touch-manipulation select-none border active:translate-y-[1px] active:shadow-[0_1px_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                     active
                       ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 shadow-[0_2px_0_0_var(--border-3d-edge)]'
-                      : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] shadow-[0_3px_0_var(--border-3d-edge)] hover:text-[var(--text-primary)]'
+                      : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] shadow-[0_2px_0_var(--border-3d-edge)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -653,7 +653,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
 
         <motion.section
           variants={STAGGER_ITEM_VARIANTS}
-          className="min-w-0 space-y-4 [&_li]:shadow-[0_3px_0_var(--border-3d-edge)] [&_select]:min-w-0 [&_select]:max-w-full"
+          className="min-w-0 space-y-4 [&_li]:shadow-[0_2px_0_var(--border-3d-edge)] [&_select]:min-w-0 [&_select]:max-w-full"
           role="tabpanel"
           id={`exam-panel-${activeTab}`}
           aria-labelledby={`exam-tab-${activeTab}`}
@@ -716,7 +716,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
           )}
         </motion.section>
 
-        <section className="study-panel space-y-3 p-4 shadow-[0_4px_0_var(--border-3d-edge)]">
+        <section className="study-panel space-y-3 p-4 shadow-[0_2px_0_var(--border-3d-edge)]">
           <h2 className="font-display font-extrabold">Misje tygodnia, wszystkie przedmioty</h2>
           {weeklyGoals.map(goal => (
             <div key={goal.title} className="flex items-center justify-between gap-3 text-sm">
@@ -729,11 +729,11 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
         <motion.section
           ref={overviewRef}
           variants={STAGGER_ITEM_VARIANTS}
-          className="min-w-0 pb-1 [&_section]:shadow-[0_4px_0_var(--border-subtle)]
+          className="min-w-0 pb-1 [&_section]:shadow-[0_2px_0_var(--border-subtle)]
             [&_ul]:grid [&_ul]:gap-3 [&_ul]:space-y-0 [&_ul]:pb-1
             [&_li]:min-h-11 [&_li]:items-center [&_li]:rounded-2xl [&_li]:border
             [&_li]:border-[var(--border-subtle)] [&_li]:bg-[var(--bg-elevated)]
-            [&_li]:px-3 [&_li]:py-2 [&_li]:wrap-anywhere [&_li]:shadow-[0_3px_0_var(--border-subtle)]
+            [&_li]:px-3 [&_li]:py-2 [&_li]:wrap-anywhere [&_li]:shadow-[0_2px_0_var(--border-subtle)]
             [&_li[role=button]]:cursor-pointer [&_li[role=button]:active]:translate-y-0.5
             [&_li:focus-visible]:outline-2 [&_li:focus-visible]:outline-[var(--focus-ring)]"
         >
@@ -889,7 +889,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                     setShowAllHistory((prev) => !prev);
                   }}
                   aria-expanded={showAllHistory}
-                  className="w-full min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-[border-color,translate,box-shadow] duration-100 cursor-pointer touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0"
+                  className="w-full min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-[border-color,translate,box-shadow] duration-100 cursor-pointer touch-manipulation shadow-[0_2px_0_var(--border-3d-edge)] active:translate-y-[1px] active:shadow-[0_1px_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0"
                 >
                   {showAllHistory
                     ? 'Pokaż mniej'

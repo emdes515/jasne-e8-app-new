@@ -66,7 +66,7 @@ const ENGINE_META: Record<
     minutes: number;
   }
 > = {
-  memory_match: { label: 'Memory', icon: Brain, minutes: 2 },
+  memory_match: { label: 'Pary kart', icon: Brain, minutes: 2 },
   speed_swipe: { label: 'Szybkie decyzje', icon: Zap, minutes: 1 },
   pair_connect: { label: 'Łączenie', icon: Link2, minutes: 2 },
   error_hunt: { label: 'Korekta', icon: SpellCheck, minutes: 2 },
@@ -213,7 +213,7 @@ function ProgressBar({
   return (
     <div
       aria-hidden="true"
-      className={`w-full overflow-hidden rounded-full border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 ${
+      className={`w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 ${
         thick ? 'h-3.5' : 'h-3'
       }`}
     >
@@ -246,13 +246,13 @@ function ChapterLockGuideCard({
       role="region"
       aria-label={`Jak odblokować dział: ${lockedChapterTitle}`}
       aria-live="polite"
-      className="mt-3 min-w-0 rounded-2xl border-2 border-[var(--accent-primary)]/55 bg-[var(--bg-elevated)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4"
+      className="mt-3 min-w-0 rounded-2xl border border-[var(--accent-primary)]/55 bg-[var(--bg-elevated)] p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)] sm:p-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2.5">
           <span
             aria-hidden="true"
-            className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
+            className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15 text-[var(--accent-text)]"
           >
             <Lock className="h-4 w-4" />
           </span>
@@ -606,14 +606,14 @@ function SubjectLearnPath({
   const modeTabClass = (active: boolean) =>
     `min-h-[44px] rounded-xl px-3 flex items-center justify-center gap-2 text-sm font-extrabold font-display transition-all cursor-pointer touch-manipulation ${FOCUS_RING} ${
       active
-        ? 'border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+        ? 'border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
         : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
     }`;
 
   return (
     <div className="min-w-0 space-y-5 sm:space-y-6">
       {/* Nagłówek działu */}
-      <header className="min-w-0 rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_5px_0_0_var(--border-3d-edge)] sm:p-5">
+      <header className="min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)] sm:p-5">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <SubjectBadgeSvg
             subject={state.activeSubject}
@@ -719,18 +719,18 @@ function SubjectLearnPath({
                       ? 'learn-switcher-lock-guide'
                       : undefined
                   }
-                  className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all touch-manipulation active:translate-y-[2px] ${FOCUS_RING} ${
+                  className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-extrabold font-display transition-all touch-manipulation active:translate-y-[1px] ${FOCUS_RING} ${
                     locked
                       ? isSwitcherGuideOpen
-                        ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                        ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                         : isActive
-                        ? 'border-[var(--accent-primary)]/70 bg-[var(--bg-canvas)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/60'
+                        ? 'border-[var(--accent-primary)]/70 bg-[var(--bg-canvas)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/60'
                       : isActive
-                      ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                      ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
                       : isDone
-                      ? 'border-[var(--success)]/55 bg-[var(--bg-elevated)] text-[var(--success-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--success)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                      ? 'border-[var(--success)]/55 bg-[var(--bg-elevated)] text-[var(--success-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--success)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
                   }`}
                 >
                   <span
@@ -785,7 +785,7 @@ function SubjectLearnPath({
             <Link
               href="/pro"
               onClick={() => playSound('tap')}
-              className={`inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-xl border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/15 px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] transition-colors touch-manipulation hover:border-[var(--accent-primary)] ${FOCUS_RING}`}
+              className={`inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-xl border border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/15 px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] transition-colors touch-manipulation hover:border-[var(--accent-primary)] ${FOCUS_RING}`}
             >
               <Crown className="h-4 w-4 shrink-0" aria-hidden="true" />
               Odblokuj wszystkie działy w Pass E8 Pro
@@ -797,7 +797,7 @@ function SubjectLearnPath({
         <div
           role="tablist"
           aria-label={`Widok działu: ${SUBJECT_NAMES[state.activeSubject]}`}
-          className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5"
+          className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5"
         >
           <button
             id="learn-mode-tab-lessons"
@@ -848,7 +848,7 @@ function SubjectLearnPath({
       {error && chapterLessons.length === 0 && (
         <div
           role="alert"
-          className="rounded-2xl border-2 border-[var(--danger)]/50 bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--danger-text)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+          className="rounded-2xl border border-[var(--danger)]/50 bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--danger-text)] shadow-[0_2px_0_0_var(--border-3d-edge)]"
         >
           Nie udało się pobrać zadań ({error}). Sprawdź połączenie i odśwież.
         </div>
@@ -873,14 +873,14 @@ function SubjectLearnPath({
             </div>
           )}
           {loading && chapterLessons.length === 0 ? (
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)]">
               <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
               <span>Wczytuję misje</span>
             </div>
           ) : chapterLessons.length === 0 ? (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)]"
             >
               <span>Brak lekcji w tym dziale.</span>
               {activeChapterGames.length > 0 && (
@@ -936,20 +936,20 @@ function SubjectLearnPath({
                 const emphasised = current || resumeTasks;
 
                 const cardFrameClass = locked
-                  ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 shadow-[0_3px_0_0_var(--border-3d-edge)]'
+                  ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 shadow-[0_2px_0_0_var(--border-3d-edge)]'
                   : done
-                  ? 'border-[var(--success)]/65 bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)]'
+                  ? 'border-[var(--success)]/65 bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)]'
                   : current
-                  ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)]';
+                  ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)]';
 
                 const medallionClass = locked
                   ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                   : done
-                  ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
+                  ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_2px_0_0_var(--success-edge)]'
                   : current
-                  ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]';
+                  ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)]';
 
                 return (
                   <TrailStep
@@ -959,7 +959,7 @@ function SubjectLearnPath({
                     node={
                       <div
                         aria-hidden="true"
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base font-black tabular-nums sm:h-12 sm:w-12 sm:text-lg ${medallionClass}`}
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border font-display text-base font-black tabular-nums sm:h-12 sm:w-12 sm:text-lg ${medallionClass}`}
                       >
                         {locked ? (
                           <Lock className="h-5 w-5" />
@@ -981,7 +981,7 @@ function SubjectLearnPath({
                           ? 'current'
                           : 'ready'
                       }
-                      className={`min-w-0 rounded-2xl border-2 p-3.5 transition-colors touch-manipulation sm:p-4 ${cardFrameClass}`}
+                      className={`min-w-0 rounded-2xl border p-3.5 transition-colors touch-manipulation sm:p-4 ${cardFrameClass}`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                         <span className="text-xs font-extrabold text-[var(--text-secondary)] tabular-nums">
@@ -1121,9 +1121,9 @@ function SubjectLearnPath({
                 node={
                   <div
                     aria-hidden="true"
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 sm:h-12 sm:w-12 ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border sm:h-12 sm:w-12 ${
                       activeProgress.status === 'completed'
-                        ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
+                        ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_2px_0_0_var(--success-edge)]'
                         : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
                     }`}
                   >
@@ -1167,7 +1167,7 @@ function SubjectLearnPath({
         >
           {activeChapterGames.length > 0 ? (
             <>
-              <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:p-4">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)] sm:p-4">
                 <h2 className="min-w-0 font-display text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
                   Gry z działu
                 </h2>
@@ -1228,9 +1228,9 @@ function SubjectLearnPath({
                             'games'
                           )
                         }
-                        className={`group flex h-full min-h-[44px] w-full cursor-pointer touch-manipulation flex-col overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left shadow-[0_4px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] ${FOCUS_RING}`}
+                        className={`group flex h-full min-h-[44px] w-full cursor-pointer touch-manipulation flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary)] hover:-translate-y-0.5 active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] ${FOCUS_RING}`}
                       >
-                        <div className="mb-2.5 h-22 w-full overflow-hidden rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                        <div className="mb-2.5 h-22 w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                           <GameArtwork variant={artworkVariant} subject={artworkSubject} />
                         </div>
 
@@ -1262,7 +1262,7 @@ function SubjectLearnPath({
                           {game.shortDescription}
                         </span>
 
-                        <span className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 text-xs font-extrabold font-display text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] transition-all group-active:translate-y-[2px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)]">
+                        <span className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 text-xs font-extrabold font-display text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] transition-all group-active:translate-y-[1px] group-active:shadow-[0_1px_0_0_var(--accent-primary-edge)]">
                           <Play className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Zagraj</span>
                         </span>
@@ -1275,7 +1275,7 @@ function SubjectLearnPath({
           ) : (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_4px_0_0_var(--border-3d-edge)]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm font-semibold text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)]"
             >
               <span>Brak gier w tym dziale.</span>
               <TactileButton
@@ -1356,16 +1356,16 @@ function SubjectLearnPath({
                 node={
                   <div
                     aria-hidden="true"
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base font-black tabular-nums ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border font-display text-base font-black tabular-nums ${
                       isDone
-                        ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)]'
+                        ? 'border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_2px_0_0_var(--success-edge)]'
                         : locked
                         ? isTrailGuideOpen
                           ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-text)]'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                         : isSelected
-                        ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]'
+                        ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)]'
                     }`}
                   >
                     {isDone ? (
@@ -1379,14 +1379,14 @@ function SubjectLearnPath({
                 }
               >
                 <article
-                  className={`min-w-0 rounded-2xl border-2 p-3.5 transition-colors touch-manipulation ${
+                  className={`min-w-0 rounded-2xl border p-3.5 transition-colors touch-manipulation ${
                     isSelected
-                      ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_5px_0_0_var(--accent-primary-edge)]'
+                      ? 'border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]'
                       : locked
                       ? isTrailGuideOpen
-                        ? 'border-[var(--accent-primary)]/75 bg-[var(--bg-elevated)] shadow-[0_4px_0_0_var(--border-3d-edge)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/60'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70'
+                        ? 'border-[var(--accent-primary)]/75 bg-[var(--bg-elevated)] shadow-[0_2px_0_0_var(--border-3d-edge)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/60'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70'
                   }`}
                 >
                   <button
