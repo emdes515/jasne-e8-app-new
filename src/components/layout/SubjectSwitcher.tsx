@@ -100,7 +100,7 @@ export function SubjectSwitcher() {
           setSheetOpen(true);
         }}
         aria-label={`Zmień przedmiot (obecnie ${currentMeta.name})`}
-        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_2px_var(--accent-primary),0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[inset_0_0_0_2px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 touch-manipulation select-none cursor-pointer shrink-0"
+        className="min-h-[44px] min-w-[44px] px-1.5 min-[360px]:px-2.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] shadow-[inset_0_0_0_1px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge),0_4px_10px_-6px_rgb(0_0_0/0.25)] flex items-center gap-1.5 text-xs sm:text-sm font-extrabold font-display text-[var(--text-primary)] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_var(--accent-primary),0_2px_0_0_var(--border-3d-edge),0_4px_10px_-6px_rgb(0_0_0/0.25)] active:translate-y-[1px] active:shadow-[inset_0_0_0_1px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 touch-manipulation select-none cursor-pointer shrink-0"
       >
         <SubjectBadgeSvg
           subject={state.activeSubject}
@@ -120,11 +120,11 @@ export function SubjectSwitcher() {
           setPendingSubject(null);
         }}
         title="Wybierz przedmiot"
-
+        hideTitle
       >
         {pendingSubject ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)]">
+            <div className="p-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
               <h3 className="text-base font-extrabold font-display mb-1">
                 Zmienić przedmiot w trakcie sesji?
               </h3>
@@ -154,7 +154,7 @@ export function SubjectSwitcher() {
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {(['math', 'polish', 'english'] as SubjectId[]).map((subId) => {
               const meta = SUBJECT_META[subId];
               const isSelected = state.activeSubject === subId;
@@ -165,10 +165,10 @@ export function SubjectSwitcher() {
                   type="button"
                   onClick={() => handleSelectSubject(subId)}
                   aria-pressed={isSelected}
-                  className={`w-full min-w-0 text-left p-3 min-[360px]:p-3.5 sm:p-4 rounded-2xl flex items-center justify-between gap-2.5 min-[360px]:gap-3 transition-[transform,box-shadow] duration-100 touch-manipulation select-none cursor-pointer active:translate-y-[2px] ${
+                  className={`w-full min-w-0 text-left p-3 min-[360px]:p-3.5 sm:p-4 rounded-2xl flex items-center justify-between gap-2.5 min-[360px]:gap-3 transition-[transform,box-shadow] duration-100 touch-manipulation select-none cursor-pointer active:translate-y-[1px] ${
                     isSelected
-                      ? 'bg-[var(--bg-elevated)] shadow-[inset_0_0_0_2px_var(--accent-primary),0_4px_0_0_var(--accent-primary-edge)] active:shadow-[inset_0_0_0_2px_var(--accent-primary),0_2px_0_0_var(--accent-primary-edge)]'
-                      : 'bg-[var(--bg-surface)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_4px_0_0_var(--border-3d-edge)] active:shadow-[inset_0_0_0_2px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_2px_var(--text-secondary),0_4px_0_0_var(--border-3d-edge)]'
+                      ? 'bg-[var(--bg-elevated)] shadow-[inset_0_0_0_1px_var(--accent-primary),0_3px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgb(0_0_0/0.35)] active:shadow-[inset_0_0_0_1px_var(--accent-primary),0_1px_0_0_var(--accent-primary-edge)]'
+                      : 'bg-[var(--bg-surface)] shadow-[inset_0_0_0_1px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge),0_8px_18px_-14px_rgb(0_0_0/0.3)] active:shadow-[inset_0_0_0_1px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_var(--text-secondary),0_2px_0_0_var(--border-3d-edge),0_8px_18px_-14px_rgb(0_0_0/0.3)]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-[360px]:gap-3.5 min-w-0">
@@ -183,7 +183,7 @@ export function SubjectSwitcher() {
                     </div>
                   </div>
                   {isSelected && (
-                    <span className="w-7 h-7 rounded-xl bg-[var(--accent-primary)] shadow-[inset_0_0_0_2px_var(--accent-primary-edge),0_2px_0_0_var(--accent-primary-edge)] text-[var(--on-accent)] flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-[var(--accent-primary)] shadow-[0_1px_0_0_var(--accent-primary-edge)] text-[var(--on-accent)] flex items-center justify-center shrink-0">
                       <Check className="w-4 h-4 stroke-[2.75]" />
                     </span>
                   )}

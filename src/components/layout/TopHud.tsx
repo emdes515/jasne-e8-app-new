@@ -36,7 +36,7 @@ import {
 } from '../../lib/gamification';
 
 const HUD_PILL =
-  'relative min-h-[44px] min-w-[44px] px-1 min-[430px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border-2 flex items-center justify-center gap-1 min-[430px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer select-none touch-manipulation [-webkit-tap-highlight-color:transparent] shadow-[0_3px_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--border-3d-edge)] transition-[border-color,box-shadow,translate] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]';
+  'relative min-h-[44px] min-w-[44px] px-1 min-[430px]:px-2.5 rounded-xl bg-[var(--bg-elevated)] border flex items-center justify-center gap-1 min-[430px]:gap-1.5 text-xs sm:text-sm font-extrabold font-display tabular-nums cursor-pointer select-none touch-manipulation [-webkit-tap-highlight-color:transparent] shadow-[0_2px_0_var(--border-3d-edge),0_4px_10px_-6px_rgb(0_0_0/0.25)] active:translate-y-[1px] active:shadow-[0_1px_0_var(--border-3d-edge)] transition-[border-color,box-shadow,translate] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]';
 
 const STREAK_BONUS_EVERY_DAYS = 7;
 const CARET_SIZE_PX = 12;
@@ -225,7 +225,7 @@ export function TopHud() {
               </p>
             </div>
             <div
-              className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 px-2 py-1.5"
+              className="flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 px-2 py-1.5"
               aria-label={`Tarcze Serii: ${state.streakShields} z ${MAX_STREAK_SHIELDS}`}
               role="img"
             >
@@ -311,7 +311,7 @@ export function TopHud() {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 px-3 py-2 text-xs font-medium text-[var(--text-secondary)]">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 px-3 py-2 text-xs font-medium text-[var(--text-secondary)]">
             {heartsFull ? (
               <>
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" aria-hidden="true" />
@@ -378,7 +378,7 @@ export function TopHud() {
             </span>
           </p>
 
-          <div className="mt-3 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 px-3 py-2.5">
+          <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 px-3 py-2.5">
             <div className="flex items-center justify-between gap-2 text-xs font-bold">
               <span className="flex items-center gap-1.5 text-[var(--text-primary)]">
                 <Shield className="w-4 h-4 shrink-0 text-[var(--info)]" aria-hidden="true" />
@@ -451,7 +451,7 @@ export function TopHud() {
               setFormulasOpen(true);
             }}
             aria-label="Otwórz Przydatne Wzory E8"
-            className="hidden sm:inline-flex lg:hidden min-h-[44px] px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
+            className="hidden sm:inline-flex lg:hidden min-h-[44px] px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_var(--border-3d-edge)] items-center gap-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
           >
             <BookOpen className="w-4 h-4" />
             <span>Wzory E8</span>
@@ -663,11 +663,11 @@ export function TopHud() {
                 exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
                 transition={{ duration: reducedMotion ? 0.1 : 0.16, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: `calc(100% - ${caretRight + CARET_SIZE_PX / 2}px) top` }}
-                className="absolute right-0 top-[calc(100%+12px)] z-40 box-border w-[min(18rem,calc(100vw-1rem))] rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left text-[var(--text-primary)] shadow-[0_5px_0_0_var(--border-3d-edge),0_18px_40px_-18px_rgb(0_0_0/0.45)] outline-none touch-manipulation"
+                className="absolute right-0 top-[calc(100%+12px)] z-40 box-border w-[min(18rem,calc(100vw-1rem))] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge),0_18px_40px_-18px_rgb(0_0_0/0.45)] outline-none touch-manipulation"
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-[7px] block rotate-45 rounded-[3px] border-l-2 border-t-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                  className="pointer-events-none absolute -top-[6px] block rotate-45 rounded-[3px] border-l border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                   style={{ right: caretRight, width: CARET_SIZE_PX, height: CARET_SIZE_PX }}
                 />
                 <div className="relative max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-2xl p-4">
