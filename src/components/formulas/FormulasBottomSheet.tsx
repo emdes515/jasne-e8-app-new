@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useId, useMemo, useRef, useState } from 'react';
-import { BookOpen, Info, Search, X } from 'lucide-react';
+import { BookOpen, Brain, Check, Eye, Info, RotateCcw, Search, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { contentRegistry } from '../../services/content/contentRegistry';
 import {
@@ -12,6 +12,17 @@ import {
 } from '../../data/mathFormulas';
 import { BottomSheet } from '../ui/BottomSheet';
 import { MathText } from '../ui/MathText';
+
+type FormulaStudyMode = 'cheatsheet' | 'flashcards';
+type FlashcardVerdict = 'known' | 'review';
+
+const STUDY_MODES: ReadonlyArray<{ id: FormulaStudyMode; label: string }> = [
+  { id: 'cheatsheet', label: 'Ściągawka' },
+  { id: 'flashcards', label: 'Tryb fiszek' },
+];
+
+const FLASH_ACTION_BASE =
+  'min-h-[44px] px-4 py-2 rounded-xl border-2 text-xs font-extrabold font-display inline-flex items-center justify-center gap-1.5 cursor-pointer select-none touch-manipulation transition-[background-color,border-color,color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
 
 export function FormulasBottomSheet() {
   const { state, formulasOpen } = useAppState();
@@ -73,6 +84,10 @@ function FormulasBottomSheetContent() {
     () => Boolean(detectedContext.matchedCategoryId)
   );
   const [query, setQuery] = useState('');
+  // Active recall: session-only local state (no Firestore reads/writes).
+  const [studyMode, setStudyMode] = useState<FormulaStudyMode>('cheatsheet');
+  const [revealedKeys, setRevealedKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const [verdicts, setVerdicts] = useState<Readonly<Record<string, FlashcardVerdict>>>({});
   const searchId = useId();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -101,6 +116,22 @@ function FormulasBottomSheetContent() {
     [visibleGroups]
   );
 
+  const isFlashcards = studyMode === 'flashcards';
+
+  const masteredVisibleCount = useMemo(
+    () =>
+      visibleGroups.reduce(
+        (total, group) =>
+          total +
+          group.items.filter((item) => verdicts[`${group.id}-${item.title}`] === 'known').length,
+        0
+      ),
+    [visibleGroups, verdicts]
+  );
+  const hasAnyVerdict = Object.keys(verdicts).length > 0;
+  const masteredPercent =
+    totalVisibleCount > 0 ? Math.round((masteredVisibleCount / totalVisibleCount) * 100) : 0;
+
   const filterPills = useMemo(
     () => [
       { id: 'all', label: 'Wszystkie' },
@@ -121,6 +152,41 @@ function FormulasBottomSheetContent() {
     playSound('tap');
     setQuery('');
     searchInputRef.current?.focus({ preventScroll: true });
+  };
+
+  const handleSelectStudyMode = (mode: FormulaStudyMode) => {
+    if (mode === studyMode) return;
+    playSound('tap');
+    setStudyMode(mode);
+  };
+
+  const handleRevealFormula = (key: string) => {
+    playSound('tap');
+    setRevealedKeys((prev) => new Set(prev).add(key));
+  };
+
+  const handleVerdict = (key: string, verdict: FlashcardVerdict) => {
+    playSound(verdict === 'known' ? 'correct' : 'wrong');
+    setVerdicts((prev) => ({ ...prev, [key]: verdict }));
+  };
+
+  const handleRetryFormula = (key: string) => {
+    playSound('tap');
+    setRevealedKeys((prev) => {
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+    setVerdicts((prev) => {
+      const { [key]: _removed, ...rest } = prev;
+      return rest;
+    });
+  };
+
+  const handleRestartFlashcards = () => {
+    playSound('tap');
+    setRevealedKeys(new Set());
+    setVerdicts({});
   };
 
   const handleSelectCategory = (categoryId: string) => {
@@ -160,6 +226,67 @@ function FormulasBottomSheetContent() {
               </button>
             </div>
           )}
+
+        {/* Study mode switch: passive cheat sheet vs active recall flashcards */}
+        <div
+          role="group"
+          aria-label="Tryb nauki wzorów"
+          className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[var(--bg-canvas)] border-2 border-[var(--border-subtle)] p-1 shadow-[inset_0_2px_0_0_var(--border-3d-edge)]"
+        >
+          {STUDY_MODES.map((mode) => {
+            const isActive = mode.id === studyMode;
+            const ModeIcon = mode.id === 'flashcards' ? Brain : BookOpen;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => handleSelectStudyMode(mode.id)}
+                className={`min-h-[44px] min-w-0 px-2 py-2 rounded-xl border-2 text-xs font-extrabold font-display inline-flex items-center justify-center gap-1.5 cursor-pointer select-none touch-manipulation transition-[background-color,border-color,color,box-shadow,translate] duration-100 ease-out active:translate-y-[2px] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  isActive
+                    ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                    : 'bg-transparent text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <ModeIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{mode.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {isFlashcards && totalVisibleCount > 0 && (
+          <div className="rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] px-3.5 py-2.5 space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums"
+              >
+                Opanowane: {masteredVisibleCount}/{totalVisibleCount}
+              </p>
+              {hasAnyVerdict && (
+                <button
+                  type="button"
+                  onClick={handleRestartFlashcards}
+                  className="min-h-[44px] px-2.5 inline-flex items-center gap-1.5 rounded-lg text-xs font-bold text-[var(--accent-text)] hover:underline cursor-pointer select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Zacznij od nowa
+                </button>
+              )}
+            </div>
+            <div
+              className="h-2 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden"
+              aria-hidden="true"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--success)] transition-[width] duration-200 ease-out motion-reduce:transition-none"
+                style={{ width: `${masteredPercent}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Instant mobile-native search input */}
         <div className="relative min-w-0">
@@ -300,44 +427,120 @@ function FormulasBottomSheetContent() {
                   </div>
                 )}
 
-                {group.items.map((item) => (
-                  <article
-                    key={`${group.id}-${item.title}`}
-                    className="rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] overflow-hidden min-w-0"
-                  >
-                    <div className="px-3.5 sm:px-4 pt-3.5 pb-2.5 flex items-start gap-2 min-w-0">
-                      <BookOpen
-                        className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <h3 className="min-w-0 text-sm font-extrabold font-display text-[var(--text-primary)] leading-snug break-words">
-                        {item.title}
-                      </h3>
-                    </div>
-
-                    {/* High-contrast KaTeX showcase */}
-                    <div className="mx-3 sm:mx-3.5 mb-3 px-3 py-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent-primary)] text-center overflow-x-auto max-w-full">
-                      <MathText text={item.latex} block />
-                    </div>
-
-                    <div className="px-3.5 sm:px-4 pb-3.5 text-xs text-[var(--text-secondary)] space-y-1.5 min-w-0">
-                      <p className="leading-relaxed break-words">
-                        <strong className="text-[var(--accent-text)]">Kiedy użyć:</strong>{' '}
-                        {item.whenToUse}
-                      </p>
-                      <div className="rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] px-3 py-2 flex items-start gap-2 min-w-0">
-                        <Info
-                          className="w-3.5 h-3.5 text-[var(--info)] shrink-0 mt-0.5"
+                {group.items.map((item) => {
+                  const cardKey = `${group.id}-${item.title}`;
+                  const verdict = verdicts[cardKey];
+                  const isHidden = isFlashcards && !revealedKeys.has(cardKey);
+                  return (
+                    <article
+                      key={cardKey}
+                      className="rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] overflow-hidden min-w-0"
+                    >
+                      <div className="px-3.5 sm:px-4 pt-3.5 pb-2.5 flex items-start gap-2 min-w-0">
+                        <BookOpen
+                          className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
-                        <span className="min-w-0 leading-relaxed break-words">
-                          <strong className="text-[var(--text-primary)]">Przykład:</strong>{' '}
-                          <MathText text={item.example} />
-                        </span>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          {isFlashcards && (
+                            <p className="text-[11px] font-extrabold uppercase tracking-wider font-display text-[var(--accent-text)] break-words">
+                              {group.label}
+                            </p>
+                          )}
+                          <h3 className="min-w-0 text-sm font-extrabold font-display text-[var(--text-primary)] leading-snug break-words">
+                            {item.title}
+                          </h3>
+                        </div>
+                        {verdict === 'known' && (
+                          <span className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[var(--success-edge)] bg-[var(--success)]/15 px-2 py-1 text-[11px] font-extrabold font-display text-[var(--success-text)]">
+                            <Check className="w-3 h-3" aria-hidden="true" />
+                            Opanowane
+                          </span>
+                        )}
+                        {verdict === 'review' && (
+                          <span className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[var(--combo-fire)] bg-[var(--combo-fire)]/15 px-2 py-1 text-[11px] font-extrabold font-display text-[var(--combo-fire)]">
+                            <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                            Do powtórki
+                          </span>
+                        )}
                       </div>
-                    </div>
-                  </article>
-                ))}
+
+                      {isHidden ? (
+                        <div className="px-3.5 sm:px-4 pb-3.5 space-y-3 min-w-0">
+                          <div className="rounded-xl bg-[var(--bg-canvas)] border-2 border-dashed border-[var(--border-subtle)] px-3 py-5 text-center text-xs font-semibold text-[var(--text-secondary)] leading-relaxed">
+                            Przypomnij sobie wzór z pamięci, a potem sprawdź.
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRevealFormula(cardKey)}
+                            className={`${FLASH_ACTION_BASE} w-full border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]`}
+                          >
+                            <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Odsłoń wzór
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          {/* High-contrast KaTeX showcase */}
+                          <div className="mx-3 sm:mx-3.5 mb-3 px-3 py-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent-primary)] text-center overflow-x-auto max-w-full">
+                            <MathText text={item.latex} block />
+                          </div>
+
+                          <div className="px-3.5 sm:px-4 pb-3.5 text-xs text-[var(--text-secondary)] space-y-1.5 min-w-0">
+                            <p className="leading-relaxed break-words">
+                              <strong className="text-[var(--accent-text)]">Kiedy użyć:</strong>{' '}
+                              {item.whenToUse}
+                            </p>
+                            <div className="rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] px-3 py-2 flex items-start gap-2 min-w-0">
+                              <Info
+                                className="w-3.5 h-3.5 text-[var(--info)] shrink-0 mt-0.5"
+                                aria-hidden="true"
+                              />
+                              <span className="min-w-0 leading-relaxed break-words">
+                                <strong className="text-[var(--text-primary)]">Przykład:</strong>{' '}
+                                <MathText text={item.example} />
+                              </span>
+                            </div>
+                          </div>
+
+                          {isFlashcards && (
+                            <div className="px-3.5 sm:px-4 pb-3.5">
+                              {verdict ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRetryFormula(cardKey)}
+                                  className={`${FLASH_ACTION_BASE} w-full border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]`}
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                  Ćwicz ponownie
+                                </button>
+                              ) : (
+                                <div className="grid grid-cols-2 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleVerdict(cardKey, 'known')}
+                                    className={`${FLASH_ACTION_BASE} border-[var(--success-edge)] bg-[var(--success)] text-[var(--on-success)] shadow-[0_3px_0_0_var(--success-edge)] active:shadow-[0_1px_0_0_var(--success-edge)]`}
+                                  >
+                                    <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                    Umiem
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleVerdict(cardKey, 'review')}
+                                    className={`${FLASH_ACTION_BASE} border-[color-mix(in_srgb,var(--combo-fire)_70%,black)] bg-[var(--combo-fire)] text-[var(--on-success)] shadow-[0_3px_0_0_color-mix(in_srgb,var(--combo-fire)_70%,black)] active:shadow-[0_1px_0_0_color-mix(in_srgb,var(--combo-fire)_70%,black)]`}
+                                  >
+                                    <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    Powtórz
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             ))}
           </div>
