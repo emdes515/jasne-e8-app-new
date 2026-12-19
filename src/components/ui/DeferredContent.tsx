@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ComponentType, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 
 export const DeferredCancelContext = createContext<(() => void) | undefined>(undefined);
 
@@ -9,13 +9,55 @@ export function MountOnDemand({ open, children }: { open: boolean; children: Rea
   return open || opened ? children : null;
 }
 
+/** Loader pokazujemy dopiero po tym czasie. Szybkie lub zbuforowane widoki przechodzą bez migania. */
+const DEFERRED_SHOW_DELAY_MS = 150;
+/** Przycisk anulowania pojawia się dopiero przy wyraźnie długim ładowaniu. */
+const DEFERRED_CANCEL_DELAY_MS = 2500;
+
+function SkeletonBar({ className }: { className: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`rounded-xl bg-[var(--bg-elevated)] opacity-70 animate-pulse motion-reduce:animate-none ${className}`}
+    />
+  );
+}
+
 export function DeferredContent({ label = 'Ładowanie widoku…' }: { label?: string }) {
   const onCancel = useContext(DeferredCancelContext);
+  const [visible, setVisible] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const showTimer = window.setTimeout(() => setVisible(true), DEFERRED_SHOW_DELAY_MS);
+    const slowTimer = window.setTimeout(() => setSlow(true), DEFERRED_CANCEL_DELAY_MS);
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(slowTimer);
+    };
+  }, []);
+
+  // Przed upływem progu zajmujemy miejsce bez żadnej treści, żeby układ nie skakał.
+  if (!visible) return <div aria-hidden="true" className="min-h-[60dvh]" />;
+
   return (
-    <div className="space-y-2 px-4 py-6 text-sm text-[var(--text-secondary)]">
-      <p role="status">{label}</p>
-      {onCancel && (
-        <button type="button" className="min-h-[44px] cursor-pointer underline" onClick={onCancel}>
+    <div className="min-h-[60dvh] space-y-4 py-2">
+      <p role="status" className="sr-only">
+        {label}
+      </p>
+      <SkeletonBar className="h-7 w-2/5" />
+      <SkeletonBar className="h-28 w-full" />
+      <div className="grid grid-cols-2 gap-3">
+        <SkeletonBar className="h-24" />
+        <SkeletonBar className="h-24" />
+      </div>
+      <SkeletonBar className="h-16 w-full" />
+      {onCancel && slow && (
+        <button
+          type="button"
+          className="min-h-[44px] cursor-pointer text-sm text-[var(--text-secondary)] underline"
+          onClick={onCancel}
+        >
           Anuluj ładowanie
         </button>
       )}
