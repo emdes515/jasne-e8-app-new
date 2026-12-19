@@ -36,7 +36,7 @@ import { useAppState } from '../../../context/AppStateContext';
 import { soundEngine } from '../../../services/audio/soundEngine';
 import { getHapticsEnabled } from '../../../services/storage/localStateRepo';
 import { MathText } from '../../ui/MathText';
-import { TactileButton } from '../../ui/TactileButton';
+import { triggerHaptic } from '../../../lib/haptics';
 import { SPRING_SNAPPY, SPRING_TACTILE } from '../../../lib/motionPresets';
 import { useHydrationSafeReducedMotion } from '../../../lib/useHydrationSafeReducedMotion';
 import {
@@ -50,7 +50,6 @@ import {
   Check,
   Coins,
   Flame,
-  Gamepad2,
   Layers,
   Play,
   ShieldCheck,
@@ -384,6 +383,42 @@ function getGameSummaryTier(scorePercent: number): GameSummaryTier {
   };
 }
 
+// Lekkie powierzchnie powłoki: ramka 1 px + płytki cień 2 px + miękki ambient.
+const HOST_SURFACE =
+  'rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge),0_12px_28px_-20px_rgb(0_0_0/0.45)]';
+const HOST_INSET =
+  'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[0_2px_0_0_var(--border-3d-edge)]';
+
+function HostButton({
+  variant = 'primary',
+  size = 'md',
+  onClick,
+  ariaLabel,
+  children,
+}: {
+  variant?: 'primary' | 'secondary';
+  size?: 'md' | 'lg';
+  onClick: () => void;
+  ariaLabel?: string;
+  children: React.ReactNode;
+}) {
+  const tone =
+    variant === 'primary'
+      ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] active:shadow-[0_0_0_0_var(--border-3d-edge)]';
+  const height = size === 'lg' ? 'min-h-[56px] text-base' : 'min-h-[52px] text-[15px]';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      className={`inline-flex w-full min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-2xl border px-5 py-2.5 text-center font-display leading-tight font-extrabold tracking-tight select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-100 motion-safe:active:translate-y-[2px] ${height} ${tone}`}
+    >
+      {children}
+    </button>
+  );
+}
+
 const SUMMARY_RING_RADIUS = 41;
 const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
 
@@ -403,7 +438,7 @@ function SummaryScoreRing({
 
   return (
     <div
-      className={`relative size-24 shrink-0 sm:size-28 ${colorClass}`}
+      className={`relative size-28 shrink-0 sm:size-32 ${colorClass}`}
       aria-hidden="true"
     >
       <svg viewBox="0 0 100 100" className="size-full -rotate-90">
@@ -412,7 +447,7 @@ function SummaryScoreRing({
           cy="50"
           r={SUMMARY_RING_RADIUS}
           fill="none"
-          strokeWidth="9"
+          strokeWidth="8"
           className="stroke-[var(--border-subtle)]"
         />
         <motion.circle
@@ -421,7 +456,7 @@ function SummaryScoreRing({
           r={SUMMARY_RING_RADIUS}
           fill="none"
           stroke="currentColor"
-          strokeWidth="9"
+          strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={SUMMARY_RING_CIRCUMFERENCE}
           initial={{
@@ -438,11 +473,11 @@ function SummaryScoreRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-xl leading-none font-extrabold tabular-nums text-[var(--text-primary)] sm:text-2xl">
+        <span className="font-display text-3xl leading-none font-extrabold tabular-nums text-[var(--text-primary)] sm:text-4xl">
           {clamped}%
         </span>
         {subLabel ? (
-          <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+          <span className="mt-1 text-[10px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
             {subLabel}
           </span>
         ) : null}
@@ -466,7 +501,7 @@ function SummaryStatTile({
 }) {
   return (
     <div
-      className={`min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2.5 text-center shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-150 ${className}`}
+      className={`min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2.5 text-center ${className}`}
     >
       {icon ? (
         <div className={`mb-1 flex justify-center ${iconClassName ?? ''}`}>
@@ -494,19 +529,22 @@ function PickerOption({
 }) {
   return (
     <label
-      className={`relative flex min-h-11 min-w-0 cursor-pointer touch-manipulation items-center rounded-xl border font-bold select-none
+      className={`relative flex min-h-[44px] min-w-0 cursor-pointer touch-manipulation items-center rounded-xl border font-bold select-none
         has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)]
         motion-safe:transition-all motion-safe:duration-100 motion-safe:active:translate-y-0.5 ${className} ${
         selected
-          ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)] motion-safe:active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
-          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
+          ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)] motion-safe:active:shadow-[0_0_0_0_var(--accent-primary-edge)]'
+          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] motion-safe:active:shadow-[0_0_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
       }`}
     >
       <input
         type="radio"
         name={name}
         checked={selected}
-        onChange={onSelect}
+        onChange={() => {
+          triggerHaptic('tap');
+          onSelect();
+        }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') event.currentTarget.click();
         }}
@@ -1010,8 +1048,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
       : cleanChapterTitle
     : mixLabel;
   const startCtaAriaLabel = !chapterSelector
-    ? 'Start gry'
-    : `Start gry: ${isSingleChapterSelected ? cleanChapterTitle : allowMix ? mixLabel : (name ?? 'Gra')}`;
+    ? 'Zagraj'
+    : `Zagraj: ${isSingleChapterSelected ? cleanChapterTitle : allowMix ? mixLabel : (name ?? 'Gra')}`;
   const isCompactTwoChipScope = Boolean(
     chapterSelector && !allowMix && singleChapterOptions.length <= 2
   );
@@ -1071,89 +1109,81 @@ export function GameEngineHost(props: GameEngineHostProps) {
     >
       {stage === 'intro' && (
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
-          className="overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_6px_0_0_var(--border-3d-edge)] sm:p-6"
+          className={`overflow-hidden p-4 sm:p-6 ${HOST_SURFACE}`}
         >
-          {/* Mobile-first Game Launcher Intro Banner */}
-          <div className="flex flex-col items-center gap-3.5 text-center sm:grid sm:grid-cols-[1fr_212px] sm:items-center sm:gap-5 sm:text-left md:grid-cols-[1fr_232px] md:gap-6">
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={reducedMotion ? { duration: 0 } : SPRING_TACTILE}
-              className="order-1 w-full max-w-[220px] overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[0_4px_0_0_var(--border-3d-edge)] sm:order-2 sm:max-w-none"
-            >
+          {/* Launcher: okładka, nazwa, jedna zasada gry */}
+          <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[1fr_212px] sm:items-center sm:gap-6 md:grid-cols-[1fr_232px]">
+            <div className="mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] sm:order-2 sm:max-w-none">
               <GameArtwork variant={artworkVariant} subject={languageSubject} />
-            </motion.div>
+            </div>
 
-            <div className="order-2 min-w-0 sm:order-1">
-              <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-edge)]/45 bg-[var(--accent-primary)]/14 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-text)]">
-                  <Gamepad2 aria-hidden="true" className="size-3.5 shrink-0" />
-                  <span>{ENGINE_LABELS[engineType]}</span>
-                </span>
+            <div className="min-w-0 text-center sm:order-1 sm:text-left">
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-bold sm:justify-start">
+                <span className="text-[var(--accent-text)]">{ENGINE_LABELS[engineType]}</span>
 
                 {isSurfer ? (
                   <>
                     <span
                       aria-label={`Rekord Surfera: ${surferBestScore} punktów`}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[var(--accent-text)]"
+                      className="inline-flex items-center gap-1 tabular-nums text-[var(--text-primary)]"
                     >
-                      <Trophy aria-hidden="true" className="size-3 shrink-0" />
+                      <Trophy aria-hidden="true" className="size-3.5 shrink-0 text-[var(--accent-text)]" />
                       <span>{surferBestScore} pkt</span>
                     </span>
                     <span
                       aria-label={`Najlepsza seria Surfera: ${surferBestStreak}`}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[var(--text-primary)]"
+                      className="inline-flex items-center gap-1 tabular-nums text-[var(--text-primary)]"
                     >
-                      <Flame aria-hidden="true" className="size-3 shrink-0 text-[var(--combo-fire)]" />
+                      <Flame aria-hidden="true" className="size-3.5 shrink-0 text-[var(--combo-fire)]" />
                       <span>Seria {surferBestStreak}</span>
                     </span>
                   </>
                 ) : currentRecord && (currentRecord.bestScore > 0 || currentRecord.playsCount > 0) ? (
                   <span
                     aria-label={`Najlepszy wynik: ${currentRecord.bestScore} procent`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[var(--text-primary)]"
+                    className="inline-flex items-center gap-1 tabular-nums text-[var(--text-primary)]"
                   >
-                    <Trophy aria-hidden="true" className="size-3 shrink-0 text-[var(--accent-text)]" />
+                    <Trophy aria-hidden="true" className="size-3.5 shrink-0 text-[var(--accent-text)]" />
                     <span>Rekord {currentRecord.bestScore}%</span>
                     {currentRecord.playsCount > 0 && (
-                      <span className="font-bold text-[var(--text-secondary)]">
+                      <span className="font-semibold text-[var(--text-secondary)]">
                         {currentRecord.playsCount}x
                       </span>
                     )}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success-edge)]/35 bg-[var(--success)]/12 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--success-text)]">
-                    <ShieldCheck aria-hidden="true" className="size-3 shrink-0" />
+                  <span className="inline-flex items-center gap-1 text-[var(--success-text)]">
+                    <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
                     <span>Bez utraty serc</span>
                   </span>
                 )}
               </div>
 
-              <h2 className="mt-2 font-display text-[1.45rem] leading-tight font-extrabold tracking-tight text-balance text-[var(--text-primary)] sm:text-[1.75rem]">
+              <h2 className="mt-2 font-display text-2xl leading-tight font-extrabold tracking-tight text-balance text-[var(--text-primary)] sm:text-[1.75rem]">
                 {name ?? 'Gra matematyczna'}
               </h2>
-              <p className="mt-1 text-xs leading-snug text-[var(--text-secondary)] sm:text-sm">
+              <p className="mt-1.5 text-sm leading-snug text-pretty text-[var(--text-secondary)]">
                 {introHint}
               </p>
             </div>
           </div>
 
-          {/* Fast Thumb-Friendly Game-Start Loadout Deck */}
+          {/* Tempo i zakres: kompaktowe klawisze pod kciuk */}
           {(difficultySelector || chapterSelector) && (
-            <div className="mt-4 space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3 text-left sm:p-3.5">
+            <div className="mt-4 space-y-3.5 border-t border-[var(--border-subtle)] pt-4 text-left">
               {difficultySelector && (
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
+                  <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
                     <span
                       id="game-difficulty-label"
-                      className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]"
+                      className="text-xs font-bold text-[var(--text-secondary)]"
                     >
-                      Poziom gry
+                      Tempo gry
                     </span>
-                    <span className="text-[11px] font-extrabold tabular-nums text-[var(--accent-text)]">
+                    <span className="text-xs font-extrabold tabular-nums text-[var(--accent-text)]">
                       {DECK_DIFFICULTY_LABELS[difficultySelector.value]} ({difficultyHint(engineType, difficultySelector.value)})
                     </span>
                   </div>
@@ -1167,17 +1197,20 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       return (
                         <label
                           key={level}
-                          className={`relative flex min-h-[48px] min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 text-center select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)] motion-safe:transition-transform motion-safe:duration-100 motion-safe:active:translate-y-[2px] ${
+                          className={`relative flex min-h-[44px] min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center rounded-xl border px-1.5 py-1.5 text-center select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)] motion-safe:transition-transform motion-safe:duration-100 motion-safe:active:translate-y-[2px] ${
                             selected
                               ? 'border-transparent text-[var(--on-accent)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--border-control)]'
                           }`}
                         >
                           <input
                             type="radio"
                             name={`${pickerId}-difficulty`}
                             checked={selected}
-                            onChange={() => difficultySelector.onChange(level)}
+                            onChange={() => {
+                              triggerHaptic('tap');
+                              difficultySelector.onChange(level);
+                            }}
                             onKeyDown={(event) => {
                               if (event.key === 'Enter') event.currentTarget.click();
                             }}
@@ -1188,14 +1221,14 @@ export function GameEngineHost(props: GameEngineHostProps) {
                               layoutId={`${pickerId}-difficulty-pill`}
                               transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
                               aria-hidden="true"
-                              className="absolute inset-0 rounded-xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
+                              className="absolute inset-0 rounded-xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]"
                             />
                           )}
-                          <span className="relative z-10 font-display text-xs font-extrabold sm:text-sm">
+                          <span className="relative z-10 font-display text-sm font-extrabold">
                             {DECK_DIFFICULTY_LABELS[level]}
                           </span>
                           <span
-                            className={`relative z-10 text-[10px] leading-tight font-bold tabular-nums sm:text-[11px] ${
+                            className={`relative z-10 text-[11px] leading-tight font-bold tabular-nums ${
                               selected ? 'opacity-90' : 'text-[var(--text-secondary)]'
                             }`}
                           >
@@ -1213,11 +1246,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   role={allowMix ? 'group' : undefined}
                   aria-label={allowMix ? 'Zakres zadań' : undefined}
                 >
-                  <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+                    <span className="text-xs font-bold text-[var(--text-secondary)]">
                       {allowMix ? 'Zakres gry' : (chapterSelector.groupLabel ?? 'Kategoria')}
                     </span>
-                    <span className="min-w-0 truncate text-[11px] font-extrabold text-[var(--accent-text)]">
+                    <span className="min-w-0 truncate text-xs font-extrabold text-[var(--accent-text)]">
                       {activeScopeTitle}
                     </span>
                   </div>
@@ -1335,17 +1368,19 @@ export function GameEngineHost(props: GameEngineHostProps) {
             </div>
           )}
 
-          {/* Prominent Thumb-Zone Primary CTA */}
-          <div className="mt-4">
-            <TactileButton
+          {/* Jeden mocny przycisk */}
+          <div className="mt-5">
+            <HostButton
               size="lg"
-              fullWidth
-              onClick={startRound}
-              aria-label={startCtaAriaLabel}
+              ariaLabel={startCtaAriaLabel}
+              onClick={() => {
+                triggerHaptic('tap');
+                startRound();
+              }}
             >
               <Play aria-hidden="true" className="size-5 fill-current" />
-              <span>Start gry</span>
-            </TactileButton>
+              <span>Zagraj</span>
+            </HostButton>
           </div>
         </motion.div>
       )}
@@ -1368,7 +1403,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       onExit();
                     }}
                     aria-label="Wyjdź z gry"
-                    className="grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
+                    className="grid size-11 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)]"
                   >
                     <ArrowLeft aria-hidden="true" className="size-4" />
                   </button>
@@ -1411,7 +1446,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                 />
               </div>
               {/* Desktop: Tactile 3D card HUD. */}
-              <div className="mb-3 hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[0_4px_0_0_var(--border-3d-edge)] sm:block md:mb-4 md:px-5 md:py-3.5">
+              <div className={`mb-3 hidden px-4 py-3 sm:block md:mb-4 md:px-5 md:py-3.5 ${HOST_SURFACE}`}>
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex items-center gap-2.5">
                     <span
@@ -1465,7 +1500,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
               className={
                 isSurfer
                   ? undefined
-                  : 'flex min-h-0 flex-1 flex-col md:rounded-3xl md:border-2 md:border-[var(--border-subtle)] md:bg-[var(--bg-surface)] md:p-6 md:shadow-[0_5px_0_0_var(--border-3d-edge)]'
+                  : 'flex min-h-0 flex-1 flex-col md:rounded-2xl md:border md:border-[var(--border-subtle)] md:bg-[var(--bg-surface)] md:p-6 md:shadow-[0_2px_0_0_var(--border-3d-edge),0_12px_28px_-20px_rgb(0_0_0/0.45)]'
               }
             >
               <DeferredCancelContext.Provider value={onExit}>
@@ -1493,11 +1528,11 @@ export function GameEngineHost(props: GameEngineHostProps) {
               initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
-              className="min-w-0 overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-center shadow-[0_5px_0_0_var(--border-3d-edge)] sm:p-6"
+              className={`min-w-0 overflow-hidden p-4 text-center sm:p-6 ${HOST_SURFACE}`}
             >
               {isNewRecord && (
                 <p role="status" className="mb-3">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-3 py-1 text-xs font-extrabold text-[var(--on-accent)]">
                     <Trophy aria-hidden="true" className="size-3.5 shrink-0" />
                     <span>Nowy rekord!</span>
                   </span>
@@ -1507,7 +1542,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
               {/* Celebratory Score Ring + Tiered Badge */}
               <div
                 data-summary-tier={summaryTier.key}
-                className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-center shadow-[0_4px_0_0_var(--border-3d-edge)] min-[380px]:flex-row min-[380px]:text-left sm:gap-5 sm:p-4"
+                className="flex min-w-0 flex-col items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-center min-[380px]:flex-row min-[380px]:text-left sm:gap-5 sm:p-5"
               >
                 <SummaryScoreRing
                   percent={lastResult.scorePercent}
@@ -1518,7 +1553,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
 
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <span
-                    className={`inline-flex max-w-full items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide shadow-[0_2px_0_0_var(--border-3d-edge)] ${summaryTier.badgeClass}`}
+                    className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold ${summaryTier.badgeClass}`}
                   >
                     <TierIcon className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{summaryTier.label}</span>
@@ -1541,7 +1576,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     </h2>
                   )}
 
-                  <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                  <p className="text-sm leading-snug text-[var(--text-secondary)]">
                     {summaryTier.hint}
                   </p>
                 </div>
@@ -1580,7 +1615,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       Zapisywanie wyniku…
                     </p>
                   ) : lastReward?.verifiedByServer ? (
-                    <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 shadow-[0_3px_0_0_var(--border-3d-edge)]">
+                    <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5">
                       <p className="text-sm font-extrabold text-[var(--accent-text)]">
                         {lastReward.xpAwarded > 0 || (lastReward.coinsAwarded ?? 0) > 0
                           ? `Potwierdzona nagroda: +${lastReward.xpAwarded} XP, +${lastReward.coinsAwarded ?? 0} monet`
@@ -1634,7 +1669,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     />
                   </div>
                   {props.engineType === 'step_builder' && props.config.explanation ? (
-                    <p className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)]">
+                    <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)]">
                       {props.config.explanation}
                     </p>
                   ) : null}
@@ -1652,7 +1687,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   <button
                     type="button"
                     onClick={() => setShowMistakes((v) => !v)}
-                    className="flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,border-color] duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm"
+                    className="flex min-h-[44px] w-full cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-bold text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,border-color] duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] sm:text-sm"
                   >
                     <span>
                       Przejrzyj pomyłki ({swipeMistakes.length})
@@ -1666,7 +1701,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                       {swipeMistakes.map((item, idx) => (
                         <li
                           key={idx}
-                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs leading-relaxed shadow-[0_2px_0_0_var(--border-3d-edge)]"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs leading-relaxed"
                         >
                           <p className="font-bold text-[var(--text-primary)]">
                             <MathText text={item.prompt} />
@@ -1688,8 +1723,8 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   )}
                 </div>
               )}
-              <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
-                <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
+                <p className="mb-2.5 text-xs font-bold text-[var(--text-secondary)]">
                   Co dalej?
                 </p>
                 {(() => {
@@ -1701,7 +1736,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                     Math.round((currentCoins / STREAK_SHIELD_PRICE) * 100)
                   );
                   return (
-                    <div className="mb-3 min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-left shadow-[0_3px_0_0_var(--border-3d-edge)]">
+                    <div className="mb-3 min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-left">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-extrabold text-[var(--text-primary)]">
                           <ShieldCheck
@@ -1745,7 +1780,7 @@ export function GameEngineHost(props: GameEngineHostProps) {
                             soundEngine.play('tap');
                             setActiveTab('profile', 'shop');
                           }}
-                          className="inline-flex min-h-[44px] shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,border-color] duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                          className="inline-flex min-h-[44px] shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-extrabold font-display text-[var(--accent-text)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[transform,box-shadow,border-color] duration-150 hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                         >
                           <ShoppingBag aria-hidden="true" className="size-3.5 shrink-0" />
                           <span>Sklep Lumi</span>
@@ -1755,52 +1790,50 @@ export function GameEngineHost(props: GameEngineHostProps) {
                   );
                 })()}
                 <div className="flex flex-col gap-2.5">
-                  {difficultySelector && nextDifficulty && (
-                    <TactileButton
-                      variant="secondary"
-                      size="lg"
-                      fullWidth
-                      onClick={handleNextLevel}
-                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
-                    >
-                      Wyższy poziom: {DECK_DIFFICULTY_LABELS[nextDifficulty]}
-                    </TactileButton>
-                  )}
                   {onNextAction ? (
-                    <TactileButton
+                    <HostButton
                       size="lg"
-                      fullWidth
                       onClick={() => {
+                        triggerHaptic('tap');
                         soundEngine.play('tap');
                         onNextAction();
                       }}
-                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
                       {nextActionLabel ?? 'Następna gra'}
-                    </TactileButton>
+                    </HostButton>
                   ) : (
-                    <TactileButton
+                    <HostButton
                       size="lg"
-                      fullWidth
-                      onClick={startRound}
-                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
+                      onClick={() => {
+                        triggerHaptic('tap');
+                        startRound();
+                      }}
                     >
                       Zagraj ponownie
-                    </TactileButton>
+                    </HostButton>
+                  )}
+                  {difficultySelector && nextDifficulty && (
+                    <HostButton
+                      variant="secondary"
+                      onClick={() => {
+                        triggerHaptic('tap');
+                        handleNextLevel();
+                      }}
+                    >
+                      Wyższy poziom: {DECK_DIFFICULTY_LABELS[nextDifficulty]}
+                    </HostButton>
                   )}
                   {onExit && (
-                    <TactileButton
+                    <HostButton
                       variant="secondary"
-                      size="lg"
-                      fullWidth
                       onClick={() => {
+                        triggerHaptic('tap');
                         soundEngine.play('tap');
                         onExit();
                       }}
-                      className="touch-manipulation min-w-0 whitespace-normal text-center leading-tight max-[360px]:px-4 max-[360px]:text-sm"
                     >
                       {exitLabel ?? 'Wróć do gier'}
-                    </TactileButton>
+                    </HostButton>
                   )}
                 </div>
               </div>
