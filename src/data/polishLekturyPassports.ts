@@ -73,7 +73,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 3,
             title: 'Sformułuj wniosek częściowy',
-            content: 'Połącz przykład z tezą — nawet głęboko zakorzeniona chciwość ustępuje, gdy bohater zrozumie wartość drugiego człowieka.',
+            content: 'Połącz przykład z tezą: chciwość Scrooge’a ustępuje, gdy bohater widzi, ile krzywdy wyrządził sobie i innym.',
             equations: ['Wniosek: Przemiana Scrooge’a dowodzi, że nigdy nie jest za późno na naprawę relacji z ludźmi.'],
           },
         ],
@@ -153,7 +153,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 3,
             title: 'Sformułuj wniosek częściowy',
-            content: 'Alek oddał życie w walce o wolność druha, co stanowi najpełniejszy dowód braterstwa.',
+            content: 'Alek zginął od ran odniesionych w Akcji pod Arsenałem, gdzie osłaniał odwrót kolegów. Dla przyjaciela zaryzykował wszystko.',
             equations: ['Wniosek: Postawa bohaterów dowodzi, że przyjaźń bywa cenniejsza niż własne bezpieczeństwo.'],
           },
         ],
@@ -247,7 +247,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           wrongMath: '„Mały Książę to baśń dla dzieci o podróżach kosmicznych.”',
           wrongNote: 'To powiastka filozoficzna o sensie życia, przyjaźni i odpowiedzialności, skierowana również do dorosłych.',
           rightTitle: 'DOBRZE (gatunek i sens)',
-          rightMath: 'Powiastka filozoficzna — metafory (róża, lis, baobaby, baranek) niosą uniwersalne prawdy',
+          rightMath: 'Powiastka filozoficzna: róża, lis, baobaby i baranek to symbole, które mówią o dorosłym życiu',
           rightNote: 'Pamiętaj, że jedynym dorosłym, którego Mały Książę szanował na planetach, był sumienny Latarnik.',
         },
       },
@@ -274,7 +274,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
       {
         id: 'formulas',
         title: 'Bohaterowie i kluczowe motywy',
-        subtitle: 'Krótkie opowiadanie pełne uniwersalnych sensów na E8',
+        subtitle: 'Kim są bohaterowie i co mówią o ludziach',
         formulas: [
           {
             name: 'Kogut — ślepa ambicja i brak samokrytycyzmu',
@@ -288,7 +288,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           },
           {
             name: 'Groteska i parabola — cechy gatunkowe',
-            latex: 'Zwierzęta w ludzkich rolach (cyrk, ambicje) = uniwersalna przestroga dla ludzi',
+            latex: 'Zwierzęta w ludzkich rolach (cyrk, ambicje) = przestroga dla ludzi',
             whenToUse: 'W zadaniach o środkach komizmu, ironii i przenośnym znaczeniu opowiadania.',
           },
         ],
@@ -718,7 +718,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 3,
             title: 'Sformułuj wniosek częściowy',
-            content: 'Ból po stracie córki dowodzi niezwykłej głębi rodzicielskiej miłości.',
+            content: 'Rozpacz po śmierci Urszulki pokazuje, jak bardzo ojciec kochał córkę.',
             equations: ['Wniosek: „Treny” pokazują, że pamięć o ukochanej osobie pozostaje silniejsza niż czas.'],
           },
         ],
@@ -802,7 +802,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 3,
             title: 'Sformułuj wniosek częściowy',
-            content: 'Poświęcenie chłopca pokazuje, że moralna siła przewyższa przewagę fizyczną.',
+            content: 'Postawa Nemeczka pokazuje, że odwaga i uczciwość znaczą więcej niż siła mięśni.',
             equations: ['Wniosek: Postać Nemeczka dowodzi, że cichy bohater potrafi dokonać wielkich rzeczy.'],
           },
         ],
@@ -836,8 +836,8 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
         bullets: [
           '**Nieoczekiwana wyprawa:** Spokojny hobbit Bilbo Baggins za namową czarodzieja Gandalfa dołącza jako „włamywacz” do kompanii trzynastu krasnoludów pod wodzą Thorina Dębowej Tarczy.',
           '**Cel podróży:** Drużyna wyrusza do Samotnej Góry, by odzyskać dawne królestwo i skarb krasnoludów strzeżony przez smoka Smauga.',
-          '**Próby po drodze:** Bilbo przechodzi przez trolle, gobliny (gdzie znajduje Jedyny Pierścień w jaskini Golluma), Mroczną Puszczę (ratuje krasnoludy przed pająkami i elfami) oraz rozmowę ze smokiem.',
-          '**Powrót odmienionego hobbita:** Po Bitwie Pięciu Armii i śmierci Thorina Bilbo wraca do Shire jako bogatszy wewnętrznie, dojrzały przyjaciel, który potrafi poświęcić własny zysk dla pokoju (Arcyklejnot).',
+          '**Próby po drodze:** Bilbo przechodzi przez trolle, gobliny (w jaskini Golluma znajduje magiczny pierścień), Mroczną Puszczę (ratuje krasnoludy przed pająkami i elfami) oraz rozmowę ze smokiem.',
+          '**Powrót odmienionego hobbita:** Po Bitwie Pięciu Armii i śmierci Thorina Bilbo wraca do Shire jako dojrzały przyjaciel, który oddał Arcyklejnot, żeby uniknąć wojny.',
         ],
       },
       {
@@ -962,7 +962,7 @@ export const POLISH_LEKTURY_PASSPORTS: readonly PolishLekturaPassport[] = [
           {
             stepNumber: 3,
             title: 'Sformułuj wniosek częściowy',
-            content: 'Nawet w lekkiej formie komiksu wyraźnie widać, że wzajemne zaufanie gwarantuje sukces.',
+            content: 'Komiks pokazuje, że przyjaciele, którzy sobie ufają, mogą pokonać silniejszego wroga.',
             equations: ['Wniosek: Przygody wojów dowodzą wartości solidarności i prawdziwej przyjaźni.'],
           },
         ],

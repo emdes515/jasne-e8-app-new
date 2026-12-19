@@ -557,7 +557,7 @@ export const CHAPTER_BENTO_GUIDES: Record<string, BentoTheoryCard[]> = {
     {
       id: 'example',
       title: 'Wzorcowy przykład: akapit argumentacyjny',
-      subtitle: 'Teza: „Prawdziwa przyjaźń wymaga poświęcenia”. Proszę bardzo:',
+      subtitle: 'Teza: „Prawdziwa przyjaźń wymaga poświęcenia”. Akapit w trzech krokach.',
       steps: [
         {
           stepNumber: 1,
