@@ -21,9 +21,19 @@ import {
 const DEFAULT_PROJECT_ID = 'jasne-e8-app';
 export const DEFAULT_MANIFEST_TTL_MS = 12 * 60 * 60 * 1000; // 12 godzin bez Remote Config
 const MANIFEST_SYNC_META_PACK_ID = '__content_manifest_sync_meta__';
-const STORAGE_PACKS_ENV_FLAG = 'NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS';
+/**
+ * Kolekcja dokumentów paczek `content_packs/{packId}`. Poprzednia ścieżka
+ * `content/packs/{packId}` miała 3 segmenty (ścieżka kolekcji): SDK odrzucał ją
+ * lokalnie, a fallback REST listował kolekcję i zawsze kończył się 403. Studio nie
+ * publikuje jeszcze takich dokumentów ani nie ma dla nich reguły, dlatego odczyt jest
+ * domyślnie wyłączony (`NEXT_PUBLIC_ENABLE_FIRESTORE_PACKS=true` włącza go po wdrożeniu).
+ */
+const FIRESTORE_PACKS_COLLECTION = 'content_packs';
+/** Statyczne paczki publiczne z CDN Vercela (`public/packs/`), ten sam origin. */
+const STATIC_PACKS_BASE_PATH = '/packs';
+const STATIC_PACKS_INDEX_FILE = 'manifest.json';
 
-/** Snapshot paczki z dokumentu Firestore `content/packs/{packId}` (1 read na paczkę). */
+/** Snapshot paczki (dokument Firestore lub statyczny plik CDN). */
 export interface FirestorePackSnapshot<T = unknown> {
   data: T;
   packVersion?: number;
@@ -39,6 +49,10 @@ let storagePacksDisabledBy402 = false;
 const MISS_TTL_MS = 5 * 60 * 1000;
 const PACK_DENIED = 'packs-denied';
 const MANIFEST_MISS = 'manifest';
+const STATIC_INDEX_MISS = 'cdn-index';
+/** Indeks statycznych paczek w pamięci modułu (po przeładowaniu karty pobierany ponownie). */
+let staticPackIndex: { at: number; ids: ReadonlySet<string> } | null = null;
+let inFlightStaticPackIndex: Promise<ReadonlySet<string> | null> | null = null;
 let inFlightManifest: Promise<ContentManifest | null> | null = null;
 let inFlightForcedManifest: Promise<ContentManifest | null> | null = null;
 const inFlightPacks = new Map<string, Promise<unknown>>();
@@ -94,12 +108,30 @@ const SUBJECT_CHAPTER_IDS: Record<SubjectId, readonly string[]> = {
   ],
 };
 
+const PUBLIC_STATIC_PACK_IDS: ReadonlySet<string> = new Set(
+  Object.values(SUBJECT_CHAPTER_IDS).flat()
+);
+
+/**
+ * Z publicznego CDN wolno pobierać wyłącznie darmowe paczki działów z zamkniętej listy.
+ * Arkusze `cke_sheets_*` (mogą zawierać treści Pro) i dowolne inne identyfikatory
+ * są pomijane, nawet jeśli trafią do `public/packs/manifest.json`.
+ */
+export function isPublicStaticPackId(packId: string): boolean {
+  return PUBLIC_STATIC_PACK_IDS.has(packId);
+}
+
 export interface ContentPackDependencies {
   getRemoteManifestVersion: () => Promise<number | null>;
   fetchManifestFromFirestore: () => Promise<ContentManifest | null>;
   fetchPackFromFirestore: (packId: string) => Promise<FirestorePackSnapshot | null>;
   fetchPackJson: <T>(url: string) => Promise<T>;
   isStoragePacksEnabled: () => boolean;
+  /** Lista ID paczek obecnych w `public/packs/manifest.json`; `null` = brak indeksu (np. 404). */
+  fetchStaticPackIndex: () => Promise<readonly string[] | null>;
+  /** Treść `public/packs/{packId}.json`; `null` = brak pliku (404). */
+  fetchStaticPack: (packId: string) => Promise<unknown | null>;
+  isStaticCdnEnabled: () => boolean;
   now: () => number;
   manifestTtlMs: number;
 }
@@ -199,8 +231,10 @@ function decodeFsPackSnapshot(raw: unknown): FirestorePackSnapshot | null {
 async function defaultFetchPackFromFirestore(
   packId: string
 ): Promise<FirestorePackSnapshot | null> {
+  // Statyczny dostęp do zmiennej, aby Next.js wstawił jej wartość do pakietu klienta.
+  if (process.env.NEXT_PUBLIC_ENABLE_FIRESTORE_PACKS !== 'true') return null;
   try {
-    const snap = await readFirestoreDocument('content', 'packs', packId);
+    const snap = await readFirestoreDocument(FIRESTORE_PACKS_COLLECTION, packId);
     if (snap) return snap.exists() ? decodeFsPackSnapshot(snap.data()) : null;
   } catch (err) {
     if (isPermissionDeniedError(err) || isMissingError(err)) throw err;
@@ -208,7 +242,7 @@ async function defaultFetchPackFromFirestore(
   }
 
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
-  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/content/packs/${packId}`;
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${FIRESTORE_PACKS_COLLECTION}/${encodeURIComponent(packId)}`;
   const res = await fetch(url);
   if (!res.ok) throw res;
   const raw = (await res.json()) as { fields?: Record<string, unknown> };
@@ -257,7 +291,112 @@ async function fetchPackWithSessionProbe(
 
 function defaultIsStoragePacksEnabled(): boolean {
   if (storagePacksDisabledBy402) return false;
-  return process.env[STORAGE_PACKS_ENV_FLAG] === 'true';
+  // Dynamiczny klucz `process.env[...]` nie jest wstawiany przez Next.js do pakietu klienta.
+  return process.env.NEXT_PUBLIC_ENABLE_FIREBASE_STORAGE_PACKS === 'true';
+}
+
+/** CDN działa domyślnie w przeglądarce; `NEXT_PUBLIC_DISABLE_STATIC_CDN_PACKS=true` go wyłącza. */
+function defaultIsStaticCdnEnabled(): boolean {
+  if (process.env.NEXT_PUBLIC_DISABLE_STATIC_CDN_PACKS === 'true') return false;
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.location?.origin === 'string' &&
+    typeof fetch === 'function'
+  );
+}
+
+/** Same-origin GET z rewalidacją ETag; 404 => `null`, inne błędy HTTP są rzucane. */
+async function fetchStaticJson(path: string): Promise<unknown | null> {
+  const res = await fetch(path, { credentials: 'same-origin', cache: 'no-cache' });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const err = new Error(`Statyczna paczka jest niedostępna (HTTP ${res.status}).`);
+    (err as Error & { status?: number }).status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+async function defaultFetchStaticPackIndex(): Promise<readonly string[] | null> {
+  const raw = await fetchStaticJson(`${STATIC_PACKS_BASE_PATH}/${STATIC_PACKS_INDEX_FILE}`);
+  const packs = (raw as { packs?: unknown } | null)?.packs;
+  if (!Array.isArray(packs)) return null;
+  return packs.filter((id): id is string => typeof id === 'string');
+}
+
+function defaultFetchStaticPack(packId: string): Promise<unknown | null> {
+  return fetchStaticJson(`${STATIC_PACKS_BASE_PATH}/${encodeURIComponent(packId)}.json`);
+}
+
+/** Indeks pobierany raz na 5 minut i współdzielony przez równoległe ładowania. */
+async function loadStaticPackIndex(
+  deps: ContentPackDependencies
+): Promise<ReadonlySet<string> | null> {
+  const now = deps.now();
+  if (staticPackIndex && now >= staticPackIndex.at && now - staticPackIndex.at < MISS_TTL_MS) {
+    return staticPackIndex.ids;
+  }
+  if (hasRecentMiss(STATIC_INDEX_MISS, '', now, MISS_TTL_MS)) return null;
+  if (inFlightStaticPackIndex) return inFlightStaticPackIndex;
+
+  const task = (async () => {
+    let ids: readonly string[] | null = null;
+    try {
+      ids = await deps.fetchStaticPackIndex();
+    } catch {
+      ids = null;
+    }
+    if (!ids) {
+      staticPackIndex = null;
+      recordMiss(STATIC_INDEX_MISS, '', deps.now());
+      return null;
+    }
+    const set: ReadonlySet<string> = new Set(ids.filter(isPublicStaticPackId));
+    staticPackIndex = { at: deps.now(), ids: set };
+    return set;
+  })();
+  inFlightStaticPackIndex = task;
+  try {
+    return await task;
+  } finally {
+    if (inFlightStaticPackIndex === task) inFlightStaticPackIndex = null;
+  }
+}
+
+/**
+ * Krok CDN: tylko publiczne działy wymienione w indeksie. Brak pliku, błąd sieci,
+ * obca/uszkodzona lub starsza od manifestu paczka => cichy fallback i blokada na 5 minut.
+ */
+async function fetchStaticCdnPack(
+  packId: string,
+  hash: string,
+  manifest: ContentManifest | null,
+  deps: ContentPackDependencies
+): Promise<FirestorePackSnapshot | null> {
+  if (!isPublicStaticPackId(packId) || !deps.isStaticCdnEnabled()) return null;
+  const key = `cdn:${packId}`;
+  if (hasRecentMiss(key, hash, deps.now(), MISS_TTL_MS)) return null;
+
+  const index = await loadStaticPackIndex(deps);
+  if (!index?.has(packId)) return null;
+
+  let raw: unknown = null;
+  try {
+    raw = await deps.fetchStaticPack(packId);
+  } catch {
+    raw = null;
+  }
+  const pack = decodeFsPackSnapshot(raw);
+  const declaredId = (pack?.data as { packId?: unknown } | undefined)?.packId;
+  if (
+    !pack ||
+    (declaredId !== undefined && declaredId !== packId) ||
+    isStaleFirestorePack(pack, manifest)
+  ) {
+    recordMiss(key, hash, deps.now());
+    return null;
+  }
+  return pack;
 }
 
 async function defaultFetchPackJson<T>(url: string): Promise<T> {
@@ -298,6 +437,9 @@ export function createContentPackService(
       overrides.fetchPackFromFirestore ?? defaultFetchPackFromFirestore,
     fetchPackJson: overrides.fetchPackJson ?? defaultFetchPackJson,
     isStoragePacksEnabled: overrides.isStoragePacksEnabled ?? defaultIsStoragePacksEnabled,
+    fetchStaticPackIndex: overrides.fetchStaticPackIndex ?? defaultFetchStaticPackIndex,
+    fetchStaticPack: overrides.fetchStaticPack ?? defaultFetchStaticPack,
+    isStaticCdnEnabled: overrides.isStaticCdnEnabled ?? defaultIsStaticCdnEnabled,
     now: overrides.now ?? (() => Date.now()),
     manifestTtlMs: overrides.manifestTtlMs ?? DEFAULT_MANIFEST_TTL_MS,
   };
@@ -412,7 +554,20 @@ export function createContentPackService(
       return cached.data;
     }
 
-    // 2) Firestore: 1 dokument na paczkę (`content/packs/{packId}`), potem cache => 0 readów.
+    // 2) CDN Vercela: publiczne działy z `public/packs/` => 0 readów Firestore i 0 błędów 403.
+    const cdnPack = await fetchStaticCdnPack(packId, entry.sha256, manifest, deps);
+    if (cdnPack) {
+      const data = cdnPack.data as T;
+      await setCachedPack({
+        packId,
+        sha256: entry.sha256,
+        cachedAt: deps.now(),
+        data,
+      });
+      return data;
+    }
+
+    // 3) Firestore: 1 dokument na paczkę (`content_packs/{packId}`), potem cache => 0 readów.
     const fsPack = await fetchPackWithSessionProbe(packId, entry.sha256, manifest, deps);
     if (fsPack) {
       const data = fsPack.data as T;
@@ -425,7 +580,7 @@ export function createContentPackService(
       return data;
     }
 
-    // 3) Storage wyłącznie po wyraźnym włączeniu flagą; HTTP 402 wyłącza go do końca sesji.
+    // 4) Storage wyłącznie po wyraźnym włączeniu flagą; HTTP 402 wyłącza go do końca sesji.
     if (deps.isStoragePacksEnabled()) {
       try {
         const data = await deps.fetchPackJson<T>(entry.url);
@@ -518,6 +673,8 @@ export function __resetStoragePacksShortCircuitForTests(): void {
 export function __resetFirestorePacksShortCircuitForTests(): void {
   clearMiss(PACK_DENIED);
   inFlightFirestorePackProbe = null;
+  staticPackIndex = null;
+  inFlightStaticPackIndex = null;
 }
 
 export const contentPackService = createContentPackService();

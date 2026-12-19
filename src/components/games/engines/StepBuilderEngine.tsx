@@ -1,16 +1,16 @@
 'use client';
 
 // src/components/games/engines/StepBuilderEngine.tsx
-// Silnik 4 (plan §3.2, gry #12–#14): układanie kolejności działań, kroków
+// Silnik 4 (plan §3.2, gry #12-#14): układanie kolejności działań, kroków
 // dowodu i rozkładu na czynniki. Dwie strefy w pionie: u góry ponumerowane
 // sloty `Krok 1..N`, na dole wymieszane kafelki. Kliknięcie kafelka przenosi
-// go na pierwszy wolny slot; kliknięcie w slocie zwraca go do puli; `↑ / ↓`
+// go na pierwszy wolny slot; kliknięcie w slocie zwraca go do puli; strzałki
 // zmieniają kolejność. `Sprawdź kolejność` podświetla błędne miejsca na
-// `--danger` bez kasowania całej układanki. Zero gestów przeciągania —
+// `--danger` bez kasowania całej układanki. Zero gestów przeciągania:
 // pełna obsługa klawiatury (Enter/Space + strzałki w slocie).
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, X } from 'lucide-react';
 import type {
   GameRoundResult,
   StepBuilderConfig,
@@ -64,15 +64,25 @@ export interface StepBuilderEngineProps {
 }
 
 export function StepBuilderEngine(props: StepBuilderEngineProps) {
-  // Remont silnika przy nowej rundzie — czysty reset całego stanu.
+  // Remont silnika przy nowej rundzie daje czysty reset całego stanu.
   // Ziarno tasowania wyprowadzone z klucza rundy (czysto, podczas renderu).
   const { roundKey = 0, ...innerProps } = props;
   const poolSeed = roundKey * 2654435761 + 17;
   return <StepBuilderInner key={roundKey} poolSeed={poolSeed} {...innerProps} />;
 }
 
+function formatMisplacedStepsMessage(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (count === 1) return '1 krok na złym miejscu. Popraw zaznaczony slot.';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} kroki na złych miejscach. Popraw zaznaczone sloty.`;
+  }
+  return `${count} kroków na złych miejscach. Popraw zaznaczone sloty.`;
+}
+
 const moveButtonClass =
-  'flex size-11 font-bold cursor-pointer items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_var(--border-3d-edge)] motion-safe:enabled:active:translate-y-0.5 motion-reduce:transition-none';
+  'flex size-11 font-bold cursor-pointer items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 touch-manipulation shadow-[0_2px_0_0_var(--border-3d-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-safe:enabled:active:translate-y-[1px] motion-reduce:transition-none';
 
 function StepBuilderInner({
   config,
@@ -188,11 +198,11 @@ function StepBuilderInner({
     evaluation.slotCorrect.forEach((ok, i) => {
       if (!ok) nextWrong.add(i);
     });
-    const message = `${evaluation.misplacedCount} ${evaluation.misplacedCount === 1 ? 'krok na złym miejscu' : 'kroki na złych miejscach'}. Popraw zaznaczone sloty.`;
+    const message = formatMisplacedStepsMessage(evaluation.misplacedCount);
     setWrongSlots(nextWrong);
     setWrongMoves((prev) => prev + evaluation.misplacedCount);
     setFeedback(message);
-    // Host liczy jeden błąd na każde wywołanie — raportuj każdą złą pozycję, jak `wrongMoves` wyżej.
+    // Host liczy jeden błąd na każde wywołanie: raportuj każdą złą pozycję, jak `wrongMoves` wyżej.
     for (let i = 0; i < evaluation.misplacedCount; i += 1) {
       controller?.onMoveWrong(message, i > 0 ? { skipHaptic: true } : undefined);
     }
@@ -215,13 +225,13 @@ function StepBuilderInner({
           return (
             <li key={`slot-${i}`} className="min-w-0">
               <div
-                className={`flex w-full min-w-0 items-stretch gap-1 rounded-2xl border-2 p-1.5 sm:gap-2 sm:p-2 transition-colors motion-reduce:transition-none ${
+                className={`flex w-full min-w-0 items-stretch gap-1 rounded-2xl border p-1.5 sm:gap-2 sm:p-2 transition-colors motion-reduce:transition-none ${
                   finished
-                    ? 'shadow-[0_3px_0_var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
+                    ? 'shadow-[0_2px_0_0_var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
                     : isWrong
-                      ? 'shadow-[0_3px_0_var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/10'
+                      ? 'shadow-[0_2px_0_0_var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/10'
                       : slot
-                        ? 'shadow-[0_3px_0_var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
+                        ? 'shadow-[0_2px_0_0_var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--bg-elevated)]'
                         : 'shadow-[inset_0_2px_0_var(--border-3d-edge)] border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
                 }`}
               >
@@ -266,7 +276,7 @@ function StepBuilderInner({
                       : `Krok ${i + 1}: pusty slot`
                   }
                 >
-                  {slot ? <TileContentView content={slot.content} className="min-w-0 max-w-full overflow-x-auto" /> : <span>—</span>}
+                  {slot ? <TileContentView content={slot.content} className="min-w-0 max-w-full overflow-x-auto" /> : <span className="text-xs text-[var(--text-secondary)]">Pusty slot</span>}
                 </button>
                 {slot ? (
                   <span className="flex shrink-0 flex-col gap-2 pb-0.5">
@@ -277,7 +287,7 @@ function StepBuilderInner({
                       aria-label={`Przenieś krok ${i + 1} wyżej`}
                       className={moveButtonClass}
                     >
-                      ↑
+                      <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -286,7 +296,7 @@ function StepBuilderInner({
                       aria-label={`Przenieś krok ${i + 1} niżej`}
                       className={moveButtonClass}
                     >
-                      ↓
+                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </span>
                 ) : null}
@@ -308,7 +318,7 @@ function StepBuilderInner({
               type="button"
               onClick={() => handleTileClick(tile)}
               disabled={finished}
-              className="touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_var(--border-3d-edge)] motion-safe:enabled:active:translate-y-0.5 motion-reduce:transition-none min-h-11 min-w-11 max-w-full font-semibold cursor-pointer whitespace-normal break-words rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed sm:text-base"
+              className="touch-manipulation shadow-[0_2px_0_0_var(--border-3d-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_0_var(--border-3d-edge)] motion-safe:enabled:active:translate-y-[1px] motion-reduce:transition-none min-h-[44px] min-w-[44px] max-w-full font-semibold cursor-pointer whitespace-normal break-words rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed sm:text-base"
             >
               <TileContentView content={tile.content} className="inline-block max-w-full overflow-x-auto align-middle" />
             </button>

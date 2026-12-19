@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "description": "Indeks publicznych, darmowych paczek działów serwowanych z CDN Vercela (/packs/{packId}.json). Klient pobiera wyłącznie ID z zamkniętej listy działów; arkusze CKE i treści Pro nigdy nie trafiają do tego katalogu.",
+  "packs": []
+}

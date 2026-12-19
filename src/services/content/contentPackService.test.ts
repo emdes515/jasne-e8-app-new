@@ -5,6 +5,7 @@ import {
   DEFAULT_MANIFEST_TTL_MS,
   __resetFirestorePacksShortCircuitForTests,
   __resetStoragePacksShortCircuitForTests,
+  isPublicStaticPackId,
   type FirestorePackSnapshot,
 } from './contentPackService';
 import { clearAllPackCache } from './packCache';
@@ -449,7 +450,67 @@ test('loadChapterPack: 403 (permission-denied) z Firestore wyłącza odczyty pac
   }
 });
 
-test('defaultFetchPackFromFirestore: REST 403 wyłącza Firestore paczek do wygaśnięcia TTL', async () => {
+/** Odczyt paczek z Firestore jest domyślnie wyłączony; testy ścieżki REST włączają flagę. */
+async function withFirestorePacksFlag(run: () => Promise<void>) {
+  const previous = process.env.NEXT_PUBLIC_ENABLE_FIRESTORE_PACKS;
+  process.env.NEXT_PUBLIC_ENABLE_FIRESTORE_PACKS = 'true';
+  try {
+    await run();
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_ENABLE_FIRESTORE_PACKS;
+    else process.env.NEXT_PUBLIC_ENABLE_FIRESTORE_PACKS = previous;
+  }
+}
+
+test('defaultFetchPackFromFirestore: bez flagi nie wysyła żadnego żądania (brak 403 dla gości)', async () => {
+  await clearAllPackCache();
+  __resetFirestorePacksShortCircuitForTests();
+  const previousFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  (globalThis as { fetch: unknown }).fetch = (async () => {
+    fetchCalls += 1;
+    return new Response('forbidden', { status: 403 });
+  }) as typeof fetch;
+  try {
+    const service = createContentPackService({
+      getRemoteManifestVersion: async () => 2,
+      fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+    });
+    await assert.rejects(service.loadChapterPack('math_ch01'), /niedostępna/);
+    assert.equal(fetchCalls, 0);
+  } finally {
+    (globalThis as { fetch: unknown }).fetch = previousFetch;
+    __resetFirestorePacksShortCircuitForTests();
+  }
+});
+
+test('defaultFetchPackFromFirestore: REST czyta dokument (2 segmenty), a nie listę kolekcji content/packs/{id}', () =>
+  withFirestorePacksFlag(async () => {
+    await clearAllPackCache();
+    __resetFirestorePacksShortCircuitForTests();
+    const previousFetch = globalThis.fetch;
+    const urls: string[] = [];
+    (globalThis as { fetch: unknown }).fetch = (async (url: string) => {
+      urls.push(String(url));
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+    try {
+      const service = createContentPackService({
+        getRemoteManifestVersion: async () => 2,
+        fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+      });
+      await assert.rejects(service.loadChapterPack('math_ch01'), /niedostępna/);
+      assert.equal(urls.length, 1);
+      assert.match(urls[0], /\/documents\/content_packs\/math_ch01$/);
+      assert.doesNotMatch(urls[0], /content\/packs\//);
+    } finally {
+      (globalThis as { fetch: unknown }).fetch = previousFetch;
+      __resetFirestorePacksShortCircuitForTests();
+    }
+  }));
+
+test('defaultFetchPackFromFirestore: REST 403 wyłącza Firestore paczek do wygaśnięcia TTL', () =>
+  withFirestorePacksFlag(async () => {
   await clearAllPackCache();
   __resetFirestorePacksShortCircuitForTests();
   const previousFetch = globalThis.fetch;
@@ -475,9 +536,10 @@ test('defaultFetchPackFromFirestore: REST 403 wyłącza Firestore paczek do wyga
     (globalThis as { fetch: unknown }).fetch = previousFetch;
     __resetFirestorePacksShortCircuitForTests();
   }
-});
+}));
 
-test('defaultFetchPackFromFirestore: równoległe Promise.all przy 403 wykonuje dokładnie 1 odczyt (probe)', async () => {
+test('defaultFetchPackFromFirestore: równoległe Promise.all przy 403 wykonuje dokładnie 1 odczyt (probe)', () =>
+  withFirestorePacksFlag(async () => {
   await clearAllPackCache();
   __resetFirestorePacksShortCircuitForTests();
   const previousFetch = globalThis.fetch;
@@ -522,7 +584,7 @@ test('defaultFetchPackFromFirestore: równoległe Promise.all przy 403 wykonuje 
     (globalThis as { fetch: unknown }).fetch = previousFetch;
     __resetFirestorePacksShortCircuitForTests();
   }
-});
+}));
 
 test('cke_sheets_math i działy w różnych instancjach współdzielą jedną próbę przed 403', async () => {
   await clearAllPackCache();
@@ -753,4 +815,171 @@ test('syncContentManifest deduplikuje równoległe wywołania force i wraca do c
   const sheetsOffline = await service.loadCkeSheetsPack('math', true);
   assert.equal(sheetsOffline?.sheetCount, 1);
   assert.equal(sheetsOffline?.sheets[0]?.id, 'cke_e8_math_2025_maj_omap-100-2505');
+});
+
+// ============================================================================
+// INF-0001: statyczny CDN Vercela (`public/packs/*.json`) dla publicznych paczek
+// ============================================================================
+
+interface CdnHarness {
+  indexCalls: number;
+  packCalls: string[];
+  firestoreReads: string[];
+}
+
+function cdnService(
+  harness: CdnHarness,
+  options: {
+    now?: () => number;
+    index?: readonly string[] | null | (() => readonly string[] | null);
+    staticPack?: (packId: string) => unknown;
+    enabled?: boolean;
+    firestorePack?: (packId: string) => FirestorePackSnapshot | null;
+  } = {}
+) {
+  return createContentPackService({
+    now: options.now,
+    getRemoteManifestVersion: async () => null,
+    fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+    fetchPackFromFirestore: async (id) => {
+      harness.firestoreReads.push(id);
+      return options.firestorePack ? options.firestorePack(id) : null;
+    },
+    isStoragePacksEnabled: () => false,
+    isStaticCdnEnabled: () => options.enabled ?? true,
+    fetchStaticPackIndex: async () => {
+      harness.indexCalls += 1;
+      const index = options.index === undefined ? ['math_ch01'] : options.index;
+      return typeof index === 'function' ? index() : index;
+    },
+    fetchStaticPack: async (packId) => {
+      harness.packCalls.push(packId);
+      return options.staticPack ? options.staticPack(packId) : SAMPLE_PACK;
+    },
+  });
+}
+
+const newHarness = (): CdnHarness => ({ indexCalls: 0, packCalls: [], firestoreReads: [] });
+
+test('CDN: publiczna paczka działu ładuje się z /packs bez odczytu Firestore i trafia do cache', () =>
+  withSession(async (reload) => {
+    const h = newHarness();
+    assert.deepEqual(await cdnService(h).loadChapterPack('math_ch01'), SAMPLE_PACK);
+    assert.deepEqual(h.firestoreReads, []);
+    assert.deepEqual(h.packCalls, ['math_ch01']);
+    await reload();
+    assert.deepEqual(await cdnService(h).loadChapterPack('math_ch01'), SAMPLE_PACK);
+    assert.deepEqual(h.packCalls, ['math_ch01'], 'drugie wejście korzysta z cache (0 żądań)');
+  }));
+
+test('CDN: arkusze CKE (potencjalnie Pro) nigdy nie są pobierane z publicznego CDN', () =>
+  withSession(async () => {
+    const h = newHarness();
+    const service = cdnService(h, {
+      index: ['math_ch01', 'cke_sheets_math'],
+      firestorePack: (id) => (id === 'cke_sheets_math' ? { data: SAMPLE_SHEETS } : null),
+    });
+    assert.deepEqual(await service.loadCkeSheetsPack('math'), SAMPLE_SHEETS);
+    assert.deepEqual(h.packCalls, []);
+    assert.deepEqual(h.firestoreReads, ['cke_sheets_math']);
+  }));
+
+test('CDN: paczka spoza indeksu nie generuje żądania 404, tylko od razu przechodzi dalej', () =>
+  withSession(async () => {
+    const h = newHarness();
+    const service = cdnService(h, {
+      index: [],
+      firestorePack: () => ({ data: SAMPLE_PACK }),
+    });
+    assert.deepEqual(await service.loadChapterPack('math_ch01'), SAMPLE_PACK);
+    assert.deepEqual(h.packCalls, []);
+    assert.deepEqual(h.firestoreReads, ['math_ch01']);
+  }));
+
+test('CDN: brak indeksu (404) jest pamiętany 5 minut także po przeładowaniu', () =>
+  withSession(async (reload) => {
+    let now = 1000;
+    const h = newHarness();
+    const create = () => cdnService(h, { now: () => now, index: null });
+    await assert.rejects(create().loadChapterPack('math_ch01'), /niedostępna/);
+    await reload();
+    await assert.rejects(create().loadChapterPack('math_ch01'), /niedostępna/);
+    assert.equal(h.indexCalls, 1);
+    assert.deepEqual(h.packCalls, []);
+    now += 5 * 60_000;
+    await assert.rejects(create().loadChapterPack('math_ch01'), /niedostępna/);
+    assert.equal(h.indexCalls, 2);
+  }));
+
+test('CDN: 404 paczki daje cichy fallback do Firestore i blokadę ponowień na 5 minut', () =>
+  withSession(async (reload) => {
+    let now = 1000;
+    const h = newHarness();
+    const create = () =>
+      cdnService(h, {
+        now: () => now,
+        staticPack: () => null,
+        firestorePack: () => null,
+      });
+    await assert.rejects(create().loadChapterPack('math_ch01'), /niedostępna/);
+    await reload();
+    await assert.rejects(create().loadChapterPack('math_ch01'), /niedostępna/);
+    assert.deepEqual(h.packCalls, ['math_ch01']);
+    now += 5 * 60_000;
+    await assert.rejects(create().loadChapterPack('math_ch01'), /niedostępna/);
+    assert.deepEqual(h.packCalls, ['math_ch01', 'math_ch01']);
+  }));
+
+test('CDN: błąd sieci, uszkodzony JSON, obca paczka lub wersja starsza od manifestu => pominięcie CDN', () =>
+  withSession(async () => {
+    const cases: Array<() => unknown> = [
+      () => {
+        throw new Error('offline');
+      },
+      () => ({ hello: 'world' }),
+      () => ({ ...SAMPLE_PACK, packId: 'math_ch02' }),
+      () => ({ data: SAMPLE_PACK, contentManifestVersion: 1 }),
+    ];
+    for (const staticPack of cases) {
+      await clearAllPackCache();
+      __resetFirestorePacksShortCircuitForTests();
+      const h = newHarness();
+      const service = cdnService(h, {
+        staticPack,
+        firestorePack: () => ({ data: SAMPLE_PACK }),
+      });
+      assert.deepEqual(await service.loadChapterPack('math_ch01'), SAMPLE_PACK);
+      assert.deepEqual(h.firestoreReads, ['math_ch01']);
+    }
+  }));
+
+test('CDN: wyłączona flaga nie wykonuje żadnych żądań do /packs', () =>
+  withSession(async () => {
+    const h = newHarness();
+    const service = cdnService(h, {
+      enabled: false,
+      firestorePack: () => ({ data: SAMPLE_PACK }),
+    });
+    assert.deepEqual(await service.loadChapterPack('math_ch01'), SAMPLE_PACK);
+    assert.equal(h.indexCalls, 0);
+    assert.deepEqual(h.packCalls, []);
+  }));
+
+test('CDN: równoległe ładowania działów pobierają indeks dokładnie raz', () =>
+  withSession(async () => {
+    const h = newHarness();
+    const service = cdnService(h, { index: ['math_ch01'] });
+    await Promise.all([
+      service.loadChapterPack('math_ch01'),
+      service.prefetchSubjectPacks('math'),
+    ]);
+    assert.equal(h.indexCalls, 1);
+  }));
+
+test('isPublicStaticPackId dopuszcza tylko znane działy, bez arkuszy i znaków ścieżki', () => {
+  assert.equal(isPublicStaticPackId('math_ch01'), true);
+  assert.equal(isPublicStaticPackId('eng_ch06'), true);
+  assert.equal(isPublicStaticPackId('cke_sheets_math'), false);
+  assert.equal(isPublicStaticPackId('../math_ch01'), false);
+  assert.equal(isPublicStaticPackId('math_ch99'), false);
 });

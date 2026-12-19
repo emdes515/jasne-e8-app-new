@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { Sprout, Compass, Swords, Crown, Flame, Check } from 'lucide-react';
@@ -26,6 +26,7 @@ const RANK_ICON_MAP: Record<
 export function RankUpModal() {
   const { state, rankUpModalRank, dismissRankUpModal } = useAppState();
   const reducedMotion = useHydrationSafeReducedMotion();
+  const titleId = useId();
   const celebratedRankIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export function RankUpModal() {
           className="fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto px-3 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] touch-manipulation sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="Awans Rangi E8"
+          aria-labelledby={titleId}
         >
           <motion.div
             initial={reducedMotion ? false : { opacity: 0 }}
@@ -93,7 +94,7 @@ export function RankUpModal() {
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={reducedMotion ? { opacity: 0 } : { scale: 0.9, opacity: 0 }}
             transition={reducedMotion ? { duration: 0 } : SPRING_BOUNCY}
-            className="relative z-10 my-auto w-full max-w-md min-w-0 rounded-3xl border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] p-5 text-center space-y-5 shadow-[0_7px_0_0_var(--accent-primary-edge),0_20px_48px_-16px_rgba(0,0,0,0.55)] sm:p-8"
+            className="relative z-10 my-auto w-full max-w-md min-w-0 rounded-3xl border border-[var(--accent-primary)] bg-[var(--bg-surface)] p-5 text-center space-y-5 shadow-[0_2px_0_0_var(--accent-primary-edge),0_16px_40px_-16px_rgba(0,0,0,0.45)] sm:p-8"
           >
             <div className="flex justify-center">
               <LumiMascot
@@ -109,7 +110,7 @@ export function RankUpModal() {
               return (
                 <div
                   aria-hidden="true"
-                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)]"
+                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge)]"
                 >
                   <IconComp className="h-8 w-8" />
                 </div>
@@ -117,15 +118,14 @@ export function RankUpModal() {
             })()}
 
             <div className="min-w-0">
-              <span className="inline-flex items-center rounded-xl border border-[var(--accent-primary-edge)]/40 bg-[var(--accent-primary)]/14 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider font-display text-[var(--accent-text)]">
+              <p className="text-xs font-bold font-display text-[var(--accent-text)]">
                 Nowa ranga
-              </span>
-              <h2 className="mt-2 break-words text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
+              </p>
+              <h2 id={titleId} className="mt-1 break-words text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
                 {rankUpModalRank.name}
               </h2>
               <p className="mt-1.5 break-words text-sm text-[var(--text-secondary)]">
-                Przekroczyłeś próg {rankUpModalRank.minXp} XP! Twoja nowa
-                odznaka jest już widoczna w Profilu.
+                Próg {rankUpModalRank.minXp} XP osiągnięty. Nowa odznaka czeka w Profilu.
               </p>
             </div>
 
