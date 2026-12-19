@@ -109,6 +109,16 @@ interface PairTile {
   content: GameTileContent;
 }
 
+function formatWrongPairsMessage(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (count === 1) return '1 połączenie nie pasuje. Popraw je.';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} połączenia nie pasują. Popraw je.`;
+  }
+  return `${count} połączeń nie pasuje. Popraw je.`;
+}
+
 const WRONG_FLASH_MS = 900;
 
 export function PairConnectEngine({
@@ -329,7 +339,7 @@ export function PairConnectEngine({
     ]);
     flashWrong(
       wrongTileKeys,
-      `${wrong.length} ${wrong.length === 1 ? 'połączenie' : 'połączeń'} nie pasuje. Popraw je.`,
+      formatWrongPairsMessage(wrong.length),
       () => setConnections(correct)
     );
     finishIfComplete(correct);
@@ -369,7 +379,7 @@ export function PairConnectEngine({
           } ${position + 1}: ${tileAriaText}${
             isUsed ? ' (połączony)' : isWrong ? ' (błędne połączenie)' : isSelected ? ' (zaznaczony)' : ''
           }`}
-          className={`flex min-h-[50px] w-full min-w-0 touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-center text-sm font-bold [overflow-wrap:anywhere] ${
+          className={`flex min-h-[50px] w-full min-w-0 touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-center text-sm font-bold [overflow-wrap:anywhere] ${
             reducedMotion
               ? 'transition-none'
               : 'transition-[transform,box-shadow,border-color,background-color] duration-100'
@@ -377,10 +387,10 @@ export function PairConnectEngine({
             isUsed
               ? 'translate-y-px cursor-default border-[var(--success)] bg-[var(--success)]/15 text-[var(--text-primary)] shadow-[0_2px_0_0_var(--success-edge)]'
               : isWrong
-                ? 'cursor-not-allowed border-[var(--danger)] bg-[var(--danger)]/12 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--danger-edge)]'
+                ? 'cursor-not-allowed border-[var(--danger)] bg-[var(--danger)]/12 text-[var(--text-primary)] shadow-[0_2px_0_0_var(--danger-edge)]'
                 : isSelected
                   ? 'translate-y-px cursor-pointer border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--text-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
-                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] active:translate-y-0.5 active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                  : 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)] motion-safe:active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
           }`}
         >
           {connectionIndex !== null ? (
@@ -453,8 +463,8 @@ export function PairConnectEngine({
 
       {config.checkMode === 'instant' ? (
         <p className="mt-3 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
-          Dotknij kafelek z lewej, a następnie pasujący z prawej (lub odwrotnie).
-          {decoys.length > 0 && ' Uwaga: część kafelków nie pasuje do niczego. Nie łącz ich.'}
+          Wybierz kafelek z lewej i pasujący z prawej (albo odwrotnie).
+          {decoys.length > 0 && ' Uwaga: część kafelków to zmyłki i do niczego nie pasuje.'}
         </p>
       ) : (
         <div className="mt-3 flex justify-center">
