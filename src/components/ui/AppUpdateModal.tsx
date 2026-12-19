@@ -66,13 +66,13 @@ export function AppUpdateModal({ suppressed }: { suppressed: boolean }) {
         aria-labelledby="force-update-title"
         className="fixed inset-0 z-[160] bg-[var(--bg-canvas)]/95 backdrop-blur-sm flex items-center justify-center p-4"
       >
-        <div className="w-full max-w-md min-w-0 rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)] shadow-[0_6px_0_0_var(--accent-primary-edge),0_18px_44px_-18px_rgba(0,0,0,0.55)] p-6 text-center space-y-5">
+        <div className="w-full max-w-md min-w-0 rounded-3xl bg-[var(--bg-surface)] border border-[var(--accent-primary)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_18px_44px_-18px_rgba(0,0,0,0.55)] p-6 text-center space-y-5">
           <div className="flex justify-center">
             <LumiMascot mood="supportive" loadout={state.loadout} size="md" />
           </div>
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)]/15 px-3 py-1 text-xs font-extrabold font-display text-[var(--accent-text)]">
-              Wymagana aktualizacja {result.latestLabel ? `· ${result.latestLabel}` : ''}
+              Wymagana aktualizacja {result.latestLabel ? `(${result.latestLabel})` : ''}
             </span>
             <h2 id="force-update-title" className="text-xl font-extrabold font-display text-[var(--text-primary)]">
               {title}

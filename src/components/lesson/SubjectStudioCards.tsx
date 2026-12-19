@@ -22,7 +22,7 @@ import { EditorialText } from './EditorialText';
 export type StudioSubject = 'polish' | 'english';
 
 const LIP =
-  'shadow-[0_3px_0_0_var(--border-3d-edge)] motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
+  'shadow-[0_2px_0_0_var(--border-3d-edge)] motion-safe:active:translate-y-[1px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
 const PRESS =
   'cursor-pointer select-none touch-manipulation transition-[transform,box-shadow,border-color,background-color] duration-100 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]';
 
@@ -75,7 +75,7 @@ function ProgressPill({
       role="status"
       aria-live="polite"
       aria-label={`${label}: ${done} z ${total}`}
-      className={`shrink-0 rounded-full border-2 px-2.5 py-0.5 text-xs font-extrabold tabular-nums transition-colors motion-reduce:transition-none ${
+      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-extrabold tabular-nums transition-colors motion-reduce:transition-none ${
         complete
           ? 'border-[var(--success)] bg-[var(--success)]/12 text-[var(--success)]'
           : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-text)]'
@@ -142,7 +142,7 @@ export function CheckableCapsules({
                 role="checkbox"
                 aria-checked={isChecked}
                 onClick={() => toggle(index)}
-                className={`flex min-h-[48px] min-w-0 items-start gap-3 border-2 p-3.5 text-left text-sm text-[var(--text-primary)] sm:text-base ${PRESS} ${LIP} ${
+                className={`flex min-h-[48px] min-w-0 items-start gap-3 border p-3.5 text-left text-sm text-[var(--text-primary)] sm:text-base ${PRESS} ${LIP} ${
                   isEnglish
                     ? `max-w-[94%] ${
                         alignRight
@@ -152,7 +152,7 @@ export function CheckableCapsules({
                     : 'w-full rounded-2xl'
                 } ${
                   isChecked
-                    ? 'border-[var(--success)] bg-[var(--success)]/10 !shadow-[0_3px_0_0_var(--success-edge)]'
+                    ? 'border-[var(--success)] bg-[var(--success)]/10 !shadow-[0_2px_0_0_var(--success-edge)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-primary)]'
                 }`}
               >
@@ -180,8 +180,8 @@ export function CheckableCapsules({
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           <span>
             {isEnglish
-              ? 'Cały dialog rozumiesz — sprawdź zwroty.'
-              : 'Wszystko zaznaczone — sprawdź klucz CKE.'}
+              ? 'Cały dialog rozumiesz. Sprawdź zwroty.'
+              : 'Wszystko zaznaczone. Sprawdź klucz CKE.'}
           </span>
         </p>
       )}
@@ -221,7 +221,7 @@ function RevealCard({
       className="min-w-0 space-y-2 border-t border-dashed border-[var(--border-subtle)] px-3.5 pb-3.5 pt-3"
     >
       {!isEnglish && item.latex && (
-        <div className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent-primary)] bg-[var(--bg-canvas)] px-3.5 py-3 text-sm leading-relaxed text-[var(--text-primary)] sm:text-[15px]">
+        <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--accent-primary)] bg-[var(--bg-canvas)] px-3.5 py-3 text-sm leading-relaxed text-[var(--text-primary)] sm:text-[15px]">
           <EditorialText text={item.latex} />
         </div>
       )}
@@ -238,7 +238,7 @@ function RevealCard({
 
   return (
     <div
-      className={`min-w-0 overflow-hidden rounded-2xl border-2 bg-[var(--bg-elevated)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[box-shadow,border-color] duration-100 motion-reduce:transition-none ${
+      className={`min-w-0 overflow-hidden rounded-2xl border bg-[var(--bg-elevated)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[box-shadow,border-color] duration-100 motion-reduce:transition-none ${
         open ? 'border-[var(--accent-primary)]' : 'border-[var(--border-subtle)]'
       }`}
     >
@@ -248,7 +248,7 @@ function RevealCard({
             <Quote className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="min-w-0 [overflow-wrap:anywhere]">{item.name}</span>
           </div>
-          <div className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent-primary)] bg-[var(--bg-canvas)] px-3.5 py-3 text-base font-bold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] sm:text-lg">
+          <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--accent-primary)] bg-[var(--bg-canvas)] px-3.5 py-3 text-base font-bold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] sm:text-lg">
             <EditorialText text={item.latex} />
           </div>
         </div>
@@ -367,7 +367,7 @@ export function ContrastDuel({
     <div className="grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-2">
       <section
         aria-label={labels.wrong}
-        className="min-w-0 space-y-2.5 rounded-2xl border-2 border-[var(--danger)] bg-[var(--danger)]/10 p-4 shadow-[0_3px_0_0_var(--danger)]"
+        className="min-w-0 space-y-2.5 rounded-2xl border border-[var(--danger)]/55 bg-[var(--danger)]/8 p-4 shadow-[0_2px_0_0_color-mix(in_srgb,var(--danger)_45%,transparent),0_10px_24px_-18px_rgba(0,0,0,0.45)]"
       >
         <div className="flex items-center gap-2 text-xs font-extrabold font-display uppercase tracking-wide text-[var(--danger)]">
           <XCircle className="size-5 shrink-0" aria-hidden="true" />
@@ -376,7 +376,7 @@ export function ContrastDuel({
         <p className="text-sm font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]">
           {trap.wrongTitle}
         </p>
-        <div className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-[var(--danger)] bg-[var(--bg-canvas)] p-3 text-left text-sm leading-relaxed text-[var(--text-primary)] [overflow-wrap:anywhere]">
+        <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--danger)] bg-[var(--bg-canvas)] p-3 text-left text-sm leading-relaxed text-[var(--text-primary)] [overflow-wrap:anywhere]">
           <EditorialText text={trap.wrongMath} />
         </div>
         <p className="text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
@@ -386,7 +386,7 @@ export function ContrastDuel({
 
       <section
         aria-label={labels.right}
-        className="min-w-0 space-y-2.5 rounded-2xl border-2 border-[var(--success)] bg-[var(--success)]/10 p-4 shadow-[0_3px_0_0_var(--success)]"
+        className="min-w-0 space-y-2.5 rounded-2xl border border-[var(--success)]/55 bg-[var(--success)]/8 p-4 shadow-[0_2px_0_0_color-mix(in_srgb,var(--success)_45%,transparent),0_10px_24px_-18px_rgba(0,0,0,0.45)]"
       >
         <div className="flex items-center gap-2 text-xs font-extrabold font-display uppercase tracking-wide text-[var(--success)]">
           <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />
@@ -395,7 +395,7 @@ export function ContrastDuel({
         <p className="text-sm font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]">
           {trap.rightTitle}
         </p>
-        <div className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-[var(--success)] bg-[var(--bg-canvas)] p-3 text-left text-sm leading-relaxed text-[var(--text-primary)] [overflow-wrap:anywhere]">
+        <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--success)] bg-[var(--bg-canvas)] p-3 text-left text-sm leading-relaxed text-[var(--text-primary)] [overflow-wrap:anywhere]">
           <EditorialText text={trap.rightMath} />
         </div>
         <p className="text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">

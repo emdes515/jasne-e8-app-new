@@ -346,11 +346,35 @@ export function AppShell() {
 
     const transition = animate(
       mainScope.current,
-      { opacity: [0.85, 1], transform: ['translateY(6px)', 'none'] },
-      { duration: 0.15, ease: 'easeOut' }
+      { opacity: [0.4, 1], transform: ['translateY(4px)', 'none'] },
+      { duration: 0.14, ease: 'easeOut' }
     );
     return () => transition.cancel();
   }, [activeTab, animate, focusMode, mainScope, prefersReduced]);
+
+  // Cicha rozgrzewka chunków głównych zakładek, żeby pierwsze przełączenie nie pokazywało loadera.
+  useEffect(() => {
+    if (!hydrated || typeof navigator === 'undefined') return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+
+    const warmUp = () => {
+      void Promise.allSettled([
+        import('../learn/LearnPathView'),
+        import('../games/GamesHubView'),
+        import('../vault/VaultView'),
+        import('../exam/ExamLobbyView'),
+        import('../profile/ProfileShopView'),
+      ]);
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(warmUp, { timeout: 4000 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timerId = window.setTimeout(warmUp, 1500);
+    return () => window.clearTimeout(timerId);
+  }, [hydrated]);
 
   // Wykrywa nowe odznaki E8 odblokowane w trakcie sesji (bez fałszywych toastów po starcie/logowaniu)
   useEffect(() => {
