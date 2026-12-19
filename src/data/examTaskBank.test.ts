@@ -70,3 +70,23 @@ test('Tydzień misji zaczyna się w poniedziałek i ignoruje przyszłe podejści
   assert.deepEqual(goals.map(goal => goal.current), [2, 1]);
   assert.ok(getWeeklyExamGoals('2026-12-21', history).every(goal => !goal.current));
 });
+
+test('Pula ćwiczeń zawiera cztery zadania dowodowe E8 z trzema krótkimi wskazówkami', () => {
+  const proofs = MATH_PRACTICE_TASKS.filter(t => t.openKind === 'open_proof');
+  assert.deepEqual(proofs.map(t => t.id).sort(), [
+    'math_practice_dowod_kolejne',
+    'math_practice_dowod_nieparzysta',
+    'math_practice_dowod_prostokat',
+    'math_practice_dowod_rownoramienny',
+  ]);
+  for (const task of proofs) {
+    assert.equal(task.type, 'open');
+    assert.equal(task.maxPoints, 2);
+    assert.equal(task.origin?.kind, 'jasne_original');
+    assert.equal(task.hints.length, 3, task.id);
+    assert.match(task.prompt, /Wykaż|Uzasadnij/);
+    assert.match(task.prompt, /Zapisz uzasadnienie\.$/);
+    assert.doesNotMatch(task.prompt + task.explanation + task.hints.join(''),
+      /[\p{Extended_Pictographic}\u2013\u2014\u2022]/u);
+  }
+});

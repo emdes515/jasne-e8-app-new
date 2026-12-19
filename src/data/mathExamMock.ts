@@ -127,9 +127,11 @@ type PracticeSeed = Pick<TaskDefinition, 'prompt' | 'topicTag' | 'hints' | 'expl
   answer: string;
   choices?: [string, string, string, string];
   keywords?: string[];
+  /** Zadanie dowodowe CKE: ocena za tok rozumowania, nie za wynik liczbowy. */
+  proof?: boolean;
 };
 
-function practiceTask({ answer, choices, keywords, ...seed }: PracticeSeed): TaskDefinition {
+function practiceTask({ answer, choices, keywords, proof, ...seed }: PracticeSeed): TaskDefinition {
   const base = {
     ...seed,
     subjectId: 'math',
@@ -142,9 +144,9 @@ function practiceTask({ answer, choices, keywords, ...seed }: PracticeSeed): Tas
   if (keywords) {
     return {
       ...base,
-      prompt: `${seed.prompt} Zapisz obliczenia.`,
+      prompt: `${seed.prompt} ${proof ? 'Zapisz uzasadnienie.' : 'Zapisz obliczenia.'}`,
       type: 'open',
-      openKind: 'open_calculation',
+      openKind: proof ? 'open_proof' : 'open_calculation',
       maxPoints: 2,
       correctAnswer: answer,
       rubric: { keywords: [...keywords, answer], expectedResult: answer, resultOnly: false },
@@ -232,6 +234,17 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     answer: '30',
     explanation: 'Drugiego dnia turyści przeszli połowę tego, co zostało po pierwszym dniu. Druga połowa to 9 km, więc drugiego dnia też przeszli 9 km. Po pierwszym dniu zostało więc 9 + 9 = 18 km. Pierwszego dnia przeszli 2/5 trasy, czyli zostało 1 − 2/5 = 3/5 trasy. Skoro 3/5 trasy to 18 km, to 1/5 trasy to 18 : 3 = 6 km. Cała trasa to 5 · 6 = 30 km.',
     hints: ['Zacznij od końca: 9 km to druga połowa tego, co zostało po pierwszym dniu.', 'Po pierwszym dniu zostało 18 km. To 3/5 trasy, bo 1 − 2/5 = 3/5.', 'Skoro 3/5 trasy to 18 km, policz, ile kilometrów to 1/5, a potem 5/5.'],
+  }),
+  practiceTask({
+    id: 'math_practice_dowod_kolejne',
+    chapterId: 'math_ch01',
+    topicTag: 'Dowód: suma kolejnych liczb',
+    prompt: 'Wykaż, że suma trzech kolejnych liczb całkowitych jest podzielna przez 3.',
+    keywords: ['n', 'n + 1', 'n + 2', '3n + 3', 'podzielna'],
+    answer: '3(n + 1)',
+    proof: true,
+    explanation: 'Oznaczmy najmniejszą liczbę przez $n$, gdzie $n$ jest liczbą całkowitą. Kolejne liczby to $n+1$ i $n+2$. Ich suma: $n+(n+1)+(n+2)=3n+3=3(n+1)$. Liczba $n+1$ jest całkowita, więc suma jest wielokrotnością liczby $3$.',
+    hints: ['Oznacz najmniejszą liczbę literą n i zapisz dwie następne.', 'Dodaj trzy wyrażenia i wyłącz 3 przed nawias.', 'Zapisz wniosek: n + 1 jest liczbą całkowitą, więc suma dzieli się przez 3.'],
   }),
   practiceTask({
     id: 'math_practice_iloraz',
@@ -389,6 +402,17 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     hints: ['Obie osoby starzeją się w tym samym tempie.', 'Do obu liczb dodaj x.', 'Podwój cały przyszły wiek córki.'],
   }),
   practiceTask({
+    id: 'math_practice_dowod_nieparzysta',
+    chapterId: 'math_ch03',
+    topicTag: 'Dowód: kwadrat liczby nieparzystej',
+    prompt: 'Wykaż, że jeśli od kwadratu liczby nieparzystej odejmiesz 1, otrzymasz liczbę podzielną przez 4.',
+    keywords: ['2k + 1', '4k^2', '4k', '4', 'podzielna'],
+    answer: '4(k^2 + k)',
+    proof: true,
+    explanation: 'Każdą liczbę nieparzystą można zapisać jako $2k+1$, gdzie $k$ jest liczbą całkowitą. Wtedy $(2k+1)^2-1=4k^2+4k+1-1=4k^2+4k=4(k^2+k)$. Liczba $k^2+k$ jest całkowita, więc wynik jest wielokrotnością liczby $4$.',
+    hints: ['Zapisz liczbę nieparzystą jako 2k + 1.', 'Podnieś wyrażenie do kwadratu i odejmij 1.', 'Wyłącz 4 przed nawias i zapisz wniosek o podzielności.'],
+  }),
+  practiceTask({
     id: 'math_practice_katy',
     chapterId: 'math_ch04',
     topicTag: 'Kąty trójkąta',
@@ -467,6 +491,17 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     hints: ['Poprowadź wysokość na podstawę.', 'Wykorzystaj połowę podstawy w twierdzeniu Pitagorasa.', 'Pomnóż podstawę przez wysokość i podziel przez dwa.'],
   }),
   practiceTask({
+    id: 'math_practice_dowod_rownoramienny',
+    chapterId: 'math_ch04',
+    topicTag: 'Dowód: kąty trójkąta równoramiennego',
+    prompt: 'W trójkącie ABC boki AC i BC mają równe długości. Kąt ACB jest dwa razy większy od kąta CAB. Wykaż, że trójkąt ABC jest prostokątny.',
+    keywords: ['α', '2α', '4α', '180', '45', '90'],
+    answer: 'kąt ACB = 90°',
+    proof: true,
+    explanation: 'Trójkąt jest równoramienny, więc kąty przy podstawie AB są równe. Oznaczmy każdy z nich przez α. Wtedy kąt ACB ma 2α. Suma kątów trójkąta: α + α + 2α = 180°, czyli 4α = 180° i α = 45°. Kąt ACB ma 2 · 45° = 90°, więc trójkąt ABC jest prostokątny.',
+    hints: ['Kąty przy podstawie AB są równe. Oznacz każdy z nich literą α.', 'Zapisz sumę kątów trójkąta jako równanie z α.', 'Oblicz α, a potem miarę kąta ACB.'],
+  }),
+  practiceTask({
     id: 'math_practice_trapez',
     chapterId: 'math_ch05',
     topicTag: 'Pole trapezu',
@@ -503,6 +538,17 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     answer: '144',
     explanation: 'Suma sąsiednich boków to 25 cm. Drugi bok ma 16 cm. Pole to 9 · 16 = 144 cm².',
     hints: ['Podziel obwód przez dwa.', 'Odejmij długość znanego boku.', 'Pomnóż długości sąsiednich boków.'],
+  }),
+  practiceTask({
+    id: 'math_practice_dowod_prostokat',
+    chapterId: 'math_ch05',
+    topicTag: 'Dowód: przekątne prostokąta',
+    prompt: 'Przekątne prostokąta ABCD przecinają się w punkcie S. Wykaż, że trójkąt ABS jest równoramienny.',
+    keywords: ['przekątne', 'równe', 'połowy', 'AS', 'BS'],
+    answer: 'AS = BS',
+    proof: true,
+    explanation: 'Przekątne prostokąta mają równe długości: AC = BD. Przekątne dzielą się w punkcie S na połowy, więc AS = AC : 2 oraz BS = BD : 2. Skoro AC = BD, to AS = BS. Trójkąt ABS ma dwa boki równej długości, więc jest równoramienny.',
+    hints: ['Jakie długości mają przekątne prostokąta?', 'W którym miejscu punkt S dzieli każdą przekątną?', 'Porównaj długości odcinków AS i BS.'],
   }),
   practiceTask({
     id: 'math_practice_skala',
