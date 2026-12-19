@@ -316,6 +316,9 @@ export function MascotDressingRoom({ catalog }: { catalog: ShopItemDefinition[] 
             <div className="text-2xl font-extrabold font-display text-[var(--accent-text)] tabular-nums">
               <CountUpNumber value={state.coins} durationMs={500} />
             </div>
+            <span className="text-[11px] text-[var(--text-secondary)]">
+              monet
+            </span>
           </div>
         </div>
       </section>

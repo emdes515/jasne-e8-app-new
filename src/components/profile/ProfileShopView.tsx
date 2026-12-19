@@ -517,7 +517,7 @@ export function ProfileShopView() {
                       className="w-4 h-4 text-[var(--info-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Free</span>
+                    <span>Free: 0 zł</span>
                   </div>
                   <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
                     <li className="flex gap-1.5">
