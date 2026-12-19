@@ -2,21 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   CheckCircle2,
   Circle,
   Flame,
   Gamepad2,
   Lock,
-  Lightbulb,
   Play,
   Target,
+  Timer,
   Trophy,
-  Zap,
 } from 'lucide-react';
 import { isLessonFreeToOpen, useAppState } from '../../context/AppStateContext';
 import { getLessonAttempt } from '../../data/mathLessonMock';
 import { computeDailyGoalProgress } from '../../lib/gamification';
+import { triggerHaptic } from '../../lib/haptics';
 import { getLumiCompanionMessage } from '../../lib/lumiCopy';
 import { getWarsawPlayerDay } from '../../lib/playerDay';
 import { contentRegistry, useSubjectContent } from '../../services/content/contentRegistry';
@@ -86,6 +85,31 @@ const CHAPTER_SHORT_LABEL: Record<string, string> = {
   eng_ch05: 'Czytanie',
   eng_ch06: 'Reakcje',
 };
+
+/**
+ * Akcent przedmiotu dla karty „Następny krok” (ta sama konwencja co onboarding:
+ * matematyka żółta, polski różowa, angielski zielona).
+ */
+const SUBJECT_TONE: Record<SubjectId, string> = {
+  math: '[--subj:var(--accent-primary)] [--subj-edge:var(--accent-primary-edge)] [--subj-text:var(--accent-text)]',
+  polish: '[--subj:var(--danger)] [--subj-edge:var(--danger-edge)] [--subj-text:var(--danger-text)]',
+  english: '[--subj:var(--success)] [--subj-edge:var(--success-edge)] [--subj-text:var(--success-text)]',
+};
+
+/**
+ * Wspólny język Tactile 3D ekranu Start: obrys 2 px, twarda dolna krawędź
+ * i miękki cień otoczenia. Kolory krawędzi i cienia zależą od motywu
+ * (zmienne `--start-edge` i `--start-ambient` ustawiane na korzeniu widoku).
+ */
+const PANEL = 'rounded-[22px] bg-[var(--bg-surface)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_5px_0_0_var(--start-edge,var(--border-3d-edge)),0_18px_30px_-20px_var(--start-ambient,rgb(0_0_0/0.45))]';
+const ICON_TILE = 'grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--bg-elevated)] text-[var(--accent-text)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_3px_0_0_var(--start-edge,var(--border-3d-edge))]';
+const SECTION_TITLE =
+  'font-display text-base sm:text-lg font-extrabold tracking-[-0.015em] text-[var(--text-primary)]';
+const QUICK_TILE = 'grid w-full min-h-[64px] grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 rounded-2xl bg-[var(--bg-surface)] px-3 py-2.5 text-left touch-manipulation select-none cursor-pointer shadow-[inset_0_0_0_2px_var(--border-subtle),0_4px_0_0_var(--start-edge,var(--border-3d-edge))] transition-[background-color,box-shadow,translate] duration-100 hover:bg-[var(--bg-elevated)] active:translate-y-[3px] active:shadow-[inset_0_0_0_2px_var(--border-subtle),0_1px_0_0_var(--start-edge,var(--border-3d-edge))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0';
+const CHUNKY_TRACK =
+  'h-3 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),inset_0_2px_3px_rgb(0_0_0/0.22)]';
+const CHUNKY_FILL =
+  'h-full rounded-full shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.16),inset_0_2px_0_0_rgb(255_255_255/0.32)] transition-[width] duration-500 motion-reduce:transition-none';
 
 /** Zamienia kropkę rozdzielającą człony opisu na przecinek. Znak mnożenia (`2 · 3`, `a · b`) zostaje. */
 function formatLessonSubtitle(subtitle: string): string {
@@ -186,16 +210,16 @@ export function StartView({
           : 'Następny krok';
 
   const lumiHeroCue = !hasSubjectLesson
-    ? 'Lumi: Dobieram Ci kolejny krok'
+    ? 'Dobieram Ci kolejny krok'
     : requiresAccount
-      ? 'Lumi: Załóż konto i odblokuj dział'
+      ? 'Załóż konto i odblokuj dział'
       : hasPausedTasks && !hasPausedTheory
-        ? 'Lumi: Wracasz dokładnie do zadania'
+        ? 'Wracasz dokładnie do zadania'
         : hasPausedTheory
-          ? 'Lumi: Karty teorii czekają na finał'
+          ? 'Karty teorii czekają na finał'
           : completed
-            ? 'Lumi: Czas na szybką powtórkę'
-            : 'Lumi: Jeden krok na dziś wystarczy';
+            ? 'Czas na szybką powtórkę'
+            : 'Jeden krok na dziś wystarczy';
 
   const heroCtaLabel = !hasSubjectLesson
     ? subjectContentLoading
@@ -205,10 +229,16 @@ export function StartView({
       ? 'Odblokuj lekcję'
       : lessonAction;
 
+  /** Dźwięk i haptyka dotknięcia dla skrótów ekranu Start. */
+  const tapFeedback = () => {
+    playSound('tap');
+    triggerHaptic('tap');
+  };
+
   const handleHeroPrimaryAction = () => {
     if (!hasSubjectLesson) {
       if (subjectContentLoading) return;
-      playSound('tap');
+      tapFeedback();
       if (onNavigateLearn && fallbackChapter) {
         onNavigateLearn(fallbackChapter.chapterId);
       } else {
@@ -217,6 +247,7 @@ export function StartView({
       return;
     }
 
+    triggerHaptic('tap');
     resumeOrOpenLesson({
       lessonId: lesson.id,
       hearts: state.hearts,
@@ -233,12 +264,12 @@ export function StartView({
       handleOpenMathGames();
       return;
     }
-    playSound('tap');
+    tapFeedback();
     setActiveTab(destination);
   };
 
   const handleOpenMathGames = () => {
-    playSound('tap');
+    tapFeedback();
     if (onOpenGames) {
       onOpenGames(
         { mode: 'catalog', sourceTab: 'start' },
@@ -330,7 +361,7 @@ export function StartView({
     chapterId: string,
     nextLesson: LessonDefinition | undefined
   ) => {
-    playSound('tap');
+    tapFeedback();
     try {
       window.localStorage.setItem(
         `jasne-e8:selected-chapter:${state.activeSubject}`,
@@ -366,74 +397,73 @@ export function StartView({
     });
   };
 
+  const openTab = (tab: 'vault' | 'exam' | 'ranking' | 'requirements') => {
+    triggerHaptic('tap');
+    setActiveTab(tab);
+  };
+
+  const activityStats = [
+    {
+      label: 'Gry',
+      value: String(gamesToday),
+      icon: <Gamepad2 size={15} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />,
+    },
+    {
+      label: 'Zadania',
+      value: String(state.dailyTasksChecked),
+      icon: <CheckCircle2 size={15} className="shrink-0 text-[var(--success-text)]" aria-hidden="true" />,
+    },
+    {
+      label: 'Wyzwania',
+      value: `${challengesDoneToday}/${state.dailyChallenges.length}`,
+      icon: <Trophy size={15} className="shrink-0 text-[var(--accent-text)]" aria-hidden="true" />,
+    },
+  ];
+
+  const goalPercent = Math.min(100, Math.max(0, goal.percent));
+  const goalDone = goal.percent >= 100;
+
   return (
-    <div className="space-y-4 lg:space-y-4">
-      <header className={playWelcome ? 'welcome-header welcome-entrance' : 'welcome-header'}>
-        <div className="min-w-0 space-y-1.5">
-          <JasneLogo
-            size="sm"
-            animated="subtle"
-            interactive
-            onClick={() => playSound('tap')}
-            className="lg:hidden mb-0.5"
-          />
-          <h1 className="page-heading [overflow-wrap:anywhere]">
-            {state.totalTasksSolved > 0 ? 'Miło Cię widzieć' : 'Cześć'}, {state.nickname}!
-          </h1>
-          {/* Speech bubble visible on mobile/tablet where Lumi sits in this header (on >=1440px Lumi + speech bubble live in DesktopCompanionPanel) */}
-          <p className="min-[1440px]:hidden inline-block rounded-2xl rounded-tl-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] leading-snug max-w-md">
-            {lumiBanner.message}
-          </p>
-        </div>
-        <div className="welcome-orbit min-[1440px]:hidden" aria-hidden="true">
-          <span className="welcome-track" />
-          <Zap aria-hidden="true" className="welcome-spark h-4 w-4" />
-          <LumiMascot
-            mood={lumiBanner.mood}
-            loadout={state.loadout}
-            size="sm"
-          />
-        </div>
+    <div className="flex flex-col gap-4 min-[390px]:gap-5 sm:gap-6 [--start-edge:var(--border-3d-edge)] [--start-ambient:rgb(92_74_24/0.2)] dark:[--start-edge:color-mix(in_srgb,var(--border-subtle)_72%,var(--bg-canvas))] dark:[--start-ambient:rgb(0_0_0/0.6)]">
+      <header className="min-w-0 space-y-1">
+        <JasneLogo
+          size="sm"
+          animated="subtle"
+          interactive
+          onClick={() => playSound('tap')}
+          className="lg:hidden"
+        />
+        <h1 className="page-heading [overflow-wrap:anywhere]">
+          {state.totalTasksSolved > 0 ? 'Miło Cię widzieć' : 'Cześć'}, {state.nickname}!
+        </h1>
       </header>
 
-      {/* Tier 1: Jedyny główny Hero następnego kroku (Tactile 3D, nad linią zgięcia na 320x568 i 390x844) */}
+      {/* Tier 1: bilet „Następny krok”. Jedyny dominujący element i jedyny główny CTA nad linią zgięcia. */}
       <section
         aria-labelledby="start-lesson"
         data-subject={state.activeSubject}
-        className="relative overflow-hidden rounded-[22px] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--accent-primary)_68%,var(--border-subtle)),0_5px_0_0_color-mix(in_srgb,var(--accent-primary-edge)_82%,var(--border-3d-edge)),0_14px_28px_-12px_color-mix(in_srgb,var(--accent-primary)_26%,transparent)]"
+        className={`relative -mt-1 overflow-hidden rounded-[26px] ${SUBJECT_TONE[state.activeSubject]} bg-[linear-gradient(180deg,color-mix(in_srgb,var(--subj)_14%,var(--bg-surface))_0%,var(--bg-surface)_62%)] shadow-[inset_0_0_0_2px_var(--subj),inset_0_4px_0_0_rgb(255_255_255/0.07),0_8px_0_0_var(--subj-edge),0_26px_40px_-22px_color-mix(in_srgb,var(--subj)_60%,transparent)] ${
+          playWelcome ? 'welcome-entrance' : ''
+        }`}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_85%_at_95%_0%,color-mix(in_srgb,var(--accent-primary)_16%,transparent),transparent_62%)]"
-        />
-
-        <div className="relative z-10 grid gap-3.5 sm:gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,33%)] sm:items-center">
-          <div className="study-board study-lesson-art hidden sm:flex min-h-28 items-center justify-center sm:order-last sm:self-stretch" aria-hidden="true">
-            <span className="study-board-mark">{boardMarks[0]}</span>
-            <span className="study-lesson-symbol" aria-hidden="true">{boardMarks[1]}</span>
-            <span className="study-board-mark">{boardMarks[2]}</span>
-          </div>
-
+        <div className="grid gap-4 p-3.5 min-[390px]:p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,34%)] sm:gap-6 sm:p-6">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <SubjectBadgeSvg subject={state.activeSubject} size={24} className="shrink-0" />
-                <span className="text-xs font-extrabold font-display text-[var(--text-primary)] truncate">
-                  <span className="min-[360px]:hidden">{subjectShortLabel}</span>
-                  <span className="hidden min-[360px]:inline">{subjectFullLabel}</span>
-                </span>
-                <span className="text-xs font-semibold text-[var(--text-secondary)] truncate">
-                  {heroChapterLabel}
-                </span>
-              </div>
-
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-canvas)]/70 py-1 pl-1 pr-2.5 text-xs font-extrabold font-display text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]">
+                <SubjectBadgeSvg subject={state.activeSubject} size={22} className="shrink-0" />
+                <span className="min-[360px]:hidden">{subjectShortLabel}</span>
+                <span className="hidden min-[360px]:inline">{subjectFullLabel}</span>
+              </span>
+              <span className="inline-flex min-w-0 items-center rounded-xl px-2 py-1 text-xs font-bold text-[var(--text-secondary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]">
+                <span className="truncate">{heroChapterLabel}</span>
+              </span>
               <span
-                className={`shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-extrabold font-display ${
+                className={`ml-auto shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-extrabold font-display ${
                   completed
-                    ? 'bg-[var(--success)]/15 text-[var(--success-text)]'
+                    ? 'bg-[var(--success)]/15 text-[var(--success-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--success)_55%,transparent)]'
                     : requiresAccount || !hasSubjectLesson
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-                      : 'bg-[var(--accent-primary)]/18 text-[var(--accent-text)]'
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]'
+                      : 'bg-[color-mix(in_srgb,var(--subj)_20%,transparent)] text-[var(--subj-text)] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--subj)_60%,transparent)]'
                 }`}
               >
                 {heroStatusBadge}
@@ -442,46 +472,76 @@ export function StartView({
 
             <h2
               id="start-lesson"
-              className="mt-2.5 font-display text-lg min-[390px]:text-xl sm:text-2xl font-extrabold tracking-tight text-pretty text-[var(--text-primary)] [overflow-wrap:anywhere]"
+              className="mt-3 font-display text-[1.3125rem] leading-[1.18] min-[390px]:text-[1.4375rem] sm:text-[1.75rem] font-extrabold tracking-[-0.025em] text-balance text-[var(--text-primary)] [overflow-wrap:anywhere]"
             >
               {heroTitle}
             </h2>
 
-            <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-snug line-clamp-2">
+            <p className="mt-1 text-sm leading-snug text-[var(--text-secondary)] line-clamp-2">
               {heroSubtitle}
             </p>
 
-            <p className="mt-2 flex items-start gap-1.5 text-[11px] sm:text-xs font-bold text-[var(--accent-text)] leading-snug">
-              <Lightbulb size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{lumiHeroCue}</span>
-            </p>
-
-            <TactileButton
-              id="start-next-step-cta"
-              variant="primary"
-              size="md"
-              disabled={!hasSubjectLesson && subjectContentLoading}
-              onClick={handleHeroPrimaryAction}
-              className="mt-3.5 w-full sm:w-auto"
-            >
-              {requiresAccount ? (
-                <Lock size={17} aria-hidden="true" />
-              ) : (
-                <Play size={17} aria-hidden="true" />
-              )}
-              <span>{heroCtaLabel}</span>
-            </TactileButton>
+            {/* Lumi jako postać z dialogu gry: krótka wskazówka zamiast akapitu. */}
+            <div className="mt-3 min-[390px]:mt-3.5 flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="welcome-orbit size-12 min-[390px]:size-14 shrink-0 overflow-hidden rounded-2xl bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--subj)_60%,transparent),0_3px_0_0_var(--subj-edge)]"
+              >
+                <LumiMascot mood={lumiBanner.mood} loadout={state.loadout} size="xs" />
+              </span>
+              <p className="min-w-0 rounded-2xl rounded-bl-md bg-[var(--bg-elevated)] px-2.5 py-2 text-xs min-[390px]:px-3 min-[390px]:text-[13px] font-bold leading-snug text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)] min-[1440px]:rounded-bl-2xl [overflow-wrap:anywhere]">
+                <span className="sr-only">Lumi: </span>
+                {lumiHeroCue}
+              </p>
+            </div>
           </div>
+
+          <div
+            className="study-board study-lesson-art hidden sm:flex min-h-32 items-center justify-center sm:self-stretch"
+            aria-hidden="true"
+          >
+            <span className="study-board-mark">{boardMarks[0]}</span>
+            <span className="study-lesson-symbol">{boardMarks[1]}</span>
+            <span className="study-board-mark">{boardMarks[2]}</span>
+          </div>
+        </div>
+
+        {/* Odcinek biletu: linia perforacji oddziela informację od akcji. */}
+        <div className="relative border-t-2 border-dashed border-[color-mix(in_srgb,var(--subj)_45%,transparent)] px-3.5 pt-3.5 pb-4 min-[390px]:px-4 min-[390px]:pt-4 min-[390px]:pb-5 sm:px-6 sm:pb-6">
+          <span
+            aria-hidden="true"
+            className="absolute -top-3 -left-3 size-6 rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_var(--subj)]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -top-3 -right-3 size-6 rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_var(--subj)]"
+          />
+          <TactileButton
+            id="start-next-step-cta"
+            variant="primary"
+            size="lg"
+            disabled={!hasSubjectLesson && subjectContentLoading}
+            onClick={handleHeroPrimaryAction}
+            className="w-full sm:w-auto sm:min-w-[16rem]"
+          >
+            {requiresAccount ? (
+              <Lock size={19} strokeWidth={2.5} aria-hidden="true" />
+            ) : (
+              <Play size={19} strokeWidth={2.5} className="fill-current" aria-hidden="true" />
+            )}
+            <span>{heroCtaLabel}</span>
+          </TactileButton>
         </div>
       </section>
 
-      {/* Tier 2: Lekki pasek telemetrii (zegar E8 + aktywność z dziś, bez ciężkiego boksa) */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      {/* Tier 2: telemetria. Zegar E8 i licznik dnia w jednym rzędzie HUD. */}
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] sm:items-center">
         <ExamCountdownCard
           variant="compact"
           subjectId={state.activeSubject}
           examDateIso={liveOps?.examDateIso}
           onOpenExam={() => {
+            triggerHaptic('tap');
             playSound('tap');
             setActiveTab('exam');
           }}
@@ -490,75 +550,107 @@ export function StartView({
         <div
           role="region"
           aria-label="Podsumowanie dzisiejszej aktywności"
-          className="flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]"
+          className={`grid grid-cols-3 divide-x-2 divide-[var(--border-subtle)] ${PANEL}`}
         >
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)]/65 px-2.5 py-1.5 text-[var(--text-primary)]">
-            <Gamepad2 size={13} className="text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-            <span>Gry: {gamesToday}</span>
-          </span>
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)]/65 px-2.5 py-1.5 text-[var(--text-primary)]">
-            <CheckCircle2 size={13} className="text-[var(--success-text)] shrink-0" aria-hidden="true" />
-            <span>Zadania: {state.dailyTasksChecked}</span>
-          </span>
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)]/80 bg-[var(--bg-elevated)]/65 px-2.5 py-1.5 text-[var(--text-primary)]">
-            <Trophy size={13} className="text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-            <span>Wyzwania: {challengesDoneToday}/{state.dailyChallenges.length}</span>
-          </span>
+          {activityStats.map((stat) => (
+            <p
+              key={stat.label}
+              className="flex min-w-0 flex-col-reverse items-center justify-center gap-1 px-1.5 py-2.5"
+            >
+              <span className="text-[11px] font-bold text-[var(--text-secondary)]">{stat.label}</span>
+              <span className="inline-flex items-center gap-1.5">
+                {stat.icon}
+                <span className="font-display text-lg font-extrabold leading-none tabular-nums text-[var(--text-primary)]">
+                  {stat.value}
+                </span>
+              </span>
+            </p>
+          ))}
         </div>
       </div>
 
       {liveOps?.bannerEnabled && (liveOps.bannerTitlePl || liveOps.bannerBodyPl) && (
         <section
           aria-label="Komunikat egzaminacyjny"
-          className="rounded-2xl border border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/75 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs sm:text-sm"
+          className={`${PANEL} px-4 py-3 text-xs sm:text-sm`}
         >
-          <div className="min-w-0">
-            {liveOps.bannerTitlePl && (
-              <p className="font-extrabold text-[var(--accent-text)]">
-                {liveOps.bannerTitlePl}
-              </p>
-            )}
-            {liveOps.bannerBodyPl && (
-              <p className="text-[var(--text-secondary)]">{liveOps.bannerBodyPl}</p>
-            )}
-          </div>
+          {liveOps.bannerTitlePl && (
+            <p className="font-display font-extrabold text-[var(--accent-text)]">
+              {liveOps.bannerTitlePl}
+            </p>
+          )}
+          {liveOps.bannerBodyPl && (
+            <p className="mt-0.5 text-[var(--text-secondary)]">{liveOps.bannerBodyPl}</p>
+          )}
         </section>
       )}
 
-      {/* Tier 3: Podporządkowane panele wtórne i otwarte sekcje */}
+      {/* Tier 3: panele postępu */}
       <StartStreakPanel />
 
-      <section
-        aria-label="Postępy w nauce"
-        className="rounded-2xl border border-[var(--border-subtle)]/75 bg-[var(--bg-surface)]/65 p-3.5 sm:px-5 sm:py-4"
-      >
-        <div className="flex justify-between gap-3 text-sm font-semibold">
-          <h2>Cel na dziś</h2>
-          <span className="text-[var(--text-secondary)]">{state.dailyGoalMinutes} min</span>
+      <section aria-label="Postępy w nauce" className={`${PANEL} p-4 sm:p-5`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className={ICON_TILE} aria-hidden="true">
+              <Timer size={18} strokeWidth={2.5} />
+            </span>
+            <div className="min-w-0">
+              <h2 className={SECTION_TITLE}>Cel na dziś</h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {goalDone ? 'Cel osiągnięty' : goal.caption}
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 rounded-xl bg-[var(--bg-elevated)] px-2.5 py-1 font-display text-xs font-extrabold tabular-nums text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]">
+            {state.dailyGoalMinutes} min
+          </span>
         </div>
-        <progress className="study-progress my-2" aria-label="Realizacja celu na dziś" value={goal.percent} max={100} />
-        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">{goal.percent >= 100 ? 'Cel osiągnięty' : goal.caption}</p>
-        <dl className="mt-3.5 grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)]/80 pt-3.5 sm:gap-4">
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Zadania</dt><dd className="study-stat">{state.totalTasksSolved}</dd></div>
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Skuteczność</dt><dd className="study-stat">{accuracy === null ? 'brak' : `${accuracy}%`}</dd></div>
-          <div><dt className="text-xs sm:text-sm text-[var(--text-secondary)]">Rekord combo</dt><dd className="study-stat inline-flex items-center gap-1"><Flame size={16} className="text-[var(--combo-fire)]" />{state.bestCombo}</dd></div>
+
+        <div
+          role="progressbar"
+          aria-label="Realizacja celu na dziś"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={goalPercent}
+          className={`mt-3.5 ${CHUNKY_TRACK}`}
+        >
+          <div
+            className={`${CHUNKY_FILL} ${goalDone ? 'bg-[var(--success)]' : 'bg-[var(--accent-primary)]'}`}
+            style={{ width: `${goalPercent}%` }}
+          />
+        </div>
+
+        <dl className="mt-4 grid grid-cols-3 divide-x-2 divide-[var(--border-subtle)] rounded-2xl bg-[var(--bg-canvas)]/55 py-2.5 shadow-[inset_0_0_0_1.5px_var(--border-subtle)]">
+          <div className="min-w-0 px-2 text-center">
+            <dt className="text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">Zadania</dt>
+            <dd className="mt-0.5 font-display text-xl font-extrabold tabular-nums text-[var(--text-primary)]">
+              {state.totalTasksSolved}
+            </dd>
+          </div>
+          <div className="min-w-0 px-2 text-center">
+            <dt className="text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">Skuteczność</dt>
+            <dd className="mt-0.5 font-display text-xl font-extrabold tabular-nums text-[var(--text-primary)]">
+              {accuracy === null ? 'brak' : `${accuracy}%`}
+            </dd>
+          </div>
+          <div className="min-w-0 px-2 text-center">
+            <dt className="text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">Rekord combo</dt>
+            <dd className="mt-0.5 inline-flex items-center gap-1 font-display text-xl font-extrabold tabular-nums text-[var(--text-primary)]">
+              <Flame size={17} className="text-[var(--combo-fire)]" aria-hidden="true" />
+              {state.bestCombo}
+            </dd>
+          </div>
         </dl>
       </section>
 
-      <section aria-labelledby="start-mastery-heading" className="space-y-3 pt-1">
+      <section aria-labelledby="start-mastery-heading" className="space-y-3.5">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span
-              className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent-text)]"
-              aria-hidden="true"
-            >
-              <Target size={16} />
+          <div className="flex min-w-0 items-center gap-3">
+            <span className={ICON_TILE} aria-hidden="true">
+              <Target size={18} strokeWidth={2.5} />
             </span>
             <div className="min-w-0">
-              <h2
-                id="start-mastery-heading"
-                className="text-base font-extrabold font-display text-[var(--text-primary)]"
-              >
+              <h2 id="start-mastery-heading" className={SECTION_TITLE}>
                 Gotowość E8
               </h2>
               <p className="text-xs text-[var(--text-secondary)] tabular-nums">
@@ -568,10 +660,8 @@ export function StartView({
           </div>
 
           <span
-            className={`shrink-0 font-display text-lg sm:text-xl font-extrabold leading-none tabular-nums ${
-              overallReadiness >= 100
-                ? 'text-[var(--success-text)]'
-                : 'text-[var(--accent-text)]'
+            className={`shrink-0 font-display text-2xl sm:text-[1.75rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums ${
+              overallReadiness >= 100 ? 'text-[var(--success-text)]' : 'text-[var(--accent-text)]'
             }`}
           >
             {overallReadiness}%
@@ -584,13 +674,11 @@ export function StartView({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={overallReadiness}
-          className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface)] shadow-[inset_0_0_0_1px_var(--border-subtle),inset_0_1px_2px_rgb(0_0_0/0.2)]"
+          className={CHUNKY_TRACK}
         >
           <div
-            className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${
-              overallReadiness >= 100
-                ? 'bg-[var(--success)]'
-                : 'bg-[var(--accent-primary)]'
+            className={`${CHUNKY_FILL} ${
+              overallReadiness >= 100 ? 'bg-[var(--success)]' : 'bg-[var(--accent-primary)]'
             }`}
             style={{ width: `${overallReadiness}%` }}
           />
@@ -599,7 +687,7 @@ export function StartView({
         <div
           role="list"
           aria-label={`Mapa działów: ${subjectShortLabel}`}
-          className={`grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-x-2 gap-y-2.5 pb-[3px] ${
+          className={`grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-x-2.5 gap-y-3 pb-1 ${
             totalChaptersCount === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-7'
           }`}
         >
@@ -619,7 +707,7 @@ export function StartView({
                   ? 'bg-[var(--success)]/14 [--tile-ring:var(--success)] [--tile-edge:var(--success-edge)] hover:bg-[var(--success)]/20'
                   : masteryState === 'in_progress'
                     ? 'bg-[var(--accent-primary)]/14 [--tile-ring:var(--accent-primary)] [--tile-edge:var(--accent-primary-edge)] hover:bg-[var(--accent-primary)]/22'
-                    : 'bg-[var(--bg-surface)] [--tile-ring:var(--border-subtle)] [--tile-edge:var(--border-3d-edge)] hover:[--tile-ring:var(--border-control)]';
+                    : 'bg-[var(--bg-surface)] [--tile-ring:var(--border-subtle)] [--tile-edge:var(--start-edge,var(--border-3d-edge))] hover:bg-[var(--bg-elevated)]';
 
               const barFillStyle =
                 masteryState === 'mastered'
@@ -646,46 +734,32 @@ export function StartView({
                         : '. Przejdź do działu'
                     }`}
                     onClick={() => handleOpenChapter(chapter.chapterId, nextLesson)}
-                    className={`flex w-full min-h-[60px] flex-col justify-between gap-1.5 rounded-xl px-2.5 py-2 text-left touch-manipulation shadow-[inset_0_0_0_2px_var(--tile-ring),0_3px_0_0_var(--tile-edge)] transition-[background-color,box-shadow,translate] duration-100 cursor-pointer select-none active:translate-y-[2px] active:shadow-[inset_0_0_0_2px_var(--tile-ring),0_1px_0_0_var(--tile-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${tileStyle}`}
+                    className={`flex w-full min-h-[68px] flex-col justify-between gap-1.5 rounded-2xl px-2.5 py-2 text-left touch-manipulation shadow-[inset_0_0_0_2px_var(--tile-ring),0_4px_0_0_var(--tile-edge)] transition-[background-color,box-shadow,translate] duration-100 cursor-pointer select-none active:translate-y-[3px] active:shadow-[inset_0_0_0_2px_var(--tile-ring),0_1px_0_0_var(--tile-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${tileStyle} ${
+                      locked ? 'opacity-75' : ''
+                    }`}
                   >
                     <span className="flex w-full items-center justify-between gap-1">
-                      <span className="font-display text-[10px] font-extrabold tabular-nums text-[var(--text-secondary)]">
+                      <span className="grid size-5 place-items-center rounded-md bg-[var(--bg-canvas)]/70 font-display text-[10px] font-extrabold tabular-nums text-[var(--text-secondary)]">
                         {chapter.chapterNumber}
                       </span>
                       {locked ? (
-                        <Lock
-                          size={12}
-                          className="shrink-0 text-[var(--text-secondary)]"
-                          aria-hidden="true"
-                        />
+                        <Lock size={13} className="shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
                       ) : masteryState === 'mastered' ? (
-                        <CheckCircle2
-                          size={14}
-                          className="shrink-0 text-[var(--success-text)]"
-                          aria-hidden="true"
-                        />
+                        <CheckCircle2 size={15} className="shrink-0 text-[var(--success-text)]" aria-hidden="true" />
                       ) : masteryState === 'in_progress' ? (
-                        <Play
-                          size={12}
-                          className="shrink-0 fill-current text-[var(--accent-text)]"
-                          aria-hidden="true"
-                        />
+                        <Play size={13} className="shrink-0 fill-current text-[var(--accent-text)]" aria-hidden="true" />
                       ) : (
-                        <Circle
-                          size={12}
-                          className="shrink-0 text-[var(--text-secondary)] opacity-60"
-                          aria-hidden="true"
-                        />
+                        <Circle size={13} className="shrink-0 text-[var(--text-secondary)] opacity-60" aria-hidden="true" />
                       )}
                     </span>
 
-                    <span className="w-full truncate font-display text-[11px] sm:text-xs font-extrabold leading-tight text-[var(--text-primary)]">
+                    <span className="w-full truncate font-display text-xs font-extrabold leading-tight text-[var(--text-primary)]">
                       {shortLabel}
                     </span>
 
                     <span className="flex w-full items-center gap-1.5">
                       <span
-                        className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--bg-canvas)]"
+                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_1px_2px_rgb(0_0_0/0.2)]"
                         aria-hidden="true"
                       >
                         <span
@@ -697,12 +771,8 @@ export function StartView({
                           }
                         />
                       </span>
-                      <span
-                        className={`shrink-0 text-[10px] font-bold tabular-nums leading-none ${percentTextClass}`}
-                      >
-                        {subjectContentLoading && totalCount === 0
-                          ? '…'
-                          : `${percent}%`}
+                      <span className={`shrink-0 text-[10px] font-bold tabular-nums leading-none ${percentTextClass}`}>
+                        {subjectContentLoading && totalCount === 0 ? '…' : `${percent}%`}
                       </span>
                     </span>
                   </button>
@@ -713,57 +783,73 @@ export function StartView({
         </div>
       </section>
 
-      <section aria-labelledby="start-tools" className="pt-1">
-        <h2 id="start-tools" className="mb-2.5 text-base font-extrabold font-display">Do ćwiczenia</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-[3px] [&>.study-link]:grid-cols-[2.5rem_minmax(0,1fr)_auto_1rem]! [&>.study-link]:py-2! [&>.study-link]:gap-2! [&_small]:text-balance max-[359px]:[&_small]:max-w-20!">
+      <section aria-labelledby="start-tools" className="space-y-3.5">
+        <h2 id="start-tools" className={SECTION_TITLE}>
+          Do ćwiczenia
+        </h2>
+        <div className="grid grid-cols-1 gap-3 pb-1 sm:grid-cols-2">
           <button
-            className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0"
+            type="button"
+            className={QUICK_TILE}
             data-games-return-id="start-games-shortcut"
             onClick={handleOpenMathGames}
-            type="button"
           >
             <QuickActionBadgeSvg kind="games" />
-            <span>{isMath ? 'Zagraj w matematykę' : state.activeSubject === 'polish' ? 'Zagraj w polski' : 'Zagraj w angielski'}</span>
-            <small>{isMath ? 'Gry E8' : 'Gry'}</small>
-            <ArrowRight size={16} />
+            <QuickTileText
+              title={isMath ? 'Zagraj w matematykę' : state.activeSubject === 'polish' ? 'Zagraj w polski' : 'Zagraj w angielski'}
+              meta={isMath ? 'Gry E8' : 'Gry'}
+            />
           </button>
-          <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('vault')} type="button">
+          <button type="button" className={QUICK_TILE} onClick={() => openTab('vault')}>
             <QuickActionBadgeSvg kind="vault" />
-            <span>Powtórki</span>
-            <small>{reviewCount}</small>
-            <ArrowRight size={16} />
+            <QuickTileText title="Powtórki" meta={`Do powtórki: ${reviewCount}`} />
           </button>
           {isMath && (
             <>
-              <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('exam')} type="button">
+              <button type="button" className={QUICK_TILE} onClick={() => openTab('exam')}>
                 <QuickActionBadgeSvg kind="mini_exam" />
-                <span>Miniarkusz</span>
-                <small>5 zadań, 15 min</small>
-                <ArrowRight size={16} />
+                <QuickTileText title="Miniarkusz" meta="5 zadań, 15 min" />
               </button>
-              <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => { playSound('tap'); setFormulasOpen(true); }} type="button">
+              <button
+                type="button"
+                className={QUICK_TILE}
+                onClick={() => {
+                  tapFeedback();
+                  setFormulasOpen(true);
+                }}
+              >
                 <QuickActionBadgeSvg kind="formulas" />
-                <span>Wzory E8</span>
-                <ArrowRight size={16} />
+                <QuickTileText title="Wzory E8" />
               </button>
             </>
           )}
-          <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('ranking')} type="button">
+          <button type="button" className={QUICK_TILE} onClick={() => openTab('ranking')}>
             <QuickActionBadgeSvg kind="ranking" />
-            <span>Ranking E8</span>
-            <small>Liga</small>
-            <ArrowRight size={16} />
+            <QuickTileText title="Ranking E8" meta="Liga" />
           </button>
-          <button className="study-link rounded-xl bg-[var(--bg-surface)] touch-manipulation select-none shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] transition-[background-color,box-shadow,translate] duration-100 active:translate-y-[2px] active:shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0" onClick={() => setActiveTab('requirements')} type="button">
+          <button type="button" className={QUICK_TILE} onClick={() => openTab('requirements')}>
             <QuickActionBadgeSvg kind="requirements" />
-            <span>Wymagania E8</span>
-            <small>Terminy, lektury</small>
-            <ArrowRight size={16} />
+            <QuickTileText title="Wymagania E8" meta="Terminy, lektury" />
           </button>
         </div>
       </section>
 
       <DailyChallengesCard onNavigate={handleChallengeNavigate} />
     </div>
+  );
+}
+
+function QuickTileText({ title, meta }: { title: string; meta?: string }) {
+  return (
+    <span className="min-w-0">
+      <span className="block font-display text-sm font-extrabold leading-tight text-[var(--text-primary)] [overflow-wrap:anywhere]">
+        {title}
+      </span>
+      {meta && (
+        <span className="mt-0.5 block text-xs leading-tight text-[var(--text-secondary)] [overflow-wrap:anywhere]">
+          {meta}
+        </span>
+      )}
+    </span>
   );
 }
