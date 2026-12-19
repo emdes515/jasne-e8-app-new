@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useId, useMemo, useState } from 'react';
-import { ChevronDown, Lock, Play, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Lock, Play, Search, X } from 'lucide-react';
 import { CHAPTER_LOCK_MESSAGE } from '../../context/appStateHelpers';
 import { POLISH_READINGS, type PolishReading } from '../../data/polishReadings';
 import { triggerHaptic } from '../../lib/haptics';
@@ -80,6 +80,181 @@ function TagList({ items }: { items: readonly string[] }) {
   );
 }
 
+type QuizIndex = 0 | 1 | 2;
+
+interface ReadingQuiz {
+  question: string;
+  options: readonly [string, string, string];
+  correct: QuizIndex;
+  explanation: string;
+}
+
+/** Mini-quiz „Sprawdź się”: po jednym pytaniu na lekturę, trzymane lokalnie (zero odczytów z chmury). */
+const READING_QUIZ: Readonly<Record<string, ReadingQuiz>> = {
+  kamienie_na_szaniec: {
+    question: 'Kim są Rudy, Alek i Zośka?',
+    options: ['Rycerzami z czasów średniowiecza', 'Harcerzami z Szarych Szeregów', 'Marynarzami z dalekiego rejsu'],
+    correct: 1,
+    explanation: 'To harcerze, którzy walczą z okupantem w czasie II wojny światowej.',
+  },
+  maly_ksiaze: {
+    question: 'Czego Lis uczy Małego Księcia o przyjaźni?',
+    options: ['Że przyjaciół trzeba kupić', 'Że przyjaźń nie wymaga czasu', 'Że jest się odpowiedzialnym za tego, kogo się oswoiło'],
+    correct: 2,
+    explanation: 'Oswojenie tworzy więź, a za nią odpowiadamy. To najważniejsza myśl o przyjaźni.',
+  },
+  zemsta: {
+    question: 'O co kłócą się Cześnik i Rejent?',
+    options: ['O mur graniczny dzielący zamek', 'O wielki spadek po wuju', 'O wygraną w karty'],
+    correct: 0,
+    explanation: 'Spór o mur nakręca całą akcję komedii, a kończy go ślub Klary i Wacława.',
+  },
+  balladyna: {
+    question: 'Kogo Balladyna zabija z zazdrości o Kirkora?',
+    options: ['Swoją matkę', 'Wróżkę Goplanę', 'Siostrę Alinę'],
+    correct: 2,
+    explanation: 'Zbrodnia na siostrze Alinie to początek drogi Balladyny po władzę i kary.',
+  },
+  dziady_cz_ii: {
+    question: 'Po co odprawia się obrzęd Dziadów?',
+    options: ['Żeby dusze zmarłych dostały ulgę i pomoc', 'Żeby uczcić zakończenie żniw', 'Żeby wybrać nowego wójta'],
+    correct: 0,
+    explanation: 'Żywi pomagają duszom w czyśćcu. Każde widmo daje przestrogę dla żywych.',
+  },
+  pan_tadeusz: {
+    question: 'Jak kończy się spór Soplic z Horeszkami?',
+    options: ['Wyrokiem sądu w Wilnie', 'Zgodą i zaręczynami Tadeusza z Zosią', 'Wyjazdem obu rodów za granicę'],
+    correct: 1,
+    explanation: 'Młodzi łączą zwaśnione rody, a bohaterowie zgodnie tańczą poloneza.',
+  },
+  opowiesc_wigilijna: {
+    question: 'Co zmienia Scrooge’a w dobrego człowieka?',
+    options: ['Rada lekarza', 'Wygrana na loterii', 'Wizyty duchów w noc wigilijną'],
+    correct: 2,
+    explanation: 'Duchy pokazują mu przeszłość, teraźniejszość i smutną przyszłość, więc się zmienia.',
+  },
+  latarnik: {
+    question: 'Co zapomina zrobić Skawiński, gdy czyta „Pana Tadeusza”?',
+    options: ['Zapalić światło latarni', 'Napisać list do konsula', 'Zamknąć drzwi latarni'],
+    correct: 0,
+    explanation: 'Książka budzi tęsknotę za ojczyzną i tak go pochłania, że traci pracę.',
+  },
+  quo_vadis: {
+    question: 'Gdzie i kiedy toczy się akcja powieści?',
+    options: ['W Atenach za czasów Peryklesa', 'W Krakowie za Jagiellonów', 'W Rzymie za panowania Nerona'],
+    correct: 2,
+    explanation: 'Rzym Nerona i prześladowani chrześcijanie to tło miłości Winicjusza i Ligii.',
+  },
+  artysta: {
+    question: 'Co Kogut udaje przed dyrektorem cyrku?',
+    options: ['Że potrafi ryczeć jak lew', 'Że umie latać pod kopułą', 'Że zna sztuczki iluzjonisty'],
+    correct: 0,
+    explanation: 'Kogut udaje kogoś, kim nie jest. To satyra na ambicje i pozory.',
+  },
+};
+
+const OPTION_LETTERS = ['A', 'B', 'C'] as const;
+
+const QUIZ_OPTION_BASE =
+  'flex min-h-[44px] w-full min-w-0 touch-manipulation items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-left text-sm font-bold leading-snug transition-[background-color,border-color,box-shadow,translate] duration-100';
+
+function quizOptionClass(state: 'idle' | 'correct' | 'wrong' | 'dim'): string {
+  switch (state) {
+    case 'correct':
+      return 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--success-text)] shadow-[0_3px_0_0_var(--success-edge)]';
+    case 'wrong':
+      return 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)] shadow-[0_3px_0_0_var(--danger-edge)]';
+    case 'dim':
+      return 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_1px_0_0_var(--border-3d-edge)]';
+    default:
+      return 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
+  }
+}
+
+/** Jedno pytanie z natychmiastową informacją zwrotną (kolor, ikona, zdanie wyjaśnienia, haptyka). */
+function ReadingMiniQuiz({ quiz }: { quiz: ReadingQuiz }) {
+  const quizId = useId();
+  const [picked, setPicked] = useState<QuizIndex | null>(null);
+  const answered = picked !== null;
+  const isCorrect = picked === quiz.correct;
+
+  const choose = (index: QuizIndex) => {
+    if (answered) return;
+    setPicked(index);
+    triggerHaptic(index === quiz.correct ? 'correct' : 'wrong');
+  };
+
+  const retry = () => {
+    triggerHaptic('tap');
+    setPicked(null);
+  };
+
+  return (
+    <div className="min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+      <h4 className="font-display text-sm font-extrabold text-[var(--accent-text)]">
+        Sprawdź się (1 pytanie)
+      </h4>
+      <p id={`${quizId}-q`} className="mt-1.5 break-words text-base font-bold leading-snug text-[var(--text-primary)]">
+        {quiz.question}
+      </p>
+      <div role="group" aria-labelledby={`${quizId}-q`} className="mt-2.5 grid grid-cols-1 gap-2">
+        {quiz.options.map((option, i) => {
+          const index = i as QuizIndex;
+          const state = !answered
+            ? 'idle'
+            : index === quiz.correct
+              ? 'correct'
+              : index === picked
+                ? 'wrong'
+                : 'dim';
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-disabled={answered}
+              onClick={() => choose(index)}
+              className={`${QUIZ_OPTION_BASE} ${quizOptionClass(state)} ${FOCUS_RING}`}
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-current text-xs font-black"
+              >
+                {state === 'correct' ? (
+                  <Check className="h-4 w-4" />
+                ) : state === 'wrong' ? (
+                  <X className="h-4 w-4" />
+                ) : (
+                  OPTION_LETTERS[i]
+                )}
+              </span>
+              <span className="min-w-0 flex-1 break-words">{option}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div role="status" aria-live="polite" className="min-w-0">
+        {answered && (
+          <div className="mt-2.5 space-y-2">
+            <p
+              className={`break-words text-sm font-bold leading-snug ${
+                isCorrect ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'
+              }`}
+            >
+              {isCorrect ? 'Dobrze! ' : `Nie tym razem. Poprawna odpowiedź: ${OPTION_LETTERS[quiz.correct]}. `}
+              <span className="font-medium text-[var(--text-primary)]">{quiz.explanation}</span>
+            </p>
+            {!isCorrect && (
+              <TactileButton variant="secondary" size="md" onClick={retry} className="w-full sm:w-auto">
+                Spróbuj jeszcze raz
+              </TactileButton>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ReadingNote({
   reading,
   chapter,
@@ -123,6 +298,8 @@ function ReadingNote({
           </p>
         </NoteSection>
       </div>
+
+      {READING_QUIZ[reading.id] && <ReadingMiniQuiz quiz={READING_QUIZ[reading.id]} />}
 
       {chapter && (
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
