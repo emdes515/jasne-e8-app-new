@@ -551,7 +551,7 @@ export function LumiMathSurferEngine({
               );
               setTransientFeedback(
                 'hit',
-                `+${ev.pointsGained} pkt · seria ${ev.streak} (×${ev.multiplier.toFixed(1)})`,
+                `+${ev.pointsGained} pkt, seria ${ev.streak} (×${ev.multiplier.toFixed(1)})`,
                 1100
               );
               hudChanged = true;
@@ -819,7 +819,7 @@ export function LumiMathSurferEngine({
     <div
       ref={boardRef}
       aria-label="Plansza Lumi Surfer"
-      className="fixed inset-0 z-40 h-[100dvh] w-full min-w-0 overflow-hidden overscroll-none bg-[var(--bg-canvas)] md:relative md:inset-auto md:z-auto md:mx-auto md:h-auto md:max-w-4xl md:rounded-[28px] md:border-2 md:border-b-[5px] md:border-[var(--border-subtle)] md:border-b-[var(--border-3d-edge)] md:shadow-[0_6px_0_0_var(--border-3d-edge)]"
+      className="fixed inset-0 z-40 h-[100dvh] w-full min-w-0 overflow-hidden overscroll-none bg-[var(--bg-canvas)] md:relative md:inset-auto md:z-auto md:mx-auto md:h-auto md:max-w-4xl md:rounded-[28px] md:border md:border-[var(--border-subtle)] md:shadow-[0_2px_0_0_var(--border-3d-edge)]"
     >
       {/* Pełnoekranowa scena 3D (100dvh na mobile, rozbudowana arena na desktopie) z nakładanym HUD i sterowaniem */}
       <div className="relative h-full w-full overflow-hidden md:h-[min(80dvh,760px)]">
@@ -961,7 +961,7 @@ export function LumiMathSurferEngine({
                     hidden={!hud.holding}
                     className="mt-0.5 text-center text-[11px] font-bold leading-tight tabular-nums text-[var(--accent-text)] [overflow-wrap:anywhere] min-[360px]:text-xs sm:text-sm"
                   >
-                    Czas: <span ref={gateTimerRef} className="text-sm font-extrabold min-[360px]:text-base sm:text-lg" /> s · „Biegnij” pomija czekanie
+                    Czas: <span ref={gateTimerRef} className="text-sm font-extrabold min-[360px]:text-base sm:text-lg" /> s, „Biegnij” pomija czekanie
                   </p>
                   <div
                     hidden={!hud.holding}
@@ -1004,7 +1004,7 @@ export function LumiMathSurferEngine({
               {tiles.map((tile) => (
                 <div
                   key={tile.id}
-                  className={`${tile.leaving ? 'surfer-tile-out' : 'surfer-tile-in'} flex min-w-0 max-w-full items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-xs font-bold shadow-xl backdrop-blur-md min-[360px]:px-3 sm:px-3.5 sm:py-2.5 sm:text-sm ${
+                  className={`${tile.leaving ? 'surfer-tile-out' : 'surfer-tile-in'} flex min-w-0 max-w-full items-center gap-2 rounded-2xl border px-2.5 py-2 text-xs font-bold shadow-xl backdrop-blur-md min-[360px]:px-3 sm:px-3.5 sm:py-2.5 sm:text-sm ${
                     tile.kind === 'miss'
                       ? 'border-[var(--danger)] bg-[var(--bg-surface)]/90 text-[var(--danger-text)]'
                       : tile.kind === 'hit'
@@ -1039,7 +1039,7 @@ export function LumiMathSurferEngine({
                 disabled={paused || !hud.ready}
                 onClick={() => enqueueAction('left')}
                 aria-label="Przesuń w lewo"
-                className="flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center rounded-xl border border-[var(--border-control)]/65 bg-[var(--bg-elevated)]/82 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md hover:border-[var(--text-secondary)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-12 sm:w-13 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                className="flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center rounded-xl border border-[var(--border-control)]/65 bg-[var(--bg-elevated)]/82 text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md hover:border-[var(--text-secondary)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[1px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-12 sm:w-13 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
               >
                 <ArrowLeft aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
               </button>
@@ -1062,7 +1062,7 @@ export function LumiMathSurferEngine({
                 disabled={paused || !hud.ready}
                 onClick={() => enqueueAction('right')}
                 aria-label="Przesuń w prawo"
-                className="flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center rounded-xl border border-[var(--border-control)]/65 bg-[var(--bg-elevated)]/82 text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md hover:border-[var(--text-secondary)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-12 sm:w-13 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                className="flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center rounded-xl border border-[var(--border-control)]/65 bg-[var(--bg-elevated)]/82 text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md hover:border-[var(--text-secondary)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[1px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 sm:h-12 sm:w-13 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
               >
                 <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
               </button>
@@ -1074,7 +1074,7 @@ export function LumiMathSurferEngine({
                 disabled={paused || !hud.ready || hud.holding}
                 onClick={() => enqueueAction('duck')}
                 aria-label="Schyl się pod przeszkodą"
-                className="inline-flex h-11 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[var(--border-control)]/65 bg-[var(--bg-elevated)]/82 px-2 font-display text-xs font-extrabold tracking-tight text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md hover:border-[var(--text-secondary)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-12 sm:rounded-2xl sm:px-3.5 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                className="inline-flex h-11 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[var(--border-control)]/65 bg-[var(--bg-elevated)]/82 px-2 font-display text-xs font-extrabold tracking-tight text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md hover:border-[var(--text-secondary)] motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[1px] motion-safe:active:shadow-[0_1px_0_0_var(--border-3d-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-12 sm:rounded-2xl sm:px-3.5 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
               >
                 <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0 min-[360px]:h-4 min-[360px]:w-4 sm:h-5 sm:w-5" />
                 <span className="whitespace-nowrap">Schyl</span>
@@ -1084,7 +1084,7 @@ export function LumiMathSurferEngine({
                 disabled={paused || !hud.ready}
                 onClick={() => enqueueAction('jump')}
                 aria-label={hud.holding ? 'Biegnij dalej' : 'Skok nad przeszkodą'}
-                className="inline-flex h-11 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)]/90 px-2 font-display text-xs font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md motion-safe:transition-[transform,box-shadow] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[2px] motion-safe:active:shadow-[0_1px_0_0_var(--accent-primary-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-12 sm:rounded-2xl sm:px-3.5 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+                className="inline-flex h-11 min-h-[44px] min-w-0 flex-1 cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)]/90 px-2 font-display text-xs font-extrabold tracking-tight text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-4px_rgba(0,0,0,0.28)] backdrop-blur-md motion-safe:transition-[transform,box-shadow] motion-safe:duration-100 motion-safe:ease-out motion-safe:active:translate-y-[1px] motion-safe:active:shadow-[0_1px_0_0_var(--accent-primary-edge)] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 min-[360px]:gap-1.5 min-[360px]:px-2.5 min-[360px]:text-sm sm:h-12 sm:rounded-2xl sm:px-3.5 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
               >
                 <ArrowUp aria-hidden="true" className="h-3.5 w-3.5 shrink-0 min-[360px]:h-4 min-[360px]:w-4 sm:h-5 sm:w-5" />
                 <span className="whitespace-nowrap">{hud.holding ? 'Biegnij' : 'Skok'}</span>
@@ -1156,7 +1156,7 @@ export function LumiMathSurferEngine({
           {hud.mode === 'verified' ? 'Sesja nagradzana (serwer)' : 'Tryb treningowy'}
         </span>
         <span>
-          Klawiatura: ← / → / A / D · Spacja (skok) · ↓ / S (schyl) · 1–3 (tor)
+          Klawiatura: ← / → / A / D, Spacja (skok), ↓ / S (schyl), 1–3 (tor)
         </span>
       </div>
     </div>
