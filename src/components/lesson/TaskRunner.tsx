@@ -186,7 +186,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
   // Check if session was interrupted by reaching 0 hearts (Section 6.5 Step C.1 & AC-H7)
   if (session.interruptedByZeroHearts && (!checkedFeedback || showRecovery)) {
     return (
-      <div className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--danger)]/70 shadow-[0_6px_0_0_var(--danger-edge)] p-4 sm:p-8 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-8 text-center space-y-5">
+      <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--danger)]/70 shadow-[0_2px_0_0_var(--danger-edge)] p-4 sm:p-8 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-8 text-center space-y-5">
         <div className="flex justify-center">
           <LumiMascot mood="supportive" loadout={state.loadout} size="lg" />
         </div>
@@ -197,7 +197,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
             <span>
               Serca {state.hearts}/{MAX_HEARTS}
               {state.hearts < MAX_HEARTS && secondsToNextHeart !== null
-                ? ` · +1 serce za ${formatHeartCountdown(secondsToNextHeart)}`
+                ? ` +1 serce za ${formatHeartCountdown(secondsToNextHeart)}`
                 : ''}
             </span>
           </div>
@@ -416,7 +416,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
     <>
       <div className={hasResult ? "space-y-3" : "space-y-3 sm:space-y-3.5 pb-1 sm:pb-4"}>
         <section
-          className="sticky top-0 z-20 -mx-3 -mt-[max(0.875rem,env(safe-area-inset-top))] grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_95%,transparent)] px-3 pt-[max(8px,env(safe-area-inset-top))] pb-2.5 shadow-[0_3px_0_0_var(--border-3d-edge)] backdrop-blur-md sm:static sm:mx-0 sm:mt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-x-3 sm:gap-y-3 sm:rounded-[1.125rem] sm:border sm:bg-[var(--bg-surface)] sm:p-4 sm:shadow-none sm:backdrop-blur-none"
+          className="sticky top-0 z-20 -mx-3 -mt-[max(0.875rem,env(safe-area-inset-top))] grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_95%,transparent)] px-3 pt-[max(8px,env(safe-area-inset-top))] pb-2.5 shadow-[0_2px_0_0_var(--border-3d-edge)] backdrop-blur-md sm:static sm:mx-0 sm:mt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-x-3 sm:gap-y-3 sm:rounded-[1.125rem] sm:border sm:bg-[var(--bg-surface)] sm:p-4 sm:shadow-none sm:backdrop-blur-none"
           aria-label="Postęp sesji"
         >
           <button
@@ -463,7 +463,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
           </div>
 
           <div
-            className={`col-start-3 row-start-1 justify-self-end inline-flex min-h-9 max-w-full items-center gap-1 rounded-full border-2 bg-[var(--bg-elevated)] px-2 py-0.5 text-xs font-extrabold tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)] sm:col-start-1 sm:row-start-3 sm:min-h-8 sm:justify-self-start sm:self-center sm:gap-1.5 sm:px-2.5 sm:font-bold ${
+            className={`col-start-3 row-start-1 justify-self-end inline-flex min-h-9 max-w-full items-center gap-1 rounded-full border bg-[var(--bg-elevated)] px-2 py-0.5 text-xs font-extrabold tabular-nums shadow-[0_2px_0_0_var(--border-3d-edge)] sm:col-start-1 sm:row-start-3 sm:min-h-8 sm:justify-self-start sm:self-center sm:gap-1.5 sm:px-2.5 sm:font-bold ${
               state.hearts === 0
                 ? 'border-[var(--danger)]/60 text-[var(--danger)]'
                 : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
@@ -485,7 +485,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
             </span>
             {state.hearts < 5 && secondsToNextHeart !== null && (
               <span className="text-[11px] font-bold text-[var(--text-secondary)]">
-                · {formatHeartCountdown(secondsToNextHeart)}
+                +1 za {formatHeartCountdown(secondsToNextHeart)}
               </span>
             )}
           </div>
@@ -493,7 +493,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
           <div className="col-span-3 row-start-2 flex min-w-0 items-center gap-2 sm:contents">
             <div className="min-w-0 flex-1 sm:col-start-1 sm:row-start-1">
               <p className="text-[11px] font-extrabold leading-tight text-[var(--accent-text)] sm:text-xs">
-                {session.source === 'rescue' ? `Misja Ratunkowa · ${state.rescueMissionCurrentProgress}/2 do +1 serca` : `Zadanie ${currentStepNum} z ${totalTasks}`}
+                {session.source === 'rescue' ? `Misja Ratunkowa: ${state.rescueMissionCurrentProgress}/2 do +1 serca` : `Zadanie ${currentStepNum} z ${totalTasks}`}
               </p>
               <p className="mt-0.5 truncate text-xs font-extrabold leading-snug text-[var(--text-primary)] sm:whitespace-normal sm:text-lg">
                 {currentTask.topicTag}
@@ -558,9 +558,9 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                   }}
                   aria-pressed={isBookmarked}
                   aria-label={isBookmarked ? 'Usuń z powtórki' : 'Zapisz do powtórki'}
-                  className={`min-h-[44px] w-11 sm:w-auto max-w-full px-0 sm:px-3 rounded-xl border-2 flex items-center justify-center gap-1.5 text-xs font-extrabold font-display transition-[color,background-color,border-color,box-shadow,translate] cursor-pointer touch-manipulation shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`min-h-[44px] w-11 sm:w-auto max-w-full px-0 sm:px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-extrabold font-display transition-[color,background-color,border-color,box-shadow,translate] cursor-pointer touch-manipulation shadow-[0_2px_0_0_var(--border-3d-edge)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                     isBookmarked
-                      ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                      ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)] shadow-[0_2px_0_0_var(--accent-primary-edge)]'
                       : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -578,7 +578,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                       playSound('tap');
                       setFormulasOpen(true);
                     }}
-                    className="min-h-[44px] max-w-full px-2.5 sm:px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] cursor-pointer touch-manipulation transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                    className="min-h-[44px] max-w-full px-2.5 sm:px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] cursor-pointer touch-manipulation transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_2px_0_0_var(--border-3d-edge)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   >
                     <BookOpen className="w-4 h-4 shrink-0 text-[var(--accent-text)]" />
                     <span>
@@ -594,7 +594,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                     playSound('tap');
                     setHintsSheetOpen(true);
                   }}
-                  className="min-h-[44px] max-w-full px-2.5 sm:px-3 rounded-xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[var(--info)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--info)] cursor-pointer touch-manipulation transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_3px_0_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  className="min-h-[44px] max-w-full px-2.5 sm:px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--info)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--info)] cursor-pointer touch-manipulation transition-[color,background-color,border-color,box-shadow,translate] shadow-[0_2px_0_0_var(--border-3d-edge)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <Lightbulb className="w-4 h-4 shrink-0" />
                   <span>Podpowiedzi ({hintsUsed}/3)</span>
@@ -610,12 +610,12 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -28 }}
                 transition={{ duration: 0.18 }}
-                className="study-panel p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 shadow-[0_3px_0_0_var(--border-3d-edge)] sm:shadow-none"
+                className="study-panel p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 shadow-[0_2px_0_0_var(--border-3d-edge)] sm:shadow-none"
               >
                 {/* Topic Kicker & Question Prompt */}
                 <div>
                   {currentTask.passage && currentTask.specializedMode !== 'text_evidence' && (
-                    <div className="mb-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[0_3px_0_0_var(--border-3d-edge)]">
+                    <div className="mb-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[0_2px_0_0_var(--border-3d-edge)]">
                       <div className="text-xs font-extrabold uppercase tracking-wide font-display text-[var(--text-secondary)]">
                         {currentTask.passage.title}
                       </div>
@@ -632,7 +632,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                   {currentTask.audioUrl && (
                     <AudioPromptPlayer
                       src={currentTask.audioUrl}
-                      title="Nagranie • Listening"
+                      title="Nagranie Listening"
                       transcript={currentTask.audioTranscript}
                     />
                   )}
@@ -788,7 +788,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
             )}
 
             {comparing && !checkedFeedback && (
-              <section className="study-panel space-y-3 p-4 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-4 shadow-[0_3px_0_0_var(--border-3d-edge)] sm:shadow-none touch-manipulation" aria-labelledby="self-review-heading">
+              <section className="study-panel space-y-3 p-4 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-4 shadow-[0_2px_0_0_var(--border-3d-edge)] sm:shadow-none touch-manipulation" aria-labelledby="self-review-heading">
                 <h3 id="self-review-heading" className="font-extrabold">Porównaj swoje rozwiązanie z kluczem CKE</h3>
                 {currentTask.explanationSteps && currentTask.explanationSteps.length > 0 && (
                   <ol className="list-decimal pl-5 space-y-1.5 text-sm text-[var(--text-primary)]">
@@ -825,7 +825,7 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
             return (
               <div
                 key={level}
-                className={`p-4 rounded-2xl border-2 ${
+                className={`p-4 rounded-2xl border ${
                   isUnlocked
                     ? 'bg-[var(--bg-elevated)] border-[var(--info)]'
                     : 'bg-[var(--bg-canvas)]/60 border-[var(--border-subtle)]'
@@ -835,10 +835,10 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
                   <span className="text-xs font-extrabold font-display text-[var(--info)]">
                     Poziom {level} z 3{' '}
                     {level === 1
-                      ? '(Pojęcie • -33% XP)'
+                      ? '(Pojęcie, -33% XP)'
                       : level === 2
-                      ? '(Pierwszy krok • -66% XP)'
-                      : '(Szkielet obliczeń • min. 1 XP)'}
+                      ? '(Pierwszy krok, -66% XP)'
+                      : '(Szkielet obliczeń, min. 1 XP)'}
                   </span>
                   {isUnlocked && (
                     <span className="text-[11px] font-bold text-[var(--success)] inline-flex items-center gap-1">
@@ -874,10 +874,10 @@ function TaskRunnerQuestion({ hudAccessory }: TaskRunnerProps) {
             );
           })}
           {currentTask.type === 'open' && (
-            <div className="p-4 rounded-2xl border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 space-y-3">
+            <div className="p-4 rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold font-display text-[var(--accent-text)]">
-                  Lumi Tutor AI · Wskazówka do zadania otwartego
+                  Lumi Tutor AI: wskazówka do zadania otwartego
                 </span>
                 <span className="text-[11px] font-bold text-[var(--text-secondary)]">
                   Koszt: 1 zapytanie AI (Faza 2)
@@ -979,7 +979,7 @@ function GlossaryChips({ glossary }: { glossary: GlossaryEntries }) {
 
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--accent-primary)]/35 bg-[var(--accent-primary)]/6 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)]"
+      className="rounded-2xl border border-[var(--accent-primary)]/35 bg-[var(--accent-primary)]/6 p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)]"
       aria-label="Słówka z kontekstu"
     >
       <div className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide font-display text-[var(--accent-text)]">
@@ -995,16 +995,16 @@ function GlossaryChips({ glossary }: { glossary: GlossaryEntries }) {
                 type="button"
                 aria-pressed={isOpen}
                 onClick={() => toggleTerm(entry.term)}
-                className={`min-h-[44px] max-w-full rounded-xl border-2 px-3 py-1.5 text-left text-sm font-bold leading-snug break-words [overflow-wrap:anywhere] transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                className={`min-h-[44px] max-w-full rounded-xl border px-3 py-1.5 text-left text-sm font-bold leading-snug break-words [overflow-wrap:anywhere] transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isOpen
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-text)] shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-text)] shadow-[0_2px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
                 }`}
               >
                 <span>{entry.term}</span>
                 {isOpen && (
                   <span className="ml-1.5 font-semibold text-[var(--text-secondary)]">
-                    · {entry.pl}
+                    = {entry.pl}
                   </span>
                 )}
               </button>
@@ -1020,7 +1020,7 @@ function GlossaryChips({ glossary }: { glossary: GlossaryEntries }) {
 function DialogueThread({ lines }: { lines: DialogueLines }) {
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)]"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)]"
       aria-label="Rozmowa"
     >
       <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide font-display text-[var(--text-secondary)]">
@@ -1033,10 +1033,10 @@ function DialogueThread({ lines }: { lines: DialogueLines }) {
           return (
             <li key={index} className={`flex min-w-0 ${fromYou ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[90%] sm:max-w-[85%] min-w-0 rounded-2xl border-2 px-3.5 py-2 ${
+                className={`max-w-[90%] sm:max-w-[85%] min-w-0 rounded-2xl border px-3.5 py-2 ${
                   fromYou
-                    ? 'rounded-br-sm border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/14 shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                    : 'rounded-bl-sm border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[0_3px_0_0_var(--border-3d-edge)]'
+                    ? 'rounded-br-sm border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/14 shadow-[0_2px_0_0_var(--accent-primary-edge)]'
+                    : 'rounded-bl-sm border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[0_2px_0_0_var(--border-3d-edge)]'
                 }`}
               >
                 <div className="text-[11px] font-extrabold font-display text-[var(--text-secondary)]">
@@ -1109,7 +1109,7 @@ function StepOrderPreview({
 
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--info)]/40 bg-[var(--info)]/8 p-3.5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-3"
+      className="rounded-2xl border border-[var(--info)]/40 bg-[var(--info)]/8 p-3.5 shadow-[0_2px_0_0_var(--border-3d-edge)] space-y-3"
       aria-label="Kolejność kroków"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1155,12 +1155,12 @@ function StepOrderPreview({
                 aria-pressed={isFocused}
                 onClick={() => focusStep(index)}
                 onKeyDown={(e) => handleStepKeyDown(e, index)}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer select-none touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer select-none touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isFocused
-                    ? 'border-[var(--info)] bg-[var(--bg-surface)] text-[var(--info-text)] shadow-[0_3px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
+                    ? 'border-[var(--info)] bg-[var(--bg-surface)] text-[var(--info-text)] shadow-[0_2px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
                     : isChecked
-                    ? 'border-[var(--success)] bg-[var(--success)]/14 text-[var(--success-text)] shadow-[0_3px_0_0_var(--success-edge)] active:shadow-[0_1px_0_0_var(--success-edge)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--info)]/70'
+                    ? 'border-[var(--success)] bg-[var(--success)]/14 text-[var(--success-text)] shadow-[0_2px_0_0_var(--success-edge)] active:shadow-[0_1px_0_0_var(--success-edge)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--info)]/70'
                 }`}
               >
                 <span
@@ -1186,10 +1186,10 @@ function StepOrderPreview({
       </ol>
 
       <div
-        className={`rounded-xl border-2 bg-[var(--bg-surface)] p-3 space-y-2.5 transition-colors ${
+        className={`rounded-xl border bg-[var(--bg-surface)] p-3 space-y-2.5 transition-colors ${
           isActiveChecked
-            ? 'border-[var(--success)]/60 shadow-[0_3px_0_0_var(--success-edge)]'
-            : 'border-[var(--info)]/45 shadow-[0_3px_0_0_var(--border-3d-edge)]'
+            ? 'border-[var(--success)]/60 shadow-[0_2px_0_0_var(--success-edge)]'
+            : 'border-[var(--info)]/45 shadow-[0_2px_0_0_var(--border-3d-edge)]'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1211,10 +1211,10 @@ function StepOrderPreview({
             type="button"
             aria-pressed={isActiveChecked}
             onClick={() => toggleStepChecked(safeActiveIndex)}
-            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold font-display transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
               isActiveChecked
-                ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
-                : 'border-[var(--info-edge)] bg-[var(--info)] text-[var(--on-info)] shadow-[0_3px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
+                ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]'
+                : 'border-[var(--info-edge)] bg-[var(--info)] text-[var(--on-info)] shadow-[0_2px_0_0_var(--info-edge)] active:shadow-[0_1px_0_0_var(--info-edge)]'
             }`}
           >
             <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />
@@ -1245,7 +1245,7 @@ function splitIntoSentences(text: string): string[] {
     .filter(Boolean);
 }
 
-/** Klikalne zdania fragmentu (tryb `text_evidence`) — wybór zdania zaznacza pasującą opcję. */
+/** Klikalne zdania fragmentu (tryb `text_evidence`): wybór zdania zaznacza pasującą opcję. */
 function TextEvidenceExcerpt({
   passage,
   options,
@@ -1263,7 +1263,7 @@ function TextEvidenceExcerpt({
 
   return (
     <section
-      className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[0_4px_0_0_var(--border-3d-edge)]"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-4 shadow-[0_2px_0_0_var(--border-3d-edge)]"
       aria-label={passage.title}
     >
       <div className="text-xs font-extrabold uppercase tracking-wide font-display text-[var(--text-secondary)]">
@@ -1280,7 +1280,7 @@ function TextEvidenceExcerpt({
             <>
               <span
                 aria-hidden="true"
-                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold font-display ${
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-extrabold font-display ${
                   isSelected
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
                     : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
@@ -1297,7 +1297,7 @@ function TextEvidenceExcerpt({
             return (
               <li
                 key={index}
-                className="flex min-w-0 items-start gap-2.5 rounded-xl border-2 border-[var(--border-subtle)]/60 bg-[var(--bg-elevated)]/40 px-2.5 py-2"
+                className="flex min-w-0 items-start gap-2.5 rounded-xl border border-[var(--border-subtle)]/60 bg-[var(--bg-elevated)]/40 px-2.5 py-2"
               >
                 {content}
               </li>
@@ -1309,9 +1309,9 @@ function TextEvidenceExcerpt({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelect(option.id)}
-                className={`flex min-h-[44px] w-full min-w-0 items-start gap-2.5 rounded-xl border-2 px-2.5 py-2 text-left transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                className={`flex min-h-[44px] w-full min-w-0 items-start gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer touch-manipulation active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                   isSelected
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 shadow-[0_3px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 shadow-[0_2px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
                     : 'border-[var(--border-subtle)]/70 bg-[var(--bg-elevated)]/45 shadow-[0_2px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/60 hover:bg-[var(--bg-elevated)]'
                 }`}
               >
