@@ -53,7 +53,7 @@ Dokument opisuje zachowanie aplikacji w tej rewizji. Przy zmianie reguły produk
 | `open_proof` | Przedstawienie rozumowania lub dowodu |
 
 - **FR-03.** Pole `origin.kind` rozróżnia oryginał CKE (`cke_official`), wariant JASNE (`jasne_cke_variant`) i zadanie autorskie (`jasne_original`). Odznaka arkusza wymaga oryginału z ustalonym rokiem i sesją.
-- **FR-04.** Tryb QA jest domyślnie aktywny. Tylko `NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS=false` go wyłącza. W QA ścieżka Nauki otwiera wszystkie lekcje, sesja obejmuje pełną listę zadań, a brak serc jej nie blokuje.
+- **FR-04.** Tryb QA jest domyślnie wyłączony (`src/context/appStateHelpers.ts`). Włącza go wyłącznie dokładna wartość `NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS=true`, a test w `appStateHelpers.test.ts` pilnuje tego zachowania. Przed otwarciem bety trzeba ręcznie potwierdzić, że zmienna nie jest ustawiona w środowisku Production na Vercelu. W QA ścieżka Nauki otwiera wszystkie lekcje, sesja obejmuje pełną listę zadań, a brak serc jej nie blokuje.
 - **FR-05.** Po wyłączeniu QA gość ma dostęp do pierwszej lekcji każdego przedmiotu. Mikrolekcja obejmuje do 6 zadań, w pierwszej kolejności z Banku błędów. Przy zerze serc sesje kolejnych lekcji są zablokowane.
 
 #### Nauka
