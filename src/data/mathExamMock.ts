@@ -230,8 +230,8 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     prompt: 'Pierwszego dnia turyści przeszli dwie piąte trasy. Drugiego dnia pokonali połowę pozostałej części. Na trzeci dzień zostało 9 km. Ile kilometrów liczyła cała trasa?',
     keywords: ['9', '18', '3/5', '5'],
     answer: '30',
-    explanation: 'Po pierwszym dniu zostało 18 km, czyli trzy piąte całości. Cała trasa to 18 : 3 · 5 = 30 km.',
-    hints: ['Zacznij od końca.', 'Dwa ostatnie etapy są równe.', 'Ich suma to trzy piąte całej trasy.'],
+    explanation: 'Drugiego dnia turyści przeszli połowę tego, co zostało po pierwszym dniu. Druga połowa to 9 km, więc drugiego dnia też przeszli 9 km. Po pierwszym dniu zostało więc 9 + 9 = 18 km. Pierwszego dnia przeszli 2/5 trasy, czyli zostało 1 − 2/5 = 3/5 trasy. Skoro 3/5 trasy to 18 km, to 1/5 trasy to 18 : 3 = 6 km. Cała trasa to 5 · 6 = 30 km.',
+    hints: ['Zacznij od końca: 9 km to druga połowa tego, co zostało po pierwszym dniu.', 'Po pierwszym dniu zostało 18 km. To 3/5 trasy, bo 1 − 2/5 = 3/5.', 'Skoro 3/5 trasy to 18 km, policz, ile kilometrów to 1/5, a potem 5/5.'],
   }),
   practiceTask({
     id: 'math_practice_iloraz',
@@ -414,8 +414,8 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     prompt: 'Kąt zewnętrzny trójkąta ma 128°. Jeden z dwóch nieprzyległych do niego kątów wewnętrznych ma 53°. Ile stopni ma drugi?',
     choices: ['52', '53', '75', '105'],
     answer: '75',
-    explanation: 'Suma dwóch nieprzyległych kątów wynosi 128°. Szukany kąt ma 128° − 53° = 75°.',
-    hints: ['Znajdź kąt przyległy do zewnętrznego.', 'Odejmij jego miarę od 180°.', 'Od pozostałej sumy odejmij 53°.'],
+    explanation: 'Kąt wewnętrzny przy tym samym wierzchołku co kąt zewnętrzny ma 180° − 128° = 52°. Suma kątów trójkąta to 180°, więc dwa pozostałe kąty mają razem 180° − 52° = 128°. Szukany kąt ma 128° − 53° = 75°.',
+    hints: ['Kąt zewnętrzny i kąt wewnętrzny przy tym samym wierzchołku dają razem 180°. Oblicz ten kąt wewnętrzny.', 'Suma kątów trójkąta to 180°. Odejmij od niej kąt z poprzedniego kroku, żeby dostać sumę dwóch pozostałych kątów.', 'Od tej sumy odejmij 53°.'],
   }),
   practiceTask({
     id: 'math_practice_przyprostokatna',
@@ -443,8 +443,8 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     prompt: 'W trójkącie prostokątnym przeciwprostokątna ma 22 cm. Ile centymetrów ma bok naprzeciw kąta 30°?',
     choices: ['11', '12', '19', '44'],
     answer: '11',
-    explanation: 'Bok naprzeciw kąta 30° ma połowę długości przeciwprostokątnej, czyli 11 cm.',
-    hints: ['Wyobraź sobie połowę trójkąta równobocznego.', 'Przeciwprostokątna jest bokiem tego trójkąta.', 'Krótsza przyprostokątna to połowa boku.'],
+    explanation: 'Drugi kąt ostry ma 90° − 30° = 60°. Trójkąt prostokątny o kątach 30°, 60°, 90° to dokładnie połowa trójkąta równobocznego przeciętego wysokością. Jego przeciwprostokątna to bok trójkąta równobocznego, a bok naprzeciw kąta 30° to połowa podstawy, czyli połowa tego boku. Zatem 22 : 2 = 11 cm.',
+    hints: ['Drugi kąt ostry ma 90° − 30° = 60°. Trójkąt o kątach 30°, 60°, 90° to połowa trójkąta równobocznego przeciętego wysokością.', 'Przeciwprostokątna to bok całego trójkąta równobocznego, a bok naprzeciw kąta 30° to połowa jego podstawy.', 'Bok naprzeciw kąta 30° jest o połowę krótszy od przeciwprostokątnej. Podziel 22 przez 2.'],
   }),
   practiceTask({
     id: 'math_practice_drabina',
@@ -453,8 +453,8 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
     prompt: 'Drabina o długości 5 m sięga na wysokość 4 m na pionowej ścianie. Jej podstawę odsunięto od ściany o kolejny metr po poziomej ziemi. Na jakiej wysokości w metrach opiera się teraz drabina?',
     keywords: ['5', '4', '25', '16'],
     answer: '3',
-    explanation: 'Początkowa odległość to $\\sqrt{25-16}=3$ m. Teraz wynosi 4 m, więc wysokość to $\\sqrt{25-16}=3$ m.',
-    hints: ['Drabina jest przeciwprostokątną.', 'Oblicz początkową odległość podstawy od ściany.', 'Zwiększ odległość o metr i użyj ponownie twierdzenia Pitagorasa.'],
+    explanation: 'Drabina ma stałą długość 5 m i jest przeciwprostokątną. Stan początkowy: wysokość 4 m, więc podstawa stoi w odległości $\\sqrt{5^2-4^2}=\\sqrt{25-16}=3$ m od ściany. Stan końcowy: podstawa jest o 1 m dalej, czyli $3+1=4$ m od ściany. Wysokość to teraz $\\sqrt{5^2-4^2}=\\sqrt{25-16}=3$ m. Oba wyniki to 3 m, bo boki 3 i 4 zamieniły się miejscami: najpierw wysokość 4 m i odległość 3 m, potem wysokość 3 m i odległość 4 m.',
+    hints: ['Drabina ma 5 m i jest przeciwprostokątną. Ściana i ziemia tworzą przyprostokątne.', 'Stan początkowy: wysokość to 4 m. Oblicz, w jakiej odległości od ściany stoi podstawa.', 'Stan końcowy: ta odległość jest o 1 m większa, a drabina nadal ma 5 m. Oblicz nową wysokość z twierdzenia Pitagorasa.'],
   }),
   practiceTask({
     id: 'math_practice_wysokosc',
