@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chargeOpenEvaluation } from '../../../../src/lib/aiOpenEvalGate';
 import { LESSON_CHAT_FREE_DAILY_AI_CHECKS } from '../../../../src/lib/lessonChat';
@@ -102,6 +104,63 @@ test('Zwrot po nieudanej ocenie przywraca darmowe sprawdzenie i jest idempotentn
   assert.equal(documents.get('users/uczen/ledger/refund_evaluate_open_r')?.deltaAiCredits, 1);
   const again = await chargeOpenEvaluation(db, 'uczen', { estimatedTokens: 500, idempotencyKey: 'r2' });
   assert.equal(again.allowed, true);
+});
+
+test('Bez jawnej zgody trasa pomija Gemini mimo obecności kluczy i korzysta z Mistrala lub oceny lokalnej', () => {
+  // Osobny proces izoluje atrapy modułów Bun i zmienne środowiskowe od pozostałych testów.
+  const script = `
+    import { mock } from 'bun:test';
+    const calls = [];
+    mock.module('./src/lib/firebaseAdmin', () => ({
+      getFirebaseAdminApp: () => ({}), getFirebaseAdminFirestore: () => ({}),
+    }));
+    mock.module('firebase-admin/auth', () => ({
+      getAuth: () => ({ verifyIdToken: async () => ({ uid: 'uczen' }) }),
+    }));
+    mock.module('./src/lib/waitlistRateLimit', () => ({ checkSharedWaitlistRateLimit: async () => true }));
+    mock.module('./src/lib/aiOpenEvalGate', () => ({
+      chargeOpenEvaluation: async () => {
+        calls.push('charge');
+        return { allowed: true, refund: async () => {} };
+      },
+    }));
+    mock.module('@google/genai', () => ({
+      GoogleGenAI: class { constructor() { calls.push('gemini'); throw new Error(); } },
+    }));
+    mock.module('./src/lib/mistralAi', () => ({
+      getMistralApiKey: () => process.env.MISTRAL_API_KEY,
+      evaluateWithMistral: async () => {
+        calls.push('mistral');
+        return { score: 2, feedback: 'Dobrze', expectedResultFound: true };
+      },
+    }));
+    const { POST } = await import('./app/api/ai/evaluate-open/route.ts');
+    const evaluate = () => POST(new Request('http://localhost/api/ai/evaluate-open', {
+      method: 'POST', headers: { authorization: 'Bearer test' },
+      body: JSON.stringify({ subjectId: 'math', prompt: '1+1', studentAnswer: '2', expectedResult: '2', explanationSteps: [] }),
+    }));
+    process.env.GEMINI_API_KEY = process.env.GOOGLE_API_KEY = 'test';
+    delete process.env.ALLOW_DIRECT_GEMINI_API;
+    delete process.env.MISTRAL_API_KEY;
+    const local = await evaluate();
+    console.log(JSON.stringify([local.status, await local.json(), calls.splice(0)]));
+    process.env.MISTRAL_API_KEY = 'test';
+    for (const flag of [undefined, '1', 'true']) {
+      if (flag) process.env.ALLOW_DIRECT_GEMINI_API = flag;
+      console.log(JSON.stringify([(await evaluate()).status, calls.splice(0)]));
+    }
+  `;
+  const child = spawnSync(process.execPath, ['-e', script], {
+    cwd: fileURLToPath(new URL('../../../..', import.meta.url)),
+    encoding: 'utf8',
+  });
+  assert.equal(child.status, 0, child.stderr);
+  assert.deepEqual(child.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line)), [
+    [503, { fallback: true }, []],
+    [200, ['charge', 'mistral']],
+    [200, ['charge', 'mistral']],
+    [200, ['charge', 'gemini', 'mistral']],
+  ]);
 });
 
 test('Trasa evaluate-open pobiera kredyt przed wywołaniem dostawców AI i zwraca go po porażce', () => {

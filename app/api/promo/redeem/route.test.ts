@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Firestore } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import {
   createPromoRedeemHandler,
   PROMO_CODE_PATTERN,
@@ -18,14 +18,9 @@ import {
 
 const VALID_CODE = 'J8-2FK9-M4XP';
 
-/** Atrapa store przechowuje Timestamp jako zwykły obiekt (structuredClone) — czytamy sekundy. */
-function storedMillis(value: unknown): number | null {
-  if (typeof value === 'number') return value;
-  const record = value as { _seconds?: unknown; seconds?: unknown } | null;
-  const seconds = record?._seconds ?? record?.seconds;
-  return typeof seconds === 'number' || typeof seconds === 'string'
-    ? Number(seconds) * 1000
-    : null;
+function storedMillis(value: unknown): number {
+  assert.ok(value instanceof Timestamp);
+  return value.toMillis();
 }
 
 function buildRequest(
@@ -65,7 +60,8 @@ function createInMemoryFirestore() {
     const data = store.get(path);
     return {
       exists: data !== undefined,
-      data: () => (data ? structuredClone(data) : undefined),
+      // Kopia płytka zachowuje metody obiektów Timestamp przy kolejnej aktywacji.
+      data: () => (data ? { ...data } : undefined),
       get: (field: string) => (data ? structuredClone(data[field]) : undefined),
     };
   };
@@ -119,7 +115,7 @@ function createInMemoryFirestore() {
           staged.push(() => {
             const existing = store.get(ref.path) ?? {};
             if (opts?.merge || opts?.mergeFields) {
-              store.set(ref.path, { ...existing, ...structuredClone(data) });
+              store.set(ref.path, { ...existing, ...data });
             } else {
               store.set(ref.path, structuredClone(data));
             }
@@ -215,12 +211,55 @@ test('redeemPromoCode atomowo oznacza kod, nadaje Pass E8 Pro na 30 dni i dopisu
   assert.equal(wallet?.planStatus, 'active');
   assert.equal(wallet?.planSource, 'promo_code');
   assert.equal(storedMillis(wallet?.planExpiresAt), result.planExpiresAtMs);
+  const quota = wallet?.aiQuota as Record<string, unknown>;
+  assert.equal(quota?.monthlyPlanRemaining, 60);
+  assert.equal(storedMillis(quota.monthlyPlanResetAt), result.planExpiresAtMs);
 
   const ledger = store.get('users/student_1/ledger/promo_J8-2FK9-M4XP');
   assert.equal(ledger?.type, 'promo_redeem');
   assert.equal(ledger?.refId, VALID_CODE);
   assert.equal(ledger?.deltaCoins, 0);
+  assert.equal(ledger?.deltaAiCredits, 60);
   assert.equal(ledger?.planDays, 30);
+});
+
+test('Kod przyjmuje tylko całkowitą pulę od 1 do 300 i zachowuje zakupione kredyty', async () => {
+  const now = Date.UTC(2026, 11, 3);
+  for (const aiCredits of [1, 300, 301, 0, -1, 2.5, '99']) {
+    const { db, store } = createInMemoryFirestore();
+    const path = 'users/student_1/private/entitlements';
+    store.set(`waitlist_promo_codes/${VALID_CODE}`, { aiCredits });
+    store.set(path, { aiQuota: { dailyFreeUsed: 1, purchasedPackCredits: 9 } });
+    const result = await redeemPromoCode(db, 'student_1', VALID_CODE, now);
+    const expected = aiCredits === 1 || aiCredits === 300 ? aiCredits : 60;
+    assert.deepEqual(store.get(path)?.aiQuota, {
+      dailyFreeUsed: 1,
+      purchasedPackCredits: 9,
+      monthlyPlanRemaining: expected,
+      monthlyPlanResetAt: Timestamp.fromMillis(result.planExpiresAtMs),
+    });
+    assert.equal(store.get(`users/student_1/ledger/promo_${VALID_CODE}`)?.deltaAiCredits, expected);
+  }
+});
+
+test('Aktywna promocja blokuje drugi kod do wygaśnięcia i nie zużywa go przy odmowie', async () => {
+  const { db, store } = createInMemoryFirestore();
+  let now = Date.UTC(2026, 11, 3);
+  const secondCode = 'J8-AAAA-BBBB';
+  store.set(`waitlist_promo_codes/${VALID_CODE}`, { aiCredits: 90 });
+  store.set(`waitlist_promo_codes/${secondCode}`, { active: true });
+  const handler = createPromoRedeemHandler(buildDeps({ getDb: async () => db, now: () => now }));
+  assert.equal((await handler(buildRequest({ code: VALID_CODE }))).status, 200);
+  const wallet = store.get('users/student_1/private/entitlements');
+  const expiry = storedMillis(wallet?.planExpiresAt);
+  now = expiry - 1;
+  assert.equal((await handler(buildRequest({ code: secondCode }))).status, 409);
+  assert.equal(store.get('users/student_1/private/entitlements'), wallet);
+  assert.equal(store.has(`users/student_1/ledger/promo_${secondCode}`), false);
+  assert.equal(store.get(`waitlist_promo_codes/${secondCode}`)?.redeemedBy, undefined);
+  now = expiry;
+  assert.equal((await handler(buildRequest({ code: secondCode }))).status, 200);
+  assert.equal(store.get(`users/student_1/ledger/promo_${secondCode}`)?.deltaAiCredits, 60);
 });
 
 test('Nieczytelna data ważności nie pozwala wykorzystać kodu bezterminowo', async () => {
@@ -282,10 +321,15 @@ test('redeemPromoCode przedłuża aktywny plan od jego wygaśnięcia i jest idem
     plan: 'pro_monthly',
     planStatus: 'active',
     planExpiresAt: nowMs + 10 * 24 * 60 * 60 * 1000, // aktywny jeszcze 10 dni
+    aiQuota: { monthlyPlanRemaining: 15, monthlyPlanResetAt: Timestamp.fromMillis(nowMs + 45 * 86_400_000) },
   });
 
   const result = await redeemPromoCode(db, 'student_1', VALID_CODE, nowMs);
   assert.equal(result.planExpiresAtMs, nowMs + (10 + 30) * 24 * 60 * 60 * 1000);
+  const quota = store.get('users/student_1/private/entitlements')?.aiQuota as Record<string, unknown>;
+  assert.equal(quota.monthlyPlanRemaining, 60);
+  assert.equal(storedMillis(quota.monthlyPlanResetAt), nowMs + 45 * 86_400_000);
+  assert.equal(store.get(`users/student_1/ledger/promo_${VALID_CODE}`)?.deltaAiCredits, 45);
 
   // Druga próba wymiany tego samego kodu: 409, bez podwójnego grantu
   await assert.rejects(

@@ -490,7 +490,7 @@ export function ProfileShopView() {
               aria-label="Pass E8 Pro"
               className="study-panel p-4 sm:p-5 shadow-[0_4px_0_0_var(--border-3d-edge)] space-y-4"
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="text-base font-extrabold font-display text-[var(--text-primary)] flex items-center gap-2">
                     <Crown
@@ -500,19 +500,17 @@ export function ProfileShopView() {
                     <span>Pass E8 Pro</span>
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Pełne wsparcie Lumi na czas przygotowań do Egzaminu
-                    Ósmoklasisty
+                    Na razie dostajesz dostęp Pro za darmo!
                   </p>
                 </div>
-                <div className="text-right shrink-0 pt-0.5">
-                  <div className="text-lg font-extrabold font-display text-[var(--accent-text)] tabular-nums leading-none">
-                    29 zł
-                    <span className="text-xs font-bold text-[var(--text-secondary)]">
-                      /mc
-                    </span>
-                  </div>
-                </div>
+                <span className="text-sm font-extrabold font-display text-[var(--accent-text)]">
+                  Dostęp testowy
+                </span>
               </div>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                Pierwszych 500 uczniów z potwierdzonym zgłoszeniem otrzyma kod J8-XXXX-XXXX.
+                Wpisz go poniżej, aby korzystać z Pro przez 30 dni bez karty i bez automatycznego odnowienia.
+              </p>
 
               {/* Free vs Pro comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -522,7 +520,7 @@ export function ProfileShopView() {
                       className="w-4 h-4 text-[var(--info-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Free: 0 zł</span>
+                    <span>Wersja bezpłatna</span>
                   </div>
                   <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
                     <li className="flex gap-1.5">
@@ -555,7 +553,7 @@ export function ProfileShopView() {
                       className="w-4 h-4 text-[var(--accent-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Pro: 29 zł/mc</span>
+                    <span>Pass E8 Pro</span>
                   </div>
                   <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
                     <li className="flex gap-1.5">
@@ -564,7 +562,7 @@ export function ProfileShopView() {
                         aria-hidden="true"
                       />
                       <span>
-                        Nielimitowany Lumi AI Tutor: pomoc krok po kroku 24/7
+                        Pomoc Lumi krok po kroku w ramach puli AI
                       </span>
                     </li>
                     <li className="flex gap-1.5">
@@ -580,7 +578,7 @@ export function ProfileShopView() {
                         aria-hidden="true"
                       />
                       <span>
-                        Pełne sprawdzanie wypracowań wg kryteriów CKE
+                        Wskazówki do zadań otwartych
                       </span>
                     </li>
                     <li className="flex gap-1.5">
@@ -588,7 +586,7 @@ export function ProfileShopView() {
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
                         aria-hidden="true"
                       />
-                      <span>Brak limitów serc i prób</span>
+                      <span>Nielimitowane serca</span>
                     </li>
                   </ul>
                 </div>

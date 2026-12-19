@@ -5,6 +5,8 @@ import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore'
 
 export const PROMO_CODE_PATTERN = /^J8-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 export const PROMO_GRANT_DAYS = 30;
+const DEFAULT_AI_CREDITS = 60;
+const MAX_AI_CREDITS = 300;
 const MAX_BODY_BYTES = 4096;
 const MAX_PLAN_DAYS = 365;
 
@@ -13,6 +15,7 @@ export type PromoRedeemErrorCode =
   | 'unauthenticated'
   | 'not_found'
   | 'already_redeemed'
+  | 'promo_active'
   | 'code_expired'
   | 'rate_limited'
   | 'unavailable';
@@ -22,6 +25,7 @@ const promoErrors: Record<PromoRedeemErrorCode, [number, string]> = {
   unauthenticated: [401, 'Zaloguj się na konto z chmurą, aby użyć kodu promocyjnego.'],
   not_found: [404, 'Nie znaleziono takiego kodu promocyjnego.'],
   already_redeemed: [409, 'Ten kod został już wykorzystany.'],
+  promo_active: [409, 'Na tym koncie trwa już dostęp testowy do Pass E8 Pro.'],
   code_expired: [410, 'Ten kod promocyjny wygasł.'],
   rate_limited: [429, 'Zbyt wiele prób. Spróbuj ponownie za kilkanaście minut.'],
   unavailable: [503, 'Wymiana kodów jest teraz niedostępna. Spróbuj ponownie za chwilę.'],
@@ -136,8 +140,28 @@ export async function redeemPromoCode(
 
     const entitlements = asRecord((await tx.get(walletRef)).data()) ?? {};
     const currentExpiryMs = readMillis(entitlements.planExpiresAt) ?? 0;
+    if (entitlements.planSource === 'promo_code' && currentExpiryMs > nowMs) {
+      throw new PromoRedeemError('promo_active');
+    }
     const baseMs = Math.max(nowMs, currentExpiryMs);
     const planExpiresAtMs = baseMs + planDays * 24 * 60 * 60 * 1000;
+    const planExpiresAt = Timestamp.fromMillis(planExpiresAtMs);
+
+    const { aiCredits } = promo;
+    const grant =
+      typeof aiCredits === 'number' && Number.isInteger(aiCredits) && aiCredits > 0 && aiCredits <= MAX_AI_CREDITS
+        ? aiCredits
+        : DEFAULT_AI_CREDITS;
+    const quota = asRecord(entitlements.aiQuota) ?? {};
+    const resetMs = readMillis(quota.monthlyPlanResetAt);
+    const remaining = quota.monthlyPlanRemaining;
+    // Uzupełniamy ważną pulę do limitu kodu. Wygasłe środki nie przechodzą na kolejny okres.
+    const currentCredits =
+      (resetMs === null || resetMs > nowMs) &&
+      typeof remaining === 'number' && Number.isSafeInteger(remaining) && remaining > 0
+        ? remaining
+        : 0;
+    const monthlyPlanRemaining = Math.max(currentCredits, grant);
 
     tx.set(
       codeRef,
@@ -153,8 +177,15 @@ export async function redeemPromoCode(
       {
         plan: 'pro_monthly',
         planStatus: 'active',
-        planExpiresAt: Timestamp.fromMillis(planExpiresAtMs),
+        planExpiresAt,
         planSource: 'promo_code',
+        aiQuota: {
+          ...quota,
+          monthlyPlanRemaining,
+          monthlyPlanResetAt: resetMs !== null && resetMs > planExpiresAtMs
+            ? Timestamp.fromMillis(resetMs)
+            : planExpiresAt,
+        },
       },
       { merge: true }
     );
@@ -165,7 +196,7 @@ export async function redeemPromoCode(
       planDays,
       planExpiresAtMs,
       deltaCoins: 0,
-      deltaAiCredits: 0,
+      deltaAiCredits: monthlyPlanRemaining - currentCredits,
       createdAt: FieldValue.serverTimestamp(),
     });
 
