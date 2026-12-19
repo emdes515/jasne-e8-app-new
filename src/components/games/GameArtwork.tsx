@@ -1287,7 +1287,7 @@ function DictationArtwork({
           fill="var(--text-secondary)"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
         >
-          {isEnglish ? 'EDIT · EN' : 'KOREKTA'}
+          {isEnglish ? 'EDIT EN' : 'KOREKTA'}
         </text>
 
         {/* Subtelne prowadnice wersu */}

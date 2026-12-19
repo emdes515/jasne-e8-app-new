@@ -1,8 +1,8 @@
 'use client';
 
 // src/components/games/engines/MemoryMatchEngine.tsx
-// Silnik 1 (plan §3.2): memory 3×4 (6 par) lub 4×4 (8 par). Rewers z subtelnym
-// symbolem, awers w wysokim kontraście, dopasowana para podświetlona na
+// Silnik 1 (plan §3.2): memory 3x4 (6 par) lub 4x4 (8 par). Rewers z subtelnym
+// wzorem, awers w wysokim kontraście, dopasowana para podświetlona na
 // --success i zablokowana, pudło odwraca się po 750 ms. Reduced motion:
 // zamiast obrotu rotateY łagodne przejście krycia. Pełna obsługa klawiatury.
 
@@ -182,34 +182,34 @@ export function MemoryMatchEngine({
 
   return (
     <div className="flex min-h-0 w-full min-w-0 flex-col">
-      <div className="mb-3 shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold tabular-nums">
+      <div className="mb-3 shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_20px_-14px_rgba(8,12,22,0.2)] sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular-nums sm:text-sm">
           <span className="text-[var(--text-primary)]">{matchedPairIds.size}/{totalPairs} par</span>
           <span className="text-[var(--text-secondary)]">Ruchy: {moves}</span>
           {config.showTimer && (
             <span className="text-[var(--text-secondary)]" aria-live="off">Czas: {elapsedSec} s</span>
           )}
         </div>
-        <div className="mt-2 flex gap-1.5" aria-hidden="true">
+        <div className="mt-2.5 flex gap-1.5" aria-hidden="true">
           {Array.from({ length: totalPairs }, (_, index) => (
             <span
               key={index}
-              className={`h-2 flex-1 rounded-full border motion-safe:transition-colors ${
+              className={`h-1.5 flex-1 rounded-full motion-safe:transition-colors ${
                 index < matchedPairIds.size
-                  ? 'border-[var(--success)] bg-[var(--success)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+                  ? 'bg-[var(--success)]'
+                  : 'bg-[var(--bg-elevated)]'
               }`}
             />
           ))}
         </div>
       </div>
       {peeking && (
-        <p role="status" className="mb-2 shrink-0 text-center text-sm font-bold text-[var(--accent-text)]">
+        <p role="status" className="mb-2.5 shrink-0 text-center text-xs font-bold text-[var(--accent-text)] sm:text-sm">
           Zapamiętaj karty, za chwilę zostaną zakryte.
         </p>
       )}
       <ul
-        className={`grid min-h-0 flex-1 content-center gap-2.5 sm:gap-3 ${
+        className={`grid min-h-0 flex-1 content-center gap-2 sm:gap-2.5 lg:gap-3 ${
           preset.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'
         }`}
       >
@@ -218,6 +218,10 @@ export function MemoryMatchEngine({
           const isFaceUp = peeking || isMatched || flippedKeys.includes(card.key);
           const isMismatch = mismatchKeys.includes(card.key);
           const cardAriaText = getTileAriaText(card.content);
+          const tileAspectClass =
+            preset.cols === 3
+              ? 'min-h-[82px] aspect-[10/9] sm:aspect-[4/3] lg:aspect-[16/10]'
+              : 'min-h-[78px] aspect-[5/6] min-[390px]:aspect-square sm:aspect-[5/4] lg:aspect-[3/2]';
           return (
             <li key={card.key} className="min-w-0">
               <button
@@ -232,14 +236,14 @@ export function MemoryMatchEngine({
                       ? `Karta ${index + 1}: ${cardAriaText} (odkryta)`
                       : `Karta ${index + 1}: zakryta`
                 }
-                className={`relative block min-h-[76px] w-full min-w-0 touch-manipulation select-none rounded-xl pb-1 font-display font-extrabold enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] sm:min-h-[104px] lg:min-h-[116px] ${
+                className={`relative block w-full min-w-0 touch-manipulation select-none rounded-xl pb-[3px] font-display font-extrabold enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] ${tileAspectClass} ${
                   reducedMotion ? 'transition-none' : 'transition-transform duration-100'
-                } enabled:active:translate-y-[2px]`}
+                } enabled:active:translate-y-[1px]`}
                 style={{ perspective: '1000px', WebkitTapHighlightColor: 'transparent' }}
               >
                 <motion.span
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 bottom-1 block"
+                  className="absolute inset-x-0 top-0 bottom-[3px] block"
                   style={{ transformStyle: 'preserve-3d' }}
                   initial={false}
                   animate={{
@@ -256,23 +260,23 @@ export function MemoryMatchEngine({
                   }
                 >
                   <span
-                    className="absolute inset-0 overflow-hidden rounded-xl border-2 border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[color,border-color] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)] [backface-visibility:hidden]"
+                    className="absolute inset-0 overflow-hidden rounded-xl border border-[var(--border-control)]/55 bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge),0_6px_14px_-10px_rgba(8,12,22,0.26)] transition-[color,border-color,box-shadow] hover:border-[var(--accent-primary)]/80 hover:text-[var(--accent-text)] [backface-visibility:hidden]"
                     style={{ opacity: reducedMotion && isFaceUp ? 0 : 1 }}
                   >
                     <svg className="absolute inset-0 h-full w-full" viewBox="0 0 96 76" preserveAspectRatio="xMidYMid slice" fill="none">
-                      <path d="M0 19h96M0 38h96M0 57h96M16 0v76M32 0v76M48 0v76M64 0v76M80 0v76" stroke="currentColor" opacity=".10" />
-                      <path d="M48 17 70 38 48 59 26 38Z M48 24 63 38 48 52 33 38Z" stroke="currentColor" opacity=".26" />
-                      <path d="M48 28q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10Z" fill="var(--accent-primary)" opacity=".82" />
+                      <path d="M0 19h96M0 38h96M0 57h96M16 0v76M32 0v76M48 0v76M64 0v76M80 0v76" stroke="currentColor" opacity=".08" />
+                      <path d="M48 18 68 38 48 58 28 38Z" stroke="currentColor" opacity=".22" />
+                      <path d="M48 28q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10Z" fill="var(--accent-primary)" opacity=".85" />
                     </svg>
-                    <span className="absolute bottom-1.5 left-2 text-[11px] font-bold tabular-nums opacity-75">{index + 1}</span>
+                    <span className="absolute bottom-1.5 left-2 text-[11px] font-bold tabular-nums opacity-65">{index + 1}</span>
                   </span>
                   <span
-                    className={`absolute inset-0 flex items-center justify-center overflow-hidden rounded-xl border-2 px-2 pt-1.5 pb-2 text-center text-[var(--text-primary)] [backface-visibility:hidden] ${
+                    className={`absolute inset-0 flex flex-col items-center justify-center rounded-xl border px-1.5 pt-3 pb-1.5 text-center text-[var(--text-primary)] [backface-visibility:hidden] sm:px-2.5 sm:pt-3.5 sm:pb-2 ${
                       isMatched
-                        ? 'border-[var(--success)] bg-[var(--success)]/12 shadow-[0_3px_0_0_var(--success)]'
+                        ? 'border-[var(--success)]/85 bg-[var(--success)]/12 shadow-[0_2px_0_0_var(--success-edge)]'
                         : isMismatch
-                          ? 'border-[var(--danger)] bg-[var(--danger)]/10 shadow-[0_3px_0_0_var(--danger)]'
-                          : 'border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
+                          ? 'border-[var(--danger)]/85 bg-[var(--danger)]/10 shadow-[0_2px_0_0_var(--danger-edge)]'
+                          : 'border-[var(--accent-primary)]/90 bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_8px_18px_-12px_rgba(8,12,22,0.24)]'
                     }`}
                     style={{
                       transform: reducedMotion ? undefined : 'rotateY(180deg)',
@@ -280,19 +284,21 @@ export function MemoryMatchEngine({
                     }}
                   >
                     {isMatched && (
-                      <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-[var(--success)] text-[var(--on-success)]">
-                        <Check className="size-3 stroke-[3]" />
+                      <span className="absolute right-1 top-1 flex size-3.5 items-center justify-center rounded-full bg-[var(--success)] text-[var(--on-success)] sm:right-1.5 sm:top-1.5 sm:size-4">
+                        <Check className="size-2.5 stroke-[3] sm:size-3" />
                       </span>
                     )}
                     {isMismatch && (
-                      <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-[var(--danger)] text-[var(--on-danger)]">
-                        <X className="size-3 stroke-[3]" />
+                      <span className="absolute right-1 top-1 flex size-3.5 items-center justify-center rounded-full bg-[var(--danger)] text-[var(--on-danger)] sm:right-1.5 sm:top-1.5 sm:size-4">
+                        <X className="size-2.5 stroke-[3] sm:size-3" />
                       </span>
                     )}
-                    <GameTile
-                      content={card.content}
-                      className="block max-w-full overflow-hidden overflow-x-hidden overflow-y-hidden whitespace-normal break-words text-xs leading-tight sm:text-sm [&_.katex]:text-[0.9em] [&_.katex-display]:my-0 [&_.katex-display]:overflow-hidden"
-                    />
+                    <span className="flex max-h-full w-full min-w-0 items-center overflow-x-auto overflow-y-hidden no-scrollbar">
+                      <GameTile
+                        content={card.content}
+                        className="m-auto block max-w-full overflow-x-auto no-scrollbar whitespace-normal break-words text-center text-[11px] leading-snug min-[390px]:text-xs sm:text-sm [&_.katex]:text-[0.86em] sm:[&_.katex]:text-[0.95em] [&_.katex-display]:my-0"
+                      />
+                    </span>
                   </span>
                 </motion.span>
               </button>
@@ -300,9 +306,16 @@ export function MemoryMatchEngine({
           );
         })}
       </ul>
-      <p role="status" className="mt-3 min-h-5 shrink-0 text-sm text-[var(--text-secondary)]">
+      <div
+        role="status"
+        className={`mt-3 flex min-h-9 shrink-0 items-center rounded-xl border px-3 py-1.5 text-xs sm:text-sm ${
+          hint
+            ? 'border-[var(--danger)]/40 bg-[var(--danger)]/10 font-semibold text-[var(--danger-text)]'
+            : 'border-transparent text-[var(--text-secondary)]'
+        }`}
+      >
         {hint && <MathText text={`Pudło. ${hint}`} />}
-      </p>
+      </div>
     </div>
   );
 }

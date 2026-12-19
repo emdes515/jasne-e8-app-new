@@ -11,6 +11,7 @@ import {
   BulbContentSkeleton,
   BulbInlineLoader,
   SessionTransitionLoader,
+  type SessionTransitionLoaderProps,
 } from '../../src/components/ui/BulbLoadingScreen';
 import { OpenWorkInput } from '../../src/components/lesson/OpenWorkInput';
 import { EMPTY_OPEN_WORK, type OpenWorkDraft } from '../../src/lib/openWork';
@@ -274,20 +275,20 @@ export default function LoadingPreviewPage() {
           )}
 
           {activeFullscreen === 'lesson' && (
-            <SessionTransitionLoader
+            <SimulatedSessionLoad
               mode="lesson"
               title="Działania na ułamkach i procenty"
-              durationMs={1400}
+              loadMs={1400}
               onDone={() => setActiveFullscreen(null)}
             />
           )}
 
           {activeFullscreen === 'exam' && (
-            <SessionTransitionLoader
+            <SimulatedSessionLoad
               mode="exam"
               title="Miniarkusz, Matematyka E8"
               subtitle="5 zadań, 15 minut, bez utraty serc"
-              durationMs={1400}
+              loadMs={1400}
               onDone={() => setActiveFullscreen(null)}
             />
           )}
@@ -295,4 +296,22 @@ export default function LoadingPreviewPage() {
       </div>
     </MotionConfig>
   );
+}
+
+/**
+ * Symuluje realne ładowanie trwające `loadMs`: loader pojawia się dopiero po progu
+ * i znika, gdy symulowany proces się zakończy.
+ */
+function SimulatedSessionLoad({
+  loadMs,
+  ...props
+}: Omit<SessionTransitionLoaderProps, 'pending'> & { loadMs: number }) {
+  const [pending, setPending] = useState(true);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => setPending(false), loadMs);
+    return () => window.clearTimeout(timerId);
+  }, [loadMs]);
+
+  return <SessionTransitionLoader {...props} pending={pending} />;
 }

@@ -9,6 +9,8 @@ interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Tytuł pozostaje dostępny dla czytników ekranu, ale nie zajmuje miejsca w nagłówku. */
+  hideTitle?: boolean;
   subtitle?: string;
   children: ReactNode;
   maxWidthClass?: string;
@@ -17,6 +19,7 @@ interface BottomSheetProps {
 function SheetDialog({
   onClose,
   title,
+  hideTitle = false,
   subtitle,
   children,
   maxWidthClass = 'max-w-2xl',
@@ -78,8 +81,14 @@ function SheetDialog({
             <span className="h-1 w-9 rounded-full bg-[var(--text-secondary)]/40" />
           </div>
         )}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
-          <div className="min-w-0">
+        <div
+          className={
+            hideTitle
+              ? 'flex shrink-0 items-center justify-end gap-3 px-3 pt-1 sm:px-4'
+              : 'flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5'
+          }
+        >
+          <div className={hideTitle ? 'sr-only' : 'min-w-0'}>
             <h2 id={titleId} className="text-lg font-extrabold text-pretty">{title}</h2>
             {subtitle && <p id={subtitleId} className="mt-1 text-sm text-[var(--text-secondary)]">{subtitle}</p>}
           </div>
@@ -93,7 +102,7 @@ function SheetDialog({
             <X size={20} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-5">
+        <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 ${hideTitle ? 'pt-1' : 'pt-4'} pb-[max(16px,env(safe-area-inset-bottom))] sm:px-5`}>
           {children}
         </div>
       </motion.div>
