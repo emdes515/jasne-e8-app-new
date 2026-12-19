@@ -5,6 +5,9 @@ import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore'
 
 export const PROMO_CODE_PATTERN = /^J8-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 export const PROMO_GRANT_DAYS = 30;
+/** Pula sprawdzeń AI na cały okres kodu, gdy kod nie ma własnego, poprawnego `aiCredits`. */
+export const PROMO_DEFAULT_AI_CREDITS = 60;
+const MAX_PROMO_AI_CREDITS = 300;
 const MAX_BODY_BYTES = 4096;
 const MAX_PLAN_DAYS = 365;
 
@@ -13,6 +16,7 @@ export type PromoRedeemErrorCode =
   | 'unauthenticated'
   | 'not_found'
   | 'already_redeemed'
+  | 'promo_already_active'
   | 'code_expired'
   | 'rate_limited'
   | 'unavailable';
@@ -22,6 +26,10 @@ const promoErrors: Record<PromoRedeemErrorCode, [number, string]> = {
   unauthenticated: [401, 'Zaloguj się na konto z chmurą, aby użyć kodu promocyjnego.'],
   not_found: [404, 'Nie znaleziono takiego kodu promocyjnego.'],
   already_redeemed: [409, 'Ten kod został już wykorzystany.'],
+  promo_already_active: [
+    409,
+    'To konto ma już aktywny kod testowy. Kolejnego kodu możesz użyć po zakończeniu obecnego dostępu.',
+  ],
   code_expired: [410, 'Ten kod promocyjny wygasł.'],
   rate_limited: [429, 'Zbyt wiele prób. Spróbuj ponownie za kilkanaście minut.'],
   unavailable: [503, 'Wymiana kodów jest teraz niedostępna. Spróbuj ponownie za chwilę.'],
@@ -82,9 +90,14 @@ function readMillis(value: unknown): number | null {
   return null;
 }
 
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
 /**
- * Atomowo wymienia kod na Pass E8 Pro: wszystkie odczyty przed zapisami,
- * wpis ledger tworzony przez `create` (niezmienny + idempotencja przy wyścigu).
+ * Atomowo wymienia kod na Pass E8 Pro wraz z pulą sprawdzeń AI: wszystkie odczyty przed
+ * zapisami, wpis ledger tworzony przez `create` (niezmienny + idempotencja przy wyścigu).
+ * Konto z trwającym dostępem z kodu nie może dołożyć kolejnego; drugi kod pozostaje ważny.
  */
 export async function redeemPromoCode(
   db: Firestore,
@@ -127,17 +140,32 @@ export async function redeemPromoCode(
     }
 
     const promoPlanDays = promo.planDays;
-    const planDays =
-      typeof promoPlanDays === 'number' &&
-      Number.isSafeInteger(promoPlanDays) &&
-      promoPlanDays > 0
-        ? Math.min(promoPlanDays, MAX_PLAN_DAYS)
-        : PROMO_GRANT_DAYS;
+    const planDays = isPositiveInteger(promoPlanDays)
+      ? Math.min(promoPlanDays, MAX_PLAN_DAYS)
+      : PROMO_GRANT_DAYS;
+    const grantedAiCredits =
+      isPositiveInteger(promo.aiCredits) && promo.aiCredits <= MAX_PROMO_AI_CREDITS
+        ? promo.aiCredits
+        : PROMO_DEFAULT_AI_CREDITS;
 
     const entitlements = asRecord((await tx.get(walletRef)).data()) ?? {};
     const currentExpiryMs = readMillis(entitlements.planExpiresAt) ?? 0;
+    if (entitlements.planSource === 'promo_code' && currentExpiryMs > nowMs) {
+      throw new PromoRedeemError('promo_already_active');
+    }
     const baseMs = Math.max(nowMs, currentExpiryMs);
     const planExpiresAtMs = baseMs + planDays * 24 * 60 * 60 * 1000;
+
+    // Ta sama reguła co w `chargeAiCredit`: po `monthlyPlanResetAt` stara pula jest warta zero.
+    const aiQuota = asRecord(entitlements.aiQuota) ?? {};
+    const currentResetMs = readMillis(aiQuota.monthlyPlanResetAt);
+    const currentAiCredits =
+      (currentResetMs === null || currentResetMs > nowMs) &&
+      isPositiveInteger(aiQuota.monthlyPlanRemaining)
+        ? aiQuota.monthlyPlanRemaining
+        : 0;
+    const monthlyPlanRemaining = Math.max(currentAiCredits, grantedAiCredits);
+    const monthlyPlanResetAtMs = Math.max(currentResetMs ?? 0, planExpiresAtMs);
 
     tx.set(
       codeRef,
@@ -155,6 +183,11 @@ export async function redeemPromoCode(
         planStatus: 'active',
         planExpiresAt: Timestamp.fromMillis(planExpiresAtMs),
         planSource: 'promo_code',
+        // `merge` scala zagnieżdżoną mapę, więc `purchasedPackCredits` i liczniki dzienne zostają.
+        aiQuota: {
+          monthlyPlanRemaining,
+          monthlyPlanResetAt: Timestamp.fromMillis(monthlyPlanResetAtMs),
+        },
       },
       { merge: true }
     );
@@ -165,7 +198,7 @@ export async function redeemPromoCode(
       planDays,
       planExpiresAtMs,
       deltaCoins: 0,
-      deltaAiCredits: 0,
+      deltaAiCredits: monthlyPlanRemaining - currentAiCredits,
       createdAt: FieldValue.serverTimestamp(),
     });
 

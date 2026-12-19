@@ -500,18 +500,13 @@ export function ProfileShopView() {
                     <span>Pass E8 Pro</span>
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Pełne wsparcie Lumi na czas przygotowań do Egzaminu
-                    Ósmoklasisty
+                    Na razie dostajesz dostęp Pro za darmo! Kod J8-XXXX-XXXX
+                    odblokowuje Pass E8 Pro na 30 dni, bez podawania karty.
                   </p>
                 </div>
-                <div className="text-right shrink-0 pt-0.5">
-                  <div className="text-lg font-extrabold font-display text-[var(--accent-text)] tabular-nums leading-none">
-                    29 zł
-                    <span className="text-xs font-bold text-[var(--text-secondary)]">
-                      /mc
-                    </span>
-                  </div>
-                </div>
+                <span className="shrink-0 pt-0.5 text-xs font-extrabold font-display text-[var(--accent-text)]">
+                  Dostęp testowy
+                </span>
               </div>
 
               {/* Free vs Pro comparison */}
@@ -555,7 +550,7 @@ export function ProfileShopView() {
                       className="w-4 h-4 text-[var(--accent-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Pro: 29 zł/mc</span>
+                    <span>Pro: za darmo z kodem J8-</span>
                   </div>
                   <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
                     <li className="flex gap-1.5">
@@ -564,7 +559,7 @@ export function ProfileShopView() {
                         aria-hidden="true"
                       />
                       <span>
-                        Nielimitowany Lumi AI Tutor: pomoc krok po kroku 24/7
+                        Lumi AI Tutor: pomoc krok po kroku w ramach puli AI
                       </span>
                     </li>
                     <li className="flex gap-1.5">
@@ -588,7 +583,7 @@ export function ProfileShopView() {
                         className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent-text)]"
                         aria-hidden="true"
                       />
-                      <span>Brak limitów serc i prób</span>
+                      <span>Brak limitu serc</span>
                     </li>
                   </ul>
                 </div>

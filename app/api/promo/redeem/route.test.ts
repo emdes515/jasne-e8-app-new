@@ -5,10 +5,12 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Firestore } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { chargeAiCredit } from '../../../../src/lib/aiLessonChat';
 import {
   createPromoRedeemHandler,
   PROMO_CODE_PATTERN,
+  PROMO_DEFAULT_AI_CREDITS,
   PROMO_GRANT_DAYS,
   PromoRedeemError,
   redeemPromoCode,
@@ -18,14 +20,31 @@ import {
 
 const VALID_CODE = 'J8-2FK9-M4XP';
 
-/** Atrapa store przechowuje Timestamp jako zwykły obiekt (structuredClone) — czytamy sekundy. */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 function storedMillis(value: unknown): number | null {
   if (typeof value === 'number') return value;
-  const record = value as { _seconds?: unknown; seconds?: unknown } | null;
-  const seconds = record?._seconds ?? record?.seconds;
-  return typeof seconds === 'number' || typeof seconds === 'string'
-    ? Number(seconds) * 1000
-    : null;
+  return value instanceof Timestamp ? value.toMillis() : null;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+}
+
+/** Kopiuje zagnieżdżone mapy; Timestamp i FieldValue są niezmienne, więc zostają tą samą instancją. */
+function cloneData<T>(value: T): T {
+  if (!isPlainObject(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, cloneData(entry)])) as T;
+}
+
+/** Jak `set(..., { merge: true })` w Firestore: zagnieżdżone mapy są scalane, nie nadpisywane. */
+function mergeData(base: Record<string, unknown>, patch: Record<string, unknown>): Record<string, unknown> {
+  const merged = cloneData(base);
+  for (const [key, value] of Object.entries(patch)) {
+    const current = merged[key];
+    merged[key] = isPlainObject(value) && isPlainObject(current) ? mergeData(current, value) : cloneData(value);
+  }
+  return merged;
 }
 
 function buildRequest(
@@ -65,8 +84,8 @@ function createInMemoryFirestore() {
     const data = store.get(path);
     return {
       exists: data !== undefined,
-      data: () => (data ? structuredClone(data) : undefined),
-      get: (field: string) => (data ? structuredClone(data[field]) : undefined),
+      data: () => (data ? cloneData(data) : undefined),
+      get: (field: string) => (data ? cloneData(data[field]) : undefined),
     };
   };
 
@@ -87,6 +106,7 @@ function createInMemoryFirestore() {
           data: Record<string, unknown>,
           opts?: { merge?: boolean; mergeFields?: string[] }
         ) => void;
+        update: (ref: { path: string }, field: string, value: unknown) => void;
       }) => Promise<T>
     ): Promise<T> => {
       const staged: Array<() => void> = [];
@@ -107,7 +127,14 @@ function createInMemoryFirestore() {
           wrote = true;
           staged.push(() => {
             if (store.has(ref.path)) throw new Error(`Already exists: ${ref.path}`);
-            store.set(ref.path, structuredClone(data));
+            store.set(ref.path, cloneData(data));
+          });
+        },
+        update: (ref: { path: string }, field: string, value: unknown) => {
+          wrote = true;
+          staged.push(() => {
+            const patch = field.split('.').reduceRight<unknown>((inner, key) => ({ [key]: inner }), value);
+            store.set(ref.path, mergeData(store.get(ref.path) ?? {}, patch as Record<string, unknown>));
           });
         },
         set: (
@@ -119,9 +146,9 @@ function createInMemoryFirestore() {
           staged.push(() => {
             const existing = store.get(ref.path) ?? {};
             if (opts?.merge || opts?.mergeFields) {
-              store.set(ref.path, { ...existing, ...structuredClone(data) });
+              store.set(ref.path, mergeData(existing, data));
             } else {
-              store.set(ref.path, structuredClone(data));
+              store.set(ref.path, cloneData(data));
             }
           });
         },
@@ -133,6 +160,10 @@ function createInMemoryFirestore() {
   };
 
   return { db: db as unknown as Firestore, store };
+}
+
+function quotaOf(store: Map<string, Record<string, unknown>>) {
+  return (store.get('users/student_1/private/entitlements')?.aiQuota ?? {}) as Record<string, unknown>;
 }
 
 test('PROMO_CODE_PATTERN akceptuje wyłącznie format J8-XXXX-XXXX', () => {
@@ -221,6 +252,112 @@ test('redeemPromoCode atomowo oznacza kod, nadaje Pass E8 Pro na 30 dni i dopisu
   assert.equal(ledger?.refId, VALID_CODE);
   assert.equal(ledger?.deltaCoins, 0);
   assert.equal(ledger?.planDays, 30);
+});
+
+test('aktywacja kodu nadaje domyślnie 60 sprawdzeń AI do końca planu i pierwsze sprawdzenie działa', async () => {
+  const { db, store } = createInMemoryFirestore();
+  store.set(`waitlist_promo_codes/${VALID_CODE}`, { active: true });
+
+  const result = await redeemPromoCode(db, 'student_1', VALID_CODE, Date.now());
+
+  const quota = quotaOf(store);
+  assert.equal(PROMO_DEFAULT_AI_CREDITS, 60);
+  assert.equal(quota.monthlyPlanRemaining, 60);
+  assert.equal(storedMillis(quota.monthlyPlanResetAt), result.planExpiresAtMs);
+  assert.equal(store.get(`users/student_1/ledger/promo_${VALID_CODE}`)?.deltaAiCredits, 60);
+
+  // Regresja P0: świeże konto Pro dostawało tu 402 quota_exhausted.
+  const charge = await chargeAiCredit(db, 'student_1', 'pierwsze', 'evaluate_open', 100, 1);
+  assert.equal(charge.quotaSource, 'monthly_plan');
+  assert.equal(quotaOf(store).monthlyPlanRemaining, 59);
+});
+
+test('pula AI z pola aiCredits kodu działa tylko dla liczb całkowitych od 1 do 300', async () => {
+  for (const [aiCredits, expected] of [
+    [1, 1],
+    [120, 120],
+    [300, 300],
+    [301, 60],
+    [0, 60],
+    [-5, 60],
+    [12.5, 60],
+    ['120', 60],
+    [Number.NaN, 60],
+    [null, 60],
+  ] as const) {
+    const { db, store } = createInMemoryFirestore();
+    store.set(`waitlist_promo_codes/${VALID_CODE}`, { active: true, aiCredits });
+    await redeemPromoCode(db, 'student_1', VALID_CODE, Date.UTC(2026, 11, 3));
+    assert.equal(quotaOf(store).monthlyPlanRemaining, expected, String(aiCredits));
+    assert.equal(
+      store.get(`users/student_1/ledger/promo_${VALID_CODE}`)?.deltaAiCredits,
+      expected,
+      String(aiCredits)
+    );
+  }
+});
+
+test('aktywacja nie kasuje paczek ani liczników i nie obniża ważnej puli, a ledger zapisuje faktyczną deltę', async () => {
+  const nowMs = Date.UTC(2026, 11, 3);
+  const laterResetMs = nowMs + 90 * DAY_MS;
+  for (const { remaining, resetAtMs, expected, delta } of [
+    { remaining: 20, resetAtMs: nowMs + DAY_MS, expected: 60, delta: 40 },
+    { remaining: 150, resetAtMs: laterResetMs, expected: 150, delta: 0 },
+    // Pula po terminie odnowienia jest warta zero, więc cały przydział jest nowy.
+    { remaining: 40, resetAtMs: nowMs - DAY_MS, expected: 60, delta: 60 },
+  ]) {
+    const { db, store } = createInMemoryFirestore();
+    store.set(`waitlist_promo_codes/${VALID_CODE}`, { active: true });
+    store.set('users/student_1/private/entitlements', {
+      plan: 'free',
+      coins: 900,
+      aiQuota: {
+        purchasedPackCredits: 25,
+        dailyFreeUsed: 1,
+        dailyFreeDay: '2026-12-03',
+        monthlyPlanRemaining: remaining,
+        monthlyPlanResetAt: Timestamp.fromMillis(resetAtMs),
+      },
+    });
+
+    const result = await redeemPromoCode(db, 'student_1', VALID_CODE, nowMs);
+
+    const quota = quotaOf(store);
+    assert.equal(quota.monthlyPlanRemaining, expected);
+    assert.equal(storedMillis(quota.monthlyPlanResetAt), Math.max(resetAtMs, result.planExpiresAtMs));
+    assert.equal(quota.purchasedPackCredits, 25);
+    assert.equal(quota.dailyFreeUsed, 1);
+    assert.equal(quota.dailyFreeDay, '2026-12-03');
+    assert.equal(store.get('users/student_1/private/entitlements')?.coins, 900);
+    assert.equal(store.get(`users/student_1/ledger/promo_${VALID_CODE}`)?.deltaAiCredits, delta);
+  }
+});
+
+test('drugi kod na koncie z aktywnym kodem testowym zwraca 409 i pozostaje do wykorzystania', async () => {
+  const { db, store } = createInMemoryFirestore();
+  const secondCode = 'J8-AAAA-BBBB';
+  const secondPath = `waitlist_promo_codes/${secondCode}`;
+  store.set(`waitlist_promo_codes/${VALID_CODE}`, { active: true });
+  store.set(secondPath, { active: true });
+  let nowMs = Date.UTC(2026, 11, 3);
+  const handler = createPromoRedeemHandler(buildDeps({ getDb: async () => db, now: () => nowMs }));
+
+  assert.equal((await handler(buildRequest({ code: VALID_CODE }))).status, 200);
+  const walletBefore = cloneData(store.get('users/student_1/private/entitlements'));
+
+  const blocked = await handler(buildRequest({ code: secondCode }));
+  assert.equal(blocked.status, 409);
+  const body = (await blocked.json()) as { error?: string; code?: string };
+  assert.equal(body.code, 'promo_already_active');
+  assert.match(body.error ?? '', /aktywny kod testowy/);
+  assert.deepEqual(store.get('users/student_1/private/entitlements'), walletBefore);
+  assert.deepEqual(store.get(secondPath), { active: true });
+  assert.equal(store.has(`users/student_1/ledger/promo_${secondCode}`), false);
+
+  // Po wygaśnięciu dostępu testowego blokada znika.
+  nowMs += 30 * DAY_MS;
+  assert.equal((await handler(buildRequest({ code: secondCode }))).status, 200);
+  assert.equal(store.get(secondPath)?.redeemedBy, 'student_1');
 });
 
 test('Nieczytelna data ważności nie pozwala wykorzystać kodu bezterminowo', async () => {

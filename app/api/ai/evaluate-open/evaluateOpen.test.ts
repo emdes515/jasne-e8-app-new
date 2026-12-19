@@ -112,3 +112,119 @@ test('Trasa evaluate-open pobiera kredyt przed wywołaniem dostawców AI i zwrac
   assert.match(source, /if \(!gate\.allowed\) return json\(gate\.body, gate\.status\)/);
   assert.match(source, /gate\.refund\(\)/);
 });
+
+/**
+ * Uruchamia prawdziwy handler POST na atrapach Auth, Firestore i sieci.
+ * Zwraca odpowiedź oraz hosty dostawców AI, z którymi połączyła się trasa.
+ */
+async function postWithProviders(env: Record<string, string | undefined>) {
+  const { deleteApp, initializeApp } = await import('firebase-admin/app');
+  const { getAuth } = await import('firebase-admin/auth');
+  const { getFirebaseAdminApp, getFirebaseAdminFirestore } = await import(
+    '../../../../src/lib/firebaseAdmin'
+  );
+  const { POST } = await import('./route');
+
+  const managedEnv = {
+    GEMINI_API_KEY: undefined,
+    GOOGLE_API_KEY: undefined,
+    MISTRAL_API_KEY: undefined,
+    ALLOW_DIRECT_GEMINI_API: undefined,
+    ...env,
+  };
+  const previousEnv = Object.fromEntries(Object.keys(managedEnv).map((key) => [key, process.env[key]]));
+  const applyEnv = (values: Record<string, string | undefined>) => {
+    for (const [key, value] of Object.entries(values)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  };
+
+  const existingApp = getFirebaseAdminApp();
+  const app = existingApp ?? initializeApp({ projectId: 'demo-evaluate-open' });
+  const auth = getAuth(app);
+  const firestore = getFirebaseAdminFirestore(app);
+  const prevVerifyIdToken = auth.verifyIdToken;
+  const prevDoc = firestore.doc;
+  const prevRunTransaction = firestore.runTransaction;
+  const originalFetch = globalThis.fetch;
+  const hosts: string[] = [];
+  const { db, documents } = setup(proWallet);
+  try {
+    applyEnv(managedEnv);
+    Object.assign(auth, {
+      verifyIdToken: async () => ({ uid: 'uczen', firebase: { sign_in_provider: 'password' } }),
+    });
+    Object.assign(firestore, { doc: db.doc, runTransaction: db.runTransaction });
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const { hostname } = new URL(input instanceof Request ? input.url : String(input));
+      hosts.push(hostname);
+      const text = JSON.stringify({ score: 2, feedback: 'Dobrze.', expectedResultFound: true });
+      return hostname === 'api.mistral.ai'
+        ? Response.json({ choices: [{ message: { content: text } }] })
+        : Response.json({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] });
+    }) as typeof fetch;
+
+    const response = await POST(
+      new Request('http://localhost/api/ai/evaluate-open', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subjectId: 'math',
+          prompt: 'Oblicz 2 + 2.',
+          studentAnswer: '2 + 2 = 4',
+          expectedResult: '4',
+          explanationSteps: ['Dodaj liczby.'],
+        }),
+      })
+    );
+    return {
+      status: response.status,
+      body: (await response.json()) as Record<string, unknown>,
+      hosts,
+      remaining: quotaOf(documents).monthlyPlanRemaining,
+    };
+  } finally {
+    globalThis.fetch = originalFetch;
+    Object.assign(auth, { verifyIdToken: prevVerifyIdToken });
+    Object.assign(firestore, { doc: prevDoc, runTransaction: prevRunTransaction });
+    applyEnv(previousEnv);
+    if (!existingApp) {
+      await deleteApp(app);
+    }
+  }
+}
+
+const GEMINI_HOST = 'generativelanguage.googleapis.com';
+
+test('Bezpośrednie Gemini API jest domyślnie wyłączone, a ocenę wykonuje Mistral', async () => {
+  for (const flag of [undefined, '', 'false', '1', 'TRUE']) {
+    const result = await postWithProviders({
+      GEMINI_API_KEY: 'gemini-test',
+      GOOGLE_API_KEY: 'google-test',
+      MISTRAL_API_KEY: 'mistral-test',
+      ALLOW_DIRECT_GEMINI_API: flag,
+    });
+    assert.equal(result.status, 200, String(flag));
+    assert.equal(result.body.score, 2);
+    assert.deepEqual(result.hosts, ['api.mistral.ai'], String(flag));
+  }
+});
+
+test('Sam klucz Gemini bez zgody w ALLOW_DIRECT_GEMINI_API daje ocenę lokalną bez pobrania kredytu', async () => {
+  const result = await postWithProviders({ GEMINI_API_KEY: 'gemini-test' });
+  assert.equal(result.status, 503);
+  assert.deepEqual(result.body, { fallback: true });
+  assert.deepEqual(result.hosts, []);
+  assert.equal(result.remaining, 1);
+});
+
+test('ALLOW_DIRECT_GEMINI_API=true włącza bezpośrednie Gemini API', async () => {
+  const result = await postWithProviders({
+    GEMINI_API_KEY: 'gemini-test',
+    MISTRAL_API_KEY: 'mistral-test',
+    ALLOW_DIRECT_GEMINI_API: 'true',
+  });
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.hosts, [GEMINI_HOST]);
+});

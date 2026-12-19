@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { after } from 'node:test';
 import { mock } from 'bun:test';
 
 interface FakeBucket {
@@ -26,6 +26,7 @@ const fakeDb = {
   },
 };
 
+let realFirebaseAdmin: typeof import('./firebaseAdmin') | null = null;
 let setupPromise: Promise<typeof import('./waitlistRateLimit')> | null = null;
 
 /** Rejestruje atrapę ./firebaseAdmin i leniwie importuje zoptymalizowany limiter. */
@@ -33,6 +34,7 @@ function loadRateLimiter(): Promise<typeof import('./waitlistRateLimit')> {
   if (!setupPromise) {
     setupPromise = (async () => {
       const real = await import('./firebaseAdmin');
+      realFirebaseAdmin = { ...real };
       mock.module('./firebaseAdmin', () => ({
         ...real,
         getFirebaseAdminApp: () => fakeApp,
@@ -43,6 +45,13 @@ function loadRateLimiter(): Promise<typeof import('./waitlistRateLimit')> {
   }
   return setupPromise;
 }
+
+after(() => {
+  if (realFirebaseAdmin) {
+    const restore = realFirebaseAdmin;
+    mock.module('./firebaseAdmin', () => restore);
+  }
+});
 
 function resetFakes() {
   fakeApp = { name: '[DEFAULT]' };
