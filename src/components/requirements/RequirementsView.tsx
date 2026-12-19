@@ -45,7 +45,7 @@ const PILL_LIP =
 
 const CHECKS_KEY = 'jasne-e8-requirements-checks';
 
-/** Odhaczone umiejętności, lektury i przybory — tylko wygoda w tej przeglądarce. */
+/** Odhaczone umiejętności, lektury i przybory, tylko wygoda w tej przeglądarce. */
 function useChecklist() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   useEffect(() => {
@@ -55,7 +55,7 @@ function useChecklist() {
         const raw = window.localStorage.getItem(CHECKS_KEY);
         if (raw) setChecked(JSON.parse(raw) as Record<string, boolean>);
       } catch {
-        /* brak dostępu do storage — lista działa bez zapisu */
+        /* brak dostępu do storage, lista działa bez zapisu */
       }
     }, 0);
     return () => window.clearTimeout(id);
@@ -149,14 +149,33 @@ function ProgressBar({ done, total, label }: { done: number; total: number; labe
 const MAX_TOTAL = 200;
 const TARGET_PRESETS = [120, 150, 170, 185] as const;
 const TOGGLE_LIP =
-  'touch-manipulation select-none cursor-pointer transition-[background-color,color,box-shadow,translate] duration-100 active:translate-y-[1px] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
+  'touch-manipulation select-none cursor-pointer transition-[background-color,color,box-shadow,translate] duration-100 active:translate-y-[3px] motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
+/** Bilet 3D: obrys 2 px, twarda dolna krawędź i miękki cień pod spodem (bez grubej dolnej ramki). */
+const TICKET =
+  'relative min-w-0 rounded-2xl bg-[var(--bg-elevated)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_4px_0_0_var(--border-3d-edge),0_12px_18px_-10px_rgba(0,0,0,0.35)]';
+const KEY_ON = 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_4px_0_0_var(--accent-primary-edge)] active:shadow-[0_1px_0_0_var(--accent-primary-edge)]';
+const KEY_OFF =
+  'bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)] hover:text-[var(--text-primary)] active:shadow-[inset_0_0_0_2px_var(--border-subtle),0_1px_0_0_var(--border-3d-edge)]';
+
+const KEY_OFF_TEXT = KEY_OFF.replace('text-[var(--text-secondary)]', 'text-[var(--text-primary)]');
+
+/** Przerywana linia perforacji z wcięciami po bokach (wcięcia mają kolor tła karty). */
+function Perforation() {
+  return (
+    <div aria-hidden="true" className="relative -mx-3 h-5 sm:-mx-4">
+      <span className="absolute -left-2.5 top-0 h-5 w-5 rounded-full bg-[var(--bg-surface)] shadow-[inset_-2px_0_0_0_var(--border-subtle)]" />
+      <span className="absolute -right-2.5 top-0 h-5 w-5 rounded-full bg-[var(--bg-surface)] shadow-[inset_2px_0_0_0_var(--border-subtle)]" />
+      <span className="absolute inset-x-4 top-1/2 -translate-y-px border-t-2 border-dashed border-[var(--border-control)]" />
+    </div>
+  );
+}
 
 const formatPoints = (value: number) => value.toLocaleString('pl-PL', { maximumFractionDigits: 2 });
 
 /** Jeden z dwóch członów punktacji: etykieta, wartość z 100 i mini pasek. */
 function PartTile({ label, value, fill }: { label: string; value: number; fill: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-[var(--bg-surface)] p-2.5 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]">
+    <div className="min-w-0 rounded-xl bg-[var(--bg-surface)] p-2.5 shadow-[inset_0_0_0_2px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]">
       <div className="min-w-0 truncate text-xs font-bold text-[var(--text-secondary)]">{label}</div>
       <div className="mt-1 flex items-baseline gap-1 text-[var(--text-primary)]">
         <span className="text-xl font-extrabold font-display tabular-nums">{formatPoints(value)}</span>
@@ -169,7 +188,7 @@ function PartTile({ label, value, fill }: { label: string; value: number; fill: 
   );
 }
 
-/** Taktylny miernik 0–200 pkt: łączny wynik, pasek warstwowy (egzamin + świadectwo) i status celu. */
+/** Bilet rekrutacyjny 0 do 200 pkt: łączny wynik, pasek warstwowy (egzamin + świadectwo) i status celu. */
 function RecruitmentGauge({
   exam,
   certificate,
@@ -191,7 +210,7 @@ function RecruitmentGauge({
   const pct = (value: number) => `${Math.min(100, Math.max(0, (value / MAX_TOTAL) * 100))}%`;
 
   return (
-    <div className="min-w-0 space-y-3 rounded-2xl bg-[var(--bg-elevated)] p-3 sm:p-4 shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]">
+    <div className={`${TICKET} px-3 pt-3 pb-3 sm:px-4 sm:pt-4 sm:pb-4`}>
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2" aria-live="polite">
         <div className="min-w-0">
           <div className="text-xs font-bold text-[var(--text-secondary)]">Twój wynik rekrutacyjny</div>
@@ -203,8 +222,8 @@ function RecruitmentGauge({
         <div
           className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold font-display ${
             reached
-              ? 'bg-[var(--success)] text-white shadow-[0_2px_0_0_var(--success-edge)]'
-              : 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'
+              ? 'bg-[var(--success)] text-white shadow-[0_3px_0_0_var(--success-edge)]'
+              : 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_0_0_2px_var(--border-subtle),0_3px_0_0_var(--border-3d-edge)]'
           }`}
         >
           {reached ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <Target className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />}
@@ -214,54 +233,60 @@ function RecruitmentGauge({
         </div>
       </div>
 
-      <div>
-        <div className="relative py-1.5">
-          <div
-            role="progressbar"
-            aria-label="Punkty rekrutacyjne"
-            aria-valuemin={0}
-            aria-valuemax={MAX_TOTAL}
-            aria-valuenow={Math.round(total * 100) / 100}
-            aria-valuetext={`${formatPoints(total)} z ${MAX_TOTAL} punktów: egzamin ${formatPoints(exam)}, świadectwo ${formatPoints(certificate)}`}
-            className="flex h-6 overflow-hidden rounded-full bg-[var(--bg-surface)] shadow-[inset_0_2px_0_0_var(--border-3d-edge),inset_0_0_0_1.5px_var(--border-subtle)]"
-          >
+      <Perforation />
+
+      <div className="space-y-3">
+        <div>
+          <div className="relative py-1.5">
             <div
-              className="h-full shrink-0 bg-[var(--accent-primary)] shadow-[inset_0_-3px_0_0_var(--accent-primary-edge)] transition-[width] duration-300 motion-reduce:transition-none"
-              style={{ width: pct(exam) }}
-            />
-            <div
-              className="h-full shrink-0 bg-[var(--info)] shadow-[inset_0_-3px_0_0_var(--info-edge)] transition-[width] duration-300 motion-reduce:transition-none"
-              style={{ width: pct(certificate) }}
+              role="progressbar"
+              aria-label="Punkty rekrutacyjne"
+              aria-valuemin={0}
+              aria-valuemax={MAX_TOTAL}
+              aria-valuenow={Math.round(total * 100) / 100}
+              aria-valuetext={`${formatPoints(total)} z ${MAX_TOTAL} punktów: egzamin ${formatPoints(exam)}, świadectwo ${formatPoints(certificate)}`}
+              className="flex h-6 overflow-hidden rounded-full bg-[var(--bg-surface)] shadow-[inset_0_2px_0_0_var(--border-3d-edge),inset_0_0_0_2px_var(--border-subtle)]"
+            >
+              <div
+                className="h-full shrink-0 bg-[var(--accent-primary)] shadow-[inset_0_-3px_0_0_var(--accent-primary-edge)] transition-[width] duration-300 motion-reduce:transition-none"
+                style={{ width: pct(exam) }}
+              />
+              <div
+                className="h-full shrink-0 bg-[var(--info)] shadow-[inset_0_-3px_0_0_var(--info-edge)] transition-[width] duration-300 motion-reduce:transition-none"
+                style={{ width: pct(certificate) }}
+              />
+            </div>
+            <span aria-hidden="true" className="pointer-events-none absolute top-1.5 bottom-1.5 left-1/2 w-px -translate-x-1/2 bg-[var(--bg-surface)] opacity-70" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 bottom-0 w-[3px] -translate-x-1/2 rounded-full bg-[var(--text-primary)] shadow-[0_0_0_2px_var(--bg-elevated)] transition-[left] duration-300 motion-reduce:transition-none"
+              style={{ left: pct(target) }}
             />
           </div>
-          <span aria-hidden="true" className="pointer-events-none absolute top-1.5 bottom-1.5 left-1/2 w-px -translate-x-1/2 bg-[var(--bg-surface)] opacity-70" />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 w-[3px] -translate-x-1/2 rounded-full bg-[var(--text-primary)] shadow-[0_0_0_1.5px_var(--bg-elevated)] transition-[left] duration-300 motion-reduce:transition-none"
-            style={{ left: pct(target) }}
-          />
+          <div className="mt-0.5 flex justify-between text-[10px] font-bold tabular-nums text-[var(--text-secondary)]" aria-hidden="true">
+            <span>0</span>
+            <span>100</span>
+            <span>200</span>
+          </div>
         </div>
-        <div className="mt-0.5 flex justify-between text-[10px] font-bold tabular-nums text-[var(--text-secondary)]" aria-hidden="true">
-          <span>0</span>
-          <span>100</span>
-          <span>200</span>
+
+        <div className="grid grid-cols-2 gap-2">
+          <PartTile label="Egzamin" value={exam} fill="var(--accent-primary)" />
+          <PartTile label="Świadectwo" value={certificate} fill="var(--info)" />
         </div>
+
+        <p className="text-xs text-[var(--text-secondary)]">
+          {examLeft === 0 && certLeft === 0
+            ? 'Pełna pula punktów. Lepiej już się nie da.'
+            : `Najwięcej zostało do zdobycia ${biggest.name}: ${formatPoints(biggest.value)} pkt.`}
+        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <PartTile label="Egzamin" value={exam} fill="var(--accent-primary)" />
-        <PartTile label="Świadectwo" value={certificate} fill="var(--info)" />
-      </div>
+      <Perforation />
 
-      <p className="text-xs text-[var(--text-secondary)]">
-        {examLeft === 0 && certLeft === 0
-          ? 'Pełna pula punktów. Lepiej już się nie da.'
-          : `Najwięcej zostało do zdobycia ${biggest.name}: ${formatPoints(biggest.value)} pkt.`}
-      </p>
-
-      <div role="group" aria-label="Cel rekrutacyjny" className="space-y-1.5">
+      <div role="group" aria-label="Cel rekrutacyjny" className="space-y-2">
         <div className="text-xs font-bold text-[var(--text-secondary)]">Cel z wybranej szkoły (orientacyjnie)</div>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-2 pb-1">
           {TARGET_PRESETS.map((preset) => {
             const active = preset === target;
             return (
@@ -274,11 +299,7 @@ function RecruitmentGauge({
                   triggerHaptic('tap');
                   onTarget(preset);
                 }}
-                className={`min-h-11 min-w-0 rounded-xl px-1 text-sm font-extrabold font-display tabular-nums ${TOGGLE_LIP} ${
-                  active
-                    ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)] hover:text-[var(--text-primary)]'
-                }`}
+                className={`min-h-[44px] min-w-0 rounded-xl px-1 text-sm font-extrabold font-display tabular-nums ${TOGGLE_LIP} ${active ? KEY_ON : KEY_OFF}`}
               >
                 {preset}
               </button>
@@ -300,16 +321,14 @@ function BonusToggle({ label, bonus, on, onChange }: { label: string; bonus: str
         triggerHaptic('tap');
         onChange(!on);
       }}
-      className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-bold ${TOGGLE_LIP} ${
-        on
-          ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_3px_0_0_var(--accent-primary-edge)]'
-          : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle),0_2px_0_0_var(--border-3d-edge)]'
+      className={`flex min-h-[44px] w-full min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-sm font-bold ${TOGGLE_LIP} ${
+        on ? KEY_ON : KEY_OFF_TEXT
       }`}
     >
       <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
       <span className="flex shrink-0 items-center gap-1.5 font-extrabold font-display tabular-nums">
         {bonus}
-        <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-md ${on ? 'bg-[var(--on-accent)] text-[var(--accent-primary)]' : 'bg-[var(--bg-surface)] shadow-[inset_0_0_0_1.5px_var(--border-control)]'}`}>
+        <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-md ${on ? 'bg-[var(--on-accent)] text-[var(--accent-primary)]' : 'bg-[var(--bg-surface)] shadow-[inset_0_0_0_2px_var(--border-control)]'}`}>
           {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
         </span>
       </span>
@@ -533,7 +552,7 @@ export function RequirementsView() {
       </section>
 
       <section id="e8-lektury" className={`study-feature p-4 sm:p-5 space-y-3 scroll-mt-20 ${CARD}`}>
-        <SectionHeading icon={BookOpenCheck}>Lektury obowiązkowe (klasy VII–VIII)</SectionHeading>
+        <SectionHeading icon={BookOpenCheck}>Lektury obowiązkowe (klasy VII i VIII)</SectionHeading>
         <ProgressBar done={lekturyDone} total={E8_LEKTURY.length} label="Przeczytane i powtórzone" />
         <div className="grid sm:grid-cols-2 gap-x-4 divide-y sm:divide-y-0 divide-[var(--border-subtle)]">
           {E8_LEKTURY.map((lektura, i) => (
