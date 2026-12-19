@@ -30,6 +30,7 @@ import {
 import { SUBJECT_META } from '../layout/SubjectSwitcher';
 import { formatPolishMistakeCount } from '../layout/gameNavigation';
 import { useReturnFocus } from '../layout/useReturnFocus';
+import { triggerHaptic } from '../../lib/haptics';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { MathText } from '../ui/MathText';
 import { TactileButton } from '../ui/TactileButton';
@@ -146,6 +147,7 @@ export function VaultView({
   const reviewMasteryTarget = reviewCandidates.length * 2;
 
   const handleStartReviewSession = () => {
+    triggerHaptic('tap');
     startPracticeSession('bank', subjectFilter, reviewTaskIds);
   };
 
@@ -172,6 +174,7 @@ export function VaultView({
   const showSprint = sprintIds.length > 0 && !sprintDuplicatesReview;
 
   const handleStartSprint = () => {
+    triggerHaptic('tap');
     startPracticeSession(sprintMistakes > 0 ? 'bank' : 'saved', subjectFilter, sprintIds);
   };
 
@@ -190,6 +193,7 @@ export function VaultView({
   }, [subjectFilter, registryVersion]);
 
   const handleStartQuickDrill = () => {
+    triggerHaptic('tap');
     const byChapter = new Map<string, TaskDefinition[]>();
     for (const task of quickDrillPool) {
       const bucket = byChapter.get(task.chapterId ?? task.id);
@@ -212,6 +216,56 @@ export function VaultView({
     }
     startPracticeSession('saved', subjectFilter, picked);
   };
+
+  const subjectScopeLabel =
+    subjectFilter === 'all' ? 'Wszystkie przedmioty' : SUBJECT_META[subjectFilter].name;
+  const drillCount = Math.min(QUICK_DRILL_SIZE, quickDrillPool.length);
+  const reviewLabel =
+    reviewCandidates.length === 1 ? 'Popraw błąd' : `Popraw ${reviewCandidates.length} błędy`;
+  const sprintLabel = `Szybka powtórka (${sprintIds.length})`;
+  // Jeden dominujący cel biletu: błędy, potem sprint, na końcu rozgrzewka.
+  const heroMode: 'review' | 'sprint' | 'drill' =
+    reviewCandidates.length > 0 ? 'review' : showSprint ? 'sprint' : 'drill';
+  const heroTitle =
+    reviewCandidates.length === 1
+      ? 'Popraw 1 błąd'
+      : reviewCandidates.length > 1
+        ? `Popraw ${reviewCandidates.length} błędy`
+        : filteredBank.length > 0
+          ? 'Zadania są chwilowo niedostępne'
+          : showSprint
+            ? 'Bank błędów jest czysty, czas na sprint'
+            : 'Bank błędów jest czysty, czas na rozgrzewkę';
+  const heroPrimary =
+    heroMode === 'review'
+      ? { label: reviewLabel, onClick: handleStartReviewSession, disabled: false }
+      : heroMode === 'sprint'
+        ? { label: sprintLabel, onClick: handleStartSprint, disabled: false }
+        : {
+            label: 'Rozgrzewka 60 s',
+            onClick: handleStartQuickDrill,
+            disabled: quickDrillPool.length === 0,
+          };
+  const vaultTabs = [
+    {
+      id: 'saved',
+      label: 'Zapisane',
+      Icon: Bookmark,
+      iconIdle: 'text-[var(--accent-text)]',
+      count: state.savedTasks.length,
+      ariaLabel: `Zapisane: ${state.savedTasks.length} zadań`,
+      countAria: `${state.savedTasks.length} zapisanych`,
+    },
+    {
+      id: 'bank',
+      label: 'Bank błędów',
+      Icon: ShieldAlert,
+      iconIdle: 'text-[var(--danger)]',
+      count: state.mistakeBank.length,
+      ariaLabel: `Bank błędów: ${state.mistakeBank.length} zadań`,
+      countAria: `${state.mistakeBank.length} błędów`,
+    },
+  ] as const;
 
   return (
     <motion.div
@@ -261,111 +315,71 @@ export function VaultView({
           )}
         </div>
 
-        {/* Segmented Control */}
+        {/* Segmented Control: aktywna zakładka to wypukły klawisz 3D z twardą dolną krawędzią */}
         <div
           role="tablist"
           aria-label="Tryb powtórek"
-          className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-canvas)] border-2 border-[var(--border-subtle)]"
+          className="grid grid-cols-2 gap-1.5 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5 pb-2"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={vaultTab === 'saved'}
-            aria-label={`Zapisane: ${state.savedTasks.length} zadań`}
-            onClick={() => {
-              playSound('tabSwitch');
-              setVaultTab('saved');
-              setChapterFilter('all');
-            }}
-            className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation"
-          >
-            {vaultTab === 'saved' && (
-              <motion.span
-                layoutId="vault-main-capsule"
-                transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
-              />
-            )}
-            <Bookmark
-              className={`relative z-10 w-4 h-4 shrink-0 ${
-                vaultTab === 'saved'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--accent-text)]'
-              }`}
-            />
-            <span
-              className={`relative z-10 ${
-                vaultTab === 'saved'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              Zapisane
-            </span>
-            {/* Licznik: ukryty poniżej 380px, żeby etykieta nigdy się nie ucinała. */}
-            <span
-              aria-label={`${state.savedTasks.length} zapisanych`}
-              className={`relative z-10 hidden min-[380px]:inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
-                vaultTab === 'saved'
-                  ? 'bg-[var(--on-accent)]/20 text-[var(--on-accent)]'
-                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {state.savedTasks.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={vaultTab === 'bank'}
-            aria-label={`Bank błędów: ${state.mistakeBank.length} zadań`}
-            onClick={() => {
-              playSound('tabSwitch');
-              setVaultTab('bank');
-              setChapterFilter('all');
-            }}
-            className="relative min-h-[46px] min-w-0 px-2 min-[380px]:px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-extrabold font-display whitespace-nowrap cursor-pointer select-none touch-manipulation"
-          >
-            {vaultTab === 'bank' && (
-              <motion.span
-                layoutId="vault-main-capsule"
-                transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-xl bg-[var(--accent-primary)]"
-              />
-            )}
-            <ShieldAlert
-              className={`relative z-10 w-4 h-4 shrink-0 ${
-                vaultTab === 'bank'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--danger)]'
-              }`}
-            />
-            <span
-              className={`relative z-10 ${
-                vaultTab === 'bank'
-                  ? 'text-[var(--on-accent)]'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              Bank błędów
-            </span>
-            {/* Licznik: ukryty poniżej 380px, żeby etykieta nigdy się nie ucinała. */}
-            <span
-              aria-label={`${state.mistakeBank.length} błędów`}
-              className={`relative z-10 hidden min-[380px]:inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
-                vaultTab === 'bank'
-                  ? 'bg-[var(--on-accent)]/20 text-[var(--on-accent)]'
-                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {state.mistakeBank.length}
-            </span>
-          </button>
+          {vaultTabs.map((tab) => {
+            const active = vaultTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={tab.ariaLabel}
+                onClick={() => {
+                  triggerHaptic('tap');
+                  playSound('tabSwitch');
+                  setVaultTab(tab.id);
+                  setChapterFilter('all');
+                }}
+                className="relative flex min-h-[46px] min-w-0 cursor-pointer touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 font-display text-xs font-extrabold transition-[translate] duration-100 active:translate-y-[2px] motion-reduce:transition-none motion-reduce:active:translate-y-0 min-[380px]:px-3 sm:gap-2 sm:px-4 sm:text-sm"
+              >
+                {active && (
+                  <motion.span
+                    layoutId="vault-main-capsule"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-[0_3px_0_0_var(--accent-primary-edge)]"
+                  />
+                )}
+                <tab.Icon
+                  aria-hidden="true"
+                  className={`relative z-10 h-4 w-4 shrink-0 ${
+                    active ? 'text-[var(--on-accent)]' : tab.iconIdle
+                  }`}
+                />
+                <span
+                  className={`relative z-10 ${
+                    active ? 'text-[var(--on-accent)]' : 'text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {tab.label}
+                </span>
+                {/* Licznik: ukryty poniżej 380px, żeby etykieta nigdy się nie ucinała. */}
+                <span
+                  aria-label={tab.countAria}
+                  className={`relative z-10 hidden min-[380px]:inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
+                    active
+                      ? 'bg-[var(--on-accent)]/20 text-[var(--on-accent)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Subject Filter Pills */}
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 pb-0.5">
+        <div
+          role="group"
+          aria-label="Filtr przedmiotu"
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-2 pb-0.5"
+        >
           {(
             [
               { id: 'all', label: 'Wszystkie' },
@@ -379,12 +393,14 @@ export function VaultView({
               <button
                 key={f.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
+                  triggerHaptic('tap');
                   playSound('tap');
                   setSubjectFilter(f.id);
                   setChapterFilter('all');
                 }}
-                className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-extrabold font-display cursor-pointer ${PILL_LIP} ${
+                className={`min-h-[44px] max-w-full px-3.5 rounded-xl border text-center text-xs font-extrabold font-display cursor-pointer ${PILL_LIP} ${
                   active
                     ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] text-[var(--accent-text)]'
                     : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -414,10 +430,11 @@ export function VaultView({
                     aria-label={`${chip.fullTitle}: ${chip.count} zadań`}
                     title={chip.fullTitle}
                     onClick={() => {
+                      triggerHaptic('tap');
                       playSound('tap');
                       setChapterFilter(chip.id);
                     }}
-                    className={`min-h-[44px] px-3 rounded-xl border text-xs font-extrabold font-display tabular-nums cursor-pointer ${PILL_LIP} ${
+                    className={`min-h-[44px] max-w-full px-3 rounded-xl border text-center text-xs font-extrabold font-display tabular-nums cursor-pointer [overflow-wrap:anywhere] ${PILL_LIP} ${
                       active
                         ? 'bg-[var(--accent-primary)] border-[var(--accent-primary-edge)] text-[var(--on-accent)]'
                         : 'bg-[var(--bg-canvas)]/40 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -444,48 +461,47 @@ export function VaultView({
         </p>
       </motion.section>
 
-      {/* Sesja „Popraw 3 błędy” i „Szybka powtórka (3)” z aktywnych filtrów */}
+      {/* Bilet powtórek: jeden dominujący cel (błędy, sprint albo rozgrzewka) i jeden główny CTA.
+          Styl jak bilet „Następny krok” na Starcie: obrys 2 px, twarda dolna krawędź, perforacja. */}
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
         aria-labelledby="vault-review-session-heading"
-        className={`study-feature p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 ${CARD_LIP}`}
+        className="relative min-w-0 overflow-hidden rounded-[26px] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--accent-primary)_12%,var(--bg-surface))_0%,var(--bg-surface)_62%)] shadow-[inset_0_0_0_2px_var(--accent-primary),inset_0_4px_0_0_rgb(255_255_255/0.07),0_6px_0_0_var(--accent-primary-edge)]"
       >
-        <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">
-          <div className="flex flex-wrap items-center gap-2">
-            <ShieldAlert
-              className="h-4 w-4 shrink-0 text-[var(--danger)]"
-              aria-hidden="true"
-            />
-            <h2
-              id="vault-review-session-heading"
-              className="min-w-0 text-base font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]"
-            >
-              {reviewCandidates.length === 0
-                ? filteredBank.length ? 'Zadania są chwilowo niedostępne' : showSprint ? 'Bank błędów jest czysty, czas na sprint' : 'Bank błędów jest czysty'
-                : reviewCandidates.length === 1
-                  ? 'Popraw 1 błąd'
-                  : `Popraw ${reviewCandidates.length} błędy`}
-            </h2>
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
-              {subjectFilter === 'all' ? 'Wszystkie przedmioty' : SUBJECT_META[subjectFilter].name}
+        <div className="min-w-0 space-y-3 p-4 sm:p-5 [overflow-wrap:anywhere]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex min-w-0 items-center gap-1.5 rounded-xl bg-[var(--bg-canvas)]/70 px-2.5 py-1 text-xs font-extrabold font-display text-[var(--text-primary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]">
+              <ShieldAlert
+                className="h-3.5 w-3.5 shrink-0 text-[var(--danger)]"
+                aria-hidden="true"
+              />
+              <span className="min-w-0">{subjectScopeLabel}</span>
+            </span>
+            <span className="inline-flex min-w-0 items-center rounded-xl px-2 py-1 text-xs font-bold tabular-nums text-[var(--text-secondary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]">
+              {formatPolishMistakeCount(filteredBank.length)}
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-            W Banku Błędów masz{' '}
-            <strong className="font-bold text-[var(--text-primary)]">
-              {formatPolishMistakeCount(filteredBank.length)}
-            </strong>
-            {reviewCandidates.length > 0 && (
-              <>
-                . Zacznij od najnowszych. Dwie dobre odpowiedzi z rzędu
-                i zadanie znika z Banku
-              </>
-            )}
-            .
+          <h2
+            id="vault-review-session-heading"
+            className="font-display text-[1.3125rem] font-extrabold leading-[1.18] tracking-[-0.025em] text-balance text-[var(--text-primary)] min-[390px]:text-[1.4375rem] sm:text-[1.75rem]"
+          >
+            {heroTitle}
+          </h2>
+
+          <p className="text-sm leading-snug text-[var(--text-secondary)]">
+            {heroMode === 'review'
+              ? 'Zacznij od najnowszych. Dwie dobre odpowiedzi z rzędu i zadanie znika z Banku.'
+              : filteredBank.length > 0
+                ? 'Treść zadań z Banku wczytuje się dłużej. Spróbuj za chwilę albo zrób rozgrzewkę.'
+                : heroMode === 'sprint'
+                  ? 'Trzy szybkie zadania z zapisanych. Bez presji, w kilka minut.'
+                  : quickDrillPool.length > 0
+                    ? `${formatQuickDrillTaskCount(drillCount)} z działów wybranego przedmiotu. Krótka rozgrzewka, zanim wrócisz do nauki.`
+                    : 'Zadania się jeszcze wczytują. Spróbuj za chwilę.'}
           </p>
 
-          {reviewCandidates.length > 0 && (
+          {heroMode === 'review' && (
             <div
               role="status"
               aria-label={`Postęp opanowania wybranych zadań: ${reviewMasterySum} z ${reviewMasteryTarget} poprawnych z rzędu.`}
@@ -496,20 +512,18 @@ export function VaultView({
                 return (
                   <span
                     key={entry.key}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-extrabold tabular-nums text-[var(--text-secondary)]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-extrabold tabular-nums text-[var(--text-secondary)] shadow-[inset_0_0_0_1.5px_var(--border-subtle)]"
                   >
                     <Star
-                      className={`w-3.5 h-3.5 ${
+                      className={`h-3.5 w-3.5 ${
                         entry.correctStreak > 0
-                          ? 'text-[var(--success)] fill-[var(--success)]'
+                          ? 'fill-[var(--success)] text-[var(--success)]'
                           : 'text-[var(--text-secondary)]/35'
                       }`}
                       aria-hidden="true"
                     />
                     {entry.correctStreak}/2
-                    <span className="sr-only">
-                      {task ? ` ${task.topicTag}` : ''}
-                    </span>
+                    <span className="sr-only">{task ? ` ${task.topicTag}` : ''}</span>
                   </span>
                 );
               })}
@@ -517,84 +531,53 @@ export function VaultView({
           )}
         </div>
 
-        {(reviewCandidates.length > 0 || showSprint) && (
-          <div className="shrink-0 flex flex-col gap-2.5 w-full sm:w-auto">
-            {reviewCandidates.length > 0 && (
-              <TactileButton
-                variant="primary"
-                size="lg"
-                onClick={handleStartReviewSession}
-                className="w-full sm:w-auto touch-manipulation"
-              >
-                <Play className="w-5 h-5" aria-hidden="true" />
-                <span>
-                  {reviewCandidates.length === 1
-                    ? 'Popraw błąd'
-                    : `Popraw ${reviewCandidates.length} błędy`}
-                </span>
-              </TactileButton>
-            )}
-            {showSprint && (
-              <TactileButton
-                variant={reviewCandidates.length > 0 ? 'secondary' : 'primary'}
-                size={reviewCandidates.length > 0 ? 'md' : 'lg'}
-                onClick={handleStartSprint}
-                className="w-full sm:w-auto touch-manipulation"
-              >
-                <Zap className="w-4 h-4" aria-hidden="true" />
-                <span>Szybka powtórka ({sprintIds.length})</span>
-              </TactileButton>
-            )}
-          </div>
-        )}
-      </motion.section>
+        {/* Odcinek biletu: linia perforacji oddziela informację od akcji. */}
+        <div className="relative space-y-2.5 border-t-2 border-dashed border-[color-mix(in_srgb,var(--accent-primary)_45%,transparent)] px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
+          <span
+            aria-hidden="true"
+            className="absolute -left-3 -top-3 size-6 rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_var(--accent-primary)]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -right-3 -top-3 size-6 rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_var(--accent-primary)]"
+          />
+          <TactileButton
+            variant="primary"
+            size="lg"
+            disabled={heroPrimary.disabled}
+            onClick={heroPrimary.onClick}
+            className="min-h-[44px] w-full touch-manipulation sm:w-auto sm:min-w-[16rem]"
+          >
+            <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+            <span>{heroPrimary.label}</span>
+          </TactileButton>
 
-      {/* „Rozgrzewka 60 s”: zawsze dostępna rozgrzewka z 5 zadań z puli treści. */}
-      <motion.section
-        variants={STAGGER_ITEM_VARIANTS}
-        aria-labelledby="vault-quick-drill-heading"
-        className={`study-panel p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 min-w-0 ${CARD_LIP}`}
-      >
-        <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">
-          <div className="flex flex-wrap items-center gap-2">
-            <Timer
-              className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
-              aria-hidden="true"
-            />
-            <h2
-              id="vault-quick-drill-heading"
-              className="min-w-0 text-base font-extrabold font-display text-[var(--text-primary)] [overflow-wrap:anywhere]"
-            >
-              Rozgrzewka 60 s
-            </h2>
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-text)]">
-              {subjectFilter === 'all' ? 'Wszystkie przedmioty' : SUBJECT_META[subjectFilter].name}
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-            {quickDrillPool.length > 0 ? (
-              <>
-                <strong className="font-bold text-[var(--text-primary)]">
-                  {formatQuickDrillTaskCount(Math.min(QUICK_DRILL_SIZE, quickDrillPool.length))}
-                </strong>{' '}
-                z działów wybranego przedmiotu. Krótka rozgrzewka, zanim wrócisz do nauki.
-              </>
-            ) : (
-              'Zadania się jeszcze wczytują. Spróbuj za chwilę.'
-            )}
-          </p>
+          {heroMode !== 'drill' && (
+            <div className="flex flex-col gap-2 min-[390px]:flex-row min-[390px]:flex-wrap">
+              {heroMode === 'review' && showSprint && (
+                <TactileButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleStartSprint}
+                  className="w-full touch-manipulation min-[390px]:w-auto"
+                >
+                  <Zap className="h-4 w-4" aria-hidden="true" />
+                  <span>{sprintLabel}</span>
+                </TactileButton>
+              )}
+              <TactileButton
+                variant="secondary"
+                size="sm"
+                disabled={quickDrillPool.length === 0}
+                onClick={handleStartQuickDrill}
+                className="w-full touch-manipulation min-[390px]:w-auto"
+              >
+                <Timer className="h-4 w-4" aria-hidden="true" />
+                <span>Rozgrzewka 60 s</span>
+              </TactileButton>
+            </div>
+          )}
         </div>
-
-        <TactileButton
-          variant="primary"
-          size="md"
-          disabled={quickDrillPool.length === 0}
-          onClick={handleStartQuickDrill}
-          className="shrink-0 w-full sm:w-auto touch-manipulation"
-        >
-          <Play className="w-4 h-4" aria-hidden="true" />
-          <span>Start 60 s</span>
-        </TactileButton>
       </motion.section>
 
       {/* Tab 1: Saved Tasks View */}
@@ -615,14 +598,15 @@ export function VaultView({
                   </p>
                 </div>
                 <TactileButton
-                  variant="primary"
+                  variant="secondary"
                   size="md"
-                  onClick={() =>
-                    startPracticeSession('saved', subjectFilter)
-                  }
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    startPracticeSession('saved', subjectFilter);
+                  }}
                   className="shrink-0 w-full sm:w-auto touch-manipulation"
                 >
-                  <Play className="w-4 h-4" />
+                  <Play className="w-4 h-4" aria-hidden="true" />
                   <span>Rozwiąż zapisane ({filteredSaved.length})</span>
                 </TactileButton>
               </div>
@@ -639,7 +623,7 @@ export function VaultView({
                       className={`p-4 study-panel flex items-start justify-between gap-3 min-w-0 ${CARD_LIP}`}
                     >
                       <div className="space-y-1.5 min-w-0 [overflow-wrap:anywhere]">
-                        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-[var(--text-secondary)]">
                           <span className="text-[var(--accent-text)]">
                             {subMeta.name}
                           </span>
@@ -676,7 +660,10 @@ export function VaultView({
               <TactileButton
                 variant="primary"
                 size="md"
-                onClick={resetFilters}
+                onClick={() => {
+                  triggerHaptic('tap');
+                  resetFilters();
+                }}
                 className="w-full sm:w-auto touch-manipulation"
               >
                 <span>Pokaż wszystkie</span>
@@ -705,6 +692,7 @@ export function VaultView({
                   variant="primary"
                   size="md"
                   onClick={() => {
+                    triggerHaptic('tap');
                     setActiveTab('learn');
                     openLessonTheory();
                   }}
@@ -716,7 +704,10 @@ export function VaultView({
                 <TactileButton
                   variant="secondary"
                   size="md"
-                  onClick={() => setActiveTab('exam')}
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    setActiveTab('exam');
+                  }}
                   className="w-full sm:w-auto touch-manipulation"
                 >
                   <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
@@ -747,12 +738,15 @@ export function VaultView({
                   </p>
                 </div>
                 <TactileButton
-                  variant="primary"
+                  variant="secondary"
                   size="md"
-                  onClick={() => startPracticeSession('bank', subjectFilter)}
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    startPracticeSession('bank', subjectFilter);
+                  }}
                   className="shrink-0 w-full sm:w-auto touch-manipulation"
                 >
-                  <Play className="w-4 h-4" />
+                  <Play className="w-4 h-4" aria-hidden="true" />
                   <span>Wyczyść błędy ({filteredBank.length})</span>
                 </TactileButton>
               </div>
@@ -769,7 +763,7 @@ export function VaultView({
                       className={`p-4 study-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 ${CARD_LIP}`}
                     >
                       <div className="space-y-1.5 min-w-0 [overflow-wrap:anywhere]">
-                        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-[var(--text-secondary)]">
                           <span className="text-[var(--danger)]">
                             {subMeta.name}
                           </span>
@@ -817,7 +811,10 @@ export function VaultView({
               <TactileButton
                 variant="primary"
                 size="md"
-                onClick={resetFilters}
+                onClick={() => {
+                  triggerHaptic('tap');
+                  resetFilters();
+                }}
                 className="w-full sm:w-auto touch-manipulation"
               >
                 <span>Pokaż wszystkie</span>
@@ -846,7 +843,10 @@ export function VaultView({
                 <TactileButton
                   variant="primary"
                   size="md"
-                  onClick={() => setActiveTab('exam')}
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    setActiveTab('exam');
+                  }}
                   className="w-full sm:w-auto touch-manipulation"
                 >
                   <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
@@ -856,6 +856,7 @@ export function VaultView({
                   variant="secondary"
                   size="md"
                   onClick={() => {
+                    triggerHaptic('tap');
                     setActiveTab('learn');
                     openLessonTheory();
                   }}
