@@ -11,7 +11,9 @@ import {
   getChapterLockReason,
   isChapterUnlocked,
   isLessonLockedBySequence,
+  isSessionBlockedByHearts,
   parkActiveLesson,
+  spendHeart,
   updateStudyDay,
 } from './appStateHelpers';
 
@@ -148,4 +150,25 @@ test('lekcja z zamkniętego działu jest zablokowana, dopóki uczeń jej wcześn
 
 test('komunikat blokady nie zawiera myślników ani ozdobników', () => {
   assert.doesNotMatch(CHAPTER_LOCK_MESSAGE, /[—–·•]/);
+});
+
+test('Pass E8 Pro nigdy nie traci serc po błędnej odpowiedzi', () => {
+  const anchor = 1_000;
+  for (const hearts of [5, 3, 1, 0]) {
+    assert.deepEqual(spendHeart(hearts, anchor, 9_000, true), { hearts, heartRefillAnchorAt: anchor });
+  }
+  assert.deepEqual(spendHeart(5, null, 9_000, true), { hearts: 5, heartRefillAnchorAt: null });
+});
+
+test('konto bez Pro nadal traci serce po błędnej odpowiedzi', () => {
+  assert.deepEqual(spendHeart(5, null, 9_000, false), { hearts: 4, heartRefillAnchorAt: 9_000 });
+  assert.deepEqual(spendHeart(1, 1_000, 9_000, false), { hearts: 0, heartRefillAnchorAt: 1_000 });
+  assert.deepEqual(spendHeart(0, 1_000, 9_000, false), { hearts: 0, heartRefillAnchorAt: 1_000 });
+});
+
+test('Pass E8 Pro nie jest blokowany przy zerze serc, a konto darmowe tak', () => {
+  assert.equal(isSessionBlockedByHearts(0, true), false);
+  assert.equal(isSessionBlockedByHearts(0, false), true);
+  assert.equal(isSessionBlockedByHearts(0), true);
+  assert.equal(isSessionBlockedByHearts(1, false), false);
 });

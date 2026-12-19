@@ -1,5 +1,5 @@
 import { getLessonAttempt, MATH_LESSON_1_1 } from '../data/mathLessonMock';
-import { generateDailyChallengesForDay, reconcileStreakOnVisit } from '../lib/gamification';
+import { applyHeartLoss, generateDailyChallengesForDay, reconcileStreakOnVisit } from '../lib/gamification';
 import type { AppState } from '../types/domain';
 import { getBaseXp } from '../types/gameRecords';
 
@@ -92,8 +92,20 @@ export function isLessonLockedBySequence(
   );
 }
 
-export function isSessionBlockedByHearts(hearts: number): boolean {
-  return !QA_UNLOCK_ALL_TASKS && hearts <= 0;
+/** Pass E8 Pro ma nielimitowane serca, więc zero serc nigdy nie blokuje sesji. */
+export function isSessionBlockedByHearts(hearts: number, hasPro = false): boolean {
+  return !QA_UNLOCK_ALL_TASKS && !hasPro && hearts <= 0;
+}
+
+/** Odejmuje serce po błędnej odpowiedzi. Konto Pass E8 Pro zachowuje stan serc bez zmian. */
+export function spendHeart(
+  hearts: number,
+  heartRefillAnchorAt: number | null,
+  nowMs: number,
+  hasPro: boolean
+): { hearts: number; heartRefillAnchorAt: number | null } {
+  if (hasPro) return { hearts, heartRefillAnchorAt };
+  return applyHeartLoss(hearts, heartRefillAnchorAt, nowMs);
 }
 
 export function parkActiveLesson(state: AppState, resumedId?: string) {
