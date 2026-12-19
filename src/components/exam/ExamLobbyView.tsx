@@ -2,6 +2,7 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BookOpen,
@@ -11,11 +12,15 @@ import {
   ClipboardList,
   PenLine,
   Coins,
+  Crown,
   FileText,
   Headphones,
+  Heart,
   History,
+  Lightbulb,
   ListChecks,
   Loader2,
+  LockOpen,
   Play,
   RefreshCw,
   RotateCcw,
@@ -60,6 +65,7 @@ import { hashPlayerDay } from '../../lib/playerDay';
 import { buildSubjectTaskPool, dedupeTasks, selectMiniExamTasks } from './examFilters';
 import { getLocalLanguageTaskPool } from '../../data/localLanguageLessons';
 import { formatPolishTaskCount, formatSheetPresentation } from '../../lib/sheetPresentation';
+import { triggerHaptic } from '../../lib/haptics';
 
 const ExamRunnerView = dynamic(
   () => retryableImport(() => import('./ExamRunnerView').then((module) => module.ExamRunnerView)),
@@ -94,6 +100,12 @@ const EXAM_TABS: Array<{
 const HISTORY_VISIBLE_LIMIT = 5;
 
 type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
+
+const PRO_PERKS: ReadonlyArray<{ label: string; icon: IconComponent }> = [
+  { label: 'Wszystkie działy odblokowane', icon: LockOpen },
+  { label: 'Lumi AI bez dziennego limitu', icon: Lightbulb },
+  { label: 'Nielimitowane serca', icon: Heart },
+];
 
 interface QuickSet {
   id: string;
@@ -222,7 +234,7 @@ function attemptLabel(record: ExamAttemptRecord): string {
 }
 
 export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: boolean) => void }) {
-  const { state, setSubject, playSound, pushToast } = useAppState();
+  const { state, hasPro, setSubject, playSound, pushToast } = useAppState();
   useOpenTaskGradingVersion();
   const {
     sheets: cloudSheets,
@@ -525,6 +537,51 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
             </ul>
           )}
         </motion.section>
+
+        {!hasPro && (
+          <motion.section
+            variants={STAGGER_ITEM_VARIANTS}
+            aria-labelledby="exam-pro-heading"
+            className="study-feature flex min-w-0 flex-col gap-4 p-4 shadow-[0_4px_0_var(--border-3d-edge)] sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
+          >
+            <div className="min-w-0 space-y-3">
+              <div className="flex items-center gap-3">
+                <span
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--accent-text)]"
+                  aria-hidden="true"
+                >
+                  <Crown className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <h2 id="exam-pro-heading" className="font-display text-base font-extrabold leading-snug text-[var(--text-primary)]">
+                    Przygotuj się do E8 z&nbsp;Pass E8 Pro
+                  </h2>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    Na razie dostęp Pro na kod J8-
+                  </p>
+                </div>
+              </div>
+              <ul className="flex flex-col gap-2">
+                {PRO_PERKS.map(({ label, icon: Icon }) => (
+                  <li key={label} className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                    <Icon className="size-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Link
+              href="/pro"
+              onClick={() => {
+                playSound('tap');
+                triggerHaptic('tap');
+              }}
+              className="inline-flex min-h-12 w-full shrink-0 touch-manipulation select-none items-center justify-center rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 text-center font-display text-sm font-bold text-[var(--on-accent)] shadow-[0_4px_0_var(--accent-primary-edge)] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_var(--accent-primary-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 sm:w-auto sm:self-start lg:self-center"
+            >
+              Odbierz dostęp Pro
+            </Link>
+          </motion.section>
+        )}
 
         <motion.section
           variants={STAGGER_ITEM_VARIANTS}
