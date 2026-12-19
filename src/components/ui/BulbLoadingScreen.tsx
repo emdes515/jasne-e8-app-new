@@ -1,6 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useSyncExternalStore } from 'react';
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { JasneBulbMark } from '../brand/JasneLogo';
@@ -69,7 +75,7 @@ export function AppSplashLoader({
       className={`relative box-border grid w-full max-w-full min-w-0 place-items-center overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] px-3 py-5 min-[360px]:px-4 min-[360px]:py-6 sm:px-6 sm:py-8 select-none ${
         fullscreen
           ? 'min-h-dvh'
-          : 'min-h-[360px] sm:min-h-[380px] rounded-3xl border-2 border-[var(--border-subtle)] shadow-[0_6px_0_0_var(--border-3d-edge)]'
+          : 'min-h-[360px] sm:min-h-[380px] rounded-3xl border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge),0_18px_40px_-24px_rgb(0_0_0/0.4)]'
       } ${allowSkip && onSkip ? 'cursor-pointer' : ''} ${className}`}
     >
       {/* Spokojna poświata sceny (bezpieczna dla Nocturne Dark i Solar Light) */}
@@ -79,7 +85,7 @@ export function AppSplashLoader({
       />
 
       {/* Wyśrodkowana ramka Tactile 3D (320px / 390px / 1440px): siatka place-items-center + szerokość ograniczona do 100% kontenera */}
-      <div className="@container relative isolate mx-auto box-border flex w-full max-w-[min(344px,100%)] sm:max-w-[min(392px,100%)] min-w-0 flex-col items-center text-center rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-6 min-[360px]:px-4 min-[360px]:py-7 sm:px-7 sm:py-8 shadow-[0_6px_0_0_var(--border-3d-edge)]">
+      <div className="@container relative isolate mx-auto box-border flex w-full max-w-[min(344px,100%)] sm:max-w-[min(392px,100%)] min-w-0 flex-col items-center text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-6 min-[360px]:px-4 min-[360px]:py-7 sm:px-7 sm:py-8 shadow-[0_3px_0_0_var(--border-3d-edge),0_18px_40px_-24px_rgb(0_0_0/0.4)]">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[var(--brand-logo-highlight)]/45 to-transparent"
@@ -91,7 +97,7 @@ export function AppSplashLoader({
           </span>
         )}
 
-        <div className="relative isolate mb-5 flex w-fit max-w-full items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 px-3.5 py-3 min-[360px]:px-4 shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--brand-logo-highlight)_14%,transparent),0_3px_0_0_var(--border-3d-edge)]">
+        <div className="relative isolate mb-5 flex w-fit max-w-full items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 px-3.5 py-3 min-[360px]:px-4 shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--brand-logo-highlight)_14%,transparent),0_2px_0_0_var(--border-3d-edge)]">
           <motion.span
             aria-hidden="true"
             initial={prefersReduced ? false : { opacity: 0.52, scale: 0.92 }}
@@ -189,59 +195,71 @@ export interface SessionTransitionLoaderProps {
   mode: 'lesson' | 'exam';
   title: string;
   subtitle?: string;
-  durationMs?: number;
+  /**
+   * `true`, gdy trwa realny proces asynchroniczny (np. pobieranie paczki treści).
+   * Domyślnie `false`: dane są już lokalnie, więc przejście kończy się natychmiast.
+   */
+  pending?: boolean;
+  /** Próg widoczności loadera. Krótsze ładowania nie pokazują żadnego ekranu. */
+  showDelayMs?: number;
   onDone: () => void;
 }
 
+/** Domyślny próg, poniżej którego ładowanie jest dla ucznia niezauważalne. */
+export const SESSION_LOADER_SHOW_DELAY_MS = 180;
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 /**
- * Krótki, przerywalny ekran przejścia przy otwieraniu lekcji lub miniarkusza E8.
+ * Ekran przejścia przy otwieraniu lekcji lub miniarkusza E8, widoczny tylko wtedy,
+ * gdy naprawdę trwa ładowanie. Bez sztucznego wydłużania: gdy `pending` jest `false`,
+ * `onDone` wywołuje się przed pierwszym malowaniem, a loader nie pojawia się wcale.
+ * Przy realnym ładowaniu loader pojawia się dopiero po progu `showDelayMs`,
+ * więc szybkie przejścia nie dają błysku.
  */
 export function SessionTransitionLoader({
   mode,
   title,
   subtitle,
-  durationMs = 480,
+  pending = false,
+  showDelayMs = SESSION_LOADER_SHOW_DELAY_MS,
   onDone,
 }: SessionTransitionLoaderProps) {
   const prefersReduced = useHydrationSafeReducedMotion();
   const isClient = useIsClient();
+  const [thresholdPassed, setThresholdPassed] = useState(false);
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     onDoneRef.current = onDone;
   }, [onDone]);
 
+  // Zakończenie przejścia, gdy nie trwa (lub przestało trwać) realne ładowanie.
+  useIsomorphicLayoutEffect(() => {
+    if (pending || doneRef.current) return;
+    doneRef.current = true;
+    onDoneRef.current();
+  }, [pending]);
+
+  // Loader staje się widoczny dopiero po przekroczeniu progu.
   useEffect(() => {
-    const autostartParam =
-      typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('autostart') === '1';
-
-    if (prefersReduced || autostartParam || durationMs <= 0) {
-      if (!doneRef.current) {
-        doneRef.current = true;
-        onDoneRef.current();
-      }
-      return;
-    }
-
-    const timerId = window.setTimeout(() => {
-      if (!doneRef.current) {
-        doneRef.current = true;
-        onDoneRef.current();
-      }
-    }, durationMs);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [durationMs, prefersReduced]);
+    if (!pending) return;
+    const timerId = window.setTimeout(
+      () => setThresholdPassed(true),
+      Math.max(0, showDelayMs)
+    );
+    return () => window.clearTimeout(timerId);
+  }, [pending, showDelayMs]);
 
   const handleSkip = () => {
     if (doneRef.current) return;
     doneRef.current = true;
     onDoneRef.current();
   };
+
+  if (!isClient || !pending || !thresholdPassed) return null;
 
   // Portal do <body>: przodek z `transform` (np. animowany widok karty) zamieniałby
   // `position: fixed` w pozycjonowanie względem siebie, co przesuwało kartę w prawo na 390px.
@@ -268,7 +286,6 @@ export function SessionTransitionLoader({
     </motion.div>
   );
 
-  if (!isClient) return null;
   return createPortal(overlay, document.body);
 }
 
@@ -358,7 +375,7 @@ export function BulbInlineLoader({
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex max-w-full items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge)] ${className}`}
+      className={`inline-flex max-w-full items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] ${className}`}
     >
       <JasneBulbMark size={size} animated="none" className="motion-safe:animate-pulse shrink-0" />
       <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] truncate">

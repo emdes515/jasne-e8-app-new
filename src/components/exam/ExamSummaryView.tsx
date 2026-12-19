@@ -35,6 +35,7 @@ import {
   STAGGER_CONTAINER_VARIANTS,
   STAGGER_ITEM_VARIANTS,
 } from '../../lib/motionPresets';
+import { triggerHaptic } from '../../lib/haptics';
 import { LumiMascot } from '../mascot/LumiMascot';
 import { CountUpNumber } from '../ui/CountUpNumber';
 import { MathText } from '../ui/MathText';
@@ -44,9 +45,16 @@ import { OpenWorkPad } from '../lesson/OpenWorkPad';
 import { OpenWorkPhoto } from '../lesson/OpenWorkPhoto';
 import type { OpenWorkDraft } from '../../lib/openWork';
 
-const raisedTile = 'min-w-0 max-sm:px-1 shadow-[0_3px_0_var(--border-3d-edge)]';
-const summaryAction = 'min-w-0 touch-manipulation motion-safe:transition-[box-shadow,border-color,background-color,color] duration-150';
-const secondaryAction = `${summaryAction} shadow-[0_3px_0_var(--border-3d-edge)] active:shadow-[0_1px_0_var(--border-3d-edge)]`;
+const raisedTile = 'min-w-0 max-sm:px-1 rounded-2xl shadow-[0_3px_0_0_var(--border-3d-edge)]';
+const summaryAction = 'min-w-0 min-h-[44px] touch-manipulation motion-safe:transition-[box-shadow,border-color,background-color,color] duration-150';
+const secondaryAction = `${summaryAction} shadow-[0_3px_0_0_var(--border-3d-edge)] active:shadow-[0_1px_0_0_var(--border-3d-edge)]`;
+
+/** Kolor akcentu biletu wyniku (Nocturne Dark / Solar Light). */
+const TICKET_TONE_CLASSES = {
+  info: '[--ticket:var(--info)] [--ticket-edge:var(--info-edge)] [--ticket-text:var(--info-text)]',
+  success: '[--ticket:var(--success)] [--ticket-edge:var(--success-edge)] [--ticket-text:var(--success-text)]',
+  accent: '[--ticket:var(--accent-primary)] [--ticket-edge:var(--accent-primary-edge)] [--ticket-text:var(--accent-text)]',
+} as const;
 
 export interface ExamTaskEvaluationDetail {
   task: TaskDefinition;
@@ -300,6 +308,7 @@ export function ExamSummaryView({
   const showWeakestTopic = wrongByTopic.size > 1 && weakestTopic !== null;
 
   const startMistakePractice = (taskIds: string[]) => {
+    triggerHaptic('tap');
     startPracticeSession(
       'bank',
       record.subjectId,
@@ -307,13 +316,36 @@ export function ExamSummaryView({
     );
   };
 
+  const handleBackToLobby = () => {
+    triggerHaptic('tap');
+    onBackToLobby();
+  };
+
+  const handleRetryExam = () => {
+    triggerHaptic('tap');
+    onRetryExam();
+  };
+
+  const handleOpenVault = () => {
+    triggerHaptic('tap');
+    setActiveTab('vault');
+  };
+
   const toggleExpand = (taskId: string) => {
+    triggerHaptic('tap');
     playSound('tap');
     setExpandedTaskIds((prev) => ({
       ...prev,
       [taskId]: !prev[taskId],
     }));
   };
+
+  const ticketTone =
+    pendingOpenCount > 0
+      ? TICKET_TONE_CLASSES.info
+      : record.scorePercent >= 80
+        ? TICKET_TONE_CLASSES.success
+        : TICKET_TONE_CLASSES.accent;
 
   let summarySubtitle =
     'Rozwiń zadania poniżej, aby przeanalizować rozwiązania i zapamiętać kluczowe kroki.';
@@ -335,104 +367,123 @@ export function ExamSummaryView({
       animate="visible"
       className="min-w-0 space-y-5 pb-8 [overflow-wrap:anywhere]"
     >
-      {/* Hero Summary Card with Circular Score Ring */}
+      {/* Bilet wyniku 3D: obrys 2 px, twarda dolna krawędź, miękki cień otoczenia i perforacja. */}
       <motion.section
         variants={STAGGER_ITEM_VARIANTS}
-        className="study-panel p-3 min-[390px]:p-5 sm:p-8 shadow-[0_4px_0_var(--border-3d-edge)] text-center space-y-5"
+        aria-labelledby="exam-summary-score-heading"
+        className={`relative min-w-0 overflow-hidden rounded-[26px] ${ticketTone} bg-[linear-gradient(180deg,color-mix(in_srgb,var(--ticket)_12%,var(--bg-surface))_0%,var(--bg-surface)_62%)] shadow-[inset_0_0_0_2px_var(--ticket),inset_0_4px_0_0_rgb(255_255_255/0.07),0_8px_0_0_var(--ticket-edge),0_24px_38px_-22px_color-mix(in_srgb,var(--ticket)_52%,transparent)] text-center`}
       >
-        <div className="flex justify-center">
-          <LumiMascot
-            mood={
-              pendingOpenCount > 0
-                ? 'thinking'
-                : record.scorePercent >= 80
-                  ? 'celebrate'
-                  : 'happy'
-            }
-            loadout={state.loadout}
-            size="md"
-          />
-        </div>
-
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
-            Wynik:{' '}
-            <CountUpNumber
-              value={record.scorePercent}
-              durationMs={700}
-              suffix="%"
+        <div className="min-w-0 space-y-5 px-3.5 pt-5 pb-5 min-[390px]:px-5 sm:px-8 sm:pt-7 sm:pb-6">
+          <div className="flex justify-center">
+            <LumiMascot
+              mood={
+                pendingOpenCount > 0
+                  ? 'thinking'
+                  : record.scorePercent >= 80
+                    ? 'celebrate'
+                    : 'happy'
+              }
+              loadout={state.loadout}
+              size="md"
             />
-          </h1>
-          <p className="text-xs font-extrabold font-display text-[var(--accent-text)] mt-1">
-            {formatAttemptHeading(record)}
-          </p>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
-            {summarySubtitle}
-          </p>
-        </div>
+          </div>
 
-        {pendingOpenCount > 0 && (
-          <div
-            role="status"
-            className="p-3.5 rounded-2xl bg-[var(--info)]/10 border border-[var(--info)]/40 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-bold text-[var(--info-text)]"
-          >
-            <Loader2
-              className="w-4 h-4 shrink-0 motion-safe:animate-spin"
-              aria-hidden="true"
+          <div>
+            <h1
+              id="exam-summary-score-heading"
+              className="text-2xl sm:text-3xl font-extrabold font-display tracking-[-0.025em] text-[var(--text-primary)] tabular-nums"
+            >
+              Wynik:{' '}
+              <CountUpNumber
+                value={record.scorePercent}
+                durationMs={700}
+                suffix="%"
+              />
+            </h1>
+            <p className="text-xs font-extrabold font-display text-[var(--ticket-text)] mt-1">
+              {formatAttemptHeading(record)}
+            </p>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed max-w-prose mx-auto">
+              {summarySubtitle}
+            </p>
+          </div>
+
+          {pendingOpenCount > 0 && (
+            <div
+              role="status"
+              className="p-3.5 rounded-2xl bg-[var(--info)]/10 border border-[var(--info)]/40 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-bold text-[var(--info-text)]"
+            >
+              <Loader2
+                className="w-4 h-4 shrink-0 motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+              <span>
+                Lumi sprawdza {formatOpenPendingLabel(pendingOpenCount)} w tle…
+              </span>
+            </div>
+          )}
+
+          {/* Reward Stats Row */}
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-3 max-w-md mx-auto">
+            <StatTile
+              className={raisedTile}
+              icon={<Trophy className="w-5 h-5" aria-hidden="true" />}
+              value={
+                <CountUpNumber
+                  value={record.xpEarned}
+                  durationMs={700}
+                  prefix="+"
+                  suffix=" XP"
+                />
+              }
+              label="Zdobyte XP"
             />
-            <span>
-              Lumi sprawdza {formatOpenPendingLabel(pendingOpenCount)} w tle…
-            </span>
+            <StatTile
+              className={raisedTile}
+              icon={<Coins className="w-5 h-5" aria-hidden="true" />}
+              value={
+                <CountUpNumber
+                  value={record.coinsEarned}
+                  durationMs={700}
+                  prefix="+"
+                />
+              }
+              label="Monety"
+            />
+            <StatTile
+              className={raisedTile}
+              icon={<CheckCircle2 className="w-5 h-5 text-[var(--success)]" aria-hidden="true" />}
+              value={`${record.pointsEarned}/${record.pointsMax}`}
+              label="Punkty"
+            />
           </div>
-        )}
 
-        {/* Reward Stats Row */}
-        <div className="grid grid-cols-3 gap-1.5 sm:gap-3 max-w-md mx-auto">
-          <StatTile className={raisedTile}
-            icon={<Trophy className="w-5 h-5" aria-hidden="true" />}
-            value={
-              <CountUpNumber
-                value={record.xpEarned}
-                durationMs={700}
-                prefix="+"
-                suffix=" XP"
-              />
-            }
-            label="Zdobyte XP"
-          />
-          <StatTile className={raisedTile}
-            icon={<Coins className="w-5 h-5" aria-hidden="true" />}
-            value={
-              <CountUpNumber
-                value={record.coinsEarned}
-                durationMs={700}
-                prefix="+"
-              />
-            }
-            label="Monety"
-          />
-          <StatTile className={raisedTile}
-            icon={<CheckCircle2 className="w-5 h-5 text-[var(--success)]" aria-hidden="true" />}
-            value={`${record.pointsEarned}/${record.pointsMax}`}
-            label="Punkty"
-          />
+          {mistakesAddedCount > 0 ? (
+            <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border-2 border-[var(--danger)]/70 text-xs font-bold text-[var(--text-primary)]">
+              Błędy ({mistakesAddedCount}) czekają w Banku Błędów.
+            </div>
+          ) : pendingOpenCount > 0 ? (
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
+              Błędy z zadań otwartych trafią do Banku Błędów dopiero po zakończeniu ich oceny.
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-2xl bg-[var(--success)]/12 border-2 border-[var(--success)]/70 text-xs font-bold text-[var(--success-text)]">
+              Bez błędów. Bank Błędów bez zmian.
+            </div>
+          )}
         </div>
 
-        {mistakesAddedCount > 0 ? (
-          <div className="p-3.5 rounded-2xl bg-[var(--danger)]/12 border border-[var(--danger)] text-xs font-bold text-[var(--text-primary)]">
-            Błędy ({mistakesAddedCount}) czekają w Banku Błędów.
-          </div>
-        ) : pendingOpenCount > 0 ? (
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)]">
-            Błędy z zadań otwartych trafią do Banku Błędów dopiero po zakończeniu ich oceny.
-          </div>
-        ) : (
-          <div className="p-3.5 rounded-2xl bg-[var(--success)]/12 border border-[var(--success)] text-xs font-bold text-[var(--success)]">
-            Bez błędów. Bank Błędów bez zmian.
-          </div>
-        )}
+        {/* Odcinek biletu: linia perforacji oddziela wynik od jednego głównego CTA. */}
+        <div className="relative border-t-2 border-dashed border-[color-mix(in_srgb,var(--ticket)_45%,transparent)] px-3.5 pt-5 pb-6 min-[390px]:px-5 sm:px-8 sm:pt-6 sm:pb-7 space-y-3">
+          <span
+            aria-hidden="true"
+            className="absolute -top-3 -left-3 size-6 rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_var(--ticket)]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -top-3 -right-3 size-6 rounded-full bg-[var(--bg-canvas)] shadow-[inset_0_0_0_2px_var(--ticket)]"
+          />
 
-        <div className="space-y-3 pt-2">
           {wrongTaskIds.length > 0 ? (
             <TactileButton
               variant="primary"
@@ -441,7 +492,7 @@ export function ExamSummaryView({
               className={summaryAction}
               onClick={() => startMistakePractice(wrongTaskIds)}
             >
-              <Wrench className="w-4 h-4" aria-hidden="true" />
+              <Wrench className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Popraw błędy ({wrongTaskIds.length})</span>
             </TactileButton>
           ) : (
@@ -450,12 +501,13 @@ export function ExamSummaryView({
               size="lg"
               fullWidth
               className={summaryAction}
-              onClick={onBackToLobby}
+              onClick={handleBackToLobby}
             >
               <span>Następny zestaw</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </TactileButton>
           )}
+
           {showWeakestTopic && (
             <TactileButton
               variant="secondary"
@@ -470,13 +522,14 @@ export function ExamSummaryView({
               </span>
             </TactileButton>
           )}
-          <div className="grid grid-cols-2 gap-3">
+
+          <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5 sm:gap-3">
             <TactileButton
               variant="secondary"
               size="md"
               fullWidth
               className={secondaryAction}
-              onClick={onRetryExam}
+              onClick={handleRetryExam}
             >
               <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Jeszcze raz</span>
@@ -487,7 +540,7 @@ export function ExamSummaryView({
                 size="md"
                 fullWidth
                 className={secondaryAction}
-                onClick={onBackToLobby}
+                onClick={handleBackToLobby}
               >
                 <span>Następny zestaw</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -498,7 +551,7 @@ export function ExamSummaryView({
                 size="md"
                 fullWidth
                 className={secondaryAction}
-                onClick={() => setActiveTab('vault')}
+                onClick={handleOpenVault}
               >
                 <span>Bank Błędów</span>
               </TactileButton>
@@ -520,7 +573,7 @@ export function ExamSummaryView({
             <TactileButton
               variant="secondary"
               size="sm"
-              onClick={() => setActiveTab('vault')}
+              onClick={handleOpenVault}
               className={secondaryAction}
             >
               Otwórz Bank Błędów
@@ -541,7 +594,7 @@ export function ExamSummaryView({
                 type="button"
                 onClick={() => toggleExpand(item.task.id)}
                 aria-expanded={isOpen}
-                className="w-full rounded-[inherit] p-3 sm:p-4 flex flex-col min-[390px]:flex-row min-[390px]:items-center justify-between gap-2 text-left touch-manipulation cursor-pointer hover:bg-[var(--bg-elevated)]/60 active:bg-[var(--bg-elevated)] motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                className="w-full min-h-[44px] rounded-[inherit] p-3 sm:p-4 flex flex-col min-[390px]:flex-row min-[390px]:items-center justify-between gap-2 text-left touch-manipulation cursor-pointer hover:bg-[var(--bg-elevated)]/60 active:bg-[var(--bg-elevated)] motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {isPending ? (

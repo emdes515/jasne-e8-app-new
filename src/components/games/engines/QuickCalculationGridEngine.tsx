@@ -1,12 +1,12 @@
 'use client';
 
 // src/components/games/engines/QuickCalculationGridEngine.tsx
-// Silnik 6 (plan §3.2, gry #18–#20): plansza 3×3 (9 kafli) lub 3×4 (12 kafli)
+// Silnik 6 (plan §3.2, gry #18 do #20): plansza 3x3 (9 kafli) lub 3x4 (12 kafli)
 // z celem u góry (np. „Zaznacz wszystkie liczby podzielne przez 3”).
 // Wielokrotny wybór z licznikiem „Znaleziono X z Y”. Tryb `instantFeedback`
 // ocenia każde dotknięcie od razu; tryb zbiorczy czeka na `Sprawdź`.
 // Stan zaznaczenia rozpoznawalny bez koloru: obramowanie + ikona (check/x).
-// Podpowiedź (note) pochkazuje się po rundzie dla pomyłek i pominiętych celów.
+// Podpowiedź (note) pokazuje się dla pomyłek i trafień.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
@@ -15,7 +15,6 @@ import type {
   QuickCalculationGridConfig,
 } from '../../../types/games';
 import { MathText } from '../../ui/MathText';
-import { TactileButton } from '../../ui/TactileButton';
 import type { GameEngineRoundController as EngineController } from './gameEngineTypes';
 import { TileContentView } from './StepTileContent';
 
@@ -128,7 +127,7 @@ export interface QuickCalculationGridEngineProps {
 type TileVisualState = 'idle' | 'selected' | 'correct' | 'wrong';
 
 export function QuickCalculationGridEngine(props: QuickCalculationGridEngineProps) {
-  // Remont silnika przy nowej rundzie — czysty reset całego stanu.
+  // Remont silnika przy nowej rundzie daje czysty reset całego stanu.
   const { roundKey, ...innerProps } = props;
   return <QuickGridInner key={roundKey ?? 0} {...innerProps} />;
 }
@@ -273,7 +272,7 @@ function QuickGridInner({
       wrongMovesRef.current += evaluation.wrongIds.length;
       setWrongMoves(wrongMovesRef.current);
       const wrongMessage = `${evaluation.wrongIds.length} ${evaluation.wrongIds.length === 1 ? 'pomyłka' : 'pomyłki'}, poprawione. Znaleziono ${Math.min(evaluation.correctIds.length, expectedCount)} z ${expectedCount}.`;
-      // Host liczy jeden błąd na każde wywołanie — raportuj każdą pomyłkę, jak `wrongMovesRef` wyżej.
+      // Host liczy jeden błąd na każde wywołanie; raportuj każdą pomyłkę, jak `wrongMovesRef` wyżej.
       for (let i = 0; i < evaluation.wrongIds.length; i += 1) {
         controller?.onMoveWrong(wrongMessage, i > 0 ? { skipHaptic: true } : undefined);
       }
@@ -313,22 +312,39 @@ function QuickGridInner({
     return selectedIds.has(tile.id) ? 'selected' : 'idle';
   };
 
+  const safeFoundCount = Math.min(foundCount, expectedCount);
+  const progressPercent =
+    expectedCount > 0 ? Math.min(100, Math.round((safeFoundCount / expectedCount) * 100)) : 0;
+
   return (
     <section
       aria-label="Siatka szybkiego liczenia"
-      className="flex w-full min-w-0 flex-col [overflow-wrap:anywhere] gap-3"
+      className="flex w-full min-w-0 flex-col gap-3 [overflow-wrap:anywhere]"
     >
-      <MathText
-        text={config.instruction}
-        className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
-      />
-      <p className="self-start rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-bold tabular-nums shadow-[0_2px_0_var(--border-3d-edge)] text-[var(--text-secondary)]">
-        Znaleziono {Math.min(foundCount, expectedCount)} z {expectedCount}
-      </p>
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3 shadow-[0_2px_0_0_var(--border-3d-edge),0_8px_20px_-14px_rgba(8,12,22,0.2)] sm:px-4">
+        <MathText
+          text={config.instruction}
+          className="text-sm font-semibold leading-snug text-[var(--text-primary)] sm:text-base"
+        />
+        <div className="mt-2.5 flex items-center gap-3">
+          <p className="shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+            Znaleziono {safeFoundCount} z {expectedCount}
+          </p>
+          <div
+            aria-hidden="true"
+            className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+          >
+            <div
+              className="h-full rounded-full bg-[var(--success)] motion-safe:transition-[width] motion-safe:duration-200"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
+      </div>
 
-      {/* Stała wysokość kafelków (h-[78px]) gwarantuje brak przesunięcia planszy po odpowiedzi */}
+      {/* Równe, stałe kafelki gwarantują brak przesunięcia planszy po odpowiedzi */}
       <div
-        className="grid w-full min-w-0 gap-x-1.5 gap-y-3 pb-1 sm:gap-x-3"
+        className="grid w-full min-w-0 gap-2 pb-1 sm:gap-2.5"
         style={{ gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))` }}
         role="group"
         aria-label={`Kafle, ${layout.cols} kolumny`}
@@ -350,46 +366,51 @@ function QuickGridInner({
                 (state === 'correct' ? ': trafienie' : '') +
                 (state === 'wrong' ? ': pomyłka' : '')
               }
-              className={`flex h-[78px] w-full min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 text-center tabular-nums shadow-[0_3px_0_var(--cell-edge)] transition-transform duration-100 enabled:active:shadow-[0_1px_0_var(--cell-edge)] motion-safe:enabled:active:translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed ${
+              className={`relative flex min-h-[76px] h-full w-full min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center rounded-xl border px-1.5 pt-5 pb-2 text-center tabular-nums shadow-[0_2px_0_0_var(--cell-edge),0_6px_14px_-10px_rgba(8,12,22,0.2)] transition-[transform,border-color,background-color,box-shadow] duration-100 enabled:active:shadow-[0_1px_0_0_var(--cell-edge)] motion-safe:enabled:active:translate-y-[1px] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed sm:min-h-[84px] sm:px-2 sm:pb-2.5 ${
                 state === 'correct'
-                  ? '[--cell-edge:var(--success-edge)] border-[var(--success)] bg-[var(--success)]/12'
+                  ? '[--cell-edge:var(--success-edge)] border-[var(--success)]/85 bg-[var(--success)]/12'
                   : state === 'wrong'
-                    ? '[--cell-edge:var(--danger-edge)] border-[var(--danger)] bg-[var(--danger)]/12'
+                    ? '[--cell-edge:var(--danger-edge)] border-[var(--danger)]/85 bg-[var(--danger)]/12'
                     : state === 'selected'
-                      ? '[--cell-edge:var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--accent-primary)]/14'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] [--cell-edge:var(--border-3d-edge)] hover:border-[var(--accent-primary)]'
+                      ? '[--cell-edge:var(--accent-primary-edge)] border-[var(--accent-primary)] bg-[var(--accent-primary)]/12'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] [--cell-edge:var(--border-3d-edge)] hover:border-[var(--accent-primary)]/80 hover:bg-[var(--bg-elevated)]/60'
               }`}
             >
-              <SelectionMark state={state} />
-              <TileContentView
-                content={tile.content}
-                className="min-w-0 max-w-full overflow-auto text-xs min-[390px]:text-sm font-bold text-[var(--text-primary)] sm:text-base"
-              />
+              <span className="absolute right-1.5 top-1.5">
+                <SelectionMark state={state} />
+              </span>
+              <span className="flex w-full min-w-0 items-center overflow-x-auto overflow-y-hidden no-scrollbar">
+                <TileContentView
+                  content={tile.content}
+                  className="m-auto block min-w-0 max-w-full whitespace-normal break-words text-center text-xs font-bold leading-snug text-[var(--text-primary)] min-[390px]:text-sm sm:text-base [&_.katex]:text-[0.9em] [&_.katex-display]:my-0"
+                />
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* Wydzielony, stały obszar komentarza pod siatką — nie przesuwa kafli */}
-      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+      {/* Wydzielony obszar akcji i chipa komentarza pod siatką bez przesuwania kafli */}
+      <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center">
         {!config.instantFeedback ? (
-          <TactileButton
-            size="md" className="w-full min-w-0 touch-manipulation sm:w-auto"
+          <button
+            type="button"
             onClick={handleCheck}
             disabled={finished || selectedIds.size === 0}
+            className="inline-flex min-h-[48px] w-full min-w-0 touch-manipulation select-none items-center justify-center rounded-xl border border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 font-display text-sm font-extrabold text-[var(--on-accent)] shadow-[0_2px_0_0_var(--accent-primary-edge),0_6px_14px_-8px_rgba(8,12,22,0.22)] transition-[transform,opacity,box-shadow,background-color] duration-100 hover:brightness-105 enabled:cursor-pointer motion-safe:enabled:active:translate-y-[1px] enabled:active:shadow-[0_1px_0_0_var(--accent-primary-edge)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-elevated)] disabled:text-[var(--text-secondary)] disabled:shadow-[0_2px_0_0_var(--border-3d-edge)] disabled:opacity-70 sm:w-auto sm:shrink-0"
           >
             Sprawdź zaznaczenie
-          </TactileButton>
+          </button>
         ) : null}
-        <p
+        <div
           aria-live="polite"
           role="status"
-          className={`flex min-h-[2.5rem] min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold ${
+          className={`flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold sm:text-sm ${
             feedbackTone === 'correct'
-              ? 'text-[var(--success-text)]'
+              ? 'border-[var(--success)]/50 bg-[var(--success)]/12 text-[var(--success-text)]'
               : feedbackTone === 'wrong'
-                ? 'text-[var(--danger-text)]'
-                : 'text-[var(--text-primary)]'
+                ? 'border-[var(--danger)]/50 bg-[var(--danger)]/12 text-[var(--danger-text)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 text-[var(--text-secondary)]'
           }`}
         >
           {feedbackTone === 'correct' && (
@@ -398,39 +419,50 @@ function QuickGridInner({
           {feedbackTone === 'wrong' && (
             <XCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
           )}
-          <span>{feedback || `Pomyłki: ${wrongMoves}`}</span>
-        </p>
+          <span className="min-w-0 break-words">{feedback || `Pomyłki: ${wrongMoves}`}</span>
+        </div>
       </div>
     </section>
   );
 }
 
-/** Ikona stanu — stan rozpoznawalny bez koloru (kształt + kontrast). */
+/** Ikona stanu rozpoznawalna bez koloru (kształt + kontrast). */
 function SelectionMark({ state }: { state: TileVisualState }) {
   if (state === 'correct') {
     return (
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
-        <path d="M3 8.5 6.5 12 13 4.5" stroke="var(--success)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <span
+        aria-hidden="true"
+        className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[var(--success)] text-[var(--on-success)]"
+      >
+        <svg viewBox="0 0 16 16" className="size-3" fill="none">
+          <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth={2.75} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
     );
   }
   if (state === 'wrong') {
     return (
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
-        <path d="M4 4l8 8M12 4l-8 8" stroke="var(--danger)" strokeWidth={2.5} strokeLinecap="round" />
-      </svg>
+      <span
+        aria-hidden="true"
+        className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[var(--danger)] text-[var(--on-danger)]"
+      >
+        <svg viewBox="0 0 16 16" className="size-3" fill="none">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth={2.75} strokeLinecap="round" />
+        </svg>
+      </span>
     );
   }
   if (state === 'selected') {
     return (
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
-        <circle cx={8} cy={8} r={5.5} stroke="var(--accent-primary)" strokeWidth={2.5} />
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0" fill="none">
+        <circle cx={8} cy={8} r={5.5} stroke="var(--accent-primary)" strokeWidth={2.25} />
+        <circle cx={8} cy={8} r={2.5} fill="var(--accent-primary)" />
       </svg>
     );
   }
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none">
-      <circle cx={8} cy={8} r={5.5} stroke="var(--border-control)" strokeWidth={2} />
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0" fill="none">
+      <circle cx={8} cy={8} r={5.5} stroke="var(--border-control)" strokeOpacity={0.65} strokeWidth={1.5} />
     </svg>
   );
 }

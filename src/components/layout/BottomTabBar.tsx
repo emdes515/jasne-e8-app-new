@@ -64,7 +64,7 @@ export function BottomTabBar({
   return (
     <nav
       aria-label="Główna nawigacja dolna"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] pl-[max(6px,env(safe-area-inset-left,0px))] pr-[max(6px,env(safe-area-inset-right,0px))] min-[390px]:pl-[max(10px,env(safe-area-inset-left,0px))] min-[390px]:pr-[max(10px,env(safe-area-inset-right,0px))] pt-1.5 pb-[max(10px,env(safe-area-inset-bottom,0px))] touch-manipulation"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] shadow-[0_-8px_24px_-18px_rgb(0_0_0/0.35)] pl-[max(6px,env(safe-area-inset-left,0px))] pr-[max(6px,env(safe-area-inset-right,0px))] min-[390px]:pl-[max(10px,env(safe-area-inset-left,0px))] min-[390px]:pr-[max(10px,env(safe-area-inset-right,0px))] pt-1.5 pb-[max(10px,env(safe-area-inset-bottom,0px))] touch-manipulation"
     >
       <div className="grid grid-cols-5 gap-1 min-[390px]:gap-1.5 max-w-md mx-auto">
         {MOBILE_NAV_TABS.map((tab) => {
@@ -78,13 +78,13 @@ export function BottomTabBar({
               type="button"
               onClick={() => handleSelectTab(tab.id)}
               aria-current={isCurrentPage ? 'page' : undefined}
-              className="group relative min-h-[48px] min-w-[44px] w-full rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none touch-manipulation active:translate-y-[2px] transition-[translate] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="group relative min-h-[48px] min-w-[44px] w-full rounded-2xl flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer select-none touch-manipulation active:translate-y-[1px] transition-[translate] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               {isActive && (
                 <motion.span
                   layoutId="bottom-nav-capsule"
                   transition={reducedMotion ? { duration: 0 } : SPRING_SNAPPY}
-                  className="pointer-events-none absolute inset-0 rounded-xl shadow-[0_3px_0_var(--border-3d-edge)] group-active:shadow-[0_1px_0_var(--border-3d-edge)] transition-shadow duration-150 ease-out motion-reduce:transition-none bg-[var(--accent-primary)]/14 border border-[var(--accent-primary)]/25"
+                  className="pointer-events-none absolute inset-0 rounded-xl shadow-[0_2px_0_color-mix(in_srgb,var(--accent-primary)_22%,transparent)] group-active:shadow-none transition-shadow duration-150 ease-out motion-reduce:transition-none bg-[var(--accent-primary)]/12 border border-[var(--accent-primary)]/20"
                 />
               )}
 
