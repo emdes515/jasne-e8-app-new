@@ -120,6 +120,172 @@ const SAMPLE_MANIFEST: ContentManifest = {
   },
 };
 
+// Przeładowanie strony usuwa pamięć modułów, ale zachowuje dane karty.
+async function withSession(run: (reload: () => Promise<void>) => Promise<void>) {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const items = new Map<string, string>();
+  const sessionStorage = {
+    get length() { return items.size; },
+    key: (i: number) => [...items.keys()][i] ?? null,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => items.set(key, value),
+    removeItem: (key: string) => items.delete(key),
+  };
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { sessionStorage } });
+  try {
+    await clearAllPackCache();
+    await run(async () => {
+      const saved = new Map(items);
+      await clearAllPackCache();
+      __resetFirestorePacksShortCircuitForTests();
+      for (const [key, value] of saved) items.set(key, value);
+    });
+  } finally {
+    await clearAllPackCache();
+    __resetFirestorePacksShortCircuitForTests();
+    if (previous) Object.defineProperty(globalThis, 'window', previous);
+    else Reflect.deleteProperty(globalThis, 'window');
+  }
+}
+
+for (const status of [403, 404]) {
+  test(`Manifest HTTP ${status} blokuje kolejne odczyty po zmianie przedmiotu i przeładowaniu do końca TTL`, () =>
+    withSession(async (reload) => {
+      let now = 1000;
+      let reads = 0;
+      const create = () => createContentPackService({
+        now: () => now,
+        getRemoteManifestVersion: async () => null,
+        fetchManifestFromFirestore: async () => {
+          reads++;
+          if (reads > 1) return SAMPLE_MANIFEST;
+          if (status === 403) throw { code: 'permission-denied' };
+          return null;
+        },
+      });
+      assert.equal(await create().syncContentManifest(), null);
+      assert.equal(await create().loadCkeSheetsPack('english'), null);
+      await reload();
+      assert.equal(await create().syncContentManifest(), null);
+      assert.equal(reads, 1);
+      now += 5 * 60_000;
+      assert.deepEqual(await create().syncContentManifest(), SAMPLE_MANIFEST);
+      assert.equal(reads, 2);
+    }));
+}
+
+test('Równoległe pobrania i powrót po przeładowaniu wykonują jeden odczyt manifestu i jeden na każdą paczkę', () =>
+  withSession(async (reload) => {
+    let manifests = 0;
+    const reads: string[] = [];
+    const create = () => createContentPackService({
+      getRemoteManifestVersion: async () => null,
+      fetchManifestFromFirestore: async () => {
+        manifests++;
+        return SAMPLE_MANIFEST;
+      },
+      fetchPackFromFirestore: async (id) => {
+        reads.push(id);
+        return id === 'math_ch01' ? { data: SAMPLE_PACK } : null;
+      },
+    });
+    const chapter = () => create().loadChapterPack('math_ch01');
+    const sheets = () => assert.rejects(create().loadCkeSheetsPack('math'), /niedostępna/);
+    await Promise.all([chapter(), chapter(), sheets(), sheets()]);
+    assert.equal(manifests, 1);
+    assert.deepEqual(reads.sort(), ['cke_sheets_math', 'math_ch01']);
+    await reload();
+    assert.deepEqual(await chapter(), SAMPLE_PACK);
+    await sheets();
+    assert.equal(manifests, 1);
+    assert.equal(reads.length, 2);
+    await create().clearCache();
+    await sheets();
+    assert.equal(manifests, 2);
+    assert.equal(reads.length, 3);
+  }));
+
+test('Odmowa dostępu do paczek przetrwa przeładowanie, a po pięciu minutach usługa ponowi próbę', () =>
+  withSession(async (reload) => {
+    let now = 1000;
+    let reads = 0;
+    const create = () => createContentPackService({
+      now: () => now,
+      getRemoteManifestVersion: async () => 2,
+      fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
+      fetchPackFromFirestore: async () => {
+        if (++reads === 1) throw { status: 403 };
+        return { data: SAMPLE_SHEETS };
+      },
+    });
+    await assert.rejects(create().loadChapterPack('math_ch01'), /niedostępna/);
+    await reload();
+    await assert.rejects(create().loadCkeSheetsPack('math'), /niedostępna/);
+    assert.equal(reads, 1);
+    now += 5 * 60_000;
+    assert.deepEqual(await create().loadCkeSheetsPack('math'), SAMPLE_SHEETS);
+    assert.equal(reads, 2);
+  }));
+
+test('Blokada pamięci przeglądarki nie wyłącza pamięci podręcznej usługi', async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: { get sessionStorage() { throw new Error('SecurityError'); } },
+  });
+  try {
+    await clearAllPackCache();
+    let manifests = 0;
+    let packs = 0;
+    const service = createContentPackService({
+      getRemoteManifestVersion: async () => null,
+      fetchManifestFromFirestore: async () => {
+        manifests++;
+        return SAMPLE_MANIFEST;
+      },
+      fetchPackFromFirestore: async (id) => {
+        packs++;
+        if (id === 'math_ch01') return { data: SAMPLE_PACK };
+        throw { code: 'not-found' };
+      },
+    });
+    assert.equal(await service.prefetchSubjectPacks('math'), 1);
+    assert.equal(await service.prefetchSubjectPacks('math'), 1);
+    assert.deepEqual({ manifests, packs }, { manifests: 1, packs: 2 });
+  } finally {
+    await clearAllPackCache();
+    if (previous) Object.defineProperty(globalThis, 'window', previous);
+    else Reflect.deleteProperty(globalThis, 'window');
+  }
+});
+
+test('Błąd sieci pozwala ponowić próbę, a zmiana skrótu unieważnia zapamiętany brak paczki', async () => {
+  await clearAllPackCache();
+  let version = 2;
+  let packs = 0;
+  const service = createContentPackService({
+    getRemoteManifestVersion: async () => version,
+    fetchManifestFromFirestore: async () => ({
+      ...SAMPLE_MANIFEST,
+      contentManifestVersion: version,
+      packs: { math_ch01: { ...SAMPLE_MANIFEST.packs.math_ch01, sha256: String(version) } },
+    }),
+    fetchPackFromFirestore: async () => {
+      if (++packs === 1) throw new Error('Offline');
+      if (packs === 2) throw { status: 404 };
+      return { data: SAMPLE_PACK };
+    },
+  });
+  const load = () => service.loadChapterPack('math_ch01');
+  await assert.rejects(load(), /niedostępna/);
+  await assert.rejects(load(), /niedostępna/);
+  await assert.rejects(load(), /niedostępna/);
+  assert.equal(packs, 2);
+  version++;
+  assert.deepEqual(await load(), SAMPLE_PACK);
+  assert.equal(packs, 3);
+});
+
 test('syncContentManifest pobiera manifest z Firestore raz i omija Firestore przy tej samej wersji RC', async () => {
   await clearAllPackCache();
   let firestoreReads = 0;
@@ -144,6 +310,7 @@ test('syncContentManifest pobiera manifest z Firestore raz i omija Firestore prz
   rcVersion = 3;
   const third = await service.syncContentManifest();
   assert.equal(third?.contentManifestVersion, 2);
+  await service.syncContentManifest();
   assert.equal(firestoreReads, 2);
 });
 
@@ -185,14 +352,15 @@ test('loadChapterPack czyta paczkę z Firestore (1 dokument), cache’uje po wer
 test('loadChapterPack pomija przestarzały dokument Firestore i nie dotyka Storage bez flagi', async () => {
   await clearAllPackCache();
   let storageDownloads = 0;
+  let packReads = 0;
 
   const service = createContentPackService({
     getRemoteManifestVersion: async () => 2,
     fetchManifestFromFirestore: async () => SAMPLE_MANIFEST,
-    fetchPackFromFirestore: async () => ({
-      data: SAMPLE_PACK,
-      contentManifestVersion: 1, // starszy niż manifest (2) -> pomijamy
-    }),
+    fetchPackFromFirestore: async () => {
+      packReads++;
+      return { data: SAMPLE_PACK, contentManifestVersion: 1 };
+    },
     fetchPackJson: async () => {
       storageDownloads += 1;
       return SAMPLE_PACK as never;
@@ -201,6 +369,8 @@ test('loadChapterPack pomija przestarzały dokument Firestore i nie dotyka Stora
 
   // Brak flagi Storage + brak aktualnej paczki w Firestore + pusty cache -> błąd, 0 requestów Storage
   await assert.rejects(service.loadChapterPack('math_ch01'), /niedostępna/);
+  await assert.rejects(service.loadChapterPack('math_ch01'), /niedostępna/);
+  assert.equal(packReads, 1);
   assert.equal(storageDownloads, 0);
 });
 
@@ -241,7 +411,7 @@ test('loadChapterPack: HTTP 402 z Storage wyłącza Storage do końca sesji (zer
   }
 });
 
-test('loadChapterPack: 403 (permission-denied) z Firestore wyłącza odczyty paczek do końca sesji', async () => {
+test('loadChapterPack: 403 (permission-denied) z Firestore wyłącza odczyty paczek do wygaśnięcia TTL', async () => {
   await clearAllPackCache();
   __resetFirestorePacksShortCircuitForTests();
   try {
@@ -279,7 +449,7 @@ test('loadChapterPack: 403 (permission-denied) z Firestore wyłącza odczyty pac
   }
 });
 
-test('defaultFetchPackFromFirestore: REST 403 wyłącza Firestore paczek do końca sesji', async () => {
+test('defaultFetchPackFromFirestore: REST 403 wyłącza Firestore paczek do wygaśnięcia TTL', async () => {
   await clearAllPackCache();
   __resetFirestorePacksShortCircuitForTests();
   const previousFetch = globalThis.fetch;

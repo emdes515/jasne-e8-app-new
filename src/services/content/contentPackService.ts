@@ -9,6 +9,9 @@ import type {
 } from '../../types/contentPacks';
 import {
   clearAllPackCache,
+  clearMiss,
+  hasRecentMiss,
+  recordMiss,
   getCachedManifest,
   getCachedPack,
   setCachedManifest,
@@ -33,12 +36,12 @@ export interface FirestorePackSnapshot<T = unknown> {
  */
 let storagePacksDisabledBy402 = false;
 
-/**
- * Short-circuit sesyjny: po pierwszym `permission-denied` (403) odczyty paczek
- * z Firestore są pomijane do końca sesji — sesje gościa/offline spadają czysto
- * do danych lokalnych zamiast spamować konsolę błędami 403.
- */
-let firestorePacksDisabledBy403 = false;
+const MISS_TTL_MS = 5 * 60 * 1000;
+const PACK_DENIED = 'packs-denied';
+const MANIFEST_MISS = 'manifest';
+let inFlightManifest: Promise<ContentManifest | null> | null = null;
+let inFlightForcedManifest: Promise<ContentManifest | null> | null = null;
+const inFlightPacks = new Map<string, Promise<unknown>>();
 
 /**
  * Współdzielony "probe" pierwszej paczki: równoległe `Promise.all` przy starcie
@@ -57,12 +60,9 @@ function isPermissionDeniedError(err: unknown): boolean {
   );
 }
 
-function noteFirestorePackDenied(): void {
-  if (firestorePacksDisabledBy403) return;
-  firestorePacksDisabledBy403 = true;
-  console.warn(
-    'Firestore paczek treści zwrócił permission-denied (403) — pomijam odczyty paczek do końca sesji.'
-  );
+function isMissingError(err: unknown): boolean {
+  const error = err as { code?: string; status?: number } | null;
+  return error?.status === 404 || error?.code === 'not-found';
 }
 
 const SUBJECT_CHAPTER_IDS: Record<SubjectId, readonly string[]> = {
@@ -126,22 +126,18 @@ async function defaultGetRemoteManifestVersion(): Promise<number | null> {
 async function defaultFetchManifestFromFirestore(): Promise<ContentManifest | null> {
   try {
     const snap = await readFirestoreDocument('meta', 'content_manifest');
-    if (snap?.exists()) return snap.data() as ContentManifest;
-  } catch {
-    // Spróbuj odczytu przez REST poniżej.
+    if (snap) return snap.exists() ? (snap.data() as ContentManifest) : null;
+  } catch (err) {
+    if (isPermissionDeniedError(err) || isMissingError(err)) throw err;
+    // REST zastępuje niedostępny SDK, bez powtarzania rozstrzygniętego odczytu.
   }
 
-  // Fallback REST (publiczny odczyt zgodnie z firestore.rules: allow read: if true)
-  try {
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/meta/content_manifest`;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const raw = (await res.json()) as { fields?: Record<string, unknown> };
-    return raw.fields ? (decodeFsMap(raw.fields) as unknown as ContentManifest) : null;
-  } catch {
-    return null;
-  }
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/meta/content_manifest`;
+  const res = await fetch(url);
+  if (!res.ok) throw res;
+  const raw = (await res.json()) as { fields?: Record<string, unknown> };
+  return raw.fields ? (decodeFsMap(raw.fields) as unknown as ContentManifest) : null;
 }
 
 function decodeFsValue(val: Record<string, unknown>): unknown {
@@ -199,7 +195,7 @@ function decodeFsPackSnapshot(raw: unknown): FirestorePackSnapshot | null {
   };
 }
 
-/** Pojedynczy odczyt paczki (SDK, potem fallback REST). Nigdy nie rzuca. */
+/** Pojedynczy odczyt paczki przez SDK lub REST. Błędy obsługuje wspólna próba dostępu. */
 async function defaultFetchPackFromFirestore(
   packId: string
 ): Promise<FirestorePackSnapshot | null> {
@@ -207,30 +203,39 @@ async function defaultFetchPackFromFirestore(
     const snap = await readFirestoreDocument('content', 'packs', packId);
     if (snap) return snap.exists() ? decodeFsPackSnapshot(snap.data()) : null;
   } catch (err) {
-    if (isPermissionDeniedError(err)) throw err;
+    if (isPermissionDeniedError(err) || isMissingError(err)) throw err;
     // Spróbuj odczytu przez REST poniżej.
   }
 
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID;
   const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/content/packs/${packId}`;
   const res = await fetch(url);
-  if (res.status === 403) throw res;
-  if (!res.ok) return null;
+  if (!res.ok) throw res;
   const raw = (await res.json()) as { fields?: Record<string, unknown> };
   return raw.fields ? decodeFsPackSnapshot(decodeFsMap(raw.fields)) : null;
 }
 
 async function fetchPackWithSessionProbe(
   packId: string,
-  fetchPack: ContentPackDependencies['fetchPackFromFirestore']
+  hash: string,
+  manifest: ContentManifest | null,
+  deps: ContentPackDependencies
 ): Promise<FirestorePackSnapshot | null> {
-  if (firestorePacksDisabledBy403) return null;
+  const denied = () => hasRecentMiss(PACK_DENIED, '', deps.now(), MISS_TTL_MS);
+  const key = `pack:${packId}`;
+  if (denied() || hasRecentMiss(key, hash, deps.now(), MISS_TTL_MS)) return null;
 
   async function readPack() {
     try {
-      return await fetchPack(packId);
+      const pack = await deps.fetchPackFromFirestore(packId);
+      if (!pack || !isPlausiblePack(pack.data) || isStaleFirestorePack(pack, manifest)) {
+        recordMiss(key, hash, deps.now());
+        return null;
+      }
+      return pack;
     } catch (err) {
-      if (isPermissionDeniedError(err)) noteFirestorePackDenied();
+      if (isPermissionDeniedError(err)) recordMiss(PACK_DENIED, '', deps.now());
+      else if (isMissingError(err)) recordMiss(key, hash, deps.now());
       return null;
     }
   }
@@ -238,7 +243,7 @@ async function fetchPackWithSessionProbe(
   if (inFlightFirestorePackProbe) {
     // Współdzielimy decyzję o dostępie, ale każda paczka ma własną treść.
     await inFlightFirestorePackProbe;
-    return firestorePacksDisabledBy403 ? null : readPack();
+    return denied() ? null : readPack();
   }
 
   const probe = readPack();
@@ -275,7 +280,7 @@ function isPaymentRequiredError(err: unknown): boolean {
 /** Dokument Firestore starszy niż manifest => pomijamy go, by nie cache'ować nieaktualnej paczki. */
 function isStaleFirestorePack(
   snapshot: FirestorePackSnapshot,
-  manifest: ContentManifest | null | undefined
+  manifest: ContentManifest | null
 ): boolean {
   if (!manifest || typeof snapshot.contentManifestVersion !== 'number') return false;
   return snapshot.contentManifestVersion < manifest.contentManifestVersion;
@@ -297,9 +302,6 @@ export function createContentPackService(
     manifestTtlMs: overrides.manifestTtlMs ?? DEFAULT_MANIFEST_TTL_MS,
   };
 
-  let inFlightManifest: Promise<ContentManifest | null> | null = null;
-  let inFlightForcedManifest: Promise<ContentManifest | null> | null = null;
-
   async function saveManifestWithTimestamp(manifest: ContentManifest): Promise<void> {
     const syncedAt = deps.now();
     await setCachedManifest(manifest);
@@ -317,17 +319,13 @@ export function createContentPackService(
    * Remote Config odświeża manifest dopiero po upływie bezpiecznego TTL (12 h).
    */
   async function syncContentManifest(force = false): Promise<ContentManifest | null> {
-    if (force) {
-      if (inFlightForcedManifest) return inFlightForcedManifest;
-    } else {
-      if (inFlightForcedManifest) return inFlightForcedManifest;
-      if (inFlightManifest) return inFlightManifest;
-    }
+    if (inFlightForcedManifest) return inFlightForcedManifest;
+    if (!force && inFlightManifest) return inFlightManifest;
 
     const task = (async () => {
       const local = await getCachedManifest();
+      const remoteVer = !force && local ? await deps.getRemoteManifestVersion() : null;
       if (!force && local) {
-        const remoteVer = await deps.getRemoteManifestVersion();
         if (remoteVer !== null && remoteVer <= local.contentManifestVersion) {
           return local;
         }
@@ -335,22 +333,37 @@ export function createContentPackService(
         if (remoteVer === null) {
           const syncMeta = await getCachedPack<{ syncedAt: number }>(MANIFEST_SYNC_META_PACK_ID);
           const syncedAt = syncMeta?.data?.syncedAt ?? syncMeta?.cachedAt;
+          const now = deps.now();
           if (
+            syncMeta?.sha256 === String(local.contentManifestVersion) &&
             typeof syncedAt === 'number' &&
             Number.isFinite(syncedAt) &&
-            deps.now() - syncedAt < deps.manifestTtlMs
+            syncedAt <= now &&
+            now - syncedAt < deps.manifestTtlMs
           ) {
             return local;
           }
         }
       }
 
-      const fresh = await deps.fetchManifestFromFirestore();
-      if (fresh) {
-        await saveManifestWithTimestamp(fresh);
-        return fresh;
+      const version = String(remoteVer ?? '');
+      if (!force && hasRecentMiss(MANIFEST_MISS, version, deps.now(), MISS_TTL_MS)) return local;
+      let fresh: ContentManifest | null;
+      try {
+        fresh = await deps.fetchManifestFromFirestore();
+      } catch (err) {
+        if (!isPermissionDeniedError(err) && !isMissingError(err)) return local;
+        fresh = null;
       }
-      return local;
+      if (!fresh || (remoteVer !== null && fresh.contentManifestVersion < remoteVer)) {
+        // Remote Config może wskazać publikację, której dokument jeszcze nie zawiera.
+        recordMiss(MANIFEST_MISS, version, deps.now());
+      } else {
+        clearMiss(MANIFEST_MISS);
+      }
+      if (!fresh) return local;
+      await saveManifestWithTimestamp(fresh);
+      return fresh;
     })();
 
     if (force) {
@@ -373,18 +386,35 @@ export function createContentPackService(
   async function loadPackByEntry<T>(
     packId: string,
     entry: ContentPackEntry,
-    manifest?: ContentManifest | null
+    manifest: ContentManifest | null
   ): Promise<T> {
-    // 1) Cache lokalny (IndexedDB / pamięć) — dopasowanie po wersji (sha256) => 0 readów.
+    const key = JSON.stringify([packId, entry.sha256]);
+    const pending = inFlightPacks.get(key);
+    if (pending) return pending as Promise<T>;
+
+    const task = readPackByEntry<T>(packId, entry, manifest);
+    inFlightPacks.set(key, task);
+    try {
+      return await task;
+    } finally {
+      inFlightPacks.delete(key);
+    }
+  }
+
+  async function readPackByEntry<T>(
+    packId: string,
+    entry: ContentPackEntry,
+    manifest: ContentManifest | null
+  ): Promise<T> {
+    // 1) Zgodność skrótu z manifestem pozwala użyć lokalnej paczki.
     const cached = await getCachedPack<T>(packId);
     if (cached && cached.sha256 === entry.sha256) {
       return cached.data;
     }
 
     // 2) Firestore: 1 dokument na paczkę (`content/packs/{packId}`), potem cache => 0 readów.
-    //    Po pierwszym 403 (permission-denied) Firestore paczek jest pomijany do końca sesji.
-    const fsPack = await fetchPackWithSessionProbe(packId, deps.fetchPackFromFirestore);
-    if (fsPack && isPlausiblePack(fsPack.data) && !isStaleFirestorePack(fsPack, manifest)) {
+    const fsPack = await fetchPackWithSessionProbe(packId, entry.sha256, manifest, deps);
+    if (fsPack) {
       const data = fsPack.data as T;
       await setCachedPack({
         packId,
@@ -486,7 +516,7 @@ export function __resetStoragePacksShortCircuitForTests(): void {
 
 /** Wyłącznie do testów: czyści sesyjny short-circuit po 403 (permission-denied). */
 export function __resetFirestorePacksShortCircuitForTests(): void {
-  firestorePacksDisabledBy403 = false;
+  clearMiss(PACK_DENIED);
   inFlightFirestorePackProbe = null;
 }
 
