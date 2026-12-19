@@ -36,7 +36,8 @@ const STATUS_MESSAGES: Record<SplashVariant, string> = {
 };
 
 /**
- * Znak Jasne. jest widoczny od pierwszej klatki. Animacja poświaty nie opóźnia treści.
+ * Natywny ekran startowy: znak Jasne. bezpośrednio na tle aplikacji, bez kart i ramek.
+ * Znak jest widoczny od pierwszej klatki (także w SSR), a animacja dotyczy wyłącznie poświaty.
  */
 export function AppSplashLoader({
   variant = 'boot',
@@ -50,6 +51,7 @@ export function AppSplashLoader({
   className = '',
 }: AppSplashLoaderProps) {
   const prefersReduced = useHydrationSafeReducedMotion();
+  const canSkip = allowSkip && Boolean(onSkip);
 
   useEffect(() => {
     if (!allowSkip || !onSkip) return;
@@ -71,109 +73,110 @@ export function AppSplashLoader({
 
   return (
     <div
-      onClick={allowSkip && onSkip ? onSkip : undefined}
-      className={`relative box-border grid w-full max-w-full min-w-0 place-items-center overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] px-3 py-5 min-[360px]:px-4 min-[360px]:py-6 sm:px-6 sm:py-8 select-none ${
+      onClick={canSkip ? onSkip : undefined}
+      className={`relative isolate box-border flex w-full max-w-full min-w-0 flex-col items-center justify-center overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] select-none ${
         fullscreen
-          ? 'min-h-dvh'
-          : 'min-h-[360px] sm:min-h-[380px] rounded-3xl border border-[var(--border-subtle)] shadow-[0_3px_0_0_var(--border-3d-edge),0_18px_40px_-24px_rgb(0_0_0/0.4)]'
-      } ${allowSkip && onSkip ? 'cursor-pointer' : ''} ${className}`}
+          ? 'min-h-dvh px-6 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]'
+          : 'min-h-[360px] sm:min-h-[400px] rounded-2xl px-6 py-10'
+      } ${canSkip ? 'cursor-pointer' : ''} ${className}`}
     >
-      {/* Spokojna poświata sceny (bezpieczna dla Nocturne Dark i Solar Light) */}
+      {/* Statyczne światło sceny: chłodna noc z ciepłym środkiem (Nocturne) lub miękkie słońce (Solar) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,color-mix(in_srgb,var(--accent-primary)_10%,transparent),transparent_68%)]"
+        className="pointer-events-none absolute left-1/2 top-[44%] -z-10 aspect-square w-[min(150vw,880px)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-primary)_12%,transparent),transparent)]"
       />
 
-      {/* Wyśrodkowana ramka Tactile 3D (320px / 390px / 1440px): siatka place-items-center + szerokość ograniczona do 100% kontenera */}
-      <div className="@container relative isolate mx-auto box-border flex w-full max-w-[min(344px,100%)] sm:max-w-[min(392px,100%)] min-w-0 flex-col items-center text-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-6 min-[360px]:px-4 min-[360px]:py-7 sm:px-7 sm:py-8 shadow-[0_3px_0_0_var(--border-3d-edge),0_18px_40px_-24px_rgb(0_0_0/0.4)]">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[var(--brand-logo-highlight)]/45 to-transparent"
-        />
+      {previewBadge && (
+        <p className="absolute inset-x-6 top-[max(env(safe-area-inset-top),1.25rem)] text-center text-xs font-medium text-[var(--text-secondary)] opacity-80 text-balance">
+          {previewBadge}
+        </p>
+      )}
 
-        {previewBadge && (
-          <span className="mb-3.5 max-w-full px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_2px_0_0_var(--border-3d-edge)] text-xs font-bold text-[var(--text-secondary)] text-balance">
-            {previewBadge}
-          </span>
-        )}
-
-        <div className="relative isolate mb-5 flex w-fit max-w-full items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 px-3.5 py-3 min-[360px]:px-4 shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--brand-logo-highlight)_14%,transparent),0_2px_0_0_var(--border-3d-edge)]">
+      {/* Kompozycja przesunięta lekko w górę względem geometrycznego środka (środek optyczny) */}
+      <div className="relative flex w-full max-w-[min(320px,100%)] min-w-0 -translate-y-[4dvh] flex-col items-center text-center">
+        <div className="relative grid place-items-center">
+          {/* Oddychająca poświata żarówki (GPU: transform + opacity) */}
           <motion.span
             aria-hidden="true"
-            initial={prefersReduced ? false : { opacity: 0.52, scale: 0.92 }}
+            initial={false}
             animate={
               prefersReduced
-                ? { opacity: 0.72, scale: 1 }
-                : { opacity: [0.52, 0.95, 0.52], scale: [0.92, 1.06, 0.92] }
+                ? { opacity: 0.8, scale: 1 }
+                : { opacity: [0.55, 1, 0.55], scale: [0.92, 1.06, 0.92] }
             }
             transition={
               prefersReduced
-                ? undefined
-                : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+                ? { duration: 0 }
+                : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
             }
-            className="pointer-events-none absolute left-1/2 top-9 @[240px]:left-11 @[240px]:top-1/2 -z-10 size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent-primary)_22%,transparent),color-mix(in_srgb,var(--brand-logo-highlight)_8%,transparent)_45%,transparent_72%)]"
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 size-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent-primary)_30%,transparent)_0%,color-mix(in_srgb,var(--accent-primary)_10%,transparent)_42%,transparent_70%)] min-[360px]:size-52 sm:size-60"
           />
-          <div className="flex max-w-full min-w-0 flex-col items-center gap-2 text-center @[240px]:flex-row @[240px]:gap-3 @[240px]:text-left">
+          <motion.div
+            initial={false}
+            animate={prefersReduced ? { scale: 1 } : { scale: [1, 1.025, 1] }}
+            transition={
+              prefersReduced
+                ? { duration: 0 }
+                : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+            }
+          >
             <JasneBulbMark
-              size={64}
+              size={96}
               animated="none"
-              className="size-13 min-[360px]:size-16"
+              className="size-[76px] min-[360px]:size-[88px] sm:size-24"
             />
-            <div className="flex min-w-0 max-w-full flex-col">
-              <span className="brand-wordmark font-extrabold font-display tracking-tight leading-none text-2xl min-[360px]:text-3xl sm:text-[2rem]">
-                Jasne.
-              </span>
-              <span className="mt-1 font-medium text-[var(--text-secondary)] text-[11px] min-[360px]:text-xs leading-tight text-balance">
-                Egzamin ósmoklasisty
-              </span>
-            </div>
-          </div>
+          </motion.div>
         </div>
 
-        <div role="status" className="w-full min-w-0 space-y-1.5">
+        <span className="brand-wordmark mt-4 font-display text-[2rem] font-extrabold leading-none tracking-tight min-[360px]:text-[2.25rem] sm:text-[2.5rem]">
+          Jasne.
+        </span>
+
+        <div role="status" aria-live="polite" className="mt-8 w-full min-w-0">
           {title && (
-            <h2 className="text-lg sm:text-2xl font-extrabold font-display tracking-tight text-[var(--text-primary)] text-balance break-words">
+            <h2 className="mb-1.5 font-display text-base font-bold leading-snug tracking-tight text-[var(--text-primary)] text-balance break-words sm:text-lg">
               {title}
             </h2>
           )}
-
-          <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)] text-balance break-words">
+          <p className="text-[13px] font-medium leading-snug text-[var(--text-secondary)] text-balance break-words sm:text-sm">
             {activeMessage}
           </p>
         </div>
 
-        {/* Włosowaty pasek wolframowy w taktylnej szczelinie (GPU transform) */}
+        {/* Ultracienki pasek postępu (3px), bez ramki; tor ledwie zaznaczony */}
         <div
           aria-hidden="true"
-          className="mt-5 w-full max-w-[144px] sm:max-w-[176px] h-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden relative"
+          className="relative mt-5 h-[3px] w-28 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] min-[360px]:w-32 sm:w-36"
         >
           {progressRatio !== null ? (
             <div
-              className="h-full w-full rounded-full bg-[var(--accent-primary)] transition-transform duration-150 ease-out motion-reduce:transition-none"
+              className="h-full w-full rounded-full bg-[var(--accent-primary)] transition-transform duration-200 ease-out motion-reduce:transition-none"
               style={{
                 transform: `scaleX(${progressRatio})`,
                 transformOrigin: 'left center',
               }}
             />
           ) : (
-            <div className="bulb-filament-sweep absolute inset-y-0 left-0 w-1/2 rounded-full bg-[var(--accent-primary)]" />
+            <div className="bulb-filament-sweep absolute inset-y-0 left-0 w-2/5 rounded-full bg-[linear-gradient(90deg,transparent,var(--accent-primary)_45%,var(--accent-primary)_55%,transparent)]" />
           )}
         </div>
-
-        {/* Dyskretna opcja pominięcia */}
-        {allowSkip && onSkip && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSkip();
-            }}
-            className="mt-4 min-h-[44px] max-w-full cursor-pointer rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-bold text-[var(--text-secondary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-all hover:border-[var(--accent-primary-edge)] hover:text-[var(--text-primary)] active:translate-y-[1px] active:shadow-none motion-reduce:transition-none motion-reduce:active:translate-y-0 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
-          >
-            Pomiń animację
-          </button>
-        )}
       </div>
+
+      {/* Dyskretny link pominięcia u dołu ekranu */}
+      {canSkip && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSkip?.();
+          }}
+          className={`absolute left-1/2 inline-flex min-h-[44px] -translate-x-1/2 cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-semibold text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline motion-reduce:transition-none touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+            fullscreen ? 'bottom-[max(env(safe-area-inset-bottom),1rem)]' : 'bottom-3'
+          }`}
+        >
+          Pomiń
+        </button>
+      )}
     </div>
   );
 }
