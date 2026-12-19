@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
-import { ArrowRight, BookOpen, Check, Crown, KeyRound, Lightbulb, ScanLine, ShieldCheck, Ticket, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, Check, Crown, InfinityIcon, KeyRound, LockOpen, ShieldCheck, Ticket, UserPlus } from 'lucide-react';
 import { LumiMascot } from '../../src/components/mascot/LumiMascot';
+import { TactileHeartIcon } from '../../src/components/ui/TactileHeartIcon';
+import { LESSON_CHAT_FREE_DAILY_AI_CHECKS } from '../../src/lib/lessonChat';
 import { FreeAccountAction, WaitlistPageFooter, WaitlistPageHeader, WaitlistThemeSync } from './FreeAccountAction';
 import { ShareGuardianInfoButton } from './ShareGuardianInfoButton';
 import styles from './pro.module.css';
@@ -10,175 +12,195 @@ import styles from './pro.module.css';
 export const metadata: Metadata = {
   title: 'Lista startowa: 500 pierwszych uczniów | JASNE E8',
   description:
-    'Pierwsza fala bety JASNE E8 to 500 miejsc. Na razie dostajesz pełny dostęp Pro za darmo na indywidualny kod J8-XXXX-XXXX.',
+    'Pierwsza fala JASNE E8 to 500 miejsc. Na razie dostajesz dostęp Pro za darmo na indywidualny kod J8-XXXX-XXXX.',
 };
 
-const freeFeatures = [
-  'Matematyka, język polski i język angielski',
-  'Lekcje, zadania i gry powtórkowe',
-  'Bank błędów do powtórek trudnych zadań',
-  '3 pytania dziennie do Lumi po zalogowaniu',
-  'Start bez karty płatniczej',
-];
-
-const proFeatures = [
-  { icon: Lightbulb, title: 'Lumi AI Tutor 24/7', detail: 'Dopytuj o kolejne kroki rozwiązania bez dziennego limitu 3 pytań.' },
-  { icon: ScanLine, title: 'Mistral OCR', detail: 'Zrób zdjęcie rozwiązania w zeszycie. Lumi odczyta zapis i pomoże znaleźć błąd.' },
-  { icon: BookOpen, title: 'Pełne archiwum CKE', detail: 'Ćwicz na arkuszach z poprzednich lat, także z nagraniami do zadań z angielskiego.' },
-];
+const CODE_GROUPS = ['J8', 'XXXX', 'XXXX'];
 
 const steps = [
   {
     icon: UserPlus,
     title: 'Dołącz do listy startowej',
-    detail: 'Załóż darmowe konto w aplikacji. Karta płatnicza nie jest potrzebna.',
+    detail: 'Załóż darmowe konto w aplikacji. Nie podajesz karty płatniczej.',
   },
   {
     icon: Ticket,
-    title: 'Odbierz swój kod J8-',
-    detail: <>Każdy zapisany uczeń z pierwszej fali dostaje własny kod w formacie <span className={styles.code}>J8-XXXX-XXXX</span>.</>,
+    title: 'Odbierz kod J8-',
+    detail: 'Każdy zapisany uczeń z pierwszej fali dostaje własny, jednorazowy kod.',
   },
   {
     icon: KeyRound,
-    title: 'Aktywuj w Profilu',
-    detail: 'Wpisz kod w sekcji Pass E8 Pro. Odblokowuje dodatki Pro na 30 dni.',
+    title: 'Odblokuj wszystko w aplikacji',
+    detail: 'Wpisz kod w Profilu. Pass E8 Pro działa od razu przez 30 dni.',
   },
 ];
 
-const secondaryAction = `${styles.secondaryAction} shadow-[0_3px_0_var(--border-control)] active:shadow-none motion-safe:active:translate-y-0.5`;
+const freeFeatures = [
+  'Matematyka, język polski i język angielski',
+  'Lekcje, zadania i gry powtórkowe',
+  'Bank błędów do powtórek trudnych zadań',
+  `Darmowe pytania do Lumi po zalogowaniu: ${LESSON_CHAT_FREE_DAILY_AI_CHECKS} dziennie`,
+];
+
+/** Złoty bilet z przykładowym kodem. Cały bilet prowadzi do instrukcji aktywacji. */
+function AccessTicket() {
+  return (
+    <a href="#kod" className={styles.ticket}>
+      <span className={styles.ticketBody}>
+        <span className={styles.ticketName}>
+          <Crown size={18} aria-hidden="true" /> Pass E8 Pro na 30 dni
+        </span>
+        <span className="sr-only">Przykładowy format kodu: J8-XXXX-XXXX.</span>
+        <span className={styles.ticketCode} aria-hidden="true">
+          {CODE_GROUPS.map((group, groupIndex) => (
+            <span key={groupIndex} className={styles.codeGroup} style={{ flexGrow: group.length }}>
+              {Array.from(group, (char, index) => (
+                <span key={index} className={styles.codeKey}>{char}</span>
+              ))}
+            </span>
+          ))}
+        </span>
+      </span>
+      <span className={styles.ticketStub}>
+        Mam już kod J8- <ArrowRight size={17} aria-hidden="true" />
+      </span>
+    </a>
+  );
+}
 
 export default function ProPage() {
   return (
     <MotionConfig reducedMotion="user">
       <WaitlistThemeSync />
-      <div className={`${styles.page} [&_a]:touch-manipulation [&_button]:touch-manipulation motion-safe:[&_a]:transition-[translate,box-shadow,filter]`}>
+      <div className={`${styles.page} [&_a]:touch-manipulation [&_button]:touch-manipulation`}>
         <a href="#main-content" className={styles.skipLink}>Przejdź do treści</a>
         <WaitlistPageHeader page="pro" />
         <main id="main-content" className={styles.content} tabIndex={-1}>
           <section className={styles.hero} aria-labelledby="pro-title">
             <div className={styles.heroCopy}>
-              <p className={styles.waveLabel}>
-                <Users size={18} aria-hidden="true" />
-                Ruszamy już wkrótce. Pierwsza fala: 500 miejsc
-              </p>
-              <h1 id="pro-title"><em>500 pierwszych uczniów</em> dostaje darmowy dostęp testowy</h1>
+              <h1 id="pro-title"><em>500 pierwszych uczniów</em> dostaje dostęp Pro za darmo!</h1>
+              <p className={styles.wave}>Ruszamy już wkrótce. Pierwsza fala: 500 miejsc.</p>
               <p className={styles.lead}>
-                Zapisani uczniowie dostają własny kod <span className={styles.code}>J8-XXXX-XXXX</span>. Na razie dostajesz dostęp Pro za darmo na 30 dni w pierwszej fali testowej.
+                <strong>Na razie dostajesz dostęp Pro bez żadnych opłat!</strong> Zapisz się, odbierz własny kod i ucz
+                się do egzaminu ósmoklasisty z pełnym Pass E8 Pro.
               </p>
               <div className={styles.heroActions}>
                 <FreeAccountAction variant="primary" label="Dołącz do listy startowej" />
-                <a href="#kod" className={secondaryAction}>
-                  <Ticket size={17} aria-hidden="true" /> Mam już kod J8-
-                </a>
               </div>
             </div>
-            <div className={styles.art}>
-              <div className={styles.mascot} aria-hidden="true"><LumiMascot mood="happy" size="xl" /></div>
-              <div className={styles.ticket}>
-                <p className={styles.ticketLabel}>Twój kod dostępu, przykładowy format</p>
-                <p className={styles.ticketCode}>J8-XXXX-XXXX</p>
-                <p className={styles.ticketMeta}><Crown size={16} aria-hidden="true" /> Pass E8 Pro na 30 dni</p>
+            <div className={styles.stage}>
+              <div className={styles.podium} aria-hidden="true">
+                <div className={styles.mascot}><LumiMascot mood="happy" size="xl" decorative /></div>
+                <div className={styles.podiumTop} />
+                <div className={styles.podiumFront}>
+                  <span className={styles.podiumCount}>500</span>
+                  <span>miejsc na start</span>
+                </div>
               </div>
+              <AccessTicket />
             </div>
           </section>
 
-          <section aria-labelledby="steps-title" className={styles.stepsSection}>
-            <h2 id="steps-title" className={styles.sectionTitle}>Jak wejść do pierwszej fali</h2>
-            <ol className={styles.steps}>
+          <section aria-labelledby="steps-title" className={styles.section}>
+            <h2 id="steps-title" className={styles.sectionTitle}>Trzy kroki do Pass E8 Pro</h2>
+            <ol className={styles.route}>
               {steps.map(({ icon: Icon, title, detail }, index) => (
-                <li key={title} className={styles.step}>
-                  <div className={styles.stepTop}>
-                    <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
-                    <span className={styles.stepIcon}><Icon size={22} aria-hidden="true" /></span>
+                <li key={title} className={styles.stop}>
+                  <span className={styles.stopNode} aria-hidden="true"><Icon size={28} strokeWidth={2.4} /></span>
+                  <div className={styles.stopCopy}>
+                    <h3>{index + 1}. {title}</h3>
+                    <p>{detail}</p>
                   </div>
-                  <h3>
-                    <span className="sr-only">Krok {index + 1}: </span>
-                    {title}
-                  </h3>
-                  <p>{detail}</p>
                 </li>
               ))}
             </ol>
           </section>
 
-          <section id="plany" aria-labelledby="plans-title">
-            <h2 id="plans-title" className={styles.sectionTitle}>Na razie dostajesz dostęp Pro</h2>
-            <p className={styles.sectionLead}>
-              Z kodem J8- w pierwszej fali korzystasz z pełnego dostępu Pro bez opłat. Podstawowy plan również zostaje dostępny za darmo.
-            </p>
-            <div className={styles.plans}>
-              <article className={styles.card}>
-                <div className={styles.cardTop}>
-                  <span className={styles.icon}><BookOpen size={22} aria-hidden="true" /></span>
+          <section id="plany" aria-labelledby="plans-title" className={styles.section}>
+            <h2 id="plans-title" className={styles.sectionTitle}>Na razie dostajesz dostęp Pro za darmo!</h2>
+            <p className={styles.sectionLead}>Z kodem J8- odblokujesz w aplikacji:</p>
+            <ul className={styles.perks}>
+              <li className={styles.perk}>
+                <div className={styles.perkArt} aria-hidden="true">
+                  <div className={styles.chapters}>
+                    {[1, 2, 3, 4, 5, 6, 7].map((chapter) => <span key={chapter}>{chapter}</span>)}
+                    <span className={styles.chapterOpen}><LockOpen size={18} strokeWidth={2.6} /></span>
+                  </div>
                 </div>
-                <h3>Plan podstawowy</h3>
-                <p className={styles.cardSubtitle}>Lekcje, zadania i powtórki</p>
-                <ul className={styles.features}>
-                  {freeFeatures.map((feature) => (
-                    <li key={feature}><Check size={19} aria-hidden="true" /><span>{feature}</span></li>
-                  ))}
-                </ul>
-                <Link href="/" className={`${secondaryAction} mt-auto`}>
-                  Wróć do aplikacji <ArrowRight size={17} aria-hidden="true" />
+                <h3>Wszystkie działy od razu</h3>
+                <p>Zaczynasz od tematu, który masz jutro na lekcji. Bez kodu działy otwierają się po kolei.</p>
+              </li>
+              <li className={styles.perk}>
+                <div className={styles.perkArt} aria-hidden="true">
+                  <div className={styles.chat}>
+                    <LumiMascot mood="idle" size="sm" decorative />
+                    <span className={styles.bubble}>Dobry początek. Sprawdź jeszcze znak w drugim kroku.</span>
+                  </div>
+                </div>
+                <h3>Lumi AI Tutor i ocena zadań</h3>
+                <p>Dopytujesz o kolejny krok, a Lumi ocenia Twoje rozwiązania zadań otwartych, także ze zdjęcia zeszytu.</p>
+              </li>
+              <li className={styles.perk}>
+                <div className={styles.perkArt} aria-hidden="true">
+                  <div className={styles.hearts}>
+                    <TactileHeartIcon size={40} />
+                    <TactileHeartIcon size={56} />
+                    <TactileHeartIcon size={40} />
+                    <span className={styles.heartsBadge}><InfinityIcon size={26} strokeWidth={3} /></span>
+                  </div>
+                </div>
+                <h3>Nielimitowane serca</h3>
+                <p>Pomyłka nie przerywa nauki. Ćwiczysz dalej, bez czekania na nowe serca.</p>
+              </li>
+            </ul>
+
+            <div className={styles.free}>
+              <div>
+                <h3>Nie masz jeszcze kodu?</h3>
+                <p>Ucz się już teraz w planie podstawowym. Też jest za darmo.</p>
+                <Link href="/" className={styles.secondaryAction}>
+                  Otwórz aplikację <ArrowRight size={17} aria-hidden="true" />
                 </Link>
-              </article>
-              <article className={`${styles.card} ${styles.proCard}`}>
-                <div className={styles.cardTop}>
-                  <span className={styles.icon}><Crown size={22} aria-hidden="true" /></span>
-                  <span className={styles.status}>Dostęp testowy z kodem J8-</span>
-                </div>
-                <h3>Pass E8 Pro</h3>
-                <p className={styles.cardSubtitle}>Na razie dostajesz pełny dostęp Pro w pierwszej fali testowej</p>
-                <ul className={styles.features}>
-                  {proFeatures.map(({ icon: Icon, title, detail }) => (
-                    <li key={title}>
-                      <Icon size={19} aria-hidden="true" />
-                      <div><strong>{title}</strong><p>{detail}</p></div>
-                    </li>
-                  ))}
-                </ul>
-                <a href="#kod" className={`${styles.jump} mt-auto`}>
-                  <Ticket size={18} aria-hidden="true" /> Mam kod J8-XXXX-XXXX
-                </a>
-              </article>
+              </div>
+              <ul>
+                {freeFeatures.map((feature) => (
+                  <li key={feature}><Check size={19} strokeWidth={3} aria-hidden="true" />{feature}</li>
+                ))}
+              </ul>
             </div>
           </section>
 
-          <section id="kod" aria-labelledby="code-title" className={`${styles.card} ${styles.codeCard}`}>
-            <h2 id="code-title" className="font-display text-lg font-extrabold">Jak aktywować kod J8-?</h2>
-            <p className={styles.cardSubtitle}>
-              Kod pilotażowy J8-XXXX-XXXX odblokowuje Pass E8 Pro na 30 dni. Zaloguj się, otwórz zakładkę Profil
-              i przejdź do sekcji Pass E8 Pro. Wpisz kod w polu <strong>Mam kod J8-XXXX-XXXX</strong> i wybierz{' '}
-              <strong>Aktywuj kod</strong>.
-            </p>
-            <Link href="/" className={`${styles.jump} mt-4`}>
-              Otwórz aplikację i przejdź do Profilu <ArrowRight size={17} aria-hidden="true" />
+          <section id="kod" aria-labelledby="code-title" className={`${styles.section} ${styles.codeCard}`}>
+            <span className={styles.codeIcon} aria-hidden="true"><KeyRound size={30} strokeWidth={2.4} /></span>
+            <div>
+              <h2 id="code-title" className={styles.cardTitle}>Masz kod? Aktywuj go w Profilu</h2>
+              <p className={styles.cardText}>
+                Zaloguj się, otwórz Profil i znajdź sekcję Pass E8 Pro. Wpisz kod w polu{' '}
+                <strong>Mam kod <span className={styles.code}>J8-XXXX-XXXX</span></strong> i wybierz{' '}
+                <strong>Aktywuj kod</strong>.
+              </p>
+            </div>
+            <Link href="/" className={styles.jump}>
+              Przejdź do aplikacji <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </section>
 
-          <section id="opiekunowie" aria-labelledby="guardians-title" className="mt-8">
-            <article className={styles.card}>
-              <h2 id="guardians-title" className="text-lg font-extrabold font-display">
-                Informacje dla opiekunów
-              </h2>
-              <p className={styles.cardSubtitle}>
-                Pierwszą lekcję możesz wypróbować bez konta. Postępy zostaną na urządzeniu.
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny. Do zakupu Pass E8 Pro trzeba mieć
-                ukończone 18 lat. Dla młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
-              </p>
-              <div className="flex flex-wrap items-start gap-3 pt-3">
-                <ShareGuardianInfoButton />
-                <Link
-                  href="/prywatnosc#wiek"
-                  className={secondaryAction}
-                >
-                  <ShieldCheck size={17} aria-hidden="true" />
-                  Zasady wieku i zgody
-                </Link>
-              </div>
-            </article>
+          <section id="opiekunowie" aria-labelledby="guardians-title" className={styles.guardians}>
+            <h2 id="guardians-title" className={styles.cardTitle}>Informacje dla opiekunów</h2>
+            <p className={styles.cardText}>
+              Pierwszą lekcję możesz wypróbować bez konta. Postępy zostaną na urządzeniu.
+            </p>
+            <p className={styles.cardText}>
+              Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny. Do zakupu Pass E8 Pro trzeba mieć
+              ukończone 18 lat. Dla młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
+            </p>
+            <div className={styles.guardianActions}>
+              <ShareGuardianInfoButton />
+              <Link href="/prywatnosc#wiek" className={styles.secondaryAction}>
+                <ShieldCheck size={17} aria-hidden="true" />
+                Zasady wieku i zgody
+              </Link>
+            </div>
           </section>
         </main>
         <WaitlistPageFooter />
