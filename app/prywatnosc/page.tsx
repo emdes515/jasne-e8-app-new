@@ -16,11 +16,11 @@ const ageRules = [
     detail: 'Zapis potwierdza rodzic lub opiekun prawny. Po premierze to on zakłada konto ucznia. Osoby poniżej 13 lat nie mają zdolności do czynności prawnych (art. 12 Kodeksu cywilnego).',
   },
   {
-    title: '13–15 lat',
+    title: '13-15 lat',
     detail: 'Zapis potwierdza rodzic lub opiekun prawny. Założenie konta ucznia również wymaga jego udziału. Ograniczona zdolność do czynności prawnych (art. 15 i 20 Kodeksu cywilnego) nie zmienia wymogu zgody opiekuna z art. 8 RODO.',
   },
   {
-    title: '16–17 lat',
+    title: '16-17 lat',
     detail: 'Możesz samodzielnie zapisać się na listę i wyrazić zgodę na przetwarzanie danych. Po premierze możesz założyć bezpłatne konto. Pass E8 Pro kupuje dla Ciebie rodzic lub opiekun prawny.',
   },
   {
@@ -71,18 +71,20 @@ export default function PrivacyPage() {
           <ol className={`${text} mt-4 max-w-[72ch] list-decimal space-y-3 pl-5 marker:font-bold marker:text-[var(--accent-text)]`}>
             <li>
               Lista startowa to bezpłatna usługa e-mail. Obejmuje wiadomość o premierze JASNE E8
-              (matematyka, język polski, język angielski i AI Tutor) oraz indywidualny kod rezerwacyjny
-              (J8-XXXX-XXXX) na 50% zniżki na pierwsze 2 miesiące Pass E8 Pro.
+              (matematyka, język polski, język angielski i AI Tutor). Pierwszych 500 uczniów z potwierdzonym
+              zapisem dostaje też indywidualny kod J8-XXXX-XXXX na darmowy, 30-dniowy dostęp testowy do
+              Pass E8 Pro.
             </li>
             <li>
-              Zapis na listę wymaga jednej zgody na wiadomość o premierze oraz wysyłkę kodu -50%
+              Zapis na listę wymaga jednej zgody na wiadomość o premierze oraz wysyłkę kodu na dostęp testowy
               (art. 398 Prawa komunikacji elektronicznej). Zapis nie powoduje naliczenia opłat ani
               uruchomienia automatycznej subskrypcji.
             </li>
             <li>
-              Kod udostępniamy po potwierdzonym zapisie i wysyłamy e-mailem. Od premiery można go użyć
-              jeden raz przy zakupie Pass E8 Pro. Aby dokonać zakupu, trzeba mieć ukończone 18 lat. Dla
-              młodszego ucznia zakupu dokonuje rodzic lub opiekun prawny.
+              Kod wysyłamy e-mailem po potwierdzonym zapisie. Można go użyć jeden raz, po zalogowaniu, w Profilu
+              w sekcji Pass E8 Pro. Na koncie może działać tylko jeden kod testowy naraz. Dostęp trwa 30 dni od
+              aktywacji, nie wymaga karty płatniczej i nie odnawia się automatycznie. Po jego zakończeniu konto
+              wraca do bezpłatnego planu podstawowego.
             </li>
             <li>
               Zapis ucznia poniżej 16 lat potwierdza rodzic lub opiekun prawny za pomocą linku w e-mailu.
@@ -94,7 +96,7 @@ export default function PrivacyPage() {
               Wtedy przestaniemy wysyłać wiadomości z listy, w tym kod, jeśli jeszcze go nie wysłaliśmy.
             </li>
           </ol>
-          <Link href="/#rezerwacja" className={`${styles.jump} mt-4`}>
+          <Link href="/pro" className={`${styles.jump} mt-4`}>
             Wróć do zapisu <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </section>
@@ -129,7 +131,7 @@ export default function PrivacyPage() {
               <h3 className="font-display font-extrabold">Dane listy startowej</h3>
               <p className={`${text} mt-1`}>
                 Zapisujemy adres e-mail, wybraną rolę i wynikający z niej przedział wieku, informacje o zgodach
-                i ich potwierdzeniu, wersję regulaminu, czas zapisu oraz indywidualny kod rezerwacyjny na 50% zniżki.
+                i ich potwierdzeniu, wersję regulaminu, czas zapisu oraz indywidualny kod na dostęp testowy, jeśli został przyznany.
                 Przy zgłoszeniu ucznia poniżej 16 lat używamy adresu e-mail opiekuna do potwierdzenia zapisu.
               </p>
             </div>
@@ -137,7 +139,7 @@ export default function PrivacyPage() {
               <h3 className="font-display font-extrabold">Cel i podstawa prawna</h3>
               <p className={`${text} mt-1`}>
                 Dane listy przetwarzamy na podstawie zgody (art. 6 ust. 1 lit. a RODO), żeby obsłużyć zapis
-                oraz wysłać wiadomość o premierze JASNE E8 i kod -50% na Pass E8 Pro. Przy zapisie ucznia
+                oraz wysłać wiadomość o premierze JASNE E8 i kod na dostęp testowy do Pass E8 Pro. Przy zapisie ucznia
                 poniżej 16 lat zgodę wyraża lub potwierdza rodzic lub opiekun prawny (art. 8 RODO). Zgoda na
                 przesyłanie tej informacji pocztą elektroniczną wynika z art. 398 Prawa komunikacji
                 elektronicznej.
@@ -158,8 +160,8 @@ export default function PrivacyPage() {
               <p className={`${text} mt-1`}>
                 Dane przetwarzamy w celu obsługi listy do zakończenia wysyłki wiadomości związanych z premierą
                 lub do wcześniejszego wycofania zgody. Link do potwierdzenia zapisu przez opiekuna jest ważny
-                przez 7 dni. Podanie adresu e-mail i wyrażenie zgody na wiadomość o premierze oraz kod -50%
-                jest dobrowolne, lecz niezbędne do zapisu na listę startową i otrzymania kodu rezerwacyjnego.
+                przez 7 dni. Podanie adresu e-mail i wyrażenie zgody na wiadomość o premierze oraz kod na dostęp
+                testowy jest dobrowolne, lecz niezbędne do zapisu na listę startową i otrzymania kodu.
               </p>
             </div>
             <div>

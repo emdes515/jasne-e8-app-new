@@ -89,7 +89,12 @@ export async function POST(request: Request) {
     return json({ error: 'Nieprawidłowy token.' }, 401);
   }
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
+  // Warunki bezpośredniego Gemini API wykluczają aplikacje dla osób poniżej 18 lat,
+  // dlatego sam klucz nie wystarcza: ścieżka wymaga jawnej zgody w konfiguracji.
+  const apiKey =
+    process.env.ALLOW_DIRECT_GEMINI_API === 'true'
+      ? process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim()
+      : undefined;
   const mistralApiKey = getMistralApiKey();
   if (!apiKey && !mistralApiKey) return json({ fallback: true }, 503);
 

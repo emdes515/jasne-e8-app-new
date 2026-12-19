@@ -3,10 +3,10 @@ import { brandThemes } from '../src/lib/brandTokens';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'JASNE E8 — Egzamin Ósmoklasisty',
+    name: 'JASNE E8: Egzamin Ósmoklasisty',
     short_name: 'JASNE E8',
     description:
-      'Dołącz do listy startowej JASNE E8 i zarezerwuj 50% zniżki na pierwsze dwa miesiące Pass E8 Pro.',
+      'Pierwszych 500 uczniów dostaje darmowy dostęp testowy do Pass E8 Pro (kod J8-XXXX-XXXX). Nauka i gry do E8.',
     lang: 'pl',
     id: '/',
     start_url: '/',
