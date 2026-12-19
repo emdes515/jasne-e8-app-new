@@ -172,3 +172,16 @@ test('Pass E8 Pro nie jest blokowany przy zerze serc, a konto darmowe tak', () =
   assert.equal(isSessionBlockedByHearts(0), true);
   assert.equal(isSessionBlockedByHearts(1, false), false);
 });
+
+test('build produkcyjny na Vercelu odrzuca flagę QA (bezpiecznik w next.config.ts)', () => {
+  const cwd = fileURLToPath(new URL('../..', import.meta.url));
+  const run = (env: Record<string, string>) =>
+    spawnSync(process.execPath, ['--experimental-strip-types', '-e', "import('./next.config.ts')"], {
+      cwd, env: { ...process.env, ...env }, encoding: 'utf8',
+    });
+  const blocked = run({ VERCEL_ENV: 'production', NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS: 'true' });
+  assert.notEqual(blocked.status, 0);
+  assert.match(blocked.stderr, /zabronione w środowisku Production/);
+  assert.equal(run({ VERCEL_ENV: 'preview', NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS: 'true' }).status, 0);
+  assert.equal(run({ VERCEL_ENV: 'production', NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS: '' }).status, 0);
+});

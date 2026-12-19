@@ -1,6 +1,11 @@
 import type {NextConfig} from 'next';
 
 const dev = process.env.NODE_ENV === 'development';
+
+// Bezpiecznik: tryb QA odblokowujący wszystkie zadania nie może trafić na produkcję.
+if (process.env.VERCEL_ENV === 'production' && process.env.NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS === 'true') {
+  throw new Error('NEXT_PUBLIC_QA_UNLOCK_ALL_TASKS=true jest zabronione w środowisku Production.');
+}
 const vercelPreview = process.env.VERCEL_ENV === 'preview' ? ' https://vercel.live' : '';
 const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim();
 const firebaseFrame = authDomain && /^[a-z0-9.-]+$/i.test(authDomain) ? ` https://${authDomain}` : '';
