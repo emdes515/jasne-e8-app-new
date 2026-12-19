@@ -90,3 +90,49 @@ test('Pula ćwiczeń zawiera cztery zadania dowodowe E8 z trzema krótkimi wskaz
       /[\p{Extended_Pictographic}\u2013\u2014\u2022]/u);
   }
 });
+
+const NEW_CWR_IDS = ['math_practice_cwr_potegi_podzielnosc', 'math_practice_cwr_pole_kwadratu'];
+const NEW_NUMERIC_IDS = ['math_practice_num_cena_przed_obnizka', 'math_practice_num_predkosc_srednia'];
+
+test('Pula ćwiczeń zawiera dwa zadania „odpowiedź i uzasadnienie” oraz dwa liczbowe', () => {
+  const ids = MATH_PRACTICE_TASKS.map(t => t.id);
+  for (const id of [...NEW_CWR_IDS, ...NEW_NUMERIC_IDS]) {
+    assert.equal(ids.filter(x => x === id).length, 1, id);
+  }
+  for (const id of NEW_CWR_IDS) {
+    const task = ALL_TASKS_BY_ID[id];
+    assert.equal(task.type, 'choice_with_reason');
+    assert.deepEqual(task.options?.map(o => o.label), ['Tak', 'Nie']);
+    assert.equal(task.reasons?.length, 3);
+    assert.match(task.correctAnswer, /^[AB][123]$/);
+    assert.ok(task.reasons?.some(r => r.id === task.correctAnswer[1]));
+    assert.equal(new Set(task.reasons?.map(r => r.label)).size, 3);
+    assert.equal(task.maxPoints, 1);
+  }
+  for (const id of NEW_NUMERIC_IDS) {
+    const task = ALL_TASKS_BY_ID[id];
+    assert.equal(task.type, 'numeric');
+    assert.ok(Number.isFinite(Number(task.correctAnswer)));
+    assert.match(task.prompt, /Podaj wynik w /);
+  }
+  assert.equal(ALL_TASKS_BY_ID['math_practice_cwr_potegi_podzielnosc'].correctAnswer, 'A2');
+  assert.equal(ALL_TASKS_BY_ID['math_practice_cwr_pole_kwadratu'].correctAnswer, 'B3');
+  assert.equal(ALL_TASKS_BY_ID['math_practice_num_cena_przed_obnizka'].correctAnswer, '250');
+  assert.equal(ALL_TASKS_BY_ID['math_practice_num_predkosc_srednia'].correctAnswer, '90');
+});
+
+test('Nowe zadania CKE mają pochodzenie, trzy wskazówki bez wyniku i czysty tekst', () => {
+  for (const id of [...NEW_CWR_IDS, ...NEW_NUMERIC_IDS]) {
+    const task = ALL_TASKS_BY_ID[id];
+    assert.equal(task.subjectId, 'math');
+    assert.equal(task.origin?.kind, 'jasne_original');
+    assert.equal(task.hints.length, 3, id);
+    assert.ok(task.hints.every(h => h.trim().length > 0), id);
+    const text = [task.prompt, task.explanation, ...task.hints,
+      ...(task.options ?? []).map(o => o.label), ...(task.reasons ?? []).map(o => o.label)].join(' ');
+    assert.doesNotMatch(text, /[\p{Extended_Pictographic}\u2013\u2014\u00b7\u2022]/u, id);
+    if (task.type === 'numeric') {
+      assert.ok(!task.hints.some(h => h.includes(task.correctAnswer)), id);
+    }
+  }
+});

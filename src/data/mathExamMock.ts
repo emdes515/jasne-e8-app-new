@@ -746,6 +746,85 @@ export const MATH_PRACTICE_TASKS: TaskDefinition[] = [
   }),
 ];
 
+/** Zadania „odpowiedź i uzasadnienie” (CKE E8): wybór Tak/Nie oraz właściwego uzasadnienia. */
+function reasonTask(seed: Pick<TaskDefinition, 'id' | 'chapterId' | 'topicTag' | 'prompt' | 'reasons' | 'correctAnswer' | 'explanation' | 'hints'>): TaskDefinition {
+  return {
+    ...seed,
+    subjectId: 'math',
+    origin: { kind: 'jasne_original' },
+    type: 'choice_with_reason',
+    maxPoints: 1,
+    options: [{ id: 'A', label: 'Tak' }, { id: 'B', label: 'Nie' }],
+  };
+}
+
+MATH_PRACTICE_TASKS.push(
+  reasonTask({
+    id: 'math_practice_cwr_potegi_podzielnosc',
+    chapterId: 'math_ch02',
+    topicTag: 'Podzielność sumy potęg',
+    prompt: 'Czy liczba $5^{20}+5^{21}$ jest podzielna przez $6$? Wybierz odpowiedź i jej uzasadnienie.',
+    reasons: [
+      { id: '1', label: 'Obie liczby, $5^{20}$ i $5^{21}$, są nieparzyste.' },
+      { id: '2', label: '$5^{20}+5^{21}=5^{20}\\cdot(1+5)=5^{20}\\cdot 6$.' },
+      { id: '3', label: 'Liczba $5^{20}$ nie jest podzielna przez $6$.' },
+    ],
+    correctAnswer: 'A2',
+    explanation:
+      'Wyłącz $5^{20}$ przed nawias: $5^{20}+5^{21}=5^{20}\\cdot(1+5)=5^{20}\\cdot 6$. Suma jest iloczynem z czynnikiem $6$, więc dzieli się przez $6$. Pozostałe zdania są prawdziwe, ale nie rozstrzygają o podzielności sumy.',
+    hints: [
+      'Zauważ, że $5^{21}=5^{20}\\cdot 5$.',
+      'Wyłącz wspólny czynnik przed nawias.',
+      'Sprawdź, który zapis pokazuje czynnik $6$ w całej sumie.',
+    ],
+  }),
+  reasonTask({
+    id: 'math_practice_cwr_pole_kwadratu',
+    chapterId: 'math_ch05',
+    topicTag: 'Zmiana pola kwadratu',
+    prompt: 'Bok kwadratu zwiększono o $50\\%$. Czy pole tego kwadratu zwiększyło się o $50\\%$? Wybierz odpowiedź i jej uzasadnienie.',
+    reasons: [
+      { id: '1', label: 'Pole zależy od długości boku, więc rośnie o tyle samo procent co bok.' },
+      { id: '2', label: 'Bok wzrósł o $50\\%$, a pole kwadratu jest czterokrotnością jego boku.' },
+      { id: '3', label: 'Nowe pole to $(1{,}5a)^2=2{,}25a^2$, czyli $225\\%$ pola początkowego.' },
+    ],
+    correctAnswer: 'B3',
+    explanation:
+      'Nowy bok ma długość $1{,}5a$. Nowe pole to $(1{,}5a)^2=2{,}25a^2$, czyli $225\\%$ pola $a^2$. Pole wzrosło o $125\\%$, więc nie o $50\\%$.',
+    hints: [
+      'Oznacz bok początkowego kwadratu literą $a$.',
+      'Zapisz długość nowego boku jako $1{,}5a$.',
+      'Podnieś nowy bok do kwadratu i porównaj z $a^2$.',
+    ],
+  }),
+  practiceTask({
+    id: 'math_practice_num_cena_przed_obnizka',
+    chapterId: 'math_ch01',
+    topicTag: 'Cena przed obniżką',
+    prompt: 'Po obniżce ceny o $30\\%$ kurtka kosztuje $175\\text{ zł}$. Ile złotych kosztowała kurtka przed obniżką? Podaj wynik w złotych.',
+    answer: '250',
+    explanation: 'Po obniżce zostaje $70\\%$ ceny. Skoro $70\\%$ to $175\\text{ zł}$, to $10\\%$ to $25\\text{ zł}$, a $100\\%$ to $250\\text{ zł}$.',
+    hints: [
+      'Jaki procent pierwotnej ceny zapłacono po obniżce?',
+      'Podziel kwotę po obniżce przez liczbę dziesiątek procent.',
+      'Pomnóż otrzymane $10\\%$ ceny przez $10$.',
+    ],
+  }),
+  practiceTask({
+    id: 'math_practice_num_predkosc_srednia',
+    chapterId: 'math_ch03',
+    topicTag: 'Prędkość średnia',
+    prompt: 'Samochód przejechał $150\\text{ km}$ w ciągu $1\\text{ h }40\\text{ min}$. Jaka była jego średnia prędkość? Podaj wynik w kilometrach na godzinę.',
+    answer: '90',
+    explanation: '$1\\text{ h }40\\text{ min}=\\frac{5}{3}\\text{ h}$. Prędkość to $150:\\frac{5}{3}=150\\cdot\\frac{3}{5}=90\\text{ km/h}$.',
+    hints: [
+      'Zamień czas na godziny, bo prędkość ma być w km/h.',
+      'Czterdzieści minut to dwie trzecie godziny.',
+      'Podziel drogę przez czas wyrażony w godzinach.',
+    ],
+  }),
+);
+
 export function orderPracticeTasks(tasks: readonly TaskDefinition[], seed: number) {
   return shuffleItems(tasks, createSeededRng(seed));
 }
