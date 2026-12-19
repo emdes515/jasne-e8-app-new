@@ -478,7 +478,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
               Szybkie zestawy E8
             </h2>
             <p className="text-xs text-[var(--text-secondary)] tabular-nums">
-              Losowane z puli: {formatPolishTaskCount(subjectTasks.length)}
+              Zacznij od polecanego, potem wybierz kolejny. Pula: {formatPolishTaskCount(subjectTasks.length)}
             </p>
           </div>
           {quickSets.length === 0 ? (
@@ -491,45 +491,74 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
             <ul className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {quickSets.map((set, index) => {
                 const Icon = set.icon;
-                // Pierwszy zestaw to polecany start: pełna szerokość i akcent, reszta zostaje neutralna.
+                // Pierwszy zestaw to polecany start: karta hero na pełną szerokość, reszta zostaje neutralna.
                 const flagship = index === 0;
                 return (
-                  <li key={set.id} className={`min-w-0 ${flagship ? 'sm:col-span-2 xl:col-span-1' : ''}`}>
+                  <li key={set.id} className={`min-w-0 ${flagship ? 'col-span-full' : ''}`}>
                     <button
                       type="button"
-                      onClick={() => startQuickSet(set)}
-                      className={`flex h-full min-h-[88px] w-full min-w-0 cursor-pointer touch-manipulation items-start gap-3 rounded-2xl border p-3.5 text-left transition-[transform,box-shadow] active:translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                      onClick={() => {
+                        triggerHaptic('tap');
+                        startQuickSet(set);
+                      }}
+                      className={`flex h-full w-full min-w-0 cursor-pointer touch-manipulation select-none text-left transition-[translate,box-shadow,border-color] duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                         flagship
-                          ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] shadow-[0_5px_0_var(--accent-primary-edge)] active:shadow-[0_2px_0_var(--accent-primary-edge)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_4px_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:shadow-[0_1px_0_var(--border-3d-edge)]'
+                          ? 'min-h-[112px] flex-col gap-3 rounded-3xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] p-4 text-[var(--on-accent)] shadow-[0_6px_0_var(--accent-primary-edge)] active:translate-y-[2px] active:shadow-[0_4px_0_var(--accent-primary-edge)] sm:flex-row sm:items-center sm:gap-4 sm:p-5'
+                          : 'min-h-[44px] items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-[var(--text-primary)] shadow-[0_4px_0_var(--border-3d-edge)] hover:border-[var(--text-secondary)] active:translate-y-[2px] active:shadow-[0_2px_0_var(--border-3d-edge)]'
                       }`}
                     >
-                      <span
-                        className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
-                          flagship ? 'bg-[var(--on-accent)]/15' : 'bg-[var(--bg-canvas)] text-[var(--accent-text)]'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <Icon className="size-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-display text-sm font-extrabold leading-snug">{set.title}</span>
-                        <span
-                          className={`mt-0.5 block text-xs font-bold tabular-nums ${
-                            flagship ? 'opacity-90' : 'text-[var(--accent-text)]'
-                          }`}
-                        >
-                          {formatPolishTaskCount(set.tasks.length)}, {set.minutes} min
-                        </span>
-                        <span
-                          className={`mt-1 block text-xs leading-relaxed ${
-                            flagship ? 'opacity-90' : 'text-[var(--text-secondary)]'
-                          }`}
-                        >
-                          {set.description}
-                        </span>
-                      </span>
-                      <Play className="mt-1 size-4 shrink-0" aria-hidden="true" />
+                      {flagship ? (
+                        <>
+                          <span className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+                            <span
+                              className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--on-accent)]/30 bg-[var(--on-accent)]/15"
+                              aria-hidden="true"
+                            >
+                              <Icon className="size-6" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="inline-flex min-h-6 items-center rounded-full border border-[var(--on-accent)]/40 bg-[var(--on-accent)]/15 px-2.5 text-[11px] font-extrabold font-display leading-none">
+                                Polecane na start
+                              </span>
+                              <span className="mt-1.5 block font-display text-lg font-extrabold leading-snug">
+                                {set.title}
+                              </span>
+                              <span className="mt-0.5 block text-xs font-bold tabular-nums opacity-90">
+                                {formatPolishTaskCount(set.tasks.length)}, {set.minutes} min
+                              </span>
+                              <span className="mt-1 block text-xs leading-relaxed opacity-90">
+                                {set.description}
+                              </span>
+                            </span>
+                          </span>
+                          <span
+                            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-[var(--on-accent)]/40 bg-[var(--on-accent)]/15 px-5 font-display text-sm font-extrabold sm:w-auto"
+                            aria-hidden="true"
+                          >
+                            <Play className="size-4" />
+                            Zacznij
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span
+                            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-canvas)] text-[var(--accent-text)]"
+                            aria-hidden="true"
+                          >
+                            <Icon className="size-5" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-display text-sm font-extrabold leading-snug">{set.title}</span>
+                            <span className="mt-0.5 block text-xs font-bold tabular-nums text-[var(--accent-text)]">
+                              {formatPolishTaskCount(set.tasks.length)}, {set.minutes} min
+                            </span>
+                            <span className="mt-1 block text-xs leading-relaxed text-[var(--text-secondary)]">
+                              {set.description}
+                            </span>
+                          </span>
+                          <Play className="mt-1 size-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                        </>
+                      )}
                     </button>
                   </li>
                 );
@@ -576,7 +605,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                 playSound('tap');
                 triggerHaptic('tap');
               }}
-              className="inline-flex min-h-12 w-full shrink-0 touch-manipulation select-none items-center justify-center rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 text-center font-display text-sm font-bold text-[var(--on-accent)] shadow-[0_4px_0_var(--accent-primary-edge)] transition-[translate,box-shadow] duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_var(--accent-primary-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 sm:w-auto sm:self-start lg:self-center"
+              className="inline-flex min-h-12 w-full shrink-0 touch-manipulation select-none items-center justify-center rounded-2xl border-2 border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] px-5 py-2.5 text-center font-display text-sm font-bold text-[var(--on-accent)] shadow-[0_4px_0_var(--accent-primary-edge)] transition-[translate,box-shadow] duration-100 active:translate-y-[2px] active:shadow-[0_2px_0_var(--accent-primary-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none motion-reduce:active:translate-y-0 sm:w-auto sm:self-start lg:self-center"
             >
               Odbierz dostęp Pro
             </Link>
@@ -606,8 +635,9 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                   onClick={() => {
                     setActiveTab(tab.id);
                     playSound('tap');
+                    triggerHaptic('tap');
                   }}
-                  className={`min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-xs leading-tight font-bold font-display transition-colors cursor-pointer touch-manipulation select-none border ${
+                  className={`min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 sm:gap-2 rounded-2xl px-2 py-2 text-xs leading-tight font-bold font-display transition-[color,translate,box-shadow] duration-100 cursor-pointer touch-manipulation select-none border active:translate-y-[2px] active:shadow-[0_1px_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                     active
                       ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] border-[var(--accent-primary)]/40 shadow-[0_2px_0_0_var(--border-3d-edge)]'
                       : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] shadow-[0_3px_0_var(--border-3d-edge)] hover:text-[var(--text-primary)]'
@@ -633,7 +663,10 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
               <span className="text-sm font-bold text-[var(--text-primary)]" role="status">
                 Propozycje zadań, losowanie {shuffleCount + 1}
               </span>
-              <TactileButton variant="secondary" size="sm" onClick={() => setShuffleCount(n => n + 1)}>
+              <TactileButton variant="secondary" size="sm" onClick={() => {
+                  triggerHaptic('tap');
+                  setShuffleCount(n => n + 1);
+                }}>
                 <RefreshCw className="size-4" aria-hidden="true" />
                 Wylosuj inne
               </TactileButton>
@@ -752,10 +785,11 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                       type="button"
                       aria-expanded={isExpanded}
                       aria-label={`Wynik: ${attemptLabel(att)}, ${subjectLabel(att.subjectId)}, ${att.scorePercent}%. ${isExpanded ? 'Zwiń szczegóły' : 'Rozwiń szczegóły'}`}
-                      onClick={() =>
-                        setExpandedAttemptId((prev) => (prev === att.id ? null : att.id))
-                      }
-                      className="w-full p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer touch-manipulation hover:bg-[var(--bg-canvas)]/60 transition-colors"
+                      onClick={() => {
+                        triggerHaptic('tap');
+                        setExpandedAttemptId((prev) => (prev === att.id ? null : att.id));
+                      }}
+                      className="w-full min-h-[44px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer touch-manipulation hover:bg-[var(--bg-canvas)]/60 transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="text-sm font-bold font-display text-[var(--text-primary)]">
@@ -824,6 +858,7 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                             size="sm"
                             onClick={() => {
                               playSound('tap');
+                              triggerHaptic('tap');
                               if (att.subjectId !== state.activeSubject) {
                                 setSubject(att.subjectId);
                               }
@@ -850,10 +885,11 @@ export function ExamLobbyView({ onRunningChange }: { onRunningChange: (running: 
                   type="button"
                   onClick={() => {
                     playSound('tap');
+                    triggerHaptic('tap');
                     setShowAllHistory((prev) => !prev);
                   }}
                   aria-expanded={showAllHistory}
-                  className="w-full min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer touch-manipulation shadow-[0_2px_0_0_var(--border-3d-edge)]"
+                  className="w-full min-h-[44px] rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold font-display text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-[border-color,translate,box-shadow] duration-100 cursor-pointer touch-manipulation shadow-[0_3px_0_var(--border-3d-edge)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--border-3d-edge)] motion-reduce:transition-none motion-reduce:active:translate-y-0"
                 >
                   {showAllHistory
                     ? 'Pokaż mniej'
