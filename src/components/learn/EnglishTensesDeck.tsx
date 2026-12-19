@@ -122,7 +122,7 @@ function TenseTimeline({ stepId }: { stepId: string }) {
   if (!shape) return null;
 
   return (
-    <div className="min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 pb-2.5 pt-2">
+    <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 pb-2.5 pt-2">
       <h4 className="font-display text-sm font-extrabold text-[var(--accent-text)]">
         Na osi czasu
       </h4>
@@ -301,18 +301,18 @@ const TENSE_QUIZ: Readonly<Record<string, TenseQuiz>> = {
 const OPTION_LETTERS = ['A', 'B', 'C'] as const;
 
 const QUIZ_OPTION_BASE =
-  'flex min-h-[44px] w-full min-w-0 touch-manipulation items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-left text-sm font-bold leading-snug transition-[background-color,border-color,box-shadow,translate] duration-100';
+  'flex min-h-[44px] w-full min-w-0 touch-manipulation items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-sm font-bold leading-snug transition-[background-color,border-color,box-shadow,translate] duration-100';
 
 function quizOptionClass(state: 'idle' | 'correct' | 'wrong' | 'dim'): string {
   switch (state) {
     case 'correct':
-      return 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--success-text)] shadow-[0_3px_0_0_var(--success-edge)]';
+      return 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--success-text)] shadow-[0_2px_0_0_var(--success-edge)]';
     case 'wrong':
-      return 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)] shadow-[0_3px_0_0_var(--danger-edge)]';
+      return 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)] shadow-[0_2px_0_0_var(--danger-edge)]';
     case 'dim':
       return 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_1px_0_0_var(--border-3d-edge)]';
     default:
-      return 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
+      return 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70 active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
   }
 }
 
@@ -335,7 +335,7 @@ function TenseMiniQuiz({ quiz }: { quiz: TenseQuiz }) {
   };
 
   return (
-    <div className="min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+    <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
       <h4 className="font-display text-sm font-extrabold text-[var(--accent-text)]">
         Mini-ćwiczenie: wybierz formę
       </h4>
@@ -449,7 +449,7 @@ function StudyCard({
         </StudySection>
         <StudySection
           title="Pułapka E8"
-          className="rounded-xl border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10 p-3"
+          className="rounded-xl border border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/10 p-3"
         >
           <p>{step.ckeTrap}</p>
         </StudySection>
@@ -545,10 +545,10 @@ export function EnglishTensesDeck({
                 />
               )}
               <div
-                className={`relative min-w-0 rounded-2xl border-2 transition-[background-color,border-color,box-shadow,translate] duration-100 has-[h3>button:active]:translate-y-[2px] ${
+                className={`relative min-w-0 rounded-2xl border transition-[background-color,border-color,box-shadow,translate] duration-100 has-[h3>button:active]:translate-y-[1px] ${
                   isOpen
-                    ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--accent-primary-edge)] has-[h3>button:active]:shadow-[0_2px_0_0_var(--accent-primary-edge)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_4px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70 has-[h3>button:active]:shadow-[0_2px_0_0_var(--border-3d-edge)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--accent-primary-edge)] has-[h3>button:active]:shadow-[0_1px_0_0_var(--accent-primary-edge)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_2px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70 has-[h3>button:active]:shadow-[0_1px_0_0_var(--border-3d-edge)]'
                 }`}
               >
                 <h3 className="min-w-0">
@@ -561,7 +561,7 @@ export function EnglishTensesDeck({
                     className={`flex min-h-[44px] w-full min-w-0 cursor-pointer touch-manipulation items-center gap-3 rounded-2xl p-3.5 text-left ${FOCUS_RING}`}
                   >
                     <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 font-display text-base font-black tabular-nums ${
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border font-display text-base font-black tabular-nums ${
                         isOpen
                           ? 'border-[var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'

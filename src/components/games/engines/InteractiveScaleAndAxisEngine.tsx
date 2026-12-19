@@ -27,7 +27,7 @@ import type { GameEngineRoundController as EngineController } from './gameEngine
 /** Jedna szalka: wyrażenie `x·? + c` (np. `2x + 3`). */
 /** Wspólny styl przycisków sterujących: dolna krawędź 3D + wciśnięcie (bez przycinania). */
 const LIP_BUTTON =
-  'cursor-pointer select-none touch-manipulation rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] transition-[border-color,box-shadow,translate] duration-100 ease-out motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0';
+  'cursor-pointer select-none touch-manipulation rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-extrabold text-[var(--text-primary)] shadow-[0_2px_0_0_var(--border-3d-edge)] transition-[border-color,box-shadow,translate] duration-100 ease-out motion-reduce:transition-none hover:border-[var(--accent-primary)] active:translate-y-[1px] active:shadow-[0_1px_0_0_var(--border-3d-edge)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0';
 
 export interface BalanceSide {
   x: number;
@@ -395,7 +395,7 @@ function BalanceMode({
         />
       ) : null}
       <div
-        className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl border-2 bg-[var(--bg-surface)] p-4 shadow-[0_3px_0_0_var(--border-3d-edge)] transition-colors motion-reduce:transition-none ${
+        className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl border bg-[var(--bg-surface)] p-4 shadow-[0_2px_0_0_var(--border-3d-edge)] transition-colors motion-reduce:transition-none ${
           finished
             ? 'border-[var(--success)] bg-[var(--success)]/8'
             : note
@@ -498,7 +498,7 @@ function ScalePan({
       <div
         role="img"
         aria-label={label}
-        className={`flex min-h-11 w-full max-w-36 items-center justify-center rounded-xl border-2 px-2 py-1 transition-colors motion-reduce:transition-none ${
+        className={`flex min-h-11 w-full max-w-36 items-center justify-center rounded-xl border px-2 py-1 transition-colors motion-reduce:transition-none ${
           solved
             ? 'border-[var(--success)] bg-[var(--success)]/15'
             : highlighted
@@ -603,7 +603,7 @@ function NumberLineMode({
           className="text-sm font-semibold text-[var(--text-primary)] sm:text-base"
         />
       ) : null}
-      <div className="w-full min-w-0 overflow-hidden rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[0_3px_0_0_var(--border-3d-edge)]">
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[0_2px_0_0_var(--border-3d-edge)]">
         <svg
           viewBox={`0 0 ${AXIS_VIEW_WIDTH} ${AXIS_VIEW_HEIGHT}`}
           className="h-auto min-h-[96px] w-full"

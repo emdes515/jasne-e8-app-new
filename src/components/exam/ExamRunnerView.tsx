@@ -38,7 +38,7 @@ import { EMPTY_OPEN_WORK, getOpenAnswer, matchesMathResult, type OpenWorkDraft }
 import { ExamQuestionGrid } from './ExamQuestionGrid';
 import { ExamTaskEvaluationDetail } from './ExamSummaryView';
 
-const raisedControl = 'touch-manipulation cursor-pointer shadow-[0_3px_0_var(--lip,var(--border-3d-edge))] active:shadow-[0_1px_0_var(--lip,var(--border-3d-edge))] motion-safe:active:translate-y-0.5 motion-safe:transition-[translate,box-shadow,border-color,background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
+const raisedControl = 'touch-manipulation cursor-pointer shadow-[0_2px_0_var(--lip,var(--border-3d-edge))] active:shadow-[0_1px_0_var(--lip,var(--border-3d-edge))] motion-safe:active:translate-y-[1px] motion-safe:transition-[translate,box-shadow,border-color,background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
 
 // Ikony wracają od 390 px; na 320 px sam tekst mieści się w jednej linii bez zmniejszania.
 const examNavButton = 'min-w-0 max-sm:px-2 max-[390px]:[&>svg]:hidden md:min-h-[52px] md:text-base';
@@ -329,7 +329,7 @@ export function ExamRunnerView({
       <div className="mx-auto w-full min-w-0 max-w-4xl space-y-4 pb-8 md:space-y-5">
         {/* Top Exam Bar: Exit | Timer (deadline - Date.now()) | Question Grid */}
         {/* Note: "Wzory E8" button is STRICTLY OMITTED in Exam Mode per Section 6.6 & AC-X4! */}
-        <div className="study-panel space-y-3 p-2 pb-3 sm:p-4 md:px-5 shadow-[0_4px_0_var(--border-3d-edge)]">
+        <div className="study-panel space-y-3 p-2 pb-3 sm:p-4 md:px-5 shadow-[0_2px_0_var(--border-3d-edge)]">
           <div className="flex items-center justify-between gap-1 sm:gap-2 md:gap-3">
             <button
               type="button"
@@ -356,10 +356,10 @@ export function ExamRunnerView({
                   ? { duration: 1.0, repeat: Infinity }
                   : { duration: 0.2 }
               }
-              className={`min-h-11 shrink-0 px-3 sm:px-5 rounded-full border-2 flex items-center gap-1.5 sm:gap-2 font-extrabold font-display text-lg md:text-xl leading-none tabular-nums ${
+              className={`min-h-11 shrink-0 px-3 sm:px-5 rounded-full border flex items-center gap-1.5 sm:gap-2 font-extrabold font-display text-lg md:text-xl leading-none tabular-nums ${
                 isUrgent
-                  ? 'bg-[var(--danger)]/15 border-[var(--danger)] text-[var(--danger-text)] shadow-[0_3px_0_var(--danger-edge)]'
-                  : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] shadow-[0_3px_0_var(--border-3d-edge)]'
+                  ? 'bg-[var(--danger)]/15 border-[var(--danger)] text-[var(--danger-text)] shadow-[0_2px_0_var(--danger-edge)]'
+                  : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] shadow-[0_2px_0_var(--border-3d-edge)]'
               }`}
             >
               <Timer className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
@@ -375,7 +375,7 @@ export function ExamRunnerView({
                 setGridOpen(true);
               }}
               aria-label={`Otwórz siatkę pytań. Zadanie ${currentIndex + 1} z ${tasks.length}`}
-              className={`${raisedControl} min-h-11 min-w-11 justify-center px-1.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums`}
+              className={`${raisedControl} min-h-11 min-w-11 justify-center px-1.5 sm:px-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center gap-1.5 text-xs font-extrabold font-display text-[var(--text-primary)] tabular-nums`}
             >
               <LayoutGrid className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
               <span>
@@ -414,7 +414,7 @@ export function ExamRunnerView({
                 }}
                 aria-current={active ? 'step' : undefined}
                 aria-label={`Zadanie ${idx + 1}${answered ? ', udzielono odpowiedzi' : ''}`}
-                className={`${raisedControl} min-h-11 md:min-h-12 ${tasks.length > 5 ? 'min-w-11 shrink-0 px-3' : 'min-w-0'} rounded-xl border-2 text-xs font-extrabold font-display tabular-nums ${
+                className={`${raisedControl} min-h-11 md:min-h-12 ${tasks.length > 5 ? 'min-w-11 shrink-0 px-3' : 'min-w-0'} rounded-xl border text-xs font-extrabold font-display tabular-nums ${
                   active
                     ? '[--lip:var(--accent-primary-edge)] bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
                     : answered
@@ -429,7 +429,7 @@ export function ExamRunnerView({
         </div>
 
         {/* Task Toolbar (Only Bookmark "Zapisz do powtórki", NO AI Hints and NO Formulas E8 in Exam Mode!) */}
-        <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 sm:px-4 md:px-5 shadow-[0_3px_0_var(--border-3d-edge)]">
+        <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 sm:px-4 md:px-5 shadow-[0_2px_0_var(--border-3d-edge)]">
           <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
             <span>
               Zadanie {currentIndex + 1} z {tasks.length}
@@ -453,7 +453,7 @@ export function ExamRunnerView({
               toggleTaskSaved(currentTask.id, currentTask.subjectId);
             }}
             aria-pressed={isBookmarked}
-            className={`${raisedControl} shrink-0 min-h-11 px-2 sm:px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-extrabold font-display ${
+            className={`${raisedControl} shrink-0 min-h-11 px-2 sm:px-3 rounded-xl border flex items-center gap-1.5 text-xs font-extrabold font-display ${
               isBookmarked
                 ? 'bg-[var(--accent-primary)]/15 border-[var(--accent-primary)] text-[var(--accent-text)]'
                 : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -474,7 +474,7 @@ export function ExamRunnerView({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -24 }}
             transition={{ duration: 0.16 }}
-            className="study-panel min-w-0 p-3 min-[390px]:p-5 sm:p-6 md:p-8 space-y-5 md:space-y-6 shadow-[0_4px_0_var(--border-3d-edge)]"
+            className="study-panel min-w-0 p-3 min-[390px]:p-5 sm:p-6 md:p-8 space-y-5 md:space-y-6 shadow-[0_2px_0_var(--border-3d-edge),0_8px_18px_-12px_rgba(0,0,0,0.3)]"
           >
             <div>
               <div className="text-xs font-bold text-[var(--text-secondary)] mb-1">
@@ -508,14 +508,14 @@ export function ExamRunnerView({
                           playSound('tap');
                           setTaskAnswer(opt.id);
                         }}
-                        className={`${raisedControl} w-full min-h-14 px-2 sm:px-4 md:px-5 py-3 rounded-2xl border-2 flex items-center gap-2 sm:gap-3.5 text-left ${
+                        className={`${raisedControl} w-full min-h-14 px-2 sm:px-4 md:px-5 py-3 rounded-2xl border flex items-center gap-2 sm:gap-3.5 text-left ${
                           selected
                             ? 'bg-[var(--bg-elevated)] border-[var(--accent-primary)] [--lip:var(--accent-primary-edge)]'
                             : 'bg-[var(--bg-canvas)]/50 border-[var(--border-subtle)] hover:border-[var(--text-secondary)]'
                         }`}
                       >
                         <span
-                          className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center font-extrabold font-display text-sm shrink-0 ${
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center font-extrabold font-display text-sm shrink-0 ${
                             selected
                               ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] border-[var(--accent-primary-edge)]'
                               : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
@@ -588,7 +588,7 @@ export function ExamRunnerView({
           <TactileButton
             variant="secondary"
             size="md"
-            className={`${examNavButton} enabled:shadow-[0_4px_0_var(--border-3d-edge)] enabled:active:shadow-[0_1px_0_var(--border-3d-edge)]`}
+            className={`${examNavButton} enabled:shadow-[0_2px_0_var(--border-3d-edge)] enabled:active:shadow-[0_1px_0_var(--border-3d-edge)]`}
             disabled={currentIndex === 0}
             onClick={() => {
               playSound('tap');
@@ -603,7 +603,7 @@ export function ExamRunnerView({
             <TactileButton
               variant="primary"
               size="md"
-              className={`${examNavButton} enabled:shadow-[0_4px_0_var(--accent-primary-edge)] enabled:active:shadow-[0_1px_0_var(--accent-primary-edge)]`}
+              className={`${examNavButton} enabled:shadow-[0_2px_0_var(--accent-primary-edge)] enabled:active:shadow-[0_1px_0_var(--accent-primary-edge)]`}
               onClick={() => {
                 playSound('tap');
                 setCurrentIndex((i) => Math.min(tasks.length - 1, i + 1));
@@ -616,7 +616,7 @@ export function ExamRunnerView({
             <TactileButton
               variant="success"
               size="md"
-              className={`${examNavButton} enabled:shadow-[0_4px_0_var(--success-edge)] enabled:active:shadow-[0_1px_0_var(--success-edge)]`}
+              className={`${examNavButton} enabled:shadow-[0_2px_0_var(--success-edge)] enabled:active:shadow-[0_1px_0_var(--success-edge)]`}
               onClick={() => {
                 playSound('tap');
                 setSubmitModalOpen(true);
