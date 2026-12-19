@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useId, useState } from 'react';
-import { ChevronDown, Lock, Play } from 'lucide-react';
+import { Check, ChevronDown, Lock, Play, X } from 'lucide-react';
 import { CHAPTER_LOCK_MESSAGE } from '../../context/appStateHelpers';
 import {
   ENGLISH_TENSES_LADDER,
@@ -234,6 +234,191 @@ function TenseTimeline({ stepId }: { stepId: string }) {
   );
 }
 
+type QuizIndex = 0 | 1 | 2;
+
+interface TenseQuiz {
+  /** Zdanie z luką: tekst przed i po luce. */
+  before: string;
+  after: string;
+  options: readonly [string, string, string];
+  correct: QuizIndex;
+  explanation: string;
+}
+
+/** Mini-ćwiczenie „wybierz formę”: po jednym zdaniu na krok, trzymane lokalnie (zero odczytów z chmury). */
+const TENSE_QUIZ: Readonly<Record<string, TenseQuiz>> = {
+  tenses_present_simple: {
+    before: 'My brother',
+    after: 'to school by bus.',
+    options: ['go', 'goes', 'is going'],
+    correct: 1,
+    explanation: 'Nawyk w Present Simple: przy he/she/it dodajemy -s, więc goes.',
+  },
+  tenses_present_continuous: {
+    before: 'Look! The baby',
+    after: 'now.',
+    options: ['is sleeping', 'sleeps', 'sleep'],
+    correct: 0,
+    explanation: 'Czynność dzieje się teraz, więc am/is/are + V-ing: is sleeping.',
+  },
+  tenses_past_simple: {
+    before: 'We',
+    after: 'a great film yesterday.',
+    options: ['watch', 'have watched', 'watched'],
+    correct: 2,
+    explanation: 'Yesterday to konkretny czas w przeszłości, więc Past Simple: watched.',
+  },
+  tenses_past_continuous: {
+    before: 'I',
+    after: 'TV when the phone rang.',
+    options: ['was watching', 'watched', 'am watching'],
+    correct: 0,
+    explanation: 'Czynność w tle przerwało inne zdarzenie, więc was + V-ing: was watching.',
+  },
+  tenses_present_perfect: {
+    before: 'He',
+    after: 'already finished his homework.',
+    options: ['have', 'did', 'has'],
+    correct: 2,
+    explanation: 'Present Perfect to have/has + 3. forma. Przy he/she/it jest has.',
+  },
+  tenses_future_will_going_to: {
+    before: 'The phone is ringing. I',
+    after: 'answer it!',
+    options: ['wills', 'will', 'am going'],
+    correct: 1,
+    explanation: 'Szybka decyzja w chwili mówienia to will + V. Will nie ma końcówki -s.',
+  },
+  tenses_modals_first_conditional: {
+    before: 'If it',
+    after: 'tomorrow, we will stay home.',
+    options: ['will rain', 'rain', 'rains'],
+    correct: 2,
+    explanation: 'Po if używamy Present Simple, nie will. Przy it dodajemy -s: rains.',
+  },
+};
+
+const OPTION_LETTERS = ['A', 'B', 'C'] as const;
+
+const QUIZ_OPTION_BASE =
+  'flex min-h-[44px] w-full min-w-0 touch-manipulation items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-left text-sm font-bold leading-snug transition-[background-color,border-color,box-shadow,translate] duration-100';
+
+function quizOptionClass(state: 'idle' | 'correct' | 'wrong' | 'dim'): string {
+  switch (state) {
+    case 'correct':
+      return 'border-[var(--success)] bg-[var(--success)]/15 text-[var(--success-text)] shadow-[0_3px_0_0_var(--success-edge)]';
+    case 'wrong':
+      return 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger-text)] shadow-[0_3px_0_0_var(--danger-edge)]';
+    case 'dim':
+      return 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[0_1px_0_0_var(--border-3d-edge)]';
+    default:
+      return 'cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_3px_0_0_var(--border-3d-edge)] hover:border-[var(--accent-primary)]/70 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--border-3d-edge)]';
+  }
+}
+
+/** Zdanie z luką, trzy formy do wyboru i natychmiastowa informacja zwrotna (kolor, ikona, wyjaśnienie, haptyka). */
+function TenseMiniQuiz({ quiz }: { quiz: TenseQuiz }) {
+  const quizId = useId();
+  const [picked, setPicked] = useState<QuizIndex | null>(null);
+  const answered = picked !== null;
+  const isCorrect = picked === quiz.correct;
+
+  const choose = (index: QuizIndex) => {
+    if (answered) return;
+    setPicked(index);
+    triggerHaptic(index === quiz.correct ? 'correct' : 'wrong');
+  };
+
+  const retry = () => {
+    triggerHaptic('tap');
+    setPicked(null);
+  };
+
+  return (
+    <div className="min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+      <h4 className="font-display text-sm font-extrabold text-[var(--accent-text)]">
+        Mini-ćwiczenie: wybierz formę
+      </h4>
+      <p
+        id={`${quizId}-q`}
+        lang="en"
+        className="mt-1.5 break-words text-base font-bold leading-snug text-[var(--text-primary)]"
+      >
+        {quiz.before}{' '}
+        <span
+          role="img"
+          aria-label="luka"
+          className={`inline-block min-w-[3.5rem] border-b-2 text-center align-baseline ${
+            answered
+              ? isCorrect
+                ? 'border-[var(--success)] text-[var(--success-text)]'
+                : 'border-[var(--danger)] text-[var(--danger-text)]'
+              : 'border-[var(--accent-primary)] text-transparent'
+          }`}
+        >
+          {answered ? quiz.options[picked] : '___'}
+        </span>{' '}
+        {quiz.after}
+      </p>
+      <div role="group" aria-labelledby={`${quizId}-q`} className="mt-2.5 grid grid-cols-1 gap-2">
+        {quiz.options.map((option, i) => {
+          const index = i as QuizIndex;
+          const state = !answered
+            ? 'idle'
+            : index === quiz.correct
+              ? 'correct'
+              : index === picked
+                ? 'wrong'
+                : 'dim';
+          return (
+            <button
+              key={option}
+              type="button"
+              lang="en"
+              aria-disabled={answered}
+              onClick={() => choose(index)}
+              className={`${QUIZ_OPTION_BASE} ${quizOptionClass(state)} ${FOCUS_RING}`}
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-current text-xs font-black"
+              >
+                {state === 'correct' ? (
+                  <Check className="h-4 w-4" />
+                ) : state === 'wrong' ? (
+                  <X className="h-4 w-4" />
+                ) : (
+                  OPTION_LETTERS[i]
+                )}
+              </span>
+              <span className="min-w-0 flex-1 break-words">{option}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div role="status" aria-live="polite" className="min-w-0">
+        {answered && (
+          <div className="mt-2.5 space-y-2">
+            <p
+              className={`break-words text-sm font-bold leading-snug ${
+                isCorrect ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'
+              }`}
+            >
+              {isCorrect ? 'Dobrze! ' : `Nie tym razem. Poprawna odpowiedź: ${OPTION_LETTERS[quiz.correct]}. `}
+              <span className="font-medium text-[var(--text-primary)]">{quiz.explanation}</span>
+            </p>
+            {!isCorrect && (
+              <TactileButton variant="secondary" size="md" onClick={retry} className="w-full sm:w-auto">
+                Spróbuj jeszcze raz
+              </TactileButton>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function StudyCard({
   step,
   chapter,
@@ -269,6 +454,8 @@ function StudyCard({
           <p>{step.ckeTrap}</p>
         </StudySection>
       </div>
+
+      {TENSE_QUIZ[step.id] && <TenseMiniQuiz quiz={TENSE_QUIZ[step.id]} />}
 
       {chapter && (
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">

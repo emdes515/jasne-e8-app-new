@@ -81,6 +81,7 @@ export function TopHud() {
     secondsToNextHeart,
     shieldBurstTick,
     heartEventTick,
+    hasPro,
     playSound,
     hasStudentAccount,
     cloudSyncStatus,
@@ -194,7 +195,9 @@ export function TopHud() {
     state.lastCompletedPlayerDay === state.currentPlayerDay;
   const daysToBonus =
     STREAK_BONUS_EVERY_DAYS - (state.streakDays % STREAK_BONUS_EVERY_DAYS);
-  const heartsFull = state.hearts >= MAX_HEARTS;
+  // Pass E8 Pro ma nielimitowane serca: stan serc nie spada i nie ma odliczania.
+  const heartsFull = hasPro || state.hearts >= MAX_HEARTS;
+  const heartsEmpty = !hasPro && state.hearts === 0;
   const coinsToShield = Math.max(0, STREAK_SHIELD_PRICE - state.coins);
   const shieldsFull = state.streakShields >= MAX_STREAK_SHIELDS;
 
@@ -291,10 +294,10 @@ export function TopHud() {
               </p>
               <p
                 className={`mt-0.5 text-2xl font-extrabold font-display tabular-nums leading-tight ${
-                  state.hearts === 0 ? 'text-[var(--danger)]' : ''
+                  heartsEmpty ? 'text-[var(--danger)]' : ''
                 }`}
               >
-                {state.hearts}/{MAX_HEARTS}
+                {hasPro ? 'Bez limitu' : `${state.hearts}/${MAX_HEARTS}`}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-0.5 pt-1" aria-hidden="true">
@@ -302,7 +305,7 @@ export function TopHud() {
                 <TactileHeartIcon
                   key={i}
                   size={16}
-                  variant={i < state.hearts ? 'full' : 'empty'}
+                  variant={hasPro || i < state.hearts ? 'full' : 'empty'}
                 />
               ))}
             </div>
@@ -312,7 +315,11 @@ export function TopHud() {
             {heartsFull ? (
               <>
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Masz komplet serc. Możesz śmiało ćwiczyć.</span>
+                <span>
+                  {hasPro
+                    ? 'Pass E8 Pro: serca się nie zużywają. Ćwicz bez limitu.'
+                    : 'Masz komplet serc. Możesz śmiało ćwiczyć.'}
+                </span>
               </>
             ) : (
               <>
@@ -549,13 +556,17 @@ export function TopHud() {
             transition={{ duration: 0.35 }}
             onClick={() => togglePanel('hearts')}
             {...pillA11y('hearts')}
-            aria-label={`Serca: ${state.hearts} z ${MAX_HEARTS}${
-              state.hearts < MAX_HEARTS && secondsToNextHeart !== null
-                ? `, kolejne za ${formatCountdown(secondsToNextHeart)}`
-                : ''
-            }. Pokaż stan serc`}
+            aria-label={
+              hasPro
+                ? 'Serca: bez limitu w Pass E8 Pro. Pokaż stan serc'
+                : `Serca: ${state.hearts} z ${MAX_HEARTS}${
+                    state.hearts < MAX_HEARTS && secondsToNextHeart !== null
+                      ? `, kolejne za ${formatCountdown(secondsToNextHeart)}`
+                      : ''
+                  }. Pokaż stan serc`
+            }
             className={`${HUD_PILL} ${
-              state.hearts === 0
+              heartsEmpty
                 ? 'border-[var(--danger)]/70 text-[var(--danger)]'
                 : openPanel === 'hearts'
                   ? 'border-[var(--danger)]'
@@ -564,13 +575,21 @@ export function TopHud() {
           >
             <TactileHeartIcon
               size={18}
-              variant={state.hearts > 0 ? 'full' : 'cracked'}
+              variant={hasPro || state.hearts > 0 ? 'full' : 'cracked'}
             />
-            <span className="inline min-[430px]:hidden">{state.hearts}</span>
-            <span className="hidden min-[430px]:inline">
-              {state.hearts}/{MAX_HEARTS}
-            </span>
-            {state.hearts < MAX_HEARTS && secondsToNextHeart !== null && (
+            {hasPro ? (
+              <span aria-hidden="true" className="text-base font-extrabold leading-none">
+                ∞
+              </span>
+            ) : (
+              <>
+                <span className="inline min-[430px]:hidden">{state.hearts}</span>
+                <span className="hidden min-[430px]:inline">
+                  {state.hearts}/{MAX_HEARTS}
+                </span>
+              </>
+            )}
+            {!hasPro && state.hearts < MAX_HEARTS && secondsToNextHeart !== null && (
               <span
                 className={`ml-0.5 text-[11px] font-bold tabular-nums ${
                   state.hearts === 0

@@ -52,7 +52,6 @@ import {
 import { soundEngine, SoundEvent } from '../services/audio/soundEngine';
 import { getWarsawPlayerDay } from '../lib/playerDay';
 import {
-  applyHeartLoss,
   calculateTaskXp,
   computeCompletionRewards,
   detectNewRankUp,
@@ -93,6 +92,7 @@ import {
   isLessonFreeToOpen,
   isLessonLockedBySequence,
   isSessionBlockedByHearts,
+  spendHeart,
   parkActiveLesson,
   QA_UNLOCK_ALL_TASKS,
   selectMicroLessonTaskIds,
@@ -969,7 +969,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setLessonAccountRequest({ lessonId: lesson.id, action: 'tasks' });
       return false;
     }
-    if (!isLessonFreeToOpen(lesson.id) && isSessionBlockedByHearts(current.hearts)) {
+    if (!isLessonFreeToOpen(lesson.id) && isSessionBlockedByHearts(current.hearts, hasPro)) {
       playSound('wrong');
       setRescueModalOpen(true);
       return false;
@@ -1018,7 +1018,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
     setLessonViewStage('tasks');
     return true;
-  }, [blockLockedLesson, canOpenLesson, playSound]);
+  }, [blockLockedLesson, canOpenLesson, hasPro, playSound]);
 
   const dismissLessonAccount = useCallback(() => setLessonAccountRequest(null), []);
   const continueAfterSignIn = useCallback(() => {
@@ -1037,7 +1037,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     ): boolean => {
       const cur = stateRef.current;
 
-      if (source !== 'rescue' && isSessionBlockedByHearts(cur.hearts)) {
+      if (source !== 'rescue' && isSessionBlockedByHearts(cur.hearts, hasPro)) {
         playSound('wrong');
         setRescueModalOpen(true);
         return false;
@@ -1131,7 +1131,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setLessonViewStage('tasks');
       return true;
     },
-    [playSound, pushToast]
+    [hasPro, playSound, pushToast]
   );
 
   /**
@@ -1189,7 +1189,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       let nextHearts = cur.hearts;
       let nextHeartAnchor = cur.heartRefillAnchorAt;
       if (params.outcome === 'wrong') {
-        const loss = applyHeartLoss(cur.hearts, cur.heartRefillAnchorAt, nowMs);
+        const loss = spendHeart(cur.hearts, cur.heartRefillAnchorAt, nowMs, hasPro);
         nextHearts = loss.hearts;
         nextHeartAnchor = loss.heartRefillAnchorAt;
       }
@@ -1220,8 +1220,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }
       } else if (params.outcome === 'wrong') {
         playSound('wrong');
-        setTimeout(() => playSound('heartLoss'), 90);
-        setHeartEventTick({ type: 'loss', tick: nowMs });
+        if (!hasPro) {
+          setTimeout(() => playSound('heartLoss'), 90);
+          setHeartEventTick({ type: 'loss', tick: nowMs });
+        }
       }
 
       // 5 & 6. Update Mistake Bank & Rescue Mission progress
@@ -1300,7 +1302,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       const isFreeLesson = session.source === 'lesson' && isLessonFreeToOpen(session.contentId);
       const zeroHeartsReached =
-        !isFreeLesson && params.outcome === 'wrong' && isSessionBlockedByHearts(nextHearts) && session.source !== 'rescue';
+        !isFreeLesson && params.outcome === 'wrong' && isSessionBlockedByHearts(nextHearts, hasPro) && session.source !== 'rescue';
 
       // Accuracy stats (excluding practice sessions, per Section 6.3.2)
       let addPointsEarned = 0;
@@ -1396,7 +1398,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         rescueHeartJustEarned,
       };
     },
-    [playSound, pushToast]
+    [hasPro, playSound, pushToast]
   );
 
   const advanceSessionTaskOrFinish = useCallback(() => {
@@ -1407,7 +1409,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     playSound('tap');
 
     // If hearts ran out mid-session, stay in interrupted view
-    if (session.interruptedByZeroHearts && isSessionBlockedByHearts(cur.hearts)) {
+    if (session.interruptedByZeroHearts && isSessionBlockedByHearts(cur.hearts, hasPro)) {
       return;
     }
 
@@ -1560,11 +1562,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     }));
 
     setLessonViewStage('summary');
-  }, [playSound]);
+  }, [hasPro, playSound]);
 
   const resumeActiveTasks = useCallback(() => {
     const { activeSession, hearts } = stateRef.current;
-    if (!activeSession || isSessionBlockedByHearts(hearts)) return;
+    if (!activeSession || isSessionBlockedByHearts(hearts, hasPro)) return;
     if (activeSession.source === 'lesson') {
       startLessonTasks(activeSession.contentId);
       return;
@@ -1580,7 +1582,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       },
     }));
     setLessonViewStage('tasks');
-  }, [startLessonTasks]);
+  }, [hasPro, startLessonTasks]);
 
   const abortActiveSession = useCallback(() => {
     playSound('tap');
